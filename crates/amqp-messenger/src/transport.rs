@@ -20,4 +20,4 @@ pub use amqp_sender::AmqpSender;
 pub use amqp_stamp::AmqpStamp;
 pub use amqp_transport::AmqpTransport;
 pub use amqp_transport_factory::AmqpTransportFactory;
-pub use connection::{Connection, ConnectionInterface};
+pub use connection::{BatchMessage, Connection, ConnectionInterface};

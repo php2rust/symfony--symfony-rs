@@ -20,6 +20,9 @@ use symfony_messenger::exception::{Result, Throwable, ThrowableInterface};
 
 /// `AMQP_NOPARAM`.
 pub const AMQP_NOPARAM: i64 = 0;
+/// `\AMQP_JUST_CONSUME`: read the messages of the consumers that are
+/// registered, without a new consumer.
+pub const AMQP_JUST_CONSUME: i64 = 1;
 /// `AMQP_DURABLE`.
 pub const AMQP_DURABLE: i64 = 2;
 /// `AMQP_PASSIVE`.
@@ -370,7 +373,25 @@ pub trait AmqpConnection: Any + Send + Sync {
 
     /// `isConnected()`.
     fn is_connected(&self) -> bool;
+
+    /// `isPersistent()`.
+    fn is_persistent(&self) -> bool;
+
+    /// `getReadTimeout()`, in seconds.
+    fn get_read_timeout(&self) -> f64;
+
+    /// `setReadTimeout($timeout)`, in seconds.
+    ///
+    /// # Errors
+    ///
+    /// `\AMQPConnectionException` for a negative timeout.
+    fn set_read_timeout(&self, timeout: f64) -> Result<()>;
 }
+
+/// The callback of `\AMQPQueue::consume()`:
+/// `fn(\AMQPEnvelope $envelope, \AMQPQueue $queue): bool`, `false` to stop
+/// waiting.
+pub type ConsumeCallback<'a> = &'a mut dyn FnMut(AmqpEnvelope, &dyn AmqpQueue) -> Result<bool>;
 
 /// The callback of `setConfirmCallback()` for an ack:
 /// `fn(int $deliveryTag, bool $multiple): bool`, `false` to stop waiting.
@@ -387,6 +408,20 @@ pub trait AmqpChannel: Any + Send + Sync {
 
     /// `getConnection()`.
     fn get_connection(&self) -> Arc<dyn AmqpConnection>;
+
+    /// `setPrefetchCount($count)`.
+    ///
+    /// # Errors
+    ///
+    /// `\AMQPConnectionException`.
+    fn set_prefetch_count(&self, count: i64) -> Result<()>;
+
+    /// `qos($size, $count)`.
+    ///
+    /// # Errors
+    ///
+    /// `\AMQPConnectionException`.
+    fn qos(&self, size: i64, count: i64) -> Result<()>;
 
     /// `confirmSelect()`.
     ///
@@ -459,6 +494,19 @@ pub trait AmqpQueue: Any + Send + Sync {
     ///
     /// As [`Self::declare_queue`].
     fn get(&self, flags: i64) -> Result<Option<AmqpEnvelope>>;
+
+    /// `consume($callback, $flags)`: registers a consumer of the queue
+    /// (unless `$flags` has `AMQP_JUST_CONSUME`), then gives `callback`
+    /// the messages of every consumer of the channel, with the queue each
+    /// comes from, until it returns `false`. Without a callback, it only
+    /// registers the consumer.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::declare_queue`], and `\AMQPQueueException` ("Consumer
+    /// timeout exceed") when no message comes during the connection's read
+    /// timeout; or what the callback threw.
+    fn consume(&self, callback: Option<ConsumeCallback<'_>>, flags: i64) -> Result<()>;
 
     /// `ack($deliveryTag, $flags)`.
     ///

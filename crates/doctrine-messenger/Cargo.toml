@@ -14,6 +14,8 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+# random_int() of DoctrineInbox (PLAN.md decision 15: the OS CSPRNG).
+getrandom = "0.4"
 php-value = { workspace = true }
 # The pgsql driver's native connection has `pg_get_notify()`, which
 # `PostgreSqlConnection` waits on.

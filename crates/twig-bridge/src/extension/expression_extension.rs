@@ -11,9 +11,11 @@ use php_value::Value;
 use symfony_expression_language::expression::Expression;
 use twig::TwigCallable;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 
 use self::definition::CREATE_EXPRESSION;
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `final class ExpressionExtension extends AbstractExtension`.
@@ -23,6 +25,17 @@ pub struct ExpressionExtension;
 impl ExpressionExtension {
     /// `Symfony\Bridge\Twig\Extension\ExpressionExtension`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(ExpressionExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &definition::functions(),
+            &[("createExpression", Declaration::Function("expression"))],
+        )
+    }
 
     /// `createExpression($expression)`: `new Expression($expression)`.
     pub fn create_expression(expression: &[u8]) -> Value {

@@ -1,5 +1,5 @@
 //! Port of Symfony\Bridge\Twig\Extension\TranslationExtension.php: the
-//! `trans` filter, the `t()` function, the `trans` and
+//! `trans` and `trans_html` filters, the `t()` function, the `trans` and
 //! `trans_default_domain` tags and the node visitors (their compile-time
 //! part is [`definition`]); [`trans_node`] is what a compiled `trans` tag
 //! calls.
@@ -17,18 +17,23 @@ use std::fmt;
     reason = "twig's Extension trait shares token parsers (Rc)"
 )]
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use definition::{CREATE_TRANSLATABLE, TRANS, TranslationNodeVisitor};
+use definition::{
+    CREATE_TRANSLATABLE, TRANS, TRANS_HTML, TransDefaultDomainRegistry, TranslationNodeVisitor,
+};
 use php_value::{PhpArray, PhpString, Value};
+use symfony_translation::html_translator::HtmlTranslator;
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface, TranslatorTrait};
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::markup::Markup;
 use twig::node_visitor::NodeVisitor;
-use twig::runtime::{Call, R};
+use twig::runtime::{Call, R, to_php_string};
 use twig::token_parser::TokenParser;
 use twig::{Environment, Node, TwigCallable};
 
@@ -36,10 +41,20 @@ use crate::php;
 
 const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatableInterface";
 
+const TRANSLATABLE_MESSAGE: &str = "Symfony\\Component\\Translation\\TranslatableMessage";
+
+/// `self::$placeholderPrefix`: a secret drawn once per process.
+static PLACEHOLDER_PREFIX: OnceLock<String> = OnceLock::new();
+
+/// `self::$placeholderCount`.
+static PLACEHOLDER_COUNT: AtomicU32 = AtomicU32::new(0);
+
 /// `TranslationExtension`.
 pub struct TranslationExtension {
     translator: OnceLock<Arc<dyn TranslatorInterface>>,
     translation_node_visitor: TranslationNodeVisitor,
+    html_translator: OnceLock<Arc<HtmlTranslator>>,
+    trans_default_domain_registry: TransDefaultDomainRegistry,
 }
 
 impl fmt::Debug for TranslationExtension {
@@ -63,6 +78,26 @@ impl TranslationExtension {
         Self {
             translator: cell,
             translation_node_visitor: TranslationNodeVisitor::default(),
+            html_translator: OnceLock::new(),
+            trans_default_domain_registry: TransDefaultDomainRegistry::default(),
+        }
+    }
+
+    /// The constructor's `$htmlTranslator`, for the `trans_html` filter.
+    #[must_use]
+    pub fn with_html_translator(self, html_translator: Arc<HtmlTranslator>) -> Self {
+        Self {
+            html_translator: OnceLock::from(html_translator),
+            ..self
+        }
+    }
+
+    /// The constructor's `$transDefaultDomainRegistry`.
+    #[must_use]
+    pub fn with_trans_default_domain_registry(self, registry: TransDefaultDomainRegistry) -> Self {
+        Self {
+            trans_default_domain_registry: registry,
+            ..self
         }
     }
 
@@ -76,9 +111,23 @@ impl TranslationExtension {
     /// `getTranslator()`: the translator given, else one that uses
     /// `TranslatorTrait`.
     pub fn get_translator(&self) -> &dyn TranslatorInterface {
+        self.shared_translator().as_ref()
+    }
+
+    fn shared_translator(&self) -> &Arc<dyn TranslatorInterface> {
         self.translator
             .get_or_init(|| Arc::new(TranslatorTrait::new()))
-            .as_ref()
+    }
+
+    /// `getHtmlTranslator($charset)`: the HTML translator given, else one
+    /// of the translator, with the charset of its first use.
+    fn get_html_translator(&self, charset: &str) -> &HtmlTranslator {
+        self.html_translator.get_or_init(|| {
+            Arc::new(
+                HtmlTranslator::with_translator(Arc::clone(self.shared_translator()))
+                    .with_charset(charset),
+            )
+        })
     }
 
     /// `trans($message, $arguments, $domain, $locale, $count)`.
@@ -148,6 +197,120 @@ impl TranslationExtension {
             .map_err(Error::from)
     }
 
+    /// `transHtml($charset, $message, $tags, $arguments, $domain, $locale,
+    /// $count)`: a translated message whose `<name>` tags are the HTML
+    /// elements of `$tags`, all the rest being escaped.
+    ///
+    /// # Errors
+    ///
+    /// Upstream's `TypeError`s for the arguments, its `LogicException` for
+    /// tags of a translatable that is no `TranslatableMessage`, and what the
+    /// HTML translator throws.
+    #[expect(clippy::too_many_arguments, reason = "upstream's parameters")]
+    pub fn trans_html(
+        &self,
+        charset: &str,
+        message: &Value,
+        tags: &PhpArray,
+        arguments: &Value,
+        domain: Option<&str>,
+        locale: Option<&str>,
+        count: Option<i64>,
+    ) -> Result<PhpString, Error> {
+        let message_object = TranslatableMessage::of(message);
+        let other_translatable = if message_object.is_none() {
+            TranslatableObject::of(message)
+        } else {
+            None
+        };
+        let mut locale = locale.map(str::to_owned);
+        let mut domain = domain.map(str::to_owned);
+        if message_object.is_some() || other_translatable.is_some() {
+            match arguments {
+                Value::String(argument) => {
+                    locale.get_or_insert_with(|| argument.to_string_lossy().into_owned());
+                }
+                Value::Array(arguments) if arguments.is_empty() => {}
+                other => {
+                    return Err(Error::exception(
+                        "TypeError",
+                        format!(
+                            "The arguments of the \"trans_html\" filter must be a locale passed as a string when the message is a \"{TRANSLATABLE_INTERFACE}\", \"{}\" given.",
+                            other.debug_type()
+                        ),
+                    ));
+                }
+            }
+        }
+        if let Some(translatable) = other_translatable {
+            if !tags.is_empty() {
+                return Err(Error::logic(format!(
+                    "The \"trans_html\" filter cannot render the tags of a \"{}\": only strings and \"{TRANSLATABLE_MESSAGE}\" messages are supported.",
+                    message.debug_type()
+                )));
+            }
+            let translated = translatable.trans(self.get_translator(), locale.as_deref())?;
+            return Ok(PhpString::new(
+                HtmlTranslator::with_translator(Arc::clone(self.shared_translator()))
+                    .with_charset(charset)
+                    .escape(translated.as_bytes(), true)?,
+            ));
+        }
+
+        let (message, mut arguments) = match (message_object, arguments) {
+            (Some(message), _) => {
+                domain = message.get_domain().map(ToOwned::to_owned);
+                (
+                    message.get_message().clone(),
+                    message.get_parameters().clone(),
+                )
+            }
+            (None, Value::Array(arguments)) => (
+                match message {
+                    Value::Null => PhpString::from(""),
+                    other => php::string(other, TRANS_HTML, 2, "message")?,
+                },
+                arguments.clone(),
+            ),
+            (None, arguments) => {
+                return Err(Error::exception(
+                    "TypeError",
+                    format!(
+                        "Unless the message is a \"{TRANSLATABLE_INTERFACE}\", the arguments of the \"trans_html\" filter must be an array of parameters, \"{}\" given.",
+                        arguments.debug_type()
+                    ),
+                ));
+            }
+        };
+        if message.is_empty() {
+            return Ok(message);
+        }
+        if let Some(count) = count {
+            arguments.insert("%count%", Value::Int(count));
+        }
+
+        let mut placeholders = Vec::new();
+        for (key, value) in arguments.clone().iter() {
+            if Markup::is(value) {
+                let placeholder = placeholder()?;
+                placeholders.push((placeholder.clone(), to_php_string(value)?));
+                arguments.insert(key.clone(), Value::from(placeholder.as_str()));
+            }
+        }
+
+        let translated = self.get_html_translator(charset).trans(
+            message.as_bytes(),
+            tags,
+            &arguments,
+            domain.as_deref(),
+            locale.as_deref(),
+        )?;
+        Ok(PhpString::new(replace_placeholders(
+            translated.as_bytes(),
+            &placeholders,
+        )))
+    }
+
     /// `createTranslatable($message, $parameters, $domain)`.
     #[must_use]
     #[expect(clippy::unused_self, reason = "upstream's instance method")]
@@ -179,11 +342,14 @@ impl Extension for TranslationExtension {
         reason = "twig's Extension trait shares token parsers (Rc)"
     )]
     fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
-        definition::token_parsers()
+        definition::token_parsers(&self.trans_default_domain_registry)
     }
 
     fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
-        definition::node_visitors(&self.translation_node_visitor)
+        definition::node_visitors(
+            &self.translation_node_visitor,
+            &self.trans_default_domain_registry,
+        )
     }
 
     fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
@@ -193,6 +359,56 @@ impl Extension for TranslationExtension {
     fn as_any(&self) -> Option<&dyn Any> {
         Some(self)
     }
+}
+
+/// A placeholder of a `Markup` parameter: private-use characters only, so
+/// that translators rewriting ASCII (e.g. pseudo-localization) leave it
+/// intact. A secret prefix drawn once per process, so that other parameters
+/// cannot forge it, then a counter, so that each one is unique.
+fn placeholder() -> Result<String, Error> {
+    let prefix = if let Some(prefix) = PLACEHOLDER_PREFIX.get() {
+        prefix
+    } else {
+        let mut bytes = [0; 8];
+        getrandom::fill(&mut bytes).map_err(|_| {
+            Error::exception("Random\\RandomException", "Cannot open source device")
+        })?;
+        PLACEHOLDER_PREFIX.get_or_init(|| {
+            bytes
+                .iter()
+                .filter_map(|&byte| char::from_u32(0xe100 + u32::from(byte)))
+                .collect()
+        })
+    };
+    let count = PLACEHOLDER_COUNT
+        .fetch_add(1, Ordering::Relaxed)
+        .wrapping_add(1);
+    let mut placeholder = prefix.clone();
+    placeholder.extend(char::from_u32(0xf_0000 | (count & 0x7fff)));
+    placeholder.extend(char::from_u32(0xf_0000 | ((count >> 15) & 0x7fff)));
+    Ok(placeholder)
+}
+
+/// `strtr($subject, $placeholders)`.
+fn replace_placeholders(subject: &[u8], placeholders: &[(String, PhpString)]) -> Vec<u8> {
+    if placeholders.is_empty() {
+        return subject.to_vec();
+    }
+    let mut out = Vec::with_capacity(subject.len());
+    let mut rest = subject;
+    while let Some(&byte) = rest.first() {
+        if let Some((placeholder, value)) = placeholders
+            .iter()
+            .find(|(placeholder, _)| rest.starts_with(placeholder.as_bytes()))
+        {
+            out.extend_from_slice(value.as_bytes());
+            rest = &rest[placeholder.len()..];
+        } else {
+            out.push(byte);
+            rest = &rest[1..];
+        }
+    }
+    out
 }
 
 fn with_extension<T>(
@@ -247,6 +463,45 @@ pub fn trans(call: &Call<'_>, arguments: Vec<Value>) -> R {
         extension
             .trans(
                 &message,
+                &parameters,
+                domain.as_deref(),
+                locale.as_deref(),
+                count,
+            )
+            .map(Value::String)
+    })
+}
+
+/// The `trans_html` filter.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn trans_html(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    let message = arguments.first().cloned().unwrap_or_default();
+    let tags = php::array(
+        arguments.get(1).unwrap_or(&Value::Null),
+        TRANS_HTML,
+        3,
+        "tags",
+    )?;
+    let parameters = arguments
+        .get(2)
+        .cloned()
+        .unwrap_or_else(|| Value::Array(PhpArray::new()));
+    let domain = nullable_string(arguments.get(3), TRANS_HTML, 5, "domain")?;
+    let locale = nullable_string(arguments.get(4), TRANS_HTML, 6, "locale")?;
+    let count = match arguments.get(5) {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(php::int(value, TRANS_HTML, 7, "count")?),
+    };
+    let charset = call.charset();
+    with_extension(call.env, |extension| {
+        extension
+            .trans_html(
+                &String::from_utf8_lossy(charset.as_ref()),
+                &message,
+                &tags,
                 &parameters,
                 domain.as_deref(),
                 locale.as_deref(),

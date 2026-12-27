@@ -1,0 +1,22 @@
+{
+    "logout_LogoutButtonRendersTheLogoutForm_0": "{{ logout_button() }}",
+    "logout_LogoutButtonRendersTheFormOfTheGivenFirewall_0": "{{ logout_button(\"Sign out\", \"admin\") }}",
+    "logout_LogoutButtonAddsTheCsrfFieldAttributesToTheCsrfFieldOnly_0": "{{ logout_button() }}",
+    "logout_LogoutButtonAddsTheCsrfFieldAttributesToTheCsrfFieldOnly_1": "{{ logout_button(key: \"admin\") }}",
+    "logout_LogoutButtonRendersTheAttributesOfTheButtonAndOfTheForm_0": "{{ logout_button(\"Sign out\", \"admin\", {class: \"link\", \"data-turbo\": \"false\", hidden: false}, {class: \"inline\", action: \"/elsewhere\"}) }}",
+    "logout_LogoutButtonRendersTheAttributesOfTheButtonAndOfTheForm_1": "{{ logout_button(attr: {class: \"link\", disabled: true}, form_attr: {class: \"inline\"}, key: \"admin\") }}",
+    "logout_LogoutButtonEscapesWhatItRenders_0": "{{ logout_button(\"<b>Bye</b>\", \"escaped\", {title: '\"><script>'}) }}",
+    "logout_LogoutButtonEscapesWhatItRenders_1": "{{ logout_button() }}",
+    "logout_LogoutButtonRendersAMarkupLabelAsIs_0": "{% set label %}<i class=\"icon\"></i> Log out{% endset %}{{ logout_button(label, \"admin\") }}",
+    "sign_url_timestamp": "{{ 'https://example.com/ticket/42?lang=en'|sign_url(2000000000) }}",
+    "sign_url_date": "{{ 'https://example.com/ticket/42?lang=en'|sign_url(date('@2000000000')) }}",
+    "sign_url_date_time": "{{ url|sign_url(expiration) }}",
+    "sign_url_absolute_url": "{{ absolute_url('/ticket/42?lang=en')|sign_url(2000000000) }}",
+    "sign_url_default_expiration": "{{ 'https://example.com/ticket/42'|sign_url }}",
+    "normalize_name": "{{ (object|normalize).name }} {{ (object|normalize).title }}",
+    "normalize_groups": "{{ object|normalize('json', {groups: 'read'})|keys|join(',') }}",
+    "security_ImpersonationButtonsAreEmptyWithoutAnImpersonateUrlGenerator": "{{ impersonation_button(\"Impersonate\", \"kuba\") }}{{ impersonation_exit_button() }}",
+    "security_ImpersonationButtonRendersTheImpersonationForm": "{{ impersonation_button(\"Impersonate <kuba>\", \"kuba\", target_uri: \"/dashboard\", attr: {class: \"link\"}, form_attr: {class: \"inline\"}) }}",
+    "security_ImpersonationExitButtonRendersTheExitForm": "{{ impersonation_exit_button(target_uri: \"/admin/users\") }}",
+    "security_ImpersonationExitButtonIsEmptyWhenNotImpersonating": "{{ impersonation_exit_button(\"Back\") }}"
+}

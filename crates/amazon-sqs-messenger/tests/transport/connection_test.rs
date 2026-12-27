@@ -10,20 +10,25 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use async_aws_core::exception::Result as AwsResult;
 use async_aws_core::test::result_mock_factory::ResultMockFactory;
 use async_aws_core::waiter::WaiterState;
 use async_aws_core::{Configuration, SharedHttpClient, SharedLogger};
 use async_aws_sqs::SqsClient;
-use async_aws_sqs::enums::queue_attribute_name;
+use async_aws_sqs::enums::{message_system_attribute_name, queue_attribute_name};
 use async_aws_sqs::result::{
-    GetQueueUrlData, GetQueueUrlResult, QueueExistsWaiter, ReceiveMessageData, ReceiveMessageResult,
+    GetQueueUrlData, GetQueueUrlResult, QueueExistsWaiter, ReceiveMessageData,
+    ReceiveMessageResult, SendMessageBatchData, SendMessageBatchResult, SendMessageData,
+    SendMessageResult,
 };
-use async_aws_sqs::value_object::{Message, MessageAttributeValue};
+use async_aws_sqs::value_object::{BatchResultErrorEntry, Message, MessageAttributeValue};
 use php_value::compare::loose_equals;
-use php_value::{PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_amazon_sqs_messenger::transport::{Connection, ConnectionInterface, SqsApi};
+use symfony_amazon_sqs_messenger::transport::{
+    Connection, ConnectionInterface, SqsApi, SqsMessage,
+};
 use symfony_http_client::chunk::ErrorChunk;
 use symfony_http_client::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
 use symfony_http_client::exception::{Exception as HttpClientException, Result as HttpResult};
@@ -31,7 +36,7 @@ use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_messenger::exception::Throwable;
 
-use crate::support::{Expect, MockSqsClient, lock, map, map_value};
+use crate::support::{Expect, MockSqsClient, MockStsClient, lock, map, map_value};
 
 const INVALID_ARGUMENT: &str = "InvalidArgumentException";
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
@@ -393,6 +398,40 @@ fn testFromDsnWithSslModeOnDefault() {
 }
 
 #[test]
+fn testFromDsnWithSsl() {
+    let http_client = mock_http_client();
+    assert_eq!(
+        endpoint_connection(Some("http://localhost"), &http_client),
+        from_dsn("sqs://localhost/queue?ssl=false", vec![], &http_client)
+    );
+}
+
+#[test]
+fn testFromDsnWithSslTakingPrecedenceOverSslMode() {
+    let http_client = mock_http_client();
+    assert_eq!(
+        endpoint_connection(Some("https://localhost"), &http_client),
+        from_dsn(
+            "sqs://localhost/queue?ssl=true&sslmode=disable",
+            vec![],
+            &http_client
+        )
+    );
+}
+
+#[test]
+fn testFromDsnWithInvalidSsl() {
+    let e = from_dsn_error("sqs://localhost/queue?ssl=nope", &PhpArray::new());
+    assert!(e.is_a(INVALID_ARGUMENT), "{}", e.class());
+    assert_eq!(
+        PhpString::from(
+            "Invalid value for the \"ssl\" option of the \"sqs\" DSN, expected a boolean."
+        ),
+        e.message()
+    );
+}
+
+#[test]
 fn testFromDsnWithCustomEndpointAndPort() {
     let http_client = mock_http_client();
     assert_eq!(
@@ -640,6 +679,10 @@ fn with_receive_series(client: &Arc<MockSqsClient>, max: i64, results: Vec<Recei
             ("MaxNumberOfMessages", Value::Int(max)),
             (
                 "MessageAttributeNames",
+                Value::Array(PhpArray::list([s("All")])),
+            ),
+            (
+                "MessageSystemAttributeNames",
                 Value::Array(PhpArray::list([s("All")])),
             ),
             ("WaitTimeSeconds", Value::Int(20)),
@@ -1338,4 +1381,372 @@ fn testQueueAttributesAndTagsFromDsn() {
             &http_client,
         )
     );
+}
+
+#[test]
+fn testGetReturnsSystemAttributes() {
+    let message = Message {
+        attributes: Some(vec![
+            (
+                message_system_attribute_name::APPROXIMATE_RECEIVE_COUNT.to_owned(),
+                "3".to_owned(),
+            ),
+            (
+                message_system_attribute_name::SENT_TIMESTAMP.to_owned(),
+                "1638000000000".to_owned(),
+            ),
+        ]),
+        ..test_message("1")
+    };
+    let client = MockSqsClient::new().on("receiveMessage", Expect::once());
+    with_queue_url_map(&client);
+    with_receive_series(&client, 9, vec![receive_result(vec![message])]);
+
+    let connection = connection(
+        vec![
+            ("queue_name", s("queue")),
+            ("account", Value::Int(123)),
+            ("auto_setup", Value::Bool(false)),
+        ],
+        client.client(),
+        None,
+    );
+
+    let message = connection.get(1).unwrap().unwrap();
+    assert_eq!(
+        map(vec![
+            ("ApproximateReceiveCount", s("3")),
+            ("SentTimestamp", s("1638000000000")),
+        ]),
+        message[0].system_attributes
+    );
+}
+
+/// A client without the queue, whose `createQueue()` is called `create`.
+fn client_without_queue(create: Expect) -> Arc<MockSqsClient> {
+    MockSqsClient::new()
+        .answer("queueExists", |_| {
+            Ok(ResultMockFactory::waiter::<QueueExistsWaiter>(WaiterState::Failure).unwrap())
+        })
+        .on("createQueue", create)
+}
+
+#[test]
+fn testSetupDoesNotAskStsWhenNoAccountIsConfigured() {
+    let client = client_without_queue(Expect::once());
+    let connection = connection(vec![("queue_name", s("queue"))], client.client(), None)
+        .with_sts_client(MockStsClient::with_account(None));
+
+    let e = connection.setup().unwrap_err();
+    assert!(e.is_a(TRANSPORT_EXCEPTION), "{}", e.class());
+}
+
+#[test]
+fn testSetupCreatesTheQueueWhenTheConfiguredAccountIsTheCallerOne() {
+    let client = client_without_queue(Expect::once());
+    let connection = connection(
+        vec![("queue_name", s("queue")), ("account", s("123"))],
+        client.client(),
+        None,
+    )
+    .with_sts_client(MockStsClient::with_account(Some("123")));
+
+    let e = connection.setup().unwrap_err();
+    assert!(e.is_a(TRANSPORT_EXCEPTION), "{}", e.class());
+}
+
+#[test]
+fn testSetupThrowsWhenTheConfiguredAccountIsAnotherOne() {
+    let client = client_without_queue(Expect::never());
+    let connection = connection(
+        vec![("queue_name", s("queue")), ("account", s("123"))],
+        client.client(),
+        None,
+    )
+    .with_sts_client(MockStsClient::with_account(Some("999")));
+
+    let e = connection.setup().unwrap_err();
+    assert!(e.is_a(INVALID_ARGUMENT), "{}", e.class());
+    assert!(
+        e.message()
+            .to_string_lossy()
+            .contains("can't be created when another account is provided")
+    );
+}
+
+/// The arguments of the calls of a client method, in order.
+type Requests = Arc<Mutex<Vec<PhpArray>>>;
+
+/// A client of `queue_url` that keeps the arguments of `method`, whose
+/// results are made by `answer`.
+fn recording_client<T: 'static>(
+    queue_url: &'static str,
+    method: &'static str,
+    calls: usize,
+    mut answer: impl FnMut() -> AwsResult<T> + Send + 'static,
+) -> (Arc<MockSqsClient>, Requests) {
+    let requests = Requests::default();
+    let recorded = Arc::clone(&requests);
+    let client = MockSqsClient::new()
+        .answer("getQueueUrl", |_| Ok(queue_url_result(queue_url)))
+        .on(method, Expect::exactly(calls))
+        .answer(method, move |args| {
+            lock(&recorded).push(args.clone());
+            answer()
+        });
+    (client, requests)
+}
+
+fn batch_result(failed: Vec<BatchResultErrorEntry>) -> SendMessageBatchResult {
+    ResultMockFactory::create::<SendMessageBatchResult>(SendMessageBatchData {
+        successful: Vec::new(),
+        failed,
+    })
+}
+
+fn named_queue_connection(queue_name: &str, client: &Arc<MockSqsClient>) -> Connection {
+    connection(
+        vec![
+            ("queue_name", s(queue_name)),
+            ("auto_setup", Value::Bool(false)),
+        ],
+        client.client(),
+        None,
+    )
+}
+
+fn message(body: impl Into<PhpString>) -> SqsMessage {
+    SqsMessage {
+        body: body.into(),
+        ..SqsMessage::default()
+    }
+}
+
+/// `array_column($entries, $name)` of a request's `Entries`.
+fn column(request: &PhpArray, name: &str) -> Vec<Value> {
+    request
+        .get(&"Entries".into())
+        .and_then(Value::as_array)
+        .unwrap()
+        .values()
+        .filter_map(|entry| entry.as_array().unwrap().get(&name.into()).cloned())
+        .collect()
+}
+
+fn assert_unique_id(id: &Value) {
+    let id = id.to_php_string().unwrap().to_string_lossy().into_owned();
+    assert!(
+        id.len() == 32
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+        "{id}"
+    );
+}
+
+const MY_FIFO_QUEUE: &str = "https://sqs.us-east-2.amazonaws.com/123456789012/MyQueue.fifo";
+
+#[test]
+fn testSendOnFifoQueueUsesAUniqueDeduplicationIdByDefault() {
+    let (client, sent) = recording_client(MY_FIFO_QUEUE, "sendMessage", 3, || {
+        Ok(ResultMockFactory::create::<SendMessageResult>(
+            SendMessageData::default(),
+        ))
+    });
+    let connection = named_queue_connection("queue.fifo", &client);
+    let foo = SqsMessage {
+        headers: map(vec![("type", s("foo"))]),
+        ..message("body")
+    };
+
+    // the same message dispatched twice must not be deduplicated by the queue
+    connection.send(&foo).unwrap();
+    connection.send(&foo).unwrap();
+    connection
+        .send(&SqsMessage {
+            message_deduplication_id: Some("explicit-id".to_owned()),
+            ..foo
+        })
+        .unwrap();
+
+    let sent = lock(&sent);
+    let field = |i: usize, name: &str| sent[i].get(&name.into()).cloned().unwrap();
+    assert_unique_id(&field(0, "MessageDeduplicationId"));
+    assert_unique_id(&field(1, "MessageDeduplicationId"));
+    assert_ne!(
+        field(0, "MessageDeduplicationId"),
+        field(1, "MessageDeduplicationId")
+    );
+    assert_eq!(s("explicit-id"), field(2, "MessageDeduplicationId"));
+    for i in 0..3 {
+        assert_eq!(
+            s(&format!("{}::send", Connection::CLASS)),
+            field(i, "MessageGroupId")
+        );
+    }
+}
+
+#[test]
+fn testSendBatchSendsUpToTenMessagesPerRequest() {
+    let (client, requests) = recording_client(MY_QUEUE, "sendMessageBatch", 2, || {
+        Ok(batch_result(Vec::new()))
+    });
+
+    let messages: Vec<(Key, SqsMessage)> = (0..12)
+        .map(|i| {
+            (
+                Key::from(format!("m{i}")),
+                SqsMessage {
+                    headers: map(vec![("type", s("foo"))]),
+                    delay: (i == 0).then_some(10),
+                    ..message(format!("body {i}"))
+                },
+            )
+        })
+        .collect();
+
+    let connection = named_queue_connection("queue", &client);
+
+    assert!(connection.send_batch(&messages).unwrap().is_empty());
+    let requests = lock(&requests);
+    assert_eq!(Some(&s(MY_QUEUE)), requests[0].get(&"QueueUrl".into()));
+    let ids = |count: i64| -> Vec<Value> { (0..count).map(|id| s(&id.to_string())).collect() };
+    assert_eq!(ids(10), column(&requests[0], "Id"));
+    assert_eq!(ids(2), column(&requests[1], "Id"));
+    assert_eq!(
+        vec![s("body 10"), s("body 11")],
+        column(&requests[1], "MessageBody")
+    );
+    // only the first entry has a delay
+    assert_eq!(vec![Value::Int(10)], column(&requests[0], "DelaySeconds"));
+    assert_eq!(
+        map_value(vec![(
+            "type",
+            map_value(vec![("DataType", s("String")), ("StringValue", s("foo"))])
+        )]),
+        column(&requests[0], "MessageAttributes")[0]
+    );
+}
+
+#[test]
+fn testSendBatchSplitsTheMessagesThatExceedThePayloadLimit() {
+    let (client, requests) = recording_client(MY_QUEUE, "sendMessageBatch", 3, || {
+        Ok(batch_result(Vec::new()))
+    });
+    let connection = named_queue_connection("queue", &client);
+
+    let [a, b, c, d] = [
+        "a".repeat(100_000),
+        "b".repeat(100_000),
+        "c".repeat(100_000),
+        "d".repeat(300_000),
+    ];
+    let messages: Vec<(Key, SqsMessage)> = [&a, &b, &c, &d]
+        .into_iter()
+        .zip(0..)
+        .map(|(body, key)| (Key::Int(key), message(body.as_str())))
+        .collect();
+
+    assert!(connection.send_batch(&messages).unwrap().is_empty());
+    let bodies: Vec<Vec<Value>> = lock(&requests)
+        .iter()
+        .map(|request| column(request, "MessageBody"))
+        .collect();
+    assert_eq!(vec![vec![s(&a), s(&b)], vec![s(&c)], vec![s(&d)]], bodies);
+}
+
+#[test]
+fn testSendBatchReportsTheMessagesSqsRefused() {
+    let (client, _requests) = recording_client(MY_QUEUE, "sendMessageBatch", 1, || {
+        Ok(batch_result(vec![BatchResultErrorEntry {
+            id: "1".to_owned(),
+            sender_fault: true,
+            code: "InvalidParameterValue".to_owned(),
+            message: Some("Invalid body.".to_owned()),
+        }]))
+    });
+    let connection = named_queue_connection("queue", &client);
+    let exceptions = connection
+        .send_batch(&[
+            (Key::from("a"), message("body a")),
+            (Key::from("b"), message("body b")),
+            (Key::from("c"), message("body c")),
+        ])
+        .unwrap();
+
+    let [(key, e)] = exceptions.as_slice() else {
+        panic!("one message was refused");
+    };
+    assert_eq!(&Key::from("b"), key);
+    assert!(e.is_a(TRANSPORT_EXCEPTION), "{}", e.class());
+    assert_eq!(
+        PhpString::from("InvalidParameterValue: Invalid body."),
+        e.message()
+    );
+}
+
+#[test]
+fn testSendBatchStopsAtTheFirstFailedRequest() {
+    let mut calls = 0;
+    let (client, _requests) = recording_client(MY_QUEUE, "sendMessageBatch", 2, move || {
+        calls += 1;
+        if calls == 1 {
+            Ok(batch_result(Vec::new()))
+        } else {
+            ResultMockFactory::create_failing::<SendMessageBatchResult>(400, None, &[])
+        }
+    });
+    let messages: Vec<(Key, SqsMessage)> = (0..25)
+        .map(|i| (Key::Int(i), message(format!("body {i}"))))
+        .collect();
+
+    let connection = named_queue_connection("queue", &client);
+    let exceptions = connection.send_batch(&messages).unwrap();
+
+    let keys: Vec<Key> = exceptions.iter().map(|(key, _)| key.clone()).collect();
+    assert_eq!((10..25).map(Key::Int).collect::<Vec<_>>(), keys);
+    let e = &exceptions[0].1;
+    assert!(e.is_a(TRANSPORT_EXCEPTION), "{}", e.class());
+    assert!(e.previous().is_some_and(|e| e.is_a(HTTP_EXCEPTION)));
+    assert!(Arc::ptr_eq(e, &exceptions[14].1));
+}
+
+#[test]
+fn testSendBatchOnFifoQueue() {
+    let (client, requests) = recording_client(MY_FIFO_QUEUE, "sendMessageBatch", 1, || {
+        Ok(batch_result(Vec::new()))
+    });
+    let connection = named_queue_connection("queue.fifo", &client);
+    connection
+        .send_batch(&[
+            (
+                Key::Int(0),
+                SqsMessage {
+                    delay: Some(10),
+                    ..message("body")
+                },
+            ),
+            (Key::Int(1), message("body")),
+            (
+                Key::Int(2),
+                SqsMessage {
+                    message_group_id: Some("group".to_owned()),
+                    message_deduplication_id: Some("explicit-id".to_owned()),
+                    ..message("body")
+                },
+            ),
+        ])
+        .unwrap();
+
+    let requests = lock(&requests);
+    let default_group = s(&format!("{}::send", Connection::CLASS));
+    assert_eq!(
+        vec![default_group.clone(), default_group, s("group")],
+        column(&requests[0], "MessageGroupId")
+    );
+    let ids = column(&requests[0], "MessageDeduplicationId");
+    assert_unique_id(&ids[0]);
+    assert_ne!(ids[0], ids[1]);
+    assert_eq!(s("explicit-id"), ids[2]);
+    assert_eq!(0, column(&requests[0], "DelaySeconds").len());
 }

@@ -74,18 +74,21 @@ impl TransportFactoryInterface for AmazonSqsTransportFactory {
             .get(&Key::from("delete_on_rejection"))
             .is_some_and(php_value::Value::is_truthy);
 
-        Ok(Arc::new(AmazonSqsTransport::new(
-            Arc::new(Connection::from_dsn(
-                dsn,
-                &options,
-                self.http_client.clone(),
-                self.logger.clone(),
-            )?),
-            Some(serializer),
-            None,
-            None,
-            handle_retries,
-        )))
+        Ok(Arc::new(
+            AmazonSqsTransport::new(
+                Arc::new(Connection::from_dsn(
+                    dsn,
+                    &options,
+                    self.http_client.clone(),
+                    self.logger.clone(),
+                )?),
+                Some(serializer),
+                None,
+                None,
+                handle_retries,
+            )
+            .with_logger(self.logger.clone()),
+        ))
     }
 
     fn supports(&self, dsn: &str, _options: &PhpArray) -> bool {

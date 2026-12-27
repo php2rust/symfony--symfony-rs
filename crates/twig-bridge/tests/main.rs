@@ -11,6 +11,9 @@
 )]
 
 mod app_variable_test;
+#[cfg(feature = "emoji")]
+mod attribute_declarations_test;
+mod callables;
 mod command;
 mod dump_extension_test;
 #[cfg(feature = "emoji")]
@@ -27,6 +30,7 @@ mod html_sanitizer_extension_test;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod import_map_extension_test;
+mod logout_url_extension_test;
 mod mime;
 mod node;
 mod node_visitor;

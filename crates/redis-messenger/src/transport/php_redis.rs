@@ -28,7 +28,8 @@ use symfony_cache::php_redis_cluster::RedisCluster;
 use symfony_messenger::exception::Throwable;
 
 use super::redis_client::{
-    ConnectArgs, OPT_SERIALIZER, RedisClient, RedisResult, SERIALIZER_NONE, SERIALIZER_PHP,
+    AddCommand, ConnectArgs, OPT_SERIALIZER, RedisClient, RedisResult, SERIALIZER_NONE,
+    SERIALIZER_PHP,
 };
 
 /// The commands that `rawCommand()` sends (symfony/cache's `Command`
@@ -126,6 +127,7 @@ fn entries(list: &Value, unserialize_values: bool) -> PhpArray {
 /// How a client runs one command, and its last error.
 trait Backend: Send + Sync {
     fn run(&self, command: &Command) -> RedisResult<Value>;
+    fn run_all(&self, commands: &[Command]) -> RedisResult<Vec<Value>>;
     fn last_error(&self) -> Option<String>;
     fn clear_error(&self);
     fn set_inner_option(&self, option: i64, value: &Value) -> bool;
@@ -134,6 +136,10 @@ trait Backend: Send + Sync {
 impl Backend for Redis {
     fn run(&self, command: &Command) -> RedisResult<Value> {
         self.command(command).map_err(|e| throwable(&e))
+    }
+
+    fn run_all(&self, commands: &[Command]) -> RedisResult<Vec<Value>> {
+        self.pipeline(commands).map_err(|e| throwable(&e))
     }
 
     fn last_error(&self) -> Option<String> {
@@ -152,6 +158,10 @@ impl Backend for Redis {
 impl Backend for RedisCluster {
     fn run(&self, command: &Command) -> RedisResult<Value> {
         self.command(command).map_err(|e| throwable(&e))
+    }
+
+    fn run_all(&self, commands: &[Command]) -> RedisResult<Vec<Value>> {
+        self.pipeline(commands).map_err(|e| throwable(&e))
     }
 
     fn last_error(&self) -> Option<String> {
@@ -194,6 +204,17 @@ impl Streams<'_> {
         values: &PhpArray,
         max_len: Option<(i64, bool)>,
     ) -> RedisResult<Value> {
+        self.backend
+            .run(&self.xadd_command(key, id, values, max_len))
+    }
+
+    fn xadd_command(
+        &self,
+        key: &str,
+        id: &str,
+        values: &PhpArray,
+        max_len: Option<(i64, bool)>,
+    ) -> Command {
         let mut args = vec![bytes(key)];
         if let Some((max_len, approx)) = max_len {
             args.push(bytes("MAXLEN"));
@@ -211,7 +232,7 @@ impl Streams<'_> {
                 args.push(value_bytes(value));
             }
         }
-        self.backend.run(&keyed("XADD", args))
+        keyed("XADD", args)
     }
 
     fn xreadgroup(
@@ -365,6 +386,39 @@ impl Streams<'_> {
             list @ Value::Array(_) => Value::Array(entries(&list, self.unserializes())),
             other => other,
         })
+    }
+
+    fn xrevrange(&self, key: &str, end: &str, start: &str, count: i64) -> RedisResult<Value> {
+        let args = vec![
+            bytes(key),
+            bytes(end),
+            bytes(start),
+            bytes("COUNT"),
+            bytes(&count.to_string()),
+        ];
+        let reply = self.backend.run(&keyed("XREVRANGE", args))?;
+        Ok(match reply {
+            list @ Value::Array(_) => Value::Array(entries(&list, self.unserializes())),
+            other => other,
+        })
+    }
+
+    fn pipeline(&self, commands: &[AddCommand]) -> RedisResult<Option<Vec<RedisResult<Value>>>> {
+        let commands: Vec<Command> = commands
+            .iter()
+            .map(|command| match command {
+                AddCommand::XAdd {
+                    key,
+                    values,
+                    max_len,
+                } => self.xadd_command(key, "*", values, *max_len),
+                AddCommand::ZAdd { args, .. } => {
+                    keyed("ZADD", args.iter().map(value_bytes).collect())
+                }
+            })
+            .collect();
+        let results = self.backend.run_all(&commands)?;
+        Ok(Some(results.into_iter().map(Ok).collect()))
     }
 
     fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {
@@ -541,6 +595,17 @@ macro_rules! stream_methods {
             count: Option<i64>,
         ) -> RedisResult<Value> {
             self.streams().xrange(key, start, end, count)
+        }
+
+        fn xrevrange(&self, key: &str, end: &str, start: &str, count: i64) -> RedisResult<Value> {
+            self.streams().xrevrange(key, end, start, count)
+        }
+
+        fn pipeline(
+            &self,
+            commands: &[AddCommand],
+        ) -> RedisResult<Option<Vec<RedisResult<Value>>>> {
+            self.streams().pipeline(commands)
         }
 
         fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {

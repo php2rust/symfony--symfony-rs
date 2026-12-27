@@ -13,7 +13,7 @@ use symfony_messenger::stamp::TransportMessageIdStamp;
 use symfony_messenger::transport::receiver::{ListableReceiverInterface, ReceiverInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_redis_messenger::transport::{
-    Client, ConnectArgs, Connection, ConnectionInterface, PhpRedis, RedisClient,
+    Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis, RedisClient,
     RedisReceivedStamp, RedisReceiver,
 };
 
@@ -138,6 +138,87 @@ fn testAllWithLimit() {
 
     let envelopes = create_receiver(&ctx).all(Some(1)).unwrap();
     assert_eq!(1, envelopes.len());
+}
+
+/// `new Envelope(new DummyMessage((string) $i))`.
+fn numbered(i: i64) -> Envelope {
+    Envelope::new(dummy(&i.to_string()), Vec::new())
+}
+
+/// The text of a listed entry's message.
+fn listed_text(message: &Message) -> String {
+    let field = |value: &Value, name: &str| match value {
+        Value::Array(fields) => fields.get(&name.into()).cloned().unwrap_or(Value::Null),
+        _ => Value::Null,
+    };
+    let decode = |json: &Value| {
+        php_value::json::decode_assoc(string_of(json).as_bytes(), 512, false).unwrap()
+    };
+    let entry = decode(&field(&message.data, "message"));
+    string_of(&field(&decode(&field(&entry, "body")), "message"))
+}
+
+/// Upstream reads the generator of `all()`; here `all()` gives a list, so
+/// the lazy reading is tested on the connection's iterator.
+#[test]
+fn testAllReadsTheStreamInBatches() {
+    let Some(ctx) = set_up() else { return };
+    for i in 1..=150 {
+        add_envelope(&ctx, &numbered(i));
+    }
+    assert_eq!(150, create_receiver(&ctx).all(None).unwrap().len());
+
+    let mut entries = ctx.connection.find_all_in_batches();
+    let first = entries.next().expect("an entry").unwrap();
+    assert_eq!("1", listed_text(&first));
+
+    let deleted = string_of(&ctx.connection.find_all(None).unwrap()[119].id);
+    ctx.redis.xdel(&ctx.stream_name, &[deleted]).unwrap();
+    add_envelope(&ctx, &numbered(151));
+
+    let messages: Vec<String> = std::iter::once(Ok(first))
+        .chain(entries)
+        .map(|message| listed_text(&message.unwrap()))
+        .collect();
+
+    assert_eq!(
+        (1..=119)
+            .chain(121..=150)
+            .map(|i: i64| i.to_string())
+            .collect::<Vec<_>>(),
+        messages
+    );
+}
+
+#[test]
+fn testAllEndsWhenEachListedMessageIsAddedAgain() {
+    let Some(ctx) = set_up() else { return };
+    for i in 1..=150 {
+        add_envelope(&ctx, &numbered(i));
+    }
+
+    let mut messages = Vec::new();
+    for message in ctx.connection.find_all_in_batches() {
+        let text = listed_text(&message.unwrap());
+        messages.push(text.clone());
+
+        if messages.len() == 300 {
+            break;
+        }
+
+        add_envelope(&ctx, &Envelope::new(dummy(&text), Vec::new()));
+    }
+
+    assert_eq!(
+        (1..=150).map(|i: i64| i.to_string()).collect::<Vec<_>>(),
+        messages
+    );
+}
+
+#[test]
+fn testAllListsNothingWhenTheStreamIsEmpty() {
+    let Some(ctx) = set_up() else { return };
+    assert!(create_receiver(&ctx).all(None).unwrap().is_empty());
 }
 
 #[test]

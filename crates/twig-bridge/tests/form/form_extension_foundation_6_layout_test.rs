@@ -1109,3 +1109,68 @@ fn testWeekSingleTextNoHtml5() {
 fn testWeekText() {
     abstract_layout_test_case::testWeekText(&case());
 }
+
+#[test]
+fn testBoundsRow() {
+    abstract_layout_test_case::testBoundsRow(&case());
+}
+
+#[test]
+fn testBoundsRowWithoutLabel() {
+    abstract_layout_test_case::testBoundsRowWithoutLabel(&case());
+}
+
+#[test]
+fn testSingleChoiceGroupedWithTranslatableGroupLabels() {
+    abstract_layout_test_case::testSingleChoiceGroupedWithTranslatableGroupLabels(&case());
+}
+
+#[test]
+fn testPolymorphicCollectionPrototypes() {
+    abstract_layout_test_case::testPolymorphicCollectionPrototypes(&case());
+}
+
+#[test]
+fn testStartTagRendersNoIdWhenNothingReferencesIt() {
+    abstract_layout_test_case::testStartTagRendersNoIdWhenNothingReferencesIt(&case());
+}
+
+#[test]
+fn testStartTagIdIsWhatFormAttrChildrenReference() {
+    abstract_layout_test_case::testStartTagIdIsWhatFormAttrChildrenReference(&case());
+}
+
+#[test]
+fn testStartTagIdIsTheFormAttrStringIdentifier() {
+    abstract_layout_test_case::testStartTagIdIsTheFormAttrStringIdentifier(&case());
+}
+
+#[test]
+fn testStartTagKeepsAnExplicitIdFromAttr() {
+    abstract_layout_test_case::testStartTagKeepsAnExplicitIdFromAttr(&case());
+}
+
+#[test]
+fn testStartTagRendersTheFormNameByDefault() {
+    abstract_layout_test_case::testStartTagRendersTheFormNameByDefault(&case());
+}
+
+#[test]
+fn testStartTagWithNameDisabledFromAttr() {
+    abstract_layout_test_case::testStartTagWithNameDisabledFromAttr(&case());
+}
+
+#[test]
+fn testStartTagWithNameOverriddenFromAttr() {
+    abstract_layout_test_case::testStartTagWithNameOverriddenFromAttr(&case());
+}
+
+#[test]
+fn testRowWithRowAttr() {
+    abstract_div_layout_test_case::testRowWithRowAttr(&case());
+}
+
+#[test]
+fn testButtonRowWithRowAttr() {
+    abstract_div_layout_test_case::testButtonRowWithRowAttr(&case());
+}

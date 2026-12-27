@@ -17,9 +17,11 @@ use symfony_web_link::link::Link;
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `final class WebLinkExtension extends AbstractExtension`.
@@ -50,6 +52,24 @@ const FUNCTIONS: [(&str, &str, &str, Option<&str>); 6] = [
 impl WebLinkExtension {
     /// `Symfony\Bridge\Twig\Extension\WebLinkExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WebLinkExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(WebLinkExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &functions(),
+            &[
+                ("link", Declaration::Function("link")),
+                ("preload", Declaration::Function("preload")),
+                ("dnsPrefetch", Declaration::Function("dns_prefetch")),
+                ("preconnect", Declaration::Function("preconnect")),
+                ("prefetch", Declaration::Function("prefetch")),
+                ("prerender", Declaration::Function("prerender")),
+            ],
+        )
+    }
 
     /// `new WebLinkExtension($requestStack)`.
     #[must_use]
@@ -115,26 +135,31 @@ impl WebLinkExtension {
     }
 }
 
+/// `getFunctions()`.
+fn functions() -> Vec<TwigCallable> {
+    FUNCTIONS
+        .iter()
+        .map(|(name, method, function, rel)| {
+            let mut parameters = vec![Parameter::required("uri")];
+            if rel.is_none() {
+                parameters.push(Parameter::required("rel"));
+            }
+            parameters.push(Parameter::array_default("attributes"));
+            TwigCallable::function(name, Some(&format!("{METHOD}{method}"))).rust(
+                &format!("::symfony_twig_bridge::extension::web_link_extension::{function}"),
+                parameters,
+            )
+        })
+        .collect()
+}
+
 impl Extension for WebLinkExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        FUNCTIONS
-            .iter()
-            .map(|(name, method, function, rel)| {
-                let mut parameters = vec![Parameter::required("uri")];
-                if rel.is_none() {
-                    parameters.push(Parameter::required("rel"));
-                }
-                parameters.push(Parameter::array_default("attributes"));
-                TwigCallable::function(name, Some(&format!("{METHOD}{method}"))).rust(
-                    &format!("::symfony_twig_bridge::extension::web_link_extension::{function}"),
-                    parameters,
-                )
-            })
-            .collect()
+        functions()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

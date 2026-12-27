@@ -11,6 +11,12 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/HttpKernelExtensionTest.php
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc"
+)]
+
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -28,6 +34,7 @@ use symfony_http_kernel::fragment::{
 };
 use symfony_twig_bridge::extension::{HttpKernelExtension, HttpKernelRuntime};
 use twig::extension::Extension;
+use twig::{Environment, EnvironmentOptions, Source};
 
 /// The mocked `inline` renderer: its response or exception, once.
 struct Strategy {
@@ -120,6 +127,33 @@ fn testUnknownFragmentRenderer() {
 }
 
 #[test]
+fn testRenderHIncludeIsDeprecatedAtParseTime() {
+    let twig = Environment::with_options(
+        vec![Rc::new(HttpKernelExtension)],
+        EnvironmentOptions {
+            debug: true,
+            ..EnvironmentOptions::default()
+        },
+    )
+    .unwrap();
+
+    let (module, deprecations) = symfony_deprecation_contracts::collect(|| {
+        twig.parse(twig.tokenize(Source::new("{{ render_hinclude(\"/foo\") }}", "index"))?)
+    });
+    module.unwrap();
+
+    assert_eq!(
+        vec![
+            "Since symfony/twig-bridge 8.2: Twig Function \"render_hinclude\" is deprecated; use \"render_esi() or render(), or Symfony UX Turbo\" instead in index at line 1."
+        ],
+        deprecations
+            .iter()
+            .map(|d| String::from_utf8_lossy(&d.message))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
 fn testGenerateFragmentUri() {
     let request_stack = RequestStack::default();
     request_stack.push(Handle::new(Request::create("/").unwrap()));
@@ -145,6 +179,7 @@ fn testGenerateFragmentUri() {
     assert_eq!(
         vec![
             b"render".to_vec(),
+            b"render_hinclude".to_vec(),
             b"render_*".to_vec(),
             b"fragment_uri".to_vec(),
             b"controller".to_vec()
@@ -152,9 +187,9 @@ fn testGenerateFragmentUri() {
         names
     );
 
-    // {{ fragment_uri(controller("Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController::templateAction", {template: "foo.html.twig"})) }}
+    // {{ fragment_uri(controller("Symfony\\Bundle\\TwigBundle\\Controller\\TemplateController::templateAction", {template: "foo.html.twig"})) }}
     let mut controller = HttpKernelExtension::controller(
-        b"Symfony\\Bundle\\FrameworkBundle\\Controller\\TemplateController::templateAction",
+        b"Symfony\\Bundle\\TwigBundle\\Controller\\TemplateController::templateAction",
         php_array! { "template" => "foo.html.twig" },
         PhpArray::new(),
     );
@@ -162,6 +197,6 @@ fn testGenerateFragmentUri() {
         .generate_fragment_uri(&mut controller, false, true, true)
         .unwrap();
 
-    let pattern = Regex::new(r"/_fragment\?(?:_expiration=.+&)?_hash=.+&_path=template%3Dfoo.html.twig%26_format%3Dhtml%26_locale%3Den%26_controller%3DSymfony%255CBundle%255CFrameworkBundle%255CController%255CTemplateController%253A%253AtemplateAction$").unwrap();
+    let pattern = Regex::new(r"/_fragment\?(?:_expiration=.+&)?_hash=.+&_path=template%3Dfoo.html.twig%26_format%3Dhtml%26_locale%3Den%26_controller%3DSymfony%255CBundle%255CTwigBundle%255CController%255CTemplateController%253A%253AtemplateAction$").unwrap();
     assert!(pattern.is_match(&uri.to_string_lossy()));
 }

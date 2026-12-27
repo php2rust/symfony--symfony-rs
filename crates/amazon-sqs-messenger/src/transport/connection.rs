@@ -23,36 +23,41 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use async_aws_core::exception::{EXCEPTION, Error as AwsError, Result as AwsResult};
 use async_aws_core::result::ResultBase;
+use async_aws_core::sts::{GetCallerIdentityRequest, GetCallerIdentityResponse, StsClient};
 use async_aws_core::{Configuration, SharedHttpClient, SharedLogger};
 use async_aws_sqs::SqsClient;
 use async_aws_sqs::enums::{message_system_attribute_name, queue_attribute_name};
 use async_aws_sqs::input::{
     ChangeMessageVisibilityRequest, CreateQueueRequest, DeleteMessageRequest,
-    GetQueueAttributesRequest, GetQueueUrlRequest, ReceiveMessageRequest, SendMessageRequest,
+    GetQueueAttributesRequest, GetQueueUrlRequest, ReceiveMessageRequest, SendMessageBatchRequest,
+    SendMessageRequest,
 };
 use async_aws_sqs::result::{
     CreateQueueResult, GetQueueAttributesResult, GetQueueUrlResult, QueueExistsWaiter,
-    ReceiveMessageResult, SendMessageResult,
+    ReceiveMessageResult, SendMessageBatchResult, SendMessageResult,
 };
-use async_aws_sqs::value_object::{MessageAttributeValue, MessageSystemAttributeValue};
+use async_aws_sqs::value_object::{
+    MessageAttributeValue, MessageSystemAttributeValue, SendMessageBatchRequestEntry,
+};
 use php_value::compare::loose_equals;
 use php_value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
 use php_value::{Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars};
-use sha1::{Digest as _, Sha1};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{
-    ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface,
+    ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface, WrappedList,
 };
 
 const AWS_SQS_FIFO_SUFFIX: &str = ".fifo";
 const MESSAGE_ATTRIBUTE_NAME: &str = "X-Symfony-Messenger";
 
-/// `__METHOD__` of `send()`: the message group of a FIFO message that
-/// names none.
-const SEND_METHOD: &str =
+/// The message group of a FIFO message that names none.
+const DEFAULT_MESSAGE_GROUP_ID: &str =
     "Symfony\\Component\\Messenger\\Bridge\\AmazonSqs\\Transport\\Connection::send";
+const MAX_BATCH_ENTRIES: usize = 10;
+/// The batch payload limit of SQS before it was raised to 1 MiB.
+const MAX_BATCH_SIZE: usize = 262_144;
 
 /// The default endpoint of `DEFAULT_OPTIONS`.
 const DEFAULT_ENDPOINT: &str = "https://sqs.eu-west-1.amazonaws.com";
@@ -112,6 +117,12 @@ pub trait SqsApi: Any + Send + Sync {
     /// `sendMessage($input)`.
     fn send_message(&self, input: &SendMessageRequest) -> AwsResult<SendMessageResult>;
 
+    /// `sendMessageBatch($input)`.
+    fn send_message_batch(
+        &self,
+        input: &SendMessageBatchRequest,
+    ) -> AwsResult<SendMessageBatchResult>;
+
     /// The client, when this is an `SqsClient` (for `==` of connections).
     fn as_sqs_client(&self) -> Option<&SqsClient> {
         None
@@ -157,8 +168,28 @@ impl SqsApi for SqsClient {
         Self::send_message(self, input)
     }
 
+    fn send_message_batch(
+        &self,
+        input: &SendMessageBatchRequest,
+    ) -> AwsResult<SendMessageBatchResult> {
+        Self::send_message_batch(self, input)
+    }
+
     fn as_sqs_client(&self) -> Option<&SqsClient> {
         Some(self)
+    }
+}
+
+/// The method of async-aws's `StsClient` that the connection calls
+/// (upstream's tests mock it on `StsClient`).
+pub trait StsApi: Any + Send + Sync {
+    /// `getCallerIdentity()`.
+    fn get_caller_identity(&self) -> AwsResult<GetCallerIdentityResponse>;
+}
+
+impl StsApi for StsClient {
+    fn get_caller_identity(&self) -> AwsResult<GetCallerIdentityResponse> {
+        Self::get_caller_identity(self, &GetCallerIdentityRequest::default())
     }
 }
 
@@ -230,6 +261,25 @@ pub struct SqsEnvelope {
     pub body: PhpString,
     /// `headers`.
     pub headers: PhpArray,
+    /// `system_attributes`.
+    pub system_attributes: PhpArray,
+}
+
+/// The arguments of [`ConnectionInterface::send`] for one message.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SqsMessage {
+    /// `$body`.
+    pub body: PhpString,
+    /// `$headers`.
+    pub headers: PhpArray,
+    /// `$delay`.
+    pub delay: Option<i64>,
+    /// `$messageGroupId`.
+    pub message_group_id: Option<String>,
+    /// `$messageDeduplicationId`.
+    pub message_deduplication_id: Option<String>,
+    /// `$xrayTraceId`.
+    pub xray_trace_id: Option<String>,
 }
 
 /// What the receiver, the sender and the transport call: the methods of
@@ -285,15 +335,16 @@ pub trait ConnectionInterface: Any + Send + Sync {
     /// # Errors
     ///
     /// As [`ConnectionInterface::get`].
-    fn send(
-        &self,
-        body: &PhpString,
-        headers: &PhpArray,
-        delay: Option<i64>,
-        message_group_id: Option<&str>,
-        message_deduplication_id: Option<&str>,
-        xray_trace_id: Option<&str>,
-    ) -> Result<()>;
+    fn send(&self, message: &SqsMessage) -> Result<()>;
+
+    /// `sendBatch($messages)`: sends messages with as few requests as SQS
+    /// allows, and gives the `TransportException`s that prevented sending
+    /// some of them, by the key of the messages.
+    ///
+    /// # Errors
+    ///
+    /// As [`ConnectionInterface::get`].
+    fn send_batch(&self, messages: &[(Key, SqsMessage)]) -> Result<WrappedList>;
 
     /// `reset()`: the messages fetched and not given out yet go back to
     /// the queue.
@@ -323,6 +374,7 @@ fn default_options() -> PhpArray {
     options.insert("queue_attributes", Value::Null);
     options.insert("queue_tags", Value::Null);
     options.insert("account", Value::Null);
+    options.insert("ssl", Value::Null);
     options.insert("sslmode", Value::Null);
     options.insert("debug", Value::Null);
     options
@@ -465,13 +517,80 @@ fn json_encode(value: &Value) -> String {
         .unwrap_or_default()
 }
 
-/// `sha1($data)`.
-fn sha1(data: &[u8]) -> String {
-    let mut hex = String::with_capacity(40);
-    for byte in Sha1::digest(data) {
+/// `bin2hex(random_bytes(16))`.
+fn unique_id() -> Result<String> {
+    let mut bytes = [0_u8; 16];
+    getrandom::fill(&mut bytes).map_err(|e| {
+        Arc::new(Thrown::new(
+            "Random\\RandomException",
+            PhpString::from(format!("Could not gather sufficient random data: {e}")),
+            0,
+        )) as Throwable
+    })?;
+    let mut hex = String::with_capacity(32);
+    for byte in bytes {
         let _ = write!(hex, "{byte:02x}");
     }
-    hex
+    Ok(hex)
+}
+
+/// `isSslEnabled($options, $scheme)`.
+fn is_ssl_enabled(options: &PhpArray, scheme: &str) -> Result<bool> {
+    let ssl = get(options, "ssl");
+    if ssl.is_null() {
+        // "sslmode=disable" is the legacy spelling of "ssl=false"
+        return Ok(
+            !matches!(get(options, "sslmode"), Value::String(ref mode) if mode.as_bytes() == b"disable"),
+        );
+    }
+
+    filter(
+        &ssl,
+        FILTER_VALIDATE_BOOL,
+        &format!(
+            "Invalid value for the \"ssl\" option of the \"{scheme}\" DSN, expected a boolean."
+        ),
+    )
+    .map(|ssl| ssl.is_truthy())
+}
+
+/// What `SendMessage` and an entry of `SendMessageBatch` share
+/// (`getMessageParameters()`).
+struct MessageParameters {
+    body: String,
+    delay_seconds: Option<i64>,
+    attributes: Vec<(String, MessageAttributeValue)>,
+    system_attributes: Vec<(String, MessageSystemAttributeValue)>,
+    message_group_id: Option<String>,
+    message_deduplication_id: Option<String>,
+}
+
+impl MessageParameters {
+    /// The size SQS counts of the message.
+    fn size(&self) -> usize {
+        self.body.len()
+            + self
+                .attributes
+                .iter()
+                .map(|(name, attribute)| {
+                    name.len()
+                        + attribute.get_data_type().len()
+                        + attribute.get_string_value().unwrap_or_default().len()
+                })
+                .sum::<usize>()
+    }
+
+    fn into_entry(self, id: usize) -> SendMessageBatchRequestEntry {
+        SendMessageBatchRequestEntry {
+            id: id.to_string(),
+            message_body: self.body,
+            delay_seconds: self.delay_seconds,
+            message_attributes: Some(self.attributes),
+            message_system_attributes: Some(self.system_attributes),
+            message_deduplication_id: self.message_deduplication_id,
+            message_group_id: self.message_group_id,
+        }
+    }
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -486,6 +605,7 @@ fn aws(e: AwsError) -> Throwable {
 pub struct Connection {
     configuration: Mutex<PhpArray>,
     client: Arc<dyn SqsApi>,
+    sts_client: Mutex<Option<Arc<dyn StsApi>>>,
     current_response: Mutex<Option<ReceiveMessageResult>>,
     buffer: Mutex<VecDeque<SqsEnvelope>>,
     queue_url: Mutex<Option<String>>,
@@ -541,10 +661,37 @@ impl Connection {
         Ok(Self {
             configuration: Mutex::new(array_replace_recursive(&default_options(), configuration)),
             client,
+            sts_client: Mutex::new(None),
             current_response: Mutex::new(None),
             buffer: Mutex::new(VecDeque::new()),
             queue_url: Mutex::new(queue_url),
         })
+    }
+
+    /// The constructor's `$stsClient`: without one, `new StsClient([])`
+    /// when it is needed.
+    #[must_use]
+    pub fn with_sts_client(self, sts_client: Arc<dyn StsApi>) -> Self {
+        *lock(&self.sts_client) = Some(sts_client);
+        self
+    }
+
+    /// `($this->stsClient ??= new StsClient([]))->getCallerIdentity()->getAccount()`.
+    fn caller_account(&self) -> Result<Option<String>> {
+        let mut sts_client = lock(&self.sts_client);
+        let client = if let Some(client) = sts_client.as_ref() {
+            Arc::clone(client)
+        } else {
+            let client: Arc<dyn StsApi> =
+                Arc::new(StsClient::new(Configuration::default(), None, None, None).map_err(aws)?);
+            Arc::clone(sts_client.insert(client))
+        };
+        drop(sts_client);
+
+        client
+            .get_caller_identity()
+            .and_then(|identity| identity.get_account())
+            .map_err(aws)
     }
 
     /// Creates a connection based on the DSN and options.
@@ -566,7 +713,7 @@ impl Connection {
     /// * `visibility_timeout`: amount of seconds the message won't be visible
     /// * `delete_on_rejection`: Whether to delete message on rejection or allow SQS to handle retries. (Default: true).
     /// * `retry_delay`: amount of seconds the message won't be visible before retry. (Default: 0).
-    /// * `sslmode`: Can be "disable" to use http for a custom endpoint
+    /// * `ssl`: Whether to use https for a custom endpoint (Default: true)
     /// * `auto_setup`: Whether the queue should be created automatically during send / get (Default: true)
     /// * `debug`: Log all HTTP requests and responses as `LoggerInterface::DEBUG` (Default: false)
     ///
@@ -682,12 +829,11 @@ impl Connection {
         let mut is_aws_host = false;
         match host.as_deref() {
             Some(host) if host != "default" => {
-                let scheme =
-                    if string_of(&option("sslmode")) == "disable" && !option("sslmode").is_null() {
-                        "http"
-                    } else {
-                        "https"
-                    };
+                let scheme = if is_ssl_enabled(&options, scheme.as_deref().unwrap_or("sqs"))? {
+                    "https"
+                } else {
+                    "http"
+                };
                 let port_suffix = params
                     .port
                     .filter(|port| *port != 0)
@@ -786,6 +932,9 @@ impl Connection {
                 // SQS limitation
                 max_number_of_messages: Some(fetch_size.min(10)),
                 message_attribute_names: Some(vec!["All".to_owned()]),
+                message_system_attribute_names: Some(vec![
+                    message_system_attribute_name::ALL.to_owned(),
+                ]),
                 wait_time_seconds: self.int_option("wait_time"),
                 ..ReceiveMessageRequest::default()
             };
@@ -847,6 +996,11 @@ impl Connection {
                 id: message.get_receipt_handle().unwrap_or_default().to_owned(),
                 body: PhpString::from(message.get_body().unwrap_or_default()),
                 headers,
+                system_attributes: message
+                    .get_attributes()
+                    .iter()
+                    .map(|(name, value)| (Key::from(name.as_str()), Value::from(value.as_str())))
+                    .collect(),
             });
         }
 
@@ -882,6 +1036,79 @@ impl Connection {
         })?;
         *lock(&self.queue_url) = Some(queue_url.clone());
         Ok(queue_url)
+    }
+
+    /// `getMessageParameters(...$message)`.
+    fn get_message_parameters(&self, message: &SqsMessage) -> Result<MessageParameters> {
+        let mut attributes: Vec<(String, MessageAttributeValue)> = Vec::new();
+        let mut special_headers = PhpArray::new();
+        for (key, value) in message.headers.iter() {
+            let name = key_string(key);
+            if is_special_header(&name) {
+                special_headers.insert(key.clone(), value.clone());
+
+                continue;
+            }
+
+            attributes.push((
+                name,
+                MessageAttributeValue {
+                    data_type: "String".to_owned(),
+                    string_value: Some(string_of(value)),
+                    ..MessageAttributeValue::default()
+                },
+            ));
+        }
+
+        if !special_headers.is_empty() {
+            attributes.push((
+                MESSAGE_ATTRIBUTE_NAME.to_owned(),
+                MessageAttributeValue {
+                    data_type: "String".to_owned(),
+                    string_value: Some(json_encode(&Value::Array(special_headers))),
+                    ..MessageAttributeValue::default()
+                },
+            ));
+        }
+
+        let system_attributes = message
+            .xray_trace_id
+            .iter()
+            .map(|trace_id| {
+                (
+                    message_system_attribute_name::AWSTRACE_HEADER.to_owned(),
+                    MessageSystemAttributeValue {
+                        data_type: "String".to_owned(),
+                        string_value: Some(trace_id.clone()),
+                        ..MessageSystemAttributeValue::default()
+                    },
+                )
+            })
+            .collect();
+
+        let mut parameters = MessageParameters {
+            body: message.body.to_string_lossy().into_owned(),
+            // Maximum delay is 15 minutes. See https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html.
+            delay_seconds: message.delay.map(|delay| delay.min(900)),
+            attributes,
+            system_attributes,
+            message_group_id: message.message_group_id.clone(),
+            message_deduplication_id: None,
+        };
+
+        if is_fifo_queue(&self.queue_name()) {
+            parameters
+                .message_group_id
+                .get_or_insert_with(|| DEFAULT_MESSAGE_GROUP_ID.to_owned());
+            // a unique id by default: deduplicating on the content is up to the queue (ContentBasedDeduplication) or to an explicit id
+            parameters.message_deduplication_id = Some(match &message.message_deduplication_id {
+                Some(id) => id.clone(),
+                None => unique_id()?,
+            });
+            parameters.delay_seconds = None;
+        }
+
+        Ok(parameters)
     }
 
     fn change_message_visibility(&self, id: &str, visibility_timeout: i64) -> Result<()> {
@@ -934,10 +1161,14 @@ impl ConnectionInterface for Connection {
             return Ok(());
         }
 
+        // the queue can still be created when the DSN names the account we are already calling with
         if account.is_some() {
-            return Err(invalid_argument(format!(
-                "The Amazon SQS queue \"{queue_name}\" does not exist (or you don't have permissions on it), and can't be created when an account is provided."
-            )));
+            let caller_account = self.caller_account()?.map_or(Value::Null, Value::from);
+            if !caller_account.identical(&self.option("account")) {
+                return Err(invalid_argument(format!(
+                    "The Amazon SQS queue \"{queue_name}\" does not exist (or you don't have permissions on it), and can't be created when another account is provided."
+                )));
+            }
         }
 
         let mut attributes = string_pairs(&self.option("queue_attributes"));
@@ -1043,92 +1274,113 @@ impl ConnectionInterface for Connection {
             .map_or(0, |(_, count)| ops::to_int(&Value::from(count.as_str()))))
     }
 
-    fn send(
-        &self,
-        body: &PhpString,
-        headers: &PhpArray,
-        delay: Option<i64>,
-        message_group_id: Option<&str>,
-        message_deduplication_id: Option<&str>,
-        xray_trace_id: Option<&str>,
-    ) -> Result<()> {
+    fn send(&self, message: &SqsMessage) -> Result<()> {
         if self.option("auto_setup").is_truthy() {
             self.setup()?;
         }
 
-        let mut parameters = SendMessageRequest {
-            queue_url: Some(self.get_queue_url()?),
-            message_body: Some(body.to_string_lossy().into_owned()),
-            message_attributes: Some(Vec::new()),
-            message_system_attributes: Some(Vec::new()),
-            ..SendMessageRequest::default()
-        };
-
-        if let Some(delay) = delay {
-            // Maximum delay is 15 minutes. See https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html.
-            parameters.delay_seconds = Some(delay.min(900));
-        }
-
-        let mut attributes: Vec<(String, MessageAttributeValue)> = Vec::new();
-        let mut special_headers = PhpArray::new();
-        for (key, value) in headers.iter() {
-            let name = key_string(key);
-            if is_special_header(&name) {
-                special_headers.insert(key.clone(), value.clone());
-
-                continue;
-            }
-
-            attributes.push((
-                name,
-                MessageAttributeValue {
-                    data_type: "String".to_owned(),
-                    string_value: Some(string_of(value)),
-                    ..MessageAttributeValue::default()
-                },
-            ));
-        }
-
-        if !special_headers.is_empty() {
-            attributes.push((
-                MESSAGE_ATTRIBUTE_NAME.to_owned(),
-                MessageAttributeValue {
-                    data_type: "String".to_owned(),
-                    string_value: Some(json_encode(&Value::Array(special_headers))),
-                    ..MessageAttributeValue::default()
-                },
-            ));
-        }
-        parameters.message_attributes = Some(attributes);
-
-        if let Some(xray_trace_id) = xray_trace_id {
-            parameters.message_system_attributes = Some(vec![(
-                message_system_attribute_name::AWSTRACE_HEADER.to_owned(),
-                MessageSystemAttributeValue {
-                    data_type: "String".to_owned(),
-                    string_value: Some(xray_trace_id.to_owned()),
-                    ..MessageSystemAttributeValue::default()
-                },
-            )]);
-        }
-
-        if is_fifo_queue(&self.queue_name()) {
-            parameters.message_group_id = Some(message_group_id.unwrap_or(SEND_METHOD).to_owned());
-            parameters.message_deduplication_id = Some(message_deduplication_id.map_or_else(
-                || {
-                    let mut data = PhpArray::new();
-                    data.insert("body", Value::String(body.clone()));
-                    data.insert("headers", Value::Array(headers.clone()));
-                    sha1(json_encode(&Value::Array(data)).as_bytes())
-                },
-                str::to_owned,
-            ));
-            parameters.delay_seconds = None;
-        }
-
-        let result = self.client.send_message(&parameters).map_err(aws)?;
+        let queue_url = self.get_queue_url()?;
+        let parameters = self.get_message_parameters(message)?;
+        let result = self
+            .client
+            .send_message(&SendMessageRequest {
+                queue_url: Some(queue_url),
+                message_body: Some(parameters.body),
+                delay_seconds: parameters.delay_seconds,
+                message_attributes: Some(parameters.attributes),
+                message_system_attributes: Some(parameters.system_attributes),
+                message_deduplication_id: parameters.message_deduplication_id,
+                message_group_id: parameters.message_group_id,
+                ..SendMessageRequest::default()
+            })
+            .map_err(aws)?;
         result.base().resolve(None).map_err(aws)?;
         Ok(())
+    }
+
+    fn send_batch(&self, messages: &[(Key, SqsMessage)]) -> Result<WrappedList> {
+        if self.option("auto_setup").is_truthy() {
+            self.setup()?;
+        }
+
+        let queue_url = self.get_queue_url()?;
+        let mut batches: Vec<Vec<(Key, MessageParameters)>> = Vec::new();
+        let mut batch: Vec<(Key, MessageParameters)> = Vec::new();
+        let mut batch_size = 0;
+
+        for (key, message) in messages {
+            let entry = self.get_message_parameters(message)?;
+            let size = entry.size();
+
+            if !batch.is_empty()
+                && (batch.len() == MAX_BATCH_ENTRIES || MAX_BATCH_SIZE < batch_size + size)
+            {
+                batches.push(std::mem::take(&mut batch));
+                batch_size = 0;
+            }
+
+            batch.push((key.clone(), entry));
+            batch_size += size;
+        }
+
+        batches.push(batch);
+        let mut exceptions = WrappedList::new();
+        let mut batches = batches.into_iter();
+
+        while let Some(batch) = batches.next() {
+            let (keys, parameters): (Vec<Key>, Vec<MessageParameters>) = batch.into_iter().unzip();
+            let input = SendMessageBatchRequest {
+                queue_url: Some(queue_url.clone()),
+                entries: Some(
+                    parameters
+                        .into_iter()
+                        .enumerate()
+                        .map(|(id, entry)| entry.into_entry(id))
+                        .collect(),
+                ),
+                ..SendMessageBatchRequest::default()
+            };
+
+            let failed = self
+                .client
+                .send_message_batch(&input)
+                .and_then(|result| result.get_failed());
+            let failures = match failed {
+                Ok(failures) => failures,
+                Err(e) => {
+                    // the next requests are likely to fail the same way, like when SQS cannot be reached
+                    let e = MessengerException::new(ExceptionClass::Transport, e.get_message())
+                        .with_previous(aws(e))
+                        .into_throwable();
+                    exceptions.extend(
+                        keys.into_iter()
+                            .chain(batches.flatten().map(|(key, _)| key))
+                            .map(|key| (key, Arc::clone(&e))),
+                    );
+
+                    break;
+                }
+            };
+
+            for failure in failures {
+                let key = failure
+                    .get_id()
+                    .parse()
+                    .ok()
+                    .and_then(|id: usize| keys.get(id));
+                if let Some(key) = key {
+                    let reason = failure
+                        .get_message()
+                        .map_or_else(String::new, |message| format!(": {message}"));
+                    exceptions.push((
+                        key.clone(),
+                        transport(format!("{}{reason}", failure.get_code())),
+                    ));
+                }
+            }
+        }
+
+        Ok(exceptions)
     }
 
     fn reset(&self) -> Result<()> {

@@ -1,6 +1,6 @@
 //! Port of Symfony\Bridge\Twig\Extension\SerializerExtension.php and
-//! SerializerRuntime.php: the `serialize` filter, on the runtime that
-//! holds the serializer.
+//! SerializerRuntime.php: the `normalize` and `serialize` filters, on the
+//! runtime that holds the serializer.
 //!
 //! The runtime comes from the environment's runtime loaders, under
 //! [`SerializerRuntime::CLASS`]. What the serializer throws is the
@@ -9,6 +9,8 @@
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/twig-bridge Extension/SerializerExtension.php Extension/SerializerRuntime.php
+
+pub mod definition;
 
 use std::any::Any;
 use std::fmt;
@@ -19,7 +21,6 @@ use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::runtime::{Call, R};
-use twig::util::callable_arguments::Parameter;
 
 use crate::php;
 
@@ -27,11 +28,13 @@ use crate::php;
 #[derive(Debug, Default)]
 pub struct SerializerExtension;
 
-const SERIALIZE: &str = "[Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime, serialize]";
+const NORMALIZER_INTERFACE: &str =
+    "Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface";
+const SERIALIZER_INTERFACE: &str = "Symfony\\Component\\Serializer\\SerializerInterface";
 
 impl SerializerExtension {
     /// `Symfony\Bridge\Twig\Extension\SerializerExtension`.
-    pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\SerializerExtension";
+    pub const CLASS: &str = definition::CLASS;
 }
 
 impl Extension for SerializerExtension {
@@ -40,14 +43,7 @@ impl Extension for SerializerExtension {
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
-        vec![TwigCallable::filter("serialize", Some(SERIALIZE)).rust(
-            "::symfony_twig_bridge::extension::serializer_extension::serialize",
-            vec![
-                Parameter::required("data"),
-                Parameter::with_default("format", twig::node::Attr::Str(b"json".to_vec())),
-                Parameter::array_default("context"),
-            ],
-        )]
+        definition::filters()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {
@@ -70,19 +66,49 @@ impl SerializerRuntime {
     /// `Symfony\Bridge\Twig\Extension\SerializerRuntime`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime";
 
-    /// `new SerializerRuntime($serializer)`: `None` when the component
-    /// is not a `SerializerInterface`.
+    /// `new SerializerRuntime($serializer)`: `None` when the component is
+    /// neither a `SerializerInterface` nor a `NormalizerInterface`.
     #[must_use]
     pub fn new(serializer: Component) -> Option<Self> {
-        serializer.as_serializer()?;
+        if serializer.as_serializer().is_none() && serializer.as_normalizer().is_none() {
+            return None;
+        }
         Some(Self { serializer })
+    }
+
+    /// `normalize($data, $format, $context)`.
+    ///
+    /// # Errors
+    ///
+    /// A `\LogicException` when the serializer is no `NormalizerInterface`,
+    /// and what it throws, as the template's exception.
+    pub fn normalize(
+        &self,
+        data: &Value,
+        format: Option<&str>,
+        context: &PhpArray,
+    ) -> Result<Value, Error> {
+        let Some(normalizer) = self.serializer.as_normalizer() else {
+            return Err(self.requires("normalize", NORMALIZER_INTERFACE));
+        };
+        normalizer
+            .normalize(data, format, context)
+            .map_err(|e| Error::exception(e.class_name(), e.get_message().as_bytes()))
+    }
+
+    fn requires(&self, filter: &str, interface: &str) -> Error {
+        Error::logic(format!(
+            "The \"{filter}\" filter requires a serializer implementing \"{interface}\", but \"{}\" does not.",
+            self.serializer.debug_type()
+        ))
     }
 
     /// `serialize($data, $format, $context)`.
     ///
     /// # Errors
     ///
-    /// What the serializer throws, as the template's exception.
+    /// A `\LogicException` when the serializer is no `SerializerInterface`,
+    /// and what it throws, as the template's exception.
     pub fn serialize(
         &self,
         data: &Value,
@@ -90,15 +116,38 @@ impl SerializerRuntime {
         context: &PhpArray,
     ) -> Result<PhpString, Error> {
         let Some(serializer) = self.serializer.as_serializer() else {
-            return Err(Error::exception(
-                "Error",
-                "Call to undefined method SerializerInterface::serialize()",
-            ));
+            return Err(self.requires("serialize", SERIALIZER_INTERFACE));
         };
         serializer
             .serialize(data, format, context)
             .map_err(|e| Error::exception(e.class_name(), e.get_message().as_bytes()))
     }
+}
+
+/// `normalize`: `normalize()` on the runtime.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn normalize(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str = "Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime::normalize";
+    let runtime = call
+        .env
+        .runtime_of::<SerializerRuntime>(SerializerRuntime::CLASS)?;
+    let data = arguments.first().cloned().unwrap_or_default();
+    let format = match arguments.get(1) {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(php::string(value, METHOD, 2, "format")?),
+    };
+    let context = match arguments.get(2) {
+        None => PhpArray::new(),
+        Some(value) => php::array(value, METHOD, 3, "context")?,
+    };
+    runtime.normalize(
+        &data,
+        format.as_ref().map(PhpString::to_string_lossy).as_deref(),
+        &context,
+    )
 }
 
 /// `serialize`: `serialize()` on the runtime.

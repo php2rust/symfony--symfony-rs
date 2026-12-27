@@ -3,6 +3,7 @@
 //! Upstream: symfony/doctrine-messenger Tests/Transport/DoctrineReceiverTest.php
 
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use php_value::{PhpArray, Value};
 use php2rust_doctrine_dbal::Exception as DbalException;
@@ -19,7 +20,7 @@ use symfony_messenger::transport::serialization::SerializerInterface;
 
 use crate::support::{
     DUMMY_MESSAGE, Expect, MockConnection, MockDbal, MockSerializer, assert_object_equals,
-    create_serializer, dbal_exception, dummy, list_of, map, runtime_exception, std_class,
+    create_serializer, dbal_exception, dummy, list_of, lock, map, runtime_exception, std_class,
 };
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
@@ -236,7 +237,7 @@ fn testAllReplacesExistingTransportMessageIdStamps() {
 
     let connection = Arc::new(MockConnection::new());
     connection.on(
-        "findAll",
+        "findAllInBatches",
         Expect::once().returns(list_of(vec![
             create_retried_doctrine_envelope(),
             create_retried_doctrine_envelope(),
@@ -453,4 +454,197 @@ fn testAckThrowsWhenTheConnectionKeepsDeadlocking() {
     };
     assert!(e.is_a(TRANSPORT_EXCEPTION));
     assert!(Arc::ptr_eq(&deadlock_exception, &e.previous().unwrap()));
+}
+
+#[test]
+fn testAllWithoutLimitReadsTheMessagesInBatches() {
+    let Value::Array(doctrine_envelope) = create_doctrine_envelope() else {
+        unreachable!()
+    };
+    let rows = [1, 2, 3].map(|id| {
+        let mut row = doctrine_envelope.clone();
+        row.insert("id", Value::Int(id));
+        Value::Array(row)
+    });
+    let connection = Arc::new(MockConnection::new());
+    connection.on("findAll", Expect::never());
+    connection.on(
+        "findAllInBatches",
+        Expect::once().returns(list_of(rows.to_vec())),
+    );
+
+    let envelope = receiver(&connection, create_serializer())
+        .all_lazily(None)
+        .next()
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        &Value::Int(1),
+        envelope
+            .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+            .unwrap()
+            .get_id()
+    );
+    assert_eq!(1, connection.batch_reads.load(Ordering::Relaxed));
+}
+
+#[test]
+fn testAllThrowsATransportExceptionWhenABatchCannotBeRead() {
+    let exception = create_access_denied();
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "findAllInBatches",
+        Expect::once().returns(list_of(vec![create_doctrine_envelope()])),
+    );
+    *lock(&connection.batch_error) = Some(Arc::clone(&exception));
+
+    let Err(e) = receiver(&connection, create_serializer()).all(None) else {
+        panic!("A TransportException should have been thrown.");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+    assert!(Arc::ptr_eq(&exception, &e.previous().unwrap()));
+}
+
+/// `createConnectionLoss()`.
+fn create_connection_loss() -> Throwable {
+    dbal_exception(
+        DbalException::CONNECTION_EXCEPTION_DRIVER,
+        "SQLSTATE[08006] [7] connection to server failed: Connection refused",
+    )
+}
+
+/// `createDbalClosedConnectionLoss()`.
+fn create_dbal_closed_connection_loss() -> Throwable {
+    dbal_exception(
+        DbalException::CONNECTION_LOST,
+        "SQLSTATE[HY000]: General error: 7 FATAL:  terminating connection due to administrator command",
+    )
+}
+
+/// `createAccessDenied()`.
+fn create_access_denied() -> Throwable {
+    dbal_exception(
+        DbalException::CONNECTION_EXCEPTION_DRIVER,
+        "SQLSTATE[42000]: Syntax error or access violation: 1142 SELECT command denied to user 'app'@'localhost' for table 'messenger_messages'",
+    )
+}
+
+/// `new TransportException($message, 0, $previous)`.
+fn transport_exception(message: &str, previous: Throwable) -> Throwable {
+    MessengerException::new(ExceptionClass::Transport, message)
+        .with_previous(previous)
+        .into_throwable()
+}
+
+#[test]
+fn testGetClosesALostConnectionBeforeThrowing() {
+    let exception = create_connection_loss();
+    let connection = Arc::new(MockConnection::new());
+    connection.on("get", Expect::any().throws(Arc::clone(&exception)));
+    connection.on("closeIfDisconnected", Expect::once().returns(true));
+
+    let Err(e) = receiver(&connection, create_serializer()).get(None) else {
+        panic!("The lost connection must be reported.");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+    assert!(Arc::ptr_eq(&exception, &e.previous().unwrap()));
+}
+
+/// A connection whose `method` throws `exception`, then works, and whose
+/// `closeIfDisconnected()` gives `closed` in turn.
+fn lost_connection(
+    method: &str,
+    exception: Throwable,
+    closed: &'static [bool],
+) -> Arc<MockConnection> {
+    let connection = Arc::new(MockConnection::new());
+    let mut exception = Some(exception);
+    connection.on(
+        method,
+        Expect::exactly(2)
+            .with(vec![Value::from("1")])
+            .callback(move |_| exception.take().map_or(Ok(Value::Bool(true)), Err)),
+    );
+    let mut answers = closed.iter();
+    connection.on(
+        "closeIfDisconnected",
+        Expect::exactly(closed.len()).callback(move |_| Ok(Value::Bool(*answers.next().unwrap()))),
+    );
+    connection
+}
+
+#[test]
+fn testAckIsReplayedOnceTheDatabaseIsBack() {
+    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    // Lost, still down after one second, back after two.
+    let connection = lost_connection(
+        "ack",
+        transport_exception("Connection lost", create_connection_loss()),
+        &[true, true, false],
+    );
+
+    receiver(&connection, create_serializer())
+        .ack(&received_envelope())
+        .unwrap();
+
+    assert_eq!(1_000_000_002, php_value::clock::time());
+}
+
+#[test]
+fn testAckIsReplayedWhenDbalAlreadyReopenedTheLostConnection() {
+    let connection = lost_connection(
+        "ack",
+        transport_exception("Connection lost", create_dbal_closed_connection_loss()),
+        &[false],
+    );
+
+    receiver(&connection, create_serializer())
+        .ack(&received_envelope())
+        .unwrap();
+}
+
+/// `ack()` throws `exception`, which the only call of the connection threw.
+fn assert_ack_throws(exception: &Throwable, closed: bool) {
+    let connection = Arc::new(MockConnection::new());
+    connection.on("ack", Expect::once().throws(Arc::clone(exception)));
+    connection.on("closeIfDisconnected", Expect::any().returns(closed));
+
+    let Err(e) = receiver(&connection, create_serializer()).ack(&received_envelope()) else {
+        panic!("The acknowledgement failure must be surfaced.");
+    };
+    assert!(Arc::ptr_eq(exception, &e));
+}
+
+#[test]
+fn testAckIsNotReplayedOnAConnectionErrorWhenTheDatabaseStillAnswers() {
+    assert_ack_throws(
+        &transport_exception("Access denied", create_access_denied()),
+        false,
+    );
+}
+
+#[test]
+fn testAckThrowsWhenTheDatabaseDoesNotComeBack() {
+    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    assert_ack_throws(
+        &transport_exception("Connection lost", create_connection_loss()),
+        true,
+    );
+
+    assert_eq!(1_000_000_005, php_value::clock::time());
+}
+
+#[test]
+fn testRejectIsReplayedOnceTheDatabaseIsBack() {
+    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    let connection = lost_connection(
+        "reject",
+        transport_exception("Connection lost", create_connection_loss()),
+        &[true, false],
+    );
+
+    receiver(&connection, create_serializer())
+        .reject(&received_envelope())
+        .unwrap();
 }

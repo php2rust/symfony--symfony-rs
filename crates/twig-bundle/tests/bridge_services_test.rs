@@ -282,7 +282,7 @@ fn the_serializer_extension_and_runtime_have_constructors() {
     .map_err(|e| e.to_string())
     .err();
     assert_eq!(
-        Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime::__construct(): Argument #1 ($serializer) must be of type Symfony\\Component\\Serializer\\SerializerInterface, null given".to_owned()),
+        Some("TypeError: Symfony\\Bridge\\Twig\\Extension\\SerializerRuntime::__construct(): Argument #1 ($serializer) must be of type Symfony\\Component\\Serializer\\SerializerInterface|Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface, null given".to_owned()),
         refused
     );
 }

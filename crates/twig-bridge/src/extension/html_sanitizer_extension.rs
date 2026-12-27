@@ -20,9 +20,11 @@ pub use symfony_form::extension::html_sanitizer::{HtmlSanitizerInterface, Saniti
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 
 use self::definition::SANITIZE;
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `final class HtmlSanitizerExtension extends AbstractExtension`.
@@ -42,6 +44,17 @@ impl fmt::Debug for HtmlSanitizerExtension {
 impl HtmlSanitizerExtension {
     /// `HtmlSanitizerExtension::class`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(HtmlSanitizerExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &definition::filters(),
+            &[("sanitize", Declaration::HtmlFilter("sanitize_html"))],
+        )
+    }
 
     /// `new HtmlSanitizerExtension($sanitizers, $defaultSanitizer)`
     /// (`'default'` when `None`).

@@ -6,5 +6,8 @@ license = "MIT"
 publish = false
 description = "ext-mongodb's MongoDB\\Driver\\Manager over MongoDB's wire protocol, for the Symfony ports"
 
+[dependencies]
+getrandom = "0.4.3"
+
 [lints]
 workspace = true

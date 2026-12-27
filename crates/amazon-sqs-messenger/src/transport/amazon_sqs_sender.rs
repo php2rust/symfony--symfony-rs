@@ -6,17 +6,21 @@
 
 use std::sync::Arc;
 
+use async_aws_core::SharedLogger;
 use php_value::{Key, PhpArray, PhpString, Value, base64, ops};
+use psr_log::ContextValue;
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::Result;
+use symfony_messenger::exception::{BatchSendFailedException, Result};
 use symfony_messenger::stamp::DelayStamp;
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 
+use super::amazon_sqs_fair_queue_stamp::AmazonSqsFairQueueStamp;
 use super::amazon_sqs_fifo_stamp::AmazonSqsFifoStamp;
 use super::amazon_sqs_receiver::wrap_async_aws;
 use super::amazon_sqs_xray_trace_header_stamp::AmazonSqsXrayTraceHeaderStamp;
-use super::connection::ConnectionInterface;
+use super::connection::{ConnectionInterface, SqsMessage};
+use super::sender_stamps::register_classes;
 
 /// Whether `preg_match('/[^\x20-\x{D7FF}\xA\xD\x9\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
 /// $body)` matches: a character SQS refuses in a message body. A body that
@@ -37,6 +41,7 @@ fn has_invalid_character(body: &[u8]) -> bool {
 pub struct AmazonSqsSender {
     connection: Arc<dyn ConnectionInterface>,
     serializer: Arc<dyn SerializerInterface>,
+    logger: Option<SharedLogger>,
 }
 
 impl AmazonSqsSender {
@@ -48,28 +53,24 @@ impl AmazonSqsSender {
         connection: Arc<dyn ConnectionInterface>,
         serializer: Arc<dyn SerializerInterface>,
     ) -> Self {
+        register_classes();
         Self {
             connection,
             serializer,
+            logger: None,
         }
     }
 
-    /// `complyWithAmazonSqsRequirements($encodedMessage)`: the body, in
-    /// base64 when SQS would refuse it.
-    ///
-    /// See <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html>.
-    fn comply_with_amazon_sqs_requirements(body: PhpString) -> PhpString {
-        if has_invalid_character(body.as_bytes()) {
-            return PhpString::from(base64::encode(body.as_bytes()));
-        }
-
-        body
+    /// The constructor's `$logger`.
+    #[must_use]
+    pub fn with_logger(mut self, logger: Option<SharedLogger>) -> Self {
+        self.logger = logger;
+        self
     }
-}
 
-impl SenderInterface for AmazonSqsSender {
-    fn send(&self, envelope: Envelope) -> Result<Envelope> {
-        let encoded_message = self.serializer.encode(&envelope)?;
+    /// `getMessage($envelope)`.
+    fn get_message(&self, envelope: &Envelope) -> Result<SqsMessage> {
+        let encoded_message = self.serializer.encode(envelope)?;
         let body = encoded_message
             .get(&Key::from("body"))
             .and_then(|body| ops::to_string(body).ok())
@@ -91,34 +92,103 @@ impl SenderInterface for AmazonSqsSender {
             .map(|stamp| (stamp.get_delay() as f64 / 1000.0).ceil() as i64);
 
         let fifo = envelope.last_of::<AmazonSqsFifoStamp>(AmazonSqsFifoStamp::CLASS);
-        let message_group_id = fifo
+        let mut message_group_id = fifo
             .as_ref()
-            .and_then(AmazonSqsFifoStamp::get_message_group_id);
+            .and_then(|stamp| stamp.get_message_group_id().map(str::to_owned));
         let message_deduplication_id = fifo
             .as_ref()
-            .and_then(AmazonSqsFifoStamp::get_message_deduplication_id);
+            .and_then(|stamp| stamp.get_message_deduplication_id().map(str::to_owned));
 
-        let xray =
-            envelope.last_of::<AmazonSqsXrayTraceHeaderStamp>(AmazonSqsXrayTraceHeaderStamp::CLASS);
-        let xray_trace_id = xray
-            .as_ref()
-            .map(AmazonSqsXrayTraceHeaderStamp::get_trace_id);
+        if let Some(fair) =
+            envelope.last_of::<AmazonSqsFairQueueStamp>(AmazonSqsFairQueueStamp::CLASS)
+        {
+            if fifo.is_none() {
+                message_group_id = Some(fair.get_message_group_id().to_owned());
+            } else if let Some(logger) = &self.logger {
+                logger.debug(
+                    "Ignoring the \"{fair_stamp}\" of message \"{class}\": a \"{fifo_stamp}\" is also present and takes precedence.",
+                    vec![
+                        (
+                            "fair_stamp".to_owned(),
+                            ContextValue::from(Value::from(AmazonSqsFairQueueStamp::CLASS)),
+                        ),
+                        (
+                            "fifo_stamp".to_owned(),
+                            ContextValue::from(Value::from(AmazonSqsFifoStamp::CLASS)),
+                        ),
+                        (
+                            "class".to_owned(),
+                            ContextValue::from(Value::from(envelope.get_message().class())),
+                        ),
+                    ],
+                );
+            }
+        }
 
-        self.connection
-            .send(
-                &body,
-                &headers,
-                delay,
-                message_group_id,
-                message_deduplication_id,
-                xray_trace_id,
-            )
-            .map_err(wrap_async_aws)?;
+        let xray_trace_id = envelope
+            .last_of::<AmazonSqsXrayTraceHeaderStamp>(AmazonSqsXrayTraceHeaderStamp::CLASS)
+            .map(|stamp| stamp.get_trace_id().to_owned());
+
+        Ok(SqsMessage {
+            body,
+            headers,
+            delay,
+            message_group_id,
+            message_deduplication_id,
+            xray_trace_id,
+        })
+    }
+
+    /// `complyWithAmazonSqsRequirements($encodedMessage)`: the body, in
+    /// base64 when SQS would refuse it.
+    ///
+    /// See <https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessage.html>.
+    fn comply_with_amazon_sqs_requirements(body: PhpString) -> PhpString {
+        if has_invalid_character(body.as_bytes()) {
+            return PhpString::from(base64::encode(body.as_bytes()));
+        }
+
+        body
+    }
+}
+
+impl SenderInterface for AmazonSqsSender {
+    fn send(&self, envelope: Envelope) -> Result<Envelope> {
+        let message = self.get_message(&envelope)?;
+        self.connection.send(&message).map_err(wrap_async_aws)?;
 
         Ok(envelope)
     }
 
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+
+    fn as_batch_sender(&self) -> Option<&dyn BatchSenderInterface> {
+        Some(self)
+    }
+}
+
+impl BatchSenderInterface for AmazonSqsSender {
+    fn send_batch(&self, envelopes: KeyedEnvelopes) -> Result<KeyedEnvelopes> {
+        let messages = envelopes
+            .iter()
+            .map(|(key, envelope)| Ok((key.clone(), self.get_message(envelope)?)))
+            .collect::<Result<Vec<_>>>()?;
+
+        let exceptions = self
+            .connection
+            .send_batch(&messages)
+            .map_err(wrap_async_aws)?;
+
+        if !exceptions.is_empty() {
+            let sent = envelopes
+                .into_iter()
+                .filter(|(key, _)| !exceptions.iter().any(|(failed, _)| failed == key))
+                .collect();
+            return Err(BatchSendFailedException::new(sent, exceptions).into_throwable());
+        }
+
+        Ok(envelopes)
     }
 }

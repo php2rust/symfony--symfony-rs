@@ -9,13 +9,17 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
+use async_aws_core::SharedLogger;
+use php_value::Key;
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result};
+use symfony_messenger::exception::{
+    BatchSendFailedException, ExceptionClass, MessengerException, Result,
+};
 use symfony_messenger::stamp::RedeliveryStamp;
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use symfony_messenger::transport::{
     CloseableTransportInterface, SetupableTransportInterface, TransportInterface,
@@ -24,6 +28,7 @@ use symfony_messenger::transport::{
 use super::amazon_sqs_receiver::{AmazonSqsReceiver, wrap_async_aws};
 use super::amazon_sqs_sender::AmazonSqsSender;
 use super::connection::ConnectionInterface;
+use super::sender_stamps::register_classes;
 
 /// A lock already holding `value`, when there is one.
 fn once<T>(value: Option<T>) -> OnceLock<T> {
@@ -41,6 +46,7 @@ pub struct AmazonSqsTransport {
     receiver: OnceLock<Arc<dyn ReceiverInterface>>,
     sender: OnceLock<Arc<dyn SenderInterface>>,
     handle_retries: bool,
+    logger: Option<SharedLogger>,
 }
 
 impl fmt::Debug for AmazonSqsTransport {
@@ -66,13 +72,22 @@ impl AmazonSqsTransport {
         sender: Option<Arc<dyn SenderInterface>>,
         handle_retries: bool,
     ) -> Self {
+        register_classes();
         Self {
             connection,
             serializer: serializer.unwrap_or_else(|| Arc::new(PhpSerializer::new())),
             receiver: once(receiver),
             sender: once(sender),
             handle_retries,
+            logger: None,
         }
+    }
+
+    /// The constructor's `$logger`.
+    #[must_use]
+    pub fn with_logger(mut self, logger: Option<SharedLogger>) -> Self {
+        self.logger = logger;
+        self
     }
 
     /// The transport's connection.
@@ -100,10 +115,10 @@ impl AmazonSqsTransport {
 
     fn get_sender(&self) -> &Arc<dyn SenderInterface> {
         self.sender.get_or_init(|| {
-            Arc::new(AmazonSqsSender::new(
-                Arc::clone(&self.connection),
-                Arc::clone(&self.serializer),
-            ))
+            Arc::new(
+                AmazonSqsSender::new(Arc::clone(&self.connection), Arc::clone(&self.serializer))
+                    .with_logger(self.logger.clone()),
+            )
         })
     }
 
@@ -175,6 +190,42 @@ impl SenderInterface for AmazonSqsTransport {
 
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+
+    fn as_batch_sender(&self) -> Option<&dyn BatchSenderInterface> {
+        Some(self)
+    }
+}
+
+impl BatchSenderInterface for AmazonSqsTransport {
+    fn send_batch(&self, envelopes: KeyedEnvelopes) -> Result<KeyedEnvelopes> {
+        if let Some(sender) = self.get_sender().as_batch_sender()
+            && (self.handle_retries
+                || !envelopes
+                    .iter()
+                    .any(|(_, envelope)| Self::is_redelivered(envelope)))
+        {
+            return sender.send_batch(envelopes);
+        }
+
+        let keys: Vec<Key> = envelopes.iter().map(|(key, _)| key.clone()).collect();
+        let mut sent = KeyedEnvelopes::with_capacity(envelopes.len());
+
+        for (key, envelope) in envelopes {
+            match self.send(envelope) {
+                Ok(envelope) => sent.push((key, envelope)),
+                Err(e) => {
+                    let exceptions = keys
+                        .into_iter()
+                        .skip(sent.len())
+                        .map(|key| (key, Arc::clone(&e)))
+                        .collect();
+                    return Err(BatchSendFailedException::new(sent, exceptions).into_throwable());
+                }
+            }
+        }
+
+        Ok(sent)
     }
 }
 

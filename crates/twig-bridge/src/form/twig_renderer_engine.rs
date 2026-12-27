@@ -1,8 +1,11 @@
 //! Port of Symfony\Bridge\Twig\Form\TwigRendererEngine.php.
 //!
-//! php2rust's Twig has `BlockChain`, so the engine takes upstream's
-//! block chain path (`$useBlockChain` is true): a view's resource is the
-//! chain of its themes, its parent's themes and the default themes.
+//! A view's resource is the chain of its themes, its parent's themes and
+//! the default themes (Twig's `BlockChain`). The lookups of a block
+//! hierarchy walk the chain. A child class that loads resources its own way
+//! (upstream's `loadResourceForBlockName()`) is another
+//! [`ResourceLoader`] on an [`AbstractRendererEngine`], whose lookups are
+//! the cached ones of the parent class.
 //!
 //! The engine holds its environment weakly: the environment holds the
 //! renderer as a runtime, and the renderer holds the engine. A call
@@ -194,6 +197,32 @@ impl TwigRendererEngine {
             .insert(cache_key.to_owned(), Some(Rc::clone(&chain)));
         Ok(Some(chain))
     }
+
+    /// `findHierarchyLevel($chain, $blockNameHierarchy, $hierarchyLevel)`:
+    /// the closest level of a block hierarchy that the chain of the view
+    /// defines a block for, with the chain.
+    fn find_hierarchy_level(
+        &self,
+        view: &FormViewRef,
+        block_name_hierarchy: &[String],
+        hierarchy_level: usize,
+    ) -> Result<Option<(Rc<BlockChain>, usize)>, EngineError> {
+        let env = self.environment()?;
+        let Some(chain) = self.get_chain(&env, &cache_key(view)?, view)? else {
+            return Ok(None);
+        };
+        for (level, block_name) in block_name_hierarchy
+            .iter()
+            .enumerate()
+            .take(hierarchy_level.saturating_add(1))
+            .rev()
+        {
+            if chain.has_block(&env, block_name.as_bytes(), Context::new())? {
+                return Ok(Some((chain, level)));
+            }
+        }
+        Ok(None)
+    }
 }
 
 impl ResourceLoader<Rc<BlockChain>> for TwigRendererEngine {
@@ -254,12 +283,9 @@ impl FormRendererEngineInterface for TwigRendererEngine {
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
     ) -> Result<Option<Rc<BlockChain>>, EngineError> {
-        self.engine.get_resource_for_block_name_hierarchy(
-            self,
-            view,
-            block_name_hierarchy,
-            hierarchy_level,
-        )
+        Ok(self
+            .find_hierarchy_level(view, block_name_hierarchy, hierarchy_level)?
+            .map(|(chain, _)| chain))
     }
 
     fn get_resource_hierarchy_level(
@@ -268,8 +294,9 @@ impl FormRendererEngineInterface for TwigRendererEngine {
         block_name_hierarchy: &[String],
         hierarchy_level: usize,
     ) -> Result<Option<usize>, EngineError> {
-        self.engine
-            .get_resource_hierarchy_level(self, view, block_name_hierarchy, hierarchy_level)
+        Ok(self
+            .find_hierarchy_level(view, block_name_hierarchy, hierarchy_level)?
+            .map(|(_, level)| level))
     }
 
     /// `renderBlock($view, $resource, $blockName, $variables)`: the

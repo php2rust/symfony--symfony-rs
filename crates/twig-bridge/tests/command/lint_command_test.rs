@@ -21,6 +21,8 @@ use regex::Regex;
 use rstest::{fixture, rstest};
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
+use symfony_console::completion::completion_input::CompletionInput;
+use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use symfony_console::env::{getenv, putenv};
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
@@ -422,5 +424,21 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) -
     let tester = CommandCompletionTester::new(create_command()?);
 
     assert_eq!(expected_suggestions, tester.complete(input)?);
+    Ok(())
+}
+
+#[test]
+fn testCompleteFilenames() -> R {
+    let command = create_command()?;
+    let mut command = command.lock();
+    let mut input = CompletionInput::from_tokens(vec!["lint:twig".to_owned()], 1);
+    input.bind(command.get_definition().clone())?;
+    let mut suggestions = CompletionSuggestions::default();
+    command.complete(&input, &mut suggestions)?;
+
+    assert_eq!(
+        Some(PathSuggestion::Paths),
+        suggestions.get_path_suggestion()
+    );
     Ok(())
 }

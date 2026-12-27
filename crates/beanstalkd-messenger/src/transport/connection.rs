@@ -19,8 +19,8 @@
 
 use std::any::Any;
 use std::fmt;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use pheanstalk::contract::{
     DEFAULT_PORT, DEFAULT_PRIORITY, PheanstalkManagerInterface, PheanstalkPublisherInterface,
@@ -138,18 +138,27 @@ pub trait ConnectionInterface: Any + Send + Sync {
     /// `getTube()`.
     fn get_tube(&self) -> String;
 
-    /// `send($body, $headers, $delay, $priority)`: the inserted id. The
-    /// delay is in milliseconds.
+    /// `send($body, $headers, $delay, $priority, $tube, $keepHeaders)`:
+    /// the inserted id.
+    ///
+    /// * `delay`: the delay in milliseconds
+    /// * `priority`: the priority at which the message will be reserved
+    /// * `tube`: the tube to put the message in instead of the configured one
+    /// * `keep_headers`: whether to put the headers in the job even with the
+    ///   `body_only` option
     ///
     /// # Errors
     ///
-    /// A `TransportException`.
+    /// A `TransportException`, or the `\InvalidArgumentException` of an
+    /// invalid tube name.
     fn send(
         &self,
         body: &PhpString,
         headers: &PhpArray,
         delay: i64,
         priority: Option<i64>,
+        tube: Option<&str>,
+        keep_headers: bool,
     ) -> Result<String>;
 
     /// `get()`.
@@ -195,6 +204,9 @@ pub trait ConnectionInterface: Any + Send + Sync {
     ///
     /// As [`ConnectionInterface::ack`].
     fn get_message_priority(&self, id: &str) -> Result<i64>;
+
+    /// `close()`.
+    fn close(&self);
 }
 
 /// `self::DEFAULT_OPTIONS`.
@@ -204,6 +216,7 @@ fn default_options() -> PhpArray {
     options.insert("timeout", Value::Int(0));
     options.insert("ttr", Value::Int(90));
     options.insert("bury_on_reject", Value::Bool(false));
+    options.insert("body_only", Value::Bool(false));
     options
 }
 
@@ -250,6 +263,7 @@ enum Failure {
 }
 
 /// The Beanstalkd connection of the transport.
+#[expect(clippy::struct_excessive_bools, reason = "upstream's properties")]
 pub struct Connection {
     configuration: PhpArray,
     client: Arc<dyn BeanstalkdClient>,
@@ -257,7 +271,8 @@ pub struct Connection {
     timeout: i64,
     ttr: i64,
     bury_on_reject: bool,
-    using_tube: AtomicBool,
+    body_only: bool,
+    used_tube: Mutex<Option<String>>,
     watching_tube: AtomicBool,
     busy: AtomicBool,
 }
@@ -271,7 +286,8 @@ impl fmt::Debug for Connection {
             .field("timeout", &self.timeout)
             .field("ttr", &self.ttr)
             .field("bury_on_reject", &self.bury_on_reject)
-            .field("using_tube", &self.using_tube)
+            .field("body_only", &self.body_only)
+            .field("used_tube", &self.used_tube)
             .field("watching_tube", &self.watching_tube)
             .field("busy", &self.busy)
             .finish()
@@ -290,6 +306,7 @@ impl Connection {
     /// * `timeout`: message reservation timeout (in seconds)
     /// * `ttr`: the message time to run before it is put back in the ready queue (in seconds)
     /// * `bury_on_reject`: bury rejected messages instead of deleting them
+    /// * `body_only`: put only the body of the messages in the jobs and read the jobs as message bodies, retries keep their headers
     ///
     /// # Errors
     ///
@@ -310,9 +327,10 @@ impl Connection {
             timeout: ops::to_int(&option("timeout")),
             ttr: ops::to_int(&option("ttr")),
             bury_on_reject: option("bury_on_reject").is_truthy(),
+            body_only: option("body_only").is_truthy(),
             configuration,
             client,
-            using_tube: AtomicBool::new(false),
+            used_tube: Mutex::new(None),
             watching_tube: AtomicBool::new(false),
             busy: AtomicBool::new(false),
         })
@@ -419,14 +437,47 @@ impl Connection {
         JobId::new(id).map_err(PheanstalkThrowable::throwable)
     }
 
-    fn use_tube(&self) -> std::result::Result<(), PheanstalkError> {
-        if self.using_tube.load(Ordering::SeqCst) {
+    fn used_tube(&self) -> MutexGuard<'_, Option<String>> {
+        self.used_tube
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn use_tube(&self, tube: &TubeName) -> std::result::Result<(), PheanstalkError> {
+        if self.used_tube().as_deref() == Some(tube.value()) {
             return Ok(());
         }
 
-        self.client.use_tube(&self.tube)?;
-        self.using_tube.store(true, Ordering::SeqCst);
+        self.client.use_tube(tube)?;
+        *self.used_tube() = Some(tube.value().to_owned());
         Ok(())
+    }
+
+    /// The data of a job with the headers: `$headersKey` is the name that
+    /// they have in it.
+    fn encode_job(body: &PhpString, headers: &PhpArray, headers_key: &str) -> Result<Vec<u8>> {
+        let mut message = PhpArray::new();
+        message.insert("body", Value::String(body.clone()));
+        message.insert(headers_key, Value::Array(headers.clone()));
+        json::encode(&Value::Array(message), json::JSON_THROW_ON_ERROR, 512)
+            .map_or_else(
+                |failure| match failure {
+                    json::EncodeFailure::Json { error, .. } => Err(Some(error)),
+                    json::EncodeFailure::Thrown(_) => Err(None),
+                },
+                |encoded| encoded.json.ok_or(encoded.error),
+            )
+            .map(|message| message.as_bytes().to_vec())
+            .map_err(|error| {
+                // `\JsonException`: only a string that is not UTF-8 fails here
+                let message = error.map_or(
+                    "Malformed UTF-8 characters, possibly incorrectly encoded",
+                    json::JsonError::message,
+                );
+                let exception: Throwable =
+                    Arc::new(Thrown::new("JsonException", PhpString::from(message), 0));
+                transport(message, exception)
+            })
     }
 
     fn watch_tube(&self) -> std::result::Result<(), PheanstalkError> {
@@ -460,10 +511,7 @@ impl Connection {
         let result = match command() {
             Ok(value) => Ok(value),
             Err(PheanstalkError::Connection { .. }) => {
-                self.client.disconnect();
-
-                self.using_tube.store(false, Ordering::SeqCst);
-                self.watching_tube.store(false, Ordering::SeqCst);
+                self.close();
 
                 let reacquired = match reserved_job_id {
                     None => Ok(()),
@@ -488,7 +536,7 @@ impl Connection {
             Failure::Pheanstalk(exception) if exception.is_pheanstalk_exception() => {
                 if matches!(exception, PheanstalkError::Connection { .. }) {
                     // the next command opens a new session, which uses and watches the "default" tube
-                    self.using_tube.store(false, Ordering::SeqCst);
+                    *self.used_tube() = None;
                     self.watching_tube.store(false, Ordering::SeqCst);
                 }
 
@@ -533,34 +581,31 @@ impl ConnectionInterface for Connection {
         headers: &PhpArray,
         delay: i64,
         priority: Option<i64>,
+        tube: Option<&str>,
+        keep_headers: bool,
     ) -> Result<String> {
-        let mut message = PhpArray::new();
-        message.insert("body", Value::String(body.clone()));
-        message.insert("headers", Value::Array(headers.clone()));
-        let message = json::encode(&Value::Array(message), json::JSON_THROW_ON_ERROR, 512)
-            .map_or_else(
-                |failure| match failure {
-                    json::EncodeFailure::Json { error, .. } => Err(Some(error)),
-                    json::EncodeFailure::Thrown(_) => Err(None),
-                },
-                |encoded| encoded.json.ok_or(encoded.error),
-            )
-            .map_err(|error| {
-                // `\JsonException`: only a string that is not UTF-8 fails here
-                let message = error.map_or(
-                    "Malformed UTF-8 characters, possibly incorrectly encoded",
-                    json::JsonError::message,
-                );
-                let exception: Throwable =
-                    Arc::new(Thrown::new("JsonException", PhpString::from(message), 0));
-                transport(message, exception)
-            })?;
+        let other_tube = tube
+            .map(TubeName::new)
+            .transpose()
+            .map_err(PheanstalkThrowable::throwable)?;
+        let tube = other_tube.as_ref().unwrap_or(&self.tube);
+
+        let message = if self.body_only && !keep_headers {
+            body.as_bytes().to_vec()
+        } else {
+            let headers_key = if self.body_only {
+                "symfony_headers"
+            } else {
+                "headers"
+            };
+            Self::encode_job(body, headers, headers_key)?
+        };
 
         self.with_reconnect(
             || {
-                self.use_tube()?;
+                self.use_tube(tube)?;
                 let job = self.client.put(
-                    message.as_bytes(),
+                    &message,
                     priority.unwrap_or(DEFAULT_PRIORITY),
                     delay / 1000,
                     self.ttr,
@@ -587,6 +632,31 @@ impl ConnectionInterface for Connection {
         };
 
         let beanstalkd_envelope = decode(job.get_data());
+
+        if self.body_only {
+            let (body, headers) = beanstalkd_envelope
+                .as_ref()
+                .filter(|envelope| envelope.len() == 2)
+                .and_then(|envelope| {
+                    match (
+                        envelope.get(&Key::from("body")),
+                        envelope.get(&Key::from("symfony_headers")),
+                    ) {
+                        (Some(Value::String(body)), Some(Value::Array(headers))) => {
+                            Some((body.clone(), headers.clone()))
+                        }
+                        _ => None,
+                    }
+                })
+                .unwrap_or_else(|| (PhpString::from(job.get_data()), PhpArray::new()));
+
+            return Ok(Some(BeanstalkdEnvelope {
+                id: job.get_id().to_owned(),
+                body: Some(body),
+                headers: Some(headers),
+            }));
+        }
+
         let field = |name: &str| {
             beanstalkd_envelope
                 .as_ref()
@@ -611,7 +681,7 @@ impl ConnectionInterface for Connection {
 
         self.with_reconnect(
             || {
-                self.use_tube()?;
+                self.use_tube(&self.tube)?;
                 self.client.delete(&job_id)
             },
             Some(&job_id),
@@ -623,7 +693,7 @@ impl ConnectionInterface for Connection {
 
         self.with_reconnect(
             || {
-                self.use_tube()?;
+                self.use_tube(&self.tube)?;
 
                 if !force_delete && self.bury_on_reject {
                     self.client
@@ -647,7 +717,7 @@ impl ConnectionInterface for Connection {
 
         self.with_reconnect(
             || {
-                self.use_tube()?;
+                self.use_tube(&self.tube)?;
                 self.client.touch(&job_id)
             },
             Some(&job_id),
@@ -657,7 +727,7 @@ impl ConnectionInterface for Connection {
     fn get_message_count(&self) -> Result<i64> {
         self.with_reconnect(
             || {
-                self.use_tube()?;
+                self.use_tube(&self.tube)?;
                 let tube_stats = self.client.stats_tube(&self.tube)?;
 
                 Ok(tube_stats.current_jobs_ready)
@@ -676,5 +746,13 @@ impl ConnectionInterface for Connection {
             },
             None,
         )
+    }
+
+    fn close(&self) {
+        self.client.disconnect();
+
+        // the next command opens a new session, which uses and watches the "default" tube
+        *self.used_tube() = None;
+        self.watching_tube.store(false, Ordering::SeqCst);
     }
 }

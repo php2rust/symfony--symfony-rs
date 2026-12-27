@@ -15,6 +15,7 @@
 //! - `read_timeout`, `write_timeout` and `rpc_timeout` bound each blocking
 //!   call (the shortest of them that is set); `connect_timeout` bounds the
 //!   connection.
+//! - `getReadTimeout()` is the wait of a consumer for its next message.
 //! - The texts of the exceptions are lapin's, in ext-amqp's formats
 //!   ("Server channel error: ...", "Server connection error: ...",
 //!   "Library error: ...").
@@ -23,13 +24,14 @@
 
 use std::collections::VecDeque;
 use std::future::Future;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use lapin::options::{
-    BasicAckOptions, BasicGetOptions, BasicNackOptions, BasicPublishOptions, ConfirmSelectOptions,
-    ExchangeBindOptions, ExchangeDeclareOptions, QueueBindOptions, QueueDeclareOptions,
-    QueuePurgeOptions,
+    BasicAckOptions, BasicConsumeOptions, BasicGetOptions, BasicNackOptions, BasicPublishOptions,
+    BasicQosOptions, ConfirmSelectOptions, ExchangeBindOptions, ExchangeDeclareOptions,
+    QueueBindOptions, QueueDeclareOptions, QueuePurgeOptions,
 };
 use lapin::tcp::{OwnedIdentity, OwnedTLSConfig};
 use lapin::types::{AMQPValue, FieldArray, FieldTable, LongString, ShortString};
@@ -43,9 +45,9 @@ use symfony_messenger::exception::Result;
 
 use crate::ext_amqp::{
     AMQP_AUTOACK, AMQP_AUTODELETE, AMQP_DURABLE, AMQP_EXCLUSIVE, AMQP_IMMEDIATE, AMQP_INTERNAL,
-    AMQP_MANDATORY, AMQP_MULTIPLE, AMQP_NOWAIT, AMQP_PASSIVE, AMQP_REQUEUE, AckCallback,
-    AmqpChannel, AmqpConnection, AmqpEnvelope, AmqpException, AmqpExceptionClass, AmqpExchange,
-    AmqpQueue, NackCallback,
+    AMQP_JUST_CONSUME, AMQP_MANDATORY, AMQP_MULTIPLE, AMQP_NOWAIT, AMQP_PASSIVE, AMQP_REQUEUE,
+    AckCallback, AmqpChannel, AmqpConnection, AmqpEnvelope, AmqpException, AmqpExceptionClass,
+    AmqpExchange, AmqpQueue, ConsumeCallback, NackCallback,
 };
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -111,6 +113,7 @@ struct Credentials {
     channel_max: Option<u16>,
     connect_timeout: Option<f64>,
     call_timeout: Option<f64>,
+    read_timeout: f64,
     connection_name: Option<String>,
     cacert: Option<String>,
     cert: Option<String>,
@@ -189,6 +192,7 @@ impl Credentials {
             verify: credentials
                 .get(&Key::from("verify"))
                 .is_none_or(Value::is_truthy),
+            read_timeout: timeouts[0].unwrap_or_default(),
             tls: port == 5671 || credentials.contains_key(&Key::from("cacert")),
         })
     }
@@ -300,6 +304,7 @@ pub struct LapinConnection {
     credentials: Credentials,
     runtime: Runtime,
     handle: Mutex<Option<Arc<LapinConnectionHandle>>>,
+    read_timeout: Mutex<f64>,
 }
 
 impl LapinConnection {
@@ -321,6 +326,7 @@ impl LapinConnection {
                 )
             })?;
         let call_timeout = credentials.call_timeout.map(Duration::from_secs_f64);
+        let read_timeout = credentials.read_timeout;
         Ok(Self {
             credentials,
             runtime: Runtime {
@@ -328,6 +334,7 @@ impl LapinConnection {
                 call_timeout,
             },
             handle: Mutex::new(None),
+            read_timeout: Mutex::new(read_timeout),
         })
     }
 
@@ -414,6 +421,25 @@ impl AmqpConnection for LapinConnection {
             .as_ref()
             .is_some_and(|handle| handle.status().connected())
     }
+
+    fn is_persistent(&self) -> bool {
+        false
+    }
+
+    fn get_read_timeout(&self) -> f64 {
+        *lock(&self.read_timeout)
+    }
+
+    fn set_read_timeout(&self, timeout: f64) -> Result<()> {
+        if timeout < 0.0 {
+            return Err(exception(
+                AmqpExceptionClass::Connection,
+                "Parameter 'readTimeout' must be greater than or equal to zero.",
+            ));
+        }
+        *lock(&self.read_timeout) = timeout;
+        Ok(())
+    }
 }
 
 /// The publisher confirms of a channel in confirm mode.
@@ -426,11 +452,22 @@ struct Confirms {
     nack: Option<NackCallback>,
 }
 
+/// What a consumer gives: the name of its queue, and a message, the end of
+/// the consumer (`None`) or an error.
+type Consumed = (String, lapin::message::DeliveryResult);
+
+/// The messages that the broker pushed to the consumers of a channel.
+struct Consumers {
+    sender: Sender<Consumed>,
+    receiver: Receiver<Consumed>,
+}
+
 /// `\AMQPChannel` on lapin.
 pub struct LapinChannel {
     connection: Arc<LapinConnection>,
     channel: lapin::Channel,
     confirms: Mutex<Confirms>,
+    consumers: Mutex<Consumers>,
 }
 
 impl LapinChannel {
@@ -444,10 +481,12 @@ impl LapinChannel {
         let channel = connection
             .runtime
             .run(AmqpExceptionClass::Channel, handle.create_channel())?;
+        let (sender, receiver) = mpsc::channel();
         Ok(Self {
             connection,
             channel,
             confirms: Mutex::new(Confirms::default()),
+            consumers: Mutex::new(Consumers { sender, receiver }),
         })
     }
 
@@ -467,6 +506,24 @@ impl AmqpChannel for LapinChannel {
 
     fn get_connection(&self) -> Arc<dyn AmqpConnection> {
         Arc::clone(&self.connection) as Arc<dyn AmqpConnection>
+    }
+
+    fn set_prefetch_count(&self, count: i64) -> Result<()> {
+        self.qos(0, count)
+    }
+
+    fn qos(&self, _size: i64, count: i64) -> Result<()> {
+        // RabbitMQ has no prefetch size: lapin always sends 0
+        let count = u16::try_from(count).map_err(|_| {
+            exception(
+                AmqpExceptionClass::Connection,
+                "Parameter 'prefetchCount' must be between 0 and 65535.",
+            )
+        })?;
+        self.run(
+            AmqpExceptionClass::Channel,
+            self.channel.basic_qos(count, BasicQosOptions::default()),
+        )
     }
 
     fn confirm_select(&self) -> Result<()> {
@@ -648,6 +705,49 @@ impl LapinQueue {
     }
 }
 
+impl LapinQueue {
+    fn register_consumer(&self, flags: i64) -> Result<()> {
+        let name = self.name();
+        let consumer = self.run(self.channel.channel.basic_consume(
+            short(&name),
+            // the broker makes the consumer tag
+            short(""),
+            BasicConsumeOptions {
+                no_ack: has(flags, AMQP_AUTOACK),
+                exclusive: has(flags, AMQP_EXCLUSIVE),
+                ..BasicConsumeOptions::default()
+            },
+            FieldTable::default(),
+        ))?;
+        let sender = lock(&self.channel.consumers).sender.clone();
+        consumer.set_delegate(move |delivery| {
+            // nobody reads the messages of a channel that is gone
+            let _ = sender.send((name.clone(), delivery));
+            std::future::ready(())
+        });
+        Ok(())
+    }
+
+    /// The next message of the channel's consumers, waiting for it at most
+    /// the connection's read timeout (0: without a limit).
+    fn next_delivery(&self) -> Result<Consumed> {
+        let read_timeout = self.channel.connection.get_read_timeout();
+        let consumers = lock(&self.channel.consumers);
+        let delivery = if read_timeout > 0.0 {
+            consumers
+                .receiver
+                .recv_timeout(Duration::from_secs_f64(read_timeout))
+        } else {
+            consumers
+                .receiver
+                .recv()
+                .map_err(|_| RecvTimeoutError::Disconnected)
+        };
+        drop(consumers);
+        delivery.map_err(|_| exception(AmqpExceptionClass::Queue, "Consumer timeout exceed"))
+    }
+}
+
 const fn has(flags: i64, flag: i64) -> bool {
     flags & flag != 0
 }
@@ -730,6 +830,34 @@ impl AmqpQueue for LapinQueue {
             },
         ))?;
         Ok(message.map(|message| envelope(message.delivery)))
+    }
+
+    fn consume(&self, callback: Option<ConsumeCallback<'_>>, flags: i64) -> Result<()> {
+        if !has(flags, AMQP_JUST_CONSUME) {
+            self.register_consumer(flags)?;
+        }
+        let Some(callback) = callback else {
+            return Ok(());
+        };
+
+        loop {
+            let (queue_name, delivery) = self.next_delivery()?;
+            let delivery = match delivery {
+                Ok(Some(delivery)) => delivery,
+                Ok(None) => {
+                    return Err(exception(
+                        AmqpExceptionClass::Connection,
+                        "Library error: the consumer was cancelled",
+                    ));
+                }
+                Err(e) => return Err(amqp_error(AmqpExceptionClass::Queue, &e)),
+            };
+            let queue = Self::new(Arc::clone(&self.channel));
+            queue.set_name(&queue_name);
+            if !callback(envelope(delivery), &queue)? {
+                return Ok(());
+            }
+        }
     }
 
     fn ack(&self, delivery_tag: Option<i64>, flags: i64) -> Result<()> {

@@ -15,7 +15,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 use symfony_form::dependency_injection::services::{extended_types, form_type_extension_value};
@@ -267,11 +267,14 @@ fn register_twig(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
             ServiceObject::<LogoutUrlGenerator>::of,
         )?;
+        let csrf_field_attr = array(arguments, LogoutUrlExtension::CLASS, 1, "csrfFieldAttr")?;
         Ok(ExtensionObject::value(
             LogoutUrlExtension::CLASS,
             move || {
-                let extension: Rc<dyn Extension> =
-                    Rc::new(LogoutUrlExtension::new(Arc::clone(&generator)));
+                let extension: Rc<dyn Extension> = Rc::new(
+                    LogoutUrlExtension::new(Arc::clone(&generator))
+                        .with_csrf_field_attr(csrf_field_attr.clone()),
+                );
                 Ok(extension)
             },
         ))
@@ -293,15 +296,28 @@ fn register_twig(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Http\\Impersonate\\ImpersonateUrlGenerator",
             ServiceObject::<ImpersonateUrlGenerator>::of,
         )?;
+        let csrf_field_attr = array(arguments, SecurityExtension::CLASS, 2, "csrfFieldAttr")?;
         Ok(ExtensionObject::value(
             SecurityExtension::CLASS,
             move || {
-                let extension: Rc<dyn Extension> = Rc::new(SecurityExtension::new(
-                    checker.clone().map(SecurityChecker::with_user_checker),
-                    generator.clone(),
-                ));
+                let extension: Rc<dyn Extension> = Rc::new(
+                    SecurityExtension::new(
+                        checker.clone().map(SecurityChecker::with_guest_checker),
+                        generator.clone(),
+                    )
+                    .with_csrf_field_attr(csrf_field_attr.clone()),
+                );
                 Ok(extension)
             },
         ))
     });
+}
+
+/// An `array` argument that is `[]` by default.
+fn array(arguments: &PhpArray, class: &str, position: i64, name: &str) -> Result<PhpArray> {
+    match argument(arguments, position, name) {
+        Value::Null => Ok(PhpArray::new()),
+        Value::Array(array) => Ok(array),
+        given => Err(type_error(class, position, name, "array", &given)),
+    }
 }

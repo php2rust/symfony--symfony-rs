@@ -1,0 +1,35 @@
+[package]
+name = "symfony-amp-sql-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/amp-sql-messenger: an SQL transport of symfony/messenger without the Doctrine configuration"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[features]
+# Upstream needs amphp/mysql for the `amp-mysql` DSNs and amphp/postgres for
+# the `amp-postgres` DSNs, and says so without them; so do these features.
+mysql = ["php2rust-doctrine-dbal/pdo_mysql"]
+postgres = ["php2rust-doctrine-dbal/pdo_pgsql"]
+
+[dependencies]
+php-value = { workspace = true }
+# The drivers of the SQLite, MySQL and PostgreSQL connections (what
+# amphp/sql and its drivers are for upstream).
+php2rust-doctrine-dbal = { workspace = true }
+symfony-error-handler = { path = "../error-handler" }
+symfony-messenger = { path = "../messenger" }
+
+[dev-dependencies]
+getrandom = "0.4"
+rstest = "0.26.1"
+
+[lints]
+workspace = true

@@ -14,9 +14,11 @@ use symfony_asset::exception::Error as AssetError;
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `final class AssetExtension extends AbstractExtension`.
@@ -36,6 +38,20 @@ const GET_ASSET_VERSION: &str = "Symfony\\Bridge\\Twig\\Extension\\AssetExtensio
 impl AssetExtension {
     /// `Symfony\Bridge\Twig\Extension\AssetExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\AssetExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(AssetExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &functions(),
+            &[
+                ("getAssetUrl", Declaration::Function("asset")),
+                ("getAssetVersion", Declaration::Function("asset_version")),
+            ],
+        )
+    }
 
     /// `new AssetExtension($packages)`.
     #[must_use]
@@ -77,28 +93,33 @@ impl AssetExtension {
     }
 }
 
+/// `getFunctions()`.
+fn functions() -> Vec<TwigCallable> {
+    let parameters = || {
+        vec![
+            Parameter::required("path"),
+            Parameter::optional_null("packageName"),
+        ]
+    };
+    vec![
+        TwigCallable::function("asset", Some(GET_ASSET_URL)).rust(
+            "::symfony_twig_bridge::extension::asset_extension::asset",
+            parameters(),
+        ),
+        TwigCallable::function("asset_version", Some(GET_ASSET_VERSION)).rust(
+            "::symfony_twig_bridge::extension::asset_extension::asset_version",
+            parameters(),
+        ),
+    ]
+}
+
 impl Extension for AssetExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        let parameters = || {
-            vec![
-                Parameter::required("path"),
-                Parameter::optional_null("packageName"),
-            ]
-        };
-        vec![
-            TwigCallable::function("asset", Some(GET_ASSET_URL)).rust(
-                "::symfony_twig_bridge::extension::asset_extension::asset",
-                parameters(),
-            ),
-            TwigCallable::function("asset_version", Some(GET_ASSET_VERSION)).rust(
-                "::symfony_twig_bridge::extension::asset_extension::asset_version",
-                parameters(),
-            ),
-        ]
+        functions()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

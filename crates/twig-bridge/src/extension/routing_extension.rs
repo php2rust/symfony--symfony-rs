@@ -13,10 +13,12 @@ use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::node::{Node, NodeClass};
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `Symfony\Bridge\Twig\Extension\RoutingExtension`.
@@ -36,6 +38,26 @@ const GET_URL: &str = "Symfony\\Bridge\\Twig\\Extension\\RoutingExtension::getUr
 impl RoutingExtension {
     /// `Symfony\Bridge\Twig\Extension\RoutingExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\RoutingExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(RoutingExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &functions(),
+            &[
+                (
+                    "getPath",
+                    Declaration::FunctionWithSafeCallback("path", is_url_generation_safe),
+                ),
+                (
+                    "getUrl",
+                    Declaration::FunctionWithSafeCallback("url", is_url_generation_safe),
+                ),
+            ],
+        )
+    }
 
     /// `new RoutingExtension($generator)`.
     #[must_use]
@@ -130,33 +152,38 @@ fn is_url_generation_safe(args_node: &Node) -> Option<Vec<Vec<u8>>> {
     Some(RoutingExtension::is_url_generation_safe(args_node))
 }
 
+/// `getFunctions()`.
+fn functions() -> Vec<TwigCallable> {
+    let parameters = |flag: &str| {
+        vec![
+            Parameter::required("name"),
+            Parameter::array_default("parameters"),
+            Parameter::with_default(flag, twig::node::Attr::Bool(false)),
+        ]
+    };
+    vec![
+        TwigCallable::function("url", Some(GET_URL))
+            .rust(
+                "::symfony_twig_bridge::extension::routing_extension::url",
+                parameters("schemeRelative"),
+            )
+            .safe_callback(is_url_generation_safe),
+        TwigCallable::function("path", Some(GET_PATH))
+            .rust(
+                "::symfony_twig_bridge::extension::routing_extension::path",
+                parameters("relative"),
+            )
+            .safe_callback(is_url_generation_safe),
+    ]
+}
+
 impl Extension for RoutingExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        let parameters = |flag: &str| {
-            vec![
-                Parameter::required("name"),
-                Parameter::array_default("parameters"),
-                Parameter::with_default(flag, twig::node::Attr::Bool(false)),
-            ]
-        };
-        vec![
-            TwigCallable::function("url", Some(GET_URL))
-                .rust(
-                    "::symfony_twig_bridge::extension::routing_extension::url",
-                    parameters("schemeRelative"),
-                )
-                .safe_callback(is_url_generation_safe),
-            TwigCallable::function("path", Some(GET_PATH))
-                .rust(
-                    "::symfony_twig_bridge::extension::routing_extension::path",
-                    parameters("relative"),
-                )
-                .safe_callback(is_url_generation_safe),
-        ]
+        functions()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

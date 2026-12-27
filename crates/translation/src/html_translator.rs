@@ -342,7 +342,11 @@ impl HtmlTranslator {
     /// $this->charset, $double_encode)`, as PHP 8.4.27 answers. A charset
     /// that PHP does not know is read as UTF-8 (PHP warns); the East Asian
     /// ones are refused.
-    fn escape(&self, text: &[u8], double_encode: bool) -> Result<Vec<u8>, Thrown> {
+    ///
+    /// # Errors
+    ///
+    /// PHP's `ValueError` for an East Asian charset.
+    pub fn escape(&self, text: &[u8], double_encode: bool) -> Result<Vec<u8>, Thrown> {
         let single_byte = match self.charset.to_ascii_lowercase().as_str() {
             "iso-8859-1" | "iso8859-1" | "iso-8859-5" | "iso8859-5" | "iso-8859-15"
             | "iso8859-15" | "windows-1252" | "cp1252" | "1252" | "windows-1251" | "win-1251"

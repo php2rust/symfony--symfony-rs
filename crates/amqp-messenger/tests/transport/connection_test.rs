@@ -15,21 +15,25 @@ use php_value::clock::MockClock;
 use php_value::{Key, PhpArray, PhpString, Value};
 use rstest::rstest;
 use symfony_amqp_messenger::ext_amqp::{
-    AMQP_EX_TYPE_DIRECT, AMQP_IMMEDIATE, AMQP_NOPARAM, AmqpChannel, AmqpConnection, AmqpEnvelope,
-    AmqpExceptionClass, AmqpExchange, AmqpQueue,
+    AMQP_EX_TYPE_DIRECT, AMQP_IMMEDIATE, AMQP_JUST_CONSUME, AMQP_NOPARAM, AmqpChannel,
+    AmqpConnection, AmqpEnvelope, AmqpExceptionClass, AmqpExchange, AmqpQueue,
 };
 use symfony_amqp_messenger::lapin_client::LapinConnection;
-use symfony_amqp_messenger::transport::{AmqpStamp, Connection};
+use symfony_amqp_messenger::transport::{AmqpStamp, BatchMessage, Connection};
+use symfony_console::pcntl::{self, SignalDisposition};
 use symfony_messenger::exception::{Result, Throwable};
 
 use crate::support::{
     DUMMY_MESSAGE, Expect, MockChannel, MockConnection, MockExchange, MockQueue, TestAmqpFactory,
-    amqp_exception, empty, lock, map, map_value, stub_factory, weak,
+    amqp_exception, empty, list_of, lock, map, map_value, stub_factory, weak,
 };
 
 const DEFAULT_EXCHANGE_NAME: &str = "messages";
 const INVALID_ARGUMENT: &str = "Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException";
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
+
+/// `\SIGUSR1`.
+const SIGUSR1: i64 = 10;
 
 const NOW: i64 = 1_766_000_000;
 
@@ -291,6 +295,32 @@ fn testExceptionIfInvalidQueueOptionIsPassed() {
 }
 
 #[test]
+fn testExceptionIfInvalidQueueBindingOptionIsPassed() {
+    let Err(e) = Connection::from_dsn(
+        "amqp://host",
+        &map(vec![(
+            "queues",
+            map_value(vec![(
+                "queueName",
+                map_value(vec![(
+                    "bindings",
+                    map_value(vec![(
+                        "exchange1",
+                        map_value(vec![("binding_key", list_of(vec![s("key")]))]),
+                    )]),
+                )]),
+            )]),
+        )]),
+        None,
+    ) else {
+        panic!("An exception should have been thrown.");
+    };
+    assert!(message(&e).contains(
+        "Invalid binding option(s) \"binding_key\" passed to the AMQP Messenger transport."
+    ));
+}
+
+#[test]
 fn testExceptionIfInvalidExchangeOptionIsPassed() {
     let e = Connection::from_dsn(
         "amqp://host",
@@ -423,6 +453,10 @@ fn testFromDsnWithInvalidQueryOptions() {
             "Option \"heartbeat\" of the AMQP Messenger transport must be an integer.",
         ),
         (
+            "prefetch_count=abc",
+            "Option \"prefetch_count\" of the AMQP Messenger transport must be an integer.",
+        ),
+        (
             "sasl_method=EXTERNAL",
             "Option \"sasl_method\" of the AMQP Messenger transport must be an integer.",
         ),
@@ -507,6 +541,127 @@ fn testItUsesANormalConnectionByDefault() {
 
     let connection = from_dsn_with("amqp://localhost", vec![], &factory);
     publish(&connection, "body").unwrap();
+}
+
+#[test]
+fn testItDispatchesTheSignalsRaisedWhileFetching() {
+    let received = Arc::new(Mutex::new(false));
+    let previous_handler = pcntl::pcntl_signal_get_handler(SIGUSR1).unwrap();
+    let previous_async = pcntl::pcntl_async_signals(Some(true));
+    let flag = Arc::clone(&received);
+    pcntl::pcntl_signal(
+        SIGUSR1,
+        SignalDisposition::handler(move |_| {
+            *lock(&flag) = true;
+            Ok(())
+        }),
+    )
+    .unwrap();
+
+    let amqp_channel = MockChannel::new().on("isConnected", Expect::any().returns(true));
+    let flag = Arc::clone(&received);
+    let amqp_queue = MockQueue::new().on(
+        "get",
+        Expect::once().callback(move |_| {
+            pcntl::posix_kill(pcntl::posix_getpid(), SIGUSR1).unwrap();
+
+            // the transport holds the signal back until the extension is done
+            assert!(!*lock(&flag));
+
+            Ok(Value::Null)
+        }),
+    );
+    let factory = TestAmqpFactory::new(
+        MockConnection::new(),
+        amqp_channel,
+        amqp_queue,
+        MockExchange::new(),
+    );
+
+    let connection = from_dsn_with("amqp://localhost", vec![], &factory);
+
+    assert!(connection.get("messages").unwrap().is_none());
+    assert!(*lock(&received));
+    assert!(pcntl::pcntl_async_signals(None));
+
+    pcntl::pcntl_signal(SIGUSR1, previous_handler).unwrap();
+    pcntl::pcntl_async_signals(Some(previous_async));
+}
+
+fn names(names: &[&str]) -> Vec<String> {
+    names.iter().map(|&name| name.to_owned()).collect()
+}
+
+/// A queue named `messages` that gives an envelope to each `consume()`
+/// with a callback.
+fn consumed_queue() -> Arc<MockQueue> {
+    MockQueue::new()
+        .on("getName", Expect::any().returns("messages"))
+        .with_envelopes(vec![Some(AmqpEnvelope::default())])
+}
+
+#[test]
+fn testItConsumesWithALongLivedConsumerWhenPrefetchCountIsSet() {
+    let amqp_channel = MockChannel::new()
+        .on("isConnected", Expect::any().returns(true))
+        .on("setPrefetchCount", Expect::once().with(vec![Value::Int(7)]));
+    let amqp_queue = consumed_queue().on(
+        "consume",
+        Expect::exactly(2).callback(series(vec![
+            vec![Value::Int(AMQP_NOPARAM)],
+            vec![Value::Int(AMQP_JUST_CONSUME)],
+        ])),
+    );
+    let factory = TestAmqpFactory::new(
+        MockConnection::new(),
+        amqp_channel,
+        amqp_queue,
+        MockExchange::new(),
+    );
+
+    let connection = from_dsn_with("amqp://localhost?prefetch_count=7", vec![], &factory);
+
+    assert_eq!(7, connection.get_prefetch_count());
+    assert_eq!(
+        vec![("messages".to_owned(), AmqpEnvelope::default())],
+        connection.consume(&names(&["messages"]), 1).unwrap()
+    );
+}
+
+#[rstest]
+#[case::unbounded_by_default("amqp://localhost", None)]
+#[case::bounded_when_consuming("amqp://localhost?prefetch_count=7", Some(1.0))]
+#[case::kept_when_set("amqp://localhost?prefetch_count=7&read_timeout=2.5", Some(2.5))]
+#[case::bounded_when_set_to_zero("amqp://localhost?prefetch_count=7&read_timeout=0", Some(1.0))]
+fn testConsumingBoundsTheReadTimeout(
+    #[case] dsn: &str,
+    #[case] expected_read_timeout: Option<f64>,
+) {
+    let read_timeout = Arc::new(Mutex::new(None));
+    let seen = Arc::clone(&read_timeout);
+    let factory = credentials_factory(move |credentials| {
+        *lock(&seen) = credentials.get(&Key::from("read_timeout")).cloned();
+    });
+
+    from_dsn_with(dsn, vec![], &factory).channel().unwrap();
+
+    assert_eq!(
+        expected_read_timeout.map(Value::Float),
+        *lock(&read_timeout)
+    );
+}
+
+#[test]
+fn testConsumingRequiresAPrefetchCount() {
+    let e = from_dsn("amqp://localhost")
+        .unwrap()
+        .consume(&names(&["messages"]), 1)
+        .unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\Messenger\\Exception\\LogicException"));
+    assert_eq!(
+        "Consuming requires the \"prefetch_count\" option to be set on the transport.",
+        message(&e)
+    );
 }
 
 #[test]
@@ -759,6 +914,57 @@ fn testQueueBindingArguments() {
     publish(&connection, "body").unwrap();
 }
 
+fn queue_factory(amqp_queue: Arc<MockQueue>) -> Arc<TestAmqpFactory> {
+    TestAmqpFactory::new(
+        MockConnection::new(),
+        MockChannel::new(),
+        amqp_queue,
+        MockExchange::new(),
+    )
+}
+
+#[test]
+fn testQueueAdditionalBindings() {
+    let amqp_queue = MockQueue::new().on("declareQueue", Expect::once()).on(
+        "bind",
+        Expect::exactly(5).callback(series(vec![
+            vec![s("exchange0"), Value::Null, empty()],
+            vec![s("exchange1"), Value::Null, empty()],
+            vec![s("exchange2"), s("binding_key0"), empty()],
+            vec![s("exchange2"), s("binding_key1"), empty()],
+            vec![
+                s("exchange3"),
+                Value::Null,
+                map_value(vec![("x-match", s("all"))]),
+            ],
+        ])),
+    );
+
+    let dsn = "amqp://localhost?exchange[name]=exchange0\
+        &queues[queueName][bindings][exchange1]\
+        &queues[queueName][bindings][exchange2][binding_keys][0]=binding_key0\
+        &queues[queueName][bindings][exchange2][binding_keys][1]=binding_key1\
+        &queues[queueName][bindings][exchange3][binding_arguments][x-match]=all";
+
+    let connection = from_dsn_with(dsn, vec![], &queue_factory(amqp_queue));
+    connection.setup().unwrap();
+}
+
+#[test]
+fn testQueueAdditionalBindingsWithTheDefaultExchange() {
+    let amqp_queue = MockQueue::new().on("declareQueue", Expect::once()).on(
+        "bind",
+        Expect::once().with(vec![s("exchange1"), Value::Null, empty()]),
+    );
+
+    let connection = from_dsn_with(
+        "amqp://localhost?exchange[name]=&queues[queueName][bindings][exchange1]",
+        vec![],
+        &queue_factory(amqp_queue),
+    );
+    connection.setup().unwrap();
+}
+
 #[test]
 fn testExchangeBindingArguments() {
     let _clock = clock();
@@ -872,6 +1078,17 @@ fn testItSetupQueuesOnce() {
 }
 
 #[test]
+fn testItKeepsConnectionAlive() {
+    let amqp_channel = MockChannel::new().on(
+        "qos",
+        Expect::once().with(vec![Value::Int(0), Value::Int(0)]),
+    );
+
+    let connection = from_dsn_with("amqp://localhost", vec![], &channel_factory(amqp_channel));
+    connection.keepalive().unwrap();
+}
+
+#[test]
 fn testAutoSetupWithDelayDeclaresExchangeQueuesAndDelay() {
     let amqp_queue = MockQueue::new()
         .on(
@@ -915,8 +1132,30 @@ fn create_delay_or_retry_connection(
     delay_queue_name: &str,
     daily_delay_queues: Option<Value>,
 ) -> (Connection, Arc<MockQueue>) {
-    let base_expire = match &daily_delay_queues {
-        Some(Value::Bool(true)) => 86400 * 1000,
+    let options = daily_delay_queues
+        .map(|value| ("daily_delay_queues", value))
+        .into_iter()
+        .collect();
+    create_delay_connection(
+        delay_exchange,
+        dead_letter_exchange_name,
+        delay_queue_name,
+        5000,
+        options,
+    )
+}
+
+/// `createDelayOrRetryConnection()` with an expected delay and the
+/// options of `delay`.
+fn create_delay_connection(
+    delay_exchange: Arc<MockExchange>,
+    dead_letter_exchange_name: &str,
+    delay_queue_name: &str,
+    expected_delay: i64,
+    delay_options: Vec<(&str, Value)>,
+) -> (Connection, Arc<MockQueue>) {
+    let base_expire = match delay_options.first() {
+        Some((_, Value::Bool(true))) => 86400 * 1000,
         _ => 0,
     };
     let delay_queue = MockQueue::new()
@@ -924,8 +1163,11 @@ fn create_delay_or_retry_connection(
         .on(
             "setArguments",
             Expect::once().with(vec![map_value(vec![
-                ("x-message-ttl", Value::Int(5000)),
-                ("x-expires", Value::Int(5000 + 10000 + base_expire)),
+                ("x-message-ttl", Value::Int(expected_delay)),
+                (
+                    "x-expires",
+                    Value::Int(expected_delay + 10000 + base_expire),
+                ),
                 ("x-dead-letter-exchange", s(dead_letter_exchange_name)),
                 ("x-dead-letter-routing-key", s("")),
             ])]),
@@ -944,9 +1186,10 @@ fn create_delay_or_retry_connection(
         ],
         vec![MockExchange::new(), delay_exchange as Arc<dyn AmqpExchange>],
     );
-    let options = match daily_delay_queues {
-        None => vec![],
-        Some(value) => vec![("delay", map_value(vec![("daily_delay_queues", value)]))],
+    let options = if delay_options.is_empty() {
+        vec![]
+    } else {
+        vec![("delay", map_value(delay_options))]
     };
 
     (
@@ -983,6 +1226,68 @@ fn testItDelaysTheMessage() {
         None,
     )
     .unwrap();
+}
+
+/// Publishes `{}` with `delay`, which the delay queue must round to
+/// `expected_delay`.
+fn assert_delay(delay: i64, expected_delay: i64, granularity: Option<Value>) {
+    let name = format!("delay_messages__{expected_delay}_delay");
+    let delay_exchange =
+        delay_exchange_publishing(vec![s("{}"), s(&name), Value::Int(AMQP_NOPARAM)]);
+    let (connection, _queue) = create_delay_connection(
+        delay_exchange,
+        DEFAULT_EXCHANGE_NAME,
+        &name,
+        expected_delay,
+        granularity
+            .map(|granularity| ("granularity", granularity))
+            .into_iter()
+            .collect(),
+    );
+
+    publish_with(&connection, "{}", vec![], delay, None).unwrap();
+}
+
+#[test]
+fn testItRoundsTheDelayUpToTheConfiguredGranularity() {
+    assert_delay(5200, 6000, Some(Value::Int(1000)));
+}
+
+#[test]
+fn testTheDelayGranularityIsNormalizedToAnInteger() {
+    assert_delay(5200, 6000, Some(s("1000")));
+}
+
+#[test]
+fn testADelayOnTheGranularityGridIsLeftUnchanged() {
+    assert_delay(5000, 5000, Some(Value::Int(1000)));
+}
+
+#[test]
+fn testItRoundsTheDelayUpToTwoSignificantDigitsByDefault() {
+    assert_delay(5234, 5300, None);
+}
+
+#[test]
+fn testTheDefaultDelayGranularityScalesWithTheDelay() {
+    assert_delay(52345, 53000, None);
+}
+
+#[test]
+fn testTheDelayRoundingIsDisabledByAGranularityOfOne() {
+    assert_delay(5234, 5234, Some(Value::Int(1)));
+}
+
+#[test]
+fn testItThrowsWhenTheDelayGranularityIsNotPositive() {
+    let Err(e) = from_dsn("amqp://localhost?delay[granularity]=0") else {
+        panic!("An exception should have been thrown.");
+    };
+    assert!(e.is_a(INVALID_ARGUMENT));
+    assert_eq!(
+        "The \"delay.granularity\" option of the AMQP Messenger transport must be a positive integer, \"0\" given.",
+        message(&e)
+    );
 }
 
 #[test]
@@ -1530,9 +1835,9 @@ fn create_confirming_connection(
                 let channel = channel.upgrade().expect("the channel");
                 for (method, seq_no) in confirms.pop_front().unwrap_or_default() {
                     let keep_waiting = if method == "ack" {
-                        channel.ack(seq_no)?
+                        channel.ack(seq_no, false)?
                     } else {
-                        channel.nack(seq_no)?
+                        channel.nack(seq_no, false)?
                     };
                     if !keep_waiting {
                         return Ok(Value::Null);
@@ -1592,6 +1897,268 @@ fn testConfirmsAreCountedFromOneOnANewChannel() {
 
     publish(&connection, "m1").unwrap();
     publish(&connection, "m2").unwrap();
+}
+
+/// One confirm of the broker: whether it is an ack, the sequence number
+/// and the "multiple" flag; or what the wait throws.
+type Confirm = std::result::Result<(bool, i64, bool), Throwable>;
+
+#[expect(clippy::unnecessary_wraps, reason = "an entry of a list of confirms")]
+const fn ack(seq_no: i64, multiple: bool) -> Confirm {
+    Ok((true, seq_no, multiple))
+}
+
+#[expect(clippy::unnecessary_wraps, reason = "an entry of a list of confirms")]
+const fn nack(seq_no: i64, multiple: bool) -> Confirm {
+    Ok((false, seq_no, multiple))
+}
+
+/// `createConfirmingChannel($waits)`: each `waitForConfirm()` call gives
+/// the confirms of one entry to the callbacks, until one stops the wait.
+fn create_confirming_channel(waits: Vec<Vec<Confirm>>) -> Arc<MockChannel> {
+    let amqp_channel = MockChannel::new().on("isConnected", Expect::any().returns(true));
+    let channel = weak(&amqp_channel);
+    let count = waits.len();
+    let mut waits: VecDeque<_> = waits.into();
+    amqp_channel.on(
+        "waitForConfirm",
+        Expect::exactly(count)
+            .with(vec![Value::Float(0.5)])
+            .callback(move |_| {
+                let channel = channel.upgrade().expect("the channel");
+                for confirm in waits.pop_front().unwrap_or_default() {
+                    let (is_ack, seq_no, multiple) = confirm?;
+                    let keep_waiting = if is_ack {
+                        channel.ack(seq_no, multiple)?
+                    } else {
+                        channel.nack(seq_no, multiple)?
+                    };
+                    if !keep_waiting {
+                        break;
+                    }
+                }
+
+                Ok(Value::Null)
+            }),
+    )
+}
+
+/// The arguments of `publish($body, [], 0, null)` for each key.
+fn batch(messages: &[(impl Into<Key> + Clone, &str)]) -> Vec<(Key, BatchMessage)> {
+    messages
+        .iter()
+        .map(|(key, body)| {
+            (
+                key.clone().into(),
+                BatchMessage {
+                    body: PhpString::from(*body),
+                    headers: PhpArray::new(),
+                    delay_in_ms: 0,
+                    amqp_stamp: None,
+                },
+            )
+        })
+        .collect()
+}
+
+fn confirming_connection(
+    amqp_channel: Arc<MockChannel>,
+    amqp_exchange: Arc<MockExchange>,
+) -> Connection {
+    let factory = TestAmqpFactory::new(
+        MockConnection::new(),
+        amqp_channel,
+        MockQueue::new(),
+        amqp_exchange,
+    );
+    from_dsn_with("amqp://localhost?confirm_timeout=0.5", vec![], &factory)
+}
+
+/// `array_keys($exceptions)`.
+fn failed_keys(exceptions: &[(Key, Throwable)]) -> Vec<Key> {
+    exceptions.iter().map(|(key, _)| key.clone()).collect()
+}
+
+#[test]
+fn testPublishBatchWaitsForTheConfirmsOnce() {
+    let amqp_exchange = MockExchange::new().on("publish", Expect::exactly(3));
+    let connection = confirming_connection(
+        create_confirming_channel(vec![vec![ack(3, true)]]),
+        amqp_exchange,
+    );
+
+    assert!(
+        connection
+            .publish_batch(batch(&[("a", "a"), ("b", "b"), ("c", "c")]))
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn testPublishBatchWaitsAgainWhenTheWaitEndsBeforeAllMessagesAreConfirmed() {
+    let connection = confirming_connection(
+        create_confirming_channel(vec![vec![ack(1, false)], vec![ack(2, false)]]),
+        MockExchange::new(),
+    );
+
+    assert!(
+        connection
+            .publish_batch(batch(&[(0, "a"), (1, "b")]))
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn testPublishBatchTellsWhichMessagesWereNacked() {
+    let connection = confirming_connection(
+        create_confirming_channel(vec![vec![nack(3, false), ack(2, true), nack(4, false)]]),
+        MockExchange::new(),
+    );
+    let exceptions = connection
+        .publish_batch(batch(&[("a", "a"), ("b", "b"), ("c", "c"), ("d", "d")]))
+        .unwrap();
+
+    assert_eq!(
+        vec![Key::from("c"), Key::from("d")],
+        failed_keys(&exceptions)
+    );
+    assert!(exceptions[0].1.is_a(TRANSPORT_EXCEPTION));
+    assert_eq!(
+        "Message publication failed due to a negative acknowledgment (nack) from the broker.",
+        message(&exceptions[0].1)
+    );
+    assert!(exceptions[1].1.is_a(TRANSPORT_EXCEPTION));
+}
+
+#[test]
+fn testPublishBatchReportsTheUnconfirmedMessagesWhenTheWaitTimesOut() {
+    let timeout = amqp_exception(AmqpExceptionClass::Queue, "Wait timeout exceed");
+    let connection = confirming_connection(
+        create_confirming_channel(vec![vec![ack(1, false), Err(Arc::clone(&timeout))]]),
+        MockExchange::new(),
+    );
+    let exceptions = connection
+        .publish_batch(batch(&[(0, "a"), (1, "b"), (2, "c")]))
+        .unwrap();
+
+    assert_eq!(vec![Key::from(1), Key::from(2)], failed_keys(&exceptions));
+    let (first, second) = (&exceptions[0].1, &exceptions[1].1);
+    assert!(Arc::ptr_eq(first, second));
+    assert!(first.is_a(TRANSPORT_EXCEPTION));
+    assert_eq!("Wait timeout exceed", message(first));
+    assert!(Arc::ptr_eq(&timeout, &first.previous().unwrap()));
+}
+
+#[test]
+fn testPublishBatchCountsTheMessagesPublishedBeforeOnTheChannel() {
+    let connection = confirming_connection(
+        create_confirming_channel(vec![
+            vec![ack(1, false)],
+            vec![ack(2, false), nack(3, false)],
+        ]),
+        MockExchange::new(),
+    );
+    publish(&connection, "first").unwrap();
+
+    assert_eq!(
+        vec![Key::from("b")],
+        failed_keys(
+            &connection
+                .publish_batch(batch(&[("a", "a"), ("b", "b")]))
+                .unwrap()
+        )
+    );
+}
+
+/// An exchange that keeps the bodies of `count` `publish()` calls.
+fn recording_exchange(count: usize) -> (Arc<MockExchange>, Arc<Mutex<Vec<Value>>>) {
+    let published = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&published);
+    let exchange = MockExchange::new().on(
+        "publish",
+        Expect::exactly(count).callback(move |args| {
+            lock(&seen).push(args[0].clone());
+            Ok(Value::Null)
+        }),
+    );
+    (exchange, published)
+}
+
+#[test]
+fn testPublishBatchPublishesTheUnconfirmedMessagesAgainAfterAConnectionException() {
+    let (amqp_exchange, published) = recording_exchange(5);
+    let connection = confirming_connection(
+        create_confirming_channel(vec![
+            vec![
+                ack(1, false),
+                Err(amqp_exception(
+                    AmqpExceptionClass::Connection,
+                    "a socket error occurred",
+                )),
+            ],
+            vec![ack(2, true)],
+        ]),
+        amqp_exchange,
+    );
+
+    assert!(
+        connection
+            .publish_batch(batch(&[(0, "a"), (1, "b"), (2, "c")]))
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(["a", "b", "c", "b", "c"].map(s).to_vec(), *lock(&published));
+}
+
+#[test]
+fn testPublishBatchWithoutConfirms() {
+    let factory = TestAmqpFactory::new(
+        MockConnection::new(),
+        MockChannel::new().on("waitForConfirm", Expect::never()),
+        MockQueue::new(),
+        MockExchange::new().on("publish", Expect::exactly(2)),
+    );
+
+    let connection = from_dsn_with("amqp://localhost", vec![], &factory);
+
+    assert!(
+        connection
+            .publish_batch(batch(&[(0, "a"), (1, "b")]))
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn testPublishBatchWithoutConfirmsStopsAtTheFirstFailure() {
+    let amqp_exchange = MockExchange::new().on(
+        "publish",
+        Expect::exactly(2).callback(|args| {
+            if args[0] == s("b") {
+                return Err(amqp_exception(
+                    AmqpExceptionClass::Channel,
+                    "Could not publish.",
+                ));
+            }
+            Ok(Value::Null)
+        }),
+    );
+
+    let connection = from_dsn_with("amqp://localhost", vec![], &exchange_factory(amqp_exchange));
+    let exceptions = connection
+        .publish_batch(batch(&[("a", "a"), ("b", "b"), ("c", "c")]))
+        .unwrap();
+
+    assert_eq!(
+        vec![Key::from("b"), Key::from("c")],
+        failed_keys(&exceptions)
+    );
+    let (first, second) = (&exceptions[0].1, &exceptions[1].1);
+    assert!(Arc::ptr_eq(first, second));
+    assert!(first.is_a(TRANSPORT_EXCEPTION));
+    assert_eq!("Could not publish.", message(first));
 }
 
 #[test]
@@ -1854,6 +2421,200 @@ fn testItReconnectsWhenHeartbeatExpiresAfterGettingNoMessage() {
     connection.set_last_activity_time(php_value::clock::time() - 3);
 
     connection.get(DEFAULT_EXCHANGE_NAME).unwrap();
+}
+
+#[rstest]
+#[case("amqp://localhost", false, "connect", Some("disconnect"))]
+#[case(
+    "amqp://localhost?prefetch_count=3",
+    true,
+    "connect",
+    Some("disconnect")
+)]
+#[case(
+    "amqp://localhost?prefetch_count=3&confirm_timeout=1",
+    false,
+    "connect",
+    Some("disconnect")
+)]
+#[case("amqp://localhost?persistent=true", false, "pconnect", None)]
+#[case(
+    "amqp://localhost?persistent=true&prefetch_count=3",
+    false,
+    "pconnect",
+    None
+)]
+#[case(
+    "amqp://localhost?persistent=true&prefetch_count=3&confirm_timeout=1",
+    false,
+    "pconnect",
+    None
+)]
+#[case(
+    "amqp://localhost?persistent=true&prefetch_count=3",
+    true,
+    "pconnect",
+    Some("pdisconnect")
+)]
+#[case(
+    "amqp://localhost?persistent=true&prefetch_count=3&confirm_timeout=1",
+    true,
+    "pconnect",
+    Some("pdisconnect")
+)]
+fn testCloseKeepsOnlyPersistentConnectionsThatDidNotConsume(
+    #[case] dsn: &str,
+    #[case] consume: bool,
+    #[case] connect_method: &str,
+    #[case] disconnect_method: Option<&str>,
+) {
+    let amqp_connection = MockConnection::new()
+        .on(connect_method, Expect::exactly(2))
+        .on(
+            "isPersistent",
+            Expect::any().returns(connect_method == "pconnect"),
+        );
+    for method in ["disconnect", "pdisconnect"] {
+        amqp_connection.on(
+            method,
+            if disconnect_method == Some(method) {
+                Expect::once()
+            } else {
+                Expect::never()
+            },
+        );
+    }
+    let amqp_channel = MockChannel::new()
+        .on("isConnected", Expect::any().returns(true))
+        .with_connection(amqp_connection.clone());
+    let factory = TestAmqpFactory::new(
+        amqp_connection,
+        amqp_channel,
+        MockQueue::new(),
+        MockExchange::new(),
+    );
+
+    let connection = from_dsn_with(dsn, vec![], &factory);
+    connection.close().unwrap();
+    if consume {
+        connection.consume(&names(&["messages"]), 1).unwrap();
+    } else {
+        publish(&connection, "body").unwrap();
+    }
+    connection.close().unwrap();
+    connection.channel().unwrap();
+}
+
+/// The factory's lists give the consume objects first and the publish
+/// objects after them, in the order in which the transport creates them.
+#[test]
+fn testAConsumingConnectionWaitsForConfirmsOnAConnectionOfItsOwn() {
+    let wait = || Expect::once().with(vec![Value::Float(0.5)]);
+    let consume_connection = MockConnection::new()
+        .on("pconnect", Expect::once())
+        .on("isPersistent", Expect::any().returns(true))
+        .on("pdisconnect", Expect::once());
+    let publish_connection = MockConnection::new()
+        .on("connect", Expect::once())
+        .on("disconnect", Expect::once());
+    let consume_channel = MockChannel::new()
+        .on("isConnected", Expect::any().returns(true))
+        .with_connection(consume_connection.clone())
+        .on("setPrefetchCount", Expect::once().with(vec![Value::Int(3)]))
+        .on("confirmSelect", Expect::once())
+        .on("waitForConfirm", wait());
+    let publish_channel = MockChannel::new()
+        .on("isConnected", Expect::any().returns(true))
+        .with_connection(publish_connection.clone())
+        .on("confirmSelect", Expect::once())
+        .on("waitForConfirm", wait());
+    let consume_exchange = MockExchange::new()
+        .on("declareExchange", Expect::once())
+        .on("publish", Expect::once().with(vec![s("before")]));
+    let publish_exchange = MockExchange::new().on("publish", Expect::once().with(vec![s("after")]));
+
+    let factory = TestAmqpFactory::lists(
+        vec![consume_connection, publish_connection],
+        vec![consume_channel, publish_channel],
+        vec![consumed_queue()],
+        vec![consume_exchange, publish_exchange],
+    )
+    .on("createConnection", Expect::exactly(2))
+    .on("createExchange", Expect::exactly(2));
+
+    let connection = from_dsn_with(
+        "amqp://localhost?prefetch_count=3&confirm_timeout=0.5&persistent=true",
+        vec![],
+        &factory,
+    );
+    publish(&connection, "before").unwrap();
+    assert_eq!(
+        1,
+        connection.consume(&names(&["messages"]), 1).unwrap().len()
+    );
+    publish(&connection, "after").unwrap();
+    connection.close().unwrap();
+}
+
+#[test]
+fn testAConsumingConnectionThatDoesNotWaitForConfirmsPublishesOnItsOwnChannel() {
+    let factory = TestAmqpFactory::new(
+        MockConnection::new(),
+        MockChannel::new().on("isConnected", Expect::any().returns(true)),
+        MockQueue::new().on("getName", Expect::any().returns("messages")),
+        MockExchange::new().on("publish", Expect::once().with(vec![s("body")])),
+    )
+    .on("createConnection", Expect::once());
+
+    let connection = from_dsn_with("amqp://localhost?prefetch_count=3", vec![], &factory);
+    connection.consume(&names(&["messages"]), 1).unwrap();
+    publish(&connection, "body").unwrap();
+}
+
+#[test]
+fn testAPublishRetriedOnAConsumingConnectionKeepsItsConsumeChannel() {
+    let connected = || MockChannel::new().on("isConnected", Expect::any().returns(true));
+    let consume_channel = connected();
+    let mut attempts = 0;
+    let amqp_exchange = MockExchange::new().on(
+        "publish",
+        Expect::exactly(2).callback(move |_| {
+            attempts += 1;
+            if attempts == 1 {
+                return Err(amqp_exception(
+                    AmqpExceptionClass::Connection,
+                    "a socket error occurred",
+                ));
+            }
+            Ok(Value::Null)
+        }),
+    );
+
+    let factory = TestAmqpFactory::lists(
+        vec![
+            MockConnection::new(),
+            MockConnection::new(),
+            MockConnection::new(),
+        ],
+        vec![consume_channel.clone(), connected()],
+        vec![MockQueue::new().on("getName", Expect::any().returns("messages"))],
+        vec![amqp_exchange],
+    )
+    // the consume connection, then one publish connection per attempt
+    .on("createConnection", Expect::exactly(3));
+
+    let connection = from_dsn_with(
+        "amqp://localhost?prefetch_count=3&confirm_timeout=0.5",
+        vec![],
+        &factory,
+    );
+    connection.consume(&names(&["messages"]), 1).unwrap();
+    publish(&connection, "body").unwrap();
+
+    assert!(std::ptr::addr_eq(
+        Arc::as_ptr(&consume_channel),
+        Arc::as_ptr(&connection.channel().unwrap())
+    ));
 }
 
 #[test]

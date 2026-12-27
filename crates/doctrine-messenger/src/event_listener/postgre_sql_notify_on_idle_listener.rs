@@ -18,10 +18,12 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription,
 };
 use symfony_messenger::event::{WorkerRunningEvent, WorkerStartedEvent};
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
+use symfony_messenger::exception::{
+    ExceptionClass, MessengerException, Result, Throwable, ThrowableError,
+};
 
 use crate::transport::connection::{ConnectionInterface, get, now_ms, string_of};
-use crate::transport::dbal::same_connection;
+use crate::transport::dbal::{CONNECTION_LOST, DBAL_EXCEPTION, same_connection};
 use crate::transport::postgre_sql_connection::PostgreSqlConnection;
 
 /// The mutable state of the listener.
@@ -33,6 +35,7 @@ struct State {
     deadline: Option<f64>,
     sleep_cap_ms: Option<i64>,
     queue_names: Vec<String>,
+    connection_lost: bool,
 }
 
 /// Waits for a PostgreSQL NOTIFY while the worker is idle, instead of
@@ -55,9 +58,31 @@ fn logic(message: String) -> Throwable {
     MessengerException::new(ExceptionClass::Logic, message).into_throwable()
 }
 
-/// `(float) $date->format('U.u')`.
-fn seconds_of(date: &str) -> f64 {
-    date.parse().unwrap_or_default()
+/// `toTimestamp($date)`, of its Unix timestamp and its microseconds.
+fn to_timestamp(seconds: i64, microsecond: u32) -> f64 {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "PHP adds the timestamp to a float"
+    )]
+    let seconds = seconds as f64;
+    seconds + f64::from(microsecond) / 1e6
+}
+
+/// The Unix timestamp and the microseconds of `$clock->now()`.
+fn timestamp_of(clock: &dyn ClockInterface) -> (i64, u32) {
+    let now = clock.now();
+    (
+        now.format("U").parse().unwrap_or_default(),
+        now.format("u").parse().unwrap_or_default(),
+    )
+}
+
+/// `'exception' => $e` of a log record.
+fn exception_context(e: &Throwable) -> (String, ContextValue) {
+    (
+        "exception".to_owned(),
+        ContextValue::Exception(Arc::new(ThrowableError(Arc::clone(e)))),
+    )
 }
 
 impl PostgreSqlNotifyOnIdleListener {
@@ -106,6 +131,7 @@ impl PostgreSqlNotifyOnIdleListener {
     pub fn on_worker_started(&self, event: &WorkerStartedEvent) -> Result<()> {
         let mut state = self.state();
         state.active_connection = None;
+        state.connection_lost = false;
         state.deadline = event.get_deadline();
         state.queue_names = Vec::new();
 
@@ -192,14 +218,67 @@ impl PostgreSqlNotifyOnIdleListener {
             }
         }
 
+        let error = match self.wait(&active_connection, &queue_names, timeout, now, sleep_cap_ms) {
+            Ok(notified) => {
+                if notified {
+                    event.skip_sleep();
+                }
+                return Ok(());
+            }
+            Err(e) if e.is_a(DBAL_EXCEPTION) => e,
+            Err(e) => return Err(e),
+        };
+
+        if !active_connection.close_if_disconnected()? && !error.is_a(CONNECTION_LOST) {
+            return Err(error);
+        }
+
+        // The worker polls its receivers next, and DoctrineReceiver::get() reports the error if the database is still unreachable
+        let already_lost = std::mem::replace(&mut self.state().connection_lost, true);
+        if !already_lost && let Some(logger) = &self.logger {
+            logger.warning(
+                "Worker cannot wait for PostgreSQL LISTEN/NOTIFY wake-up, the database connection is lost: {error}",
+                vec![
+                    (
+                        "error".to_owned(),
+                        ContextValue::from(Value::String(error.message())),
+                    ),
+                    exception_context(&error),
+                ],
+            );
+        }
+
+        Ok(())
+    }
+
+    /// Waits for a notification up to `timeout` milliseconds, capped by
+    /// the earliest delayed message and by `sleep_cap_ms`. Whether one
+    /// came.
+    fn wait(
+        &self,
+        active_connection: &PostgreSqlConnection,
+        queue_names: &[String],
+        mut timeout: f64,
+        now: f64,
+        sleep_cap_ms: Option<i64>,
+    ) -> Result<bool> {
+        let earliest = self.get_earliest_delayed_message_time(active_connection, queue_names)?;
+
+        let was_lost = std::mem::take(&mut self.state().connection_lost);
+        if was_lost && let Some(logger) = &self.logger {
+            logger.info(
+                "Worker can wait for PostgreSQL LISTEN/NOTIFY wake-up again, the database connection is back.",
+                vec![],
+            );
+        }
+
         // Cap by earliest delayed message across all PG queues: wake up in time to process it
-        if let Some(earliest) =
-            self.get_earliest_delayed_message_time(&active_connection, &queue_names)?
-        {
-            let ms_until_earliest = (seconds_of(&earliest.format("U.u")) - now) * 1000.0;
+        if let Some(earliest) = earliest {
+            let ms_until_earliest =
+                (to_timestamp(earliest.timestamp(), earliest.microsecond()) - now) * 1000.0;
             timeout = timeout.min(ms_until_earliest);
             if timeout <= 0.0 {
-                return Ok(());
+                return Ok(false);
             }
         }
 
@@ -211,7 +290,7 @@ impl PostgreSqlNotifyOnIdleListener {
         )]
         let timeout = sleep_cap_ms.map_or(timeout, |cap| timeout.min(cap as f64)) as i64;
         if timeout <= 0 {
-            return Ok(());
+            return Ok(false);
         }
 
         if let Some(logger) = &self.logger {
@@ -224,18 +303,18 @@ impl PostgreSqlNotifyOnIdleListener {
             );
         }
 
-        if active_connection.wait_for_notify(timeout, Some(&queue_names))? {
-            event.skip_sleep();
-        }
-
-        Ok(())
+        active_connection.wait_for_notify(timeout, Some(queue_names))
     }
 
-    /// `$this->clock?->now()->format('U.u') ?? microtime(true)`.
+    /// `null !== $this->clock ? self::toTimestamp($this->clock->now()) :
+    /// microtime(true)`.
     fn now_seconds(&self) -> f64 {
         self.clock.as_ref().map_or_else(
             || now_ms() / 1000.0,
-            |clock| seconds_of(&clock.now().format("U.u")),
+            |clock| {
+                let (seconds, microsecond) = timestamp_of(clock.as_ref());
+                to_timestamp(seconds, microsecond)
+            },
         )
     }
 
@@ -292,9 +371,7 @@ impl PostgreSqlNotifyOnIdleListener {
             .clock
             .as_ref()
             .map_or_else(crate::transport::connection::now_utc, |clock| {
-                let now = clock.now();
-                let seconds = now.format("U").parse().unwrap_or_default();
-                let microsecond = now.format("u").parse().unwrap_or_default();
+                let (seconds, microsecond) = timestamp_of(clock.as_ref());
                 DateTimeImmutable::from_timestamp(seconds, microsecond, utc())
             });
         let mut params = PhpArray::new();

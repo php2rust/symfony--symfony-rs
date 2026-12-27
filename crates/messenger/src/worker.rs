@@ -41,7 +41,7 @@ use crate::stamp::{
     AckStamp, BusNameStamp, ConsumedByWorkerStamp, FlushBatchHandlersStamp, HandledStamp,
     NoAutoAckStamp, ReceivedStamp, TransportMessageIdStamp, stamp_as,
 };
-use crate::transport::receiver::Receiver;
+use crate::transport::receiver::{LazyEnvelopes, Receiver};
 
 const QUEUE_RECEIVER_INTERFACE: &str =
     "Symfony\\Component\\Messenger\\Transport\\Receiver\\QueueReceiverInterface";
@@ -150,17 +150,25 @@ impl Receipt {
     }
 }
 
+/// The messages that a receiver gives.
+enum Envelopes<'a> {
+    /// Those that were read.
+    List(VecDeque<Envelope>),
+    /// A generator, which reads each message when the worker asks for it.
+    Lazy(LazyEnvelopes<'a>),
+}
+
 /// The messages of a run that wait for their turn, by transport name.
 #[derive(Default)]
-struct Waiting {
+struct Waiting<'a> {
     /// `$bufferedEnvelopes`: what is left of a batch when the execution
     /// strategy paused the consumption.
-    envelopes: Vec<(String, VecDeque<Envelope>)>,
+    envelopes: Vec<(String, Envelopes<'a>)>,
     /// `$waitingReceipts`.
     receipts: Vec<(String, VecDeque<Receipt>)>,
 }
 
-impl Waiting {
+impl Waiting<'_> {
     fn receipts_of(&mut self, transport_name: &str) -> &mut VecDeque<Receipt> {
         let at = self
             .receipts
@@ -396,12 +404,12 @@ impl Worker {
         self.0.should_stop.load(Ordering::SeqCst)
     }
 
-    fn consume(
-        &self,
+    fn consume<'a>(
+        &'a self,
         options: &RunOptions,
         queue_names: Option<&[String]>,
         end_time: Option<f64>,
-        waiting: &mut Waiting,
+        waiting: &mut Waiting<'a>,
     ) -> Result<()> {
         let strategy = &self.0.message_execution_strategy;
         let completion = OnHandled::Callback(self.0.completion_callback.clone());
@@ -463,11 +471,11 @@ impl Worker {
     }
 
     /// The `foreach` over the receivers.
-    fn consume_receivers(
-        &self,
+    fn consume_receivers<'a>(
+        &'a self,
         options: &RunOptions,
         queue_names: Option<&[String]>,
-        waiting: &mut Waiting,
+        waiting: &mut Waiting<'a>,
     ) -> Result<Turn> {
         let fetch_size = options.fetch_size.unwrap_or(1).max(1);
         // drain buffered envelopes first: they are already off the broker and must not
@@ -482,37 +490,47 @@ impl Worker {
 
         for (transport_name, receiver) in buffered.into_iter().chain(others) {
             let is_connection_keepalive = receiver.is_connection_keepalive_receiver();
-            let envelopes = if let Some(at) = waiting
+            let (envelope, envelopes) = if let Some(at) = waiting
                 .envelopes
                 .iter()
                 .position(|(transport, _)| transport == transport_name)
             {
-                let (_, envelopes) = waiting.envelopes.remove(at);
-                // the buffer is drained: poll the receivers again, in their order of priority
-                if envelopes.is_empty() {
+                let (_, mut envelopes) = waiting.envelopes.remove(at);
+                // advance past the last handled envelope now that the worker is ready
+                // again; lazy receivers fetch from the broker only at this point
+                let Some(envelope) = self.next_envelope(transport_name, &mut envelopes)? else {
+                    // the buffer is drained: poll the receivers again, in their order of priority
                     return Ok(Turn::Again);
-                }
-                envelopes
+                };
+                (Some(envelope), envelopes)
             } else {
                 if self.is_cooling_down(transport_name)? {
                     continue;
                 }
 
-                let envelopes = self.fetch(transport_name, receiver, queue_names, fetch_size)?;
+                let mut envelopes =
+                    self.fetch(transport_name, receiver, queue_names, fetch_size)?;
 
                 if receiver.as_keepalive_receiver().is_some() && !is_connection_keepalive {
                     // the transport delivered the whole batch: keep alive the messages that wait for their turn too
-                    let receipts = envelopes
+                    let mut batch = VecDeque::new();
+                    while let Some(envelope) = self.next_envelope(transport_name, &mut envelopes)? {
+                        batch.push_back(envelope);
+                    }
+                    let receipts = batch
                         .iter()
                         .map(|envelope| self.keep_alive(transport_name, envelope))
                         .collect::<Vec<_>>();
                     waiting.receipts_of(transport_name).extend(receipts);
+                    envelopes = Envelopes::List(batch);
                 }
-                VecDeque::from(envelopes)
+                let envelope = self.next_envelope(transport_name, &mut envelopes)?;
+                (envelope, envelopes)
             };
 
             if self.handle_envelopes(
                 transport_name,
+                envelope,
                 envelopes,
                 is_connection_keepalive,
                 options,
@@ -532,18 +550,19 @@ impl Worker {
         })
     }
 
-    /// The `for` over the envelopes of one receiver: whether there was
-    /// one.
-    fn handle_envelopes(
-        &self,
+    /// The `for` over the envelopes of one receiver, from `envelope` on:
+    /// whether there was one.
+    fn handle_envelopes<'a>(
+        &'a self,
         transport_name: &str,
-        mut envelopes: VecDeque<Envelope>,
+        mut next: Option<Envelope>,
+        mut envelopes: Envelopes<'a>,
         is_connection_keepalive: bool,
         options: &RunOptions,
-        waiting: &mut Waiting,
+        waiting: &mut Waiting<'a>,
     ) -> Result<bool> {
         let mut envelope_handled = false;
-        while let Some(envelope) = envelopes.pop_front() {
+        while let Some(envelope) = next {
             envelope_handled = true;
             let receipt = if is_connection_keepalive {
                 self.keep_alive(transport_name, &envelope)
@@ -573,6 +592,8 @@ impl Worker {
             if self.should_stop() {
                 break;
             }
+
+            next = self.next_envelope(transport_name, &mut envelopes)?;
         }
         Ok(envelope_handled)
     }
@@ -638,42 +659,77 @@ impl Worker {
         Ok(true)
     }
 
-    fn fetch(
+    fn fetch<'a>(
         &self,
         transport_name: &str,
-        receiver: &Receiver,
+        receiver: &'a Receiver,
         queue_names: Option<&[String]>,
         fetch_size: i64,
-    ) -> Result<Vec<Envelope>> {
+    ) -> Result<Envelopes<'a>> {
+        if let Some(envelopes) = receiver.get_lazily(queue_names, fetch_size) {
+            return Ok(Envelopes::Lazy(envelopes));
+        }
+
         let envelopes = match (queue_names, receiver.as_queue_receiver()) {
             (Some(queue_names), Some(receiver)) => {
                 receiver.get_from_queues(queue_names, Some(fetch_size))
             }
             _ => receiver.get(Some(fetch_size)),
         };
-        match envelopes {
-            Err(e) if e.is_a(ExceptionClass::Transport.fqcn()) => {
-                let Some(strategy) = self.cooldown_strategy(transport_name) else {
-                    return Err(e);
-                };
-
-                self.warning(
-                    "Fetching messages from transport {transport} failed: {error}",
-                    context([
-                        ("transport", ContextValue::from(transport_name)),
-                        ("error", ContextValue::Value(Value::String(e.message()))),
-                        (
-                            "exception",
-                            ContextValue::Exception(Arc::new(ThrowableError(Arc::clone(&e)))),
-                        ),
-                    ]),
-                );
-                strategy.record_failure(transport_name, None, &e)?;
-
-                Ok(Vec::new())
+        let envelopes = match envelopes {
+            Ok(envelopes) => envelopes,
+            Err(e) => {
+                self.fetch_failed(transport_name, e)?;
+                Vec::new()
             }
-            envelopes => envelopes,
+        };
+
+        Ok(Envelopes::List(envelopes.into()))
+    }
+
+    /// The next message of `envelopes`: `None` after the last one, or when
+    /// a cooldown strategy took the failure of the transport.
+    fn next_envelope(
+        &self,
+        transport_name: &str,
+        envelopes: &mut Envelopes<'_>,
+    ) -> Result<Option<Envelope>> {
+        let failure = match envelopes {
+            Envelopes::List(envelopes) => return Ok(envelopes.pop_front()),
+            Envelopes::Lazy(lazy) => match lazy.next() {
+                None => return Ok(None),
+                Some(Ok(envelope)) => return Ok(Some(envelope)),
+                Some(Err(e)) => e,
+            },
+        };
+        // a generator that threw is finished
+        *envelopes = Envelopes::List(VecDeque::new());
+        self.fetch_failed(transport_name, failure)?;
+        Ok(None)
+    }
+
+    /// The `catch` of `fetch()`: a `TransportException` is for the cooldown
+    /// strategy of the transport, when it has one.
+    fn fetch_failed(&self, transport_name: &str, e: Throwable) -> Result<()> {
+        if !e.is_a(ExceptionClass::Transport.fqcn()) {
+            return Err(e);
         }
+        let Some(strategy) = self.cooldown_strategy(transport_name) else {
+            return Err(e);
+        };
+
+        self.warning(
+            "Fetching messages from transport {transport} failed: {error}",
+            context([
+                ("transport", ContextValue::from(transport_name)),
+                ("error", ContextValue::Value(Value::String(e.message()))),
+                (
+                    "exception",
+                    ContextValue::Exception(Arc::new(ThrowableError(Arc::clone(&e)))),
+                ),
+            ]),
+        );
+        strategy.record_failure(transport_name, None, &e)
     }
 
     fn log_empty(&self) {

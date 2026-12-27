@@ -31,6 +31,8 @@ members = [
     "crates/beanstalkd-messenger",
     "crates/amazon-dynamo-db-lock",
     "crates/amazon-sqs-messenger",
+    "crates/amp-sql-messenger",
+    "crates/mongodb-messenger",
     "crates/doctrine-messenger",
     "crates/redis-messenger",
     "crates/mailer",

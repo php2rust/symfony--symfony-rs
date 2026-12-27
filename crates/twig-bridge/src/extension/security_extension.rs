@@ -1,7 +1,8 @@
 //! Port of Symfony\Bridge\Twig\Extension\SecurityExtension.php: the
 //! `is_granted()`, `access_decision()`, `impersonation_*()` and, with a
 //! user authorization checker, `is_granted_for_user()` and
-//! `access_decision_for_user()` functions.
+//! `access_decision_for_user()` functions. A null user of these two is a
+//! guest, for a checker that takes one.
 //!
 //! `class_exists(FieldVote::class)` (symfony/acl, not ported) is true
 //! once [`register_field_vote()`] gives the class's constructor;
@@ -12,6 +13,8 @@
 //!
 //! Upstream: symfony/twig-bridge Extension/SecurityExtension.php
 
+pub mod definition;
+
 use std::any::Any;
 use std::cell::RefCell;
 use std::fmt;
@@ -21,17 +24,22 @@ use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_kernel::exception::{Throwable, class_of, message_of};
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::authorization_checker::{
-    AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
+    AuthorizationCheckerInterface, GUEST_AUTHORIZATION_CHECKER_INTERFACE,
+    GuestAuthorizationCheckerInterface, USER_AUTHORIZATION_CHECKER_INTERFACE,
+    UserAuthorizationCheckerInterface,
 };
 use symfony_security_core::exception::{Class, Error as SecurityError};
 use symfony_security_core::user::user_interface::{UserRef, user_of};
 use symfony_security_http::impersonate::ImpersonateUrlGenerator;
-use twig::TwigCallable;
+use symfony_security_http::util::UrlForm;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
-use twig::util::callable_arguments::Parameter;
+use twig::{Environment, TwigCallable};
 
+use super::attribute_declarations::{Declaration, class_metadata};
+use super::post_form_renderer::{self, PostFormRenderer};
 use crate::php;
 
 /// `FieldVote::class` (symfony/acl).
@@ -40,10 +48,6 @@ pub const FIELD_VOTE: &str = "Symfony\\Component\\Security\\Acl\\Voter\\FieldVot
 /// `AccessDecision::class`.
 pub const ACCESS_DECISION: &str =
     "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision";
-
-/// `UserAuthorizationCheckerInterface::class`.
-const USER_AUTHORIZATION_CHECKER_INTERFACE: &str =
-    "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface";
 
 /// `new FieldVote($domainObject, $field)`.
 pub type FieldVoteConstructor = fn(Value, Value) -> Value;
@@ -109,17 +113,20 @@ fn logic(message: impl Into<String>) -> SecurityError {
 }
 
 /// The authorization checker: `$securityChecker`, and the same object
-/// when it is a `UserAuthorizationCheckerInterface` too.
+/// when it is a `UserAuthorizationCheckerInterface` or a
+/// `GuestAuthorizationCheckerInterface` too.
 #[derive(Clone)]
 pub struct SecurityChecker {
     checker: Arc<dyn AuthorizationCheckerInterface>,
     user_checker: Option<Arc<dyn UserAuthorizationCheckerInterface>>,
+    guest_checker: Option<Arc<dyn GuestAuthorizationCheckerInterface>>,
 }
 
 impl fmt::Debug for SecurityChecker {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("SecurityChecker")
             .field("user_checker", &self.user_checker.is_some())
+            .field("guest_checker", &self.guest_checker.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -130,6 +137,7 @@ impl SecurityChecker {
         Self {
             checker,
             user_checker: None,
+            guest_checker: None,
         }
     }
 
@@ -142,6 +150,20 @@ impl SecurityChecker {
         Self {
             checker: Arc::clone(&checker) as Arc<dyn AuthorizationCheckerInterface>,
             user_checker: Some(checker),
+            guest_checker: None,
+        }
+    }
+
+    /// A checker that implements both `AuthorizationCheckerInterface` and
+    /// `GuestAuthorizationCheckerInterface`.
+    pub fn with_guest_checker<T>(checker: Arc<T>) -> Self
+    where
+        T: AuthorizationCheckerInterface + GuestAuthorizationCheckerInterface + 'static,
+    {
+        Self {
+            checker: Arc::clone(&checker) as Arc<dyn AuthorizationCheckerInterface>,
+            user_checker: Some(Arc::clone(&checker) as Arc<dyn UserAuthorizationCheckerInterface>),
+            guest_checker: Some(checker),
         }
     }
 }
@@ -151,21 +173,105 @@ impl SecurityChecker {
 pub struct SecurityExtension {
     security_checker: Option<SecurityChecker>,
     impersonate_url_generator: Option<Arc<ImpersonateUrlGenerator>>,
+    csrf_field_attr: PhpArray,
+}
+
+/// The form without an impersonate URL generator.
+fn empty_form() -> UrlForm {
+    UrlForm {
+        action: PhpString::from(""),
+        fields: PhpArray::new(),
+        csrf_field: None,
+    }
 }
 
 impl SecurityExtension {
     /// `Symfony\Bridge\Twig\Extension\SecurityExtension`.
-    pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension";
+    pub const CLASS: &str = definition::CLASS;
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(SecurityExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &definition::functions(),
+            &[
+                ("isGranted", Declaration::Function("is_granted")),
+                (
+                    "getAccessDecision",
+                    Declaration::Function("access_decision"),
+                ),
+                (
+                    "isGrantedForUser",
+                    Declaration::Function("is_granted_for_user"),
+                ),
+                (
+                    "getAccessDecisionForUser",
+                    Declaration::Function("access_decision_for_user"),
+                ),
+                (
+                    "getImpersonateExitUrl",
+                    Declaration::Function("impersonation_exit_url"),
+                ),
+                (
+                    "getImpersonateExitPath",
+                    Declaration::Function("impersonation_exit_path"),
+                ),
+                (
+                    "getImpersonateUrl",
+                    Declaration::Function("impersonation_url"),
+                ),
+                (
+                    "getImpersonatePath",
+                    Declaration::Function("impersonation_path"),
+                ),
+                (
+                    "getImpersonateForm",
+                    Declaration::Function("impersonation_form"),
+                ),
+                (
+                    "getImpersonateExitForm",
+                    Declaration::Function("impersonation_exit_form"),
+                ),
+                (
+                    "renderImpersonateButton",
+                    Declaration::HtmlFunction("impersonation_button"),
+                ),
+                (
+                    "renderImpersonateExitButton",
+                    Declaration::HtmlFunction("impersonation_exit_button"),
+                ),
+            ],
+        )
+    }
 
     /// `new SecurityExtension($securityChecker, $impersonateUrlGenerator)`.
     #[must_use]
-    pub const fn new(
+    pub fn new(
         security_checker: Option<SecurityChecker>,
         impersonate_url_generator: Option<Arc<ImpersonateUrlGenerator>>,
     ) -> Self {
         Self {
             security_checker,
             impersonate_url_generator,
+            csrf_field_attr: PhpArray::new(),
+        }
+    }
+
+    /// The constructor's `$csrfFieldAttr`: the HTML attributes of the
+    /// hidden field that contains the CSRF token.
+    #[must_use]
+    pub fn with_csrf_field_attr(mut self, csrf_field_attr: PhpArray) -> Self {
+        self.csrf_field_attr = csrf_field_attr;
+        self
+    }
+
+    const fn composer_command(&self) -> &'static str {
+        if self.security_checker.is_some() {
+            "update"
+        } else {
+            "require"
         }
     }
 
@@ -222,11 +328,7 @@ impl SecurityExtension {
         if !class_exists(ACCESS_DECISION) {
             return Err(logic(format!(
                 "Using the \"access_decision()\" function requires symfony/security-core >= 7.3. Try running \"composer {} symfony/security-core\".",
-                if self.security_checker.is_some() {
-                    "update"
-                } else {
-                    "require"
-                }
+                self.composer_command()
             )));
         }
 
@@ -237,16 +339,17 @@ impl SecurityExtension {
     }
 
     /// `isGrantedForUser($user, $attribute, $subject, $field,
-    /// $accessDecision)`.
+    /// $accessDecision)`: no user is a guest.
     ///
     /// # Errors
     ///
     /// A `\LogicException` when the checker is no user authorization
-    /// checker or for a field without `FieldVote`, and what the checker
-    /// throws but `AuthenticationCredentialsNotFoundException`.
+    /// checker, for no user when it is no guest authorization checker or
+    /// for a field without `FieldVote`, and what the checker throws but
+    /// `AuthenticationCredentialsNotFoundException`.
     pub fn is_granted_for_user(
         &self,
-        user: &UserRef,
+        user: Option<&UserRef>,
         attribute: &Value,
         subject: Value,
         field: Option<&str>,
@@ -263,6 +366,13 @@ impl SecurityExtension {
             )));
         };
 
+        if user.is_none() && security_checker.guest_checker.is_none() {
+            return Err(logic(format!(
+                "You cannot use \"{}::isGrantedForUser()\" with a null user if the authorization checker doesn't implement \"{GUEST_AUTHORIZATION_CHECKER_INTERFACE}\".",
+                Self::CLASS
+            )));
+        }
+
         let subject = match field {
             Some(field) => {
                 if !class_exists(FIELD_VOTE) {
@@ -275,7 +385,19 @@ impl SecurityExtension {
             None => subject,
         };
 
-        match user_checker.is_granted_for_user(user, attribute, &subject, access_decision) {
+        let is_granted = match (user, &security_checker.guest_checker) {
+            (user, Some(guest_checker)) => guest_checker.is_granted_for_user_or_guest(
+                user,
+                attribute,
+                &subject,
+                access_decision,
+            ),
+            (Some(user), None) => {
+                user_checker.is_granted_for_user(user, attribute, &subject, access_decision)
+            }
+            (None, None) => Ok(false),
+        };
+        match is_granted {
             Err(e) if matches!(e.class, Class::AuthenticationCredentialsNotFound) => Ok(false),
             result => result,
         }
@@ -289,7 +411,7 @@ impl SecurityExtension {
     /// [`SecurityExtension::is_granted_for_user`] throws.
     pub fn get_access_decision_for_user(
         &self,
-        user: &UserRef,
+        user: Option<&UserRef>,
         attribute: &Value,
         subject: Value,
         field: Option<&str>,
@@ -297,11 +419,7 @@ impl SecurityExtension {
         if !class_exists(ACCESS_DECISION) {
             return Err(logic(format!(
                 "Using the \"access_decision_for_user()\" function requires symfony/security-core >= 7.3. Try running \"composer {} symfony/security-core\".",
-                if self.security_checker.is_some() {
-                    "update"
-                } else {
-                    "require"
-                }
+                self.composer_command()
             )));
         }
 
@@ -337,43 +455,114 @@ impl SecurityExtension {
         )
     }
 
-    /// `getImpersonateUrl($identifier)`.
+    /// `getImpersonateUrl($identifier, $targetUri)`.
     ///
     /// # Errors
     ///
     /// What the generator throws.
-    pub fn get_impersonate_url(&self, identifier: &str) -> Result<PhpString, Throwable> {
+    pub fn get_impersonate_url(
+        &self,
+        identifier: &str,
+        target_uri: Option<&[u8]>,
+    ) -> Result<PhpString, Throwable> {
         self.impersonate_url_generator.as_ref().map_or_else(
             || Ok(PhpString::from("")),
-            |g| g.generate_impersonation_url(identifier, None),
+            |g| g.generate_impersonation_url(identifier, target_uri),
         )
     }
 
-    /// `getImpersonatePath($identifier)`.
+    /// `getImpersonatePath($identifier, $targetUri)`.
     ///
     /// # Errors
     ///
     /// What the generator throws.
-    pub fn get_impersonate_path(&self, identifier: &str) -> Result<PhpString, Throwable> {
+    pub fn get_impersonate_path(
+        &self,
+        identifier: &str,
+        target_uri: Option<&[u8]>,
+    ) -> Result<PhpString, Throwable> {
         self.impersonate_url_generator.as_ref().map_or_else(
             || Ok(PhpString::from("")),
-            |g| g.generate_impersonation_path(identifier, None),
+            |g| g.generate_impersonation_path(identifier, target_uri),
         )
     }
-}
 
-/// A function of the extension, compiled as a call to `path`.
-fn function(name: &str, method: &str, path: &str, parameters: Vec<Parameter>) -> TwigCallable {
-    TwigCallable::function(
-        name,
-        Some(&format!(
-            "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::{method}"
-        )),
-    )
-    .rust(
-        &format!("::symfony_twig_bridge::extension::security_extension::{path}"),
-        parameters,
-    )
+    /// `getImpersonateForm($identifier, $targetUri)`: the action and the
+    /// hidden fields of a form triggering the impersonation.
+    ///
+    /// # Errors
+    ///
+    /// What the generator throws.
+    pub fn get_impersonate_form(
+        &self,
+        identifier: &str,
+        target_uri: Option<&[u8]>,
+    ) -> Result<UrlForm, Throwable> {
+        self.impersonate_url_generator.as_ref().map_or_else(
+            || Ok(empty_form()),
+            |g| g.generate_impersonation_form(identifier, target_uri),
+        )
+    }
+
+    /// `getImpersonateExitForm($targetUri)`: the action and the hidden
+    /// fields of a form exiting the impersonation, the action being empty
+    /// when the user is not impersonating anyone.
+    ///
+    /// # Errors
+    ///
+    /// What the generator throws.
+    pub fn get_impersonate_exit_form(
+        &self,
+        target_uri: Option<&[u8]>,
+    ) -> Result<UrlForm, Throwable> {
+        self.impersonate_url_generator
+            .as_ref()
+            .map_or_else(|| Ok(empty_form()), |g| g.generate_exit_form(target_uri))
+    }
+
+    /// `renderImpersonateButton($env, $label, $identifier, $targetUri,
+    /// $attr, $formAttr)`: a form that triggers the impersonation with a
+    /// POST, or nothing when no form can be built. The label is escaped
+    /// unless it is a Twig `Markup`.
+    ///
+    /// # Errors
+    ///
+    /// What the generator and the escaper throw.
+    pub fn render_impersonate_button(
+        &self,
+        env: &Environment,
+        label: &Value,
+        identifier: &str,
+        target_uri: Option<&[u8]>,
+        attr: &PhpArray,
+        form_attr: &PhpArray,
+    ) -> Result<PhpString, Error> {
+        let form = self
+            .get_impersonate_form(identifier, target_uri)
+            .map_err(|e| thrown(&e))?;
+        PostFormRenderer::render(env, &form, label, attr, form_attr, &self.csrf_field_attr)
+    }
+
+    /// `renderImpersonateExitButton($env, $label, $targetUri, $attr,
+    /// $formAttr)`: a form that exits the impersonation with a POST, or
+    /// nothing when the user is not impersonating anyone.
+    ///
+    /// # Errors
+    ///
+    /// What the generator and the escaper throw.
+    pub fn render_impersonate_exit_button(
+        &self,
+        env: &Environment,
+        label: &Value,
+        target_uri: Option<&[u8]>,
+        attr: &PhpArray,
+        form_attr: &PhpArray,
+    ) -> Result<PhpString, Error> {
+        let form = self
+            .get_impersonate_exit_form(target_uri)
+            .map_err(|e| thrown(&e))?;
+        PostFormRenderer::render(env, &form, label, attr, form_attr, &self.csrf_field_attr)
+    }
 }
 
 impl Extension for SecurityExtension {
@@ -382,84 +571,14 @@ impl Extension for SecurityExtension {
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        let mut functions = vec![
-            function(
-                "is_granted",
-                "isGranted",
-                "is_granted",
-                vec![
-                    Parameter::required("role"),
-                    Parameter::optional_null("object"),
-                    Parameter::optional_null("field"),
-                    Parameter::optional_null("accessDecision"),
-                ],
-            ),
-            function(
-                "access_decision",
-                "getAccessDecision",
-                "access_decision",
-                vec![
-                    Parameter::required("role"),
-                    Parameter::optional_null("object"),
-                    Parameter::optional_null("field"),
-                ],
-            ),
-            function(
-                "impersonation_exit_url",
-                "getImpersonateExitUrl",
-                "impersonation_exit_url",
-                vec![Parameter::optional_null("exitTo")],
-            ),
-            function(
-                "impersonation_exit_path",
-                "getImpersonateExitPath",
-                "impersonation_exit_path",
-                vec![Parameter::optional_null("exitTo")],
-            ),
-            function(
-                "impersonation_url",
-                "getImpersonateUrl",
-                "impersonation_url",
-                vec![Parameter::required("identifier")],
-            ),
-            function(
-                "impersonation_path",
-                "getImpersonatePath",
-                "impersonation_path",
-                vec![Parameter::required("identifier")],
-            ),
-        ];
-
+        let mut functions = definition::functions();
         if self
             .security_checker
             .as_ref()
-            .is_some_and(|checker| checker.user_checker.is_some())
+            .is_none_or(|checker| checker.user_checker.is_none())
         {
-            functions.push(function(
-                "is_granted_for_user",
-                "isGrantedForUser",
-                "is_granted_for_user",
-                vec![
-                    Parameter::required("user"),
-                    Parameter::required("attribute"),
-                    Parameter::optional_null("subject"),
-                    Parameter::optional_null("field"),
-                    Parameter::optional_null("accessDecision"),
-                ],
-            ));
-            functions.push(function(
-                "access_decision_for_user",
-                "getAccessDecisionForUser",
-                "access_decision_for_user",
-                vec![
-                    Parameter::required("user"),
-                    Parameter::required("attribute"),
-                    Parameter::optional_null("subject"),
-                    Parameter::optional_null("field"),
-                ],
-            ));
+            functions.retain(|function| !function.name().ends_with(b"_for_user"));
         }
-
         functions
     }
 
@@ -568,9 +687,19 @@ fn optional_string(
     method: &str,
     name: &str,
 ) -> Result<Option<PhpString>, Error> {
-    match arguments.get(index) {
+    nullable_string(arguments.get(index), method, index + 1, name)
+}
+
+/// The `?string` parameter at `position` of the PHP method.
+fn nullable_string(
+    value: Option<&Value>,
+    method: &str,
+    position: usize,
+    name: &str,
+) -> Result<Option<PhpString>, Error> {
+    match value {
         None | Some(Value::Null) => Ok(None),
-        Some(value) => php::string(value, method, index + 1, name).map(Some),
+        Some(value) => php::string(value, method, position, name).map(Some),
     }
 }
 
@@ -589,15 +718,18 @@ fn no_access_decision(arguments: &[Value], index: usize, method: &str) -> Result
     }
 }
 
-/// A `UserInterface` parameter.
-fn user(arguments: &[Value], method: &str) -> Result<UserRef, Error> {
+/// A `?UserInterface` parameter.
+fn user(arguments: &[Value], method: &str) -> Result<Option<UserRef>, Error> {
     let value = argument(arguments, 0);
-    user_of(&value).ok_or_else(|| {
+    if value.is_null() {
+        return Ok(None);
+    }
+    user_of(&value).map(Some).ok_or_else(|| {
         php::type_error(
             method,
             1,
             "user",
-            "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+            "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
             &value,
         )
     })
@@ -662,7 +794,7 @@ pub fn is_granted_for_user(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         extension
             .is_granted_for_user(
-                &user,
+                user.as_ref(),
                 &argument(&arguments, 1),
                 argument(&arguments, 2),
                 field.as_ref().map(text).as_deref(),
@@ -687,7 +819,7 @@ pub fn access_decision_for_user(call: &Call<'_>, arguments: Vec<Value>) -> R {
     with_extension(call, |extension| {
         extension
             .get_access_decision_for_user(
-                &user,
+                user.as_ref(),
                 &argument(&arguments, 1),
                 argument(&arguments, 2),
                 field.as_ref().map(text).as_deref(),
@@ -731,7 +863,7 @@ pub fn impersonation_exit_path(call: &Call<'_>, arguments: Vec<Value>) -> R {
     })
 }
 
-/// The `impersonation_url(identifier)` function.
+/// The `impersonation_url(identifier, target_uri)` function.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "the signature compiled templates call"
@@ -739,15 +871,19 @@ pub fn impersonation_exit_path(call: &Call<'_>, arguments: Vec<Value>) -> R {
 pub fn impersonation_url(call: &Call<'_>, arguments: Vec<Value>) -> R {
     const METHOD: &str = "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::getImpersonateUrl";
     let identifier = php::string(&argument(&arguments, 0), METHOD, 1, "identifier")?;
+    let target_uri = optional_string(&arguments, 1, METHOD, "targetUri")?;
     with_extension(call, |extension| {
         extension
-            .get_impersonate_url(&text(&identifier))
+            .get_impersonate_url(
+                &text(&identifier),
+                target_uri.as_ref().map(PhpString::as_bytes),
+            )
             .map(Value::String)
             .map_err(|e| thrown(&e))
     })
 }
 
-/// The `impersonation_path(identifier)` function.
+/// The `impersonation_path(identifier, target_uri)` function.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "the signature compiled templates call"
@@ -755,10 +891,106 @@ pub fn impersonation_url(call: &Call<'_>, arguments: Vec<Value>) -> R {
 pub fn impersonation_path(call: &Call<'_>, arguments: Vec<Value>) -> R {
     const METHOD: &str = "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::getImpersonatePath";
     let identifier = php::string(&argument(&arguments, 0), METHOD, 1, "identifier")?;
+    let target_uri = optional_string(&arguments, 1, METHOD, "targetUri")?;
     with_extension(call, |extension| {
         extension
-            .get_impersonate_path(&text(&identifier))
+            .get_impersonate_path(
+                &text(&identifier),
+                target_uri.as_ref().map(PhpString::as_bytes),
+            )
             .map(Value::String)
             .map_err(|e| thrown(&e))
+    })
+}
+
+/// The `impersonation_form(identifier, target_uri)` function.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn impersonation_form(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str = "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::getImpersonateForm";
+    let identifier = php::string(&argument(&arguments, 0), METHOD, 1, "identifier")?;
+    let target_uri = optional_string(&arguments, 1, METHOD, "targetUri")?;
+    with_extension(call, |extension| {
+        extension
+            .get_impersonate_form(
+                &text(&identifier),
+                target_uri.as_ref().map(PhpString::as_bytes),
+            )
+            .map(|form| Value::Array(form.to_array()))
+            .map_err(|e| thrown(&e))
+    })
+}
+
+/// The `impersonation_exit_form(target_uri)` function.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn impersonation_exit_form(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str =
+        "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::getImpersonateExitForm";
+    let target_uri = optional_string(&arguments, 0, METHOD, "targetUri")?;
+    with_extension(call, |extension| {
+        extension
+            .get_impersonate_exit_form(target_uri.as_ref().map(PhpString::as_bytes))
+            .map(|form| Value::Array(form.to_array()))
+            .map_err(|e| thrown(&e))
+    })
+}
+
+/// The `impersonation_button(label, identifier, target_uri, attr,
+/// form_attr)` function.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn impersonation_button(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str =
+        "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::renderImpersonateButton";
+    let label = argument(&arguments, 0);
+    let label = post_form_renderer::label(Some(&label), "", METHOD, 2)?;
+    let identifier = php::string(&argument(&arguments, 1), METHOD, 3, "identifier")?;
+    let target_uri = nullable_string(arguments.get(2), METHOD, 4, "targetUri")?;
+    let attr = post_form_renderer::attributes(arguments.get(3), METHOD, 5, "attr")?;
+    let form_attr = post_form_renderer::attributes(arguments.get(4), METHOD, 6, "formAttr")?;
+    with_extension(call, |extension| {
+        extension
+            .render_impersonate_button(
+                call.env,
+                &label,
+                &text(&identifier),
+                target_uri.as_ref().map(PhpString::as_bytes),
+                &attr,
+                &form_attr,
+            )
+            .map(Value::String)
+    })
+}
+
+/// The `impersonation_exit_button(label, target_uri, attr, form_attr)`
+/// function.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn impersonation_exit_button(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str =
+        "Symfony\\Bridge\\Twig\\Extension\\SecurityExtension::renderImpersonateExitButton";
+    let label = post_form_renderer::label(arguments.first(), "Exit impersonation", METHOD, 2)?;
+    let target_uri = nullable_string(arguments.get(1), METHOD, 3, "targetUri")?;
+    let attr = post_form_renderer::attributes(arguments.get(2), METHOD, 4, "attr")?;
+    let form_attr = post_form_renderer::attributes(arguments.get(3), METHOD, 5, "formAttr")?;
+    with_extension(call, |extension| {
+        extension
+            .render_impersonate_exit_button(
+                call.env,
+                &label,
+                target_uri.as_ref().map(PhpString::as_bytes),
+                &attr,
+                &form_attr,
+            )
+            .map(Value::String)
     })
 }

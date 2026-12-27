@@ -8,22 +8,35 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/SerializerExtensionTest.php
 
-use std::sync::{Arc, Once};
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc"
+)]
+
+use std::rc::Rc;
+use std::sync::{Arc, Mutex, Once};
 
 use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
 use php_value::value::{Object, PhpObject};
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::Component;
+use php_value::{PhpArray, PhpString, Value, php_array};
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::yaml_encoder::YamlEncoder;
+use symfony_serializer::exception::Error;
 use symfony_serializer::mapping::factory::ClassMetadataFactory;
 use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
+use symfony_serializer::normalizer::{
+    NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs, SupportedTypesInterface,
+};
 use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_serializer::serializer::Serializer;
+use symfony_serializer::{Component, SerializerComponent, SerializerInterface};
 use symfony_twig_bridge::extension::{SerializerExtension, SerializerRuntime};
 use symfony_type_info::class_table;
+use twig::Attr;
 use twig::extension::Extension;
+use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
+
+use crate::callables::environment;
 
 const FIXTURE: &str = "Symfony\\Bridge\\Twig\\Tests\\Extension\\Fixtures\\SerializerModelFixture";
 
@@ -135,7 +148,7 @@ const CASES: [(&str, &str, &str); 3] = [
 #[test]
 fn testSerializeFilter() {
     let filters = SerializerExtension.filters();
-    assert_eq!(1, filters.len());
+    assert_eq!(2, filters.len());
 
     let runtime = runtime();
     for (format, groups, expected_result) in CASES {
@@ -151,4 +164,165 @@ fn testSerializeFilter() {
             "{format} {groups}"
         );
     }
+}
+
+#[test]
+fn testNormalizeFilter() {
+    // normalizerDataProvider()
+    for (template, expected_result) in [
+        ("normalize_name", "howdy fixture"),
+        ("normalize_groups", "name"),
+    ] {
+        let twig = environment(Rc::new(SerializerExtension));
+        twig.add_runtime_loader(Rc::new(FactoryRuntimeLoader::new(vec![(
+            SerializerRuntime::CLASS.to_owned(),
+            Box::new(|| Ok(Rc::new(runtime()) as Runtime)),
+        )])));
+
+        let output = twig
+            .render(template.as_bytes(), php_array!["object" => new_fixture()])
+            .unwrap();
+        assert_eq!(expected_result, String::from_utf8_lossy(&output));
+    }
+}
+
+/// `new class implements NormalizerInterface`: keeps the format.
+#[derive(Debug, Default)]
+struct FormatNormalizer {
+    #[expect(
+        clippy::option_option,
+        reason = "the format of the last call, and whether there was a call"
+    )]
+    format: Mutex<Option<Option<String>>>,
+}
+
+impl SerializerComponent for FormatNormalizer {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface@anonymous".to_owned()
+    }
+
+    fn as_normalizer(&self) -> Option<&dyn NormalizerInterface> {
+        Some(self)
+    }
+}
+
+impl SupportedTypesInterface for FormatNormalizer {
+    fn get_supported_types(&self, _format: Option<&str>) -> Vec<(String, Option<bool>)> {
+        vec![("*".to_owned(), Some(true))]
+    }
+}
+
+impl NormalizerInterface for FormatNormalizer {
+    fn normalize(
+        &self,
+        _data: &Value,
+        format: Option<&str>,
+        _context: &PhpArray,
+    ) -> Result<Value, Error> {
+        *self.format.lock().unwrap() = Some(format.map(str::to_owned));
+
+        Ok(Value::Array(PhpArray::new()))
+    }
+
+    fn supports_normalization(
+        &self,
+        _data: &Value,
+        _format: Option<&str>,
+        _context: &PhpArray,
+    ) -> Result<bool, Error> {
+        Ok(true)
+    }
+}
+
+#[test]
+fn testNormalizeWithoutFormatByDefault() {
+    let normalizer = Arc::new(FormatNormalizer::default());
+
+    SerializerRuntime::new(normalizer.clone())
+        .unwrap()
+        .normalize(&new_fixture(), None, &PhpArray::new())
+        .unwrap();
+
+    assert_eq!(Some(None), *normalizer.format.lock().unwrap());
+    // the filter's default format
+    let filters = SerializerExtension.filters();
+    let normalize = filters.iter().find(|f| f.name() == b"normalize").unwrap();
+    assert!(matches!(
+        normalize.rust_callable().unwrap().parameters[1].default,
+        Some(Attr::Null)
+    ));
+}
+
+/// `new class implements SerializerInterface`.
+#[derive(Debug)]
+struct OnlySerializer;
+
+impl SerializerComponent for OnlySerializer {
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\SerializerInterface@anonymous".to_owned()
+    }
+
+    fn as_serializer(&self) -> Option<&dyn SerializerInterface> {
+        Some(self)
+    }
+}
+
+impl SerializerInterface for OnlySerializer {
+    fn serialize(
+        &self,
+        _data: &Value,
+        _format: &str,
+        _context: &PhpArray,
+    ) -> Result<PhpString, Error> {
+        Ok(PhpString::from(""))
+    }
+
+    fn deserialize(
+        &self,
+        _data: &Value,
+        _ty: &str,
+        _format: &str,
+        _context: &PhpArray,
+    ) -> Result<Value, Error> {
+        Ok(Value::Null)
+    }
+}
+
+fn assert_requires(error: &twig::Error, filter: &str, interface: &str) {
+    assert_eq!("LogicException", error.class());
+    assert!(
+        String::from_utf8_lossy(error.message()).starts_with(&format!(
+            "The \"{filter}\" filter requires a serializer implementing \"{interface}\""
+        ))
+    );
+}
+
+#[test]
+fn testNormalizeRequiresANormalizer() {
+    let runtime = SerializerRuntime::new(Arc::new(OnlySerializer)).unwrap();
+
+    let error = runtime
+        .normalize(&new_fixture(), None, &PhpArray::new())
+        .unwrap_err();
+
+    assert_requires(
+        &error,
+        "normalize",
+        "Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface",
+    );
+}
+
+#[test]
+fn testSerializeRequiresASerializer() {
+    let runtime = SerializerRuntime::new(Arc::new(FormatNormalizer::default())).unwrap();
+
+    let error = runtime
+        .serialize(&new_fixture(), "json", &PhpArray::new())
+        .unwrap_err();
+
+    assert_requires(
+        &error,
+        "serialize",
+        "Symfony\\Component\\Serializer\\SerializerInterface",
+    );
 }

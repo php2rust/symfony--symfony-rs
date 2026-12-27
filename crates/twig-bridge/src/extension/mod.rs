@@ -3,6 +3,7 @@
 //! Upstream: none
 
 pub mod asset_extension;
+mod attribute_declarations;
 pub mod csrf_extension;
 pub mod dump_extension;
 pub mod emoji_extension;
@@ -13,6 +14,7 @@ pub mod http_foundation_extension;
 pub mod http_kernel_extension;
 pub mod import_map_extension;
 pub mod logout_url_extension;
+pub mod post_form_renderer;
 pub mod profiler_extension;
 pub mod routing_extension;
 pub mod security_extension;
@@ -34,6 +36,7 @@ pub use http_foundation_extension::HttpFoundationExtension;
 pub use http_kernel_extension::{HttpKernelExtension, HttpKernelRuntime};
 pub use import_map_extension::{ImportMapExtension, ImportMapRuntime};
 pub use logout_url_extension::LogoutUrlExtension;
+pub use post_form_renderer::PostFormRenderer;
 pub use profiler_extension::ProfilerExtension;
 pub use routing_extension::RoutingExtension;
 pub use security_extension::SecurityExtension;

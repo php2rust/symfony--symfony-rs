@@ -1,7 +1,7 @@
 # Symfony TwigBridge
 
-Private workspace crate: a port of `symfony/twig-bridge` v8.1.14
-(`9b7a2d40`), grown one part at a time. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/twig-bridge` v8.2.1
+(`c466b3e1`), grown one part at a time. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 

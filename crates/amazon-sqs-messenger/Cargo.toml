@@ -16,13 +16,13 @@ path = "tests/main.rs"
 [dependencies]
 async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 async-aws-sqs = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
+getrandom = "0.4.3"
 php-value = { workspace = true }
-sha1 = "0.11.0"
+psr-log = { workspace = true }
 symfony-error-handler = { path = "../error-handler" }
 symfony-messenger = { path = "../messenger" }
 
 [dev-dependencies]
-psr-log = { workspace = true }
 symfony-http-client = { path = "../http-client" }
 rstest = "0.26.1"
 symfony-messenger = { path = "../messenger", features = ["serializer"] }

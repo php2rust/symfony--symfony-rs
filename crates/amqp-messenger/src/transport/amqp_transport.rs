@@ -9,9 +9,10 @@ use std::sync::{Arc, OnceLock};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::transport::receiver::{
-    MessageCountAwareInterface, QueueReceiverInterface, ReceiverInterface,
+    KeepaliveReceiverInterface, LazyEnvelopes, MessageCountAwareInterface, QueueReceiverInterface,
+    ReceiverInterface,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use symfony_messenger::transport::{
     CloseableTransportInterface, SetupableTransportInterface, TransportInterface,
@@ -19,6 +20,7 @@ use symfony_messenger::transport::{
 
 use super::amqp_receiver::AmqpReceiver;
 use super::amqp_sender::AmqpSender;
+use super::amqp_stamp::register_classes;
 use super::connection::ConnectionInterface;
 
 /// The AMQP transport: its receiver and sender on one connection.
@@ -38,6 +40,7 @@ impl AmqpTransport {
         connection: Arc<dyn ConnectionInterface>,
         serializer: Option<Arc<dyn SerializerInterface>>,
     ) -> Self {
+        register_classes();
         Self {
             connection,
             serializer: serializer.unwrap_or_else(|| Arc::new(PhpSerializer::new())),
@@ -75,6 +78,14 @@ impl ReceiverInterface for AmqpTransport {
         self.get_receiver().get(Some(fetch_size.unwrap_or(1)))
     }
 
+    fn get_lazily<'a>(
+        &'a self,
+        queue_names: Option<&[String]>,
+        fetch_size: i64,
+    ) -> Option<LazyEnvelopes<'a>> {
+        self.get_receiver().get_lazily(queue_names, fetch_size)
+    }
+
     fn ack(&self, envelope: &Envelope) -> Result<()> {
         self.get_receiver().ack(envelope)
     }
@@ -85,6 +96,14 @@ impl ReceiverInterface for AmqpTransport {
 
     fn as_queue_receiver(&self) -> Option<&dyn QueueReceiverInterface> {
         Some(self)
+    }
+
+    fn as_keepalive_receiver(&self) -> Option<&dyn KeepaliveReceiverInterface> {
+        Some(self)
+    }
+
+    fn is_connection_keepalive_receiver(&self) -> bool {
+        true
     }
 
     fn as_message_count_aware(&self) -> Option<&dyn MessageCountAwareInterface> {
@@ -111,6 +130,12 @@ impl QueueReceiverInterface for AmqpTransport {
     }
 }
 
+impl KeepaliveReceiverInterface for AmqpTransport {
+    fn keepalive(&self, envelope: &Envelope, seconds: Option<i64>) -> Result<()> {
+        self.get_receiver().keepalive(envelope, seconds)
+    }
+}
+
 impl MessageCountAwareInterface for AmqpTransport {
     fn get_message_count(&self) -> Result<i64> {
         self.get_receiver().get_message_count()
@@ -122,8 +147,18 @@ impl SenderInterface for AmqpTransport {
         self.get_sender().send(envelope)
     }
 
+    fn as_batch_sender(&self) -> Option<&dyn BatchSenderInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+}
+
+impl BatchSenderInterface for AmqpTransport {
+    fn send_batch(&self, envelopes: KeyedEnvelopes) -> Result<KeyedEnvelopes> {
+        self.get_sender().send_batch(envelopes)
     }
 }
 
@@ -135,8 +170,7 @@ impl SetupableTransportInterface for AmqpTransport {
 
 impl CloseableTransportInterface for AmqpTransport {
     fn close(&self) -> Result<()> {
-        self.connection.clear();
-        Ok(())
+        self.connection.close()
     }
 }
 

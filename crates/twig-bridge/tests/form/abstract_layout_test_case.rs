@@ -9,8 +9,15 @@
 use std::sync::Arc;
 
 use php_intl_format::NumberFormatter;
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use symfony_form::callable::Callable;
+use symfony_form::entry_type_provider_interface::{
+    EntryTypeProviderInterface, entry_type_provider_value,
+};
+use symfony_form::exception::Error;
 use symfony_form::form_error::FormError;
+use symfony_form::form_interface::Child;
+use symfony_options_resolver::php::is_numeric_value;
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
@@ -482,6 +489,52 @@ pub fn testErrors(c: &Case) {
     c.assert_matches_xpath(&html, "/ul\n    [\n        ./li[.=\"[trans]Error 1[/trans]\"]\n        /following-sibling::li[.=\"[trans]Error 2[/trans]\"]\n    ]\n    [count(./li)=2]\n", 1);
 }
 
+pub fn testBoundsRow(c: &Case) {
+    let form = c
+        .factory
+        .create_named("", FORM_TYPE, Value::Null, PhpArray::new())
+        .unwrap();
+    form.add(
+        Child::from("name"),
+        Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\BoundsType"),
+        &php_array!["label" => "Dates", "help" => "Help text"],
+    )
+    .unwrap();
+    let name = form.get("name").unwrap();
+    name.add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    let html = c
+        .render_row(&name.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    c.assert_matches_xpath(&html, "//*[self::label or self::legend][not(@for)][.=\"[trans]Dates[/trans]\"]\n    /following::*[@id=\"name\"]\n        [.//label[@for=\"name_from\"]/following::input[@id=\"name_from\"]]\n        [.//label[@for=\"name_to\"]/following::input[@id=\"name_to\"]]\n    /following::*[@id=\"name_help\"][.=\"[trans]Help text[/trans]\"]\n", 1);
+    c.assert_matches_xpath(
+        &html,
+        "//*[text()[contains(., \"[trans]Error![/trans]\")]]",
+        1,
+    );
+}
+
+pub fn testBoundsRowWithoutLabel(c: &Case) {
+    let form = c
+        .factory
+        .create_named("", FORM_TYPE, Value::Null, PhpArray::new())
+        .unwrap();
+    form.add(
+        Child::from("name"),
+        Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\BoundsType"),
+        &php_array!["label" => false],
+    )
+    .unwrap();
+    let name = form.get("name").unwrap();
+    let html = c
+        .render_row(&name.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    c.assert_matches_xpath(&html, "//*[@id=\"name\"]", 1);
+    c.assert_matches_xpath(&html, "//label[@for=\"name_from\" or @for=\"name_to\"]", 2);
+    c.assert_matches_xpath(&html, "//label[not(@for)]", 0);
+    c.assert_matches_xpath(&html, "//legend", 0);
+}
+
 pub fn testOverrideWidgetBlock(c: &Case) {
     // see custom_widgets.html.twig
     let form = c
@@ -645,6 +698,32 @@ pub fn testSingleChoiceRequiredWithPlaceholderViaView(c: &Case) {
 pub fn testSingleChoiceGrouped(c: &Case) {
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Group&1" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "Group&2" => php_array!["Choice&C" => "&c"]], "multiple" => false, "expanded" => false]).unwrap();
     c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/select\n    [@name=\"name\"]\n    [./optgroup[@label=\"[trans]Group&1[/trans]\"]\n        [\n            ./option[@value=\"&a\"][@selected=\"selected\"][.=\"[trans]Choice&A[/trans]\"]\n            /following-sibling::option[@value=\"&b\"][not(@selected)][.=\"[trans]Choice&B[/trans]\"]\n        ]\n        [count(./option)=2]\n    ]\n    [./optgroup[@label=\"[trans]Group&2[/trans]\"]\n        [./option[@value=\"&c\"][not(@selected)][.=\"[trans]Choice&C[/trans]\"]]\n        [count(./option)=1]\n    ]\n    [count(./optgroup)=2]\n").unwrap();
+}
+
+pub fn testSingleChoiceGroupedWithTranslatableGroupLabels(c: &Case) {
+    let group_by = Callable::new(|arguments| {
+        let group = if arguments[0].identical(&Value::from("&c")) {
+            "Group&2"
+        } else {
+            "Group&1"
+        };
+        Ok(TranslatableMessage::new(group, PhpArray::new(), None).value())
+    });
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::from("&a"),
+            php_array![
+                "choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b", "Choice&C" => "&c"],
+                "group_by" => group_by.to_value(),
+                "multiple" => false,
+                "expanded" => false,
+            ],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/select\n    [@name=\"name\"]\n    [./optgroup[@label=\"[trans]Group&1[/trans]\"]\n        [\n            ./option[@value=\"&a\"][@selected=\"selected\"][.=\"[trans]Choice&A[/trans]\"]\n            /following-sibling::option[@value=\"&b\"][not(@selected)][.=\"[trans]Choice&B[/trans]\"]\n        ]\n        [count(./option)=2]\n    ]\n    [./optgroup[@label=\"[trans]Group&2[/trans]\"]\n        [./option[@value=\"&c\"][not(@selected)][.=\"[trans]Choice&C[/trans]\"]]\n        [count(./option)=1]\n    ]\n    [count(./optgroup)=2]\n").unwrap();
 }
 
 pub fn testMultipleChoice(c: &Case) {
@@ -1109,6 +1188,59 @@ pub fn testCollectionPrototype(c: &Case) {
     c.assert_matches_xpath(&html, "//div[@id=\"name_items\"][@data-prototype]\n            |\n            //table[@id=\"name_items\"][@data-prototype]", 1);
 }
 
+/// `new class implements EntryTypeProviderInterface`.
+struct NumericProvider;
+
+impl EntryTypeProviderInterface for NumericProvider {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Form\\EntryTypeProviderInterface@anonymous"
+    }
+
+    fn for_model_data(&self, data: &Value) -> Result<Key, Error> {
+        Ok(Key::from(if is_numeric_value(data) {
+            "number"
+        } else {
+            "text"
+        }))
+    }
+
+    fn for_submitted_data(&self, data: &Value) -> Result<Key, Error> {
+        self.for_model_data(data)
+    }
+}
+
+pub fn testPolymorphicCollectionPrototypes(c: &Case) {
+    let form = c
+        .factory
+        .create_named_builder(
+            "name",
+            FORM_TYPE,
+            Value::from(php_array!["items" => php_array!["one", "two", "three"]]),
+            PhpArray::new(),
+        )
+        .unwrap()
+        .with(
+            "items",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\PolymorphicCollectionType"),
+            php_array![
+                "entry_types" => php_array![
+                    "text" => "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType",
+                    "number" => "Symfony\\Component\\Form\\Extension\\Core\\Type\\NumberType",
+                ],
+                "entry_type_provider" => entry_type_provider_value(Arc::new(NumericProvider)),
+                "allow_add" => true,
+            ],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_widget(&form, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(&html, "//div[@id=\"name_items\"][@data-prototype-text]\n            |\n            //table[@id=\"name_items\"][@data-prototype-text]", 1);
+    c.assert_matches_xpath(&html, "//div[@id=\"name_items\"][@data-prototype-number]\n            |\n            //table[@id=\"name_items\"][@data-prototype-number]", 1);
+}
+
 pub fn testEmptyRootFormName(c: &Case) {
     let form = c
         .factory
@@ -1241,6 +1373,113 @@ pub fn testStartTag(c: &Case) {
     );
 }
 
+pub fn testStartTagRendersNoIdWhenNothingReferencesIt(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "form",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["method" => "get", "action" => "http://example.com/directory"],
+        )
+        .unwrap()
+        .with(
+            "username",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType"),
+            PhpArray::new(),
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(!html.contains("id="), "{html}");
+}
+
+pub fn testStartTagIdIsWhatFormAttrChildrenReference(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "registration",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["method" => "get", "form_attr" => true],
+        )
+        .unwrap()
+        .with(
+            "username",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType"),
+            PhpArray::new(),
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(html.contains("id=\"form_registration\""), "{html}");
+    let username = view_child(&view, "username");
+    assert_eq!(
+        Some(Value::from("form_registration")),
+        username
+            .var("attr")
+            .as_array()
+            .and_then(|attr| attr.get(&Key::from("form")).cloned())
+    );
+}
+
+pub fn testStartTagIdIsTheFormAttrStringIdentifier(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "registration",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["method" => "get"],
+        )
+        .unwrap()
+        .with(
+            "username",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType"),
+            php_array!["form_attr" => "custom-identifier"],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(html.contains("id=\"custom-identifier\""), "{html}");
+    let username = view_child(&view, "username");
+    assert_eq!(
+        Some(Value::from("custom-identifier")),
+        username
+            .var("attr")
+            .as_array()
+            .and_then(|attr| attr.get(&Key::from("form")).cloned())
+    );
+}
+
+pub fn testStartTagKeepsAnExplicitIdFromAttr(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "form",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["method" => "get", "attr" => php_array!["id" => "chosen-by-the-app"]],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(html.contains("id=\"chosen-by-the-app\""), "{html}");
+    assert!(!html.contains("id=\"form_form\""), "{html}");
+}
+
 pub fn testStartTagForPutRequest(c: &Case) {
     let form = c
         .factory
@@ -1322,6 +1561,56 @@ pub fn testStartTagWithExtraAttributes(c: &Case) {
         "<form name=\"form\" method=\"get\" action=\"http://example.com/directory\" class=\"foobar\">",
         html
     );
+}
+
+pub fn testStartTagRendersTheFormNameByDefault(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder("my_form", FORM_TYPE, Value::Null, PhpArray::new())
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(html.contains(" name=\"my_form\""), "{html}");
+}
+
+pub fn testStartTagWithNameDisabledFromAttr(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "my_form",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["attr" => php_array!["name" => false]],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(!html.contains(" name=\""), "{html}");
+}
+
+pub fn testStartTagWithNameOverriddenFromAttr(c: &Case) {
+    let view = c
+        .factory
+        .create_named_builder(
+            "my_form",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["attr" => php_array!["name" => "custom"]],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_start(&view, PhpArray::new()).unwrap();
+    assert!(html.contains(" name=\"custom\""), "{html}");
+    assert!(!html.contains("my_form"), "{html}");
 }
 
 pub fn testWidgetAttributes(c: &Case) {

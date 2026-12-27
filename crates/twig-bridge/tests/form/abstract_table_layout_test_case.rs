@@ -31,6 +31,46 @@ pub fn testRow(c: &Case) {
     c.assert_matches_xpath(&html, "/tr\n    [\n        ./td\n            [./label[@for=\"name\"]]\n        /following-sibling::td\n            [\n                ./ul\n                    [./li[.=\"[trans]Error![/trans]\"]]\n                    [count(./li)=1]\n                /following-sibling::input[@id=\"name\"]\n            ]\n    ]\n", 1);
 }
 
+pub fn testRowWithRowAttr(c: &Case) {
+    let view = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType",
+            Value::Null,
+            php_array!["row_attr" => php_array!["data-foo" => "bar"]],
+        )
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_row(&view, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "/tr\n    [@data-foo=\"bar\"]\n    [./td/input[@id=\"name\"]]\n",
+        1,
+    );
+}
+
+pub fn testButtonRowWithRowAttr(c: &Case) {
+    let view = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ButtonType",
+            Value::Null,
+            php_array!["row_attr" => php_array!["data-foo" => "bar"]],
+        )
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+    let html = c.render_row(&view, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "/tr\n    [@data-foo=\"bar\"]\n    [./td/button[@type=\"button\"][@name=\"name\"]]\n",
+        1,
+    );
+}
+
 pub fn testLabelIsNotRenderedWhenSetToFalse(c: &Case) {
     let form = c
         .factory

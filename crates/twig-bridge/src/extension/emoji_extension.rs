@@ -14,9 +14,11 @@ use symfony_emoji::EmojiTransliterator;
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 const EMOJIFY: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension::emojify";
@@ -30,6 +32,17 @@ pub struct EmojiExtension {
 impl EmojiExtension {
     /// `EmojiExtension::class`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(EmojiExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &filters(),
+            &[("emojify", Declaration::Filter("emojify"))],
+        )
+    }
 
     /// `new EmojiExtension($defaultCatalog)` (`'text'` when `None`).
     ///
@@ -72,19 +85,24 @@ impl EmojiExtension {
     }
 }
 
+/// `getFilters()`.
+fn filters() -> Vec<TwigCallable> {
+    vec![TwigCallable::filter("emojify", Some(EMOJIFY)).rust(
+        "::symfony_twig_bridge::extension::emoji_extension::emojify",
+        vec![
+            Parameter::required("string"),
+            Parameter::optional_null("catalog"),
+        ],
+    )]
+}
+
 impl Extension for EmojiExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
-        vec![TwigCallable::filter("emojify", Some(EMOJIFY)).rust(
-            "::symfony_twig_bridge::extension::emoji_extension::emojify",
-            vec![
-                Parameter::required("string"),
-                Parameter::optional_null("catalog"),
-            ],
-        )]
+        filters()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

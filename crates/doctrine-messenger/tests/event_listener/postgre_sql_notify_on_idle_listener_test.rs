@@ -5,20 +5,24 @@
 //!
 //! Upstream: symfony/doctrine-messenger Tests/EventListener/PostgreSqlNotifyOnIdleListenerTest.php
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php_value::clock::microtime;
 use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::{Key, PhpArray, Value};
+use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use symfony_clock::{ClockInterface, MockClock, TimeZoneInput};
 use symfony_doctrine_messenger::event_listener::PostgreSqlNotifyOnIdleListener;
 use symfony_doctrine_messenger::transport::{DbalConnection, PostgreSqlConnection};
 use symfony_event_dispatcher::{EventSubscriber, Subscription};
 use symfony_messenger::event::{WorkerRunningEvent, WorkerStartedEvent};
+use symfony_messenger::exception::Throwable;
 
 use crate::support::{
-    Expect, MockDbal, MockResult, create_worker_with_transports, lock, map, string_of,
+    Expect, MockDbal, MockResult, create_worker_with_transports, dbal_exception, lock, map,
+    string_of,
 };
 
 const LOGIC_EXCEPTION: &str = "LogicException";
@@ -596,4 +600,114 @@ fn testTimeoutNotCappedBySleepWhenAllTransportsArePg() {
 
     // Without sleep cap, the full 60000ms config timeout should be used
     assert_eq!(vec![60000], *lock(&captured_timeouts));
+}
+
+/// `new ConnectionException(...)`: the server refuses the connection.
+fn connection_refused() -> Throwable {
+    dbal_exception(
+        DbalException::CONNECTION_EXCEPTION_DRIVER,
+        "SQLSTATE[08006] [7] connection to server failed: Connection refused",
+    )
+}
+
+/// A logger that keeps the level of each record but `debug`.
+#[derive(Default)]
+struct LevelLogger(Mutex<Vec<String>>);
+
+impl psr_log::LoggerInterface for LevelLogger {
+    fn log(&self, level: psr_log::LogLevel, _message: &str, _context: psr_log::Context) {
+        let level = level.to_string();
+        if level != "debug" {
+            lock(&self.0).push(level);
+        }
+    }
+}
+
+/// A listener on `driver`, whose worker started.
+fn started_listener(
+    driver: &Arc<MockDbal>,
+    logger: Option<&Arc<LevelLogger>>,
+) -> PostgreSqlNotifyOnIdleListener {
+    let logger = logger.map(|logger| Arc::clone(logger) as Arc<dyn psr_log::LoggerInterface>);
+    let listener = PostgreSqlNotifyOnIdleListener::new(logger, None);
+    listener.add_connection(
+        "async",
+        postgre_sql_connection(vec![("table_name", Value::from("queue_table"))], driver),
+    );
+    listener.on_worker_started(&started(&["async"])).unwrap();
+    listener
+}
+
+fn postgre_sql_driver() -> Arc<MockDbal> {
+    let driver = Arc::new(MockDbal::with_platform(Arc::new(PostgreSQLPlatform::new())));
+    driver.on("executeStatement", Expect::any().returns(1));
+    driver
+}
+
+#[test]
+fn testNoWaitWhenTheDatabaseIsUnreachable() {
+    let driver = postgre_sql_driver();
+    driver.on("executeQuery", Expect::any().throws(connection_refused()));
+    driver.on("close", Expect::once());
+    driver.on("getNotify", Expect::never());
+
+    let logger = Arc::new(LevelLogger::default());
+    let listener = started_listener(&driver, Some(&logger));
+
+    listener
+        .on_worker_running(&mut running(&["async"], true))
+        .unwrap();
+
+    assert_eq!(vec!["warning"], *lock(&logger.0));
+}
+
+#[test]
+fn testTheLostConnectionIsLoggedOncePerOutage() {
+    let down = Arc::new(AtomicBool::new(true));
+    let driver = postgre_sql_driver();
+    let is_down = Arc::clone(&down);
+    driver.on(
+        "executeQuery",
+        Expect::any().callback(move |_| {
+            if is_down.load(Ordering::SeqCst) {
+                return Err(connection_refused());
+            }
+            Ok(Value::Null)
+        }),
+    );
+
+    let logger = Arc::new(LevelLogger::default());
+    let listener = started_listener(&driver, Some(&logger));
+
+    let mut idle = running(&["async"], true);
+    for is_down in [true, true, true, false, false, true, true] {
+        down.store(is_down, Ordering::SeqCst);
+        listener.on_worker_running(&mut idle).unwrap();
+    }
+
+    assert_eq!(vec!["warning", "info", "warning"], *lock(&logger.0));
+}
+
+#[test]
+fn testErrorsOtherThanALostConnectionAreThrown() {
+    let driver = postgre_sql_driver();
+    driver.on(
+        "executeQuery",
+        Expect::any().callback(|args| {
+            if string_of(&args[0]) != "SELECT 1" {
+                return Err(dbal_exception(
+                    DbalException::DRIVER_EXCEPTION,
+                    "SQLSTATE[42703]: Undefined column: 7 ERROR:  column \"available_at\" does not exist",
+                ));
+            }
+            Ok(Value::Null)
+        }),
+    );
+
+    let listener = started_listener(&driver, None);
+
+    let Err(e) = listener.on_worker_running(&mut running(&["async"], true)) else {
+        panic!("the error should be thrown");
+    };
+    assert!(e.is_a(DbalException::DRIVER_EXCEPTION));
 }

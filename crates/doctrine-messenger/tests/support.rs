@@ -11,16 +11,18 @@
 //! Upstream: none
 
 use std::collections::{HashMap, VecDeque};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use php_value::compare::loose_equals;
+use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::platforms::{MySQLPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
-use php2rust_doctrine_dbal::schema::{Schema, SchemaConfig, SchemaDiff, SchemaDiffParts};
+use php2rust_doctrine_dbal::schema::{Schema, SchemaConfig, SchemaDiff, SchemaDiffParts, Table};
 use php2rust_doctrine_dbal::{Configuration, Exception as DbalException, ParameterTypes};
 use symfony_doctrine_messenger::transport::ConnectionInterface;
-use symfony_doctrine_messenger::transport::connection::ExecuteStatement;
+use symfony_doctrine_messenger::transport::connection::{ExecuteStatement, NewMessage};
 use symfony_doctrine_messenger::transport::dbal::{
     DBAL_EXCEPTION, DbalConnection, DbalQueryBuilder, DbalResult, DbalThrowable,
     QueryBuilderInterface, SchemaManagerInterface,
@@ -28,7 +30,7 @@ use symfony_doctrine_messenger::transport::dbal::{
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
-use symfony_messenger::transport::serialization::{Serializer, SerializerInterface};
+use symfony_messenger::transport::serialization::{Serializer, SerializerInterface, classes};
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::normalizer::{
     ArrayDenormalizer, DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs,
@@ -454,7 +456,7 @@ impl QueryBuilderInterface for MockQueryBuilder {
 /// `Connection`.
 fn dbal_default(method: &str) -> Value {
     match method {
-        "executestatement" | "delete" | "lastinsertid" => Value::Int(0),
+        "executestatement" | "insert" | "delete" | "lastinsertid" => Value::Int(0),
         "fetchfirstcolumn" => Value::Array(PhpArray::new()),
         "istransactionactive" | "isconnected" | "fetchone" => Value::Bool(false),
         _ => Value::Null,
@@ -483,6 +485,10 @@ impl SchemaManagerInterface for StubSchemaManager {
 
     fn compare_schemas(&self, _from: &Schema, _to: &Schema) -> Result<SchemaDiff> {
         Ok(SchemaDiff::new(SchemaDiffParts::default()))
+    }
+
+    fn create_table(&self, _table: &Table) -> Result<()> {
+        Ok(())
     }
 }
 
@@ -576,6 +582,10 @@ impl DbalConnection for MockDbal {
             .is_ok_and(|v| v.is_truthy())
     }
 
+    fn close(&self) {
+        let _ = self.call("close", &[]);
+    }
+
     fn is_connected(&self) -> bool {
         self.call("isConnected", &[]).is_ok_and(|v| v.is_truthy())
     }
@@ -636,6 +646,11 @@ impl DbalConnection for MockDbal {
         self.call("lastInsertId", &[])
     }
 
+    fn insert(&self, table: &str, data: &PhpArray, _types: &ParameterTypes) -> Result<i64> {
+        self.call("insert", &[Value::from(table), Value::Array(data.clone())])
+            .map(|v| php_value::ops::to_int(&v))
+    }
+
     fn delete(&self, table: &str, criteria: &PhpArray) -> Result<i64> {
         self.call(
             "delete",
@@ -664,9 +679,11 @@ impl DbalConnection for MockDbal {
 fn connection_default(method: &str) -> Value {
     match method {
         "send" => Value::from(""),
-        "findall" | "getconfiguration" => Value::Array(PhpArray::new()),
+        "findall" | "findallinbatches" | "sendbatch" | "getconfiguration" => {
+            Value::Array(PhpArray::new())
+        }
         "getmessagecount" => Value::Int(0),
-        "ack" | "reject" => Value::Bool(false),
+        "ack" | "reject" | "closeifdisconnected" => Value::Bool(false),
         _ => Value::Null,
     }
 }
@@ -674,12 +691,18 @@ fn connection_default(method: &str) -> Value {
 /// A mock of the transport's `Connection`.
 pub struct MockConnection {
     pub mock: Mock,
+    /// What `findAllInBatches()` throws after its rows.
+    pub batch_error: Mutex<Option<Throwable>>,
+    /// How many rows of `findAllInBatches()` were read.
+    pub batch_reads: AtomicUsize,
 }
 
 impl MockConnection {
     pub fn new() -> Self {
         Self {
             mock: Mock::new("Connection", connection_default),
+            batch_error: Mutex::new(None),
+            batch_reads: AtomicUsize::new(0),
         }
     }
 
@@ -716,6 +739,33 @@ impl ConnectionInterface for MockConnection {
                 ],
             )
             .map(|v| string_of(&v))
+    }
+
+    fn send_batch(&self, messages: &[(Key, NewMessage)]) -> Result<Vec<(Key, String)>> {
+        let mut batch = PhpArray::new();
+        for (key, message) in messages {
+            batch.insert(
+                key.clone(),
+                list_of(vec![
+                    Value::String(message.body.clone()),
+                    message.headers.clone(),
+                    Value::Int(message.delay),
+                ]),
+            );
+        }
+        Ok(match self.mock.call("sendBatch", &[Value::Array(batch)])? {
+            Value::Array(ids) => ids
+                .iter()
+                .map(|(key, id)| (key.clone(), string_of(id)))
+                .collect(),
+            _ => Vec::new(),
+        })
+    }
+
+    fn close_if_disconnected(&self) -> Result<bool> {
+        self.mock
+            .call("closeIfDisconnected", &[])
+            .map(|v| v.is_truthy())
     }
 
     fn get(&self, fetch_size: i64) -> Result<Option<Vec<PhpArray>>> {
@@ -762,6 +812,23 @@ impl ConnectionInterface for MockConnection {
             .map(arrays_of)
     }
 
+    /// The rows of the mocked method, then the exception in
+    /// [`Self::batch_error`].
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<PhpArray>> + '_> {
+        match self.mock.call("findAllInBatches", &[]) {
+            Ok(rows) => Box::new(
+                rows_of(rows)
+                    .into_iter()
+                    .inspect(|_| {
+                        self.batch_reads.fetch_add(1, Ordering::Relaxed);
+                    })
+                    .map(Ok)
+                    .chain(lock(&self.batch_error).clone().map(Err)),
+            ),
+            Err(e) => Box::new(std::iter::once(Err(e))),
+        }
+    }
+
     fn find(&self, id: &Value) -> Result<Option<PhpArray>> {
         Ok(match self.mock.call("find", std::slice::from_ref(id))? {
             Value::Array(row) => Some(row),
@@ -798,6 +865,22 @@ pub fn dummy(message: &str) -> Object {
     let object = ModelObject::new(Arc::clone(&DUMMY));
     object.set("message", Value::from(message));
     Arc::new(object)
+}
+
+/// Makes `DummyMessage` known to `unserialize()`, as its autoloaded class
+/// is.
+pub fn register_dummy() {
+    classes::register_class(DUMMY_MESSAGE, move |properties| {
+        let object = ModelObject::new(Arc::clone(&DUMMY));
+        for (name, value) in properties.iter() {
+            if let Key::Str(name) = name
+                && name.as_bytes().ends_with(b"\0message")
+            {
+                object.set("message", value.clone());
+            }
+        }
+        Ok(Arc::new(object) as Object)
+    });
 }
 
 /// `assertEquals($expected, $actual)` on two objects.
@@ -971,6 +1054,100 @@ pub fn postgre_sql_driver_connection(env: &str) -> Option<Arc<php2rust_doctrine_
     Some(Arc::new(
         php2rust_doctrine_dbal::DriverManager::get_connection(params, Some(config)).unwrap(),
     ))
+}
+
+/// `new \DateTimeImmutable('now + <seconds> seconds', new \DateTimeZone('UTC'))`
+/// (the relative formats of the tests: `+1 minute`, `now -2 hours`...).
+pub fn from_now(seconds: i64) -> DateTimeImmutable {
+    let utc = || TimeZone::identifier("UTC").unwrap();
+    let now = DateTimeImmutable::now(utc());
+    DateTimeImmutable::from_timestamp(now.timestamp() + seconds, now.microsecond(), utc())
+}
+
+/// The parameters of `MESSENGER_DOCTRINE_DSN`, or an in-memory SQLite
+/// database.
+pub fn dsn_params() -> PhpArray {
+    let dsn = std::env::var("MESSENGER_DOCTRINE_DSN")
+        .unwrap_or_else(|_| "pdo-sqlite://:memory:".to_owned());
+    php2rust_doctrine_dbal::tools::DsnParser::new([("sqlite", "pdo_sqlite")])
+        .parse(dsn.as_bytes())
+        .unwrap()
+}
+
+/// `DriverManager::getConnection($params, $config)` with a schema manager
+/// factory, and a logger that keeps the SQL of the statements in
+/// `statements`.
+pub fn driver_connection(
+    statements: Option<&Arc<Mutex<Vec<String>>>>,
+) -> Arc<php2rust_doctrine_dbal::Connection> {
+    let mut config = Configuration::new();
+    config.set_schema_manager_factory(Arc::new(
+        php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory,
+    ));
+    if let Some(statements) = statements {
+        config.set_middlewares(vec![Arc::new(
+            php2rust_doctrine_dbal::logging::Middleware::new(Arc::new(SqlLogger(Arc::clone(
+                statements,
+            )))),
+        )]);
+    }
+    Arc::new(
+        php2rust_doctrine_dbal::DriverManager::get_connection(dsn_params(), Some(config)).unwrap(),
+    )
+}
+
+/// The logger of `createLoggedConnection()`: it keeps the `sql` of each
+/// record.
+struct SqlLogger(Arc<Mutex<Vec<String>>>);
+
+impl psr_log::LoggerInterface for SqlLogger {
+    fn log(&self, _level: psr_log::LogLevel, _message: &str, context: psr_log::Context) {
+        for (key, value) in &context {
+            if key == "sql"
+                && let psr_log::ContextValue::Value(value) = value
+            {
+                lock(&self.0).push(string_of(value));
+            }
+        }
+    }
+}
+
+/// How many statements start with `INSERT`.
+pub fn count_inserts(statements: &Mutex<Vec<String>>) -> usize {
+    lock(statements)
+        .iter()
+        .filter(|sql| sql.starts_with("INSERT"))
+        .count()
+}
+
+/// `$connection->executeStatement($sql)`.
+pub fn execute(driver: &php2rust_doctrine_dbal::Connection, sql: &str) {
+    symfony_doctrine_messenger::transport::dbal::run(driver.execute_statement(
+        sql,
+        &PhpArray::new(),
+        &ParameterTypes::new(),
+    ))
+    .unwrap();
+}
+
+/// `$connection->fetchFirstColumn($sql)`, as strings.
+pub fn fetch_first_column(driver: &php2rust_doctrine_dbal::Connection, sql: &str) -> Vec<String> {
+    symfony_doctrine_messenger::transport::dbal::run(driver.fetch_first_column(
+        sql,
+        &PhpArray::new(),
+        &ParameterTypes::new(),
+    ))
+    .unwrap()
+    .iter()
+    .map(string_of)
+    .collect()
+}
+
+/// `(int) $connection->fetchOne("SELECT COUNT(*) FROM $table")`.
+pub fn count_rows(driver: &php2rust_doctrine_dbal::Connection, table: &str) -> usize {
+    fetch_first_column(driver, &format!("SELECT COUNT(*) FROM {table}"))[0]
+        .parse()
+        .unwrap()
 }
 
 /// `tearDown()`: drops `queue_table` and closes the connection.

@@ -35,13 +35,13 @@ mod compiled {
 /// `$this->createMock(HtmlSanitizerInterface::class)` that expects
 /// `sanitize('foobar')` once and returns `$output`.
 #[derive(Debug)]
-struct MockSanitizer {
+pub struct MockSanitizer {
     output: &'static str,
     inputs: Mutex<Vec<String>>,
 }
 
 impl MockSanitizer {
-    fn new(output: &'static str) -> Arc<Self> {
+    pub fn new(output: &'static str) -> Arc<Self> {
         Arc::new(Self {
             output,
             inputs: Mutex::new(Vec::new()),
@@ -66,9 +66,9 @@ impl HtmlSanitizerInterface for MockSanitizer {
 }
 
 /// `new ServiceLocator(['foo' => ..., 'bar' => ...])`.
-struct Sanitizers {
-    foo: Arc<MockSanitizer>,
-    bar: Arc<MockSanitizer>,
+pub struct Sanitizers {
+    pub foo: Arc<MockSanitizer>,
+    pub bar: Arc<MockSanitizer>,
 }
 
 impl SanitizerContainer for Sanitizers {

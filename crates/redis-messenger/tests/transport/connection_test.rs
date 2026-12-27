@@ -10,18 +10,18 @@
 //! Upstream: symfony/redis-messenger Tests/Transport/ConnectionTest.php
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
 use symfony_messenger::exception::Throwable;
 use symfony_redis_messenger::transport::connection::Initializer;
 use symfony_redis_messenger::transport::redis_client::{SERIALIZER_NONE, SERIALIZER_PHP};
-use symfony_redis_messenger::transport::{Client, Connection};
+use symfony_redis_messenger::transport::{Client, Connection, NewMessage};
 
 use crate::support::{
-    Expect, MockRedis, create_redis_mock, envelope_json, json_encode, list, map, message_data,
-    redis_cluster_exception, redis_exception,
+    Expect, MockRedis, create_redis_mock, envelope_json, json_encode, list, list_of, map,
+    message_data, redis_cluster_exception, redis_exception, string_of,
 };
 
 type Operation<'a> = Box<dyn Fn() -> Result<(), Throwable> + 'a>;
@@ -101,6 +101,36 @@ fn series(
         assert_eq!(expected.as_slice(), args);
         Ok(value)
     }
+}
+
+/// [`series`] whose calls can throw.
+fn replies(
+    series: Vec<(Vec<Value>, Result<Value, Throwable>)>,
+) -> impl FnMut(&[Value]) -> Result<Value, Throwable> + Send + 'static {
+    let mut series = std::collections::VecDeque::from(series);
+    move |args: &[Value]| {
+        let (expected, reply) = series.pop_front().expect("an unexpected call");
+        assert_eq!(expected.as_slice(), args);
+        reply
+    }
+}
+
+/// The message of [`ONE`]'s entries.
+const ONE: &str = "{\"body\":\"1\",\"headers\":[]}";
+
+fn read_error() -> Throwable {
+    redis_exception("read error on connection")
+}
+
+/// `array_column($connection->get($fetchSize), 'id')`.
+fn get_ids(connection: &Connection, fetch_size: i64) -> Vec<String> {
+    connection
+        .get(fetch_size)
+        .unwrap()
+        .unwrap_or_default()
+        .iter()
+        .map(|message| string_of(&message.id))
+        .collect()
 }
 
 fn empty() -> Value {
@@ -653,6 +683,7 @@ fn testRedisClusterExceptionsAreWrapped() {
         "xclaim",
         "xadd",
         "xRange",
+        "xRevRange",
         "rawCommand",
     ] {
         redis.on(method, Expect::any().throws(Arc::clone(&exception)));
@@ -685,6 +716,15 @@ fn testRedisClusterExceptionsAreWrapped() {
             Box::new(|| connection.find(&Value::from("1-0")).map(drop)),
         ),
         ("findAll", Box::new(|| connection.find_all(None).map(drop))),
+        (
+            "findAllInBatches",
+            Box::new(|| {
+                connection
+                    .find_all_in_batches()
+                    .collect::<Result<Vec<_>, _>>()
+                    .map(drop)
+            }),
+        ),
     ];
 
     for (name, operation) in operations {
@@ -730,6 +770,97 @@ fn testPendingScanAdvancesCursorWithoutDuplicates() {
     assert_eq!(Value::from("200-0"), msg2[0].id);
 
     assert_eq!(None, connection.get(1).unwrap());
+}
+
+#[test]
+fn testGetReadsThePendingMessagesAgainAfterAFailedRead() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on(
+        "xreadgroup",
+        Expect::exactly(3).callback(replies(vec![
+            (read_args("0", 1), Ok(empty())),
+            // Redis delivered the message, but the reply was lost
+            (read_args(">", 1), Err(read_error())),
+            (read_args("0", 1), Ok(read_reply("1-0", ONE))),
+        ])),
+    );
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert!(error(connection.get(1)).is_a(TRANSPORT));
+
+    assert_eq!(vec!["1-0"], get_ids(&connection, 1));
+}
+
+#[test]
+fn testGetReturnsTheMessagesOfAFailedBatchAgain() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on(
+        "xreadgroup",
+        Expect::exactly(5).callback(replies(vec![
+            (read_args("0", 1), Ok(read_reply("1-0", ONE))),
+            (read_args("1-0", 1), Err(read_error())),
+            (read_args("0", 1), Ok(read_reply("1-0", ONE))),
+            (read_args("1-0", 1), Ok(empty())),
+            (read_args(">", 1), Ok(empty())),
+        ])),
+    );
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert!(error(connection.get(2)).is_a(TRANSPORT));
+
+    assert_eq!(vec!["1-0"], get_ids(&connection, 2));
+}
+
+#[test]
+fn testGetReadsThePendingMessagesAgainAfterAFailedClaim() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on(
+        "xreadgroup",
+        Expect::exactly(2).callback(replies(vec![
+            (read_args("0", 1), Ok(empty())),
+            (read_args("0", 1), Ok(read_reply("redisid-123", ONE))),
+        ])),
+    );
+
+    redis.on(
+        "xpending",
+        Expect::any().consecutive(vec![
+            pending("redisid-123", "consumer-2", 3_600_001),
+            // the claim went through, so the message is now pending for this consumer
+            pending("redisid-123", "consumer", 10),
+        ]),
+    );
+
+    // Redis claimed the message, but the reply was lost
+    redis.on("xclaim", Expect::once().throws(read_error()));
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert!(error(connection.get(1)).is_a(TRANSPORT));
+
+    assert_eq!(vec!["redisid-123"], get_ids(&connection, 1));
+}
+
+#[test]
+fn testGetReadsTheMessageAgainAfterAFailedReject() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on(
+        "xreadgroup",
+        Expect::exactly(2).callback(replies(vec![
+            (read_args("0", 1), Ok(read_reply("1-0", ONE))),
+            (read_args("0", 1), Ok(read_reply("1-0", ONE))),
+        ])),
+    );
+    redis.on("xack", Expect::once().throws(read_error()));
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+    assert_eq!(vec!["1-0"], get_ids(&connection, 1));
+
+    assert!(error(connection.reject("1-0")).is_a(TRANSPORT));
+
+    assert_eq!(vec!["1-0"], get_ids(&connection, 1));
 }
 
 #[test]
@@ -1861,4 +1992,490 @@ fn testFindReturnsNullForInvalidId() {
         Some(&Arc::new(create_redis_mock())),
     );
     assert_eq!(None, connection.find(&Value::Int(123)).unwrap());
+}
+
+/// What `XREADGROUP` answers for a group that is gone.
+const NOGROUP: &str =
+    "NOGROUP No such key 'queue' or consumer group 'symfony' in XREADGROUP with GROUP option";
+
+#[test]
+fn testGetRunsSetupAgainWhenTheGroupIsGone() {
+    let group_exists = Arc::new(AtomicBool::new(false));
+    let redis = Arc::new(create_redis_mock());
+    let exists = Arc::clone(&group_exists);
+    redis.on(
+        "xgroup",
+        Expect::exactly(2)
+            .with(vec![
+                Value::from("CREATE"),
+                Value::from("queue"),
+                Value::from("symfony"),
+                Value::Int(0),
+                Value::Bool(true),
+            ])
+            .callback(move |_| {
+                exists.store(true, Ordering::SeqCst);
+                Ok(Value::Bool(true))
+            }),
+    );
+    let exists = Arc::clone(&group_exists);
+    redis.on(
+        "getLastError",
+        Expect::any().callback(move |_| {
+            Ok(if exists.load(Ordering::SeqCst) {
+                Value::Null
+            } else {
+                Value::from(NOGROUP)
+            })
+        }),
+    );
+    let exists = Arc::clone(&group_exists);
+    redis.on(
+        "xreadgroup",
+        Expect::any().callback(move |args| {
+            Ok(if !exists.load(Ordering::SeqCst) {
+                Value::Bool(false)
+            } else if args[2] == streams(">") {
+                read_reply("1-0", ONE)
+            } else {
+                empty()
+            })
+        }),
+    );
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+    assert_eq!(vec!["1-0"], get_ids(&connection, 1));
+
+    // the stream and its group are lost, like when Redis restarts without persistence
+    group_exists.store(false, Ordering::SeqCst);
+
+    assert_eq!(vec!["1-0"], get_ids(&connection, 1));
+}
+
+fn without_auto_setup() -> PhpArray {
+    options(vec![("auto_setup", Value::Bool(false))])
+}
+
+#[test]
+fn testGetDoesNotRunSetupWhenTheGroupIsGoneWithoutAutoSetup() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on("xgroup", Expect::never());
+    redis.on("xreadgroup", Expect::once().returns(false));
+    redis.on("getLastError", Expect::any().returns(NOGROUP));
+
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &without_auto_setup(),
+        Some(&redis),
+    );
+
+    let e = error(connection.get(1));
+    assert!(e.is_a(TRANSPORT));
+    assert!(e.message().to_string().contains("NOGROUP"));
+}
+
+#[test]
+fn testFindAllInBatchesReadsTheStreamInBatches() {
+    let redis = Arc::new(create_redis_mock());
+    let entries: Vec<(String, Value)> = (0..150)
+        .map(|sequence| {
+            (
+                format!("1234567890-{sequence}"),
+                message_data(&envelope_json(&sequence.to_string(), empty())),
+            )
+        })
+        .collect();
+    let slice = |entries: &[(String, Value)]| {
+        map(entries
+            .iter()
+            .map(|(id, data)| (id.as_str(), data.clone()))
+            .collect())
+    };
+
+    redis.on(
+        "xRevRange",
+        Expect::once()
+            .with(vec![
+                Value::from("queue"),
+                Value::from("+"),
+                Value::from("-"),
+                Value::Int(1),
+            ])
+            .returns(slice(&entries[149..])),
+    );
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&calls);
+    let all = entries.clone();
+    redis.on(
+        "xRange",
+        Expect::any().callback(move |args| {
+            seen.lock().unwrap().push(args.to_vec());
+            let start = string_of(&args[1]);
+            let from = start
+                .split_once('-')
+                .and_then(|(_, sequence)| sequence.parse::<usize>().ok())
+                .unwrap_or(0);
+            Ok(slice(&all[from..all.len().min(from + 100)]))
+        }),
+    );
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert_eq!(
+        entries.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>(),
+        connection
+            .find_all_in_batches()
+            .map(|message| string_of(&message.unwrap().id))
+            .collect::<Vec<_>>()
+    );
+    let call = |start: &str| {
+        vec![
+            Value::from("queue"),
+            Value::from(start),
+            Value::from("1234567890-149"),
+            Value::Int(100),
+        ]
+    };
+    assert_eq!(
+        vec![call("-"), call("1234567890-100")],
+        *calls.lock().unwrap_or_else(PoisonError::into_inner)
+    );
+}
+
+fn new_message(body: impl Into<Value>, headers: Value, delay_in_ms: i64) -> NewMessage {
+    NewMessage {
+        body: body.into(),
+        headers,
+        delay_in_ms,
+    }
+}
+
+/// `[$key => [$body, [], $delay], ...]`.
+fn new_messages(messages: &[(&str, &str, i64)]) -> Vec<(Key, NewMessage)> {
+    messages
+        .iter()
+        .map(|&(key, body, delay)| (Key::from(key), new_message(body, empty(), delay)))
+        .collect()
+}
+
+fn batch_connection(redis: &Arc<MockRedis>) -> Connection {
+    from_dsn(
+        "redis://localhost/queue",
+        &without_auto_setup(),
+        Some(redis),
+    )
+}
+
+/// The keys of the ids and of the exceptions.
+fn keys_of<T>(list: &[(Key, T)]) -> Vec<Key> {
+    list.iter().map(|(key, _)| key.clone()).collect()
+}
+
+fn keys(names: &[&str]) -> Vec<Key> {
+    names.iter().map(|&name| Key::from(name)).collect()
+}
+
+#[test]
+fn testAddBatch() {
+    let redis = Arc::new(create_redis_mock());
+    let commands = Arc::new(Mutex::new(Vec::new()));
+
+    redis.on("pipeline", Expect::once());
+    for name in ["xadd", "rawCommand"] {
+        let commands = Arc::clone(&commands);
+        redis.on(
+            name,
+            Expect::any().callback(move |args| {
+                commands.lock().unwrap().push((name, args.to_vec()));
+                Ok(Value::Null)
+            }),
+        );
+    }
+    redis.on(
+        "exec",
+        Expect::once().returns(list_of(vec![
+            Value::from("1-0"),
+            Value::Int(1),
+            Value::from("1-1"),
+        ])),
+    );
+
+    let connection = from_dsn(
+        "redis://localhost/queue?stream_max_entries=20000",
+        &without_auto_setup(),
+        Some(&redis),
+    );
+
+    let batch = connection
+        .add_batch(&[
+            (Key::from("a"), new_message("1", empty(), 0)),
+            (
+                Key::from("b"),
+                new_message("2", map(vec![("foo", Value::from("bar"))]), 100),
+            ),
+            (Key::from("c"), new_message("3", empty(), 0)),
+        ])
+        .unwrap();
+
+    assert!(batch.exceptions.is_empty());
+    assert_eq!(keys(&["a", "b", "c"]), keys_of(&batch.ids));
+    assert_eq!("1-0", batch.ids[0].1);
+    assert_eq!("1-1", batch.ids[2].1);
+
+    let commands = commands.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(3, commands.len());
+    let xadd = |body: &str| {
+        (
+            "xadd",
+            vec![
+                Value::from("queue"),
+                Value::from("*"),
+                message_data(&envelope_json(body, empty())),
+                Value::Int(20000),
+                Value::Bool(true),
+            ],
+        )
+    };
+    assert_eq!(xadd("1"), commands[0]);
+    assert_eq!(xadd("3"), commands[2]);
+    let (name, args) = &commands[1];
+    assert_eq!("rawCommand", *name);
+    assert_eq!(
+        ["ZADD", "queue__queue", "NX"].map(Value::from).as_slice(),
+        &args[..3]
+    );
+    assert_eq!(
+        map(vec![
+            ("body", Value::from("2")),
+            ("headers", map(vec![("foo", Value::from("bar"))])),
+            ("uniqid", Value::from(batch.ids[1].1.as_str())),
+        ]),
+        php_value::json::decode_assoc(string_of(&args[4]).as_bytes(), 512, false).unwrap()
+    );
+}
+
+#[test]
+fn testAddBatchReportsFailedCommands() {
+    const WRONGTYPE: &str = "WRONGTYPE Operation against a key holding the wrong kind of value";
+    let redis = Arc::new(create_redis_mock());
+
+    let exception = redis_exception("ERR from the pipeline");
+    redis.on(
+        "exec",
+        Expect::once().returns(list_of(vec![
+            Value::from("1-0"),
+            Value::Bool(false),
+            Value::from("1-2"),
+            Value::Bool(false),
+            Value::Null,
+        ])),
+    );
+    *redis.exec_exception.lock().unwrap() = Some((4, Arc::clone(&exception)));
+    redis.on("getLastError", Expect::any().returns(WRONGTYPE));
+    redis.on("clearLastError", Expect::once());
+
+    let batch = batch_connection(&redis)
+        .add_batch(&new_messages(&[
+            ("a", "1", 0),
+            ("b", "2", 0),
+            ("c", "3", 0),
+            ("d", "4", 100),
+            ("e", "5", 0),
+        ]))
+        .unwrap();
+
+    assert_eq!(
+        vec![
+            (Key::from("a"), "1-0".to_owned()),
+            (Key::from("c"), "1-2".to_owned())
+        ],
+        batch.ids
+    );
+    assert_eq!(keys(&["b", "d", "e"]), keys_of(&batch.exceptions));
+    let messages: Vec<String> = batch
+        .exceptions
+        .iter()
+        .map(|(_, e)| {
+            assert!(e.is_a(TRANSPORT));
+            e.message().to_string()
+        })
+        .collect();
+    assert_eq!(
+        vec![WRONGTYPE, WRONGTYPE, "ERR from the pipeline"],
+        messages
+    );
+    assert!(Arc::ptr_eq(
+        &exception,
+        &batch.exceptions[2].1.previous().unwrap()
+    ));
+}
+
+#[test]
+fn testAddBatchReportsMessagesThatCannotBeEncoded() {
+    let redis = Arc::new(create_redis_mock());
+
+    redis.on(
+        "xadd",
+        Expect::once().with(vec![
+            Value::from("queue"),
+            Value::from("*"),
+            message_data(ONE),
+        ]),
+    );
+    redis.on(
+        "exec",
+        Expect::once().returns(list_of(vec![Value::from("1-0")])),
+    );
+
+    let batch = batch_connection(&redis)
+        .add_batch(&[
+            (
+                Key::from("a"),
+                new_message(Value::String(b"\xB1\x31".as_slice().into()), empty(), 0),
+            ),
+            (Key::from("b"), new_message("1", empty(), 0)),
+        ])
+        .unwrap();
+
+    assert_eq!(vec![(Key::from("b"), "1-0".to_owned())], batch.ids);
+    assert_eq!(keys(&["a"]), keys_of(&batch.exceptions));
+    let e = &batch.exceptions[0].1;
+    assert!(e.is_a(TRANSPORT));
+    assert_eq!(
+        "Malformed UTF-8 characters, possibly incorrectly encoded",
+        e.message().to_string()
+    );
+}
+
+/// `array_fill(0, $count, [$body, [], 0])`.
+fn filled(count: i64, body: &str) -> Vec<(Key, NewMessage)> {
+    (0..count)
+        .map(|i| (Key::from(i), new_message(body, empty(), 0)))
+        .collect()
+}
+
+/// `array_fill(0, $commands, '1-0')`.
+fn filled_results(commands: usize) -> Value {
+    list_of(vec![Value::from("1-0"); commands])
+}
+
+#[rstest]
+#[case::by_commands(filled(1001, "1"), &[1000, 1])]
+#[case::by_size(filled(3, &"a".repeat(400_000)), &[2, 1])]
+fn testAddBatchSplitsPipelines(
+    #[case] messages: Vec<(Key, NewMessage)>,
+    #[case] pipelines: &[usize],
+) {
+    let redis = Arc::new(create_redis_mock());
+
+    redis.on("pipeline", Expect::exactly(pipelines.len()));
+    redis.on(
+        "exec",
+        Expect::exactly(pipelines.len()).consecutive(
+            pipelines
+                .iter()
+                .map(|&commands| filled_results(commands))
+                .collect(),
+        ),
+    );
+
+    let batch = batch_connection(&redis).add_batch(&messages).unwrap();
+
+    assert_eq!(messages.len(), batch.ids.len());
+    assert!(batch.exceptions.is_empty());
+}
+
+/// Upstream's mock also expects `discard()`, which is the client's part
+/// here.
+#[test]
+fn testAddBatchStopsAtTheFirstFailingPipeline() {
+    let redis = Arc::new(create_redis_mock());
+
+    let exception = redis_exception("Connection closed");
+    let mut results =
+        std::collections::VecDeque::from([Ok(filled_results(1000)), Err(Arc::clone(&exception))]);
+    redis.on("pipeline", Expect::exactly(2));
+    redis.on(
+        "exec",
+        Expect::exactly(2).callback(move |_| results.pop_front().expect("an unexpected call")),
+    );
+
+    let batch = batch_connection(&redis)
+        .add_batch(&filled(2001, "1"))
+        .unwrap();
+
+    assert_eq!(
+        (0..1000).map(Key::from).collect::<Vec<_>>(),
+        keys_of(&batch.ids)
+    );
+    assert_eq!(
+        (1000..2001).map(Key::from).collect::<Vec<_>>(),
+        keys_of(&batch.exceptions)
+    );
+    let (first, last) = (&batch.exceptions[0].1, &batch.exceptions[1000].1);
+    assert!(first.is_a(TRANSPORT));
+    assert_eq!("Connection closed", first.message().to_string());
+    assert!(Arc::ptr_eq(&exception, &first.previous().unwrap()));
+    assert!(Arc::ptr_eq(first, last));
+}
+
+#[test]
+fn testAddBatchReportsPipelinesWithoutResults() {
+    let redis = Arc::new(create_redis_mock());
+
+    redis.on("exec", Expect::once().returns(false));
+    redis.on("getLastError", Expect::any().returns("Connection lost"));
+    redis.on("clearLastError", Expect::once());
+
+    let batch = batch_connection(&redis)
+        .add_batch(&new_messages(&[("a", "1", 0), ("b", "2", 0)]))
+        .unwrap();
+
+    assert_eq!(0, batch.ids.len());
+    assert_eq!(keys(&["a", "b"]), keys_of(&batch.exceptions));
+    let (a, b) = (&batch.exceptions[0].1, &batch.exceptions[1].1);
+    assert!(a.is_a(TRANSPORT));
+    assert_eq!("Connection lost", a.message().to_string());
+    assert!(Arc::ptr_eq(a, b));
+}
+
+#[test]
+fn testAddBatchOnRedisClusterSendsMessagesOneByOne() {
+    let redis = Arc::new(MockRedis::cluster());
+
+    let exception = redis_cluster_exception("Connection lost");
+    let mut results =
+        std::collections::VecDeque::from([Ok(Value::from("1-0")), Err(Arc::clone(&exception))]);
+    redis.on(
+        "xadd",
+        Expect::exactly(2).callback(move |_| results.pop_front().expect("an unexpected call")),
+    );
+    redis.on(
+        "rawCommand",
+        Expect::once()
+            .with(
+                ["queue__queue", "ZADD", "queue__queue", "NX"]
+                    .map(Value::from)
+                    .to_vec(),
+            )
+            .returns(Value::Int(1)),
+    );
+
+    let batch = batch_connection(&redis)
+        .add_batch(&new_messages(&[
+            ("a", "1", 0),
+            ("b", "2", 100),
+            ("c", "3", 0),
+            ("d", "4", 0),
+        ]))
+        .unwrap();
+
+    assert_eq!(keys(&["a", "b"]), keys_of(&batch.ids));
+    assert_eq!("1-0", batch.ids[0].1);
+    assert_eq!(keys(&["c", "d"]), keys_of(&batch.exceptions));
+    let (c, d) = (&batch.exceptions[0].1, &batch.exceptions[1].1);
+    assert!(c.is_a(TRANSPORT));
+    assert_eq!("Connection lost", c.message().to_string());
+    assert!(Arc::ptr_eq(&exception, &c.previous().unwrap()));
+    assert!(Arc::ptr_eq(c, d));
 }

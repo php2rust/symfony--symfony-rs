@@ -230,6 +230,10 @@ impl DbalConnection for AfterListenConnection {
         DbalConnection::is_connected(&*self.inner)
     }
 
+    fn close(&self) {
+        DbalConnection::close(&*self.inner);
+    }
+
     fn execute_query(
         &self,
         sql: &str,
@@ -269,6 +273,10 @@ impl DbalConnection for AfterListenConnection {
 
     fn last_insert_id(&self) -> Result<Value> {
         DbalConnection::last_insert_id(&*self.inner)
+    }
+
+    fn insert(&self, table: &str, data: &PhpArray, types: &ParameterTypes) -> Result<i64> {
+        DbalConnection::insert(&*self.inner, table, data, types)
     }
 
     fn delete(&self, table: &str, criteria: &PhpArray) -> Result<i64> {

@@ -18,23 +18,25 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use async_aws_core::exception::{Error as AwsError, Result as AwsResult};
 use async_aws_core::result::{MockableResult, ResultBase};
+use async_aws_core::sts::{GetCallerIdentityData, GetCallerIdentityResponse};
 use async_aws_core::test::result_mock_factory::ResultMockFactory;
 use async_aws_core::waiter::WaiterState;
 use async_aws_sqs::input::{
     ChangeMessageVisibilityRequest, CreateQueueRequest, DeleteMessageRequest,
-    GetQueueAttributesRequest, GetQueueUrlRequest, ReceiveMessageRequest, SendMessageRequest,
+    GetQueueAttributesRequest, GetQueueUrlRequest, ReceiveMessageRequest, SendMessageBatchRequest,
+    SendMessageRequest,
 };
 use async_aws_sqs::result::{
     CreateQueueResult, GetQueueAttributesResult, GetQueueUrlResult, QueueExistsWaiter,
-    ReceiveMessageResult, SendMessageResult,
+    ReceiveMessageResult, SendMessageBatchResult, SendMessageResult,
 };
 use php_value::compare::loose_equals;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use symfony_amazon_sqs_messenger::transport::{
-    AsyncAwsThrowable, ConnectionInterface, SqsApi, SqsEnvelope,
+    AsyncAwsThrowable, ConnectionInterface, SqsApi, SqsEnvelope, SqsMessage, StsApi,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, Throwable};
+use symfony_messenger::exception::{Result, Throwable, WrappedList};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
 use symfony_messenger::transport::serialization::{Serializer, SerializerInterface, classes};
 use symfony_serializer::encoder::JsonEncoder;
@@ -297,6 +299,10 @@ pub fn receive_message_args(input: &ReceiveMessageRequest) -> PhpArray {
             "MessageAttributeNames",
             list(input.message_attribute_names.as_ref()),
         ),
+        (
+            "MessageSystemAttributeNames",
+            list(input.message_system_attribute_names.as_ref()),
+        ),
         ("WaitTimeSeconds", opt_int(input.wait_time_seconds)),
     ])
 }
@@ -454,8 +460,89 @@ impl SqsApi for MockSqsClient {
         let args = map(vec![
             ("QueueUrl", opt_str(input.queue_url.as_deref())),
             ("MessageBody", opt_str(input.message_body.as_deref())),
+            ("MessageGroupId", opt_str(input.message_group_id.as_deref())),
+            (
+                "MessageDeduplicationId",
+                opt_str(input.message_deduplication_id.as_deref()),
+            ),
         ]);
         self.call("sendMessage", &args, mocked)
+    }
+
+    fn send_message_batch(
+        &self,
+        input: &SendMessageBatchRequest,
+    ) -> AwsResult<SendMessageBatchResult> {
+        let entries = input.entries.iter().flatten().map(|entry| {
+            let mut fields = map(vec![
+                ("Id", Value::from(entry.id.as_str())),
+                ("MessageBody", Value::from(entry.message_body.as_str())),
+            ]);
+            if let Some(delay) = entry.delay_seconds {
+                fields.insert("DelaySeconds", Value::Int(delay));
+            }
+            let mut attributes = PhpArray::new();
+            for (name, attribute) in entry.message_attributes.iter().flatten() {
+                attributes.insert(
+                    name.as_str(),
+                    map_value(vec![
+                        ("DataType", Value::from(attribute.data_type.as_str())),
+                        ("StringValue", opt_str(attribute.get_string_value())),
+                    ]),
+                );
+            }
+            fields.insert("MessageAttributes", Value::Array(attributes));
+            for (name, value) in [
+                ("MessageGroupId", &entry.message_group_id),
+                ("MessageDeduplicationId", &entry.message_deduplication_id),
+            ] {
+                if let Some(value) = value {
+                    fields.insert(name, Value::from(value.as_str()));
+                }
+            }
+            Value::Array(fields)
+        });
+        let args = map(vec![
+            ("QueueUrl", opt_str(input.queue_url.as_deref())),
+            ("Entries", Value::Array(PhpArray::list(entries))),
+        ]);
+        self.call("sendMessageBatch", &args, mocked)
+    }
+}
+
+/// A mock of async-aws's `StsClient`: the account of its caller, or `None`
+/// for a client that must not be called.
+pub struct MockStsClient {
+    mock: Mock,
+    account: Option<&'static str>,
+}
+
+impl MockStsClient {
+    pub fn with_account(account: Option<&'static str>) -> Arc<dyn StsApi> {
+        let mock = Mock::new("StsClient", |_| Value::Null);
+        mock.on(
+            "getCallerIdentity",
+            if account.is_some() {
+                Expect::once()
+            } else {
+                Expect::never()
+            },
+        );
+        Arc::new(Self { mock, account })
+    }
+}
+
+impl StsApi for MockStsClient {
+    fn get_caller_identity(&self) -> AwsResult<GetCallerIdentityResponse> {
+        self.mock
+            .call("getCallerIdentity", &[])
+            .unwrap_or_else(|e| panic!("getCallerIdentity(): {e:?}"));
+        Ok(ResultMockFactory::create::<GetCallerIdentityResponse>(
+            GetCallerIdentityData {
+                account: self.account.map(str::to_owned),
+                ..GetCallerIdentityData::default()
+            },
+        ))
     }
 }
 
@@ -482,6 +569,8 @@ pub fn http_exception() -> AwsError {
 pub struct MockConnection {
     pub mock: Mock,
     pub envelopes: Mutex<Option<Vec<SqsEnvelope>>>,
+    /// What `sendBatch()` gives.
+    pub exceptions: Mutex<WrappedList>,
 }
 
 impl MockConnection {
@@ -492,6 +581,7 @@ impl MockConnection {
                 _ => Value::Null,
             }),
             envelopes: Mutex::new(None),
+            exceptions: Mutex::new(Vec::new()),
         })
     }
 
@@ -510,6 +600,18 @@ impl MockConnection {
     pub fn connection(self: &Arc<Self>) -> Arc<dyn ConnectionInterface> {
         Arc::clone(self) as Arc<dyn ConnectionInterface>
     }
+}
+
+/// The arguments of `Connection::send()`.
+fn send_args(message: &SqsMessage) -> [Value; 6] {
+    [
+        Value::String(message.body.clone()),
+        Value::Array(message.headers.clone()),
+        opt_int(message.delay),
+        opt_str(message.message_group_id.as_deref()),
+        opt_str(message.message_deduplication_id.as_deref()),
+        opt_str(message.xray_trace_id.as_deref()),
+    ]
 }
 
 impl ConnectionInterface for MockConnection {
@@ -542,28 +644,20 @@ impl ConnectionInterface for MockConnection {
             .map(|value| php_value::ops::to_int(&value))
     }
 
-    fn send(
-        &self,
-        body: &PhpString,
-        headers: &PhpArray,
-        delay: Option<i64>,
-        message_group_id: Option<&str>,
-        message_deduplication_id: Option<&str>,
-        xray_trace_id: Option<&str>,
-    ) -> Result<()> {
-        self.mock
-            .call(
-                "send",
-                &[
-                    Value::String(body.clone()),
-                    Value::Array(headers.clone()),
-                    opt_int(delay),
-                    opt_str(message_group_id),
-                    opt_str(message_deduplication_id),
-                    opt_str(xray_trace_id),
-                ],
-            )
-            .map(|_| ())
+    fn send(&self, message: &SqsMessage) -> Result<()> {
+        self.mock.call("send", &send_args(message)).map(|_| ())
+    }
+
+    fn send_batch(&self, messages: &[(Key, SqsMessage)]) -> Result<WrappedList> {
+        let mut args = PhpArray::new();
+        for (key, message) in messages {
+            args.insert(
+                key.clone(),
+                Value::Array(PhpArray::list(send_args(message))),
+            );
+        }
+        self.mock.call("sendBatch", &[Value::Array(args)])?;
+        Ok(std::mem::take(&mut *lock(&self.exceptions)))
     }
 
     fn reset(&self) -> Result<()> {

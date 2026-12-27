@@ -17,11 +17,12 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use php_value::compare::loose_equals;
 use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, Throwable};
+use symfony_messenger::exception::{Result, Throwable, WrappedList};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
 use symfony_messenger::transport::serialization::{Serializer, SerializerInterface};
 use symfony_redis_messenger::transport::{
-    ConnectArgs, ConnectionInterface, Message, RedisClient, RedisResult,
+    AddCommand, AddedBatch, ConnectArgs, ConnectionInterface, Message, NewMessage, RedisClient,
+    RedisResult,
 };
 use symfony_serializer::Component;
 use symfony_serializer::encoder::JsonEncoder;
@@ -290,6 +291,8 @@ fn redis_default(method: &str) -> Value {
 pub struct MockRedis {
     pub mock: Mock,
     cluster: bool,
+    /// The index of a result of `exec()` that is an exception object.
+    pub exec_exception: Mutex<Option<(usize, Throwable)>>,
 }
 
 impl MockRedis {
@@ -298,6 +301,7 @@ impl MockRedis {
         Self {
             mock: Mock::new("Redis", redis_default),
             cluster: false,
+            exec_exception: Mutex::new(None),
         }
     }
 
@@ -306,6 +310,7 @@ impl MockRedis {
         Self {
             mock: Mock::new("RedisCluster", redis_default),
             cluster: true,
+            exec_exception: Mutex::new(None),
         }
     }
 
@@ -503,6 +508,35 @@ impl RedisClient for MockRedis {
         self.call("xRange", &args)
     }
 
+    fn xrevrange(&self, key: &str, end: &str, start: &str, count: i64) -> RedisResult<Value> {
+        self.call(
+            "xRevRange",
+            &[
+                Value::from(key),
+                Value::from(end),
+                Value::from(start),
+                Value::Int(count),
+            ],
+        )
+    }
+
+    /// `pipeline()`, the commands and `exec()`, as calls of the mock.
+    fn pipeline(&self, commands: &[AddCommand]) -> RedisResult<Option<Vec<RedisResult<Value>>>> {
+        self.call("pipeline", &[])?;
+        for command in commands {
+            command.send(self)?;
+        }
+        let Value::Array(results) = self.call("exec", &[])? else {
+            return Ok(None);
+        };
+        let mut results: Vec<_> = results.values().cloned().map(Ok).collect();
+        let exception = lock(&self.exec_exception).take();
+        if let Some((index, exception)) = exception {
+            results[index] = Err(exception);
+        }
+        Ok(Some(results))
+    }
+
     fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {
         let mut all = Vec::new();
         if self.cluster {
@@ -548,7 +582,7 @@ pub fn create_redis_mock() -> MockRedis {
 fn connection_default(method: &str) -> Value {
     match method {
         "add" => Value::from(""),
-        "findall" => Value::Array(PhpArray::new()),
+        "addbatch" | "findall" | "findallinbatches" => Value::Array(PhpArray::new()),
         "getmessagecount" => Value::Int(0),
         _ => Value::Null,
     }
@@ -557,12 +591,15 @@ fn connection_default(method: &str) -> Value {
 /// A mock of `Connection`.
 pub struct MockConnection {
     pub mock: Mock,
+    /// The exceptions that `addBatch()` returns with the ids.
+    pub batch_exceptions: Mutex<WrappedList>,
 }
 
 impl MockConnection {
     pub fn new() -> Self {
         Self {
             mock: Mock::new("Connection", connection_default),
+            batch_exceptions: Mutex::new(Vec::new()),
         }
     }
 
@@ -624,6 +661,38 @@ impl ConnectionInterface for MockConnection {
                 &[body.clone(), headers.clone(), Value::Int(delay_in_ms)],
             )
             .map(|v| string_of(&v))
+    }
+
+    fn add_batch(&self, messages: &[(Key, NewMessage)]) -> Result<AddedBatch> {
+        let mut arguments = PhpArray::new();
+        for (key, message) in messages {
+            arguments.insert(
+                key.clone(),
+                list_of(vec![
+                    message.body.clone(),
+                    message.headers.clone(),
+                    Value::Int(message.delay_in_ms),
+                ]),
+            );
+        }
+        let ids = match self.mock.call("addBatch", &[Value::Array(arguments)])? {
+            Value::Array(ids) => ids
+                .iter()
+                .map(|(key, id)| (key.clone(), string_of(id)))
+                .collect(),
+            _ => Vec::new(),
+        };
+        Ok(AddedBatch {
+            ids,
+            exceptions: std::mem::take(&mut *lock(&self.batch_exceptions)),
+        })
+    }
+
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<Message>> + '_> {
+        match self.mock.call("findAllInBatches", &[]) {
+            Ok(messages) => Box::new(messages_of(&messages).into_iter().map(Ok)),
+            Err(e) => Box::new(std::iter::once(Err(e))),
+        }
     }
 
     fn setup(&self) -> Result<()> {

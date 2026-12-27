@@ -49,6 +49,37 @@ pub struct ConnectArgs {
     pub context: PhpArray,
 }
 
+/// A command that adds a message, for [`RedisClient::pipeline`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum AddCommand {
+    /// `xadd($key, '*', $values)`, or with `$maxLen, $approx`.
+    XAdd {
+        key: String,
+        values: PhpArray,
+        max_len: Option<(i64, bool)>,
+    },
+    /// `rawCommand('ZADD', ...$args)`, with the key as its first argument.
+    ZAdd { key: String, args: Vec<Value> },
+}
+
+impl AddCommand {
+    /// Sends the command on its own.
+    ///
+    /// # Errors
+    ///
+    /// What the client throws.
+    pub fn send(&self, redis: &dyn RedisClient) -> RedisResult<Value> {
+        match self {
+            Self::XAdd {
+                key,
+                values,
+                max_len,
+            } => redis.xadd(key, "*", values, *max_len),
+            Self::ZAdd { key, args } => redis.raw_command(key, "ZADD", args),
+        }
+    }
+}
+
 /// The methods of `\Redis` (and `\RedisCluster`) that the transport calls.
 pub trait RedisClient: Send + Sync {
     /// `$redis instanceof \RedisCluster`.
@@ -191,6 +222,24 @@ pub trait RedisClient: Send + Sync {
     ///
     /// What the client throws.
     fn xrange(&self, key: &str, start: &str, end: &str, count: Option<i64>) -> RedisResult<Value>;
+
+    /// `xRevRange($key, $end, $start, $count)`.
+    ///
+    /// # Errors
+    ///
+    /// What the client throws.
+    fn xrevrange(&self, key: &str, end: &str, start: &str, count: i64) -> RedisResult<Value>;
+
+    /// `pipeline()`, the commands, and `exec()`: the result of each
+    /// command (an `Err` is an exception object among them, as Relay gives
+    /// for an error reply), or `None` when `exec()` does not return an
+    /// array. A client that throws has discarded its pipeline (upstream
+    /// calls `discard()` when `getMode()` is not `ATOMIC`).
+    ///
+    /// # Errors
+    ///
+    /// What the client throws.
+    fn pipeline(&self, commands: &[AddCommand]) -> RedisResult<Option<Vec<RedisResult<Value>>>>;
 
     /// `rawCommand($command, ...$args)`; `\RedisCluster` takes the key
     /// whose node runs the command first: `rawCommand($key, $command,

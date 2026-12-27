@@ -1,7 +1,7 @@
 # symfony-amazon-sqs-messenger
 
 Port of [symfony/amazon-sqs-messenger](https://github.com/symfony/amazon-sqs-messenger)
-v8.1.12 (`b1d8cc80`): the Amazon SQS transport of symfony/messenger. The
+v8.2.0 (`ed11ecfd`): the Amazon SQS transport of symfony/messenger. The
 split repository has no v8.1.13 to v8.1.15 tags: its v8.1.12 tree is the
 same as `src/Symfony/Component/Messenger/Bridge/AmazonSqs` of the
 monorepo at v8.1.15.

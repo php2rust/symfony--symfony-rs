@@ -34,6 +34,17 @@
     {{- block('form_widget') -}}
 {%- endblock collection_widget -%}
 
+{%- block polymorphic_collection_widget -%}
+    {% if prototypes is defined %}
+        {%- for name, prototype in prototypes -%}
+            {%- if not prototype.rendered -%}
+                {%- set attr = attr|merge({('data-prototype-' ~ name): form_row(prototype)}) -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {% endif %}
+    {{- block('form_widget') -}}
+{%- endblock polymorphic_collection_widget -%}
+
 {%- block textarea_widget -%}
     <textarea {{ block('widget_attributes') }}>{{ value }}</textarea>
 {%- endblock textarea_widget -%}
@@ -49,8 +60,10 @@
 {%- block choice_widget_expanded -%}
     <div {{ block('widget_container_attributes') }}>
     {%- for child in form %}
-        {{- form_widget(child) -}}
+        {%- set child_attr = child.vars.help ? child.vars.attr|merge({'aria-describedby': child.vars.id ~ '_help'}) : child.vars.attr -%}
+        {{- form_widget(child, {attr: child_attr}) -}}
         {{- form_label(child, null, {translation_domain: choice_translation_domain, required: false}) -}}
+        {{- form_help(child) -}}
     {% endfor -%}
     </div>
 {%- endblock choice_widget_expanded -%}
@@ -84,6 +97,7 @@
 {%- block choice_widget_options -%}
     {% for group_label, choice in options %}
         {%- if choice is iterable -%}
+            {%- set group_label = choice.label is defined ? choice.label : group_label -%}
             <optgroup label="{{ choice_translation_domain is same as(false) ? group_label : group_label|trans({}, choice_translation_domain) }}">
                 {% set options = choice %}
                 {{- block('choice_widget_options') -}}
@@ -363,7 +377,7 @@
 {%- endblock form_row -%}
 
 {%- block form_row_render -%}
-    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+    <div{% if row_attr %}{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}{% endif %}>
         {{- form_label(form) -}}
         {{- form_errors(form) -}}
         {{- form_widget(form, widget_attr) -}}
@@ -372,7 +386,7 @@
 {%- endblock form_row_render -%}
 
 {%- block button_row -%}
-    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+    <div{% if row_attr %}{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}{% endif %}>
         {{- form_widget(form) -}}
     </div>
 {%- endblock button_row -%}
@@ -391,13 +405,16 @@
 
 {%- block form_start -%}
     {%- do form.setMethodRendered() -%}
+    {%- if form_id is defined and form_id and attr.id is not defined -%}
+        {%- set attr = attr|merge({id: form_id}) -%}
+    {%- endif -%}
     {% set method = method|upper %}
     {%- if method in ['GET', 'POST'] -%}
         {% set form_method = method %}
     {%- else -%}
         {% set form_method = 'POST' %}
     {%- endif -%}
-    <form{% if name != '' %} name="{{ name }}"{% endif %} method="{{ form_method|lower }}"{% if action != '' %} action="{{ action }}"{% endif %}{{ block('attributes') }}{% if multipart %} enctype="multipart/form-data"{% endif %}>
+    <form{% if name != '' and attr.name is not defined %} name="{{ name }}"{% endif %} method="{{ form_method|lower }}"{% if action != '' %} action="{{ action }}"{% endif %}{{ block('attributes') }}{% if multipart %} enctype="multipart/form-data"{% endif %}>
     {%- if form_method != method -%}
         <input type="hidden" name="_method" value="{{ method }}" />
     {%- endif -%}

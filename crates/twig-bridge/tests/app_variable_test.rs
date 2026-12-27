@@ -215,6 +215,106 @@ fn testGetFlashesWithNoRequest() {
     );
 }
 
+/// `new Request()` with this session factory.
+fn request_with_session(request: Request, storage: MockArraySessionStorage) -> RequestHandle {
+    let session: Arc<dyn SessionInterface> =
+        Arc::new(Session::new(Arc::new(storage), None, None, None).unwrap());
+    let request = Handle::new(request);
+    request.with_mut(|r| {
+        r.set_session_factory(Arc::new(move |_| Ok(Some(Arc::clone(&session)))));
+    });
+    request
+}
+
+fn notice() -> PhpArray {
+    php_array! { "notice" => php_array!["Notice #1 message"] }
+}
+
+fn add_notice(session: &dyn SessionInterface) {
+    session
+        .as_flash_bag_aware()
+        .unwrap()
+        .get_flash_bag()
+        .unwrap()
+        .add("notice", Value::from("Notice #1 message"))
+        .unwrap();
+}
+
+#[test]
+fn testGetFlashesDoesNotStartANewSession() {
+    let app_variable = set_up();
+    let session = Arc::new(
+        Session::new(
+            Arc::new(MockArraySessionStorage::new("MOCKSESSID", None)),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
+    );
+    let request = request(PhpArray::new());
+    request.with_mut(|r| r.set_session(session.clone()));
+    set_request_stack(&app_variable, Some(request));
+
+    assert_eq!(
+        PhpArray::new(),
+        app_variable.get_flashes(&Value::Null).unwrap()
+    );
+    assert!(!session.is_started());
+}
+
+#[test]
+fn testGetFlashesOfAPreviousSessionNotCreatedYet() {
+    let app_variable = set_up();
+    let storage = MockArraySessionStorage::new("MOCKSESSID", None);
+    storage.set_session_data(&php_array! { "_symfony_flashes" => notice() });
+    let request = Request::new(Parameters {
+        cookies: php_array! { "MOCKSESSID" => "session-id" },
+        ..Parameters::default()
+    })
+    .unwrap();
+    set_request_stack(&app_variable, Some(request_with_session(request, storage)));
+
+    assert_eq!(notice(), app_variable.get_flashes(&Value::Null).unwrap());
+}
+
+#[test]
+fn testGetFlashesAddedToANewSession() {
+    let app_variable = set_up();
+    let request = request_with_session(
+        Request::new(Parameters::default()).unwrap(),
+        MockArraySessionStorage::new("MOCKSESSID", None),
+    );
+    set_request_stack(&app_variable, Some(request.clone()));
+
+    let session = request.with_mut(Request::get_session).unwrap();
+    add_notice(&*session);
+
+    assert_eq!(notice(), app_variable.get_flashes(&Value::Null).unwrap());
+}
+
+#[test]
+fn testGetFlashesAddedToANewSessionThatWasSaved() {
+    let app_variable = set_up();
+    let session: Arc<dyn SessionInterface> = Arc::new(
+        Session::new(
+            Arc::new(MockArraySessionStorage::new("MOCKSESSID", None)),
+            None,
+            None,
+            None,
+        )
+        .unwrap(),
+    );
+    let request = request(PhpArray::new());
+    request.with_mut(|r| r.set_session(Arc::clone(&session)));
+    set_request_stack(&app_variable, Some(request));
+
+    add_notice(&*session);
+    session.save().unwrap();
+
+    assert_eq!(notice(), app_variable.get_flashes(&Value::Null).unwrap());
+}
+
 /// The flash messages `setFlashMessages()` stores.
 fn flash_messages() -> PhpArray {
     php_array! {
@@ -236,7 +336,13 @@ fn set_flash_messages(app_variable: &AppVariable, session_has_started: bool) -> 
         session.start().unwrap();
     }
 
-    let request = request(PhpArray::new());
+    let request = Handle::new(
+        Request::new(Parameters {
+            cookies: php_array! { session.get_name() => "session-id" },
+            ..Parameters::default()
+        })
+        .unwrap(),
+    );
     request.with_mut(|r| r.set_session(Arc::new(session)));
     set_request_stack(app_variable, Some(request));
 

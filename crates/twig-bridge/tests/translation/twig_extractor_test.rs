@@ -20,7 +20,8 @@ use rstest::rstest;
 use symfony_translation::extractor::{ExtractorInterface, Resource};
 use symfony_translation::identity_translator::IdentityTranslator;
 use symfony_translation::message_catalogue::MessageCatalogue;
-use symfony_twig_bridge::extension::TranslationExtension;
+use symfony_twig_bridge::extension::translation_extension::definition::TranslationNodeVisitor;
+use symfony_twig_bridge::extension::{FormExtension, TranslationExtension};
 use symfony_twig_bridge::service::{EnvironmentObject, ExtensionObject, FilesystemLoaderObject};
 use symfony_twig_bridge::translation::TwigExtractor;
 
@@ -44,6 +45,11 @@ fn fixtures_dir() -> Option<String> {
 /// `new Environment(new ArrayLoader(), $options)` with
 /// `addExtension(new TranslationExtension(new IdentityTranslator()))`.
 fn environment(options: PhpArray) -> Arc<EnvironmentObject> {
+    environment_with(options, Vec::new())
+}
+
+/// [`environment`] with more extensions.
+fn environment_with(options: PhpArray, extensions: Vec<ExtensionObject>) -> Arc<EnvironmentObject> {
     let loader = FilesystemLoaderObject::new(Vec::new(), None).unwrap();
     let twig = EnvironmentObject::new(Value::Object(Arc::new(loader)), options);
     twig.add_extension(Arc::new(ExtensionObject::new(
@@ -55,6 +61,9 @@ fn environment(options: PhpArray) -> Arc<EnvironmentObject> {
         },
     )))
     .unwrap();
+    for extension in extensions {
+        twig.add_extension(Arc::new(extension)).unwrap();
+    }
     twig.with_environment(|environment| {
         environment.core_options_mut().constants.push((
             b"Symfony\\Bridge\\Twig\\Tests\\Translation\\TwigExtractorTest::CUSTOM_DOMAIN".to_vec(),
@@ -134,6 +143,25 @@ fn options() -> PhpArray {
 // if it has a variable or other expression, we cannot extract it
 #[case::concat_variable(r#"{% set foo = "new" %} {{ ("new " ~ foo ~ "key") | trans() }}"#, &[])]
 #[case::concat_trans(r#"{{ ("foo " ~ "new"|trans ~ "key") | trans() }}"#, &[("new", "messages")])]
+// trans_html filter
+#[case::trans_html(r#"{{ "new key" | trans_html({}) }}"#, &[("new key", "messages")])]
+#[case::trans_html_domain(r#"{{ "new key" | trans_html({}, {}, "domain") }}"#, &[("new key", "domain")])]
+#[case::trans_html_named_domain(
+    r#"{{ "new key" | trans_html(domain="domain", tags={b: {tag: "strong"}}) }}"#,
+    &[("new key", "domain")]
+)]
+#[case::trans_html_named_tags(
+    r#"{{ "new key" | trans_html(tags={b: {tag: "strong"}}) }}"#,
+    &[("new key", "messages")]
+)]
+#[case::trans_html_default_domain(
+    r#"{% trans_default_domain "domain" %}{{ "new key" | trans_html({b: {tag: "strong"}}) }}"#,
+    &[("new key", "domain")]
+)]
+#[case::trans_html_concat(
+    r#"{{ ("new" ~ " key") | trans_html({}, domain="domain") }}"#,
+    &[("new key", "domain")]
+)]
 fn testExtract(#[case] template: &str, #[case] messages: &[(&str, &str)]) {
     let extractor = TwigExtractor::new(environment(options()));
     extractor.set_prefix("prefix");
@@ -153,6 +181,136 @@ fn testExtract(#[case] template: &str, #[case] messages: &[(&str, &str)]) {
             format!("prefix{key}").as_bytes(),
             catalogue.get(key.as_bytes(), domain.as_bytes()).as_bytes()
         );
+    }
+}
+
+/// `getExtractFormLabelsAndHelpData()`.
+#[expect(clippy::too_many_lines, reason = "upstream's data provider")]
+fn get_extract_form_labels_and_help_data() -> Vec<(&'static str, PhpArray)> {
+    vec![
+        (
+            r#"{{ form_label(form.name, "new key", {label_attr: {class: "form-label"}}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "new key", {translation_domain: "domain"}) }}"#,
+            php_array!["domain" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "new key", {translation_domain: null}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "new key", {translation_domain: domain}) }}"#,
+            php_array![TranslationNodeVisitor::UNDEFINED_DOMAIN => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "new key", {translation_domain: false}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{% trans_default_domain "domain" %}{{ form_label(form.name, "new key") }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, null, {label: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "", {label: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, label, {label: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_label(form.name, "new key", {label: "other key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        ("{{ form_label(form.name, label) }}", PhpArray::new()),
+        ("{{ form_label(form.name, false) }}", PhpArray::new()),
+        (
+            r#"{{ form_row(form.name, {label: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_row(form.name, {label: "new key", translation_domain: "domain"}) }}"#,
+            php_array!["domain" => php_array!["new key" => "new key"]],
+        ),
+        ("{{ form_row(form.name, {label: false}) }}", PhpArray::new()),
+        (
+            r#"{{ form_row(form.name, options|merge({label: "new key"})) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{{ form_widget(form.save, {label: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_help(form.name, {label: "new key"}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{{ form_help(form.name, {help: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_help(form.name, {help: "new key", translation_domain: "domain"}) }}"#,
+            php_array!["domain" => php_array!["new key" => "new key"]],
+        ),
+        (
+            r#"{{ form_help(form.name, {help: "new key", translation_domain: false}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{% trans_default_domain "domain" %}{{ form_help(form.name, {help: "new key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key"]],
+        ),
+        ("{{ form_help(form.name, {help: help}) }}", PhpArray::new()),
+        (
+            r#"{{ form_row(form.name, {label: "new key", help: "another key"}) }}"#,
+            php_array!["messages" => php_array!["new key" => "new key", "another key" => "another key"]],
+        ),
+        (
+            r#"{{ form_row(form.name, {label: "new key", help: "another key", translation_domain: "domain"}) }}"#,
+            php_array!["domain" => php_array!["new key" => "new key", "another key" => "another key"]],
+        ),
+        (
+            r#"{{ form_row(form.name, {help: "new key", translation_domain: false}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{{ form_label(form.name, null, {help: "new key"}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{{ form_widget(form.name, {help: "new key"}) }}"#,
+            PhpArray::new(),
+        ),
+        (
+            r#"{{ form_errors(form.name, {label: "new key", help: "another key"}) }}"#,
+            PhpArray::new(),
+        ),
+    ]
+}
+
+#[test]
+fn testExtractFormLabelsAndHelp() {
+    for (template, messages) in get_extract_form_labels_and_help_data() {
+        let form = ExtensionObject::new(FormExtension::CLASS, || {
+            Ok(Rc::new(FormExtension::new(None)))
+        });
+        let twig = environment_with(options(), vec![form]);
+
+        let extractor = TwigExtractor::new(twig);
+        let catalogue = MessageCatalogue::new("en", PhpArray::new());
+
+        extractor
+            .extract_template(template.as_bytes(), &catalogue)
+            .unwrap();
+
+        assert_eq!(messages, catalogue.all(None), "{template}");
     }
 }
 

@@ -4,16 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php_value::{Key, PhpArray, Value};
 use symfony_doctrine_messenger::transport::{
     ConnectionInterface, DoctrineReceivedStamp, DoctrineTransport,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{Stamp, stamp};
+use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::TransportInterface;
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, ListableReceiverInterface, ReceiverInterface,
 };
+use symfony_messenger::transport::sender::BatchSenderInterface;
 use symfony_messenger::transport::serialization::SerializerInterface;
 
 use crate::support::{
@@ -158,4 +159,43 @@ fn testKeepalive() {
     connection.on("keepalive", Expect::once().with(vec![Value::from("1")]));
 
     transport.keepalive(&envelope, None).unwrap();
+}
+
+#[test]
+fn testSendBatch() {
+    let serializer = MockSerializer {
+        encode: Box::new(|_| Ok(map(vec![("body", Value::from("..."))]))),
+        ..MockSerializer::new()
+    };
+
+    let message = list_of(vec![
+        Value::from("..."),
+        Value::Array(PhpArray::new()),
+        Value::Int(0),
+    ]);
+    let mut ids = PhpArray::new();
+    ids.insert(1, Value::from("16"));
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "sendBatch",
+        Expect::once()
+            .with(vec![list_of(vec![message.clone(), message])])
+            .returns(ids),
+    );
+
+    let envelopes = get_transport(Some(Arc::new(serializer)), &connection)
+        .send_batch(vec![
+            (Key::Int(0), Envelope::new(dummy("a"), Vec::new())),
+            (Key::Int(1), Envelope::new(dummy("b"), Vec::new())),
+        ])
+        .unwrap();
+
+    let id = |i: usize| {
+        envelopes[i]
+            .1
+            .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+            .map(|stamp| stamp.get_id().clone())
+    };
+    assert_eq!(None, id(0));
+    assert_eq!(Some(Value::from("16")), id(1));
 }

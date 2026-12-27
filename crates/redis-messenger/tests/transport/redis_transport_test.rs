@@ -4,13 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use symfony_messenger::Envelope;
-use symfony_messenger::stamp::stamp;
+use symfony_messenger::stamp::{TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::TransportInterface;
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, ListableReceiverInterface, ReceiverInterface,
 };
+use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_redis_messenger::transport::{ConnectionInterface, RedisReceivedStamp, RedisTransport};
 
@@ -51,6 +52,7 @@ fn testItIsATransport() {
     let transport = get_transport(None, None);
 
     let _: &dyn TransportInterface = &transport;
+    assert!(transport.as_batch_sender().is_some());
 }
 
 #[test]
@@ -149,4 +151,47 @@ fn testKeepalive() {
             None,
         )
         .unwrap();
+}
+
+#[test]
+fn testSendBatch() {
+    let serializer = Arc::new(MockSerializer {
+        decode: Box::new(|_| unreachable!("decode is not called")),
+        encode: Box::new(|_| {
+            let mut encoded = PhpArray::new();
+            encoded.insert("body", Value::from("..."));
+            Ok(encoded)
+        }),
+    });
+
+    let message = || {
+        list_of(vec![
+            Value::from("..."),
+            Value::Array(PhpArray::new()),
+            Value::Int(0),
+        ])
+    };
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "addBatch",
+        Expect::once()
+            .with(vec![list_of(vec![message(), message()])])
+            .returns(list_of(vec![Value::from("1-0"), Value::from("1-1")])),
+    );
+
+    let envelopes = get_transport(Some(serializer), Some(&connection))
+        .send_batch(vec![
+            (Key::from(0), Envelope::new(dummy("a"), Vec::new())),
+            (Key::from(1), Envelope::new(dummy("b"), Vec::new())),
+        ])
+        .unwrap();
+
+    let id = |i: usize| {
+        envelopes[i]
+            .1
+            .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+            .map(|stamp| stamp.get_id().clone())
+    };
+    assert_eq!(Some(Value::from("1-0")), id(0));
+    assert_eq!(Some(Value::from("1-1")), id(1));
 }

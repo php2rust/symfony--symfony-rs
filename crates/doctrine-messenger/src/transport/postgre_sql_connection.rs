@@ -15,7 +15,8 @@ use php2rust_doctrine_dbal::schema::Schema;
 use symfony_messenger::exception::Result;
 
 use super::connection::{
-    Connection, ConnectionInterface, ExecuteStatement, default_options, get, now_ms, string_of,
+    Connection, ConnectionInterface, ExecuteStatement, NewMessage, default_options, get, now_ms,
+    string_of,
 };
 use super::dbal::{DbalConnection, DbalThrowable};
 
@@ -228,6 +229,21 @@ impl ConnectionInterface for PostgreSqlConnection {
         self.inner.send(body, headers, delay)
     }
 
+    fn send_batch(&self, messages: &[(Key, NewMessage)]) -> Result<Vec<(Key, String)>> {
+        self.inner.send_batch(messages)
+    }
+
+    fn close_if_disconnected(&self) -> Result<bool> {
+        if !self.inner.close_if_disconnected()? {
+            return Ok(false);
+        }
+
+        // The LISTEN died with the connection: it is registered again by the next get() or waitForNotify(), and unlisten() must not try to reach a server that may still be down
+        self.listening.store(false, Ordering::Relaxed);
+
+        Ok(true)
+    }
+
     fn get(&self, fetch_size: i64) -> Result<Option<Vec<PhpArray>>> {
         let queue_emptied_at = self.inner.queue_emptied_at();
         let (true, Some(queue_emptied_at)) = (
@@ -286,6 +302,10 @@ impl ConnectionInterface for PostgreSqlConnection {
 
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<PhpArray>> {
         self.inner.find_all(limit)
+    }
+
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<PhpArray>> + '_> {
+        Box::new(self.inner.find_all_in_batches())
     }
 
     fn find(&self, id: &Value) -> Result<Option<PhpArray>> {

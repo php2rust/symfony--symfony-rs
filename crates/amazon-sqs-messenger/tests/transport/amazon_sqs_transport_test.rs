@@ -4,17 +4,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_amazon_sqs_messenger::transport::{
     AmazonSqsReceivedStamp, AmazonSqsTransport, SqsEnvelope,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, Throwable};
+use symfony_messenger::exception::{
+    BatchSendFailedException, ExceptionClass, MessengerException, Result, Throwable, downcast,
+};
 use symfony_messenger::stamp::{RedeliveryStamp, stamp};
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::{SetupableTransportInterface, TransportInterface};
 
 use crate::support::{
@@ -73,6 +75,8 @@ impl MessageCountAwareInterface for MockReceiver {
 /// envelope back.
 struct MockSender {
     mock: crate::support::Mock,
+    /// `AmazonSqsSender` is a `BatchSenderInterface`.
+    batch: bool,
 }
 
 impl SenderInterface for MockSender {
@@ -83,6 +87,19 @@ impl SenderInterface for MockSender {
 
     fn class(&self) -> String {
         "SenderInterface".to_owned()
+    }
+
+    fn as_batch_sender(&self) -> Option<&dyn BatchSenderInterface> {
+        self.batch.then_some(self)
+    }
+}
+
+impl BatchSenderInterface for MockSender {
+    fn send_batch(&self, envelopes: KeyedEnvelopes) -> Result<KeyedEnvelopes> {
+        let ids = envelopes.iter().map(|(_, envelope)| envelope_id(envelope));
+        self.mock
+            .call("sendBatch", &[Value::Array(PhpArray::list(ids))])?;
+        Ok(envelopes)
     }
 }
 
@@ -153,6 +170,7 @@ fn testReceivesMessages() {
         id: "5".to_owned(),
         body: PhpString::from("body"),
         headers: map(vec![("my", Value::from("header"))]),
+        system_attributes: PhpArray::new(),
     }]);
 
     let transport = get_transport(
@@ -226,7 +244,98 @@ fn testItCanGetMessageCountViaTheReceiver() {
 fn sender() -> Arc<MockSender> {
     Arc::new(MockSender {
         mock: crate::support::Mock::new("SenderInterface", |_| Value::Null),
+        batch: false,
     })
+}
+
+fn batch_sender() -> Arc<MockSender> {
+    Arc::new(MockSender {
+        mock: crate::support::Mock::new("AmazonSqsSender", |_| Value::Null),
+        batch: true,
+    })
+}
+
+/// The keys and the messages of a batch, to compare two with `===`.
+fn batch_ids(envelopes: &[(Key, Envelope)]) -> Vec<(Key, Value)> {
+    envelopes
+        .iter()
+        .map(|(key, envelope)| (key.clone(), envelope_id(envelope)))
+        .collect()
+}
+
+#[test]
+fn testItCanSendABatchViaTheSender() {
+    let sender = batch_sender();
+    let envelopes: KeyedEnvelopes = (0..2)
+        .map(|key| (Key::Int(key), Envelope::new(std_class(), Vec::new())))
+        .collect();
+    let ids = envelopes.iter().map(|(_, envelope)| envelope_id(envelope));
+    sender.mock.on(
+        "sendBatch",
+        Expect::once().with(vec![Value::Array(PhpArray::list(ids))]),
+    );
+    let transport = get_transport(None, None, None, Some(sender), true);
+    assert_eq!(
+        batch_ids(&envelopes),
+        batch_ids(&transport.send_batch(envelopes.clone()).unwrap())
+    );
+}
+
+#[test]
+fn testItSendsABatchOneByOneWhenTheSenderCannotSendBatches() {
+    let sender = sender();
+    let envelopes: KeyedEnvelopes = ["a", "b", "c"]
+        .into_iter()
+        .map(|key| (Key::from(key), Envelope::new(std_class(), Vec::new())))
+        .collect();
+    let exception = MessengerException::new(ExceptionClass::Transport, "Down.").into_throwable();
+    let thrown = Arc::clone(&exception);
+    let mut calls = 0;
+    sender.mock.on(
+        "send",
+        Expect::exactly(2).callback(move |_| {
+            calls += 1;
+            if calls == 1 {
+                Ok(Value::Null)
+            } else {
+                Err(Arc::clone(&thrown))
+            }
+        }),
+    );
+    let transport = get_transport(None, None, None, Some(sender), true);
+
+    let e = transport.send_batch(envelopes.clone()).unwrap_err();
+    let e = downcast::<BatchSendFailedException>(&e).expect("a BatchSendFailedException");
+    assert_eq!(batch_ids(&envelopes[..1]), batch_ids(e.get_envelopes()));
+    let failed: Vec<&Key> = e.get_exceptions().iter().map(|(key, _)| key).collect();
+    assert_eq!(vec![&Key::from("b"), &Key::from("c")], failed);
+    assert!(
+        e.get_exceptions()
+            .iter()
+            .all(|(_, e)| Arc::ptr_eq(e, &exception))
+    );
+}
+
+#[test]
+fn testItDoesNotSendRedeliveredMessagesOfABatchWhenNotHandlingRetries() {
+    let sender = batch_sender();
+    let envelopes: KeyedEnvelopes = vec![
+        (Key::Int(0), Envelope::new(std_class(), Vec::new())),
+        (
+            Key::Int(1),
+            Envelope::new(std_class(), vec![stamp(RedeliveryStamp::new(1, None))]),
+        ),
+    ];
+    sender.mock.on("sendBatch", Expect::never());
+    sender.mock.on(
+        "send",
+        Expect::once().with(vec![envelope_id(&envelopes[0].1)]),
+    );
+    let transport = get_transport(None, None, None, Some(sender), false);
+    assert_eq!(
+        batch_ids(&envelopes),
+        batch_ids(&transport.send_batch(envelopes.clone()).unwrap())
+    );
 }
 
 #[test]

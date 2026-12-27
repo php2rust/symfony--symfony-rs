@@ -9,6 +9,7 @@
 use std::sync::{Arc, Mutex};
 
 use php_value::{PhpArray, Value};
+use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use rstest::rstest;
 use symfony_clock::{ClockInterface, MockClock};
@@ -20,7 +21,8 @@ use symfony_messenger::transport::receiver::Receiver;
 use symfony_messenger::worker::{RunOptions, WorkerOptions};
 
 use crate::support::{
-    EmptyReceiver, Expect, MockDbal, StubBus, dbal_stub_exception, lock, map, string_of,
+    EmptyReceiver, Expect, MockDbal, StubBus, dbal_exception, dbal_stub_exception, lock, map,
+    string_of,
 };
 
 const INVALID_ARGUMENT_EXCEPTION: &str =
@@ -378,4 +380,28 @@ fn testListenWithDatabaseRegistrationIsDefault() {
     connection.listen(true).unwrap();
 
     assert!(connection.is_listening());
+}
+
+#[test]
+fn testListenIsForgottenWhenTheConnectionIsLost() {
+    let driver = Arc::new(MockDbal::with_platform(Arc::new(PostgreSQLPlatform::new())));
+    let statements = capture_statements(&driver);
+    driver.on(
+        "executeQuery",
+        Expect::any().throws(dbal_exception(
+            DbalException::CONNECTION_EXCEPTION_DRIVER,
+            "server closed the connection unexpectedly",
+        )),
+    );
+    driver.on("close", Expect::once());
+
+    let connection = connection(table("queue_table"), &driver);
+    connection.listen(true).unwrap();
+
+    assert!(connection.close_if_disconnected().unwrap());
+    assert!(!connection.is_listening());
+
+    lock(&statements).clear();
+    connection.destruct();
+    assert!(lock(&statements).is_empty());
 }

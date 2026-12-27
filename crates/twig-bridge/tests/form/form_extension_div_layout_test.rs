@@ -13,7 +13,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use symfony_form::choice_list::view::ChoiceView;
 use symfony_form::form_view::{FormView, FormViewRef, view_object};
 use symfony_twig_bridge::extension::form_extension::{twig_is_root_form, twig_is_selected_choice};
@@ -296,6 +296,83 @@ fn testHelpAttr() {
     let view = form.create_view(None).unwrap();
     let html = c.render_help(&view).unwrap();
     c.assert_matches_xpath(&html, "/div\n    [@id=\"name_help\"]\n    [@class=\"class-test help-text\"]\n    [.=\"[trans]Help text test![/trans]\"]\n", 1);
+}
+
+#[test]
+fn testExpandedChoiceHelpIsRenderedAndDescribesTheChoice() {
+    let c = case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::Null,
+            php_array![
+                "choices" => php_array!["Apple" => "a", "Banana" => "b"],
+                "choice_help" => php_array!["Apple" => "A fruit", "Banana" => "Yellow"],
+                "expanded" => true,
+            ],
+        )
+        .unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./input[@type=\"radio\"][@id=\"name_0\"][@aria-describedby=\"name_0_help\"]\n        /following-sibling::label[@for=\"name_0\"]\n        /following-sibling::div[@id=\"name_0_help\"][.=\"[trans]A fruit[/trans]\"]\n        /following-sibling::input[@type=\"radio\"][@id=\"name_1\"][@aria-describedby=\"name_1_help\"]\n        /following-sibling::label[@for=\"name_1\"]\n        /following-sibling::div[@id=\"name_1_help\"][.=\"[trans]Yellow[/trans]\"]\n    ]\n").unwrap();
+}
+
+#[test]
+fn testExpandedChoiceWithoutHelpRendersNoHelpElement() {
+    let c = case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::Null,
+            php_array![
+                "choices" => php_array!["Apple" => "a"],
+                "choice_help" => php_array!["Banana" => "Yellow"],
+                "expanded" => true,
+            ],
+        )
+        .unwrap();
+    let html = c
+        .render_widget(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    c.assert_matches_xpath(&html, "//div[@id=\"name_0_help\"]", 0);
+    c.assert_matches_xpath(&html, "//input[@aria-describedby]", 0);
+}
+
+#[test]
+fn testCollapsedChoiceHelpIsNotRenderedButStaysOnTheView() {
+    let c = case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::Null,
+            php_array![
+                "choices" => php_array!["Apple" => "a"],
+                "choice_help" => php_array!["Apple" => "A fruit"],
+            ],
+        )
+        .unwrap();
+    let view = form.create_view(None).unwrap();
+    let html = c.render_widget(&view, PhpArray::new()).unwrap();
+    c.assert_matches_xpath(&html, "//div[@class=\"help-text\"]", 0);
+    let choices = view.var("choices");
+    let choice = choices
+        .as_array()
+        .unwrap()
+        .get(&Key::from(0))
+        .cloned()
+        .unwrap();
+    let help = choice
+        .as_object()
+        .unwrap()
+        .properties()
+        .get(&Key::from("help"))
+        .cloned()
+        .unwrap();
+    assert!(help.identical(&Value::from("A fruit")));
 }
 
 #[test]
@@ -1373,4 +1450,69 @@ fn testWeekSingleTextNoHtml5() {
 #[test]
 fn testWeekText() {
     abstract_layout_test_case::testWeekText(&case());
+}
+
+#[test]
+fn testBoundsRow() {
+    abstract_layout_test_case::testBoundsRow(&case());
+}
+
+#[test]
+fn testBoundsRowWithoutLabel() {
+    abstract_layout_test_case::testBoundsRowWithoutLabel(&case());
+}
+
+#[test]
+fn testSingleChoiceGroupedWithTranslatableGroupLabels() {
+    abstract_layout_test_case::testSingleChoiceGroupedWithTranslatableGroupLabels(&case());
+}
+
+#[test]
+fn testPolymorphicCollectionPrototypes() {
+    abstract_layout_test_case::testPolymorphicCollectionPrototypes(&case());
+}
+
+#[test]
+fn testStartTagRendersNoIdWhenNothingReferencesIt() {
+    abstract_layout_test_case::testStartTagRendersNoIdWhenNothingReferencesIt(&case());
+}
+
+#[test]
+fn testStartTagIdIsWhatFormAttrChildrenReference() {
+    abstract_layout_test_case::testStartTagIdIsWhatFormAttrChildrenReference(&case());
+}
+
+#[test]
+fn testStartTagIdIsTheFormAttrStringIdentifier() {
+    abstract_layout_test_case::testStartTagIdIsTheFormAttrStringIdentifier(&case());
+}
+
+#[test]
+fn testStartTagKeepsAnExplicitIdFromAttr() {
+    abstract_layout_test_case::testStartTagKeepsAnExplicitIdFromAttr(&case());
+}
+
+#[test]
+fn testStartTagRendersTheFormNameByDefault() {
+    abstract_layout_test_case::testStartTagRendersTheFormNameByDefault(&case());
+}
+
+#[test]
+fn testStartTagWithNameDisabledFromAttr() {
+    abstract_layout_test_case::testStartTagWithNameDisabledFromAttr(&case());
+}
+
+#[test]
+fn testStartTagWithNameOverriddenFromAttr() {
+    abstract_layout_test_case::testStartTagWithNameOverriddenFromAttr(&case());
+}
+
+#[test]
+fn testRowWithRowAttr() {
+    abstract_div_layout_test_case::testRowWithRowAttr(&case());
+}
+
+#[test]
+fn testButtonRowWithRowAttr() {
+    abstract_div_layout_test_case::testButtonRowWithRowAttr(&case());
 }

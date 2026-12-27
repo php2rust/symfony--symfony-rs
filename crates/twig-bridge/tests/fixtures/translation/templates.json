@@ -113,5 +113,131 @@
   {
     "index": "\n                {%- extends \"base\" %}\n\n                {%- trans_default_domain foo_domain %}\n\n                {%- block content %}\n                    {{- \"foo\"|trans }}\n                {%- endblock %}\n            ",
     "base": "\n                {%- trans_default_domain custom_domain %}\n\n                {{- \"foo\"|trans }}\n                {%- block content \"\" %}\n                {{- \"foo\"|trans }}\n            "
+  },
+  {
+    "index": "\n                {%- trans_default_domain \"foo\" for _self -%}\n                1. {{ \"key\"|trans -}}{{\" \"-}}\n                2. {% trans %}key{% endtrans %}{{\" \"-}}\n                {%- embed \"embedded.html.twig\" -%}\n                    {%- block content -%}\n                    3. {{ \"key\"|trans }}{{\" \"-}}\n                    {%- endblock -%}\n                {%- endembed %}\n            ",
+    "embedded.html.twig": "\n                {%- trans_default_domain \"bar\" for _self -%}\n                {%- block content \"\" -%}\n                4. {{ \"key\"|trans -}}\n            "
+  },
+  {
+    "index": "\n                {%- trans_default_domain \"foo\" for _self -%}\n                {%- embed \"outer_embed.html.twig\" -%}\n                    {%- block content -%}\n                        1. {{ \"key\"|trans -}}{{\" \"-}}\n                        {%- embed \"inner_embed.html.twig\" -%}\n                            {%- block inner -%}\n                            2. {{ \"key\"|trans }}{{\" \"-}}\n                            {%- endblock -%}\n                        {%- endembed -%}\n                    {%- endblock -%}\n                {%- endembed -%}\n            ",
+    "outer_embed.html.twig": "\n                {%- block content \"\" -%}\n            ",
+    "inner_embed.html.twig": "\n                {%- block inner \"\" -%}\n                3. {{ \"key\"|trans -}}\n            "
+  },
+  {
+    "index": "\n            {%- trans_default_domain \"foo\" for _self -%}\n            {{- _self.one() }} {{ _self.two() -}}\n            {%- macro one() -%}\n                1. {{ \"key\"|trans -}}\n            {%- endmacro -%}\n            {%- macro two() -%}\n                2. {{ \"key\"|trans -}}\n            {%- endmacro -%}\n        "
+  },
+  {
+    "index": "\n                {%- extends \"layout.html.twig\" -%}\n                {%- trans_default_domain \"foo\" for _self -%}\n                {%- block content -%}{{ \"key\"|trans }}{%- endblock -%}\n            ",
+    "layout.html.twig": "{% block content \"\" %}"
+  },
+  {
+    "index": "{% trans_default_domain \"foo\" for _self %}{% include \"included.html.twig\" %}",
+    "included.html.twig": "{{ \"key\"|trans }}"
+  },
+  {
+    "index": "\n            {%- trans_default_domain \"foo\" for _self -%}\n            1. {{ \"key\"|trans -}}{{\" \"-}}\n            2. {{ \"key\"|trans({}, \"explicit\") -}}{{\" \"-}}\n            {%- trans_default_domain \"bar\" -%}\n            3. {{ \"key\"|trans -}}{{\" \"-}}\n            4. {{ \"key\"|trans({}, \"explicit\") -}}{{\" \"-}}\n            {%- trans_default_domain \"baz\" -%}\n            5. {{ \"key\"|trans -}}{{\" \"-}}\n            6. {{ \"key\"|trans({}, \"explicit\") -}}\n        "
+  },
+  {
+    "index": "\n                {%- trans_default_domain \"foo\" for _self -%}\n                {%- embed \"embedded.html.twig\" -%}\n                    {%- block content -%}\n                        {%- trans_default_domain \"bar\" -%}\n                        {{- \"key\"|trans -}}\n                    {%- endblock -%}\n                {%- endembed -%}\n            ",
+    "embedded.html.twig": "{% block content \"\" %}"
+  },
+  {
+    "index": "\n            1. {{ \"key\"|trans -}}{{\" \"-}}\n            {%- trans_default_domain \"foo\" for _self -%}\n            2. {{ \"key\"|trans -}}\n        "
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ strong: { tag: 'span', attr: { class: 'underline' } } }, { '%name%': 'Fabien' }) }}"
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ strong: { tag: 'a', attr: { href: url } } }, { '%name%': 'Fabien' }) }}"
+  },
+  {
+    "index": "{{ 'xss'|trans_html(tags: { b: { tag: 'strong' } }) }}"
+  },
+  {
+    "index": "{{ 'plain'|trans_html({}) }}"
+  },
+  {
+    "index": "{{ ''|trans_html({}) }}"
+  },
+  {
+    "index": "{{ null|trans_html({}) }}"
+  },
+  {
+    "index": "{{ message|trans_html({ strong: { tag: 'b' } }, { '%name%': 'Fabien' }) }}"
+  },
+  {
+    "index": "{% set inner %}{{ 'inner'|trans_html({ b: { tag: 'em' } }, { '%name%': '<x>' }) }}{% endset %}{{ 'outer'|trans_html({}, { '%inner%': inner }) }}"
+  },
+  {
+    "index": "{{ 'outer'|trans_html({}, { '%inner%': 'inner'|trans_html({ b: { tag: 'em' } }, { '%name%': 'x' }) }) }}"
+  },
+  {
+    "index": "{% set inner %}<b>x</b>{% endset %}{{ 'outer'|trans_html({ b: { tag: 'strong' } }, { '%inner%': inner }) }}"
+  },
+  {
+    "index": "{% set name %}<i>x</i>{% endset %}{{ 'unclosed'|trans_html({ strong: { tag: 'b' } }, { '%name%': name }) }}"
+  },
+  {
+    "index": "{% set first %}<i>1</i>{% endset %}{% set second %}<i>2</i>{% endset %}{{ 'two_params'|trans_html({}, { '%first%': first, '%second%': second }) }}"
+  },
+  {
+    "index": "{% set first %}<em>x</em>{% endset %}{{ 'two_params'|trans_html({}, { '%first%': first, '%second%': second }) }}"
+  },
+  {
+    "index": "{{ t('hello', { '%name%': '<i>' })|trans_html(tags: { strong: { tag: 'b' } }) }}"
+  },
+  {
+    "index": "{{ t('hello', { '%name%': 'Fabien' }, 'custom')|trans_html(tags: { strong: { tag: 'b' } }) }}"
+  },
+  {
+    "index": "{{ t('hello', { '%name%': 'Fabien' })|trans_html({ strong: { tag: 'b' } }, 'fr') }}"
+  },
+  {
+    "index": "{{ t('')|trans_html({}) }}"
+  },
+  {
+    "index": "{{ message|trans_html({}) }}"
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ strong: { tag: 'b' } }, { '%name%': '<i>' }, 'custom') }}"
+  },
+  {
+    "index": "{{ 'apples'|trans_html(count: 3, tags: { b: { tag: 'strong' } }) }}"
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ strong: { tag: 'b' } }, { '%name%': 'Fabien' }, locale: 'fr') }}"
+  },
+  {
+    "index": "{{ 'hello'|trans({ '%name%': 'Fabien' }) }}"
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ b: { tag: 'strong' } }, 'fr') }}"
+  },
+  {
+    "index": "{{ t('hello')|trans_html({ b: { tag: 'strong' } }, { '%name%': 'x' }) }}"
+  },
+  {
+    "index": "{{ message|trans_html(tags: { b: { tag: 'strong' } }) }}"
+  },
+  {
+    "index": "{% autoescape 'js' %}{{ 'hello'|trans_html({ strong: { tag: 'b' } }, { '%name%': 'Fabien' }) }}|{{ html }}{% endautoescape %}"
+  },
+  {
+    "index": "{% set name %}<i>x</i>{% endset %}{{ 'Hi %name%'|trans_html({}, { '%name%': name }) }}"
+  },
+  {
+    "index": "{% set first %}<i>1</i>{% endset %}{% set second %}<i>2</i>{% endset %}{{ '%first% %second%'|trans_html({}, { '%first%': first, '%second%': second }) }}"
+  },
+  {
+    "index": "{% set first %}<i>1</i>{% endset %}{{ '%first% %second%'|trans_html({}, { '%first%': first, '%second%': second }) }}"
+  },
+  {
+    "index": "\n            {%- trans_default_domain \"foo\" %}\n            {{- \"foo\"|trans_html({}) }}\n            {{- \"foo\"|trans_html({}, {}, \"custom\") }}\n            {{- \"foo\"|trans_html({ b: { tag: \"i\" } }) }}\n            {{- \"foo\"|trans_html(tags: { b: { tag: \"i\" } }) }}\n            {{- \"foo\"|trans_html(domain: \"custom\", tags: { b: { tag: \"i\" } }) }}\n        "
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ b: { tag: 'strong', attr: { title: name } } }, { '%name%': name }) }}"
+  },
+  {
+    "index": "{{ 'hello'|trans_html({ strong: { tag: 'b' } }, { '%name%': 'Fabien' }) }}"
   }
 ]

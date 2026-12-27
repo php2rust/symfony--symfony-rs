@@ -9,7 +9,7 @@ use php_value::datetime::{DateTimeImmutable, TimeZone};
 use php_value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::platforms::{
     MariaDB1060Platform, MariaDBPlatform, MySQL80Platform, MySQLPlatform, OraclePlatform,
-    PostgreSQLPlatform, SQLServerPlatform, SharedPlatform,
+    PostgreSQLPlatform, SQLServerPlatform, SQLitePlatform, SharedPlatform,
 };
 use php2rust_doctrine_dbal::schema::Table;
 use rstest::rstest;
@@ -802,4 +802,196 @@ fn testConfigureSchemaOracleSequenceNameSuffixed() {
     assert_eq!(1, sequences.len());
     let sequence_name = sequences[0].get_object_name().unwrap().to_string();
     assert!(sequence_name.ends_with(expected_suffix));
+}
+
+/// `testFindAllInBatchesSqlGenerated()`'s fetches: 100 rows never
+/// delivered, 100 whose delivery timed out.
+fn batch_rows(ids: std::ops::RangeInclusive<i64>, delivered_at: &Value) -> Value {
+    list_of(
+        ids.map(|id| {
+            Value::Array(map(vec![
+                ("id", Value::Int(id)),
+                ("body", Value::from("{}")),
+                ("headers", Value::from("[]")),
+                ("available_at", Value::from("2019-03-15 12:00:00")),
+                ("delivered_at", delivered_at.clone()),
+            ]))
+        })
+        .collect(),
+    )
+}
+
+#[rstest]
+#[case::mysql(
+    Arc::new(MySQLPlatform::new()),
+    [
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+    ],
+)]
+#[case::mariadb(
+    Arc::new(MariaDBPlatform::new()),
+    [
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+    ],
+)]
+#[case::postgresql(
+    Arc::new(PostgreSQLPlatform::new()),
+    [
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+    ],
+)]
+#[case::sqlite(
+    Arc::new(SQLitePlatform::new()),
+    [
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id LIMIT 100",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id LIMIT 100",
+    ],
+)]
+#[case::sql_server(
+    Arc::new(SQLServerPlatform::new()),
+    [
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.* FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+    ],
+)]
+#[case::oracle(
+    Arc::new(OraclePlatform::new()),
+    [
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) ORDER BY m.available_at, m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at IS NULL) AND (m.available_at = ?) AND (m.id > ?) ORDER BY m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (NOT (m.delivered_at IS NOT NULL)) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) ORDER BY m.available_at, m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at = ?) AND (m.id > ?) ORDER BY m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at = ?) AND (m.delivered_at > ?) ORDER BY m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+        "SELECT m.id AS \"id\", m.body AS \"body\", m.headers AS \"headers\", m.queue_name AS \"queue_name\", m.created_at AS \"created_at\", m.available_at AS \"available_at\", m.delivered_at AS \"delivered_at\" FROM messenger_messages m WHERE (m.queue_name = ?) AND (m.available_at <= ?) AND (m.id <= ?) AND (m.delivered_at < ?) AND (m.available_at > ?) ORDER BY m.available_at, m.delivered_at, m.id FETCH NEXT 100 ROWS ONLY",
+    ],
+)]
+fn testFindAllInBatchesSqlGenerated(
+    #[case] platform: SharedPlatform,
+    #[case] expected_sql: [&str; 7],
+) {
+    let never_delivered = batch_rows(1..=100, &Value::Null);
+    let delivery_timed_out = batch_rows(101..=200, &Value::from("2019-03-15 13:00:00"));
+    let empty = || list_of(vec![]);
+    let mut fetches = vec![
+        never_delivered,
+        empty(),
+        empty(),
+        delivery_timed_out,
+        empty(),
+        empty(),
+        empty(),
+    ]
+    .into_iter();
+
+    let result = MockResult::new();
+    result.on("fetchOne", Expect::any().returns(500));
+    result.on(
+        "fetchAllAssociative",
+        Expect::any().callback(move |_| Ok(fetches.next().unwrap())),
+    );
+    let driver = Arc::new(MockDbal::with_platform(platform).result(&result));
+
+    let statements = Arc::new(Mutex::new(Vec::new()));
+    let captured = Arc::clone(&statements);
+    driver.on(
+        "executeQuery",
+        Expect::any().callback(move |args| {
+            let Value::Array(parameters) = &args[1] else {
+                unreachable!()
+            };
+            crate::support::lock(&captured).push((
+                crate::support::string_of(&args[0]),
+                parameters.values().cloned().collect::<Vec<_>>(),
+            ));
+            Ok(Value::Null)
+        }),
+    );
+
+    let connection = connection(vec![], &driver);
+
+    let messages = connection
+        .find_all_in_batches()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(200, messages.len());
+
+    let statements = crate::support::lock(&statements);
+    assert_eq!(
+        "SELECT MAX(m.id) FROM messenger_messages m",
+        statements[0].0
+    );
+    assert_eq!(
+        expected_sql.to_vec(),
+        statements[1..]
+            .iter()
+            .map(|(sql, _)| sql.as_str())
+            .collect::<Vec<_>>()
+    );
+    for (_, parameters) in &statements[1..] {
+        assert_eq!(Value::Int(500), parameters[2]);
+    }
+    let available_at = Value::from("2019-03-15 12:00:00");
+    let delivered_at = Value::from("2019-03-15 13:00:00");
+    assert_eq!(
+        [available_at.clone(), Value::Int(100)],
+        statements[2].1[3..]
+    );
+    assert_eq!(std::slice::from_ref(&available_at), &statements[3].1[3..]);
+    assert_eq!(
+        [available_at.clone(), delivered_at.clone(), Value::Int(200)],
+        statements[5].1[4..]
+    );
+    assert_eq!([available_at.clone(), delivered_at], statements[6].1[4..]);
+    assert_eq!([available_at], statements[7].1[4..]);
+}
+
+#[test]
+fn testCloseIfDisconnectedClosesADeadConnection() {
+    let driver = Arc::new(MockDbal::new());
+    driver.on("executeQuery", Expect::any().throws(dbal_stub_exception()));
+    driver.on("close", Expect::once());
+
+    let connection = connection(vec![], &driver);
+
+    assert!(connection.close_if_disconnected().unwrap());
+}
+
+#[test]
+fn testCloseIfDisconnectedKeepsAWorkingConnection() {
+    let driver = Arc::new(MockDbal::new());
+    driver.on("executeQuery", Expect::once());
+    driver.on("close", Expect::never());
+
+    let connection = connection(vec![], &driver);
+
+    assert!(!connection.close_if_disconnected().unwrap());
 }
