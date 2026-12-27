@@ -1,7 +1,7 @@
 # symfony/rate-limiter at d25e57f3eb2af1d6930ad653bca1842970b9f67c: upstream file	classes	code lines	status	rust files
 CompoundLimiter.php	CompoundLimiter	55	ported	crates/rate-limiter/src/compound_limiter.rs
 CompoundRateLimiterFactory.php	CompoundRateLimiterFactory	22	ported	crates/rate-limiter/src/compound_rate_limiter_factory.rs
-DependencyInjection/DefaultLockFactoryPass.php	DefaultLockFactoryPass	23	pending	
+DependencyInjection/DefaultLockFactoryPass.php	DefaultLockFactoryPass	23	ported	crates/rate-limiter-dependency-injection/src/default_lock_factory_pass.rs
 Event/RateLimitExceededEvent.php	RateLimitExceededEvent	23	ported	crates/rate-limiter/src/event/rate_limit_exceeded_event.rs
 Exception/InvalidIntervalException.php	InvalidIntervalException	4	ported	crates/rate-limiter/src/exception.rs
 Exception/MaxWaitDurationExceededException.php	MaxWaitDurationExceededException	17	ported	crates/rate-limiter/src/exception.rs
@@ -21,11 +21,11 @@ Policy/TokenBucketLimiter.php	TokenBucketLimiter	80	ported	crates/rate-limiter/s
 Policy/Window.php	Window	97	ported	crates/rate-limiter/src/policy/window.rs
 RateLimit.php	RateLimit	52	ported	crates/rate-limiter/src/rate_limit.rs
 RateLimiterBuilder.php	RateLimiterBuilder	57	ported	crates/rate-limiter/src/rate_limiter_builder.rs
-RateLimiterBundle.php	RateLimiterBundle	231	pending	
+RateLimiterBundle.php	RateLimiterBundle	231	ported	crates/rate-limiter-dependency-injection/src/bundle/mod.rs
 RateLimiterFactory.php	RateLimiterFactory	95	ported	crates/rate-limiter/src/rate_limiter_factory.rs
 RateLimiterFactoryInterface.php	RateLimiterFactoryInterface	5	ported	crates/rate-limiter/src/rate_limiter_factory_interface.rs
 Reservation.php	Reservation	25	ported	crates/rate-limiter/src/reservation.rs
-Resources/config/rate_limiter.php	-	24	pending	
+Resources/config/rate_limiter.php	-	24	ported	crates/rate-limiter-dependency-injection/src/bundle/rate_limiter.rs
 Storage/CacheStorage.php	CacheStorage	32	ported	crates/rate-limiter/src/storage/cache_storage.rs
 Storage/InMemoryStorage.php	InMemoryStorage	36	ported	crates/rate-limiter/src/storage/in_memory_storage.rs
 Storage/StorageInterface.php	StorageInterface	8	ported	crates/rate-limiter/src/storage/storage_interface.rs

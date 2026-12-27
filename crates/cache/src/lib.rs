@@ -20,6 +20,8 @@ pub mod adapter;
 pub mod apcu_adapter;
 pub mod array_adapter;
 pub mod cache_item;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
 pub mod chain_adapter;
 pub mod connection;
 mod contracts_trait;

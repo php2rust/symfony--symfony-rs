@@ -55,6 +55,8 @@ dependency-injection = [
 ]
 
 [dev-dependencies]
+# The bundle tests.
+symfony-bundle-test = { path = "../bundle-test" }
 symfony-config = { path = "../config" }
 symfony-type-info = { path = "../type-info" }
 symfony-php-classes = { path = "../php-classes" }

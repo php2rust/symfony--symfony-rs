@@ -11,6 +11,8 @@
 //!
 //! Upstream: symfony/property-access PropertyAccess.php
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod cache;
 #[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;

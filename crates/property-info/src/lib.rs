@@ -9,6 +9,10 @@
 
 pub mod attribute;
 #[cfg(feature = "dependency-injection")]
+pub mod bundle;
+#[cfg(feature = "dependency-injection")]
+pub mod cache_warmer;
+#[cfg(feature = "dependency-injection")]
 pub mod dependency_injection;
 pub mod exception;
 pub mod extractor;

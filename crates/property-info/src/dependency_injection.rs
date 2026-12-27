@@ -11,11 +11,18 @@ mod property_info_pass;
 pub mod reflection_extractor_object;
 mod remove_property_info_cache_pass;
 
+use php_value::{PhpArray, Value};
 pub use property_info_constructor_pass::PropertyInfoConstructorPass;
 pub use property_info_pass::PropertyInfoPass;
 pub use remove_property_info_cache_pass::RemovePropertyInfoCachePass;
+use symfony_dependency_injection::Result;
+use symfony_dependency_injection::bundle_support::service::{
+    add_class, argument, string_argument, type_error,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;
+
+use crate::cache_warmer::{PROPERTY_INFO_CACHE_WARMER, PropertyInfoCacheWarmer};
 
 const COMPILER_PASS_INTERFACE: &str =
     "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface";
@@ -24,7 +31,8 @@ const COMPILER_PASS_INTERFACE: &str =
 /// [`PropertyInfoConstructorPass`] and [`RemovePropertyInfoCachePass`], which `FrameworkBundle::build()`
 /// creates by class name (`new $class()`), and of the
 /// `ReflectionExtractor`, `PhpStanExtractor`, `PhpDocExtractor`,
-/// `PropertyInfoExtractor` and `ConstructorExtractor` services. A class the registry already has keeps
+/// `PropertyInfoExtractor`, `ConstructorExtractor`,
+/// `PropertyInfoCacheExtractor` and `PropertyInfoCacheWarmer` services. A class the registry already has keeps
 /// its metadata.
 pub fn register_classes(registry: &mut ClassRegistry) {
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
@@ -63,8 +71,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     for (class, construct) in [
         (
             extractor_objects::PROPERTY_INFO_EXTRACTOR,
-            extractor_objects::construct_property_info_extractor
-                as fn(&php_value::PhpArray) -> php_value::Value,
+            extractor_objects::construct_property_info_extractor as fn(&PhpArray) -> Value,
         ),
         (
             extractor_objects::CONSTRUCTOR_EXTRACTOR,
@@ -85,4 +92,51 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .with_constructor(move |arguments| Ok(construct(arguments)));
         registry.add_class(metadata);
     }
+    registry.add_implementation(
+        ClassMetadata::class(extractor_objects::PROPERTY_INFO_CACHE_EXTRACTOR).with_constructor(
+            |arguments| {
+                extractor_objects::construct_property_info_cache_extractor(arguments, |pool| {
+                    symfony_cache::dependency_injection::pool_of(pool)
+                        .map(symfony_cache::adapter::SharedAdapter)
+                })
+            },
+        ),
+    );
+    add_class(
+        registry,
+        PROPERTY_INFO_CACHE_WARMER,
+        &[symfony_http_kernel::cache_warmer::CACHE_WARMER_INTERFACE],
+        construct_property_info_cache_warmer,
+    );
+}
+
+/// `new PropertyInfoCacheWarmer($extractor, $classes, $phpArrayFile,
+/// $classProviders)`.
+fn construct_property_info_cache_warmer(arguments: &PhpArray) -> Result<Value> {
+    let extractor = argument(arguments, 0, "extractor");
+    let Some(extractor) = extractor_objects::PropertyInfoExtractorObject::of(&extractor) else {
+        return Err(type_error(
+            PROPERTY_INFO_CACHE_WARMER,
+            0,
+            "extractor",
+            "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface",
+            &extractor,
+        ));
+    };
+    let classes = argument(arguments, 1, "classes");
+    let classes = classes
+        .as_array()
+        .into_iter()
+        .flat_map(PhpArray::values)
+        .filter_map(Value::to_php_string)
+        .map(|class| class.to_string_lossy().into_owned())
+        .collect();
+    let file = string_argument(arguments, 2, "phpArrayFile").unwrap_or_default();
+    let providers = match argument(arguments, 3, "classProviders") {
+        Value::Null => Value::Array(PhpArray::new()),
+        providers => providers,
+    };
+    Ok(Value::new_object(PropertyInfoCacheWarmer::new(
+        extractor, classes, file, providers,
+    )))
 }

@@ -10,6 +10,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod html_sanitizer;
 pub mod html_sanitizer_config;
 pub mod parser;

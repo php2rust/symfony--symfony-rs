@@ -4,17 +4,25 @@
 //!
 //! Upstream: none
 
-#![allow(non_snake_case, reason = "the test names are PHPUnit's")]
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    non_snake_case,
+    reason = "test code: PHPUnit's test names, and a panic is a test failure"
+)]
 
 mod common;
 
 mod abstract_property_info_extractor_test;
+mod cache_warmer;
 mod class_keywords_resolution_test;
 mod constructor_extractor_test;
+mod dependency_injection;
 mod doc_block_extractor_object_test;
 mod extractor_service_test;
 mod php_doc_extractor_test;
 mod php_stan_extractor_test;
+mod property_info_bundle_test;
 mod property_info_cache_extractor_test;
 mod property_info_constructor_pass_test;
 mod property_info_pass_test;

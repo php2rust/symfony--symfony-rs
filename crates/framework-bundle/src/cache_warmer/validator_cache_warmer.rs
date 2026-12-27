@@ -20,6 +20,7 @@ use php_value::object::GenericObject;
 use php_value::value::{Object, PhpObject, Thrown};
 use php_value::{PhpArray, Value};
 use symfony_cache::ArrayAdapter;
+use symfony_cache::cache_warmer::abstract_php_file_cache_warmer;
 use symfony_http_kernel::cache_warmer::{CACHE_WARMER_INTERFACE, WARMABLE_INTERFACE};
 use symfony_validator::constraints::arguments::is_constraint_class;
 use symfony_validator::dependency_injection::validator_services::ValidatorBuilderObject;
@@ -34,8 +35,6 @@ use symfony_var_exporter::Error as ExportError;
 use symfony_var_exporter::deep_clone::{
     Build, Describe, Property, Restored, State, register_resolver,
 };
-
-use super::abstract_php_file_cache_warmer;
 
 /// `ValidatorCacheWarmer::class`.
 pub const VALIDATOR_CACHE_WARMER: &str =

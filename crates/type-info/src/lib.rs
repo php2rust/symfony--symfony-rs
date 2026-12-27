@@ -13,6 +13,7 @@ pub mod bundle;
 pub mod class_table;
 mod exception;
 mod php;
+mod php_state;
 pub mod reflection;
 #[cfg(feature = "dependency-injection")]
 pub mod services;

@@ -13,7 +13,11 @@
 )]
 
 mod array_access_cases;
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
 mod fixtures;
+#[cfg(feature = "dependency-injection")]
+mod property_access_bundle_test;
 mod property_accessor;
 mod property_accessor_array;
 mod property_accessor_array_object;

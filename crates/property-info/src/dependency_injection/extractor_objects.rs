@@ -465,7 +465,7 @@ fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {
 
 /// The values of an `iterable` argument (an array or the container's
 /// `RewindableGenerator`).
-fn values_of(iterable: &Value) -> Result<Vec<Value>> {
+pub(crate) fn values_of(iterable: &Value) -> Result<Vec<Value>> {
     if let Some(generator) =
         symfony_dependency_injection::object::downcast::<RewindableGenerator>(iterable)
     {

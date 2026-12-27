@@ -19,6 +19,8 @@ crc32fast = "1.5.0"
 # Strings, parse_url(), levenshtein() and the manifest's json_decode().
 php-value = { workspace = true }
 # sprintf() for StaticVersionStrategy's format.
+# The bundle.
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-config = { path = "../config" }
 # is_file() and file_get_contents() for the JSON manifest.
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
@@ -29,7 +31,15 @@ symfony-http-client-contracts = { path = "../http-client-contracts" }
 # RequestStackContext.
 symfony-http-foundation = { path = "../http-foundation" }
 
+[features]
+# The bundle (src/bundle) and the constructors of its services.
+dependency-injection = ["dep:symfony-dependency-injection", "symfony-http-client/data-collector", "symfony-http-client/dependency-injection"]
+
 [dev-dependencies]
+rstest = "0.26.1"
+symfony-asset = { path = ".", features = ["dependency-injection"] }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-dependency-injection = { path = "../dependency-injection" }
 php-value = { workspace = true }
 
 [lints]

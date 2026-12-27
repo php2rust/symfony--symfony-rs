@@ -12,10 +12,14 @@
 )]
 
 mod bodies;
+#[cfg(feature = "dependency-injection")]
+mod cache_warmer;
 mod declared;
 #[cfg(feature = "dependency-injection")]
 mod dependency_injection;
 mod metadata;
+#[cfg(feature = "dependency-injection")]
+mod object_mapper_bundle_test;
 mod object_mapper_test;
 mod object_mapper_with_enum_test;
 mod object_mapper_with_property_accessor_test;

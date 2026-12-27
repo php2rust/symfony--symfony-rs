@@ -16,7 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub mod asset_mapper_services;
-pub mod asset_services;
+pub use symfony_asset::bundle::services as asset_services;
 pub mod cache_warmer;
 mod caching_http_client_services;
 pub mod clock_services;
@@ -29,7 +29,7 @@ pub mod early_expiration_services;
 pub mod error_handler;
 pub mod event_listener;
 pub mod framework_bundle;
-pub mod html_sanitizer_services;
+pub use symfony_html_sanitizer::bundle::services as html_sanitizer_services;
 pub mod http_cache;
 pub mod http_services;
 pub mod kernel;
@@ -148,7 +148,6 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     serializer_error_renderer::register_classes(&mut registry);
     payload_services::register_classes(&mut registry);
     symfony_validator::dependency_injection::register_classes(&mut registry);
-    register_property_info_cache(&mut registry);
     symfony_mime::dependency_injection::register_classes(&mut registry);
     string_services::register_classes(&mut registry);
     session_services::register_classes(&mut registry);
@@ -176,29 +175,6 @@ fn register_consider_profiler_enabled(
                 .with_return_type("bool")
                 .with_implementation(|_| Ok(Value::Bool(true))),
         ),
-    );
-}
-
-/// `new PropertyInfoCacheExtractor($propertyInfoExtractor,
-/// $cacheItemPool)` (`property_info.cache`, which decorates
-/// `property_info` when the kernel is not in debug mode), over the pools
-/// symfony/cache's services are.
-fn register_property_info_cache(
-    registry: &mut symfony_dependency_injection::class_metadata::ClassRegistry,
-) {
-    use symfony_property_info::dependency_injection::extractor_objects::{
-        PROPERTY_INFO_CACHE_EXTRACTOR, construct_property_info_cache_extractor,
-    };
-    registry.add_implementation(
-        symfony_dependency_injection::class_metadata::ClassMetadata::class(
-            PROPERTY_INFO_CACHE_EXTRACTOR,
-        )
-        .with_constructor(|arguments| {
-            construct_property_info_cache_extractor(arguments, |pool| {
-                symfony_cache::dependency_injection::pool_of(pool)
-                    .map(symfony_cache::adapter::SharedAdapter)
-            })
-        }),
     );
 }
 

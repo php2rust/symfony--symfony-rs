@@ -6,6 +6,8 @@
 //! Upstream: none
 
 pub mod attribute;
+#[cfg(feature = "dependency-injection")]
+pub mod bundle;
 pub mod cache_warmer;
 pub mod data_model;
 #[cfg(feature = "dependency-injection")]

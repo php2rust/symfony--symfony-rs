@@ -42,6 +42,7 @@ items before an error come first.
 | `StreamerDumper` with a config cache (feature `config`: the file written through `ConfigCacheFactoryInterface::cache()`, not again when it is fresh; with a `ReflectionClassResource` for each class the type needs) and without one | `StreamerDumper.php` | StreamerDumperTest (5 of 5) |
 | `StreamerCacheWarmer`: the writer and reader files of the streamable classes, errors logged at `debug` | `CacheWarmer/StreamerCacheWarmer.php` | StreamerCacheWarmerTest |
 | `#[JsonStreamable]` (its `asObject` and `asList`), `StreamablePass`, `TransformerPass`, `CheckTypeInfoPass`, `DeprecateValueTransformerTagPass` and the run-time constructors of the services FrameworkBundle's `json_streamer.php` defines (feature `dependency-injection`; `getValueObjectClassName()` is what the class metadata says the static method returns) | `Attribute/JsonStreamable.php`, `DependencyInjection/*.php` | StreamablePassTest, TransformerPassTest, CheckTypeInfoPassTest, DeprecateValueTransformerTagPassTest, FrameworkBundle's JsonStreamerTest |
+| `JsonStreamerBundle` and its `Resources/config/json_streamer.php` (feature `dependency-injection`) | `JsonStreamerBundle.php` | JsonStreamerBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
 
 After `new \DateTimeImmutable()` fails, `getLastErrors()` is read from
 the exception, which names one error (its position and message).

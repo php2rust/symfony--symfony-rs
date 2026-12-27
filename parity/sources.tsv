@@ -195,6 +195,9 @@ crates/asset-mapper/tests/remote_package_downloader_test.rs	symfony/asset-mapper
 crates/asset-mapper/tests/remote_package_storage_test.rs	symfony/asset-mapper	Tests/ImportMap/RemotePackageStorageTest.php	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54
 crates/asset-mapper/tests/source_mapping_urls_compiler_test.rs	symfony/asset-mapper	Tests/Compiler/SourceMappingUrlsCompilerTest.php	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54
 crates/asset-mapper/tests/zstandard_compressor_test.rs	symfony/asset-mapper	Tests/Compressor/ZstandardCompressorTest.php	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54
+crates/asset/src/bundle/assets.rs	symfony/asset	Resources/config/assets.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
+crates/asset/src/bundle/assets_context_pass.rs	symfony/asset	DependencyInjection/AssetsContextPass.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
+crates/asset/src/bundle/mod.rs	symfony/asset	AssetBundle.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/src/context/context_interface.rs	symfony/asset	Context/ContextInterface.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/src/context/null_context.rs	symfony/asset	Context/NullContext.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/src/context/request_stack_context.rs	symfony/asset	Context/RequestStackContext.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
@@ -212,6 +215,7 @@ crates/asset/src/version_strategy/empty_version_strategy.rs	symfony/asset	Versio
 crates/asset/src/version_strategy/json_manifest_version_strategy.rs	symfony/asset	VersionStrategy/JsonManifestVersionStrategy.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/src/version_strategy/static_version_strategy.rs	symfony/asset	VersionStrategy/StaticVersionStrategy.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/src/version_strategy/version_strategy_interface.rs	symfony/asset	VersionStrategy/VersionStrategyInterface.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
+crates/asset/tests/asset_bundle_test.rs	symfony/asset	Tests/AssetBundleTest.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/tests/empty_version_strategy_test.rs	symfony/asset	Tests/VersionStrategy/EmptyVersionStrategyTest.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/tests/json_manifest_version_strategy_test.rs	symfony/asset	Tests/VersionStrategy/JsonManifestVersionStrategyTest.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
 crates/asset/tests/null_context_test.rs	symfony/asset	Tests/Context/NullContextTest.php	14a8a3f6df1704b6f2449941f2e22ef628d55249
@@ -323,6 +327,7 @@ crates/cache/src/adapter.rs	symfony/cache	Adapter/TagAwareAdapterInterface.php	b
 crates/cache/src/apcu_adapter.rs	symfony/cache	Adapter/ApcuAdapter.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/array_adapter.rs	symfony/cache	Adapter/ArrayAdapter.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/cache_item.rs	symfony/cache	CacheItem.php	b3c064744fc37fd6f72f362efaec96005f944cf1
+crates/cache/src/cache_warmer/abstract_php_file_cache_warmer.rs	symfony/cache	CacheWarmer/AbstractPhpFileCacheWarmer.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/chain_adapter.rs	symfony/cache	Adapter/ChainAdapter.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/connection.rs	symfony/cache	Adapter/AbstractAdapter.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/src/contracts_trait.rs	symfony/cache	Traits/ContractsTrait.php	b3c064744fc37fd6f72f362efaec96005f944cf1
@@ -2599,7 +2604,6 @@ crates/forty-six-elks-notifier/src/forty_six_elks_transport.rs	symfony/forty-six
 crates/forty-six-elks-notifier/src/forty_six_elks_transport_factory.rs	symfony/forty-six-elks-notifier	FortySixElksTransportFactory.php	e6849c5cd5744ca6182365c52af01cbc97cc1766
 crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs	symfony/forty-six-elks-notifier	Tests/FortySixElksTransportFactoryTest.php	e6849c5cd5744ca6182365c52af01cbc97cc1766
 crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs	symfony/forty-six-elks-notifier	Tests/FortySixElksTransportTest.php	e6849c5cd5744ca6182365c52af01cbc97cc1766
-crates/framework-bundle/src/cache_warmer/abstract_php_file_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/AbstractPhpFileCacheWarmer.php	8440cb1e1464709603e9709e04e220720b349822
 crates/framework-bundle/src/cache_warmer/cache_pool_clearer_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/CachePoolClearerCacheWarmer.php	8440cb1e1464709603e9709e04e220720b349822
 crates/framework-bundle/src/cache_warmer/mod.rs	symfony/framework-bundle	CacheWarmer/RouterCacheWarmer.php	8440cb1e1464709603e9709e04e220720b349822
 crates/framework-bundle/src/cache_warmer/router_cache_warmer.rs	symfony/framework-bundle	CacheWarmer/RouterCacheWarmer.php	8440cb1e1464709603e9709e04e220720b349822
@@ -3019,6 +3023,8 @@ crates/hashicorp-vault-key-management/tests/kubernetes_auth_token_provider_test.
 crates/hashicorp-vault-key-management/tests/transit_kms_factory_test.rs	symfony/hashicorp-vault-key-management	Tests/TransitKmsFactoryTest.php	08dea433962b66c7d810822caee0febe809e859e
 crates/hashicorp-vault-key-management/tests/transit_kms_integration_test.rs	symfony/hashicorp-vault-key-management	Tests/TransitKmsIntegrationTest.php	08dea433962b66c7d810822caee0febe809e859e
 crates/hashicorp-vault-key-management/tests/transit_kms_test.rs	symfony/hashicorp-vault-key-management	Tests/TransitKmsTest.php	08dea433962b66c7d810822caee0febe809e859e
+crates/html-sanitizer/src/bundle/html_sanitizer_config.rs	symfony/html-sanitizer	Resources/config/html_sanitizer.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/src/bundle/mod.rs	symfony/html-sanitizer	HtmlSanitizerBundle.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/src/html_sanitizer.rs	symfony/html-sanitizer	HtmlSanitizer.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/src/html_sanitizer.rs	symfony/html-sanitizer	HtmlSanitizerInterface.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/src/html_sanitizer_config.rs	symfony/html-sanitizer	HtmlSanitizerConfig.php	722b1c3e63315e10e33e7a893936642a0bf88f87
@@ -3039,6 +3045,11 @@ crates/html-sanitizer/src/visitor/node.rs	symfony/html-sanitizer	Visitor/Node/Bl
 crates/html-sanitizer/src/visitor/node.rs	symfony/html-sanitizer	Visitor/Node/DocumentNode.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/src/visitor/node.rs	symfony/html-sanitizer	Visitor/Node/TextNode.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/src/visitor/node.rs	symfony/html-sanitizer	Visitor/Model/Cursor.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/tests/bundle/html_sanitizer_bundle_extension_test.rs	symfony/html-sanitizer	Tests/DependencyInjection/HtmlSanitizerBundleExtensionTest.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/tests/bundle/html_sanitizer_bundle_extension_test.rs	symfony/html-sanitizer	Tests/DependencyInjection/Fixtures/html_sanitizer.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/tests/bundle/html_sanitizer_bundle_extension_test.rs	symfony/html-sanitizer	Tests/DependencyInjection/Fixtures/html_sanitizer_default_allowed_link_and_media_hosts.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/tests/bundle/html_sanitizer_bundle_extension_test.rs	symfony/html-sanitizer	Tests/DependencyInjection/Fixtures/html_sanitizer_default_config.php	722b1c3e63315e10e33e7a893936642a0bf88f87
+crates/html-sanitizer/tests/bundle/html_sanitizer_bundle_test.rs	symfony/html-sanitizer	Tests/HtmlSanitizerBundleTest.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/tests/html_sanitizer_all_test.rs	symfony/html-sanitizer	Tests/HtmlSanitizerAllTest.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/tests/html_sanitizer_config_test.rs	symfony/html-sanitizer	Tests/HtmlSanitizerConfigTest.php	722b1c3e63315e10e33e7a893936642a0bf88f87
 crates/html-sanitizer/tests/html_sanitizer_custom_test.rs	symfony/html-sanitizer	Tests/HtmlSanitizerCustomTest.php	722b1c3e63315e10e33e7a893936642a0bf88f87
@@ -3921,6 +3932,8 @@ crates/json-schema/tests/schema_test.rs	symfony/json-schema	Tests/SchemaTest.php
 crates/json-streamer/src/attribute/json_streamable.rs	symfony/json-streamer	Attribute/JsonStreamable.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/src/attribute/streamed_name.rs	symfony/json-streamer	Attribute/StreamedName.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/src/attribute/value_transformer.rs	symfony/json-streamer	Attribute/ValueTransformer.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
+crates/json-streamer/src/bundle/json_streamer.rs	symfony/json-streamer	Resources/config/json_streamer.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
+crates/json-streamer/src/bundle/mod.rs	symfony/json-streamer	JsonStreamerBundle.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/src/cache_warmer.rs	symfony/json-streamer	CacheWarmer/StreamerCacheWarmer.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/src/data_model/read.rs	symfony/json-streamer	DataModel/Read/DataModelNodeInterface.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/src/data_model/read.rs	symfony/json-streamer	DataModel/Read/BackedEnumNode.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
@@ -3993,6 +4006,7 @@ crates/json-streamer/tests/dependency_injection/streamable_pass_test.rs	symfony/
 crates/json-streamer/tests/dependency_injection/transformer_pass_test.rs	symfony/json-streamer	Tests/DependencyInjection/TransformerPassTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/tests/json_stream_reader_test.rs	symfony/json-streamer	Tests/JsonStreamReaderTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/tests/json_stream_writer_test.rs	symfony/json-streamer	Tests/JsonStreamWriterTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
+crates/json-streamer/tests/json_streamer_bundle_test.rs	symfony/json-streamer	Tests/JsonStreamerBundleTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/tests/mapping/generic_type_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/GenericTypePropertyMetadataLoaderTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/tests/mapping/property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/PropertyMetadataLoaderTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
 crates/json-streamer/tests/mapping/read/attribute_property_metadata_loader_test.rs	symfony/json-streamer	Tests/Mapping/Read/AttributePropertyMetadataLoaderTest.php	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa
@@ -5319,6 +5333,9 @@ crates/ntfy-notifier/tests/ntfy_options_test.rs	symfony/ntfy-notifier	Tests/Ntfy
 crates/ntfy-notifier/tests/ntfy_transport_factory_test.rs	symfony/ntfy-notifier	Tests/NtfyTransportFactoryTest.php	72db82fe4c9f6d8554362589ba6030bf635a6039
 crates/ntfy-notifier/tests/ntfy_transport_test.rs	symfony/ntfy-notifier	Tests/NtfyTransportTest.php	72db82fe4c9f6d8554362589ba6030bf635a6039
 crates/object-mapper/src/attribute/map.rs	symfony/object-mapper	Attribute/Map.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
+crates/object-mapper/src/bundle/mod.rs	symfony/object-mapper	ObjectMapperBundle.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
+crates/object-mapper/src/bundle/object_mapper.rs	symfony/object-mapper	Resources/config/object_mapper.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
+crates/object-mapper/src/cache_warmer.rs	symfony/object-mapper	CacheWarmer/ObjectMapperCacheWarmer.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/src/class_hierarchy.rs	symfony/object-mapper	ClassHierarchyTrait.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/src/condition/class_rule.rs	symfony/object-mapper	Condition/ClassRule.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/src/condition/class_rule_condition_callable_interface.rs	symfony/object-mapper	Condition/ClassRuleConditionCallableInterface.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
@@ -5363,6 +5380,7 @@ crates/object-mapper/src/object_mapper_interface.rs	symfony/object-mapper	Object
 crates/object-mapper/src/transform/map_collection.rs	symfony/object-mapper	Transform/MapCollection.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/src/transform/map_enum.rs	symfony/object-mapper	Transform/MapEnum.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/src/transform_callable_interface.rs	symfony/object-mapper	TransformCallableInterface.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
+crates/object-mapper/tests/cache_warmer.rs	symfony/object-mapper	Tests/CacheWarmer/ObjectMapperCacheWarmerTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/dependency_injection.rs	symfony/object-mapper	Tests/DependencyInjection/ReverseMappingPassTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/metadata/cache_class_metadata_factory_test.rs	symfony/object-mapper	Tests/Metadata/CacheClassMetadataFactoryTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/metadata/cache_property_metadata_factory_test.rs	symfony/object-mapper	Tests/Metadata/CachePropertyMetadataFactoryTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
@@ -5375,6 +5393,7 @@ crates/object-mapper/tests/metadata/reflection_property_name_collection_factory_
 crates/object-mapper/tests/metadata/shared_class_metadata_factory_test.rs	symfony/object-mapper	Tests/Metadata/SharedClassMetadataFactoryTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/metadata/shared_property_metadata_factory_test.rs	symfony/object-mapper	Tests/Metadata/SharedPropertyMetadataFactoryTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/metadata/shared_property_name_collection_factory_test.rs	symfony/object-mapper	Tests/Metadata/SharedPropertyNameCollectionFactoryTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
+crates/object-mapper/tests/object_mapper_bundle_test.rs	symfony/object-mapper	Tests/ObjectMapperBundleTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/object_mapper_test.rs	symfony/object-mapper	Tests/ObjectMapperTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/object_mapper_with_enum_test.rs	symfony/object-mapper	Tests/ObjectMapperWithEnumTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
 crates/object-mapper/tests/object_mapper_with_property_accessor_test.rs	symfony/object-mapper	Tests/ObjectMapperWithPropertyAccessorTest.php	6c6a49c3fcf000f0ea52b98306037482e8c98d84
@@ -5547,6 +5566,9 @@ crates/process/tests/process_failed_exception_test.rs	symfony/process	Tests/Proc
 crates/process/tests/process_test.rs	symfony/process	Tests/ProcessTest.php	c21d3df8c98c303cfe0dc215979fd79a5ebda99d
 crates/process/tests/process_windows_env_block_test.rs	symfony/process	Tests/ProcessWindowsEnvBlockTest.php	c21d3df8c98c303cfe0dc215979fd79a5ebda99d
 crates/process/tests/run_process_message_handler_test.rs	symfony/process	Tests/Messenger/RunProcessMessageHandlerTest.php	c21d3df8c98c303cfe0dc215979fd79a5ebda99d
+crates/property-access/src/bundle/mod.rs	symfony/property-access	PropertyAccessBundle.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/src/bundle/property_access.rs	symfony/property-access	Resources/config/property_access.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/src/bundle/remove_property_access_cache_pass.rs	symfony/property-access	DependencyInjection/RemovePropertyAccessCachePass.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/src/exception.rs	symfony/property-access	Exception/ExceptionInterface.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/src/exception.rs	symfony/property-access	Exception/AccessException.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/src/exception.rs	symfony/property-access	Exception/InvalidArgumentException.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
@@ -5569,6 +5591,10 @@ crates/property-access/src/property_path.rs	symfony/property-access	PropertyPath
 crates/property-access/src/property_path_builder.rs	symfony/property-access	PropertyPathBuilder.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/array_access_cases.rs	symfony/property-access	Tests/PropertyAccessorArrayAccessTestCase.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/array_access_cases.rs	symfony/property-access	Tests/PropertyAccessorCollectionTestCase.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/tests/dependency_injection/property_access_bundle_extension_test.rs	symfony/property-access	Tests/DependencyInjection/PropertyAccessBundleExtensionTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/tests/dependency_injection/property_access_bundle_extension_test.rs	symfony/property-access	Tests/DependencyInjection/Fixtures/property_accessor.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/tests/dependency_injection/property_access_bundle_extension_test.rs	symfony/property-access	Tests/DependencyInjection/Fixtures/property_accessor_disabled.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/tests/dependency_injection/property_access_bundle_extension_test.rs	symfony/property-access	Tests/DependencyInjection/Fixtures/property_accessor_overridden.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/Fixtures/AsymmetricVisibility.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/Fixtures/CustomPropertyPath.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/Fixtures/ExtendedUninitializedProperty.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
@@ -5602,6 +5628,7 @@ crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/Fixtures/
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/Fixtures/UntypedVirtualProperty.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/TestPluralAdderRemoverAndSetter.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/fixtures.rs	symfony/property-access	Tests/TestPluralAdderRemoverAndSetterSameSingularAndPlural.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
+crates/property-access/tests/property_access_bundle_test.rs	symfony/property-access	Tests/PropertyAccessBundleTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/property_accessor.rs	symfony/property-access	Tests/PropertyAccessorTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/property_accessor_array.rs	symfony/property-access	Tests/PropertyAccessorArrayTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/property_accessor_array_object.rs	symfony/property-access	Tests/PropertyAccessorArrayObjectTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
@@ -5612,6 +5639,9 @@ crates/property-access/tests/property_accessor_wildcard.rs	symfony/property-acce
 crates/property-access/tests/property_path.rs	symfony/property-access	Tests/PropertyPathTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-access/tests/property_path_builder.rs	symfony/property-access	Tests/PropertyPathBuilderTest.php	8b2bd9611f11c60cab80607f159e7ca80e4efa54
 crates/property-info/src/attribute/with_accessors.rs	symfony/property-info	Attribute/WithAccessors.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/src/bundle/mod.rs	symfony/property-info	PropertyInfoBundle.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/src/bundle/property_info_config.rs	symfony/property-info	Resources/config/property_info.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/src/cache_warmer/property_info_cache_warmer.rs	symfony/property-info	CacheWarmer/PropertyInfoCacheWarmer.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/src/dependency_injection/property_info_constructor_pass.rs	symfony/property-info	DependencyInjection/PropertyInfoConstructorPass.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/src/dependency_injection/property_info_pass.rs	symfony/property-info	DependencyInjection/PropertyInfoPass.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/src/dependency_injection/remove_property_info_cache_pass.rs	symfony/property-info	DependencyInjection/RemovePropertyInfoCachePass.php	6d9c343088d6f58e9f63c32adc2885165b521990
@@ -5641,10 +5671,16 @@ crates/property-info/src/property_write_info.rs	symfony/property-info	PropertyWr
 crates/property-info/src/util/php_doc_inheritance.rs	symfony/property-info	Util/PhpDocInheritance.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/src/util/php_doc_type_helper.rs	symfony/property-info	Util/PhpDocTypeHelper.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/abstract_property_info_extractor_test.rs	symfony/property-info	Tests/AbstractPropertyInfoExtractorTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/cache_warmer/property_info_cache_warmer_test.rs	symfony/property-info	Tests/CacheWarmer/PropertyInfoCacheWarmerTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/class_keywords_resolution_test.rs	symfony/property-info	Tests/Extractor/ClassKeywordsResolutionTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/constructor_extractor_test.rs	symfony/property-info	Tests/Extractor/ConstructorExtractorTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/dependency_injection/property_info_bundle_extension_test.rs	symfony/property-info	Tests/DependencyInjection/PropertyInfoBundleExtensionTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/dependency_injection/property_info_bundle_extension_test.rs	symfony/property-info	Tests/DependencyInjection/Fixtures/property_info.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/dependency_injection/property_info_bundle_extension_test.rs	symfony/property-info	Tests/DependencyInjection/Fixtures/property_info_disabled.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/dependency_injection/property_info_bundle_extension_test.rs	symfony/property-info	Tests/DependencyInjection/Fixtures/property_info_without_constructor_extractor.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/php_doc_extractor_test.rs	symfony/property-info	Tests/Extractor/PhpDocExtractorTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/php_stan_extractor_test.rs	symfony/property-info	Tests/Extractor/PhpStanExtractorTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
+crates/property-info/tests/property_info_bundle_test.rs	symfony/property-info	Tests/PropertyInfoBundleTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/property_info_cache_extractor_test.rs	symfony/property-info	Tests/PropertyInfoCacheExtractorTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/property_info_constructor_pass_test.rs	symfony/property-info	Tests/DependencyInjection/PropertyInfoConstructorPassTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
 crates/property-info/tests/property_info_pass_test.rs	symfony/property-info	Tests/DependencyInjection/PropertyInfoPassTest.php	6d9c343088d6f58e9f63c32adc2885165b521990
@@ -5689,6 +5725,12 @@ crates/pushy-notifier/src/pushy_transport_factory.rs	symfony/pushy-notifier	Push
 crates/pushy-notifier/tests/pushy_options_test.rs	symfony/pushy-notifier	Tests/PushyOptionsTest.php	ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c
 crates/pushy-notifier/tests/pushy_transport_factory_test.rs	symfony/pushy-notifier	Tests/PushyTransportFactoryTest.php	ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c
 crates/pushy-notifier/tests/pushy_transport_test.rs	symfony/pushy-notifier	Tests/PushyTransportTest.php	ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c
+crates/rate-limiter-dependency-injection/src/bundle/mod.rs	symfony/rate-limiter	RateLimiterBundle.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
+crates/rate-limiter-dependency-injection/src/bundle/rate_limiter.rs	symfony/rate-limiter	Resources/config/rate_limiter.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
+crates/rate-limiter-dependency-injection/src/default_lock_factory_pass.rs	symfony/rate-limiter	DependencyInjection/DefaultLockFactoryPass.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
+crates/rate-limiter-dependency-injection/tests/configuration_test.rs	symfony/rate-limiter	Tests/DependencyInjection/ConfigurationTest.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
+crates/rate-limiter-dependency-injection/tests/default_lock_factory_pass_test.rs	symfony/rate-limiter	Tests/DependencyInjection/DefaultLockFactoryPassTest.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
+crates/rate-limiter-dependency-injection/tests/rate_limiter_bundle_test.rs	symfony/rate-limiter	Tests/RateLimiterBundleTest.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
 crates/rate-limiter/src/compound_limiter.rs	symfony/rate-limiter	CompoundLimiter.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
 crates/rate-limiter/src/compound_rate_limiter_factory.rs	symfony/rate-limiter	CompoundRateLimiterFactory.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c
 crates/rate-limiter/src/event/rate_limit_exceeded_event.rs	symfony/rate-limiter	Event/RateLimitExceededEvent.php	d25e57f3eb2af1d6930ad653bca1842970b9f67c

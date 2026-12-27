@@ -9,12 +9,14 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, PhpObject, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::bundle_support::service::add_class;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
 
 use super::ReverseMappingPass;
+use super::factory_services::{self, class_factory_of, names_factory_of, property_factory_of};
 use crate::metadata::reverse_class_object_mapper_metadata_factory::class_map_from_value;
 use crate::metadata::{
     EnumMappingMetadataFactory, ObjectMapperMetadataFactoryInterface,
@@ -168,28 +170,26 @@ fn property_accessor(value: &Value) -> DiResult<Option<crate::object_mapper::Pro
 
 const OBJECT_MAPPER_CONSTRUCT: &str = "Symfony\\Component\\ObjectMapper\\ObjectMapper::__construct";
 
-/// The factories a container cannot give yet: `ObjectMapperBundle`
-/// registers them, and it is not ported.
-const FACTORY_ARGUMENTS: [(i64, &str, &str); 3] = [
-    (
-        5,
-        "classMetadataFactory",
-        "?Symfony\\Component\\ObjectMapper\\Metadata\\ClassMetadataFactoryInterface",
-    ),
-    (
-        6,
-        "propertyNameCollectionFactory",
-        "?Symfony\\Component\\ObjectMapper\\Metadata\\PropertyNameCollectionFactoryInterface",
-    ),
-    (
-        7,
-        "propertyMetadataFactory",
-        "?Symfony\\Component\\ObjectMapper\\Metadata\\PropertyMetadataFactoryInterface",
-    ),
-];
+/// A factory argument of `ObjectMapper` (`null`: the default one).
+fn optional<T>(
+    arguments: &PhpArray,
+    (position, name, interface): (i64, &str, &str),
+    of: fn(&Value) -> Option<T>,
+) -> DiResult<Option<T>> {
+    let value = argument(arguments, position, name);
+    if value.is_null() {
+        return Ok(None);
+    }
+    let interface = format!("?Symfony\\Component\\ObjectMapper\\Metadata\\{interface}");
+    of(&value)
+        .map(Some)
+        .ok_or_else(|| type_error(OBJECT_MAPPER_CONSTRUCT, position, name, &interface, &value))
+}
 
 /// `new ObjectMapper($metadataFactory, $propertyAccessor,
-/// $transformCallableLocator, $conditionCallableLocator, $objectMapper)`.
+/// $transformCallableLocator, $conditionCallableLocator, $objectMapper,
+/// $classMetadataFactory, $propertyNameCollectionFactory,
+/// $propertyMetadataFactory)`.
 fn new_object_mapper(arguments: &PhpArray) -> DiResult<Value> {
     let factory = match argument(arguments, 0, "metadataFactory") {
         Value::Null => None,
@@ -200,18 +200,6 @@ fn new_object_mapper(arguments: &PhpArray) -> DiResult<Value> {
             "metadataFactory",
         )?),
     };
-    for (position, name, interface) in FACTORY_ARGUMENTS {
-        let value = argument(arguments, position, name);
-        if !value.is_null() {
-            return Err(type_error(
-                OBJECT_MAPPER_CONSTRUCT,
-                position,
-                name,
-                interface,
-                &value,
-            ));
-        }
-    }
     let config = Config {
         metadata_factory: factory,
         transform_callable_locator: locator(
@@ -229,25 +217,31 @@ fn new_object_mapper(arguments: &PhpArray) -> DiResult<Value> {
         object_mapper: mapper_of(&argument(arguments, 4, "objectMapper")),
         #[cfg(feature = "property-access")]
         property_accessor: property_accessor(&argument(arguments, 1, "propertyAccessor"))?,
-        ..Config::default()
+        class_metadata_factory: optional(
+            arguments,
+            (5, "classMetadataFactory", "ClassMetadataFactoryInterface"),
+            class_factory_of,
+        )?,
+        property_name_collection_factory: optional(
+            arguments,
+            (
+                6,
+                "propertyNameCollectionFactory",
+                "PropertyNameCollectionFactoryInterface",
+            ),
+            names_factory_of,
+        )?,
+        property_metadata_factory: optional(
+            arguments,
+            (
+                7,
+                "propertyMetadataFactory",
+                "PropertyMetadataFactoryInterface",
+            ),
+            property_factory_of,
+        )?,
     };
     Ok(mapper_value(ObjectMapper::with_config(config)))
-}
-
-fn add(
-    registry: &mut ClassRegistry,
-    class: &str,
-    interfaces: &[&str],
-    constructor: impl Fn(&PhpArray) -> DiResult<Value> + Send + Sync + 'static,
-) {
-    let metadata = registry
-        .class(class)
-        .map_or_else(
-            || ClassMetadata::class(class).with_interfaces(interfaces),
-            |c| (*c).clone(),
-        )
-        .with_constructor(constructor);
-    registry.add_class(metadata);
 }
 
 /// A metadata factory whose only argument is the factory it decorates.
@@ -258,7 +252,7 @@ fn add_decorator(
         Arc<dyn ObjectMapperMetadataFactoryInterface>,
     ) -> Arc<dyn ObjectMapperMetadataFactoryInterface>,
 ) {
-    add(
+    add_class(
         registry,
         class,
         &[METADATA_FACTORY_INTERFACE],
@@ -279,13 +273,14 @@ fn add_decorator(
 
 /// Gives `registry` the constructors of the object mapper's classes.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add(
+    factory_services::register_classes(registry);
+    add_class(
         registry,
         ReverseMappingPass::CLASS,
         &[COMPILER_PASS_INTERFACE],
         |_| Ok(Pass::new(ReverseMappingPass::new()).to_value()),
     );
-    add(
+    add_class(
         registry,
         REFLECTION_FACTORY,
         &[METADATA_FACTORY_INTERFACE],
@@ -296,7 +291,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             }))
         },
     );
-    add(
+    add_class(
         registry,
         REVERSE_CLASS_FACTORY,
         &[METADATA_FACTORY_INTERFACE],
@@ -323,7 +318,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add_decorator(registry, PROPERTY_TYPE_FACTORY, |inner| {
         Arc::new(PropertyTypeMappingMetadataFactory::new(inner))
     });
-    add(
+    add_class(
         registry,
         object_mapper::CLASS,
         &[
@@ -332,7 +327,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ],
         new_object_mapper,
     );
-    add(
+    add_class(
         registry,
         crate::transform::map_collection::CLASS,
         &[

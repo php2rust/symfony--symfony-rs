@@ -25,7 +25,20 @@ regex = "1.13.2"
 # NativeParser: Dom\HTMLDocument's HTML5 tree.
 symfony-php-html5 = { path = "../php-html5" }
 
+# The bundle.
+php-value = { workspace = true, optional = true }
+symfony-config = { path = "../config", optional = true }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+
+[features]
+# The bundle (src/bundle) and the constructors of its services.
+dependency-injection = ["dep:php-value", "dep:symfony-config", "dep:symfony-dependency-injection"]
+
 [dev-dependencies]
+php-value = { workspace = true }
+symfony-bundle-test = { path = "../bundle-test" }
+symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-html-sanitizer = { path = ".", features = ["dependency-injection"] }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 
