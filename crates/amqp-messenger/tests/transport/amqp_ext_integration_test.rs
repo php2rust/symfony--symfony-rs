@@ -4,7 +4,10 @@
 //! `amqp://guest:guest@localhost:5672/%2f/messages`) and are skipped
 //! without it. They run one at a time: they share the broker's queues.
 //! `testItReceivesSignals` has no port: it runs a PHP script in a child
-//! process and stops it with a pcntl signal.
+//! process and stops it with a pcntl signal. Nor has
+//! `testClosingAPersistentTransportThatDidNotConsumeKeepsItsConnection`:
+//! it checks the pool of persistent connections, which a Rust process
+//! does not have.
 //!
 //! Upstream: symfony/amqp-messenger Tests/Transport/AmqpExtIntegrationTest.php
 
@@ -12,8 +15,9 @@ use std::collections::HashMap;
 use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use php_value::{PhpArray, Thrown, Value};
-use symfony_amqp_messenger::ext_amqp::AMQP_NOPARAM;
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use rstest::rstest;
+use symfony_amqp_messenger::ext_amqp::{AMQP_IMMEDIATE, AMQP_NOPARAM};
 use symfony_amqp_messenger::transport::{
     AmqpReceivedStamp, AmqpReceiver, AmqpSender, AmqpStamp, AmqpTransport, Connection,
     ConnectionInterface,
@@ -25,12 +29,13 @@ use symfony_messenger::event_listener::{
     SendFailedMessageForRetryListener, SendFailedMessageToFailureTransportListener,
     StopWorkerOnMessageLimitListener,
 };
+use symfony_messenger::exception::{BatchSendFailedException, downcast};
 use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use symfony_messenger::middleware::HandleMessageMiddleware;
 use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
 use symfony_messenger::stamp::{DelayStamp, RedeliveryStamp, Stamp, stamp};
 use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use symfony_messenger::worker::{RunOptions, WorkerOptions};
 use symfony_messenger::{Envelope, MessageBus, Worker};
@@ -141,6 +146,213 @@ fn testItSendsAndReceivesMessages() {
 }
 
 #[test]
+fn testItConsumesMessagesWithAPrefetchCount() {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let serializer = create_serializer();
+
+    let connection = connection(
+        &dsn,
+        &map(vec![
+            ("prefetch_count", Value::Int(10)),
+            ("read_timeout", Value::Float(0.5)),
+        ]),
+    );
+
+    let sender = sender(&connection, Some(Arc::clone(&serializer)));
+    let receiver = receiver(&connection, Some(serializer));
+
+    for text in ["First", "Second", "Third"] {
+        sender.send(message(text)).unwrap();
+    }
+
+    let envelopes = receiver.get(Some(2)).unwrap();
+    assert_eq!(2, envelopes.len());
+    assert_object_equals(&dummy("First"), envelopes[0].get_message());
+    assert_object_equals(&dummy("Second"), envelopes[1].get_message());
+    assert!(envelopes[0].last(AmqpReceivedStamp::CLASS).is_some());
+
+    for envelope in &envelopes {
+        receiver.ack(envelope).unwrap();
+    }
+
+    // the consumer stays registered from one call to the next
+    let envelopes = receiver.get(Some(2)).unwrap();
+    assert_eq!(1, envelopes.len());
+    assert_object_equals(&dummy("Third"), envelopes[0].get_message());
+    receiver.ack(&envelopes[0]).unwrap();
+
+    // an empty queue returns once the read timeout expires
+    assert!(receiver.get(Some(2)).unwrap().is_empty());
+
+    connection.close().unwrap();
+}
+
+/// The one message that comes within `timeout` seconds; that one `get()`
+/// gives for `0`.
+fn receive_one(receiver: &dyn ReceiverInterface, timeout: u64) -> Envelope {
+    let mut envelopes = if timeout == 0 {
+        receiver.get(None).unwrap()
+    } else {
+        receive_envelopes(receiver, timeout)
+    };
+    assert_eq!(1, envelopes.len());
+    envelopes.remove(0)
+}
+
+#[test]
+fn testAConsumingTransportPublishesWhileTheBrokerPushesDeliveries() {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let transport = create_transport(
+        &dsn,
+        &map(vec![
+            ("prefetch_count", Value::Int(1)),
+            ("confirm_timeout", Value::Int(2)),
+            ("read_timeout", Value::Float(0.5)),
+        ]),
+    );
+
+    transport.send(message("First")).unwrap();
+    transport.send(message("Second")).unwrap();
+
+    let first = receive_one(&*transport, 0);
+
+    // this is how the worker retries a redelivered message: rejected first, published again afterwards;
+    // the reject frees the prefetch slot and "Second" is pushed before the confirm of the publish arrives
+    transport.reject(&first).unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    transport
+        .send(first.with([stamp(DelayStamp::new(500))]))
+        .unwrap();
+
+    let second = receive_one(&*transport, 0);
+    assert_object_equals(&dummy("Second"), second.get_message());
+
+    transport.ack(&second).unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+    transport.send(message("Third")).unwrap();
+
+    let third = receive_one(&*transport, 2);
+    assert_object_equals(&dummy("Third"), third.get_message());
+    transport.ack(&third).unwrap();
+
+    let retried = receive_one(&*transport, 2);
+    assert_object_equals(&dummy("First"), retried.get_message());
+    transport.ack(&retried).unwrap();
+
+    transport.as_closeable().unwrap().close().unwrap();
+}
+
+fn keyed(messages: &[(&str, &str)]) -> KeyedEnvelopes {
+    messages
+        .iter()
+        .map(|&(key, text)| (Key::from(key), message(text)))
+        .collect()
+}
+
+fn keys<T>(list: &[(Key, T)]) -> Vec<Key> {
+    list.iter().map(|(key, _)| key.clone()).collect()
+}
+
+#[test]
+fn testItSendsABatchOfMessagesAndWaitsForTheirConfirmsOnce() {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let serializer = create_serializer();
+
+    let connection = connection(&dsn, &map(vec![("confirm_timeout", Value::Int(2))]));
+
+    let sender = sender(&connection, Some(Arc::clone(&serializer)));
+    let receiver = receiver(&connection, Some(serializer));
+
+    sender.send(message("First")).unwrap();
+
+    let mut envelopes = keyed(&[("a", "Second"), ("b", "Delayed"), ("c", "Third")]);
+    envelopes[1].1 = envelopes[1].1.clone().with([stamp(DelayStamp::new(1000))]);
+
+    let sent = sender
+        .as_batch_sender()
+        .unwrap()
+        .send_batch(envelopes)
+        .unwrap();
+    assert_eq!(["a", "b", "c"].map(Key::from).to_vec(), keys(&sent));
+
+    for expected in ["First", "Second", "Third", "Delayed"] {
+        let envelope = receive_one(&receiver, 5);
+        assert_object_equals(&dummy(expected), envelope.get_message());
+        receiver.ack(&envelope).unwrap();
+    }
+}
+
+#[test]
+fn testItTellsWhichMessagesOfABatchTheBrokerRejected() {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let serializer = create_serializer();
+
+    let connection = connection(
+        &dsn,
+        &map(vec![
+            ("confirm_timeout", Value::Int(2)),
+            (
+                "exchange",
+                map_value(vec![("name", Value::from("messages_batch"))]),
+            ),
+            (
+                "queues",
+                map_value(vec![(
+                    "messages_batch",
+                    map_value(vec![(
+                        "arguments",
+                        map_value(vec![
+                            ("x-max-length", Value::Int(3)),
+                            ("x-overflow", Value::from("reject-publish")),
+                        ]),
+                    )]),
+                )]),
+            ),
+        ]),
+    );
+
+    let sender = sender(&connection, Some(Arc::clone(&serializer)));
+    let receiver = receiver(&connection, Some(serializer));
+
+    sender.send(message("First")).unwrap();
+
+    let envelopes = keyed(&[
+        ("a", "Second"),
+        ("b", "Third"),
+        ("c", "Fourth"),
+        ("d", "Fifth"),
+    ]);
+    let Err(e) = sender.as_batch_sender().unwrap().send_batch(envelopes) else {
+        panic!("An exception should have been thrown.");
+    };
+    let e = downcast::<BatchSendFailedException>(&e).expect("a BatchSendFailedException");
+    assert_eq!(["a", "b"].map(Key::from).to_vec(), keys(e.get_envelopes()));
+    assert_eq!(["c", "d"].map(Key::from).to_vec(), keys(e.get_exceptions()));
+    assert!(
+        e.get_exceptions()[0]
+            .1
+            .is_a("Symfony\\Component\\Messenger\\Exception\\TransportException")
+    );
+
+    for expected in ["First", "Second", "Third"] {
+        let envelopes = receiver.get(None).unwrap();
+        assert_eq!(1, envelopes.len());
+        assert_object_equals(&dummy(expected), envelopes[0].get_message());
+        receiver.ack(&envelopes[0]).unwrap();
+    }
+
+    assert!(receiver.get(None).unwrap().is_empty());
+}
+
+#[test]
 fn testItSendsAndReceivesMessagesThroughDefaultExchange() {
     let Some((dsn, _serial)) = set_up() else {
         return;
@@ -189,7 +401,7 @@ fn assert_approximate_duration(start_time: f64, expected_duration: i64) {
 }
 
 /// `receiveEnvelopes($receiver, $timeout)`.
-fn receive_envelopes(receiver: &AmqpReceiver, timeout: u64) -> Vec<Envelope> {
+fn receive_envelopes(receiver: &dyn ReceiverInterface, timeout: u64) -> Vec<Envelope> {
     let start = Instant::now();
     let mut envelopes = Vec::new();
     while envelopes.is_empty() && start.elapsed() < Duration::from_secs(timeout) {
@@ -299,7 +511,7 @@ fn receive_with_queue_name(receiver: &AmqpReceiver) -> HashMap<String, Envelope>
     std::thread::sleep(Duration::from_millis(100));
 
     let mut received_envelopes = HashMap::new();
-    for envelope in receiver.get(None).unwrap() {
+    for envelope in receiver.get(Some(2)).unwrap() {
         let queue_name = envelope
             .last_of::<AmqpReceivedStamp>(AmqpReceivedStamp::CLASS)
             .unwrap()
@@ -532,6 +744,132 @@ fn testItCountsMessagesInQueue() {
 }
 
 /// `createTransport($options)`.
+/// Whether the transport's next message is `expected`.
+fn assert_next(transport: &AmqpTransport, expected: &str) {
+    let envelopes = transport.get(None).unwrap();
+    assert_eq!(1, envelopes.len());
+    assert_object_equals(&dummy(expected), envelopes[0].get_message());
+}
+
+fn transport(connection: &Arc<Connection>) -> AmqpTransport {
+    AmqpTransport::new(
+        Arc::clone(connection) as Arc<dyn ConnectionInterface>,
+        Some(create_serializer()),
+    )
+}
+
+#[test]
+fn testTheTransportConnectsAgainAfterBeingClosed() {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let connection = connection(&dsn, &PhpArray::new());
+    let transport = transport(&connection);
+    transport.send(message("First")).unwrap();
+    let amqp_connection = Arc::downgrade(&connection.channel().unwrap().get_connection());
+
+    transport.as_closeable().unwrap().close().unwrap();
+    assert!(amqp_connection.upgrade().is_none());
+
+    transport.send(message("Second")).unwrap();
+    assert_next(&transport, "First");
+    assert_next(&transport, "Second");
+}
+
+fn prefetch(count: i64) -> (&'static str, Value) {
+    ("prefetch_count", Value::Int(count))
+}
+
+fn persistent() -> (&'static str, Value) {
+    ("persistent", Value::from("true"))
+}
+
+#[rstest]
+#[case(vec![prefetch(3)])]
+#[case(vec![prefetch(3), persistent()])]
+#[case(vec![])]
+#[case(vec![persistent()])]
+fn testClosingTheTransportReleasesTheMessagesItDidNotHandle(
+    #[case] options: Vec<(&'static str, Value)>,
+) {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let consuming = connection(&dsn, &map(options));
+    let transport = transport(&consuming);
+    let close = || transport.as_closeable().unwrap().close().unwrap();
+    for text in ["First", "Second", "Third"] {
+        transport.send(message(text)).unwrap();
+    }
+
+    transport.ack(&transport.get(None).unwrap()[0]).unwrap();
+    close();
+
+    let count = transport
+        .as_message_count_aware()
+        .unwrap()
+        .get_message_count()
+        .unwrap();
+    assert_eq!(2, count);
+
+    transport.send(message("Fourth")).unwrap();
+    let plain = Arc::new(Connection::from_dsn(&dsn, &PhpArray::new(), None).unwrap());
+    let envelopes = receiver(&plain, Some(create_serializer()))
+        .get(Some(10))
+        .unwrap();
+    assert_eq!(3, envelopes.len());
+    for (expected, envelope) in ["Second", "Third", "Fourth"].iter().zip(&envelopes) {
+        assert_object_equals(&dummy(expected), envelope.get_message());
+    }
+
+    transport.send(message("Fifth")).unwrap();
+    let envelopes = transport.get(None).unwrap();
+    assert_object_equals(&dummy("Fifth"), envelopes[0].get_message());
+    transport.ack(&envelopes[0]).unwrap();
+    close();
+}
+
+#[rstest]
+#[case(vec![prefetch(3)])]
+#[case(vec![prefetch(3), persistent()])]
+fn testClosingATransportWhoseConnectionWasDroppedByTheBroker(
+    #[case] options: Vec<(&'static str, Value)>,
+) {
+    let Some((dsn, _serial)) = set_up() else {
+        return;
+    };
+    let connection = connection(&dsn, &map(options));
+    let transport = transport(&connection);
+    transport.send(message("First")).unwrap();
+    transport.send(message("Second")).unwrap();
+    transport.get(None).unwrap();
+
+    // RabbitMQ does not implement the "immediate" flag: it closes the connection when this asynchronous publish arrives
+    connection
+        .exchange()
+        .unwrap()
+        .publish(&PhpString::from(""), None, AMQP_IMMEDIATE, &PhpArray::new())
+        .unwrap();
+
+    let observer = Connection::from_dsn(&dsn, &PhpArray::new(), None).unwrap();
+    for _ in 0..100 {
+        if observer.count_messages_in_queues().unwrap() == 2 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(2, observer.count_messages_in_queues().unwrap());
+
+    transport.as_closeable().unwrap().close().unwrap();
+
+    let count = transport
+        .as_message_count_aware()
+        .unwrap()
+        .get_message_count()
+        .unwrap();
+    assert_eq!(2, count);
+}
+
 fn create_transport(dsn: &str, options: &PhpArray) -> Arc<AmqpTransport> {
     let connection = Connection::from_dsn(dsn, options, None).unwrap();
     // '' === ($options['exchange']['name'] ?? null)

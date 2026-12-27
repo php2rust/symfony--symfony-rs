@@ -6,4 +6,5 @@
 #![forbid(unsafe_code)]
 
 pub mod event_listener;
+pub mod inbox;
 pub mod transport;

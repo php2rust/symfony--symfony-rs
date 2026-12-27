@@ -119,6 +119,7 @@ fn testFromDsn() {
     assert_eq!(Value::Int(0), config(&connection, "timeout"));
     assert_eq!(Value::Int(90), config(&connection, "ttr"));
     assert_eq!(Value::Bool(false), config(&connection, "bury_on_reject"));
+    assert_eq!(Value::Bool(false), config(&connection, "body_only"));
 
     let connection = Connection::new(
         &PhpArray::new(),
@@ -137,6 +138,7 @@ fn testFromDsn() {
     assert_eq!(Value::Int(0), config(&connection, "timeout"));
     assert_eq!(Value::Int(90), config(&connection, "ttr"));
     assert_eq!(Value::Bool(false), config(&connection, "bury_on_reject"));
+    assert_eq!(Value::Bool(false), config(&connection, "body_only"));
     assert_eq!("default", connection.get_tube());
 }
 
@@ -149,11 +151,12 @@ fn testFromDsnWithOptions() {
             ("timeout", Value::Int(10)),
             ("ttr", Value::Int(5000)),
             ("bury_on_reject", Value::Bool(true)),
+            ("body_only", Value::Bool(true)),
         ]),
     )
     .unwrap();
     let connection_with_query = Connection::from_dsn(
-        "beanstalkd://localhost?tube_name=foo&timeout=10&ttr=5000&bury_on_reject=true",
+        "beanstalkd://localhost?tube_name=foo&timeout=10&ttr=5000&bury_on_reject=true&body_only=true",
         &PhpArray::new(),
     )
     .unwrap();
@@ -167,6 +170,7 @@ fn testFromDsnWithOptions() {
         assert_eq!(Value::Int(10), config(connection, "timeout"));
         assert_eq!(Value::Int(5000), config(connection, "ttr"));
         assert_eq!(Value::Bool(true), config(connection, "bury_on_reject"));
+        assert_eq!(Value::Bool(true), config(connection, "body_only"));
         assert_eq!("foo", connection_with_options.get_tube());
     }
 }
@@ -178,6 +182,7 @@ fn testFromDsnOptionsArrayWinsOverOptionsFromDsn() {
         ("timeout", Value::Int(20)),
         ("ttr", Value::Int(6000)),
         ("bury_on_reject", Value::Bool(false)),
+        ("body_only", Value::Bool(false)),
     ]);
 
     let connection = Connection::new(
@@ -190,14 +195,14 @@ fn testFromDsnOptionsArrayWinsOverOptionsFromDsn() {
         format!(
             "{:?}",
             Connection::from_dsn(
-                "beanstalkd://localhost:11333?tube_name=foo&timeout=10&ttr=5000&bury_on_reject=true",
+                "beanstalkd://localhost:11333?tube_name=foo&timeout=10&ttr=5000&bury_on_reject=true&body_only=true",
                 &options
             )
             .unwrap()
         )
     );
 
-    for key in ["tube_name", "timeout", "ttr", "bury_on_reject"] {
+    for key in ["tube_name", "timeout", "ttr", "bury_on_reject", "body_only"] {
         assert_eq!(
             options.get(&Key::from(key)).cloned().unwrap(),
             config(&connection, key)
@@ -316,6 +321,61 @@ fn testGet() {
     assert_eq!(Some(foo_bar_envelope(id2)), connection.get().unwrap());
 }
 
+fn body_only(client: &Arc<MockClient>) -> Connection {
+    connection(vec![("body_only", Value::Bool(true))], client)
+}
+
+#[rstest]
+#[case::d0("foo")]
+#[case::d1("\"foo\"")]
+#[case::d2(r#"{"name":"Ime"}"#)]
+#[case::d3(r#"{"body":"foo","headers":{"type":"bar"}}"#)]
+#[case::d4(r#"{"body":"foo"}"#)]
+#[case::d5(r#"{"body":"foo","symfony_headers":{},"name":"Ime"}"#)]
+#[case::d6(r#"{"body":{"name":"Ime"},"symfony_headers":{}}"#)]
+#[case::d7(r#"{"body":"foo","symfony_headers":"bar"}"#)]
+fn testGetWithBodyOnlyReturnsTheJobAsTheBodyOfTheMessage(#[case] data: &str) {
+    let client = MockClient::new().on(
+        "reserveWithTimeout",
+        ClientExpect::once().returns(Some(job("1234", data))),
+    );
+
+    assert_eq!(
+        Some(BeanstalkdEnvelope {
+            id: "1234".to_owned(),
+            body: Some(PhpString::from(data)),
+            headers: Some(PhpArray::new()),
+        }),
+        body_only(&client).get().unwrap()
+    );
+}
+
+#[rstest]
+#[case::d0(
+    r#"{"body":"foo","symfony_headers":{"type":"bar"}}"#,
+    map(vec![("type", Value::from("bar"))])
+)]
+#[case::d1(
+    r#"{"symfony_headers":{"type":"bar"},"body":"foo"}"#,
+    map(vec![("type", Value::from("bar"))])
+)]
+#[case::d2(r#"{"body":"foo","symfony_headers":[]}"#, PhpArray::new())]
+fn testGetWithBodyOnlyReadsTheHeadersOfRetries(#[case] data: &str, #[case] headers: PhpArray) {
+    let client = MockClient::new().on(
+        "reserveWithTimeout",
+        ClientExpect::once().returns(Some(job("1234", data))),
+    );
+
+    assert_eq!(
+        Some(BeanstalkdEnvelope {
+            id: "1234".to_owned(),
+            body: Some(PhpString::from("foo")),
+            headers: Some(headers),
+        }),
+        body_only(&client).get().unwrap()
+    );
+}
+
 #[test]
 fn testGetOnReconnect() {
     let id = "1234";
@@ -389,6 +449,36 @@ fn testGetAfterAFailedReconnect() {
     assert!(e.is_a(TRANSPORT_EXCEPTION));
 
     assert_eq!("1234", connection.get().unwrap().unwrap().id);
+}
+
+#[test]
+fn testCloseDisconnectsAndTheNextCommandsUseAndWatchTheTubeAgain() {
+    let tube = Value::from("baz");
+
+    let client = MockClient::new()
+        .on("disconnect", ClientExpect::once())
+        .on("useTube", ClientExpect::exactly(2).with(vec![tube.clone()]))
+        .on(
+            "put",
+            ClientExpect::exactly(2).returns(JobId::new("1234").unwrap()),
+        )
+        .on(
+            "watch",
+            ClientExpect::exactly(2).with(vec![tube]).returns(1_i64),
+        )
+        .on(
+            "reserveWithTimeout",
+            ClientExpect::exactly(2).returns(None::<Job>),
+        );
+
+    let connection = connection(vec![("tube_name", Value::from("baz"))], &client);
+    send_foo(&connection, None).unwrap();
+    connection.get().unwrap();
+
+    connection.close();
+
+    send_foo(&connection, None).unwrap();
+    connection.get().unwrap();
 }
 
 #[test]
@@ -984,11 +1074,15 @@ fn testSend() {
 
     let connection = connection(vec![("tube_name", Value::from(tube))], &client);
 
-    let returned_id = connection.send(&body, &headers, delay, None).unwrap();
+    let returned_id = connection
+        .send(&body, &headers, delay, None, None, false)
+        .unwrap();
 
     assert_eq!(id, returned_id);
 
-    let returned_id = connection.send(&body, &headers, delay, None).unwrap();
+    let returned_id = connection
+        .send(&body, &headers, delay, None, None, false)
+        .unwrap();
 
     assert_eq!(id2, returned_id);
 }
@@ -1021,7 +1115,9 @@ fn testSendOnReconnect() {
 
     let connection = connection(vec![("tube_name", Value::from(tube))], &client);
 
-    let returned_id = connection.send(&body, &headers, delay, None).unwrap();
+    let returned_id = connection
+        .send(&body, &headers, delay, None, None, false)
+        .unwrap();
 
     assert_eq!(id, returned_id);
 }
@@ -1045,14 +1141,28 @@ fn testSendAfterAFailedReconnect() {
     let connection = connection(vec![("tube_name", Value::from("xyz"))], &client);
 
     let e = connection
-        .send(&PhpString::from("foo"), &PhpArray::new(), 0, None)
+        .send(
+            &PhpString::from("foo"),
+            &PhpArray::new(),
+            0,
+            None,
+            None,
+            false,
+        )
         .expect_err("The second connection failure should not be retried.");
     assert!(e.is_a(TRANSPORT_EXCEPTION));
 
     assert_eq!(
         "110",
         connection
-            .send(&PhpString::from("foo"), &PhpArray::new(), 0, None)
+            .send(
+                &PhpString::from("foo"),
+                &PhpArray::new(),
+                0,
+                None,
+                None,
+                false
+            )
             .unwrap()
     );
 }
@@ -1084,10 +1194,120 @@ fn testSendWithPriority() {
     let connection = connection(vec![("tube_name", Value::from(tube))], &client);
 
     let returned_id = connection
-        .send(&body, &headers, delay, Some(priority))
+        .send(&body, &headers, delay, Some(priority), None, false)
         .unwrap();
 
     assert_eq!(id, returned_id);
+}
+
+/// `$connection->send('foo', [], 0, null, $tube)`.
+fn send_foo(
+    connection: &Connection,
+    tube: Option<&str>,
+) -> symfony_messenger::exception::Result<String> {
+    connection.send(
+        &PhpString::from("foo"),
+        &PhpArray::new(),
+        0,
+        None,
+        tube,
+        false,
+    )
+}
+
+/// A `useTube()` that keeps the names of the tubes.
+fn used_tubes(times: usize) -> (Arc<Mutex<Vec<Value>>>, ClientExpect) {
+    let used = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&used);
+    let expect = ClientExpect::exactly(times).callback(move |args| {
+        lock(&seen).push(args[0].clone());
+        value(())
+    });
+    (used, expect)
+}
+
+#[test]
+fn testSendToAnotherTube() {
+    let (used_tubes, use_tube) = used_tubes(5);
+
+    let client = MockClient::new().on("useTube", use_tube).on(
+        "put",
+        ClientExpect::exactly(6).returns(JobId::new("110").unwrap()),
+    );
+
+    let connection = connection(vec![("tube_name", Value::from("xyz"))], &client);
+
+    for tube in [None, Some("abc"), Some("abc"), Some("xyz"), Some("0"), None] {
+        send_foo(&connection, tube).unwrap();
+    }
+
+    assert_eq!(
+        ["xyz", "abc", "xyz", "0", "xyz"].map(Value::from).to_vec(),
+        *lock(&used_tubes)
+    );
+}
+
+#[test]
+fn testSendToAnotherTubeOnReconnect() {
+    let (used_tubes, use_tube) = used_tubes(3);
+
+    let client = MockClient::new().on("useTube", use_tube).on(
+        "put",
+        ClientExpect::exactly(3).consecutive(vec![
+            thrown(connection_exception()),
+            value(JobId::new("110").unwrap()),
+            value(JobId::new("111").unwrap()),
+        ]),
+    );
+
+    let connection = connection(vec![("tube_name", Value::from("xyz"))], &client);
+
+    assert_eq!("110", send_foo(&connection, Some("abc")).unwrap());
+    assert_eq!("111", send_foo(&connection, None).unwrap());
+    assert_eq!(
+        ["abc", "abc", "xyz"].map(Value::from).to_vec(),
+        *lock(&used_tubes)
+    );
+}
+
+/// The id of `['type' => 'bar']` with the body `foo`, sent with
+/// `body_only`; the job's data must be `data`.
+fn send_with_body_only(data: &str, keep_headers: bool) -> String {
+    let client = MockClient::new().on(
+        "put",
+        ClientExpect::once()
+            .with(vec![
+                Value::from(data),
+                Value::Int(1024),
+                Value::Int(0),
+                Value::Int(90),
+            ])
+            .returns(JobId::new("110").unwrap()),
+    );
+
+    body_only(&client)
+        .send(
+            &PhpString::from("foo"),
+            &map(vec![("type", Value::from("bar"))]),
+            0,
+            None,
+            None,
+            keep_headers,
+        )
+        .unwrap()
+}
+
+#[test]
+fn testSendWithBodyOnlyPutsOnlyTheBodyInTheJob() {
+    assert_eq!("110", send_with_body_only("foo", false));
+}
+
+#[test]
+fn testSendWithBodyOnlyPutsTheHeadersInTheJobWhenAskedToKeepThem() {
+    assert_eq!(
+        "110",
+        send_with_body_only(r#"{"body":"foo","symfony_headers":{"type":"bar"}}"#, true)
+    );
 }
 
 #[test]
@@ -1115,7 +1335,9 @@ fn testSendWhenABeanstalkdExceptionOccurs() {
 
     let connection = connection(vec![("tube_name", Value::from(tube))], &client);
 
-    let e = connection.send(&body, &headers, delay, None).unwrap_err();
+    let e = connection
+        .send(&body, &headers, delay, None, None, false)
+        .unwrap_err();
     assert_transport_exception(&e, "foo bar", &exception);
 }
 
@@ -1315,5 +1537,7 @@ fn testSendWithRoundedDelay() {
         );
 
     let connection = connection(vec![("tube_name", Value::from(tube))], &client);
-    connection.send(&body, &headers, delay, None).unwrap();
+    connection
+        .send(&body, &headers, delay, None, None, false)
+        .unwrap();
 }

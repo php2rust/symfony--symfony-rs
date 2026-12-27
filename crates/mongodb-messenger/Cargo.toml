@@ -1,0 +1,36 @@
+[package]
+name = "symfony-mongodb-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Port of symfony/mongodb-messenger: the MongoDB transport of symfony/messenger"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+getrandom = "0.4.3"
+php-value = { workspace = true }
+symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+# `pcntl_signal_dispatch()` after a fetch (feature `console`).
+symfony-console = { workspace = true, optional = true }
+symfony-messenger = { path = "../messenger" }
+symfony-php-mongodb = { path = "../php-mongodb" }
+
+[features]
+# Runs the handlers of the signals that symfony/console's `pcntl` emulation
+# held while the transport waited for the server.
+console = ["dep:symfony-console"]
+
+[dev-dependencies]
+rstest = "0.26.1"
+symfony-console = { workspace = true }
+symfony-mongodb-messenger = { path = ".", features = ["console"] }
+
+[lints]
+workspace = true

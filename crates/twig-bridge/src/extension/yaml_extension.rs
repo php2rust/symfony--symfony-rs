@@ -17,10 +17,12 @@ use symfony_yaml::{Dumper, Flags};
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::node::Attr;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `Symfony\Bridge\Twig\Extension\YamlExtension`.
@@ -33,6 +35,20 @@ const DUMP: &str = "Symfony\\Bridge\\Twig\\Extension\\YamlExtension::dump";
 impl YamlExtension {
     /// `Symfony\Bridge\Twig\Extension\YamlExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\YamlExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(YamlExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &filters(),
+            &[
+                ("encode", Declaration::Filter("yaml_encode")),
+                ("dump", Declaration::Filter("yaml_dump")),
+            ],
+        )
+    }
 
     /// `encode($input, $inline, $dumpObjects)`.
     ///
@@ -71,29 +87,34 @@ impl YamlExtension {
     }
 }
 
+/// `getFilters()`.
+fn filters() -> Vec<TwigCallable> {
+    let parameters = |first: &str| {
+        vec![
+            Parameter::required(first),
+            Parameter::with_default("inline", Attr::Int(0)),
+            Parameter::with_default("dumpObjects", Attr::Int(0)),
+        ]
+    };
+    vec![
+        TwigCallable::filter("yaml_encode", Some(ENCODE)).rust(
+            "::symfony_twig_bridge::extension::yaml_extension::yaml_encode",
+            parameters("input"),
+        ),
+        TwigCallable::filter("yaml_dump", Some(DUMP)).rust(
+            "::symfony_twig_bridge::extension::yaml_extension::yaml_dump",
+            parameters("value"),
+        ),
+    ]
+}
+
 impl Extension for YamlExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
-        let parameters = |first: &str| {
-            vec![
-                Parameter::required(first),
-                Parameter::with_default("inline", Attr::Int(0)),
-                Parameter::with_default("dumpObjects", Attr::Int(0)),
-            ]
-        };
-        vec![
-            TwigCallable::filter("yaml_encode", Some(ENCODE)).rust(
-                "::symfony_twig_bridge::extension::yaml_extension::yaml_encode",
-                parameters("input"),
-            ),
-            TwigCallable::filter("yaml_dump", Some(DUMP)).rust(
-                "::symfony_twig_bridge::extension::yaml_extension::yaml_dump",
-                parameters("value"),
-            ),
-        ]
+        filters()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

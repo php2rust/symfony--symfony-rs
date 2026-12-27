@@ -27,12 +27,32 @@ use php2rust_doctrine_dbal::{ArrayParameterType, ParameterTypes, WrapperParamete
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 
 use super::dbal::{
-    DbalConnection, DbalResult, DbalThrowable, PlatformKind, QueryBuilderInterface,
+    DBAL_EXCEPTION, DbalConnection, DbalResult, DbalThrowable, PlatformKind, QueryBuilderInterface,
     TABLE_NOT_FOUND_EXCEPTION, same_connection, types,
 };
 
 /// `Connection::ORACLE_SEQUENCES_SUFFIX`.
 const ORACLE_SEQUENCES_SUFFIX: &str = "_seq";
+
+/// `Connection::INSERT_TYPES`.
+const INSERT_TYPES: [&str; 5] = [
+    Types::STRING,
+    Types::STRING,
+    Types::STRING,
+    Types::DATETIME_IMMUTABLE,
+    Types::DATETIME_IMMUTABLE,
+];
+
+/// `Connection::MAX_BATCH_ROWS`: 500 parameters per statement, below the
+/// limit of every platform (2100 on SQL Server, 999 on SQLite before 3.32).
+const MAX_BATCH_ROWS: usize = 100;
+
+/// `Connection::MAX_BATCH_SIZE`: keeps the statements of a batch below the
+/// packet size limit of the server.
+const MAX_BATCH_SIZE: usize = 1_048_576;
+
+/// `Connection::LISTING_BATCH_SIZE`.
+const LISTING_BATCH_SIZE: usize = 100;
 
 /// `Connection::TABLE_OPTION_NAME`.
 pub const TABLE_OPTION_NAME: &str = "_symfony_messenger_table_name";
@@ -51,6 +71,17 @@ pub fn default_options() -> Vec<(&'static str, Value)> {
 /// gets it.
 pub type ExecuteStatement<'a> = dyn Fn(&str) -> Result<i64> + 'a;
 
+/// The arguments of `send()` for one message of a batch.
+#[derive(Debug, Clone)]
+pub struct NewMessage {
+    /// `$body`.
+    pub body: PhpString,
+    /// `$headers`.
+    pub headers: Value,
+    /// `$delay`, in milliseconds.
+    pub delay: i64,
+}
+
 /// The methods of a connection that the receiver, the sender and the
 /// transport call (upstream's tests mock them).
 pub trait ConnectionInterface: std::any::Any + Send + Sync {
@@ -66,6 +97,30 @@ pub trait ConnectionInterface: std::any::Any + Send + Sync {
     ///
     /// DBAL's exception, or a `TransportException` when no id came back.
     fn send(&self, body: &PhpString, headers: &Value, delay: i64) -> Result<String>;
+
+    /// `sendBatch($messages)`: inserts messages in one transaction, with
+    /// as few statements as the platform allows. The inserted ids by the
+    /// key of the messages, when the platform tells them.
+    ///
+    /// # Errors
+    ///
+    /// DBAL's exception.
+    fn send_batch(&self, messages: &[(Key, NewMessage)]) -> Result<Vec<(Key, String)>>;
+
+    /// `closeIfDisconnected()`: checks that the database still answers,
+    /// and closes the DBAL connection when it does not.
+    ///
+    /// DBAL only closes the connection by itself on errors it reports as
+    /// `ConnectionLost`. After any other loss, every query fails on the
+    /// dead connection until it is closed. The next query then opens a
+    /// fresh one.
+    ///
+    /// Whether the connection was lost and has been closed.
+    ///
+    /// # Errors
+    ///
+    /// An exception that is not DBAL's.
+    fn close_if_disconnected(&self) -> Result<bool>;
 
     /// `get($fetchSize)`.
     ///
@@ -115,6 +170,14 @@ pub trait ConnectionInterface: std::any::Any + Send + Sync {
     ///
     /// DBAL's exception.
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<PhpArray>>;
+
+    /// `findAllInBatches()`: reads the available messages in batches, so
+    /// that they are not all loaded in memory at once.
+    ///
+    /// The messages that were never delivered come first, then the ones
+    /// whose delivery timed out. An item is the exception of a read that
+    /// failed; nothing follows it.
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<PhpArray>> + '_>;
 
     /// `find($id)`.
     ///
@@ -177,11 +240,7 @@ pub(crate) fn wrap(e: Throwable) -> Throwable {
 /// A DBAL exception wrapped in a `TransportException`; other exceptions
 /// as they are (`catch (DBALException $exception)`).
 pub(crate) fn wrap_dbal(e: Throwable) -> Throwable {
-    if e.is_a(super::dbal::DBAL_EXCEPTION) {
-        wrap(e)
-    } else {
-        e
-    }
+    if e.is_a(DBAL_EXCEPTION) { wrap(e) } else { e }
 }
 
 /// `$value` of `$array[$key]`.
@@ -198,7 +257,7 @@ pub(crate) fn string_of(value: &Value) -> String {
 }
 
 /// A PHP list of `values`.
-fn list(values: Vec<Value>) -> PhpArray {
+pub(crate) fn list(values: Vec<Value>) -> PhpArray {
     let mut list = PhpArray::new();
     for value in values {
         let _ = list.push(value);
@@ -206,9 +265,19 @@ fn list(values: Vec<Value>) -> PhpArray {
     list
 }
 
-/// `new \DateTimeImmutable('UTC')`.
+/// `\DateTimeImmutable::createFromTimestamp(microtime(true))`.
 pub(crate) fn now_utc() -> DateTimeImmutable {
-    DateTimeImmutable::now(utc())
+    let now = php_value::clock::microtime();
+    let seconds = now.floor();
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the seconds and the microseconds of the current time fit"
+    )]
+    let (seconds, microseconds) = (seconds as i64, ((now - seconds) * 1e6).round() as i64);
+    add_microseconds(
+        &DateTimeImmutable::from_timestamp(seconds, 0, utc()),
+        microseconds,
+    )
 }
 
 fn utc() -> TimeZone {
@@ -238,10 +307,7 @@ pub(crate) fn add_microseconds(date: &DateTimeImmutable, microseconds: i64) -> D
 
 /// `microtime(true) * 1000`.
 pub(crate) fn now_ms() -> f64 {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default();
-    now.as_secs_f64() * 1000.0
+    php_value::clock::microtime() * 1000.0
 }
 
 /// `json_decode($doctrineEnvelope['headers'], true)`.
@@ -429,7 +495,8 @@ impl Connection {
         Ok(configuration)
     }
 
-    fn insert_sql(&self) -> Result<String> {
+    /// `getInsertSql($rows)`.
+    fn get_insert_sql(&self, rows: usize) -> Result<String> {
         let mut query_builder = self.driver_connection.create_query_builder();
         query_builder.insert(&self.table_name());
         query_builder.values(&[
@@ -439,43 +506,150 @@ impl Connection {
             ("created_at", "?"),
             ("available_at", "?"),
         ]);
-        query_builder.get_sql()
+        let mut sql = query_builder.get_sql()?;
+
+        sql.push_str(&", (?, ?, ?, ?, ?)".repeat(rows.saturating_sub(1)));
+        Ok(sql)
     }
 
-    /// `send()`.
-    fn do_send(&self, body: &PhpString, headers: &Value, delay: i64) -> Result<String> {
-        let now = now_utc();
-        let mut available_at = add_microseconds(&now, delay.saturating_mul(1000));
+    /// `getInsertParameters($now, $body, $headers, $delay)`.
+    fn get_insert_parameters(&self, now: &DateTimeImmutable, message: &NewMessage) -> Vec<Value> {
+        let mut available_at = add_microseconds(now, message.delay.saturating_mul(1000));
 
-        if 0 < delay && 0 != available_at.microsecond() {
+        if 0 < message.delay && 0 != available_at.microsecond() {
             // "available_at" is stored with second precision, so a truncated instant would make
             // the message available before the delay elapsed
             available_at = add_microseconds(&available_at, 1_000_000);
         }
 
-        let sql = self.insert_sql()?;
-        let headers = php_value::json::encode(headers, 0, 512)
+        let headers = php_value::json::encode(&message.headers, 0, 512)
             .ok()
             .and_then(|e| e.json)
             .map_or(Value::Bool(false), |json| Value::from(json.as_str()));
 
-        self.execute_insert(
-            &sql,
-            &list(vec![
-                Value::String(body.clone()),
-                headers,
-                Value::from(self.option("queue_name").as_str()),
-                now.object(),
-                available_at.object(),
-            ]),
-            &types(&[
-                Types::STRING,
-                Types::STRING,
-                Types::STRING,
-                Types::DATETIME_IMMUTABLE,
-                Types::DATETIME_IMMUTABLE,
-            ]),
-        )
+        vec![
+            Value::String(message.body.clone()),
+            headers,
+            Value::from(self.option("queue_name").as_str()),
+            now.clone().object(),
+            available_at.object(),
+        ]
+    }
+
+    /// `send()`.
+    fn do_send(&self, message: &NewMessage) -> Result<String> {
+        let parameters = list(self.get_insert_parameters(&now_utc(), message));
+
+        self.execute_insert(&|| self.insert(&self.get_insert_sql(1)?, &parameters))
+    }
+
+    /// `sendBatch()`.
+    fn do_send_batch(&self, messages: &[(Key, NewMessage)]) -> Result<Vec<(Key, String)>> {
+        let now = now_utc();
+        let platform = self.platform_kind();
+
+        if !matches!(
+            platform,
+            PlatformKind::MySql
+                | PlatformKind::PostgreSql
+                | PlatformKind::Sqlite
+                | PlatformKind::SqlServer
+        ) {
+            let sql = self.get_insert_sql(1)?;
+
+            return self.execute_insert(&|| {
+                messages
+                    .iter()
+                    .map(|(key, message)| {
+                        let parameters = list(self.get_insert_parameters(&now, message));
+                        Ok((key.clone(), self.insert(&sql, &parameters)?))
+                    })
+                    .collect()
+            });
+        }
+
+        let mut batches: Vec<InsertBatch> = Vec::new();
+        let mut batch = InsertBatch::default();
+
+        for (key, message) in messages {
+            let parameters = self.get_insert_parameters(&now, message);
+            let size: usize = parameters.iter().take(2).map(string_length).sum();
+
+            if !batch.keys.is_empty()
+                && (MAX_BATCH_ROWS == batch.keys.len() || MAX_BATCH_SIZE < batch.size + size)
+            {
+                batches.push(std::mem::take(&mut batch));
+            }
+
+            batch.keys.push(key.clone());
+            batch.parameters.extend(parameters);
+            batch.size += size;
+        }
+
+        batches.push(batch);
+
+        self.execute_insert(&|| {
+            let mut ids = Vec::new();
+
+            for batch in &batches {
+                let sql = self.get_insert_sql(batch.keys.len())?;
+                let parameters = list(batch.parameters.clone());
+                let types = types(&INSERT_TYPES.repeat(batch.keys.len()));
+
+                if platform == PlatformKind::PostgreSql {
+                    let inserted = self.driver_connection.fetch_first_column(
+                        &format!("{sql} RETURNING id"),
+                        &parameters,
+                        &types,
+                    )?;
+                    ids.extend(
+                        batch
+                            .keys
+                            .iter()
+                            .cloned()
+                            .zip(inserted.iter().map(string_of)),
+                    );
+                } else {
+                    self.driver_connection
+                        .execute_statement(&sql, &parameters, &types)?;
+                }
+            }
+
+            Ok(ids)
+        })
+    }
+
+    /// `closeIfDisconnected()`.
+    fn do_close_if_disconnected(&self) -> Result<bool> {
+        let answer = self
+            .driver_connection
+            .get_database_platform()
+            .and_then(|platform| {
+                self.driver_connection.execute_query(
+                    &platform.get_dummy_select_sql("1"),
+                    &PhpArray::new(),
+                    &ParameterTypes::new(),
+                )
+            });
+        match answer {
+            Ok(_) => Ok(false),
+            Err(e) if e.is_a(DBAL_EXCEPTION) => {
+                self.driver_connection.close();
+
+                Ok(true)
+            }
+            Err(e) => Err(e),
+        }
+    }
+
+    /// `findAllInBatches()`: see
+    /// [`ConnectionInterface::find_all_in_batches`].
+    pub fn find_all_in_batches(&self) -> Batches<'_> {
+        Batches {
+            connection: self,
+            state: BatchState::NotStarted,
+            rows: Vec::new().into_iter(),
+        }
     }
 
     fn platform_kind(&self) -> PlatformKind {
@@ -602,13 +776,7 @@ impl Connection {
         self.driver_connection
             .delete(&self.table_name(), &criteria)
             .map(|deleted| deleted > 0)
-            .map_err(|e| {
-                if e.is_a(super::dbal::DBAL_EXCEPTION) {
-                    wrap(e)
-                } else {
-                    e
-                }
-            })
+            .map_err(|e| if e.is_a(DBAL_EXCEPTION) { wrap(e) } else { e })
     }
 
     /// `keepalive()`.
@@ -663,11 +831,16 @@ impl Connection {
         Ok(())
     }
 
-    fn create_available_messages_query_builder(&self) -> Box<dyn QueryBuilderInterface> {
-        let now = now_utc();
+    /// The date before which a delivery has timed out at `now`.
+    fn redeliver_limit(&self, now: &DateTimeImmutable) -> DateTimeImmutable {
         let redeliver_timeout =
             get(&self.configuration, "redeliver_timeout").map_or(0, php_value::ops::to_int);
-        let redeliver_limit = add_microseconds(&now, -redeliver_timeout.saturating_mul(1_000_000));
+        add_microseconds(now, -redeliver_timeout.saturating_mul(1_000_000))
+    }
+
+    fn create_available_messages_query_builder(&self) -> Box<dyn QueryBuilderInterface> {
+        let now = now_utc();
+        let redeliver_limit = self.redeliver_limit(&now);
 
         let mut query_builder = self.create_query_builder("m");
         query_builder.r#where("m.queue_name = ?");
@@ -757,26 +930,14 @@ impl Connection {
             .execute_statement(sql, parameters, types)
     }
 
-    fn execute_insert(
-        &self,
-        sql: &str,
-        parameters: &PhpArray,
-        types: &ParameterTypes,
-    ) -> Result<String> {
-        let kind = self.platform_kind();
-        // Use PostgreSQL RETURNING clause instead of lastInsertId() to get the
-        // inserted id in one operation instead of two.
-        let sql = if kind == PlatformKind::PostgreSql {
-            format!("{sql} RETURNING id")
-        } else {
-            sql.to_owned()
-        };
-
+    /// `executeInsert($insert)`: runs `insert` in a transaction, and sets
+    /// the table up when it does not exist.
+    fn execute_insert<T>(&self, insert: &dyn Fn() -> Result<T>) -> Result<T> {
         loop {
             self.driver_connection.begin_transaction()?;
 
-            match self.insert_in_transaction(kind, &sql, parameters, types) {
-                Ok(id) => return Ok(id),
+            match self.insert_in_transaction(insert) {
+                Ok(result) => return Ok(result),
                 Err(e) => {
                     if self.driver_connection.is_transaction_active() {
                         self.driver_connection.roll_back()?;
@@ -794,43 +955,49 @@ impl Connection {
         }
     }
 
-    fn insert_in_transaction(
-        &self,
-        kind: PlatformKind,
-        sql: &str,
-        parameters: &PhpArray,
-        types: &ParameterTypes,
-    ) -> Result<String> {
-        let id = match kind {
-            PlatformKind::PostgreSql => {
-                let id = self
-                    .driver_connection
-                    .fetch_first_column(sql, parameters, types)?
-                    .into_iter()
-                    .next()
-                    .filter(Value::is_truthy)
-                    .ok_or_else(|| {
-                        transport(
-                            "no id was returned by PostgreSQL from RETURNING clause.",
-                            None,
-                        )
-                    })?;
+    fn insert_in_transaction<T>(&self, insert: &dyn Fn() -> Result<T>) -> Result<T> {
+        let result = insert()?;
 
-                self.driver_connection.execute_statement(
-                    "SELECT pg_notify(?, ?)",
-                    &list(vec![
-                        Value::from(self.table_name().as_str()),
-                        Value::from(self.option("queue_name").as_str()),
-                    ]),
-                    &ParameterTypes::new(),
-                )?;
-                id
-            }
+        if self.platform_kind() == PlatformKind::PostgreSql {
+            self.driver_connection.execute_statement(
+                "SELECT pg_notify(?, ?)",
+                &list(vec![
+                    Value::from(self.table_name().as_str()),
+                    Value::from(self.option("queue_name").as_str()),
+                ]),
+                &ParameterTypes::new(),
+            )?;
+        }
+
+        self.driver_connection.commit()?;
+
+        Ok(result)
+    }
+
+    /// `insert($sql, $parameters, $types)`: inserts one message and gives
+    /// its id.
+    fn insert(&self, sql: &str, parameters: &PhpArray) -> Result<String> {
+        let types = types(&INSERT_TYPES);
+        let id = match self.platform_kind() {
+            // Use PostgreSQL RETURNING clause instead of lastInsertId() to get the
+            // inserted id in one operation instead of two.
+            PlatformKind::PostgreSql => self
+                .driver_connection
+                .fetch_first_column(&format!("{sql} RETURNING id"), parameters, &types)?
+                .into_iter()
+                .next()
+                .filter(Value::is_truthy)
+                .ok_or_else(|| {
+                    transport(
+                        "no id was returned by PostgreSQL from RETURNING clause.",
+                        None,
+                    )
+                })?,
             PlatformKind::Oracle => {
                 let sequence_name = format!("{}{ORACLE_SEQUENCES_SUFFIX}", self.table_name());
 
                 self.driver_connection
-                    .execute_statement(sql, parameters, types)?;
+                    .execute_statement(sql, parameters, &types)?;
 
                 let id = self
                     .driver_connection
@@ -846,7 +1013,7 @@ impl Connection {
             }
             _ => {
                 self.driver_connection
-                    .execute_statement(sql, parameters, types)?;
+                    .execute_statement(sql, parameters, &types)?;
 
                 let id = self.driver_connection.last_insert_id()?;
                 if !id.is_truthy() {
@@ -858,8 +1025,6 @@ impl Connection {
                 id
             }
         };
-
-        self.driver_connection.commit()?;
 
         Ok(string_of(&id))
     }
@@ -1025,6 +1190,300 @@ impl Connection {
     }
 }
 
+/// `strlen($value)`.
+fn string_length(value: &Value) -> usize {
+    match value {
+        Value::String(s) => s.as_bytes().len(),
+        _ => 0,
+    }
+}
+
+/// The rows of one `INSERT` of a batch.
+#[derive(Default)]
+struct InsertBatch {
+    keys: Vec<Key>,
+    parameters: Vec<Value>,
+    size: usize,
+}
+
+/// The position of a listing in batches after the last message read.
+struct Position {
+    available_at: Value,
+    delivered_at: Value,
+    id: Value,
+}
+
+/// How far a listing in batches is.
+enum BatchState {
+    NotStarted,
+    Reading {
+        now: DateTimeImmutable,
+        max_id: Value,
+        /// Whether it lists the messages whose delivery timed out.
+        delivery_timed_out: bool,
+        /// The last message of a full batch; `None` when the listing has
+        /// no more batches.
+        last: Option<Position>,
+    },
+    Done,
+}
+
+/// The messages of [`Connection::find_all_in_batches`]: a batch is read
+/// when the messages of the previous one are consumed.
+pub struct Batches<'a> {
+    connection: &'a Connection,
+    state: BatchState,
+    rows: std::vec::IntoIter<PhpArray>,
+}
+
+impl Batches<'_> {
+    /// Reads the next batch. `false` when the listing is over.
+    fn read(&mut self) -> Result<bool> {
+        // a failed read ends the listing
+        match std::mem::replace(&mut self.state, BatchState::Done) {
+            BatchState::NotStarted => {
+                let now = now_utc();
+                let mut query_builder = self.connection.create_query_builder("m");
+                query_builder.select(&["MAX(m.id)"]);
+                let max_id = self
+                    .connection
+                    .execute_query(
+                        &query_builder.get_sql()?,
+                        &PhpArray::new(),
+                        &ParameterTypes::new(),
+                    )?
+                    .fetch_one()?
+                    .unwrap_or(Value::Bool(false));
+                if max_id.is_null() {
+                    return Ok(false);
+                }
+
+                self.read_first(now, max_id, false)?;
+            }
+            BatchState::Reading {
+                now,
+                max_id,
+                delivery_timed_out,
+                last: Some(last),
+            } => self.read_next(now, max_id, delivery_timed_out, &last)?,
+            BatchState::Reading {
+                now,
+                max_id,
+                delivery_timed_out: false,
+                last: None,
+            } => self.read_first(now, max_id, true)?,
+            BatchState::Reading { .. } | BatchState::Done => return Ok(false),
+        }
+
+        Ok(true)
+    }
+
+    /// The first query of the messages that were never delivered, or of
+    /// the ones whose delivery timed out.
+    fn read_first(
+        &mut self,
+        now: DateTimeImmutable,
+        max_id: Value,
+        delivery_timed_out: bool,
+    ) -> Result<()> {
+        let rows = self.query(
+            &now,
+            &max_id,
+            delivery_timed_out,
+            &[],
+            self.order_by(delivery_timed_out, true),
+            Vec::new(),
+            LISTING_BATCH_SIZE,
+        )?;
+        self.keep(now, max_id, delivery_timed_out, rows);
+        Ok(())
+    }
+
+    /// The batch after `last`: the messages with the same dates first.
+    fn read_next(
+        &mut self,
+        now: DateTimeImmutable,
+        max_id: Value,
+        delivery_timed_out: bool,
+        last: &Position,
+    ) -> Result<()> {
+        let Position {
+            available_at,
+            delivered_at,
+            id,
+        } = last;
+        let order_by = self.order_by(delivery_timed_out, false);
+        // the next batches are read in the order of the index, so the database does not sort the messages that have the same "available_at"
+        let same_available_at: Vec<(&[&str], &str, Vec<Value>)> = if delivery_timed_out {
+            vec![
+                (
+                    &["m.available_at = ?", "m.delivered_at = ?", "m.id > ?"],
+                    "m.id",
+                    vec![available_at.clone(), delivered_at.clone(), id.clone()],
+                ),
+                (
+                    &["m.available_at = ?", "m.delivered_at > ?"],
+                    order_by,
+                    vec![available_at.clone(), delivered_at.clone()],
+                ),
+            ]
+        } else {
+            vec![(
+                &["m.delivered_at IS NULL", "m.available_at = ?", "m.id > ?"],
+                order_by,
+                vec![available_at.clone(), id.clone()],
+            )]
+        };
+
+        let mut rows = Vec::new();
+        for (conditions, order_by, values) in same_available_at {
+            let limit = LISTING_BATCH_SIZE - rows.len();
+            rows.extend(self.query(
+                &now,
+                &max_id,
+                delivery_timed_out,
+                conditions,
+                order_by,
+                values,
+                limit,
+            )?);
+            if LISTING_BATCH_SIZE == rows.len() {
+                break;
+            }
+        }
+        if rows.len() < LISTING_BATCH_SIZE {
+            let limit = LISTING_BATCH_SIZE - rows.len();
+            rows.extend(self.query(
+                &now,
+                &max_id,
+                delivery_timed_out,
+                &["m.available_at > ?"],
+                self.order_by(delivery_timed_out, true),
+                vec![available_at.clone()],
+                limit,
+            )?);
+        }
+
+        self.keep(now, max_id, delivery_timed_out, rows);
+        Ok(())
+    }
+
+    /// The `ORDER BY` of a query, `by_date` when its messages have
+    /// different `available_at`.
+    #[expect(
+        clippy::fn_params_excessive_bools,
+        reason = "two independent facts of the query"
+    )]
+    fn order_by(&self, delivery_timed_out: bool, by_date: bool) -> &'static str {
+        // MySQL sorts the messages when "delivered_at" is in the ORDER BY, PostgreSQL and Oracle when it is not
+        let by_id_only =
+            !delivery_timed_out && self.connection.platform_kind() == PlatformKind::MySql;
+        match (by_date, by_id_only) {
+            (true, true) => "m.available_at, m.id",
+            (true, false) => "m.available_at, m.delivered_at, m.id",
+            (false, true) => "m.id",
+            (false, false) => "m.delivered_at, m.id",
+        }
+    }
+
+    /// The messages that match `conditions` too, whose parameters are
+    /// `values`.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the parts of upstream's query builders"
+    )]
+    fn query(
+        &self,
+        now: &DateTimeImmutable,
+        max_id: &Value,
+        delivery_timed_out: bool,
+        conditions: &[&str],
+        order_by: &str,
+        values: Vec<Value>,
+        limit: usize,
+    ) -> Result<Vec<PhpArray>> {
+        let connection = self.connection;
+        let mut query_builder = connection.create_query_builder("m");
+        query_builder.r#where("m.queue_name = ?");
+        query_builder.and_where("m.available_at <= ?");
+        query_builder.and_where("m.id <= ?");
+        let mut parameters = vec![
+            Value::from(connection.option("queue_name").as_str()),
+            now.clone().object(),
+            max_id.clone(),
+        ];
+        let mut parameter_types = vec![Types::STRING, Types::DATETIME_IMMUTABLE, Types::BIGINT];
+
+        if delivery_timed_out {
+            query_builder.and_where("m.delivered_at < ?");
+            parameters.push(connection.redeliver_limit(now).object());
+            parameter_types.push(Types::DATETIME_IMMUTABLE);
+        } else if !conditions.contains(&"m.delivered_at IS NULL") {
+            // SQLite sorts the messages that have the same "available_at" unless "delivered_at" is in the ORDER BY and its condition is not written "IS NULL"
+            query_builder.and_where("NOT (m.delivered_at IS NOT NULL)");
+        }
+
+        for condition in conditions {
+            query_builder.and_where(condition);
+        }
+        parameters.extend(values);
+        query_builder.order_by(order_by, None);
+        query_builder.set_max_results(i64::try_from(limit).ok());
+
+        connection
+            .execute_query(
+                &query_builder.get_sql()?,
+                &list(parameters),
+                &types(&parameter_types),
+            )?
+            .fetch_all_associative()
+    }
+
+    /// Makes `rows` the current batch.
+    fn keep(
+        &mut self,
+        now: DateTimeImmutable,
+        max_id: Value,
+        delivery_timed_out: bool,
+        rows: Vec<PhpArray>,
+    ) {
+        let column = |row: &PhpArray, name: &str| get(row, name).cloned().unwrap_or(Value::Null);
+        let last = rows
+            .last()
+            .filter(|_| rows.len() >= LISTING_BATCH_SIZE)
+            .map(|row| Position {
+                available_at: column(row, "available_at"),
+                delivered_at: column(row, "delivered_at"),
+                id: column(row, "id"),
+            });
+        self.rows = rows.into_iter();
+        self.state = BatchState::Reading {
+            now,
+            max_id,
+            delivery_timed_out,
+            last,
+        };
+    }
+}
+
+impl Iterator for Batches<'_> {
+    type Item = Result<PhpArray>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        loop {
+            if let Some(row) = self.rows.next() {
+                return Some(Ok(decode_envelope_headers(row)));
+            }
+
+            match self.read() {
+                Ok(true) => {}
+                Ok(false) => return None,
+                Err(e) => return Some(Err(e)),
+            }
+        }
+    }
+}
+
 /// `filter_var($value, $filter, FILTER_NULL_ON_FAILURE)`, `None` for
 /// `null`.
 fn filter(value: &Value, filter: i64) -> Option<Value> {
@@ -1050,7 +1509,7 @@ fn add_lock_mode(query: &mut dyn QueryBuilderInterface, sql: String) -> String {
     query.for_update(ConflictResolutionMode::SkipLocked);
     match query.get_sql() {
         Ok(sql) => sql,
-        Err(e) if e.is_a(super::dbal::DBAL_EXCEPTION) => fall_back_to_for_update(query, sql),
+        Err(e) if e.is_a(DBAL_EXCEPTION) => fall_back_to_for_update(query, sql),
         Err(_) => sql,
     }
 }
@@ -1071,7 +1530,19 @@ impl ConnectionInterface for Connection {
     }
 
     fn send(&self, body: &PhpString, headers: &Value, delay: i64) -> Result<String> {
-        self.do_send(body, headers, delay)
+        self.do_send(&NewMessage {
+            body: body.clone(),
+            headers: headers.clone(),
+            delay,
+        })
+    }
+
+    fn send_batch(&self, messages: &[(Key, NewMessage)]) -> Result<Vec<(Key, String)>> {
+        self.do_send_batch(messages)
+    }
+
+    fn close_if_disconnected(&self) -> Result<bool> {
+        self.do_close_if_disconnected()
     }
 
     fn get(&self, fetch_size: i64) -> Result<Option<Vec<PhpArray>>> {
@@ -1126,6 +1597,10 @@ impl ConnectionInterface for Connection {
             .into_iter()
             .map(decode_envelope_headers)
             .collect())
+    }
+
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<PhpArray>> + '_> {
+        Box::new(Self::find_all_in_batches(self))
     }
 
     fn find(&self, id: &Value) -> Result<Option<PhpArray>> {

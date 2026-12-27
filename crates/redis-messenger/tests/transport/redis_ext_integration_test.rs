@@ -14,16 +14,18 @@ use std::sync::{Arc, MutexGuard};
 use std::thread::sleep;
 use std::time::Duration;
 
-use php_value::{PhpArray, Value};
+use php_value::{Key, PhpArray, Value};
 use rstest::rstest;
 use symfony_messenger::Envelope;
+use symfony_messenger::exception::{BatchSendFailedException, downcast};
+use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::CloseableTransportInterface;
 use symfony_messenger::transport::receiver::{ListableReceiverInterface, ReceiverInterface};
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_redis_messenger::transport::{
-    Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis, RedisClient,
-    RedisReceivedStamp, RedisReceiver, RedisResult, RedisTransport,
+    AddCommand, Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis,
+    RedisClient, RedisReceivedStamp, RedisReceiver, RedisResult, RedisTransport,
 };
 
 use crate::support::{
@@ -297,6 +299,14 @@ impl RedisClient for PartialRedis {
 
     fn xrange(&self, key: &str, start: &str, end: &str, count: Option<i64>) -> RedisResult<Value> {
         self.real.xrange(key, start, end, count)
+    }
+
+    fn xrevrange(&self, key: &str, end: &str, start: &str, count: i64) -> RedisResult<Value> {
+        self.real.xrevrange(key, end, start, count)
+    }
+
+    fn pipeline(&self, commands: &[AddCommand]) -> RedisResult<Option<Vec<RedisResult<Value>>>> {
+        self.real.pipeline(commands)
     }
 
     fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {
@@ -991,6 +1001,33 @@ fn testItProperlyHandlesEmptyMessages() {
 }
 
 #[test]
+fn testItConsumesEntriesAddedWithARawXadd() {
+    let Some(ctx) = set_up() else { return };
+    raw(
+        &ctx.redis,
+        "messages",
+        "XADD",
+        &[
+            Value::from("messages"),
+            Value::from("*"),
+            Value::from("body"),
+            Value::from("{\"message\": \"Hi\"}"),
+            Value::from("headers"),
+            Value::from(json_encode(&dummy_headers()).as_str()),
+        ],
+    );
+
+    let receiver = RedisReceiver::new(
+        Arc::clone(&ctx.connection) as Arc<dyn ConnectionInterface>,
+        Some(default_serializer()),
+    );
+    let envelopes = receiver.get(None).unwrap();
+
+    assert_eq!(1, envelopes.len());
+    assert_object_equals(&dummy("Hi"), envelopes[0].get_message());
+}
+
+#[test]
 fn testTheExtensionDoesNotUnserializeEntries() {
     let Some(ctx) = set_up() else { return };
     let message = json_encode(&map(vec![
@@ -1138,6 +1175,180 @@ fn testPendingMessagesAreNotReturnedAsDuplicatesBeforeAck() {
     ctx.connection.ack(&first_id(msg3.as_ref())).unwrap();
 
     assert!(get(&ctx.connection).is_none());
+}
+
+/// The client, the connection and the transport of the batch tests.
+/// Upstream's `finally` is [`Drop`].
+struct Batch {
+    redis: Arc<PhpRedis>,
+    connection: Arc<Connection>,
+    transport: RedisTransport,
+    _context: Context,
+}
+
+impl Drop for Batch {
+    fn drop(&mut self) {
+        let _ = self
+            .redis
+            .unlink(&["messenger-batch", "messenger-batch__queue"]);
+    }
+}
+
+fn batch() -> Option<Batch> {
+    let context = set_up()?;
+    let redis = create_redis_client();
+    let connection = Arc::new(
+        Connection::from_dsn(
+            "redis://localhost/messenger-batch",
+            &PhpArray::new(),
+            Some(client(&redis)),
+        )
+        .unwrap(),
+    );
+    connection.cleanup().unwrap();
+    let transport = RedisTransport::new(
+        Arc::clone(&connection) as Arc<dyn ConnectionInterface>,
+        Some(default_serializer()),
+    );
+    Some(Batch {
+        redis,
+        connection,
+        transport,
+        _context: context,
+    })
+}
+
+/// `a`, `b` (delayed) and `c`.
+fn batch_envelopes() -> KeyedEnvelopes {
+    vec![
+        (Key::from("a"), Envelope::new(dummy("Hi1"), Vec::new())),
+        (
+            Key::from("b"),
+            Envelope::new(dummy("Hi2"), vec![stamp(DelayStamp::new(60000))]),
+        ),
+        (Key::from("c"), Envelope::new(dummy("Hi3"), Vec::new())),
+    ]
+}
+
+fn transport_id(envelope: &Envelope) -> String {
+    string_of(
+        envelope
+            .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+            .expect("a TransportMessageIdStamp")
+            .get_id(),
+    )
+}
+
+fn received_id(envelope: &Envelope) -> String {
+    envelope
+        .last_of::<RedisReceivedStamp>(RedisReceivedStamp::CLASS)
+        .expect("a RedisReceivedStamp")
+        .get_id()
+        .to_owned()
+}
+
+fn batch_keys(envelopes: &KeyedEnvelopes) -> Vec<Key> {
+    envelopes.iter().map(|(key, _)| key.clone()).collect()
+}
+
+#[test]
+fn testSendBatch() {
+    let Some(batch) = batch() else { return };
+
+    let sent = batch.transport.send_batch(batch_envelopes()).unwrap();
+
+    assert_eq!(["a", "b", "c"].map(Key::from).to_vec(), batch_keys(&sent));
+
+    let received = batch.transport.get(Some(3)).unwrap();
+
+    assert_eq!(2, received.len());
+    assert_object_equals(&dummy("Hi1"), received[0].get_message());
+    assert_eq!(transport_id(&sent[0].1), received_id(&received[0]));
+    assert_object_equals(&dummy("Hi3"), received[1].get_message());
+    assert_eq!(transport_id(&sent[2].1), received_id(&received[1]));
+
+    let delayed = raw(
+        &batch.redis,
+        "messenger-batch__queue",
+        "ZRANGEBYSCORE",
+        &[
+            Value::from("messenger-batch__queue"),
+            Value::from("-inf"),
+            Value::from("+inf"),
+        ],
+    );
+    let Value::Array(delayed) = delayed else {
+        panic!("a list of delayed messages")
+    };
+
+    assert_eq!(1, delayed.len());
+    let json = string_of(delayed.first().expect("a delayed message").1);
+    let Ok(Value::Array(delayed)) = php_value::json::decode_assoc(json.as_bytes(), 512, false)
+    else {
+        panic!("a JSON object")
+    };
+    assert_eq!(
+        Some(&Value::from(transport_id(&sent[1].1).as_str())),
+        delayed.get(&Key::from("uniqid"))
+    );
+}
+
+#[test]
+fn testSendBatchTellsWhichMessagesWereSent() {
+    let Some(batch) = batch() else { return };
+    batch
+        .redis
+        .inner()
+        .set(b"messenger-batch__queue", b"not a sorted set")
+        .unwrap();
+
+    let e = batch
+        .transport
+        .send_batch(batch_envelopes())
+        .expect_err("An exception should have been thrown.");
+    let e = downcast::<BatchSendFailedException>(&e).expect("a BatchSendFailedException");
+
+    assert_eq!(
+        ["a", "c"].map(Key::from).to_vec(),
+        batch_keys(&e.get_envelopes().to_vec())
+    );
+    assert_eq!(1, e.get_exceptions().len());
+    assert_eq!(Key::from("b"), e.get_exceptions()[0].0);
+    assert!(e.get_exceptions()[0].1.is_a(TRANSPORT));
+    assert_eq!(
+        e.get_envelopes()
+            .iter()
+            .map(|(_, envelope)| transport_id(envelope))
+            .collect::<Vec<_>>(),
+        batch
+            .connection
+            .find_all(None)
+            .unwrap()
+            .iter()
+            .map(|message| string_of(&message.id))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn testTheTransportConnectsAgainAfterBeingClosed() {
+    let Some(ctx) = set_up() else { return };
+    let connection = Arc::new(Connection::from_dsn(&ctx.dsn, &PhpArray::new(), None).unwrap());
+    let transport = RedisTransport::new(
+        Arc::clone(&connection) as Arc<dyn ConnectionInterface>,
+        Some(default_serializer()),
+    );
+    transport
+        .send(Envelope::new(dummy("Hi"), Vec::new()))
+        .unwrap();
+    assert!(connection.properties().has_redis);
+
+    transport.close().unwrap();
+    assert!(!connection.properties().has_redis);
+
+    let received = transport.get(None).unwrap();
+    assert_eq!(1, received.len());
+    assert_object_equals(&dummy("Hi"), received[0].get_message());
 }
 
 #[test]

@@ -44,7 +44,7 @@ use symfony_http_kernel::profiler::services::{
     LATE_COLLECTOR, collector_value, register_collector_class,
 };
 use symfony_http_kernel::services::{
-    ErrorRendererObject, add_static, arc_of, renderer_debug, renderer_debug_value,
+    ErrorRendererObject, UriSignerObject, add_static, arc_of, renderer_debug, renderer_debug_value,
 };
 use symfony_mime::dependency_injection::mailer_objects::{
     BodyRendererObject, HTML_TO_TEXT_CONVERTER_INTERFACE, converter_of,
@@ -239,6 +239,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
     register_web_link_and_stopwatch(registry);
     register_body_renderer(registry);
+    register_http_foundation(registry);
+    add(registry, AppVariable::CLASS, |_| {
+        Ok(Value::Object(Arc::new(AppVariable::new())))
+    });
+    crate::form_services::register_classes(registry);
+}
+
+/// `twig.extension.httpfoundation` (`new HttpFoundationExtension($urlHelper,
+/// $uriSigner)`).
+fn register_http_foundation(registry: &mut ClassRegistry) {
     add(registry, HttpFoundationExtension::CLASS, |arguments| {
         let given = argument(arguments, 0, "urlHelper")
             .cloned()
@@ -252,19 +262,29 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 &given,
             ));
         };
+        let uri_signer = match argument(arguments, 1, "uriSigner") {
+            None | Some(Value::Null) => None,
+            Some(given) => Some(UriSignerObject::of(given).ok_or_else(|| {
+                type_error(
+                    HttpFoundationExtension::CLASS,
+                    1,
+                    "uriSigner",
+                    "?Symfony\\Component\\HttpFoundation\\UriSigner",
+                    given,
+                )
+            })?),
+        };
         Ok(ExtensionObject::value(
             HttpFoundationExtension::CLASS,
             move || {
-                let extension: Rc<dyn Extension> =
-                    Rc::new(HttpFoundationExtension::new(helper.clone()));
+                let extension: Rc<dyn Extension> = Rc::new(
+                    HttpFoundationExtension::new(helper.clone())
+                        .with_uri_signer(uri_signer.clone()),
+                );
                 Ok(extension)
             },
         ))
     });
-    add(registry, AppVariable::CLASS, |_| {
-        Ok(Value::Object(Arc::new(AppVariable::new())))
-    });
-    crate::form_services::register_classes(registry);
 }
 
 /// The `twig.runtime.httpkernel` service (`new
@@ -384,20 +404,20 @@ fn register_serializer(registry: &mut ClassRegistry) {
             .cloned()
             .unwrap_or_default();
         let serializer = symfony_serializer::component_object::ComponentObject::of(&given)
-            .filter(|c| c.as_serializer().is_some())
+            .filter(|c| c.as_serializer().is_some() || c.as_normalizer().is_some())
             .ok_or_else(|| {
                 type_error(
                     SerializerRuntime::CLASS,
                     0,
                     "serializer",
-                    "Symfony\\Component\\Serializer\\SerializerInterface",
+                    "Symfony\\Component\\Serializer\\SerializerInterface|Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface",
                     &given,
                 )
             })?;
         Ok(RuntimeObject::value(SerializerRuntime::CLASS, move || {
             let runtime: twig::runtime_loader::Runtime =
                 Rc::new(SerializerRuntime::new(serializer.clone()).ok_or_else(|| {
-                    twig::Error::logic("The serializer is not a SerializerInterface.")
+                    twig::Error::logic("The serializer is neither a SerializerInterface nor a NormalizerInterface.")
                 })?);
             Ok(runtime)
         }))

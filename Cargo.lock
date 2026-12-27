@@ -6361,10 +6361,10 @@ version = "0.1.0"
 dependencies = [
  "async-aws-core",
  "async-aws-sqs",
+ "getrandom 0.4.4",
  "php2rs-php-fig-log",
  "php2rust-value",
  "rstest",
- "sha1 0.11.0",
  "symfony-error-handler",
  "symfony-http-client",
  "symfony-messenger",
@@ -6372,13 +6372,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-amp-sql-messenger"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rust-doctrine-dbal",
+ "php2rust-value",
+ "rstest",
+ "symfony-error-handler",
+ "symfony-messenger",
+]
+
+[[package]]
 name = "symfony-amqp-messenger"
 version = "0.1.0"
 dependencies = [
  "lapin",
+ "php2rs-rustfony-console",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rust-value",
  "rstest",
+ "symfony-amqp-messenger",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-messenger",
@@ -6832,6 +6846,7 @@ dependencies = [
 name = "symfony-doctrine-messenger"
 version = "0.1.0"
 dependencies = [
+ "getrandom 0.4.4",
  "php2rs-php-fig-log",
  "php2rs-rustfony-clock",
  "php2rust-doctrine-dbal",
@@ -7953,6 +7968,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "symfony-mongodb-messenger"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rs-rustfony-clock",
+ "php2rs-rustfony-console",
+ "php2rust-value",
+ "rstest",
+ "symfony-messenger",
+ "symfony-mongodb-messenger",
+ "symfony-php-mongodb",
+]
+
+[[package]]
 name = "symfony-monolog-bridge"
 version = "0.1.0"
 dependencies = [
@@ -8157,6 +8186,9 @@ dependencies = [
 [[package]]
 name = "symfony-php-mongodb"
 version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+]
 
 [[package]]
 name = "symfony-php-pdo"
@@ -9133,6 +9165,7 @@ name = "symfony-twig-bridge"
 version = "0.1.0"
 dependencies = [
  "encoding_rs",
+ "getrandom 0.4.4",
  "php2rs-rustfony-console",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-emoji",

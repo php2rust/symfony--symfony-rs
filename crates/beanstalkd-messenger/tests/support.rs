@@ -658,6 +658,8 @@ impl ConnectionInterface for MockConnection {
         headers: &PhpArray,
         delay: i64,
         priority: Option<i64>,
+        tube: Option<&str>,
+        keep_headers: bool,
     ) -> Result<String> {
         self.mock
             .call(
@@ -667,6 +669,8 @@ impl ConnectionInterface for MockConnection {
                     Value::Array(headers.clone()),
                     Value::Int(delay),
                     priority.map_or(Value::Null, Value::Int),
+                    tube.map_or(Value::Null, Value::from),
+                    Value::Bool(keep_headers),
                 ],
             )
             .map(|value| string_of(&value))
@@ -707,6 +711,10 @@ impl ConnectionInterface for MockConnection {
         self.mock
             .call("getMessageCount", &[])
             .map(|value| php_value::ops::to_int(&value))
+    }
+
+    fn close(&self) {
+        let _ = self.mock.call("close", &[]);
     }
 
     fn get_message_priority(&self, id: &str) -> Result<i64> {

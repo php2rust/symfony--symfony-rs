@@ -13,16 +13,20 @@ use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::receiver::{
-    KeepaliveReceiverInterface, ListableReceiverInterface, MessageCountAwareInterface,
-    ReceiverInterface,
+    KeepaliveReceiverInterface, LazyEnvelopes, ListableReceiverInterface,
+    MessageCountAwareInterface, ReceiverInterface,
 };
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
 use super::connection::{ConnectionInterface, string_of, transport, wrap, wrap_dbal};
-use super::dbal::{DBAL_EXCEPTION, RETRYABLE_EXCEPTION};
+use super::dbal::{CONNECTION_LOST, DBAL_EXCEPTION, RETRYABLE_EXCEPTION};
 use super::doctrine_received_stamp::DoctrineReceivedStamp;
 
 const MAX_RETRIES: u32 = 3;
+/// How long, in seconds, `ack()` and `reject()` wait for a lost connection
+/// to come back: less than the 10 seconds supervisor gives a worker to stop
+/// by default.
+const RECONNECT_TIMEOUT: f64 = 5.0;
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
 const MESSAGE_DECODING_FAILED_EXCEPTION: &str =
     "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException";
@@ -127,33 +131,35 @@ impl DoctrineReceiver {
     }
 
     /// `withRetryableExceptionRetry($callable)`.
-    fn with_retryable_exception_retry(callable: &dyn Fn() -> Result<()>) -> Result<()> {
+    fn with_retryable_exception_retry(&self, callable: &dyn Fn() -> Result<()>) -> Result<()> {
         let mut delay: i64 = 100;
         let multiplier = 2;
         let jitter_factor = 0.1;
         let mut retries = 0;
+        let mut reconnected = false;
 
         loop {
             let Err(exception) = callable() else {
                 return Ok(());
             };
 
-            let retryable = exception.is_a(RETRYABLE_EXCEPTION);
             let transport_exception = exception.is_a(TRANSPORT_EXCEPTION);
-            if !retryable && !transport_exception {
-                return Err(wrap_dbal(exception));
-            }
             // Connection::ack() and reject() wrap DBAL exceptions in a TransportException
-            if transport_exception
-                && !exception
-                    .previous()
-                    .is_some_and(|previous| previous.is_a(RETRYABLE_EXCEPTION))
-            {
+            let dbal_exception = if transport_exception {
+                exception.previous()
+            } else if exception.is_a(DBAL_EXCEPTION) {
+                Some(Arc::clone(&exception))
+            } else {
                 return Err(exception);
-            }
+            };
+            let retryable = dbal_exception
+                .as_ref()
+                .is_some_and(|e| e.is_a(RETRYABLE_EXCEPTION));
 
-            retries += 1;
-            if retries <= MAX_RETRIES {
+            if retryable {
+                retries += 1;
+            }
+            if retryable && retries <= MAX_RETRIES {
                 delay *= multiplier;
 
                 #[expect(
@@ -168,12 +174,52 @@ impl DoctrineReceiver {
                 continue;
             }
 
+            // Losing an acknowledgement or a rejection to a database restart would get the message redelivered and handled again
+            if !retryable
+                && !reconnected
+                && let Some(dbal_exception) = dbal_exception.filter(|e| e.is_a(DBAL_EXCEPTION))
+                && self.wait_for_reconnection(&dbal_exception)?
+            {
+                reconnected = true;
+
+                continue;
+            }
+
             return Err(if transport_exception {
                 exception
             } else {
                 wrap(exception)
             });
         }
+    }
+
+    /// `waitForReconnection($exception)`: waits for the database to come
+    /// back, up to the timeout, and tells whether the failed call can be
+    /// replayed.
+    fn wait_for_reconnection(&self, exception: &Throwable) -> Result<bool> {
+        let deadline = php_value::clock::microtime() + RECONNECT_TIMEOUT;
+        let mut attempts = 0;
+
+        while self.connection.close_if_disconnected()? {
+            if php_value::clock::microtime() >= deadline {
+                return Ok(false);
+            }
+
+            sleep(1);
+            attempts += 1;
+        }
+
+        // The database answered at once: replay the call only if DBAL already closed the lost connection
+        Ok(0 < attempts || exception.is_a(CONNECTION_LOST))
+    }
+}
+
+/// `sleep($seconds)`, under the mocked clock too.
+fn sleep(seconds: u32) {
+    if php_value::clock::is_mocked() {
+        php_value::clock::sleep(i64::from(seconds));
+    } else {
+        std::thread::sleep(Duration::from_secs(u64::from(seconds)));
     }
 }
 
@@ -197,7 +243,12 @@ impl ReceiverInterface for DoctrineReceiver {
 
                 return Ok(Vec::new());
             }
-            Err(exception) if exception.is_a(DBAL_EXCEPTION) => return Err(wrap(exception)),
+            Err(exception) if exception.is_a(DBAL_EXCEPTION) => {
+                // Closing a lost connection lets the next call open a fresh one, instead of failing on the dead one
+                self.connection.close_if_disconnected()?;
+
+                return Err(wrap(exception));
+            }
             Err(exception) => return Err(exception),
         };
 
@@ -212,7 +263,7 @@ impl ReceiverInterface for DoctrineReceiver {
     }
 
     fn ack(&self, envelope: &Envelope) -> Result<()> {
-        Self::with_retryable_exception_retry(&|| {
+        self.with_retryable_exception_retry(&|| {
             self.connection
                 .ack(&Self::find_doctrine_received_stamp_id(envelope)?)
                 .map(|_| ())
@@ -220,7 +271,7 @@ impl ReceiverInterface for DoctrineReceiver {
     }
 
     fn reject(&self, envelope: &Envelope) -> Result<()> {
-        Self::with_retryable_exception_retry(&|| {
+        self.with_retryable_exception_retry(&|| {
             self.connection
                 .reject(&Self::find_doctrine_received_stamp_id(envelope)?)
                 .map(|_| ())
@@ -255,12 +306,25 @@ impl MessageCountAwareInterface for DoctrineReceiver {
 
 impl ListableReceiverInterface for DoctrineReceiver {
     fn all(&self, limit: Option<i64>) -> Result<Vec<Envelope>> {
-        let doctrine_envelopes = self.connection.find_all(limit).map_err(wrap_dbal)?;
+        self.all_lazily(limit).collect()
+    }
 
-        doctrine_envelopes
-            .iter()
-            .map(|data| self.create_envelope_from_data(data))
-            .collect()
+    fn all_lazily(&self, limit: Option<i64>) -> LazyEnvelopes<'_> {
+        if limit.is_none() {
+            return Box::new(
+                self.connection
+                    .find_all_in_batches()
+                    .map(|data| self.create_envelope_from_data(&data.map_err(wrap_dbal)?)),
+            );
+        }
+
+        match self.connection.find_all(limit).map_err(wrap_dbal) {
+            Ok(rows) => Box::new(
+                rows.into_iter()
+                    .map(|data| self.create_envelope_from_data(&data)),
+            ),
+            Err(e) => Box::new(std::iter::once(Err(e))),
+        }
     }
 
     fn find(&self, id: &Value) -> Result<Option<Envelope>> {

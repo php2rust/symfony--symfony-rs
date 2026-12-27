@@ -1,14 +1,18 @@
-# symfony/beanstalkd-messenger at ebaa7439ec394fef70cf73655769d881433bdd75: upstream test	method	status	rust test
+# symfony/beanstalkd-messenger at 757a5bdd5148585b8df73410ac9a7c43c4bfbc7a: upstream test	method	status	rust test
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsEmptyArrayIfThereAreNoMessages	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsEmptyArrayIfThereAreNoMessages
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsSerializedEnvelopeWhenDecodingFails	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsSerializedEnvelopeWhenDecodingFails
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsTheDecodedMessageToTheHandler	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsTheDecodedMessageToTheHandler
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testKeepalive	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testKeepalive
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testReject	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testReject
 Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testSend	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testSend
+Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testSendKeepsTheHeadersOfRedeliveredMessagesOnly	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testSendKeepsTheHeadersOfRedeliveredMessagesOnly
 Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testSendWithDelay	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testSendWithDelay
 Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testSendWithPriority	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testSendWithPriority
+Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testSendWithSpecificTubeName	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testSendWithSpecificTubeName
+Tests/Transport/BeanstalkdSenderTest.php	BeanstalkdSenderTest::testTubeStampIsKeptByAnOutbox	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_sender_test.rs::testTubeStampIsKeptByAnOutbox
 Tests/Transport/BeanstalkdTransportFactoryTest.php	BeanstalkdTransportFactoryTest::testCreateTransport	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_factory_test.rs::testCreateTransport
 Tests/Transport/BeanstalkdTransportFactoryTest.php	BeanstalkdTransportFactoryTest::testSupports	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_factory_test.rs::testSupports
+Tests/Transport/BeanstalkdTransportTest.php	BeanstalkdTransportTest::testClose	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_test.rs::testClose
 Tests/Transport/BeanstalkdTransportTest.php	BeanstalkdTransportTest::testItIsATransport	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_test.rs::testItIsATransport
 Tests/Transport/BeanstalkdTransportTest.php	BeanstalkdTransportTest::testKeepalive	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_test.rs::testKeepalive
 Tests/Transport/BeanstalkdTransportTest.php	BeanstalkdTransportTest::testReceivesMessages	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_transport_test.rs::testReceivesMessages
@@ -16,6 +20,7 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testAck	ported	crates/beansta
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckOnReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testAckOnReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckOnReconnectWhenTheJobHasBeenReservedByAnotherConsumer	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testAckOnReconnectWhenTheJobHasBeenReservedByAnotherConsumer
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckWhenABeanstalkdExceptionOccurs	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testAckWhenABeanstalkdExceptionOccurs
+Tests/Transport/ConnectionTest.php	ConnectionTest::testCloseDisconnectsAndTheNextCommandsUseAndWatchTheTubeAgain	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testCloseDisconnectsAndTheNextCommandsUseAndWatchTheTubeAgain
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsn	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testFromDsn
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnOptionsArrayWinsOverOptionsFromDsn	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testFromDsnOptionsArrayWinsOverOptionsFromDsn
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithInvalidOptions	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testFromDsnWithInvalidOptions
@@ -28,6 +33,8 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testGetOnReconnect	ported	cra
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetWhenABeanstalkdExceptionOccurs	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testGetWhenABeanstalkdExceptionOccurs
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetWhenTheJobIsNotAMessengerEnvelope	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testGetWhenTheJobIsNotAMessengerEnvelope
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetWhenThereIsNoJobInTheTube	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testGetWhenThereIsNoJobInTheTube
+Tests/Transport/ConnectionTest.php	ConnectionTest::testGetWithBodyOnlyReadsTheHeadersOfRetries	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testGetWithBodyOnlyReadsTheHeadersOfRetries
+Tests/Transport/ConnectionTest.php	ConnectionTest::testGetWithBodyOnlyReturnsTheJobAsTheBodyOfTheMessage	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testGetWithBodyOnlyReturnsTheJobAsTheBodyOfTheMessage
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItDispatchesTheSignalsRaisedWhileACommandIsInFlight	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItRestoresSignalDispatchingWhenACommandThrows	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItThrowsAnExceptionIfAnExtraOptionIsDefined	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testItThrowsAnExceptionIfAnExtraOptionIsDefined
@@ -52,7 +59,11 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testRejectWithBuryOnReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSend	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSend
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendAfterAFailedReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendAfterAFailedReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendOnReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendOnReconnect
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendToAnotherTube	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendToAnotherTube
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendToAnotherTubeOnReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendToAnotherTubeOnReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWhenABeanstalkdExceptionOccurs	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWhenABeanstalkdExceptionOccurs
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithBodyOnlyPutsOnlyTheBodyInTheJob	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithBodyOnlyPutsOnlyTheBodyInTheJob
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithBodyOnlyPutsTheHeadersInTheJobWhenAskedToKeepThem	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithBodyOnlyPutsTheHeadersInTheJobWhenAskedToKeepThem
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithPriority	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithPriority
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithRoundedDelay	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithRoundedDelay
 Tests/Transport/ConnectionTest.php	ConnectionTest::testTheKeepaliveRaisedWhileACommandIsInFlightIsSentAfterIt	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	

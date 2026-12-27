@@ -5,32 +5,27 @@
 //!
 //! Upstream: symfony/doctrine-messenger Tests/Transport/DoctrineIntegrationTest.php
 
-use std::sync::Arc;
+use std::ops::RangeInclusive;
+use std::sync::{Arc, Mutex};
 
 use php_value::date_create::date_create;
 use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{PhpArray, Value};
-use php2rust_doctrine_dbal::schema::{AbstractSchemaManager, DefaultSchemaManagerFactory};
-use php2rust_doctrine_dbal::tools::DsnParser;
-use php2rust_doctrine_dbal::{Configuration, DriverManager, ParameterTypes};
+use php_value::{Key, PhpArray, Value};
+use php2rust_doctrine_dbal::ParameterTypes;
+use php2rust_doctrine_dbal::schema::AbstractSchemaManager;
+use symfony_doctrine_messenger::transport::connection::NewMessage;
 use symfony_doctrine_messenger::transport::dbal::run;
 use symfony_doctrine_messenger::transport::{Connection, ConnectionInterface, DbalConnection};
 
-use crate::support::{dummy_headers, json_encode, list_of, map, string_of};
+use crate::support::{
+    count_inserts, driver_connection, dummy_headers, from_now, json_encode, list_of, map, string_of,
+};
 
 type DbalConn = php2rust_doctrine_dbal::Connection;
 
 /// `setUp()`: the DBAL connection and the transport's connection on it.
 fn set_up() -> (Arc<DbalConn>, Connection) {
-    let dsn = std::env::var("MESSENGER_DOCTRINE_DSN")
-        .unwrap_or_else(|_| "pdo-sqlite://:memory:".to_owned());
-    let params = DsnParser::new([("sqlite", "pdo_sqlite")])
-        .parse(dsn.as_bytes())
-        .unwrap();
-    let mut config = Configuration::new();
-    config.set_schema_manager_factory(Arc::new(DefaultSchemaManagerFactory));
-
-    let driver_connection = Arc::new(DriverManager::get_connection(params, Some(config)).unwrap());
+    let driver_connection = driver_connection(None);
     let connection = Connection::new(
         PhpArray::new(),
         Arc::clone(&driver_connection) as Arc<dyn DbalConnection>,
@@ -45,13 +40,6 @@ fn utc() -> TimeZone {
 /// `new \DateTimeImmutable($text, new \DateTimeZone('UTC'))`.
 fn date(text: &str) -> DateTimeImmutable {
     date_create(text.as_bytes(), Some(utc())).unwrap().unwrap()
-}
-
-/// `new \DateTimeImmutable('now + <seconds> seconds', new \DateTimeZone('UTC'))`
-/// (the relative formats of the tests: `+1 minute`, `now -2 hours`...).
-fn from_now(seconds: i64) -> DateTimeImmutable {
-    let now = DateTimeImmutable::now(utc());
-    DateTimeImmutable::from_timestamp(now.timestamp() + seconds, now.microsecond(), utc())
 }
 
 /// A date of the tests: a relative one, or one `date_create()` reads.
@@ -374,4 +362,281 @@ fn testSetupReplacesTheIndexesOfATableCreatedBeforeTheCompositeIndex() {
     connection.setup().unwrap();
 
     assert_eq!(composite_index, list_index_names(&driver));
+}
+
+/// `[$body, $headers, $delay]` of a batch.
+fn new_message(body: impl Into<String>, headers: Value, delay: i64) -> NewMessage {
+    NewMessage {
+        body: body.into().into(),
+        headers,
+        delay,
+    }
+}
+
+fn no_headers() -> Value {
+    Value::Array(PhpArray::new())
+}
+
+#[test]
+fn testDatesAreComputedFromNow() {
+    let _clock = php_value::clock::mock_at(1_000_000_000.5);
+    let (driver, connection) = set_up();
+
+    let id = send_hi(&connection, "{\"message\": \"Hi\"}", 2000);
+    connection
+        .send_batch(&[(
+            Key::Int(0),
+            new_message("{\"message\": \"Hi again\"}", dummy_headers(), 2000),
+        )])
+        .unwrap();
+
+    let dates = crate::support::fetch_first_column(
+        &driver,
+        "SELECT created_at || ' ' || available_at FROM messenger_messages ORDER BY id",
+    );
+    assert_eq!(vec!["2001-09-09 01:46:40 2001-09-09 01:46:43"; 2], dates);
+    assert!(connection.get(1).unwrap().is_none());
+
+    php_value::clock::sleep(3);
+    let next = connection.get(1).unwrap().unwrap();
+    assert_eq!(id, string_of(next[0].get(&"id".into()).unwrap()));
+    let id_value = Value::from(id.as_str());
+    assert_eq!(
+        Some(Value::from("2001-09-09 01:46:43")),
+        delivered_at(&driver, &id_value)
+    );
+
+    php_value::clock::sleep(10);
+    connection.keepalive(&id, None).unwrap();
+    assert_eq!(
+        Some(Value::from("2001-09-09 01:46:53")),
+        delivered_at(&driver, &id_value)
+    );
+}
+
+/// `insertMessages($bodies, $availableAt, $deliveredAt, $queueName)`.
+fn insert_messages(
+    driver: &DbalConn,
+    bodies: RangeInclusive<i64>,
+    available_at: &str,
+    delivered_at: Option<&str>,
+    queue_name: &str,
+) {
+    let available_at = format_date_time(driver, &date_of(available_at));
+    let delivered_at = delivered_at.map_or(Value::Null, |delivered_at| {
+        format_date_time(driver, &date_of(delivered_at))
+    });
+    for body in bodies {
+        let data = map(vec![
+            ("body", Value::from(body.to_string())),
+            ("headers", Value::from("[]")),
+            ("queue_name", Value::from(queue_name)),
+            ("created_at", available_at.clone()),
+            ("available_at", available_at.clone()),
+            ("delivered_at", delivered_at.clone()),
+        ]);
+        run(driver.insert("messenger_messages", &data, &ParameterTypes::new())).unwrap();
+    }
+}
+
+fn body(message: &PhpArray) -> i64 {
+    string_of(message.get(&"body".into()).unwrap())
+        .parse()
+        .unwrap()
+}
+
+/// `array_column(iterator_to_array($this->connection->findAllInBatches(), false), 'body')`.
+fn all_bodies(connection: &Connection) -> Vec<i64> {
+    connection
+        .find_all_in_batches()
+        .map(|message| body(&message.unwrap()))
+        .collect()
+}
+
+#[test]
+fn testFindAllInBatchesListsEachAvailableMessageOnce() {
+    let (driver, connection) = set_up();
+    connection.setup().unwrap();
+    let insert = |bodies, available_at, delivered_at, queue_name| {
+        insert_messages(&driver, bodies, available_at, delivered_at, queue_name);
+    };
+    insert(1..=1100, "2019-03-15 12:30:00", None, "default");
+    insert(1101..=1200, "2019-03-15 12:00:00", None, "default");
+    insert(
+        1201..=1201,
+        "2019-03-15 11:00:00",
+        Some("now -2 hours"),
+        "default",
+    );
+    insert(1202..=1202, "2019-03-15 11:00:00", Some("now"), "default");
+    insert(1203..=1203, "+1 minute", None, "default");
+    insert(1204..=1204, "2019-03-15 11:00:00", None, "other");
+    insert(1205..=1210, "2019-03-15 12:45:00", None, "default");
+
+    let expected: Vec<i64> = (1101..=1200)
+        .chain(1..=1100)
+        .chain(1205..=1210)
+        .chain([1201])
+        .collect();
+    assert_eq!(expected, all_bodies(&connection));
+}
+
+#[test]
+fn testFindAllInBatchesListsTheTimedOutMessagesByDeliveryDate() {
+    let (driver, connection) = set_up();
+    connection.setup().unwrap();
+    let insert = |bodies, available_at, delivered_at| {
+        insert_messages(&driver, bodies, available_at, delivered_at, "default");
+    };
+    let available_at = "2019-03-15 12:00:00";
+    insert(1..=70, available_at, Some("2019-03-15 13:00:03"));
+    insert(71..=220, available_at, Some("2019-03-15 13:00:01"));
+    insert(221..=270, available_at, Some("2019-03-15 13:00:02"));
+    insert(
+        271..=280,
+        "2019-03-15 12:00:01",
+        Some("2019-03-15 13:00:00"),
+    );
+    insert(281..=281, "2019-03-15 12:00:30", None);
+
+    let expected: Vec<i64> = std::iter::once(281)
+        .chain(71..=220)
+        .chain(221..=270)
+        .chain(1..=70)
+        .chain(271..=280)
+        .collect();
+    assert_eq!(expected, all_bodies(&connection));
+}
+
+#[test]
+fn testFindAllInBatchesReadsTheMessagesBatchByBatch() {
+    let (driver, connection) = set_up();
+    connection.setup().unwrap();
+    insert_messages(&driver, 1..=1100, "2019-03-15 12:00:00", None, "default");
+
+    let mut messages = connection.find_all_in_batches();
+    let first = body(&messages.next().unwrap().unwrap());
+    assert_eq!(1, first);
+
+    for deleted in ["50", "130"] {
+        run(driver.delete(
+            "messenger_messages",
+            &map(vec![("body", Value::from(deleted))]),
+            &ParameterTypes::new(),
+        ))
+        .unwrap();
+    }
+    run(driver.update(
+        "messenger_messages",
+        &map(vec![(
+            "delivered_at",
+            format_date_time(&driver, &from_now(0)),
+        )]),
+        &map(vec![("body", Value::from("1050"))]),
+        &ParameterTypes::new(),
+    ))
+    .unwrap();
+    insert_messages(&driver, 1101..=1101, "2019-03-15 12:00:00", None, "default");
+
+    let bodies: Vec<i64> = std::iter::once(first)
+        .chain(messages.map(|message| body(&message.unwrap())))
+        .collect();
+
+    let expected: Vec<i64> = (1..=1100).filter(|id| ![130, 1050].contains(id)).collect();
+    assert_eq!(expected, bodies);
+}
+
+#[test]
+fn testFindAllInBatchesDoesNotListTheMessagesSentDuringTheListing() {
+    let (driver, connection) = set_up();
+    connection.setup().unwrap();
+    let available_at = "2019-03-15 12:00:00";
+    insert_messages(&driver, 1..=150, available_at, None, "default");
+
+    let mut bodies = Vec::new();
+    for message in connection.find_all_in_batches() {
+        let body = body(&message.unwrap());
+        bodies.push(body);
+
+        if 300 == bodies.len() {
+            break;
+        }
+
+        insert_messages(&driver, body..=body, available_at, None, "default");
+    }
+
+    assert_eq!((1..=150).collect::<Vec<i64>>(), bodies);
+}
+
+/// `createLoggedConnection($statements)`.
+fn create_logged_connection() -> (Connection, Arc<Mutex<Vec<String>>>) {
+    let statements = Arc::new(Mutex::new(Vec::new()));
+    let connection = Connection::new(
+        PhpArray::new(),
+        driver_connection(Some(&statements)) as Arc<dyn DbalConnection>,
+    );
+    (connection, statements)
+}
+
+#[test]
+fn testSendBatch() {
+    let (connection, statements) = create_logged_connection();
+    connection.setup().unwrap();
+
+    let message = |body: &str, delay| new_message(body, dummy_headers(), delay);
+    connection
+        .send_batch(&[
+            (Key::from("a"), message("{\"message\": \"a\"}", 0)),
+            (Key::from("b"), message("{\"message\": \"b\"}", 600_000)),
+            (Key::from("c"), message("{\"message\": \"c\"}", 0)),
+        ])
+        .unwrap();
+
+    assert_eq!(1, count_inserts(&statements));
+    assert_eq!(2, connection.get_message_count().unwrap());
+    for expected in ["{\"message\": \"a\"}", "{\"message\": \"c\"}"] {
+        let next = connection.get(1).unwrap().unwrap();
+        assert_eq!(Value::from(expected), body_of(&next, 0));
+    }
+    assert!(connection.get(1).unwrap().is_none());
+}
+
+/// `$bodies` as messages without headers.
+fn batch(bodies: impl IntoIterator<Item = String>) -> Vec<(Key, NewMessage)> {
+    (0..)
+        .map(Key::Int)
+        .zip(
+            bodies
+                .into_iter()
+                .map(|body| new_message(body, no_headers(), 0)),
+        )
+        .collect()
+}
+
+#[test]
+fn testSendBatchSplitsLargeBatches() {
+    let (connection, statements) = create_logged_connection();
+    connection.setup().unwrap();
+
+    let messages = batch(
+        (0..250)
+            .map(|i| format!("{{\"message\": \"{i}\"}}"))
+            .chain(["a".repeat(600_000), "b".repeat(600_000)]),
+    );
+    connection.send_batch(&messages).unwrap();
+
+    assert_eq!(4, count_inserts(&statements));
+    assert_eq!(252, connection.get_message_count().unwrap());
+}
+
+#[test]
+fn testSendBatchSetsUpTheTable() {
+    let (_driver, connection) = set_up();
+    connection
+        .send_batch(&batch(
+            ["a", "b"].map(|text| format!("{{\"message\": \"{text}\"}}")),
+        ))
+        .unwrap();
+
+    assert_eq!(2, connection.get_message_count().unwrap());
 }

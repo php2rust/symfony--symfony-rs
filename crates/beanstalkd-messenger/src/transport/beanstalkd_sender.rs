@@ -9,11 +9,14 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, Value, ops};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
-use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp, stamp};
+use symfony_messenger::stamp::{
+    DelayStamp, ReceivedStamp, RedeliveryStamp, TransportMessageIdStamp, stamp,
+};
 use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
 use super::beanstalkd_priority_stamp::BeanstalkdPriorityStamp;
+use super::beanstalkd_tube_stamp::{BeanstalkdTubeStamp, register_classes};
 use super::connection::ConnectionInterface;
 
 /// Sends messages to a Beanstalkd tube.
@@ -31,6 +34,7 @@ impl BeanstalkdSender {
         connection: Arc<dyn ConnectionInterface>,
         serializer: Option<Arc<dyn SerializerInterface>>,
     ) -> Self {
+        register_classes();
         Self {
             connection,
             serializer: serializer.unwrap_or_else(|| Arc::new(PhpSerializer::new())),
@@ -49,6 +53,12 @@ impl SenderInterface for BeanstalkdSender {
             Some(Value::Array(headers)) => headers.clone(),
             _ => PhpArray::new(),
         };
+        let keep_headers = envelope.last(ReceivedStamp::CLASS).is_some()
+            && envelope.last(RedeliveryStamp::CLASS).is_some();
+
+        let tube = envelope
+            .last_of::<BeanstalkdTubeStamp>(BeanstalkdTubeStamp::CLASS)
+            .map(|stamp| stamp.tube);
         let id = self.connection.send(
             &body,
             &headers,
@@ -58,6 +68,8 @@ impl SenderInterface for BeanstalkdSender {
             envelope
                 .last_of::<BeanstalkdPriorityStamp>(BeanstalkdPriorityStamp::CLASS)
                 .map(|stamp| stamp.priority),
+            tube.as_deref(),
+            keep_headers,
         )?;
 
         Ok(

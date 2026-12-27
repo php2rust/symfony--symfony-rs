@@ -77,3 +77,15 @@ fn testKeepalive() {
         )
         .unwrap();
 }
+
+#[test]
+fn testClose() {
+    let connection = MockConnection::new().on("close", Expect::once());
+    let transport = get_transport(None, Some(connection));
+
+    transport
+        .as_closeable()
+        .expect("a CloseableTransportInterface")
+        .close()
+        .unwrap();
+}

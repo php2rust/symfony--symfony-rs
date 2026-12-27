@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use async_aws_core::exception::Error as AwsError;
-use php_value::{PhpObject, PhpString, Value};
+use php_value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_amazon_sqs_messenger::transport::{
     AmazonSqsReceivedStamp, AmazonSqsReceiver, SqsEnvelope,
 };
@@ -32,6 +32,7 @@ fn create_sqs_envelope() -> SqsEnvelope {
         id: "1".to_owned(),
         body: PhpString::from("{\"message\": \"Hi\"}"),
         headers: map(vec![("type", Value::from(DUMMY_MESSAGE))]),
+        system_attributes: PhpArray::new(),
     }
 }
 
@@ -71,6 +72,7 @@ fn testItReturnsMultipleDecodedMessagesWhenAvailable() {
             id: "2".to_owned(),
             body: PhpString::from("{\"message\": \"Hello\"}"),
             headers: map(vec![("type", Value::from(DUMMY_MESSAGE))]),
+            system_attributes: PhpArray::new(),
         },
     ]);
 
@@ -103,6 +105,7 @@ fn testGetReplacesExistingTransportMessageIdStamps() {
         id: "3".to_owned(),
         body,
         headers: map(vec![]),
+        system_attributes: PhpArray::new(),
     }]);
 
     let receiver = AmazonSqsReceiver::new(connection.connection(), Some(serializer));
@@ -139,6 +142,27 @@ fn testItReturnsSerializedEnvelopeWhenDecodingFails() {
 
     assert_eq!(1, envelopes.len());
     assert!(envelopes[0].get_message().instance_of(DECODING_FAILED));
+}
+
+#[test]
+fn testItPassesSystemAttributesToStamp() {
+    let system_attributes = map(vec![
+        ("ApproximateReceiveCount", Value::from("3")),
+        ("SentTimestamp", Value::from("1638000000000")),
+    ]);
+    let connection = MockConnection::new().with_envelopes(vec![SqsEnvelope {
+        system_attributes: system_attributes.clone(),
+        ..create_sqs_envelope()
+    }]);
+
+    let receiver = AmazonSqsReceiver::new(connection.connection(), Some(create_serializer()));
+    let actual_envelopes = receiver.get(None).unwrap();
+    assert_eq!(1, actual_envelopes.len());
+
+    let stamp = actual_envelopes[0]
+        .last_of::<AmazonSqsReceivedStamp>(AmazonSqsReceivedStamp::CLASS)
+        .unwrap();
+    assert_eq!(&system_attributes, stamp.get_system_attributes());
 }
 
 #[test]

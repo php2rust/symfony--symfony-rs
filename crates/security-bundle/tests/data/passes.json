@@ -12350,10 +12350,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "csrfFieldAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, mixed> $csrfFieldAttr The HTML attributes of the hidden field that contains the CSRF token\n     */",
                     "attributes": []
                 },
                 {
@@ -12388,7 +12400,26 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the relative logout URL for the firewall.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X3BhdGg="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getLogoutUrl",
@@ -12411,7 +12442,176 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the absolute logout URL for the firewall.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X3VybA=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "getLogoutForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form triggering the logout.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X2Zvcm0="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "renderLogoutButton",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "env",
+                            "type": "Twig\\Environment",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "label",
+                            "type": "Stringable|string",
+                            "default": [
+                                "string",
+                                "TG9nIG91dA=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "formAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Renders a form that triggers the logout with a POST.\n     *\n     * @param string|\\Stringable   $label    The label of the button, escaped unless it is a Twig Markup\n     * @param string|null          $key      The firewall key or null to use the current firewall key\n     * @param array<string, mixed> $attr     The HTML attributes of the button\n     * @param array<string, mixed> $formAttr The HTML attributes of the form\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X2J1dHRvbg=="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZl"
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aHRtbA=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [
@@ -12421,6 +12621,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "csrfFieldAttr",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }

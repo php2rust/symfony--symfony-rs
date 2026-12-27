@@ -4816,7 +4816,26 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns the public url/path of an asset.\n     *\n     * If the package used to generate the path is an instance of\n     * UrlPackage, you will always get a URL and not a path.\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXNzZXQ="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getAssetVersion",
@@ -4848,7 +4867,26 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns the version of an asset.\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YXNzZXRfdmVyc2lvbg=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [
@@ -5004,7 +5042,26 @@
                     ],
                     "return": "Symfony\\Component\\ExpressionLanguage\\Expression",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "ZXhwcmVzc2lvbg=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [],
@@ -5600,6 +5657,17 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "uriSigner",
+                            "type": "?Symfony\\Component\\HttpFoundation\\UriSigner",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
@@ -5608,6 +5676,17 @@
                 },
                 {
                     "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getFilters",
                     "returns": null,
                     "visibility": "public",
                     "static": false,
@@ -5636,7 +5715,26 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns the absolute URL for the given absolute or relative path.\n     *\n     * This method returns the path unchanged if no request is available.\n     *\n     * @see Request::getUriForPath()\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YWJzb2x1dGVfdXJs"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "generateRelativePath",
@@ -5657,7 +5755,77 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns a relative path based on the current Request.\n     *\n     * This method returns the path unchanged if no request is available.\n     *\n     * @see Request::getRelativeUriForPath()\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "cmVsYXRpdmVfcGF0aA=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "signUrl",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "expiration",
+                            "type": "DateTimeInterface|DateInterval|int|null",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Signs an absolute URL, e.g. one generated by url() or absolute_url().\n     *\n     * @see UriSigner::sign()\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFilter",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "c2lnbl91cmw="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [
@@ -5667,6 +5835,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\HttpFoundation\\UrlHelper",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "uriSigner",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\HttpFoundation\\UriSigner",
                     "attributes": [],
                     "default": null
                 }
@@ -5867,6 +6044,39 @@
                     "attributes": []
                 },
                 {
+                    "name": "renderHIncludeFragment",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "Symfony\\Component\\HttpKernel\\Controller\\ControllerReference|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "options",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * @internal\n     *\n     * @deprecated since Symfony 8.2, use renderFragment() with the \"esi\" strategy or Symfony UX Turbo instead\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "generateFragmentUri",
                     "returns": null,
                     "visibility": "public",
@@ -5974,10 +6184,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "csrfFieldAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, mixed> $csrfFieldAttr The HTML attributes of the hidden field that contains the CSRF token\n     */",
                     "attributes": []
                 },
                 {
@@ -6012,7 +6234,26 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the relative logout URL for the firewall.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X3BhdGg="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getLogoutUrl",
@@ -6035,7 +6276,176 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Generates the absolute logout URL for the firewall.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     */",
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X3VybA=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "getLogoutForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form triggering the logout.\n     *\n     * @param string|null $key The firewall key or null to use the current firewall key\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X2Zvcm0="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "renderLogoutButton",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "env",
+                            "type": "Twig\\Environment",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "label",
+                            "type": "Stringable|string",
+                            "default": [
+                                "string",
+                                "TG9nIG91dA=="
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "key",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "formAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Renders a form that triggers the logout with a POST.\n     *\n     * @param string|\\Stringable   $label    The label of the button, escaped unless it is a Twig Markup\n     * @param string|null          $key      The firewall key or null to use the current firewall key\n     * @param array<string, mixed> $attr     The HTML attributes of the button\n     * @param array<string, mixed> $formAttr The HTML attributes of the form\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "bG9nb3V0X2J1dHRvbg=="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZl"
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aHRtbA=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [
@@ -6045,6 +6455,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "csrfFieldAttr",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -6139,7 +6558,57 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "cGF0aA=="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZlQ2FsbGJhY2s="
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "U3ltZm9ueVxCcmlkZ2VcVHdpZ1xFeHRlbnNpb25cUm91dGluZ0V4dGVuc2lvbg=="
+                                                    ]
+                                                ],
+                                                [
+                                                    [
+                                                        "int",
+                                                        1
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aXNVcmxHZW5lcmF0aW9uU2FmZQ=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getUrl",
@@ -6184,13 +6653,63 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "dXJs"
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZlQ2FsbGJhY2s="
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "U3ltZm9ueVxCcmlkZ2VcVHdpZ1xFeHRlbnNpb25cUm91dGluZ0V4dGVuc2lvbg=="
+                                                    ]
+                                                ],
+                                                [
+                                                    [
+                                                        "int",
+                                                        1
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aXNVcmxHZW5lcmF0aW9uU2FmZQ=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "isUrlGenerationSafe",
                     "returns": null,
                     "visibility": "public",
-                    "static": false,
+                    "static": true,
                     "abstract": false,
                     "parameters": [
                         {
@@ -6262,10 +6781,22 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "csrfFieldAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, mixed> $csrfFieldAttr The HTML attributes of the hidden field that contains the CSRF token\n     */",
                     "attributes": []
                 },
                 {
@@ -6320,7 +6851,26 @@
                     ],
                     "return": "bool",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aXNfZ3JhbnRlZA=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getAccessDecision",
@@ -6363,7 +6913,26 @@
                     ],
                     "return": "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YWNjZXNzX2RlY2lzaW9u"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "isGrantedForUser",
@@ -6374,7 +6943,7 @@
                     "parameters": [
                         {
                             "name": "user",
-                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -6426,7 +6995,26 @@
                     ],
                     "return": "bool",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aXNfZ3JhbnRlZF9mb3JfdXNlcg=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getAccessDecisionForUser",
@@ -6437,7 +7025,7 @@
                     "parameters": [
                         {
                             "name": "user",
-                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -6478,7 +7066,26 @@
                     ],
                     "return": "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecision",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "YWNjZXNzX2RlY2lzaW9uX2Zvcl91c2Vy"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getImpersonateExitUrl",
@@ -6501,7 +7108,26 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9leGl0X3VybA=="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getImpersonateExitPath",
@@ -6524,7 +7150,26 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9leGl0X3BhdGg="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getImpersonateUrl",
@@ -6541,11 +7186,41 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl91cmw="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getImpersonatePath",
@@ -6562,11 +7237,356 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9wYXRo"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "getImpersonateForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "identifier",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form triggering the impersonation.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9mb3Jt"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "getImpersonateExitForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the action and the hidden fields of a form exiting the impersonation, the action being empty when the user is not impersonating anyone.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9leGl0X2Zvcm0="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "renderImpersonateButton",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "env",
+                            "type": "Twig\\Environment",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "label",
+                            "type": "Stringable|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "identifier",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "formAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Renders a form that triggers the impersonation with a POST, or nothing when no form can be built.\n     *\n     * @param string|\\Stringable   $label    The label of the button, escaped unless it is a Twig Markup\n     * @param array<string, mixed> $attr     The HTML attributes of the button\n     * @param array<string, mixed> $formAttr The HTML attributes of the form\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9idXR0b24="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZl"
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aHRtbA=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "name": "renderImpersonateExitButton",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "env",
+                            "type": "Twig\\Environment",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "label",
+                            "type": "Stringable|string",
+                            "default": [
+                                "string",
+                                "RXhpdCBpbXBlcnNvbmF0aW9u"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "targetUri",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "formAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Renders a form that exits the impersonation with a POST, or nothing when the user is not impersonating anyone.\n     *\n     * @param string|\\Stringable   $label    The label of the button, escaped unless it is a Twig Markup\n     * @param array<string, mixed> $attr     The HTML attributes of the button\n     * @param array<string, mixed> $formAttr The HTML attributes of the form\n     */",
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFunction",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "aW1wZXJzb25hdGlvbl9leGl0X2J1dHRvbg=="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "string",
+                                            "aXNTYWZl"
+                                        ],
+                                        [
+                                            "array",
+                                            [
+                                                [
+                                                    [
+                                                        "int",
+                                                        0
+                                                    ],
+                                                    [
+                                                        "string",
+                                                        "aHRtbA=="
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "getFunctions",
@@ -6596,6 +7616,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\Security\\Http\\Impersonate\\ImpersonateUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "csrfFieldAttr",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -6638,6 +7667,30 @@
                             "type": "?Symfony\\Bridge\\Twig\\NodeVisitor\\TranslationNodeVisitor",
                             "default": [
                                 "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "htmlTranslator",
+                            "type": "?Symfony\\Component\\Translation\\HtmlTranslator",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "transDefaultDomainRegistry",
+                            "type": "Symfony\\Bridge\\Twig\\NodeVisitor\\TransDefaultDomainRegistry",
+                            "default": [
+                                "object",
+                                "Symfony\\Bridge\\Twig\\NodeVisitor\\TransDefaultDomainRegistry",
+                                []
                             ],
                             "optional": true,
                             "variadic": false,
@@ -6782,6 +7835,90 @@
                     "attributes": []
                 },
                 {
+                    "name": "transHtml",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "charset",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "message",
+                            "type": "Stringable|Symfony\\Contracts\\Translation\\TranslatableInterface|string|null",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tags",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "arguments",
+                            "type": "array|string",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "locale",
+                            "type": "?string",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "count",
+                            "type": "?int",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * @param array|string $arguments Can be the locale as a string when $message is a TranslatableInterface\n     *\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "createTranslatable",
                     "returns": null,
                     "visibility": "public",
@@ -6824,9 +7961,64 @@
                     "return": "Symfony\\Component\\Translation\\TranslatableMessage",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "createPlaceholderPrefix",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getHtmlTranslator",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "charset",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Translation\\HtmlTranslator",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
+                {
+                    "name": "placeholderPrefix",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "placeholderCount",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "int",
+                    "attributes": [],
+                    "default": [
+                        "int",
+                        0
+                    ]
+                },
                 {
                     "name": "translator",
                     "visibility": "private",
@@ -6842,6 +8034,24 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Bridge\\Twig\\NodeVisitor\\TranslationNodeVisitor",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "htmlTranslator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Translation\\HtmlTranslator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "transDefaultDomainRegistry",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Bridge\\Twig\\NodeVisitor\\TransDefaultDomainRegistry",
                     "attributes": [],
                     "default": null
                 }
@@ -6915,7 +8125,26 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFilter",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "eWFtbF9lbmNvZGU="
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 },
                 {
                     "name": "dump",
@@ -6960,7 +8189,26 @@
                     ],
                     "return": "string",
                     "doc": null,
-                    "attributes": []
+                    "attributes": [
+                        [
+                            "Twig\\Attribute\\AsTwigFilter",
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "eWFtbF9kdW1w"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
                 }
             ],
             "properties": [],
@@ -7059,6 +8307,84 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getResourceForBlockNameHierarchy",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "view",
+                            "type": "Symfony\\Component\\Form\\FormView",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "blockNameHierarchy",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hierarchyLevel",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getResourceHierarchyLevel",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "view",
+                            "type": "Symfony\\Component\\Form\\FormView",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "blockNameHierarchy",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hierarchyLevel",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int|false",
                     "doc": null,
                     "attributes": []
                 },
@@ -7183,45 +8509,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "loadResourcesFromThemes",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "cacheKey",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "view",
-                            "type": "Symfony\\Component\\Form\\FormView",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "blockName",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": "/**\n     * Loads the resources for all blocks of the themes assigned to the given view.\n     *\n     * This implementation eagerly loads all blocks of the themes assigned to the given view\n     * and all of its ancestors views. This is necessary, because Twig receives the\n     * list of blocks later. At that point, all blocks must already be loaded, for the\n     * case that the function \"block()\" is used in the Twig template.\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "loadResourcesFromTheme",
                     "returns": null,
                     "visibility": "protected",
@@ -7250,11 +8537,50 @@
                     "return": "void",
                     "doc": "/**\n     * Loads the resources for all blocks in a theme.\n     *\n     * @param mixed $theme The theme to load the block from. This parameter\n     *                     is passed by reference, because it might be necessary\n     *                     to initialize the theme first. Any changes made to\n     *                     this variable will be kept and be available upon\n     *                     further calls to this method using the same theme.\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "findHierarchyLevel",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "chain",
+                            "type": "?Twig\\BlockChain",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "blockNameHierarchy",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hierarchyLevel",
+                            "type": "int",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int|false",
+                    "doc": "/**\n     * Finds the closest level of a block hierarchy that the chain defines a block for.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [
                 {
-                    "name": "useBlockChain",
+                    "name": "useChainLookup",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -7300,6 +8626,146 @@
                     "static": false,
                     "readonly": false,
                     "type": "Twig\\Environment",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bridge\\Twig\\NodeVisitor\\TransDefaultDomainRegistry",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/twig-bridge/NodeVisitor/TransDefaultDomainRegistry.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Shares \"trans_default_domain ... for _self\" declarations between parse time\n * and traversal time.\n *\n * The body of an \"embed\" tag is parsed and traversed before the template that\n * contains it, so the enclosing AST is not available when the embedded one is\n * visited. The declaration is therefore recorded by the token parser and read\n * back by the node visitor. Both are keyed by the Twig source, which the parser\n * shares between a template and the anonymous templates written inside it.\n *\n * @author Matthias Pigulla <mp@webfactory.de>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setDomain",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "Twig\\Source",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "domain",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getDomain",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "Twig\\Source",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "markTemplateParsed",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "Twig\\Source",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Flags that a template written in $source has been fully parsed, which for\n     * anything but the outermost one means an \"embed\" body has been reached.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "hasParsedEmbeddedTemplate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "source",
+                            "type": "Twig\\Source",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "domains",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "parsedTemplates",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
                     "attributes": [],
                     "default": null
                 }

@@ -20,7 +20,7 @@ use php2rust_doctrine_dbal::driver::{pgsql, poll_now};
 use php2rust_doctrine_dbal::platforms::{AbstractPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::{
-    AbstractSchemaManager, ComparatorConfig, Schema, SchemaConfig, SchemaDiff,
+    AbstractSchemaManager, ComparatorConfig, Schema, SchemaConfig, SchemaDiff, Table,
 };
 use php2rust_doctrine_dbal::{
     Configuration, Connection as DbalPortConnection, ConnectionStandIn, Exception as DbalException,
@@ -34,6 +34,16 @@ pub const TABLE_NOT_FOUND_EXCEPTION: &str = "Doctrine\\DBAL\\Exception\\TableNot
 
 /// `Doctrine\DBAL\Exception\RetryableException`.
 pub const RETRYABLE_EXCEPTION: &str = "Doctrine\\DBAL\\Exception\\RetryableException";
+
+/// `Doctrine\DBAL\Exception\TableExistsException`.
+pub const TABLE_EXISTS_EXCEPTION: &str = "Doctrine\\DBAL\\Exception\\TableExistsException";
+
+/// `Doctrine\DBAL\Exception\UniqueConstraintViolationException`.
+pub const UNIQUE_CONSTRAINT_VIOLATION_EXCEPTION: &str =
+    "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException";
+
+/// `Doctrine\DBAL\Exception\ConnectionLost`.
+pub const CONNECTION_LOST: &str = "Doctrine\\DBAL\\Exception\\ConnectionLost";
 
 /// `Doctrine\DBAL\Exception`.
 pub const DBAL_EXCEPTION: &str = "Doctrine\\DBAL\\Exception";
@@ -123,6 +133,12 @@ pub enum PlatformKind {
     PostgreSql,
     /// `Satag\DoctrineFirebirdDriver\Platforms\FirebirdPlatform`.
     Firebird,
+    /// `AbstractMySQLPlatform`.
+    MySql,
+    /// `SQLitePlatform`.
+    Sqlite,
+    /// `SQLServerPlatform`.
+    SqlServer,
     /// Any other platform.
     Other,
 }
@@ -138,6 +154,12 @@ impl PlatformKind {
             Self::PostgreSql
         } else if short.starts_with("Firebird") {
             Self::Firebird
+        } else if short.starts_with("MySQL") || short.starts_with("MariaDB") {
+            Self::MySql
+        } else if short.starts_with("SQLite") {
+            Self::Sqlite
+        } else if short.starts_with("SQLServer") {
+            Self::SqlServer
         } else {
             Self::Other
         }
@@ -437,6 +459,13 @@ pub trait SchemaManagerInterface {
     ///
     /// DBAL's exception.
     fn compare_schemas(&self, from: &Schema, to: &Schema) -> Result<SchemaDiff>;
+
+    /// `createTable($table)`.
+    ///
+    /// # Errors
+    ///
+    /// DBAL's exception.
+    fn create_table(&self, table: &Table) -> Result<()>;
 }
 
 /// What the transport uses of `Doctrine\DBAL\Connection`.
@@ -482,6 +511,9 @@ pub trait DbalConnection: Any + Send + Sync {
 
     /// `isConnected()`.
     fn is_connected(&self) -> bool;
+
+    /// `close()`.
+    fn close(&self);
 
     /// `executeQuery($sql, $params, $types)`.
     ///
@@ -532,6 +564,13 @@ pub trait DbalConnection: Any + Send + Sync {
     ///
     /// DBAL's exception.
     fn last_insert_id(&self) -> Result<Value>;
+
+    /// `insert($table, $data, $types)`.
+    ///
+    /// # Errors
+    ///
+    /// DBAL's exception.
+    fn insert(&self, table: &str, data: &PhpArray, types: &ParameterTypes) -> Result<i64>;
 
     /// `delete($table, $criteria)`.
     ///
@@ -590,6 +629,10 @@ impl SchemaManagerInterface for PortSchemaManager<'_> {
             .compare_schemas(from, to)
             .map_err(DbalThrowable::throwable)
     }
+
+    fn create_table(&self, table: &Table) -> Result<()> {
+        run(self.manager.create_table(table))
+    }
 }
 
 impl DbalConnection for DbalPortConnection {
@@ -619,6 +662,10 @@ impl DbalConnection for DbalPortConnection {
 
     fn is_connected(&self) -> bool {
         Self::is_connected(self)
+    }
+
+    fn close(&self) {
+        Self::close(self);
     }
 
     fn execute_query(
@@ -663,6 +710,10 @@ impl DbalConnection for DbalPortConnection {
 
     fn last_insert_id(&self) -> Result<Value> {
         run(Self::last_insert_id(self))
+    }
+
+    fn insert(&self, table: &str, data: &PhpArray, types: &ParameterTypes) -> Result<i64> {
+        run(Self::insert(self, table, data, types))
     }
 
     fn delete(&self, table: &str, criteria: &PhpArray) -> Result<i64> {

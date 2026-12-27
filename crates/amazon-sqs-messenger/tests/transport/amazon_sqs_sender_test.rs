@@ -2,18 +2,26 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger Tests/Transport/AmazonSqsSenderTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, base64};
+use php_value::{Key, PhpArray, PhpString, Value, base64};
+use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_amazon_sqs_messenger::transport::{
-    AmazonSqsFifoStamp, AmazonSqsSender, AmazonSqsXrayTraceHeaderStamp,
+    AmazonSqsFairQueueStamp, AmazonSqsFifoStamp, AmazonSqsSender, AmazonSqsXrayTraceHeaderStamp,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::stamp::stamp;
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::exception::{
+    BatchSendFailedException, ExceptionClass, MessengerException, downcast,
+};
+use symfony_messenger::stamp::{DelayStamp, ReceivedStamp, stamp};
+use symfony_messenger::transport::in_memory::InMemoryTransport;
+use symfony_messenger::transport::outbox_sender::OutboxSender;
+use symfony_messenger::transport::receiver::ReceiverInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
+use symfony_messenger::transport::serialization::PhpSerializer;
 
 use crate::support::{
-    DUMMY_MESSAGE, Expect, MockConnection, MockSerializer, aws_thrown, dummy, map,
+    DUMMY_MESSAGE, Expect, MockConnection, MockSerializer, aws_thrown, dummy, lock, map,
     network_exception,
 };
 
@@ -106,6 +114,247 @@ fn testSendEncodeBodyToRespectAmazonRequirements() {
 
     let sender = AmazonSqsSender::new(connection.connection(), serializer("\x07"));
     sender.send(envelope).unwrap();
+}
+
+#[test]
+fn testSendWithAmazonSqsFairQueueStamp() {
+    let stamp_value = AmazonSqsFairQueueStamp::new("tenant-123");
+    let envelope = Envelope::new(dummy("Oy"), Vec::new()).with(vec![stamp(stamp_value.clone())]);
+
+    let connection = MockConnection::new().on(
+        "send",
+        Expect::once().with(vec![
+            Value::from("..."),
+            Value::Array(type_headers()),
+            Value::Null,
+            Value::from(stamp_value.get_message_group_id()),
+        ]),
+    );
+
+    let sender = AmazonSqsSender::new(connection.connection(), serializer("..."));
+    sender.send(envelope).unwrap();
+}
+
+/// The debug records it gets.
+#[derive(Default)]
+struct DebugLogger(Mutex<Vec<(LogLevel, String)>>);
+
+impl LoggerInterface for DebugLogger {
+    fn log(&self, level: LogLevel, message: &str, _context: Context) {
+        lock(&self.0).push((level, message.to_owned()));
+    }
+}
+
+#[test]
+fn testSendWithAmazonSqsFairQueueStampWontWorkAlongsideFifoStamp() {
+    let envelope = Envelope::new(dummy("Oy"), Vec::new()).with(vec![
+        stamp(AmazonSqsFifoStamp::new(
+            Some("testGroup".to_owned()),
+            Some("testDeduplicationId".to_owned()),
+        )),
+        stamp(AmazonSqsFairQueueStamp::new("tenant-123")),
+    ]);
+
+    let connection = MockConnection::new().on(
+        "send",
+        Expect::once().with(vec![
+            Value::from("..."),
+            Value::Array(type_headers()),
+            Value::Null,
+            Value::from("testGroup"),
+            Value::from("testDeduplicationId"),
+        ]),
+    );
+
+    let logger = Arc::new(DebugLogger::default());
+    let sender = AmazonSqsSender::new(connection.connection(), serializer("..."))
+        .with_logger(Some(logger.clone()));
+    sender.send(envelope).unwrap();
+
+    let records = lock(&logger.0);
+    assert_eq!(1, records.len());
+    assert_eq!(LogLevel::Debug, records[0].0);
+    assert!(records[0].1.contains("takes precedence"));
+}
+
+/// A serializer that gives `['body' => 'body '.$message]`, with the type
+/// header.
+fn batch_serializer() -> Arc<MockSerializer> {
+    let mut serializer = MockSerializer::new();
+    serializer.encode = Box::new(|envelope| {
+        let message = envelope
+            .get_message()
+            .properties()
+            .values()
+            .next()
+            .and_then(Value::to_php_string)
+            .unwrap();
+        Ok(map(vec![
+            (
+                "body",
+                Value::from(format!("body {}", message.to_string_lossy())),
+            ),
+            ("headers", Value::Array(type_headers())),
+        ]))
+    });
+    Arc::new(serializer)
+}
+
+#[test]
+fn testSendBatch() {
+    let envelopes: KeyedEnvelopes = vec![
+        (
+            Key::from("a"),
+            Envelope::new(dummy("a"), vec![stamp(DelayStamp::new(2500))]),
+        ),
+        (
+            Key::from("b"),
+            Envelope::new(
+                dummy("b"),
+                vec![
+                    stamp(AmazonSqsFifoStamp::new(
+                        Some("group".to_owned()),
+                        Some("dedup".to_owned()),
+                    )),
+                    stamp(AmazonSqsXrayTraceHeaderStamp::new("trace")),
+                ],
+            ),
+        ),
+    ];
+
+    let connection = MockConnection::new().on(
+        "sendBatch",
+        Expect::once().with(vec![Value::Array(map(vec![
+            (
+                "a",
+                Value::Array(PhpArray::list([
+                    Value::from("body a"),
+                    Value::Array(type_headers()),
+                    Value::Int(3),
+                    Value::Null,
+                    Value::Null,
+                    Value::Null,
+                ])),
+            ),
+            (
+                "b",
+                Value::Array(PhpArray::list([
+                    Value::from("body b"),
+                    Value::Array(type_headers()),
+                    Value::Null,
+                    Value::from("group"),
+                    Value::from("dedup"),
+                    Value::from("trace"),
+                ])),
+            ),
+        ]))]),
+    );
+
+    let sender = AmazonSqsSender::new(connection.connection(), batch_serializer());
+
+    let sent = sender.send_batch(envelopes.clone()).unwrap();
+    assert_eq!(envelopes.len(), sent.len());
+    for ((key, envelope), (sent_key, sent)) in envelopes.iter().zip(&sent) {
+        assert_eq!(key, sent_key);
+        assert!(Arc::ptr_eq(envelope.get_message(), sent.get_message()));
+    }
+}
+
+#[test]
+fn testSendBatchTellsWhichMessagesWereSent() {
+    let envelopes: KeyedEnvelopes = vec![
+        (Key::from("a"), Envelope::new(dummy("a"), Vec::new())),
+        (Key::from("b"), Envelope::new(dummy("b"), Vec::new())),
+    ];
+    let exception = MessengerException::new(ExceptionClass::Transport, "Refused.").into_throwable();
+
+    let connection = MockConnection::new();
+    lock(&connection.exceptions).push((Key::from("b"), Arc::clone(&exception)));
+
+    let sender = AmazonSqsSender::new(connection.connection(), batch_serializer());
+
+    let e = sender.send_batch(envelopes.clone()).unwrap_err();
+    let e = downcast::<BatchSendFailedException>(&e).expect("a BatchSendFailedException");
+    let [(key, sent)] = e.get_envelopes() else {
+        panic!("one envelope was sent");
+    };
+    assert_eq!(&Key::from("a"), key);
+    assert!(Arc::ptr_eq(
+        envelopes[0].1.get_message(),
+        sent.get_message()
+    ));
+    let [(key, failure)] = e.get_exceptions() else {
+        panic!("one envelope failed");
+    };
+    assert_eq!(&Key::from("b"), key);
+    assert!(Arc::ptr_eq(&exception, failure));
+}
+
+#[test]
+fn testItConvertsNetworkExceptionDuringSendBatchIntoTransportException() {
+    let connection = MockConnection::new().on(
+        "sendBatch",
+        Expect::any().throws(aws_thrown(network_exception())),
+    );
+
+    let sender = AmazonSqsSender::new(connection.connection(), batch_serializer());
+
+    let e = sender
+        .send_batch(vec![(Key::Int(0), Envelope::new(dummy("Oy"), Vec::new()))])
+        .unwrap_err();
+    assert!(e.is_a("Symfony\\Component\\Messenger\\Exception\\TransportException"));
+    assert_eq!(
+        PhpString::from("Could not contact remote server."),
+        e.message()
+    );
+}
+
+/// An outbox keeps the stamps of the bridge (upstream's changelog).
+#[test]
+fn an_outbox_keeps_the_stamps() {
+    let connection = MockConnection::new().on(
+        "send",
+        Expect::once().with(vec![
+            Value::from("..."),
+            Value::Array(type_headers()),
+            Value::Null,
+            Value::from("group"),
+            Value::from("dedup"),
+            Value::from("trace"),
+        ]),
+    );
+    let outbox = Arc::new(InMemoryTransport::new(
+        Some(Arc::new(PhpSerializer::new())),
+        None,
+    ));
+    let sender = OutboxSender::new(
+        Arc::new(AmazonSqsSender::new(
+            connection.connection(),
+            serializer("..."),
+        )),
+        outbox.clone(),
+        "sqs",
+        "outbox",
+        None,
+    );
+    sender
+        .send(Envelope::new(
+            dummy("Oy"),
+            vec![
+                stamp(AmazonSqsFifoStamp::new(
+                    Some("group".to_owned()),
+                    Some("dedup".to_owned()),
+                )),
+                stamp(AmazonSqsFairQueueStamp::new("tenant")),
+                stamp(AmazonSqsXrayTraceHeaderStamp::new("trace")),
+            ],
+        ))
+        .unwrap();
+
+    let stored = outbox.get(None).unwrap().remove(0);
+    sender
+        .send(stored.with(vec![stamp(ReceivedStamp::new("outbox"))]))
+        .unwrap();
 }
 
 #[test]

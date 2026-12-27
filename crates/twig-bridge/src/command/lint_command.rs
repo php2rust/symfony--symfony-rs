@@ -395,6 +395,8 @@ impl CommandHandler for LintCommand {
     ) -> Result<()> {
         if input.must_suggest_option_values_for("format") {
             suggestions.suggest_values(&FORMATS.map(Value::string));
+        } else if input.must_suggest_argument_values_for("filename") {
+            suggestions.suggest_paths();
         }
         Ok(())
     }

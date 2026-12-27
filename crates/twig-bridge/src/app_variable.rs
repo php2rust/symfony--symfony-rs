@@ -226,14 +226,24 @@ impl AppVariable {
     /// `[]`), those of a type (a string), or those of each type (an
     /// array, by type); `[]` without a session that has a flash bag.
     pub fn get_flashes(&self, types: &Value) -> Result<PhpArray, Error> {
-        let session = match self.get_session() {
-            Ok(session) => session,
+        let request = match self.get_request() {
+            Ok(request) => request,
             Err(Error::Runtime(_)) => return Ok(PhpArray::new()),
             Err(error) => return Err(error),
         };
-        let Some(session) = session else {
+        let Some(request) = request.filter(|request| request.with(|r| r.has_session(false))) else {
             return Ok(PhpArray::new());
         };
+
+        // A session with no cookie and no id is new, so it has no flash messages and there is no need to start it
+        if (!request.with(|r| r.has_session(true))
+            || request.with_mut(Request::get_session)?.get_id().is_empty())
+            && !request.with_mut(Request::has_previous_session)?
+        {
+            return Ok(PhpArray::new());
+        }
+
+        let session = request.with_mut(Request::get_session)?;
         let Some(session) = session.as_flash_bag_aware() else {
             return Ok(PhpArray::new());
         };

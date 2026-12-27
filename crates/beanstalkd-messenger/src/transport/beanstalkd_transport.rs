@@ -9,15 +9,16 @@ use std::sync::{Arc, OnceLock};
 
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
-use symfony_messenger::transport::TransportInterface;
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
 use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use symfony_messenger::transport::{CloseableTransportInterface, TransportInterface};
 
 use super::beanstalkd_receiver::BeanstalkdReceiver;
 use super::beanstalkd_sender::BeanstalkdSender;
+use super::beanstalkd_tube_stamp::register_classes;
 use super::connection::ConnectionInterface;
 
 /// The Beanstalkd transport: its receiver and sender on one connection.
@@ -44,6 +45,7 @@ impl BeanstalkdTransport {
         connection: Arc<dyn ConnectionInterface>,
         serializer: Option<Arc<dyn SerializerInterface>>,
     ) -> Self {
+        register_classes();
         Self {
             connection,
             serializer: serializer.unwrap_or_else(|| Arc::new(PhpSerializer::new())),
@@ -98,6 +100,10 @@ impl ReceiverInterface for BeanstalkdTransport {
         Some(self)
     }
 
+    fn as_closeable(&self) -> Option<&dyn CloseableTransportInterface> {
+        Some(self)
+    }
+
     fn as_message_count_aware(&self) -> Option<&dyn MessageCountAwareInterface> {
         Some(self)
     }
@@ -122,6 +128,13 @@ impl SenderInterface for BeanstalkdTransport {
 
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+}
+
+impl CloseableTransportInterface for BeanstalkdTransport {
+    fn close(&self) -> Result<()> {
+        self.connection.close();
+        Ok(())
     }
 }
 

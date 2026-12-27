@@ -2,10 +2,21 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
+//! An outbox keeps the stamp; PHP's autoloader finds its class when an
+//! `OutboxSender` restores it. Here the sender and the transport declare it
+//! to the messenger serializers with [`register_classes`].
+//!
 //! Upstream: symfony/amqp-messenger Transport/AmqpStamp.php
 
-use php_value::{Key, PhpArray, PhpObject, Value};
-use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
+use std::sync::Once;
+
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_messenger::stamp::{
+    NON_SENDABLE_STAMP_INTERFACE, SENDER_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface,
+};
+use symfony_messenger::transport::serialization::classes::{
+    declared, register_stamp, type_error, uninitialized,
+};
 
 use crate::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope};
 
@@ -41,6 +52,52 @@ impl AmqpStamp {
             attributes,
             is_retry_attempt: false,
         }
+    }
+
+    /// What `unserialize()` makes of the properties.
+    fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        let mut stamp = Self::default();
+        let mut set = [false; 3];
+        for (property, value) in declared(properties, Self::CLASS) {
+            let refuse = |declared_type| type_error(Self::CLASS, &property, declared_type, &value);
+            match property.as_str() {
+                "isRetryAttempt" => {
+                    let Value::Bool(is_retry_attempt) = value else {
+                        return Err(refuse("bool"));
+                    };
+                    stamp.is_retry_attempt = is_retry_attempt;
+                }
+                "routingKey" => {
+                    stamp.routing_key = match &value {
+                        Value::Null => None,
+                        Value::String(key) => Some(key.to_string_lossy().into_owned()),
+                        _ => return Err(refuse("?string")),
+                    };
+                    set[0] = true;
+                }
+                "flags" => {
+                    let Value::Int(flags) = value else {
+                        return Err(refuse("int"));
+                    };
+                    stamp.flags = flags;
+                    set[1] = true;
+                }
+                "attributes" => {
+                    let Value::Array(attributes) = value else {
+                        return Err(refuse("array"));
+                    };
+                    stamp.attributes = attributes;
+                    set[2] = true;
+                }
+                _ => {}
+            }
+        }
+        for (set, property) in set.into_iter().zip(["routingKey", "flags", "attributes"]) {
+            if !set {
+                return Err(uninitialized(Self::CLASS, property));
+            }
+        }
+        Ok(stamp)
     }
 
     /// `getRoutingKey()`.
@@ -179,6 +236,12 @@ impl AmqpStamp {
     }
 }
 
+/// Declares the stamp that an outbox keeps.
+pub fn register_classes() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| register_stamp(AmqpStamp::CLASS, AmqpStamp::from_properties));
+}
+
 impl PhpObject for AmqpStamp {
     fn class(&self) -> &str {
         Self::CLASS
@@ -195,7 +258,10 @@ impl PhpObject for AmqpStamp {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        class == Self::CLASS || class == STAMP_INTERFACE || class == NON_SENDABLE_STAMP_INTERFACE
+        class == Self::CLASS
+            || class == STAMP_INTERFACE
+            || class == NON_SENDABLE_STAMP_INTERFACE
+            || class == SENDER_STAMP_INTERFACE
     }
 }
 

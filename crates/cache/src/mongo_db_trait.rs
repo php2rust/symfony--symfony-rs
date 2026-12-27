@@ -451,15 +451,14 @@ impl MongoDb {
 /// The driver's `InvalidArgumentException` for a string that is not UTF-8.
 pub(crate) fn string(bytes: &[u8]) -> Result<Bson, Throwable> {
     std::str::from_utf8(bytes).map(Bson::from).map_err(|_| {
-        thrown(MongoException {
-            class: "UnexpectedValueException",
-            message: format!(
+        thrown(MongoException::new(
+            "UnexpectedValueException",
+            format!(
                 "Detected invalid UTF-8 for field path \"_id\": {}",
                 String::from_utf8_lossy(bytes)
             ),
-            code: 0,
-            write_errors: Vec::new(),
-        })
+            0,
+        ))
     })
 }
 

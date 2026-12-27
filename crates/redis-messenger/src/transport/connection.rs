@@ -21,10 +21,12 @@ use php_value::filter::{
 };
 use php_value::json::{self, decode_assoc};
 use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
+use symfony_messenger::exception::{
+    ExceptionClass, MessengerException, Result, Throwable, WrappedList,
+};
 
 use super::php_redis::{self, PhpRedis, PhpRedisCluster};
-use super::redis_client::{Client, ConnectArgs, OPT_SERIALIZER, is_redis_exception};
+use super::redis_client::{AddCommand, Client, ConnectArgs, OPT_SERIALIZER, is_redis_exception};
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Messenger\\Exception\\TransportException";
 const INVALID_ARGUMENT_EXCEPTION: &str =
@@ -32,6 +34,12 @@ const INVALID_ARGUMENT_EXCEPTION: &str =
 
 /// The class name, as `Connection::class`.
 pub const CLASS: &str = "Symfony\\Component\\Messenger\\Bridge\\Redis\\Transport\\Connection";
+
+/// Bounds what a pipeline buffers and what a connection broken during its
+/// round trip leaves unknown.
+const MAX_PIPELINE_COMMANDS: usize = 1000;
+const MAX_PIPELINE_SIZE: usize = 1_048_576;
+const LISTING_BATCH_SIZE: i64 = 100;
 
 /// `DEFAULT_OPTIONS`, in upstream's order.
 fn default_options() -> Vec<(&'static str, Value)> {
@@ -395,6 +403,31 @@ pub struct Message {
     pub data: Value,
 }
 
+/// The arguments of `add()`: `[$body, $headers, $delayInMs]`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewMessage {
+    pub body: Value,
+    pub headers: Value,
+    pub delay_in_ms: i64,
+}
+
+/// What `addBatch()` gives, by the key of the messages.
+#[derive(Debug, Clone, Default)]
+pub struct AddedBatch {
+    /// The ids of the added messages.
+    pub ids: Vec<(Key, String)>,
+    /// The exceptions that prevented adding the others.
+    pub exceptions: WrappedList,
+}
+
+/// A message to add, encoded: the id of a delayed message, the message,
+/// and the score of a delayed message.
+struct Entry {
+    id: Option<String>,
+    message: String,
+    score: Option<String>,
+}
+
 /// What upstream's `Connection` does, as the receiver and the sender call
 /// it (upstream's tests mock the class).
 pub trait ConnectionInterface: Any + Send + Sync {
@@ -427,6 +460,15 @@ pub trait ConnectionInterface: Any + Send + Sync {
     /// not a string or headers that are not an array.
     fn add(&self, body: &Value, headers: &Value, delay_in_ms: i64) -> Result<String>;
 
+    /// `addBatch($messages)`: adds messages with one round trip per
+    /// pipeline of commands, or per message on Redis Cluster.
+    ///
+    /// # Errors
+    ///
+    /// What `setup()` and the connection to Redis throw, or PHP's
+    /// `TypeError` as for `add()`.
+    fn add_batch(&self, messages: &[(Key, NewMessage)]) -> Result<AddedBatch>;
+
     /// `setup()`.
     ///
     /// # Errors
@@ -454,6 +496,14 @@ pub trait ConnectionInterface: Any + Send + Sync {
     ///
     /// A `TransportException`.
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<Message>>;
+
+    /// `findAllInBatches()`: reads the stream in batches, so that it is
+    /// not loaded in memory at once.
+    ///
+    /// The entries added after the listing started are not listed. An item
+    /// is the `TransportException` of a read that failed; nothing follows
+    /// it.
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<Message>> + '_>;
 
     /// `find($id)`.
     ///
@@ -493,6 +543,7 @@ pub struct Connection {
     claim_interval: f64,
     delete_after_ack: bool,
     delete_after_reject: bool,
+    recreate_missing_group: bool,
 }
 
 impl std::fmt::Debug for Connection {
@@ -652,6 +703,7 @@ impl Connection {
             group: string_of(&get_or_null(&options, "group")),
             consumer: string_of(&get_or_null(&options, "consumer")),
             max_entries: php_value::ops::to_int(&get_or_null(&options, "stream_max_entries")),
+            recreate_missing_group: get(&options, "auto_setup").is_some_and(Value::is_truthy),
             delete_after_ack: get(&options, "delete_after_ack").is_some_and(Value::is_truthy),
             delete_after_reject: get(&options, "delete_after_reject").is_some_and(Value::is_truthy),
             redeliver_timeout: php_value::ops::to_int(&get_or_null(&options, "redeliver_timeout"))
@@ -1190,6 +1242,34 @@ impl Connection {
 
         let mut messages = Vec::new();
 
+        if let Err(e) = self.read_messages(fetch_size, &mut messages) {
+            if e.is_a(TRANSPORT_EXCEPTION) {
+                // a failed command may still have delivered messages, and the ones read so far are not returned: read the pending messages again
+                let mut state = self.state();
+                for message in &messages {
+                    state
+                        .inflight_ids
+                        .remove(&Key::from(string_of(&message.id).as_str()));
+                }
+                state.last_pending_message_id = Some("0".to_owned());
+            }
+
+            return Err(e);
+        }
+
+        if messages.is_empty() {
+            return match delayed_messages_failure {
+                Some(e) => Err(e),
+                None => Ok(None),
+            };
+        }
+
+        Ok(Some(messages))
+    }
+
+    /// The `try` of `get()`: the pending messages, the claimed ones and the
+    /// new ones, until there are `fetch_size`.
+    fn read_messages(&self, fetch_size: usize, messages: &mut Vec<Message>) -> Result<()> {
         while messages.len() < fetch_size {
             let Some(message) = self.get_pending_message()? else {
                 break;
@@ -1219,14 +1299,7 @@ impl Connection {
             messages.extend(self.get_new_messages(count)?);
         }
 
-        if messages.is_empty() {
-            return match delayed_messages_failure {
-                Some(e) => Err(e),
-                None => Ok(None),
-            };
-        }
-
-        Ok(Some(messages))
+        Ok(())
     }
 
     /// `handleDelayedMessages()`.
@@ -1357,6 +1430,34 @@ impl Connection {
 
     /// `xReadGroup($messageId, $count)`.
     fn x_read_group(&self, message_id: &str, count: i64) -> Result<PhpArray> {
+        let mut retry = self.recreate_missing_group;
+
+        loop {
+            let error = match self.try_x_read_group(message_id, count)? {
+                Ok(messages) => return Ok(messages),
+                Err(error) => error,
+            };
+
+            // the stream or its group is gone, like after a restart of Redis without persistence
+            if retry && error.as_deref().is_some_and(|e| e.starts_with("NOGROUP")) {
+                self.setup()?;
+                retry = false;
+
+                continue;
+            }
+
+            return Err(transport(error.unwrap_or_else(|| {
+                "Could not read messages from the redis stream.".to_owned()
+            })));
+        }
+    }
+
+    /// One `XREADGROUP`: the messages, or the client's last error.
+    fn try_x_read_group(
+        &self,
+        message_id: &str,
+        count: i64,
+    ) -> Result<std::result::Result<PhpArray, Option<String>>> {
         let redis = self.get_redis()?;
         let mut streams = PhpArray::new();
         streams.insert(Key::from(self.stream.as_str()), Value::from(message_id));
@@ -1370,15 +1471,10 @@ impl Connection {
             Err(e) => return Err(e),
         };
 
-        let Value::Array(messages) = messages else {
-            let error = last_error(&redis);
-
-            return Err(transport(error.unwrap_or_else(|| {
-                "Could not read messages from the redis stream.".to_owned()
-            })));
-        };
-
-        Ok(messages)
+        Ok(match messages {
+            Value::Array(messages) => Ok(messages),
+            _ => Err(last_error(&redis)),
+        })
     }
 
     /// `ack($id)`.
@@ -1423,7 +1519,13 @@ impl Connection {
         let acknowledged = match result {
             Ok(v) => v,
             Err(e) if is_redis_exception(&e) => {
-                self.drop_redis();
+                // the message stays pending: read it again with the other pending messages, like after a failed get()
+                let mut state = self.state();
+                state.redis = None;
+                state.inflight_ids.remove(&Key::from(id));
+                state.last_pending_message_id = Some("0".to_owned());
+                drop(state);
+
                 return Err(transport_from(e));
             }
             Err(e) => return Err(e),
@@ -1448,6 +1550,58 @@ impl Connection {
     /// A `TransportException`, or PHP's `TypeError` for a body that is
     /// not a string or headers that are not an array.
     pub fn add(&self, body: &Value, headers: &Value, delay_in_ms: i64) -> Result<String> {
+        let (body, headers) = Self::add_arguments(body, headers)?;
+
+        if self.state().auto_setup {
+            self.setup()?;
+        }
+        let redis = self.get_redis()?;
+        let entry = Self::encode_message(body, headers, delay_in_ms)?;
+
+        let result = match &entry.score {
+            Some(score) => self.raw_command(
+                "ZADD",
+                vec![
+                    Value::from("NX"),
+                    Value::from(score.as_str()),
+                    Value::from(entry.message.as_str()),
+                ],
+            ),
+            None => self.add_command(&entry).send(&*redis),
+        };
+
+        let added = match result {
+            Ok(v) => v,
+            Err(e) if is_redis_exception(&e) => {
+                self.drop_redis();
+
+                return Err(Self::add_failure(&redis, e));
+            }
+            Err(e) => return Err(e),
+        };
+
+        if !added.is_truthy() {
+            let error = last_error(&redis);
+            return Err(transport(error.unwrap_or_else(|| {
+                "Could not add a message to the redis stream.".to_owned()
+            })));
+        }
+
+        Ok(entry.id.unwrap_or_else(|| string_of(&added)))
+    }
+
+    /// `new TransportException($redis->getLastError() ?? $e->getMessage(), 0, $e)`.
+    fn add_failure(redis: &Client, e: Throwable) -> Throwable {
+        MessengerException::new(
+            ExceptionClass::Transport,
+            last_error(redis).map_or_else(|| e.message(), PhpString::from),
+        )
+        .with_previous(e)
+        .into_throwable()
+    }
+
+    /// The parameter types of `add(string $body, array $headers)`.
+    fn add_arguments<'a>(body: &Value, headers: &'a Value) -> Result<(PhpString, &'a PhpArray)> {
         let body = match body {
             Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
                 php_value::ops::to_string(body).unwrap_or_default()
@@ -1466,59 +1620,120 @@ impl Connection {
             )));
         };
 
+        Ok((body, headers))
+    }
+
+    /// `addBatch($messages)`.
+    ///
+    /// # Errors
+    ///
+    /// See [`ConnectionInterface::add_batch`].
+    pub fn add_batch(&self, messages: &[(Key, NewMessage)]) -> Result<AddedBatch> {
         if self.state().auto_setup {
             self.setup()?;
         }
         let redis = self.get_redis()?;
+        // phpredis cannot pipeline commands sent to a cluster
+        let max_commands = if redis.is_cluster() {
+            1
+        } else {
+            MAX_PIPELINE_COMMANDS
+        };
+        let mut batch = AddedBatch::default();
+        let mut pipelines: Vec<Vec<(Key, Entry)>> = Vec::new();
+        let mut pipeline_size = 0;
 
+        for (key, message) in messages {
+            let (body, headers) = Self::add_arguments(&message.body, &message.headers)?;
+            let entry = match Self::encode_message(body, headers, message.delay_in_ms) {
+                Ok(entry) => entry,
+                Err(e) if e.is_a(TRANSPORT_EXCEPTION) => {
+                    batch.exceptions.push((key.clone(), e));
+
+                    continue;
+                }
+                Err(e) => return Err(e),
+            };
+
+            let size = entry.message.len();
+
+            match pipelines.last_mut() {
+                Some(pipeline)
+                    if pipeline.len() < max_commands
+                        && pipeline_size + size <= MAX_PIPELINE_SIZE =>
+                {
+                    pipeline.push((key.clone(), entry));
+                    pipeline_size += size;
+                }
+                _ => {
+                    pipelines.push(vec![(key.clone(), entry)]);
+                    pipeline_size = size;
+                }
+            }
+        }
+
+        for (i, pipeline) in pipelines.iter().enumerate() {
+            let results = match self.exec_add_pipeline(&redis, pipeline) {
+                Ok(results) => results,
+                Err(e) if e.is_a(TRANSPORT_EXCEPTION) => {
+                    // the next pipelines are likely to fail the same way, like when Redis cannot be reached
+                    for (key, _) in pipelines.iter().skip(i).flatten() {
+                        batch.exceptions.push((key.clone(), Arc::clone(&e)));
+                    }
+
+                    break;
+                }
+                Err(e) => return Err(e),
+            };
+
+            let mut error = None;
+
+            for ((key, entry), result) in pipeline.iter().zip(results) {
+                match result {
+                    Err(e) => batch.exceptions.push((key.clone(), transport_from(e))),
+                    Ok(result) if result.is_truthy() => batch.ids.push((
+                        key.clone(),
+                        entry.id.clone().unwrap_or_else(|| string_of(&result)),
+                    )),
+                    Ok(_) => {
+                        // phpredis keeps the error of the last failed command only
+                        let error = error.get_or_insert_with(|| {
+                            let error = redis
+                                .get_last_error()
+                                .filter(|e| !e.is_empty() && e != "0")
+                                .unwrap_or_else(|| {
+                                    "Could not add a message to the redis stream.".to_owned()
+                                });
+                            redis.clear_last_error();
+                            error
+                        });
+
+                        batch
+                            .exceptions
+                            .push((key.clone(), transport(error.as_str())));
+                    }
+                }
+            }
+        }
+
+        Ok(batch)
+    }
+
+    /// `encodeMessage($body, $headers, $delayInMs)`.
+    fn encode_message(body: PhpString, headers: &PhpArray, delay_in_ms: i64) -> Result<Entry> {
         let mut envelope = PhpArray::new();
         envelope.insert("body", Value::String(body));
         envelope.insert("headers", Value::Array(headers.clone()));
 
-        let result = if delay_in_ms > 0 {
-            // the delay is <= 0 for queued messages
-            self.add_delayed(envelope, delay_in_ms)
-        } else {
-            let message = json_encode(&envelope)?;
-            let mut values = PhpArray::new();
-            values.insert("message", Value::from(message.as_str()));
-
-            let added = if self.max_entries != 0 {
-                redis.xadd(&self.stream, "*", &values, Some((self.max_entries, true)))
-            } else {
-                redis.xadd(&self.stream, "*", &values, None)
-            };
-            added.map(|added| (added.clone(), added))
-        };
-
-        let (added, id) = match result {
-            Ok(v) => v,
-            Err(e) if is_redis_exception(&e) => {
-                self.drop_redis();
-
-                let error = last_error(&redis);
-                return Err(MessengerException::new(
-                    ExceptionClass::Transport,
-                    error.map_or_else(|| e.message(), PhpString::from),
-                )
-                .with_previous(e)
-                .into_throwable());
-            }
-            Err(e) => return Err(e),
-        };
-
-        if !added.is_truthy() {
-            let error = last_error(&redis);
-            return Err(transport(error.unwrap_or_else(|| {
-                "Could not add a message to the redis stream.".to_owned()
-            })));
+        if delay_in_ms <= 0 {
+            return Ok(Entry {
+                id: None,
+                message: json_encode(&envelope)?,
+                score: None,
+            });
         }
 
-        Ok(string_of(&id))
-    }
-
-    /// The delayed branch of `add()`: what `ZADD` gives, and the id.
-    fn add_delayed(&self, mut envelope: PhpArray, delay_in_ms: i64) -> Result<(Value, Value)> {
+        // the delay is <= 0 for queued messages
         let mut random = [0_u8; 9];
         getrandom::fill(&mut random).map_err(|e| transport(e.to_string()))?;
         let id = php_value::base64::encode(&random);
@@ -1526,7 +1741,7 @@ impl Connection {
         envelope.insert("uniqid", Value::from(id.as_str()));
         let message = json_encode(&envelope)?;
 
-        let (milliseconds, seconds) = microtime_parts();
+        let (milliseconds, mut seconds) = microtime_parts();
         let too_big = || transport(format!("Message delay is too big: {delay_in_ms}ms."));
         let mut millis = delay_in_ms
             .checked_add(php_value::ops::to_int(&Value::from(milliseconds.as_str())))
@@ -1535,7 +1750,6 @@ impl Connection {
         if millis.len() < 3 {
             millis = format!("{millis:0>3}");
         }
-        let mut seconds = seconds;
         if millis.len() > 3 {
             let (head, tail) = millis.split_at(millis.len() - 3);
             seconds = seconds
@@ -1544,16 +1758,63 @@ impl Connection {
             millis = tail.to_owned();
         }
 
-        let added = self.raw_command(
-            "ZADD",
-            vec![
-                Value::from("NX"),
-                Value::from(format!("{seconds}{millis}")),
-                Value::from(message.as_str()),
-            ],
-        )?;
+        Ok(Entry {
+            id: Some(id),
+            message,
+            score: Some(format!("{seconds}{millis}")),
+        })
+    }
 
-        Ok((added, Value::from(id.as_str())))
+    /// `execAddPipeline($redis, $pipeline)`: the result of the command of
+    /// each message.
+    fn exec_add_pipeline(
+        &self,
+        redis: &Client,
+        pipeline: &[(Key, Entry)],
+    ) -> Result<Vec<Result<Value>>> {
+        let mut commands = pipeline.iter().map(|(_, entry)| self.add_command(entry));
+        let results = if redis.is_cluster() {
+            commands
+                .map(|command| command.send(&**redis).map(Ok))
+                .collect::<Result<Vec<_>>>()
+                .map(Some)
+        } else {
+            redis.pipeline(&commands.by_ref().collect::<Vec<_>>())
+        };
+
+        match results {
+            Ok(Some(results)) => Ok(results),
+            Ok(None) => Err(transport(last_error(redis).unwrap_or_else(|| {
+                "Could not add messages to the redis stream.".to_owned()
+            }))),
+            Err(e) if is_redis_exception(&e) => {
+                self.drop_redis();
+
+                Err(Self::add_failure(redis, e))
+            }
+            Err(e) => Err(e),
+        }
+    }
+
+    /// The command of `sendAddCommand($redis, $message, $score)`.
+    fn add_command(&self, entry: &Entry) -> AddCommand {
+        if let Some(score) = &entry.score {
+            return AddCommand::ZAdd {
+                key: self.queue.clone(),
+                args: [&self.queue, "NX", score, &entry.message]
+                    .map(Value::from)
+                    .to_vec(),
+            };
+        }
+
+        let mut values = PhpArray::new();
+        values.insert("message", Value::from(entry.message.as_str()));
+
+        AddCommand::XAdd {
+            key: self.stream.clone(),
+            values,
+            max_len: (self.max_entries != 0).then_some((self.max_entries, true)),
+        }
     }
 
     /// `setup()`.
@@ -1772,9 +2033,34 @@ impl Connection {
     ///
     /// A `TransportException`.
     pub fn find_all(&self, limit: Option<i64>) -> Result<Vec<Message>> {
+        self.find_range("-", "+", limit, false)
+    }
+
+    /// `findAllInBatches()`: see
+    /// [`ConnectionInterface::find_all_in_batches`].
+    pub fn find_all_in_batches(&self) -> Batches<'_> {
+        Batches {
+            connection: self,
+            position: Position::NotStarted,
+            messages: Vec::new().into_iter(),
+        }
+    }
+
+    /// `findRange($start, $end, $count, $reverse)`.
+    fn find_range(
+        &self,
+        start: &str,
+        end: &str,
+        count: Option<i64>,
+        reverse: bool,
+    ) -> Result<Vec<Message>> {
         let redis = self.get_redis()?;
 
-        let range = match redis.xrange(&self.stream, "-", "+", limit) {
+        let range = match count {
+            Some(count) if reverse => redis.xrevrange(&self.stream, start, end, count),
+            count => redis.xrange(&self.stream, start, end, count),
+        };
+        let range = match range {
             Ok(v) => v,
             Err(e) if is_redis_exception(&e) => {
                 self.drop_redis();
@@ -1847,6 +2133,72 @@ impl Connection {
     }
 }
 
+/// Where a [`Batches`] is.
+enum Position {
+    NotStarted,
+    /// The next batch reads from `start` to `last`.
+    Reading {
+        start: String,
+        last: String,
+    },
+    Done,
+}
+
+/// The generator of `findAllInBatches()`.
+pub struct Batches<'a> {
+    connection: &'a Connection,
+    position: Position,
+    messages: std::vec::IntoIter<Message>,
+}
+
+impl Batches<'_> {
+    /// Reads the next batch.
+    fn read(&mut self) -> Result<()> {
+        let (start, last) = match std::mem::replace(&mut self.position, Position::Done) {
+            Position::NotStarted => {
+                let last = self.connection.find_range("+", "-", Some(1), true)?;
+                let Some(last) = last.first() else {
+                    return Ok(());
+                };
+                ("-".to_owned(), string_of(&last.id))
+            }
+            Position::Reading { start, last } => (start, last),
+            Position::Done => return Ok(()),
+        };
+
+        let messages =
+            self.connection
+                .find_range(&start, &last, Some(LISTING_BATCH_SIZE), false)?;
+
+        if i64::try_from(messages.len()) == Ok(LISTING_BATCH_SIZE)
+            && let Some(message) = messages.last()
+        {
+            // XRANGE includes its start, so the next batch starts at the id that follows the last one
+            self.position = Position::Reading {
+                start: increment_trailing_number(&string_of(&message.id)),
+                last,
+            };
+        }
+        self.messages = messages.into_iter();
+
+        Ok(())
+    }
+}
+
+impl Iterator for Batches<'_> {
+    type Item = Result<Message>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(message) = self.messages.next() {
+            return Some(Ok(message));
+        }
+        match self.read() {
+            Ok(()) => self.messages.next().map(Ok),
+            Err(e) => Some(Err(e)),
+        }
+    }
+}
+
 impl ConnectionInterface for Connection {
     fn get(&self, fetch_size: i64) -> Result<Option<Vec<Message>>> {
         Self::get(self, fetch_size)
@@ -1862,6 +2214,14 @@ impl ConnectionInterface for Connection {
 
     fn add(&self, body: &Value, headers: &Value, delay_in_ms: i64) -> Result<String> {
         Self::add(self, body, headers, delay_in_ms)
+    }
+
+    fn add_batch(&self, messages: &[(Key, NewMessage)]) -> Result<AddedBatch> {
+        Self::add_batch(self, messages)
+    }
+
+    fn find_all_in_batches(&self) -> Box<dyn Iterator<Item = Result<Message>> + '_> {
+        Box::new(Self::find_all_in_batches(self))
     }
 
     fn setup(&self) -> Result<()> {

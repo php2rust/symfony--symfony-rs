@@ -1,36 +1,37 @@
-# symfony/twig-bridge at 9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04: upstream file	classes	code lines	status	rust files
-AppVariable.php	AppVariable	135	ported	crates/twig-bridge/src/app_variable.rs
+# symfony/twig-bridge at c466b3e1ea5ac09e330766bab2e60015a4b65c93: upstream file	classes	code lines	status	rust files
+AppVariable.php	AppVariable	141	ported	crates/twig-bridge/src/app_variable.rs
 Attribute/Template.php	Template	12	ported	crates/twig-bridge/src/attribute/template.rs
 Command/DebugCommand.php	DebugCommand	473	ported	crates/twig-bridge/src/command/debug_command.rs
-Command/LintCommand.php	LintCommand	244	ported	crates/twig-bridge/src/command/lint_command.rs
+Command/LintCommand.php	LintCommand	246	ported	crates/twig-bridge/src/command/lint_command.rs
 DataCollector/TwigDataCollector.php	TwigDataCollector	137	ported	crates/twig-bridge/src/data_collector.rs
 ErrorRenderer/TwigErrorRenderer.php	TwigErrorRenderer	53	ported	crates/twig-bridge/src/error_renderer/twig_error_renderer.rs
 EventListener/TemplateAttributeListener.php	TemplateAttributeListener	86	ported	crates/twig-bridge/src/event_listener/template_attribute_listener.rs
-Extension/AssetExtension.php	AssetExtension	26	ported	crates/twig-bridge/src/extension/asset_extension.rs
+Extension/AssetExtension.php	AssetExtension	29	ported	crates/twig-bridge/src/extension/asset_extension.rs
 Extension/CsrfExtension.php	CsrfExtension	12	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/CsrfRuntime.php	CsrfRuntime	13	ported	crates/twig-bridge/src/extension/csrf_extension.rs
 Extension/DumpExtension.php	DumpExtension	51	ported	crates/twig-bridge/src/extension/dump_extension.rs
-Extension/EmojiExtension.php	EmojiExtension	31	ported	crates/twig-bridge/src/extension/emoji_extension.rs
-Extension/ExpressionExtension.php	ExpressionExtension	17	ported	crates/twig-bridge/src/extension/expression_extension.rs crates/twig-bridge/src/extension/expression_extension/definition.rs
+Extension/EmojiExtension.php	EmojiExtension	33	ported	crates/twig-bridge/src/extension/emoji_extension.rs
+Extension/ExpressionExtension.php	ExpressionExtension	19	ported	crates/twig-bridge/src/extension/expression_extension.rs crates/twig-bridge/src/extension/expression_extension/definition.rs
 Extension/FormExtension.php	FormExtension	209	ported	crates/twig-bridge/src/extension/form_extension.rs crates/twig-bridge/src/extension/form_extension/definition.rs
-Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	22	ported	crates/twig-bridge/src/extension/html_sanitizer_extension.rs crates/twig-bridge/src/extension/html_sanitizer_extension/definition.rs
-Extension/HttpFoundationExtension.php	HttpFoundationExtension	27	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs
-Extension/HttpKernelExtension.php	HttpKernelExtension	20	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
-Extension/HttpKernelRuntime.php	HttpKernelRuntime	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
+Extension/HtmlSanitizerExtension.php	HtmlSanitizerExtension	24	ported	crates/twig-bridge/src/extension/html_sanitizer_extension.rs crates/twig-bridge/src/extension/html_sanitizer_extension/definition.rs
+Extension/HttpFoundationExtension.php	HttpFoundationExtension	52	ported	crates/twig-bridge/src/extension/http_foundation_extension.rs crates/twig-bridge/src/extension/http_foundation_extension/definition.rs
+Extension/HttpKernelExtension.php	HttpKernelExtension	29	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
+Extension/HttpKernelRuntime.php	HttpKernelRuntime	33	ported	crates/twig-bridge/src/extension/http_kernel_extension.rs
 Extension/ImportMapExtension.php	ImportMapExtension	12	ported	crates/twig-bridge/src/extension/import_map_extension.rs
 Extension/ImportMapRuntime.php	ImportMapRuntime	13	ported	crates/twig-bridge/src/extension/import_map_extension.rs
-Extension/LogoutUrlExtension.php	LogoutUrlExtension	26	ported	crates/twig-bridge/src/extension/logout_url_extension.rs
+Extension/LogoutUrlExtension.php	LogoutUrlExtension	43	ported	crates/twig-bridge/src/extension/logout_url_extension.rs crates/twig-bridge/src/extension/logout_url_extension/definition.rs
+Extension/PostFormRenderer.php	PostFormRenderer	29	ported	crates/twig-bridge/src/extension/post_form_renderer.rs
 Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
-Extension/RoutingExtension.php	RoutingExtension	41	ported	crates/twig-bridge/src/extension/routing_extension.rs
-Extension/SecurityExtension.php	SecurityExtension	117	ported	crates/twig-bridge/src/extension/security_extension.rs
-Extension/SerializerExtension.php	SerializerExtension	12	ported	crates/twig-bridge/src/extension/serializer_extension.rs
-Extension/SerializerRuntime.php	SerializerRuntime	14	ported	crates/twig-bridge/src/extension/serializer_extension.rs
+Extension/RoutingExtension.php	RoutingExtension	44	ported	crates/twig-bridge/src/extension/routing_extension.rs
+Extension/SecurityExtension.php	SecurityExtension	162	ported	crates/twig-bridge/src/extension/security_extension.rs crates/twig-bridge/src/extension/security_extension/definition.rs
+Extension/SerializerExtension.php	SerializerExtension	13	ported	crates/twig-bridge/src/extension/serializer_extension.rs crates/twig-bridge/src/extension/serializer_extension/definition.rs
+Extension/SerializerRuntime.php	SerializerRuntime	25	ported	crates/twig-bridge/src/extension/serializer_extension.rs
 Extension/StopwatchExtension.php	StopwatchExtension	23	ported	crates/twig-bridge/src/extension/stopwatch_extension.rs
-Extension/TranslationExtension.php	TranslationExtension	90	ported	crates/twig-bridge/src/extension/translation_extension.rs crates/twig-bridge/src/extension/translation_extension/definition.rs
-Extension/WebLinkExtension.php	WebLinkExtension	57	ported	crates/twig-bridge/src/extension/web_link_extension.rs
-Extension/WorkflowExtension.php	WorkflowExtension	63	ported	crates/twig-bridge/src/extension/workflow_extension.rs
-Extension/YamlExtension.php	YamlExtension	30	ported	crates/twig-bridge/src/extension/yaml_extension.rs
-Form/TwigRendererEngine.php	TwigRendererEngine	125	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
+Extension/TranslationExtension.php	TranslationExtension	147	ported	crates/twig-bridge/src/extension/translation_extension.rs crates/twig-bridge/src/extension/translation_extension/definition.rs
+Extension/WebLinkExtension.php	WebLinkExtension	64	ported	crates/twig-bridge/src/extension/web_link_extension.rs
+Extension/WorkflowExtension.php	WorkflowExtension	71	ported	crates/twig-bridge/src/extension/workflow_extension.rs
+Extension/YamlExtension.php	YamlExtension	33	ported	crates/twig-bridge/src/extension/yaml_extension.rs
+Form/TwigRendererEngine.php	TwigRendererEngine	112	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
 Mime/BodyRenderer.php	BodyRenderer	57	ported	crates/twig-bridge/src/mime/body_renderer.rs
 Mime/NotificationEmail.php	NotificationEmail	185	ported	crates/twig-bridge/src/mime/notification_email.rs
 Mime/TemplatedEmail.php	TemplatedEmail	71	ported	crates/twig-bridge/src/mime/templated_email.rs
@@ -40,19 +41,21 @@ Node/FormThemeNode.php	FormThemeNode	27	ported	crates/twig-bridge/src/extension/
 Node/RenderBlockNode.php	RenderBlockNode	21	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/SearchAndRenderBlockNode.php	SearchAndRenderBlockNode	71	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/StopwatchNode.php	StopwatchNode	32	ported	crates/twig-bridge/src/extension/stopwatch_extension/definition.rs
+Node/TransDefaultDomainForSelfNode.php	TransDefaultDomainForSelfNode	12	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Node/TransDefaultDomainNode.php	TransDefaultDomainNode	16	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Node/TransNode.php	TransNode	101	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 NodeVisitor/Scope.php	Scope	47	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
-NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNodeVisitor	91	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
-NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	152	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/TransDefaultDomainRegistry.php	TransDefaultDomainRegistry	28	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/TranslationDefaultDomainNodeVisitor.php	TranslationDefaultDomainNodeVisitor	126	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+NodeVisitor/TranslationNodeVisitor.php	TranslationNodeVisitor	196	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Test/FormLayoutTestCase.php	FormLayoutTestCase	109	ported	crates/twig-bridge/tests/form/form_layout_test_case.rs
 Test/Traits/RuntimeLoaderProvider.php	RuntimeLoaderProvider	14	n/a: PHPUnit test trait	
 TokenParser/DumpTokenParser.php	DumpTokenParser	34	ported	crates/twig-bridge/src/extension/dump_extension/definition.rs
 TokenParser/FormThemeTokenParser.php	FormThemeTokenParser	34	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 TokenParser/StopwatchTokenParser.php	StopwatchTokenParser	34	ported	crates/twig-bridge/src/extension/stopwatch_extension/definition.rs
-TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	18	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
+TokenParser/TransDefaultDomainTokenParser.php	TransDefaultDomainTokenParser	43	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 TokenParser/TransTokenParser.php	TransTokenParser	56	ported	crates/twig-bridge/src/extension/translation_extension/definition.rs
 Translation/TwigExtractor.php	TwigExtractor	50	ported	crates/twig-bridge/src/translation/twig_extractor.rs
-UndefinedCallableHandler.php	UndefinedCallableHandler	103	ported	crates/twig-bridge/src/undefined_callable_handler.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
+UndefinedCallableHandler.php	UndefinedCallableHandler	105	ported	crates/twig-bridge/src/undefined_callable_handler.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Validator/Constraints/Twig.php	Twig	20	ported	crates/twig-bridge/src/validator/constraints/twig.rs
 Validator/Constraints/TwigValidator.php	TwigValidator	60	ported	crates/twig-bridge/src/validator/constraints/twig_validator.rs

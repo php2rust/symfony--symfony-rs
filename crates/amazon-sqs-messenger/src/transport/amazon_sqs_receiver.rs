@@ -79,7 +79,10 @@ impl ReceiverInterface for AmazonSqsReceiver {
         let mut envelopes = Vec::with_capacity(sqs_envelopes.len());
         for sqs_envelope in sqs_envelopes {
             let stamps: Vec<Stamp> = vec![
-                stamp(AmazonSqsReceivedStamp::new(sqs_envelope.id.as_str())),
+                stamp(
+                    AmazonSqsReceivedStamp::new(sqs_envelope.id.as_str())
+                        .with_system_attributes(sqs_envelope.system_attributes),
+                ),
                 stamp(TransportMessageIdStamp::new(Value::from(
                     sqs_envelope.id.as_str(),
                 ))),

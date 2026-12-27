@@ -11,10 +11,10 @@ use php2rust_doctrine_dbal::schema::Schema;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::transport::receiver::{
-    KeepaliveReceiverInterface, ListableReceiverInterface, MessageCountAwareInterface,
-    ReceiverInterface,
+    KeepaliveReceiverInterface, LazyEnvelopes, ListableReceiverInterface,
+    MessageCountAwareInterface, ReceiverInterface,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_messenger::transport::{SetupableTransportInterface, TransportInterface};
 
@@ -135,6 +135,10 @@ impl ListableReceiverInterface for DoctrineTransport {
         self.get_receiver().all(limit)
     }
 
+    fn all_lazily(&self, limit: Option<i64>) -> LazyEnvelopes<'_> {
+        self.get_receiver().all_lazily(limit)
+    }
+
     fn find(&self, id: &Value) -> Result<Option<Envelope>> {
         self.get_receiver().find(id)
     }
@@ -145,8 +149,18 @@ impl SenderInterface for DoctrineTransport {
         self.get_sender().send(envelope)
     }
 
+    fn as_batch_sender(&self) -> Option<&dyn BatchSenderInterface> {
+        Some(self)
+    }
+
     fn class(&self) -> String {
         Self::CLASS.to_owned()
+    }
+}
+
+impl BatchSenderInterface for DoctrineTransport {
+    fn send_batch(&self, envelopes: KeyedEnvelopes) -> Result<KeyedEnvelopes> {
+        self.get_sender().send_batch(envelopes)
     }
 }
 

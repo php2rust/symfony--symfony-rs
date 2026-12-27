@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 18019 of 18429 files match
+# upstream: 18073 of 18486 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -26,6 +26,7 @@ upstream	upstream/symfony/amazon-dynamo-db-lock/composer.json	application/json	t
 upstream	upstream/symfony/amazon-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/amazon-sns-notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/amazon-sqs-messenger/composer.json	application/json	text/plain
+upstream	upstream/symfony/amp-sql-messenger/composer.json	application/json	text/plain
 upstream	upstream/symfony/amqp-messenger/composer.json	application/json	text/plain
 upstream	upstream/symfony/asset-mapper/Tests/Fixtures/circular_dir/app.js	application/javascript	text/javascript
 upstream	upstream/symfony/asset-mapper/Tests/Fixtures/circular_dir/circular1.js	application/javascript	text/javascript
@@ -288,6 +289,8 @@ upstream	upstream/symfony/mime/Tests/_data/sign2.key	text/plain	text/x-ssh-priva
 upstream	upstream/symfony/mime/Tests/_data/sign3.crt	text/plain	application/x-pem-file
 upstream	upstream/symfony/mime/composer.json	application/json	text/plain
 upstream	upstream/symfony/mobyt-notifier/composer.json	application/json	text/plain
+upstream	upstream/symfony/mongodb-messenger/Tests/Stubs/mongodb.php	text/x-c++	text/x-php
+upstream	upstream/symfony/mongodb-messenger/composer.json	application/json	text/plain
 upstream	upstream/symfony/monolog-bridge/composer.json	application/json	text/plain
 upstream	upstream/symfony/notifier/composer.json	application/json	text/plain
 upstream	upstream/symfony/novu-notifier/composer.json	application/json	text/plain

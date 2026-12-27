@@ -16,12 +16,21 @@ path = "tests/main.rs"
 [dependencies]
 lapin = "4.13.0"
 php-value = { workspace = true }
+# `pcntl_signal_dispatch()` after a fetch (feature `console`).
+symfony-console = { workspace = true, optional = true }
 symfony-error-handler = { path = "../error-handler" }
 symfony-messenger = { path = "../messenger" }
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time"] }
 
+[features]
+# Runs the handlers of the signals that symfony/console's `pcntl` emulation
+# held while the transport fetched messages.
+console = ["dep:symfony-console"]
+
 [dev-dependencies]
 rstest = "0.26.1"
+symfony-amqp-messenger = { path = ".", features = ["console"] }
+symfony-console = { workspace = true }
 symfony-event-dispatcher = { path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 symfony-messenger = { path = "../messenger", features = ["serializer"] }

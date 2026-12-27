@@ -1,14 +1,14 @@
 # symfony-amqp-messenger
 
 Port of [symfony/amqp-messenger](https://github.com/symfony/amqp-messenger)
-v8.1.12 (`6085fc8b`): the AMQP (RabbitMQ) transport of symfony/messenger.
+v8.2.2 (`0660bf66`): the AMQP (RabbitMQ) transport of symfony/messenger.
 The split repository has no v8.1.13 to v8.1.15 tags: its v8.1.12 tree is
 the same as `src/Symfony/Component/Messenger/Bridge/Amqp` of the
 monorepo at v8.1.15.
 
 | PHP | Rust |
 | --- | --- |
-| `Transport\Connection` | `transport::Connection` (`from_dsn()`, `new()`; `publish()`, `get()`, `ack()`, `nack()`, `setup()`, `count_messages_in_queues()`, `purge_queues()`, `channel()`, `queue()`, `exchange()`, `clear()`) |
+| `Transport\Connection` | `transport::Connection` (`from_dsn()`, `new()`; `publish()`, `publish_batch()`, `get()`, `consume()`, `ack()`, `nack()`, `setup()`, `count_messages_in_queues()`, `purge_queues()`, `keepalive()`, `close()`, `channel()`, `queue()`, `exchange()`, `clear()`) |
 | the methods of `Connection` that the receiver and sender call | `ConnectionInterface` (what upstream's tests mock) |
 | `AmqpFactory` | `transport::AmqpFactory` (trait) and `DefaultAmqpFactory` (the lapin client) |
 | `AmqpReceiver`, `AmqpSender`, `AmqpTransport`, `AmqpTransportFactory` | the same |
@@ -34,7 +34,7 @@ redelivery flag of an `AmqpReceivedStamp` through
 
 ## Tests
 
-`tests/` holds 127 upstream tests. The mocks of the ext-amqp classes,
+`tests/` holds the upstream tests. The mocks of the ext-amqp classes,
 `AmqpFactory` (and upstream's `TestAmqpFactory`), `Connection` and
 `SerializerInterface` are in `tests/support.rs`. `AmqpExtIntegrationTest`
 runs against a RabbitMQ broker at `MESSENGER_AMQP_DSN` (for example
@@ -43,4 +43,6 @@ runs against a RabbitMQ broker at `MESSENGER_AMQP_DSN` (for example
 one test at a time.
 
 N/A: `AmqpExtIntegrationTest::testItReceivesSignals` (a PHP script in a
-child process, stopped with a pcntl signal).
+child process, stopped with a pcntl signal) and
+`testClosingAPersistentTransportThatDidNotConsumeKeepsItsConnection` (no
+persistent connections).

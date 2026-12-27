@@ -34,7 +34,7 @@ fn get_default_domain_assignment_test_data() -> Vec<Node> {
 /// visitor returns the node itself, and extracts its messages.
 fn visit_after(before: &Node, node: &Node, expected_domain: Option<&str>) {
     let env = environment();
-    let mut visitor = TranslationDefaultDomainNodeVisitor::new();
+    let mut visitor = TranslationDefaultDomainNodeVisitor::default();
 
     let entered = visitor.enter_node(before.clone(), &env).unwrap();
     visitor.leave_node(entered, &env).unwrap();

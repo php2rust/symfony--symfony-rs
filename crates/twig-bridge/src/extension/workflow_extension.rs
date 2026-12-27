@@ -17,9 +17,11 @@ use symfony_workflow::{Error as WorkflowError, Registry, Transition, TransitionB
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::extension::attribute::ClassMetadata;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
 
+use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
 
 /// `final class WorkflowExtension extends AbstractExtension`.
@@ -47,6 +49,40 @@ pub enum MetadataSubjectArg {
 impl WorkflowExtension {
     /// `Symfony\Bridge\Twig\Extension\WorkflowExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WorkflowExtension";
+
+    /// What the attributes of the class declare: `new
+    /// AttributeExtension(WorkflowExtension::class)`.
+    #[must_use]
+    pub fn attributes() -> ClassMetadata {
+        class_metadata(
+            Self::CLASS,
+            &functions(),
+            &[
+                ("canTransition", Declaration::Function("workflow_can")),
+                (
+                    "getEnabledTransitions",
+                    Declaration::Function("workflow_transitions"),
+                ),
+                (
+                    "getEnabledTransition",
+                    Declaration::Function("workflow_transition"),
+                ),
+                (
+                    "hasMarkedPlace",
+                    Declaration::Function("workflow_has_marked_place"),
+                ),
+                (
+                    "getMarkedPlaces",
+                    Declaration::Function("workflow_marked_places"),
+                ),
+                ("getMetadata", Declaration::Function("workflow_metadata")),
+                (
+                    "buildTransitionBlockerList",
+                    Declaration::Function("workflow_transition_blockers"),
+                ),
+            ],
+        )
+    }
 
     /// `new WorkflowExtension($workflowRegistry)`.
     #[must_use]
@@ -192,73 +228,78 @@ impl WorkflowExtension {
 /// `Symfony\Bridge\Twig\Extension\WorkflowExtension::`.
 const METHOD: &str = "Symfony\\Bridge\\Twig\\Extension\\WorkflowExtension::";
 
+/// `getFunctions()`.
+fn functions() -> Vec<TwigCallable> {
+    let function = |name: &str, method: &str, rust: &str, parameters: Vec<Parameter>| {
+        TwigCallable::function(name, Some(&format!("{METHOD}{method}"))).rust(
+            &format!("::symfony_twig_bridge::extension::workflow_extension::{rust}"),
+            parameters,
+        )
+    };
+    let subject = || Parameter::required("subject");
+    let name = || Parameter::optional_null("name");
+    vec![
+        function(
+            "workflow_can",
+            "canTransition",
+            "workflow_can",
+            vec![subject(), Parameter::required("transitionName"), name()],
+        ),
+        function(
+            "workflow_transitions",
+            "getEnabledTransitions",
+            "workflow_transitions",
+            vec![subject(), name()],
+        ),
+        function(
+            "workflow_transition",
+            "getEnabledTransition",
+            "workflow_transition",
+            vec![subject(), Parameter::required("transition"), name()],
+        ),
+        function(
+            "workflow_has_marked_place",
+            "hasMarkedPlace",
+            "workflow_has_marked_place",
+            vec![subject(), Parameter::required("placeName"), name()],
+        ),
+        function(
+            "workflow_marked_places",
+            "getMarkedPlaces",
+            "workflow_marked_places",
+            vec![
+                subject(),
+                Parameter::with_default("placesNameOnly", twig::Attr::Bool(true)),
+                name(),
+            ],
+        ),
+        function(
+            "workflow_metadata",
+            "getMetadata",
+            "workflow_metadata",
+            vec![
+                subject(),
+                Parameter::required("key"),
+                Parameter::optional_null("metadataSubject"),
+                name(),
+            ],
+        ),
+        function(
+            "workflow_transition_blockers",
+            "buildTransitionBlockerList",
+            "workflow_transition_blockers",
+            vec![subject(), Parameter::required("transitionName"), name()],
+        ),
+    ]
+}
+
 impl Extension for WorkflowExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
-        let function = |name: &str, method: &str, rust: &str, parameters: Vec<Parameter>| {
-            TwigCallable::function(name, Some(&format!("{METHOD}{method}"))).rust(
-                &format!("::symfony_twig_bridge::extension::workflow_extension::{rust}"),
-                parameters,
-            )
-        };
-        let subject = || Parameter::required("subject");
-        let name = || Parameter::optional_null("name");
-        vec![
-            function(
-                "workflow_can",
-                "canTransition",
-                "workflow_can",
-                vec![subject(), Parameter::required("transitionName"), name()],
-            ),
-            function(
-                "workflow_transitions",
-                "getEnabledTransitions",
-                "workflow_transitions",
-                vec![subject(), name()],
-            ),
-            function(
-                "workflow_transition",
-                "getEnabledTransition",
-                "workflow_transition",
-                vec![subject(), Parameter::required("transition"), name()],
-            ),
-            function(
-                "workflow_has_marked_place",
-                "hasMarkedPlace",
-                "workflow_has_marked_place",
-                vec![subject(), Parameter::required("placeName"), name()],
-            ),
-            function(
-                "workflow_marked_places",
-                "getMarkedPlaces",
-                "workflow_marked_places",
-                vec![
-                    subject(),
-                    Parameter::with_default("placesNameOnly", twig::Attr::Bool(true)),
-                    name(),
-                ],
-            ),
-            function(
-                "workflow_metadata",
-                "getMetadata",
-                "workflow_metadata",
-                vec![
-                    subject(),
-                    Parameter::required("key"),
-                    Parameter::optional_null("metadataSubject"),
-                    name(),
-                ],
-            ),
-            function(
-                "workflow_transition_blockers",
-                "buildTransitionBlockerList",
-                "workflow_transition_blockers",
-                vec![subject(), Parameter::required("transitionName"), name()],
-            ),
-        ]
+        functions()
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

@@ -11,14 +11,17 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_amqp_messenger::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope, AmqpExceptionClass};
 use symfony_amqp_messenger::transport::{
-    AmqpPriorityStamp, AmqpReceivedStamp, AmqpSender, AmqpStamp,
+    AmqpPriorityStamp, AmqpReceivedStamp, AmqpSender, AmqpStamp, BatchMessage,
 };
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::Result;
-use symfony_messenger::stamp::{
-    DelayStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp, TransportMessageIdStamp, stamp,
+use symfony_messenger::exception::{
+    BatchSendFailedException, ExceptionClass, MessengerException, Result, downcast,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::stamp::{
+    CausationStamp, CorrelationStamp, DelayStamp, MessageIdStamp, RedeliveryStamp,
+    SentToFailureTransportStamp, Stamp, TransportMessageIdStamp, stamp,
+};
+use symfony_messenger::transport::sender::{KeyedEnvelopes, SenderInterface};
 
 use crate::support::{
     DUMMY_MESSAGE, Expect, MockSerializer, MockTransportConnection, Published, amqp_exception,
@@ -498,4 +501,264 @@ fn testItRepublishesAnExplicitZeroPriorityOnRetry() {
     let published = published.unwrap();
     assert!(published.is_retry_attempt());
     assert_eq!(Some(Value::Int(0)), attribute(&published, "priority"));
+}
+
+fn message_id(id: &str) -> Stamp {
+    stamp(MessageIdStamp::new(id))
+}
+
+fn correlation_id(id: &str) -> Stamp {
+    stamp(CorrelationStamp::new(id))
+}
+
+/// `$envelope->last(TransportMessageIdStamp::class)?->getId()`.
+fn transport_message_id(envelope: &Envelope) -> Option<Value> {
+    envelope
+        .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+        .map(|stamp| stamp.get_id().clone())
+}
+
+#[test]
+fn testIdentityStampsSetTheNativeProperties() {
+    let envelope = message().with([
+        message_id("message-id"),
+        correlation_id("correlation-id"),
+        stamp(CausationStamp::new("causation-id")),
+    ]);
+
+    let connection = MockTransportConnection::new();
+    let (sent, (body, headers, delay, amqp_stamp)) = send(envelope, encoded(), &connection);
+
+    assert_eq!(PhpString::from("..."), body);
+    assert_eq!(type_headers(), headers);
+    assert_eq!(0, delay);
+    assert_eq!(
+        Some(AmqpStamp::new(
+            None,
+            AMQP_NOPARAM,
+            map(vec![
+                ("message_id", Value::from("message-id")),
+                ("correlation_id", Value::from("correlation-id")),
+            ])
+        )),
+        amqp_stamp
+    );
+    assert_eq!(
+        Some(Value::from("message-id")),
+        transport_message_id(&sent.unwrap())
+    );
+}
+
+#[test]
+fn testAmqpStampAttributesWinOverIdentityStamps() {
+    let amqp_stamp = AmqpStamp::new(
+        Some("rk".to_owned()),
+        AMQP_NOPARAM,
+        map(vec![
+            ("message_id", Value::from("amqp-message-id")),
+            ("correlation_id", Value::from("amqp-correlation-id")),
+        ]),
+    );
+    let envelope = message().with([
+        stamp(amqp_stamp.clone()),
+        message_id("message-id"),
+        correlation_id("correlation-id"),
+    ]);
+
+    let connection = MockTransportConnection::new();
+    let (sent, (_, _, _, published)) = send(envelope, encoded(), &connection);
+
+    assert_eq!(Some(amqp_stamp), published);
+    assert_eq!(
+        Some(Value::from("amqp-message-id")),
+        transport_message_id(&sent.unwrap())
+    );
+}
+
+#[test]
+fn testIdentityStampsLongerThanAmqpAllowsDoNotSetTheNativeProperties() {
+    let id = "m".repeat(255);
+    let envelope = message().with([message_id(&id), correlation_id(&"c".repeat(256))]);
+
+    let connection = MockTransportConnection::new();
+    let (sent, (_, _, _, published)) = send(envelope, encoded(), &connection);
+    sent.unwrap();
+
+    assert_eq!(
+        Some(AmqpStamp::new(
+            None,
+            AMQP_NOPARAM,
+            map(vec![("message_id", Value::from(id.as_str()))])
+        )),
+        published
+    );
+}
+
+#[test]
+fn testRetryKeepsTheIdentityOfTheMessage() {
+    let amqp_envelope = AmqpEnvelope {
+        correlation_id: Some("correlation-id".to_owned()),
+        ..AmqpEnvelope::default()
+    };
+    let envelope = received(
+        amqp_envelope,
+        vec![
+            redelivery(1),
+            message_id("message-id"),
+            correlation_id("correlation-id"),
+        ],
+    );
+
+    let connection = MockTransportConnection::new().with_queue_names(&["original_queue"]);
+    let (sent, (_, _, _, published)) = send(envelope, encoded(), &connection);
+
+    let published = published.expect("an AmqpStamp");
+    assert!(published.is_retry_attempt());
+    assert_eq!(
+        Some(Value::from("message-id")),
+        attribute(&published, "message_id")
+    );
+    assert_eq!(
+        Some(Value::from("correlation-id")),
+        attribute(&published, "correlation_id")
+    );
+    assert_eq!(
+        Some(Value::from("message-id")),
+        transport_message_id(&sent.unwrap())
+    );
+}
+
+/// `sendBatch($envelopes)` with a serializer that gives `encoded`.
+fn send_batch(
+    envelopes: KeyedEnvelopes,
+    serializer: MockSerializer,
+    connection: &Arc<MockTransportConnection>,
+) -> Result<KeyedEnvelopes> {
+    AmqpSender::new(connection.connection(), Some(Arc::new(serializer)))
+        .as_batch_sender()
+        .expect("a BatchSenderInterface")
+        .send_batch(envelopes)
+}
+
+#[test]
+fn testSendBatch() {
+    let amqp_stamp = AmqpStamp::new(
+        Some("rk".to_owned()),
+        AMQP_NOPARAM,
+        map(vec![("message_id", Value::from("id-b"))]),
+    );
+    let envelopes = vec![
+        (
+            Key::from("a"),
+            Envelope::new(dummy("a"), vec![stamp(DelayStamp::new(500))]),
+        ),
+        (
+            Key::from("b"),
+            Envelope::new(dummy("b"), vec![stamp(amqp_stamp.clone())]),
+        ),
+    ];
+
+    let connection = MockTransportConnection::new()
+        .on("publish", Expect::never())
+        .on("publishBatch", Expect::once());
+
+    let mut serializer = MockSerializer::new();
+    serializer.encode = Box::new(|envelope| {
+        let text = envelope
+            .get_message()
+            .properties()
+            .values()
+            .next()
+            .map(|v| {
+                php_value::ops::to_string(v)
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .expect("the message's text");
+        Ok(map(vec![
+            ("body", Value::from(format!("body {text}"))),
+            ("headers", Value::Array(type_headers())),
+        ]))
+    });
+
+    let sent = send_batch(envelopes.clone(), serializer, &connection).unwrap();
+
+    let expected = |body: &str, delay_in_ms, amqp_stamp| BatchMessage {
+        body: PhpString::from(body),
+        headers: type_headers(),
+        delay_in_ms,
+        amqp_stamp,
+    };
+    assert_eq!(
+        vec![vec![
+            (Key::from("a"), expected("body a", 500, None)),
+            (Key::from("b"), expected("body b", 0, Some(amqp_stamp))),
+        ]],
+        *lock(&connection.published_batches)
+    );
+    assert_eq!(2, sent.len());
+    assert_eq!(Key::from("a"), sent[0].0);
+    assert_eq!(Key::from("b"), sent[1].0);
+    assert!(Arc::ptr_eq(
+        envelopes[0].1.get_message(),
+        sent[0].1.get_message()
+    ));
+    assert_eq!(Some(Value::from("id-b")), transport_message_id(&sent[1].1));
+}
+
+fn plain_serializer() -> MockSerializer {
+    let mut serializer = MockSerializer::new();
+    serializer.encode = Box::new(|_| Ok(map(vec![("body", Value::from("..."))])));
+    serializer
+}
+
+#[test]
+fn testSendBatchTellsWhichMessagesWereSent() {
+    let envelopes = vec![
+        (Key::from("a"), Envelope::new(dummy("a"), Vec::new())),
+        (Key::from("b"), Envelope::new(dummy("b"), Vec::new())),
+    ];
+
+    let connection = MockTransportConnection::new();
+    let exception = MessengerException::new(ExceptionClass::Transport, "Nacked.").into_throwable();
+    *lock(&connection.batch_exceptions) = vec![(Key::from("b"), Arc::clone(&exception))];
+
+    let Err(e) = send_batch(envelopes.clone(), plain_serializer(), &connection) else {
+        panic!("An exception should have been thrown.");
+    };
+    let e = downcast::<BatchSendFailedException>(&e).expect("a BatchSendFailedException");
+
+    let sent = e.get_envelopes();
+    assert_eq!(1, sent.len());
+    assert_eq!(Key::from("a"), sent[0].0);
+    assert!(Arc::ptr_eq(
+        envelopes[0].1.get_message(),
+        sent[0].1.get_message()
+    ));
+    let exceptions = e.get_exceptions();
+    assert_eq!(1, exceptions.len());
+    assert_eq!(Key::from("b"), exceptions[0].0);
+    assert!(Arc::ptr_eq(&exception, &exceptions[0].1));
+}
+
+#[test]
+fn testItConvertsAmqpExceptionDuringSendBatchIntoTransportException() {
+    let connection = MockTransportConnection::new().on(
+        "publishBatch",
+        Expect::any().throws(amqp_exception(
+            AmqpExceptionClass::Exception,
+            "Could not connect to the AMQP server.",
+        )),
+    );
+
+    let envelopes = vec![(Key::from(0), Envelope::new(dummy("a"), Vec::new()))];
+    let Err(e) = send_batch(envelopes, plain_serializer(), &connection) else {
+        panic!("An exception should have been thrown.");
+    };
+    assert!(e.is_a(TRANSPORT_EXCEPTION));
+    assert_eq!(
+        "Could not connect to the AMQP server.",
+        e.message().to_string_lossy()
+    );
 }

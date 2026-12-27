@@ -4,14 +4,16 @@
 //!
 //! Upstream: symfony/amqp-messenger Transport/AmqpReceiver.php
 
-use std::sync::Arc;
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_value::{PhpArray, PhpString, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::receiver::{
-    MessageCountAwareInterface, QueueReceiverInterface, ReceiverInterface,
+    KeepaliveReceiverInterface, LazyEnvelopes, MessageCountAwareInterface, QueueReceiverInterface,
+    ReceiverInterface,
 };
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
@@ -39,6 +41,7 @@ fn transport_exception(e: Throwable) -> Throwable {
 pub struct AmqpReceiver {
     connection: Arc<dyn ConnectionInterface>,
     serializer: Arc<dyn SerializerInterface>,
+    last_queue_name: Mutex<Option<String>>,
 }
 
 impl AmqpReceiver {
@@ -53,7 +56,60 @@ impl AmqpReceiver {
         Self {
             connection,
             serializer: serializer.unwrap_or_else(|| Arc::new(PhpSerializer::new())),
+            last_queue_name: Mutex::new(None),
         }
+    }
+
+    /// The generator of `getFromQueues($queueNames, $fetchSize)`.
+    fn envelopes(&self, queue_names: &[String], fetch_size: i64) -> AmqpEnvelopes<'_> {
+        let fetch_size = fetch_size.max(1);
+        let known = self.connection.get_queue_names();
+        let mut active_queues: VecDeque<String> = VecDeque::new();
+        for name in queue_names {
+            if known.contains(name) && !active_queues.contains(name) {
+                active_queues.push_back(name.clone());
+            }
+        }
+
+        if 0 < self.connection.get_prefetch_count() {
+            return AmqpEnvelopes {
+                receiver: self,
+                step: Step::Consume(active_queues.into(), fetch_size),
+            };
+        }
+
+        let last_queue_name = self.last_queue_name();
+        if let Some(i) = active_queues
+            .iter()
+            .position(|name| Some(name) == last_queue_name.as_ref())
+        {
+            active_queues.rotate_left(i + 1);
+        }
+        drop(last_queue_name);
+
+        AmqpEnvelopes {
+            receiver: self,
+            step: Step::Get(active_queues, fetch_size),
+        }
+    }
+
+    fn last_queue_name(&self) -> MutexGuard<'_, Option<String>> {
+        self.last_queue_name
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn consume(&self, queue_names: &[String], fetch_size: i64) -> Result<Consumed> {
+        match self.connection.consume(queue_names, fetch_size) {
+            Err(e) if is_amqp_connection_exception(&e) => {
+                // reconnect once, as get_envelope() does
+                self.connection.clear();
+                self.connection.consume(queue_names, fetch_size)
+            }
+            messages => messages,
+        }
+        .map(Vec::into_iter)
+        .map_err(transport_exception)
     }
 
     fn get_envelope(&self, queue_name: &str) -> Result<Option<Envelope>> {
@@ -76,12 +132,18 @@ impl AmqpReceiver {
             return Ok(None);
         };
 
+        self.create_envelope(queue_name, amqp_envelope).map(Some)
+    }
+
+    fn create_envelope(&self, queue_name: &str, amqp_envelope: AmqpEnvelope) -> Result<Envelope> {
         let body = amqp_envelope.get_body().clone();
         let id = amqp_envelope
             .get_message_id()
             .filter(|id| !id.is_empty() && *id != "0")
             .map(str::to_owned);
         let headers = amqp_envelope.get_headers().clone();
+        let mut extra = PhpArray::new();
+        extra.insert("routing_key", Value::from(amqp_envelope.get_routing_key()));
         let mut stamps: Vec<Stamp> = vec![stamp(AmqpReceivedStamp::new(amqp_envelope, queue_name))];
         if let Some(id) = id {
             stamps.push(stamp(TransportMessageIdStamp::new(Value::from(
@@ -92,13 +154,12 @@ impl AmqpReceiver {
         let mut data = PhpArray::new();
         data.insert("body", Value::String(body));
         data.insert("headers", Value::Array(headers));
+        data.insert("extra", Value::Array(extra));
 
         match self.serializer.decode(&data) {
-            Ok(envelope) => Ok(Some(
-                envelope
-                    .without_all(TransportMessageIdStamp::CLASS)
-                    .with(stamps),
-            )),
+            Ok(envelope) => Ok(envelope
+                .without_all(TransportMessageIdStamp::CLASS)
+                .with(stamps)),
             Err(e) if e.is_a(MESSAGE_DECODING_FAILED_EXCEPTION) => {
                 let code = php_value::ops::to_int(&e.code());
                 let message: PhpString = e.message();
@@ -106,9 +167,7 @@ impl AmqpReceiver {
                     MessengerException::new(ExceptionClass::MessageDecodingFailed(data), message)
                         .with_code(code)
                         .with_previous(e);
-                Ok(Some(
-                    Envelope::new(Arc::new(exception), Vec::new()).with(stamps),
-                ))
+                Ok(Envelope::new(Arc::new(exception), Vec::new()).with(stamps))
             }
             Err(e) => Err(e),
         }
@@ -147,10 +206,92 @@ impl AmqpReceiver {
     }
 }
 
+/// What `consume()` gave: the queue and the message.
+type Consumed = std::vec::IntoIter<(String, AmqpEnvelope)>;
+
+/// Where [`AmqpEnvelopes`] is.
+enum Step {
+    /// `getFromQueues()`: the queues to ask, and how many messages are left
+    /// to give.
+    Get(VecDeque<String>, i64),
+    /// `consumeFromQueues()`, before `consume()`.
+    Consume(Vec<String>, i64),
+    /// `consumeFromQueues()`, after it.
+    Consumed(Consumed),
+}
+
+/// The generator of `getFromQueues()`: it reads each message when it is
+/// asked for.
+struct AmqpEnvelopes<'a> {
+    receiver: &'a AmqpReceiver,
+    step: Step,
+}
+
+impl AmqpEnvelopes<'_> {
+    fn next_envelope(&mut self) -> Result<Option<Envelope>> {
+        if let Step::Consume(queue_names, fetch_size) = &self.step {
+            self.step = Step::Consumed(self.receiver.consume(queue_names, *fetch_size)?);
+        }
+
+        match &mut self.step {
+            Step::Get(queue_names, remaining) => {
+                if *remaining <= 0 {
+                    return Ok(None);
+                }
+
+                while let Some(queue_name) = queue_names.pop_front() {
+                    let Some(envelope) = self.receiver.get_envelope(&queue_name)? else {
+                        continue;
+                    };
+
+                    *self.receiver.last_queue_name() = Some(queue_name.clone());
+                    *remaining -= 1;
+                    queue_names.push_back(queue_name);
+
+                    return Ok(Some(envelope));
+                }
+
+                Ok(None)
+            }
+            Step::Consume(..) => Ok(None),
+            Step::Consumed(messages) => messages
+                .next()
+                .map(|(queue_name, amqp_envelope)| {
+                    self.receiver.create_envelope(&queue_name, amqp_envelope)
+                })
+                .transpose(),
+        }
+    }
+}
+
+impl Iterator for AmqpEnvelopes<'_> {
+    type Item = Result<Envelope>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let envelope = self.next_envelope();
+        if envelope.is_err() {
+            // a generator that threw is finished
+            self.step = Step::Get(VecDeque::new(), 0);
+        }
+        envelope.transpose()
+    }
+}
+
 impl ReceiverInterface for AmqpReceiver {
     fn get(&self, fetch_size: Option<i64>) -> Result<Vec<Envelope>> {
         let fetch_size = fetch_size.unwrap_or(1).max(1);
         self.get_from_queues(&self.connection.get_queue_names(), Some(fetch_size))
+    }
+
+    fn get_lazily<'a>(
+        &'a self,
+        queue_names: Option<&[String]>,
+        fetch_size: i64,
+    ) -> Option<LazyEnvelopes<'a>> {
+        Some(Box::new(match queue_names {
+            Some(queue_names) => self.envelopes(queue_names, fetch_size),
+            None => self.envelopes(&self.connection.get_queue_names(), fetch_size),
+        }))
     }
 
     fn ack(&self, envelope: &Envelope) -> Result<()> {
@@ -185,6 +326,14 @@ impl ReceiverInterface for AmqpReceiver {
         Some(self)
     }
 
+    fn as_keepalive_receiver(&self) -> Option<&dyn KeepaliveReceiverInterface> {
+        Some(self)
+    }
+
+    fn is_connection_keepalive_receiver(&self) -> bool {
+        true
+    }
+
     fn as_message_count_aware(&self) -> Option<&dyn MessageCountAwareInterface> {
         Some(self)
     }
@@ -196,41 +345,18 @@ impl QueueReceiverInterface for AmqpReceiver {
         queue_names: &[String],
         fetch_size: Option<i64>,
     ) -> Result<Vec<Envelope>> {
-        let fetch_size = fetch_size.unwrap_or(1).max(1);
-        let known = self.connection.get_queue_names();
-        let queue_names: Vec<String> = queue_names
-            .iter()
-            .filter(|name| known.contains(name))
-            .cloned()
-            .collect();
-        let mut remaining = fetch_size;
-        let mut active_queues = queue_names;
-        let mut first_round = true;
-        let mut envelopes = Vec::new();
+        self.envelopes(queue_names, fetch_size.unwrap_or(1))
+            .collect()
+    }
+}
 
-        while !active_queues.is_empty() && (remaining > 0 || first_round) {
-            let mut exhausted = Vec::new();
-            for (i, queue_name) in active_queues.iter().enumerate() {
-                let Some(envelope) = self.get_envelope(queue_name)? else {
-                    exhausted.push(i);
-                    continue;
-                };
+impl KeepaliveReceiverInterface for AmqpReceiver {
+    /// AMQP has no per-message deadline to extend, so `seconds` is not used: the
+    /// frame sent here only tells the broker that the connection is still alive.
+    fn keepalive(&self, envelope: &Envelope, _seconds: Option<i64>) -> Result<()> {
+        Self::find_amqp_stamp(envelope)?;
 
-                envelopes.push(envelope);
-                remaining -= 1;
-
-                if remaining <= 0 && !first_round {
-                    return Ok(envelopes);
-                }
-            }
-
-            first_round = false;
-            for i in exhausted.into_iter().rev() {
-                active_queues.remove(i);
-            }
-        }
-
-        Ok(envelopes)
+        self.connection.keepalive().map_err(transport_exception)
     }
 }
 

@@ -199,12 +199,15 @@ impl FailedMessageRepository {
             usize::try_from(limit).unwrap_or(usize::MAX)
         });
 
-        Ok(receiver
-            .all(None)?
-            .into_iter()
-            .filter(|envelope| filter.matches(envelope))
+        receiver
+            .all_lazily(None)
+            .filter(|envelope| {
+                envelope
+                    .as_ref()
+                    .map_or(true, |envelope| filter.matches(envelope))
+            })
             .take(limit)
-            .collect())
+            .collect()
     }
 
     /// `remove($envelope, $transport)`.

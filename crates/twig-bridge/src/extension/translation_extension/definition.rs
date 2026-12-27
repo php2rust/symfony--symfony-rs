@@ -1,10 +1,11 @@
 //! Port of the compile-time part of
 //! Symfony\Bridge\Twig\Extension\TranslationExtension.php: its `trans`
-//! filter, `t()` function, `trans` and `trans_default_domain` tags, the
-//! nodes they make (`TransNode`, `TransDefaultDomainNode`) and its node
-//! visitors (`TranslationNodeVisitor`,
-//! `TranslationDefaultDomainNodeVisitor` and its `Scope`), as the Twig
-//! compiler sees them.
+//! and `trans_html` filters, `t()` function, `trans` and `trans_default_domain` tags, the
+//! nodes they make (`TransNode`, `TransDefaultDomainNode`,
+//! `TransDefaultDomainForSelfNode`), its node visitors
+//! (`TranslationNodeVisitor`, `TranslationDefaultDomainNodeVisitor` and its
+//! `Scope`) and the `TransDefaultDomainRegistry` the tag and the visitor
+//! share, as the Twig compiler sees them.
 //!
 //! This file uses only `twig` (and `twox-hash`), so the build script that
 //! compiles the form themes and the tests' templates (`build.rs`) uses it
@@ -19,11 +20,14 @@
 //!
 //! `TranslationNodeVisitor` reads a domain given as `constant('NAME')`
 //! when the environment knows the constant (`constant()`'s constants:
-//! PHP's built-in ones and the core options' `constants`).
+//! PHP's built-in ones and the core options' `constants`). It also reads
+//! the labels and the help texts given to the functions that render a form:
+//! what upstream reads of the arguments of a `SearchAndRenderBlockNode`, it
+//! reads of the arguments of the call that such a node is here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/twig-bridge Extension/TranslationExtension.php Node/TransNode.php Node/TransDefaultDomainNode.php TokenParser/TransTokenParser.php TokenParser/TransDefaultDomainTokenParser.php NodeVisitor/TranslationNodeVisitor.php NodeVisitor/TranslationDefaultDomainNodeVisitor.php NodeVisitor/Scope.php
+//! Upstream: symfony/twig-bridge Extension/TranslationExtension.php Node/TransNode.php Node/TransDefaultDomainNode.php Node/TransDefaultDomainForSelfNode.php TokenParser/TransTokenParser.php TokenParser/TransDefaultDomainTokenParser.php NodeVisitor/TranslationNodeVisitor.php NodeVisitor/TranslationDefaultDomainNodeVisitor.php NodeVisitor/TransDefaultDomainRegistry.php NodeVisitor/Scope.php
 
 #![expect(
     clippy::disallowed_types,
@@ -33,9 +37,10 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use twig::compiler::Compiler;
+use twig::node::WeakNode;
 use twig::node::expression::{self, constant, context_variable};
 use twig::node::statement::{extension_node, set};
 use twig::node_visitor::NodeVisitor;
@@ -44,13 +49,16 @@ use twig::runtime::core::php_constant;
 use twig::token::{Token, TokenType};
 use twig::token_parser::{TokenParser, line_of};
 use twig::util::callable_arguments::Parameter;
-use twig::{Attr, Environment, Error, Key, Node, NodeClass, TwigCallable};
+use twig::{Attr, Environment, Error, Key, Node, NodeClass, Source, TwigCallable};
 
 /// `TranslationExtension::class`.
 pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension";
 
 /// The callable of the `trans` filter.
 pub const TRANS: &str = "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::trans";
+
+/// The callable of the `trans_html` filter.
+pub const TRANS_HTML: &str = "Symfony\\Bridge\\Twig\\Extension\\TranslationExtension::transHtml";
 
 /// The callable of the `t()` function.
 pub const CREATE_TRANSLATABLE: &str =
@@ -61,6 +69,10 @@ pub const TRANS_NODE: &str = "Symfony\\Bridge\\Twig\\Node\\TransNode";
 
 /// `TransDefaultDomainNode::class`.
 pub const TRANS_DEFAULT_DOMAIN_NODE: &str = "Symfony\\Bridge\\Twig\\Node\\TransDefaultDomainNode";
+
+/// `TransDefaultDomainForSelfNode::class`.
+pub const TRANS_DEFAULT_DOMAIN_FOR_SELF_NODE: &str =
+    "Symfony\\Bridge\\Twig\\Node\\TransDefaultDomainForSelfNode";
 
 /// The path of the runtime functions in compiled templates.
 const RUNTIME: &str = "::symfony_twig_bridge::extension::translation_extension::";
@@ -81,26 +93,43 @@ pub fn functions() -> Vec<TwigCallable> {
 /// `getFilters()`.
 #[must_use]
 pub fn filters() -> Vec<TwigCallable> {
-    vec![TwigCallable::filter("trans", Some(TRANS)).rust(
-        "::symfony_twig_bridge::extension::translation_extension::trans",
-        vec![
-            Parameter::required("message"),
-            Parameter::array_default("arguments"),
-            Parameter::optional_null("domain"),
-            Parameter::optional_null("locale"),
-            Parameter::optional_null("count"),
-        ],
-    )]
+    vec![
+        TwigCallable::filter("trans", Some(TRANS)).rust(
+            "::symfony_twig_bridge::extension::translation_extension::trans",
+            vec![
+                Parameter::required("message"),
+                Parameter::array_default("arguments"),
+                Parameter::optional_null("domain"),
+                Parameter::optional_null("locale"),
+                Parameter::optional_null("count"),
+            ],
+        ),
+        TwigCallable::filter("trans_html", Some(TRANS_HTML))
+            .rust(
+                "::symfony_twig_bridge::extension::translation_extension::trans_html",
+                vec![
+                    Parameter::required("charset"),
+                    Parameter::required("message"),
+                    Parameter::required("tags"),
+                    Parameter::array_default("arguments"),
+                    Parameter::optional_null("domain"),
+                    Parameter::optional_null("locale"),
+                    Parameter::optional_null("count"),
+                ],
+            )
+            .needs_charset()
+            .safe(&["html"]),
+    ]
 }
 
 /// `getTokenParsers()`.
 #[must_use]
-pub fn token_parsers() -> Vec<Rc<dyn TokenParser>> {
+pub fn token_parsers(registry: &TransDefaultDomainRegistry) -> Vec<Rc<dyn TokenParser>> {
     vec![
         // {% trans %}Symfony is great!{% endtrans %}
         Rc::new(TransTokenParser),
         // {% trans_default_domain "foobar" %}
-        Rc::new(TransDefaultDomainTokenParser),
+        Rc::new(TransDefaultDomainTokenParser::new(registry.clone())),
     ]
 }
 
@@ -109,10 +138,11 @@ pub fn token_parsers() -> Vec<Rc<dyn TokenParser>> {
 #[must_use]
 pub fn node_visitors(
     translation_node_visitor: &TranslationNodeVisitor,
+    registry: &TransDefaultDomainRegistry,
 ) -> Vec<Box<dyn NodeVisitor>> {
     vec![
         Box::new(translation_node_visitor.clone()),
-        Box::new(TranslationDefaultDomainNodeVisitor::new()),
+        Box::new(TranslationDefaultDomainNodeVisitor::new(registry.clone())),
     ]
 }
 
@@ -131,9 +161,18 @@ fn filter_name(node: &Node) -> Option<Vec<u8>> {
     }
 }
 
-/// `$node instanceof FilterExpression && 'trans' === <its name>`.
-fn is_trans_filter(node: &Node) -> bool {
-    node.is(NodeClass::FilterExpression) && filter_name(node).as_deref() == Some(b"trans")
+/// For a `trans` or `trans_html` filter, the index of its `domain`
+/// argument: the tags argument of `trans_html` comes before the arguments
+/// of `trans`.
+fn trans_filter_domain_index(node: &Node) -> Option<i64> {
+    if !node.is(NodeClass::FilterExpression) {
+        return None;
+    }
+    match filter_name(node).as_deref() {
+        Some(b"trans") => Some(1),
+        Some(b"trans_html") => Some(2),
+        _ => None,
+    }
 }
 
 // ---- TransNode ----
@@ -303,6 +342,31 @@ pub fn trans_default_domain_node(expr: Node, lineno: i64) -> Node {
     )
 }
 
+/// `new TransDefaultDomainForSelfNode($domain, $lineno)`: a
+/// `trans_default_domain ... for _self` tag, a `ConfigNode`, which Twig
+/// requires at the root of the template and does not compile.
+#[must_use]
+pub fn trans_default_domain_for_self_node(domain: Vec<u8>, lineno: i64) -> Node {
+    Node::new(
+        NodeClass::ConfigNode,
+        Vec::new(),
+        vec![
+            (
+                "class",
+                Attr::Str(TRANS_DEFAULT_DOMAIN_FOR_SELF_NODE.as_bytes().to_vec()),
+            ),
+            ("domain", Attr::Str(domain)),
+        ],
+        lineno,
+    )
+}
+
+fn is_for_self(node: &Node) -> bool {
+    node.is(NodeClass::ConfigNode)
+        && node.attr_bytes("class").as_deref()
+            == Some(TRANS_DEFAULT_DOMAIN_FOR_SELF_NODE.as_bytes())
+}
+
 /// `compile()` of the extension's statement nodes: `TransNode`, and
 /// `TransDefaultDomainNode` (nothing: it is a marker for
 /// `TranslationDefaultDomainNodeVisitor`).
@@ -407,17 +471,89 @@ impl TokenParser for TransTokenParser {
     }
 }
 
-/// `TransDefaultDomainTokenParser`: `{% trans_default_domain expr %}`.
+/// `TransDefaultDomainTokenParser`: `{% trans_default_domain expr [for
+/// _self] %}`.
 #[derive(Debug, Default)]
-pub struct TransDefaultDomainTokenParser;
+pub struct TransDefaultDomainTokenParser {
+    registry: TransDefaultDomainRegistry,
+}
+
+impl TransDefaultDomainTokenParser {
+    /// `new TransDefaultDomainTokenParser($registry)`.
+    #[must_use]
+    pub const fn new(registry: TransDefaultDomainRegistry) -> Self {
+        Self { registry }
+    }
+
+    /// The domain of a `for _self` tag, given to the registry.
+    fn for_self(&self, parser: &Parser<'_>, expr: &Node, line: i64) -> Result<Vec<u8>, Error> {
+        if !expr.is(NodeClass::ConstantExpression) {
+            return Err(syntax(
+                parser,
+                "The \"for _self\" modifier of the \"trans_default_domain\" tag requires a constant domain.",
+                line,
+            ));
+        }
+
+        let domain = match expr.get_attr("value")? {
+            Attr::Str(domain) => domain,
+            other => {
+                let given = match other {
+                    Attr::Null => "null",
+                    Attr::Bool(_) => "bool",
+                    Attr::Int(_) => "int",
+                    Attr::Float(_) => "float",
+                    _ => "array",
+                };
+                return Err(syntax(
+                    parser,
+                    &format!(
+                        "The \"for _self\" modifier of the \"trans_default_domain\" tag requires a string domain, \"{given}\" given."
+                    ),
+                    line,
+                ));
+            }
+        };
+
+        let source = parser.stream().source_context();
+        if self.registry.has_parsed_embedded_template(source) {
+            return Err(syntax(
+                parser,
+                "The \"trans_default_domain\" tag must be used with \"for _self\" before any \"embed\" tag.",
+                line,
+            ));
+        }
+
+        self.registry.set_domain(source, &domain);
+
+        Ok(domain)
+    }
+}
 
 impl TokenParser for TransDefaultDomainTokenParser {
     fn parse(&self, parser: &mut Parser<'_>, token: &Token) -> Result<Node, Error> {
         let expr = parser.parse_expression(0)?;
+        let line = line_of(token);
+
+        let for_self = if parser
+            .stream_mut()
+            .next_if_value(TokenType::Name, b"for")?
+            .is_some()
+        {
+            parser
+                .stream_mut()
+                .expect_value(TokenType::Name, b"_self")?;
+            Some(self.for_self(parser, &expr, line)?)
+        } else {
+            None
+        };
 
         parser.stream_mut().expect(TokenType::BlockEnd)?;
 
-        Ok(trans_default_domain_node(expr, line_of(token)))
+        Ok(match for_self {
+            Some(domain) => trans_default_domain_for_self_node(domain, line),
+            None => trans_default_domain_node(expr, line),
+        })
     }
 
     fn tag(&self) -> &'static str {
@@ -514,29 +650,189 @@ impl<T: Clone> Scope<T> {
     }
 }
 
+// ---- TransDefaultDomainRegistry ----
+
+/// What the registry keeps of a source, while it is alive.
+#[derive(Debug)]
+struct SourceEntry {
+    source: Weak<Source>,
+    domain: Option<Vec<u8>>,
+    parsed: bool,
+}
+
+/// `TransDefaultDomainRegistry`: shares `trans_default_domain ... for
+/// _self` declarations between parse time and traversal time. A clone is
+/// the same registry (a PHP object handle).
+///
+/// The body of an `embed` tag is parsed and traversed before the template
+/// that contains it, so the enclosing nodes are not available when the
+/// embedded ones are visited. The declaration is therefore recorded by the
+/// token parser and read back by the node visitor. Both are keyed by the
+/// Twig source, which the parser shares between a template and the
+/// anonymous templates written inside it.
+#[derive(Clone, Debug, Default)]
+pub struct TransDefaultDomainRegistry {
+    sources: Arc<Mutex<Vec<SourceEntry>>>,
+}
+
+impl TransDefaultDomainRegistry {
+    fn sources(&self) -> MutexGuard<'_, Vec<SourceEntry>> {
+        self.sources.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Changes the entry of `source`; the entries of sources that no longer
+    /// exist are left out (`\WeakMap`).
+    fn update(&self, source: &Arc<Source>, change: impl FnOnce(&mut SourceEntry)) {
+        let mut sources = self.sources();
+        sources.retain(|entry| entry.source.strong_count() > 0);
+        if let Some(entry) = sources
+            .iter_mut()
+            .find(|entry| entry.source.as_ptr() == Arc::as_ptr(source))
+        {
+            change(entry);
+            return;
+        }
+        let mut entry = SourceEntry {
+            source: Arc::downgrade(source),
+            domain: None,
+            parsed: false,
+        };
+        change(&mut entry);
+        sources.push(entry);
+    }
+
+    /// `setDomain($source, $domain)`.
+    pub fn set_domain(&self, source: &Arc<Source>, domain: &[u8]) {
+        self.update(source, |entry| entry.domain = Some(domain.to_vec()));
+    }
+
+    /// `getDomain($source)`.
+    #[must_use]
+    pub fn get_domain(&self, source: &Arc<Source>) -> Option<Vec<u8>> {
+        self.sources()
+            .iter()
+            .find(|entry| entry.source.as_ptr() == Arc::as_ptr(source))
+            .and_then(|entry| entry.domain.clone())
+    }
+
+    /// `markTemplateParsed($source)`: flags that a template written in the
+    /// source has been fully parsed, which for anything but the outermost
+    /// one means an `embed` body has been reached.
+    pub fn mark_template_parsed(&self, source: &Arc<Source>) {
+        self.update(source, |entry| entry.parsed = true);
+    }
+
+    /// `hasParsedEmbeddedTemplate($source)`.
+    #[must_use]
+    pub fn has_parsed_embedded_template(&self, source: &Arc<Source>) -> bool {
+        self.sources()
+            .iter()
+            .any(|entry| entry.source.as_ptr() == Arc::as_ptr(source) && entry.parsed)
+    }
+}
+
 // ---- TranslationDefaultDomainNodeVisitor ----
 
 /// `TranslationDefaultDomainNodeVisitor`: the domain of
-/// `trans_default_domain` given to the `trans` filters and tags that have
-/// none.
-#[derive(Debug)]
+/// `trans_default_domain` given to the `trans` and `trans_html` filters and
+/// the `trans` tags that have none.
 pub struct TranslationDefaultDomainNodeVisitor {
     scope: Scope<Node>,
+    module: Option<Node>,
+    registry: TransDefaultDomainRegistry,
+    for_self_modules: Vec<WeakNode>,
+}
+
+impl std::fmt::Debug for TranslationDefaultDomainNodeVisitor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TranslationDefaultDomainNodeVisitor")
+            .finish_non_exhaustive()
+    }
 }
 
 impl Default for TranslationDefaultDomainNodeVisitor {
     fn default() -> Self {
-        Self::new()
+        Self::new(TransDefaultDomainRegistry::default())
     }
 }
 
 impl TranslationDefaultDomainNodeVisitor {
-    /// `new TranslationDefaultDomainNodeVisitor()`.
+    /// `new TranslationDefaultDomainNodeVisitor($registry)`.
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(registry: TransDefaultDomainRegistry) -> Self {
         Self {
             scope: Scope::default(),
+            module: None,
+            registry,
+            for_self_modules: Vec::new(),
         }
+    }
+
+    /// `isset($this->forSelfModules[$module])`.
+    fn is_for_self_module(&self, module: &Node) -> bool {
+        self.for_self_modules
+            .iter()
+            .filter_map(WeakNode::upgrade)
+            .any(|known| known.ptr_eq(module))
+    }
+
+    /// `checkForSelfDeclaration()`.
+    fn check_for_self_declaration(&mut self, node: &Node) -> Result<(), Error> {
+        let Some(module) = self.module.clone() else {
+            return Ok(());
+        };
+        if self.is_for_self_module(&module) {
+            return Err(Error::syntax(
+                "The \"trans_default_domain\" tag can be used with \"for _self\" only once per template.",
+                node.line(),
+                node.source_context(),
+            ));
+        }
+
+        self.for_self_modules
+            .retain(|module| module.upgrade().is_some());
+        self.for_self_modules.push(module.downgrade());
+        Ok(())
+    }
+
+    /// What `enterNode()` does with a module.
+    fn enter_module(&mut self, node: &Node) -> Result<(), Error> {
+        self.module = Some(node.clone());
+        if let Some(domain) = node
+            .source_context()
+            .and_then(|source| self.registry.get_domain(&source))
+        {
+            self.scope
+                .set("domain", constant(Attr::Str(domain), node.line()))?;
+        }
+        Ok(())
+    }
+
+    /// Gives the domain of the scope to a `trans` or `trans_html` filter
+    /// that has none, the domain being its argument `index`.
+    fn set_filter_domain(&self, node: &Node, index: i64) -> Result<(), Error> {
+        let Some(domain) = self.scope.get("domain", None) else {
+            return Ok(());
+        };
+        let mut arguments = node.get_node("arguments")?;
+
+        if arguments.is(NodeClass::EmptyNode) {
+            arguments = Node::nodes(Vec::new(), 0);
+            node.set_node("arguments", arguments.clone())?;
+        }
+
+        if is_named_arguments(&arguments) {
+            if !arguments.has_node("domain") && !arguments.has_node(index) {
+                arguments.set_node("domain", domain)?;
+            }
+        } else if !arguments.has_node(index) && (index == 1 || arguments.has_node(0i64)) {
+            if !arguments.has_node(index - 1) {
+                arguments.set_node(index - 1, expression::array(Vec::new(), node.line()))?;
+            }
+
+            arguments.set_node(index, domain)?;
+        }
+        Ok(())
     }
 
     /// `$this->scope = $this->scope->leave()`: a typed property, so PHP
@@ -562,8 +858,25 @@ fn is_named_arguments(arguments: &Node) -> bool {
 
 impl NodeVisitor for TranslationDefaultDomainNodeVisitor {
     fn enter_node(&mut self, node: Node, _env: &Environment) -> Result<Node, Error> {
+        if node.is(NodeClass::ModuleNode) {
+            // a module is always the root of a traversal, so start from a pristine scope:
+            // compiling a template that throws leaves the previous scope unbalanced otherwise
+            self.scope = Scope::default();
+        }
+
         if node.is(NodeClass::BlockNode) || node.is(NodeClass::ModuleNode) {
             self.scope = self.scope.enter();
+        }
+
+        if node.is(NodeClass::ModuleNode) {
+            self.enter_module(&node)?;
+        }
+
+        if is_for_self(&node) {
+            self.check_for_self_declaration(&node)?;
+
+            // the domain has already been applied to the whole template when entering the ModuleNode
+            return Ok(node);
         }
 
         if is_class(&node, TRANS_DEFAULT_DOMAIN_NODE) {
@@ -601,33 +914,14 @@ impl NodeVisitor for TranslationDefaultDomainNodeVisitor {
         if !self.scope.has("domain") {
             return Ok(node);
         }
-        let domain = || {
-            self.scope
-                .get("domain", None)
-                .unwrap_or_else(|| Node::empty(0))
-        };
 
-        if is_trans_filter(&node) {
-            let mut arguments = node.get_node("arguments")?;
-
-            if arguments.is(NodeClass::EmptyNode) {
-                arguments = Node::nodes(Vec::new(), 0);
-                node.set_node("arguments", arguments.clone())?;
-            }
-
-            if is_named_arguments(&arguments) {
-                if !arguments.has_node("domain") && !arguments.has_node(1i64) {
-                    arguments.set_node("domain", domain())?;
-                }
-            } else if !arguments.has_node(1i64) {
-                if !arguments.has_node(0i64) {
-                    arguments.set_node(0i64, expression::array(Vec::new(), node.line()))?;
-                }
-
-                arguments.set_node(1i64, domain())?;
-            }
-        } else if is_class(&node, TRANS_NODE) && !node.has_node("domain") {
-            node.set_node("domain", domain())?;
+        if let Some(index) = trans_filter_domain_index(&node) {
+            self.set_filter_domain(&node, index)?;
+        } else if is_class(&node, TRANS_NODE)
+            && !node.has_node("domain")
+            && let Some(domain) = self.scope.get("domain", None)
+        {
+            node.set_node("domain", domain)?;
         }
 
         Ok(node)
@@ -640,6 +934,24 @@ impl NodeVisitor for TranslationDefaultDomainNodeVisitor {
 
         if node.is(NodeClass::BlockNode) || node.is(NodeClass::ModuleNode) {
             self.leave_scope()?;
+        }
+
+        if node.is(NodeClass::ModuleNode) {
+            if let Some(Attr::Node(embedded_templates)) = node.attr("embedded_templates") {
+                for embedded_template in embedded_templates.child_nodes() {
+                    if self.is_for_self_module(&embedded_template) {
+                        return Err(Error::syntax(
+                            "The \"trans_default_domain\" tag cannot be used with \"for _self\" inside an \"embed\" tag.",
+                            embedded_template.line(),
+                            node.source_context(),
+                        ));
+                    }
+                }
+            }
+
+            if let Some(source) = node.source_context() {
+                self.registry.mark_template_parsed(&source);
+            }
         }
 
         Ok(Some(node))
@@ -662,8 +974,9 @@ struct TranslationState {
     messages: Vec<Message>,
 }
 
-/// `TranslationNodeVisitor`: extracts the messages of the `trans` filter,
-/// `t()` and the `trans` tag while it is enabled. A clone is the same
+/// `TranslationNodeVisitor`: extracts the messages of the `trans` and
+/// `trans_html` filters, `t()`, the `trans` tag and the labels and help
+/// texts of the form functions while it is enabled. A clone is the same
 /// visitor (the extension's, shared with the extractor).
 #[derive(Clone, Debug, Default)]
 pub struct TranslationNodeVisitor {
@@ -750,6 +1063,59 @@ impl TranslationNodeVisitor {
         Some(Self::UNDEFINED_DOMAIN.as_bytes().to_vec())
     }
 
+    /// `getFormMessagesFromNode()`: the constant label and help of a call of
+    /// a form function.
+    fn form_messages_from_node(node: &Node, env: &Environment) -> Vec<Message> {
+        let names: &[&[u8]] = match node.attr_bytes("name").as_deref() {
+            Some(b"form_label" | b"form_widget") => &[b"label"],
+            Some(b"form_help") => &[b"help"],
+            Some(b"form_row") => &[b"label", b"help"],
+            _ => return Vec::new(),
+        };
+
+        // The variables, a constant label argument included (see
+        // `search_and_render_block_node()`).
+        let variables = node
+            .node("arguments")
+            .and_then(|arguments| arguments.node(2i64))
+            .filter(|variables| variables.is(NodeClass::ArrayExpression))
+            .map_or_default(|variables| variables.key_value_pairs());
+        let variable = |name: &[u8]| {
+            variables
+                .iter()
+                .rev()
+                .find(|(key, _)| {
+                    key.is(NodeClass::ConstantExpression)
+                        && constant_value(key).as_deref() == Some(name)
+                })
+                .map(|(_, value)| value)
+        };
+
+        // without a "translation_domain" variable, the theme uses the option of the form, which is not known here
+        let domain = if let Some(translation_domain) = variable(b"translation_domain") {
+            if translation_domain.is(NodeClass::ConstantExpression)
+                && matches!(translation_domain.attr("value"), Some(Attr::Bool(false)))
+            {
+                return Vec::new();
+            }
+            Self::read_domain_from_node(translation_domain, env)
+        } else {
+            None
+        };
+
+        names
+            .iter()
+            .filter_map(|name| variable(name))
+            .filter(|value| value.is(NodeClass::ConstantExpression))
+            .filter_map(|value| match value.attr("value") {
+                Some(Attr::Str(message)) if !message.is_empty() => {
+                    Some((Some(message), domain.clone()))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     /// `getConcatValueFromNode()`.
     fn concat_value_from_node(node: &Node, value: Option<Vec<u8>>) -> Option<Vec<u8>> {
         let mut value = value;
@@ -777,53 +1143,65 @@ impl TranslationNodeVisitor {
 
     /// `enterNode()` while enabled.
     fn extract(&self, node: &Node, env: &Environment) -> Result<(), Error> {
-        let message =
-            if is_trans_filter(node) && node.get_node("node")?.is(NodeClass::ConstantExpression) {
-                // extract constant nodes with a trans filter
-                Some((
-                    constant_value(&node.get_node("node")?),
-                    Self::read_domain_from_arguments(&node.get_node("arguments")?, 1, env),
-                ))
-            } else if node.is(NodeClass::FunctionExpression)
-                && node.attr_bytes("name").as_deref() == Some(b"t")
-            {
-                let arguments = node.get_node("arguments")?;
-                arguments
-                    .child_nodes()
-                    .first()
-                    .filter(|first| first.is(NodeClass::ConstantExpression))
-                    .map(|_| {
-                        (
-                            Self::read_message_from_arguments(&arguments, 0),
-                            Self::read_domain_from_arguments(&arguments, 2, env),
-                        )
-                    })
-            } else if is_class(node, TRANS_NODE) {
-                // extract trans nodes
-                let message = node.get_node("body")?.get_attr("data")?;
-                let message = match message {
-                    Attr::Null => None,
-                    message => message.to_php_string(),
-                };
-                let domain = match node.node("domain") {
-                    Some(domain) => Self::read_domain_from_node(&domain, env),
-                    None => None,
-                };
-                Some((message, domain))
-            } else if is_trans_filter(node) && node.get_node("node")?.is(NodeClass::ConcatBinary) {
-                // `&& $message = ...`: an empty string and "0" are falsy
-                Self::concat_value_from_node(&node.get_node("node")?, None)
-                    .filter(|message| !message.is_empty() && message.as_slice() != b"0")
-                    .map(|message| {
-                        Ok::<_, Error>((
-                            Some(message),
-                            Self::read_domain_from_arguments(&node.get_node("arguments")?, 1, env),
-                        ))
-                    })
-                    .transpose()?
-            } else {
-                None
+        let filter = trans_filter_domain_index(node);
+        let message = if let Some(domain_index) = filter
+            && node.get_node("node")?.is(NodeClass::ConstantExpression)
+        {
+            // extract constant nodes with a trans filter
+            Some((
+                constant_value(&node.get_node("node")?),
+                Self::read_domain_from_arguments(&node.get_node("arguments")?, domain_index, env),
+            ))
+        } else if node.is(NodeClass::FunctionExpression)
+            && node.attr_bytes("name").as_deref() == Some(b"t")
+        {
+            let arguments = node.get_node("arguments")?;
+            arguments
+                .child_nodes()
+                .first()
+                .filter(|first| first.is(NodeClass::ConstantExpression))
+                .map(|_| {
+                    (
+                        Self::read_message_from_arguments(&arguments, 0),
+                        Self::read_domain_from_arguments(&arguments, 2, env),
+                    )
+                })
+        } else if is_class(node, TRANS_NODE) {
+            // extract trans nodes
+            let message = node.get_node("body")?.get_attr("data")?;
+            let message = match message {
+                Attr::Null => None,
+                message => message.to_php_string(),
             };
+            let domain = match node.node("domain") {
+                Some(domain) => Self::read_domain_from_node(&domain, env),
+                None => None,
+            };
+            Some((message, domain))
+        } else if let Some(domain_index) = filter
+            && node.get_node("node")?.is(NodeClass::ConcatBinary)
+        {
+            // `&& $message = ...`: an empty string and "0" are falsy
+            Self::concat_value_from_node(&node.get_node("node")?, None)
+                .filter(|message| !message.is_empty() && message.as_slice() != b"0")
+                .map(|message| {
+                    Ok::<_, Error>((
+                        Some(message),
+                        Self::read_domain_from_arguments(
+                            &node.get_node("arguments")?,
+                            domain_index,
+                            env,
+                        ),
+                    ))
+                })
+                .transpose()?
+        } else {
+            if node.is(NodeClass::FunctionExpression) {
+                let messages = Self::form_messages_from_node(node, env);
+                self.state().messages.extend(messages);
+            }
+            None
+        };
         if let Some(message) = message {
             self.state().messages.push(message);
         }

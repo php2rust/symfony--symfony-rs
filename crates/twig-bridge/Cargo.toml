@@ -33,7 +33,10 @@ encoding_rs = "0.8.44"
 # hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's
 # variable for a non-constant `trans_default_domain`.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
+# random_bytes(): the placeholders of the `trans_html` filter.
+getrandom = "0.4"
 twig = { workspace = true }
+php-date = { workspace = true }
 # FormExtension and TwigRendererEngine.
 symfony-form = { path = "../form" }
 symfony-http-foundation = { path = "../http-foundation" }
@@ -103,9 +106,7 @@ serde_json = "1.0.154"
 # the CSRF extension and token manager, \Locale::setDefault('en').
 symfony-dom-crawler = { path = "../dom-crawler" }
 php-intl = { workspace = true }
-# The date layout tests: `date('Y')`; the percent layout tests:
-# `\NumberFormatter::ROUND_*`.
-php-date = { workspace = true }
+# The percent layout tests: `\NumberFormatter::ROUND_*`.
 php-intl-format = { workspace = true }
 # SerializerExtensionTest: the YAML encoder.
 symfony-serializer = { path = "../serializer", features = ["yaml"] }

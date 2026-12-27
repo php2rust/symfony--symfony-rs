@@ -18,9 +18,11 @@ use php_value::compare::loose_equals;
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_amqp_messenger::ext_amqp::{
     AckCallback, AmqpChannel, AmqpConnection, AmqpEnvelope, AmqpException, AmqpExceptionClass,
-    AmqpExchange, AmqpQueue, NackCallback,
+    AmqpExchange, AmqpQueue, ConsumeCallback, NackCallback,
 };
-use symfony_amqp_messenger::transport::{AmqpFactory, AmqpStamp, ConnectionInterface};
+use symfony_amqp_messenger::transport::{
+    AmqpFactory, AmqpStamp, BatchMessage, ConnectionInterface,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
@@ -244,6 +246,11 @@ pub fn empty() -> Value {
     Value::Array(PhpArray::new())
 }
 
+/// `(float) $value`.
+fn float(value: &Value) -> f64 {
+    php_value::ops::to_float(value)
+}
+
 /// `new $class($message)` of ext-amqp.
 pub fn amqp_exception(class: AmqpExceptionClass, message: &str) -> Throwable {
     AmqpException::new(class, message).into_throwable()
@@ -306,6 +313,24 @@ impl AmqpConnection for MockConnection {
             .call("isConnected", &[])
             .is_ok_and(|v| v.is_truthy())
     }
+
+    fn is_persistent(&self) -> bool {
+        self.mock
+            .call("isPersistent", &[])
+            .is_ok_and(|v| v.is_truthy())
+    }
+
+    fn get_read_timeout(&self) -> f64 {
+        self.mock
+            .call("getReadTimeout", &[])
+            .map_or(0.0, |v| float(&v))
+    }
+
+    fn set_read_timeout(&self, timeout: f64) -> Result<()> {
+        self.mock
+            .call("setReadTimeout", &[Value::Float(timeout)])
+            .map(|_| ())
+    }
 }
 
 /// A mock of `\AMQPChannel`. The confirm callbacks it is given are kept,
@@ -341,24 +366,24 @@ impl MockChannel {
         Arc::clone(self)
     }
 
-    /// Calls the ack callback (`$callbacks['ack']($seqNo, false)`).
-    pub fn ack(&self, seq_no: i64) -> Result<bool> {
+    /// Calls the ack callback (`$callbacks['ack']($seqNo, $multiple)`).
+    pub fn ack(&self, seq_no: i64, multiple: bool) -> Result<bool> {
         let callback = lock(&self.ack).take();
         let Some(mut callback) = callback else {
             return Ok(true);
         };
-        let result = callback(seq_no, false);
+        let result = callback(seq_no, multiple);
         lock(&self.ack).get_or_insert(callback);
         result
     }
 
-    /// Calls the nack callback (`$callbacks['nack']($seqNo, false, false)`).
-    pub fn nack(&self, seq_no: i64) -> Result<bool> {
+    /// Calls the nack callback (`$callbacks['nack']($seqNo, $multiple, false)`).
+    pub fn nack(&self, seq_no: i64, multiple: bool) -> Result<bool> {
         let callback = lock(&self.nack).take();
         let Some(mut callback) = callback else {
             return Ok(true);
         };
-        let result = callback(seq_no, false, false);
+        let result = callback(seq_no, multiple, false);
         lock(&self.nack).get_or_insert(callback);
         result
     }
@@ -376,6 +401,18 @@ impl AmqpChannel for MockChannel {
         lock(&self.connection)
             .clone()
             .unwrap_or_else(|| MockConnection::new() as Arc<dyn AmqpConnection>)
+    }
+
+    fn set_prefetch_count(&self, count: i64) -> Result<()> {
+        self.mock
+            .call("setPrefetchCount", &[Value::Int(count)])
+            .map(|_| ())
+    }
+
+    fn qos(&self, size: i64, count: i64) -> Result<()> {
+        self.mock
+            .call("qos", &[Value::Int(size), Value::Int(count)])
+            .map(|_| ())
     }
 
     fn confirm_select(&self) -> Result<()> {
@@ -491,6 +528,18 @@ impl AmqpQueue for MockQueue {
     fn get(&self, flags: i64) -> Result<Option<AmqpEnvelope>> {
         self.mock.call("get", &[Value::Int(flags)])?;
         Ok(lock(&self.envelopes).pop_front().flatten())
+    }
+
+    /// Gives a callback the next of the queue's envelopes, once.
+    fn consume(&self, callback: Option<ConsumeCallback<'_>>, flags: i64) -> Result<()> {
+        self.mock.call("consume", &[Value::Int(flags)])?;
+        if let Some(callback) = callback {
+            let envelope = lock(&self.envelopes).pop_front().flatten();
+            if let Some(envelope) = envelope {
+                callback(envelope, self)?;
+            }
+        }
+        Ok(())
     }
 
     fn ack(&self, delivery_tag: Option<i64>, flags: i64) -> Result<()> {
@@ -728,19 +777,28 @@ pub struct MockTransportConnection {
     envelopes: Mutex<HashMap<String, VecDeque<Received>>>,
     /// The arguments of each `publish()` call: body, headers, delay, stamp.
     pub published: Mutex<Vec<Published>>,
+    /// The messages of each `publishBatch()` call.
+    pub published_batches: Mutex<Vec<Vec<(Key, BatchMessage)>>>,
+    /// What `publishBatch()` gives.
+    pub batch_exceptions: Mutex<Vec<(Key, Throwable)>>,
+    /// What `consume()` gives.
+    pub consumed: Mutex<Vec<(String, AmqpEnvelope)>>,
 }
 
 impl MockTransportConnection {
     pub fn new() -> Arc<Self> {
         Arc::new(Self {
             mock: Mock::new("Connection", |method| match method {
-                "countmessagesinqueues" => Value::Int(0),
+                "getprefetchcount" | "countmessagesinqueues" => Value::Int(0),
                 "ack" | "nack" => Value::Bool(false),
                 _ => Value::Null,
             }),
             queue_names: Mutex::new(Vec::new()),
             envelopes: Mutex::new(HashMap::new()),
             published: Mutex::new(Vec::new()),
+            published_batches: Mutex::new(Vec::new()),
+            batch_exceptions: Mutex::new(Vec::new()),
+            consumed: Mutex::new(Vec::new()),
         })
     }
 
@@ -795,6 +853,46 @@ impl ConnectionInterface for MockTransportConnection {
                 ],
             )
             .map(|_| ())
+    }
+
+    fn publish_batch(&self, messages: Vec<(Key, BatchMessage)>) -> Result<Vec<(Key, Throwable)>> {
+        lock(&self.published_batches).push(messages);
+        self.mock.call("publishBatch", &[])?;
+        Ok(lock(&self.batch_exceptions).clone())
+    }
+
+    fn consume(
+        &self,
+        queue_names: &[String],
+        fetch_size: i64,
+    ) -> Result<Vec<(String, AmqpEnvelope)>> {
+        self.mock.call(
+            "consume",
+            &[
+                list_of(
+                    queue_names
+                        .iter()
+                        .map(|n| Value::from(n.as_str()))
+                        .collect(),
+                ),
+                Value::Int(fetch_size),
+            ],
+        )?;
+        Ok(std::mem::take(&mut *lock(&self.consumed)))
+    }
+
+    fn get_prefetch_count(&self) -> i64 {
+        self.mock
+            .call("getPrefetchCount", &[])
+            .map_or(0, |v| php_value::ops::to_int(&v))
+    }
+
+    fn keepalive(&self) -> Result<()> {
+        self.mock.call("keepalive", &[]).map(|_| ())
+    }
+
+    fn close(&self) -> Result<()> {
+        self.mock.call("close", &[]).map(|_| ())
     }
 
     fn count_messages_in_queues(&self) -> Result<i64> {

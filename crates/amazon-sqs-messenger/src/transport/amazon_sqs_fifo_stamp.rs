@@ -4,8 +4,12 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger Transport/AmazonSqsFifoStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
+use symfony_messenger::stamp::{
+    NON_SENDABLE_STAMP_INTERFACE, SENDER_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface,
+};
+
+use super::sender_stamps::nullable_string;
 
 /// The message group and deduplication ids of a message for a FIFO queue.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,6 +42,14 @@ impl AmazonSqsFifoStamp {
     pub fn get_message_deduplication_id(&self) -> Option<&str> {
         self.message_deduplication_id.as_deref()
     }
+
+    /// What `unserialize()` makes of the properties.
+    pub(crate) fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        Ok(Self::new(
+            nullable_string(properties, Self::CLASS, "messageGroupId")?,
+            nullable_string(properties, Self::CLASS, "messageDeduplicationId")?,
+        ))
+    }
 }
 
 impl PhpObject for AmazonSqsFifoStamp {
@@ -63,7 +75,10 @@ impl PhpObject for AmazonSqsFifoStamp {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        class == Self::CLASS || class == STAMP_INTERFACE || class == NON_SENDABLE_STAMP_INTERFACE
+        class == Self::CLASS
+            || class == STAMP_INTERFACE
+            || class == NON_SENDABLE_STAMP_INTERFACE
+            || class == SENDER_STAMP_INTERFACE
     }
 }
 

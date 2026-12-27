@@ -1,10 +1,10 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
-# moved: symfony/doctrine-bridge symfony/twig-bridge symfony/twig-bundle (v8.1.14)
+# moved: symfony/doctrine-bridge symfony/twig-bundle (v8.1.14)
 # moved: symfony/framework-bundle symfony/security-bundle symfony/web-profiler-bundle (v8.1.15)
 # moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
-# moved: symfony/asset-mapper symfony/css-selector symfony/event-dispatcher symfony/runtime symfony/type-info symfony/var-dumper (v8.2.1)
+# moved: symfony/asset-mapper symfony/css-selector symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/type-info symfony/var-dumper (v8.2.1)
 # moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/string symfony/translation symfony/validator symfony/var-exporter symfony/yaml (v8.2.2)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
@@ -15,13 +15,14 @@ symfony/all-my-sms-notifier	v8.2.0	0609ceecfb105ecbd5498e3a2bdad0d7b9ff89a5	http
 symfony/amazon-dynamo-db-lock	v8.2.0	d5b291c4b6f7f83fda0e18c99ec9da190288f2ec	https://github.com/symfony/dynamo-db-lock.git
 symfony/amazon-mailer	v8.2.1	c30bd80bf27756a8e04948fdcd60034ce4f9009a	https://github.com/symfony/amazon-mailer.git
 symfony/amazon-sns-notifier	v8.2.0	7d3b28587c8c37eaee13ec82308b2265c741ae5d	https://github.com/symfony/amazon-sns-notifier.git
-symfony/amazon-sqs-messenger	v8.1.12	b1d8cc80f18a16b24aba91dadae7a25636805062	https://github.com/symfony/amazon-sqs-messenger.git
-symfony/amqp-messenger	v8.1.12	6085fc8bd97f80db7c2d8d1a365c3b965551e672	https://github.com/symfony/amqp-messenger.git
+symfony/amazon-sqs-messenger	v8.2.0	ed11ecfd10948ceb7e0b1828cb3fddd6b018b687	https://github.com/symfony/amazon-sqs-messenger.git
+symfony/amp-sql-messenger	v8.2.2	caf13cd76668067f4fcd9055fc77a3904baa8f4c	https://github.com/symfony/amp-sql-messenger.git
+symfony/amqp-messenger	v8.2.2	0660bf660ac6a6e186d94177c6d2774588db890b	https://github.com/symfony/amqp-messenger.git
 symfony/asset	v8.2.2	14a8a3f6df1704b6f2449941f2e22ef628d55249	https://github.com/symfony/asset.git
 symfony/asset-mapper	v8.2.1	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54	https://github.com/symfony/asset-mapper.git
 symfony/azure-mailer	v8.2.0	03365c465c42b97c6fb218e2ff6274409bcb2cb4	https://github.com/symfony/azure-mailer.git
 symfony/bandwidth-notifier	v8.2.2	e5f9d79bec9d7f7b89d5ce8e52c1b60a88bddbd9	https://github.com/symfony/bandwidth-notifier.git
-symfony/beanstalkd-messenger	v8.1.12	ebaa7439ec394fef70cf73655769d881433bdd75	https://github.com/symfony/beanstalkd-messenger.git
+symfony/beanstalkd-messenger	v8.2.0	757a5bdd5148585b8df73410ac9a7c43c4bfbc7a	https://github.com/symfony/beanstalkd-messenger.git
 symfony/bluesky-notifier	v8.2.0	f313f996fa4994d33a84d9cbc6f623b4c959f523	https://github.com/symfony/bluesky-notifier.git
 symfony/brevo-mailer	v8.2.0	dd905794ed640cef724c0220e3fd35ee9bfea063	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.2.0	73de4c3f1e1e0a74f041bf820d6930d5307e8d35	https://github.com/symfony/brevo-notifier.git
@@ -42,7 +43,7 @@ symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	htt
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.2.2	1736ed6da46413ce2531dc33703a6354b250fba4	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.1.14	6824aed4cdc0c1d26065b4ee46bb8a336dcab92c	https://github.com/symfony/doctrine-bridge.git
-symfony/doctrine-messenger	v8.1.15	cde06c252f55af0c9cf098bff97b9a07ae9974b0	https://github.com/symfony/doctrine-messenger.git
+symfony/doctrine-messenger	v8.2.2	c4079178f6fee82990e4c2ef848b8e15809bd235	https://github.com/symfony/doctrine-messenger.git
 symfony/dom-crawler	v8.2.2	e4fab5f834ac14322d5eb16ddbd010101a61cf9d	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.2.2	406b2e23cc9b48027f6fec1a9ffee87be4faf420	https://github.com/symfony/dotenv.git
 symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com/symfony/emoji.git
@@ -137,7 +138,7 @@ symfony/puffer-post-mailer	v8.2.1	0d0b7a289c191ccbe18858687e7720f9087086d4	https
 symfony/pushover-notifier	v8.2.0	ae00b2dd580c6c0ec97cfb1475fe5647f7133c47	https://github.com/symfony/pushover-notifier.git
 symfony/pushy-notifier	v8.2.1	ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c	https://github.com/symfony/pushy-notifier.git
 symfony/rate-limiter	v8.2.1	d25e57f3eb2af1d6930ad653bca1842970b9f67c	https://github.com/symfony/rate-limiter.git
-symfony/redis-messenger	v8.1.15	3320a2604aa187ab491525b3c92444185d6fe2fc	https://github.com/symfony/redis-messenger.git
+symfony/redis-messenger	v8.2.2	5c52d0411997519fe228d9fad335f1c2d185ebfc	https://github.com/symfony/redis-messenger.git
 symfony/redlink-notifier	v8.2.0	885f92ab118194f5d3053ba8fe6bc13e73dbd23a	https://github.com/symfony/redlink-notifier.git
 symfony/remote-event	v8.2.0	48ec5ce6a72690906ce77e9c0867b2a71aebfc93	https://github.com/symfony/remote-event.git
 symfony/resend-mailer	v8.2.2	765df4b0d9fa8e2b942490e1b5586866d821d480	https://github.com/symfony/resend-mailer.git
@@ -184,7 +185,7 @@ symfony/translation-contracts	v3.8.1	0a3ae917402632fcba2aeddae9c98332f3d7dd05	ht
 symfony/tui	v8.1.15	cce4454a05aacdecd3fedce2c37fb19d7190708d	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.2.0	dbb3acd488c30d61557b701fa5c3d8deb11295fa	https://github.com/symfony/turbo-sms-notifier.git
 symfony/turbo-smtp-mailer	v8.2.0	47ac2dd02bbac12612f24638babd1d484e2f0793	https://github.com/symfony/turbo-smtp-mailer.git
-symfony/twig-bridge	v8.1.14	9b7a2d4004001e9a5192b6b21cf8c3a22d5b2f04	https://github.com/symfony/twig-bridge.git
+symfony/twig-bridge	v8.2.1	c466b3e1ea5ac09e330766bab2e60015a4b65c93	https://github.com/symfony/twig-bridge.git
 symfony/twig-bundle	v8.1.14	bfcb50ab0e7a5a93e4f73b2a600235578219e708	https://github.com/symfony/twig-bundle.git
 symfony/twilio-notifier	v8.2.0	76744546714d1f62865da55044090842fc75df98	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.2.0	438c8beb9f2013a9781d0f5bbe6f54a9335dfc94	https://github.com/symfony/twitter-notifier.git
@@ -207,4 +208,5 @@ symfony/zoho-cpaas-mailer	v8.2.0	a05003676741eec1294522af6ab96fb743b55809	https:
 symfony/zulip-notifier	v8.2.0	39bc7e74346405f4dcbfa4319ddfccb972b6cd49	https://github.com/symfony/zulip-notifier.git
 
 symfony/console	v8.2.2	a4d1531da6c392a76233dc52f6e3ab610f6dae20	https://github.com/symfony/console.git
+symfony/mongodb-messenger	v8.2.0	1d15127d893c133252ac99b08f0bcd351509ad58	https://github.com/symfony/mongodb-messenger.git
 symfony/notifier	v8.2.2	4c08363574a8e27c24d1618b45abadefa98df8b8	https://github.com/symfony/notifier.git

@@ -40,6 +40,18 @@ mod expression_definition;
 mod form_definition;
 #[path = "src/extension/html_sanitizer_extension/definition.rs"]
 mod html_sanitizer_definition;
+#[path = "src/extension/http_foundation_extension/definition.rs"]
+#[expect(dead_code, reason = "the class name is not used to compile")]
+mod http_foundation_definition;
+#[path = "src/extension/logout_url_extension/definition.rs"]
+#[expect(dead_code, reason = "the class name is not used to compile")]
+mod logout_url_definition;
+#[path = "src/extension/security_extension/definition.rs"]
+#[expect(dead_code, reason = "the class name is not used to compile")]
+mod security_definition;
+#[path = "src/extension/serializer_extension/definition.rs"]
+#[expect(dead_code, reason = "the class name is not used to compile")]
+mod serializer_definition;
 #[path = "src/extension/stopwatch_extension/definition.rs"]
 mod stopwatch_definition;
 #[path = "src/extension/translation_extension/definition.rs"]
@@ -83,7 +95,10 @@ impl Extension for FormExtension {
 }
 
 /// `TranslationExtension`, as the compiler sees it.
-struct TranslationExtension;
+#[derive(Default)]
+struct TranslationExtension {
+    registry: translation_definition::TransDefaultDomainRegistry,
+}
 
 impl Extension for TranslationExtension {
     fn name(&self) -> &'static str {
@@ -103,12 +118,13 @@ impl Extension for TranslationExtension {
         reason = "twig's Extension trait shares token parsers (Rc)"
     )]
     fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
-        translation_definition::token_parsers()
+        translation_definition::token_parsers(&self.registry)
     }
 
     fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
         translation_definition::node_visitors(
             &translation_definition::TranslationNodeVisitor::default(),
+            &self.registry,
         )
     }
 
@@ -125,7 +141,10 @@ impl Extension for TranslationExtension {
 )]
 fn form_environment(strict_variables: bool) -> Environment {
     Environment::with_options(
-        vec![Rc::new(FormExtension), Rc::new(TranslationExtension)],
+        vec![
+            Rc::new(FormExtension),
+            Rc::new(TranslationExtension::default()),
+        ],
         EnvironmentOptions {
             strict_variables,
             ..EnvironmentOptions::default()
@@ -299,7 +318,7 @@ fn compile_translation_templates() {
     let out = env::var("OUT_DIR").unwrap();
     let out = Path::new(&out);
     let environment = Environment::with_options(
-        vec![Rc::new(TranslationExtension)],
+        vec![Rc::new(TranslationExtension::default())],
         EnvironmentOptions {
             debug: true,
             ..EnvironmentOptions::default()
@@ -408,6 +427,34 @@ impl Extension for HtmlSanitizerExtension {
     }
 }
 
+/// The functions and filters of `HttpFoundationExtension`,
+/// `LogoutUrlExtension`, `SecurityExtension` and `SerializerExtension`, as
+/// the compiler sees them.
+struct CallablesExtension;
+
+impl Extension for CallablesExtension {
+    fn name(&self) -> &'static str {
+        "CallablesExtension"
+    }
+
+    fn functions(&self) -> Vec<TwigCallable> {
+        [
+            http_foundation_definition::functions(),
+            logout_url_definition::functions(),
+            security_definition::functions(),
+        ]
+        .concat()
+    }
+
+    fn filters(&self) -> Vec<TwigCallable> {
+        [
+            http_foundation_definition::filters(),
+            serializer_definition::filters(),
+        ]
+        .concat()
+    }
+}
+
 /// `DumpExtension`, as the compiler sees it.
 struct DumpExtension;
 
@@ -492,6 +539,9 @@ fn main() {
     compile_json_templates_with("template_attribute", Vec::new());
     // HtmlSanitizerExtensionTest::testSanitizeHtml().
     compile_json_templates("html_sanitizer", Rc::new(HtmlSanitizerExtension));
+    // HttpFoundationExtensionTest, LogoutUrlExtensionTest,
+    // SecurityExtensionTest and SerializerExtensionTest.
+    compile_json_templates("callables", Rc::new(CallablesExtension));
     compile_translation_templates();
 
     let root = manifest_dir().join("tests/fixtures/service");

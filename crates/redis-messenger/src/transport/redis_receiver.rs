@@ -7,15 +7,15 @@
 use std::sync::Arc;
 
 use php_value::constants::Registry;
-use php_value::json::decode_assoc;
+use php_value::json::{JsonError, decode_assoc};
 use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php_value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::receiver::{
-    KeepaliveReceiverInterface, ListableReceiverInterface, MessageCountAwareInterface,
-    ReceiverInterface,
+    KeepaliveReceiverInterface, LazyEnvelopes, ListableReceiverInterface,
+    MessageCountAwareInterface, ReceiverInterface,
 };
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
@@ -100,18 +100,13 @@ impl RedisReceiver {
         }
     }
 
-    /// `createEnvelopeFromData($id, $json)`.
-    fn create_envelope_from_data(
-        &self,
-        id: &Value,
-        json: Option<Value>,
-    ) -> Result<Option<Envelope>> {
-        let Some(json) = json else {
+    /// `createEnvelopeFromData($id, $data)`.
+    fn create_envelope_from_data(&self, id: &Value, data: &Value) -> Result<Option<Envelope>> {
+        let Value::Array(data) = data else {
             return Ok(None);
         };
-        let json = php_value::ops::to_string(&json).unwrap_or_default();
 
-        let Ok(Value::Array(redis_envelope)) = decode_assoc(json.as_bytes(), 512, false) else {
+        let Ok(Some(redis_envelope)) = Self::decode_redis_envelope(data) else {
             return Ok(None);
         };
 
@@ -132,26 +127,52 @@ impl RedisReceiver {
         ))
     }
 
-    /// `getMessageField($data)`.
-    fn get_message_field(data: &Value) -> Option<Value> {
-        let Value::Array(data) = data else {
-            return None;
+    /// `decodeRedisEnvelope($data)`: `null` as `None`, and the
+    /// `\JsonException` as an error.
+    fn decode_redis_envelope(data: &PhpArray) -> std::result::Result<Option<PhpArray>, JsonError> {
+        let field = |name: &str| {
+            data.get(&Key::from(name))
+                .filter(|value| !matches!(value, Value::Null))
         };
-        let message = data
-            .get(&Key::from("message"))
-            .filter(|v| !matches!(v, Value::Null))
-            .cloned()?;
 
-        // entries added when the PHP serializer of the Redis extension was the default hold a serialized string
-        if let Value::String(s) = &message
-            && s.as_bytes().starts_with(b"s:")
-            && let Some(unserialized @ Value::String(_)) =
-                unserialize(s.as_bytes(), &Classes::new(), &Registry::empty())
-        {
-            return Some(unserialized);
+        if let Some(message) = field("message") {
+            let Value::String(message) = message else {
+                return Ok(None);
+            };
+
+            // entries added when the PHP serializer of the Redis extension was the default hold a serialized string
+            let unserialized = message
+                .as_bytes()
+                .starts_with(b"s:")
+                .then(|| unserialize(message.as_bytes(), &Classes::new(), &Registry::empty()))
+                .flatten();
+            let json = match &unserialized {
+                Some(Value::String(unserialized)) => unserialized,
+                _ => message,
+            };
+
+            return Ok(match decode_assoc(json.as_bytes(), 512, true)? {
+                Value::Array(redis_envelope) => Some(redis_envelope),
+                _ => None,
+            });
         }
 
-        Some(message)
+        let Some(body) = field("body") else {
+            return Ok(None);
+        };
+        let headers = match field("headers") {
+            None => PhpArray::new(),
+            Some(Value::String(headers)) => match decode_assoc(headers.as_bytes(), 512, true)? {
+                Value::Array(headers) => headers,
+                _ => PhpArray::new(),
+            },
+            Some(_) => return Ok(None),
+        };
+
+        let mut redis_envelope = PhpArray::new();
+        redis_envelope.insert("body", body.clone());
+        redis_envelope.insert("headers", Value::Array(headers));
+        Ok(Some(redis_envelope))
     }
 
     /// `findRedisReceivedStampId($envelope)`.
@@ -170,27 +191,49 @@ impl RedisReceiver {
 
     fn decode_message(&self, message: &Message) -> Result<Envelope> {
         let stamps = Self::stamps(&message.id);
-        let Value::Array(data) = &message.data else {
-            return Ok(wrap(
-                &PhpArray::new(),
-                "Could not decode the Redis stream entry: its \"message\" field should contain a JSON object.",
-                0,
-                None,
-            )
-            .with(stamps));
+        let data = match &message.data {
+            Value::Array(data) => data.clone(),
+            _ => PhpArray::new(),
         };
 
-        let json = Self::get_message_field(&message.data).map_or_else(Default::default, |v| {
-            php_value::ops::to_string(&v).unwrap_or_default()
-        });
-        let Ok(Value::Array(redis_envelope)) = decode_assoc(json.as_bytes(), 512, false) else {
-            return Ok(wrap(
-                data,
-                "Could not decode the Redis stream entry: its \"message\" field should contain a JSON object.",
-                0,
-                None,
-            )
-            .with(stamps));
+        // no serializer checks an entry that is not an envelope, so its failure keeps only the fields that are strings:
+        // a failure transport would read "headers" that the Redis extension turned into an array as the type and stamps of a message
+        let entry = || {
+            let mut entry = PhpArray::new();
+            for (key, value) in data.iter() {
+                if matches!(value, Value::String(_)) {
+                    entry.insert(key.clone(), value.clone());
+                }
+            }
+            entry
+        };
+
+        let redis_envelope = match Self::decode_redis_envelope(&data) {
+            Ok(Some(redis_envelope)) => redis_envelope,
+            Ok(None) => {
+                return Ok(wrap(
+                    &entry(),
+                    "Could not decode the Redis stream entry: it should have either a \"message\" field that contains a JSON object or a \"body\" field.",
+                    0,
+                    None,
+                )
+                .with(stamps));
+            }
+            Err(e) => {
+                let exception: Throwable = Arc::new(Thrown::new(
+                    "JsonException",
+                    PhpString::from(e.message()),
+                    e.code(),
+                ));
+
+                return Ok(wrap(
+                    &entry(),
+                    format!("Could not decode the Redis stream entry: {}", e.message()),
+                    e.code(),
+                    Some(exception),
+                )
+                .with(stamps));
+            }
         };
 
         let encoded = Self::encoded_envelope(&redis_envelope);
@@ -218,15 +261,20 @@ impl ReceiverInterface for RedisReceiver {
 
             let mut envelopes = Vec::new();
             let mut should_retry = false;
+            let mut reject_failure = None;
 
             for message in &messages {
                 if matches!(message.data, Value::Null) {
                     should_retry = true;
 
-                    if let Err(e) = self.connection.reject(&string_of(&message.id))
-                        && (!e.is_a(TRANSPORT_EXCEPTION) || e.previous().is_some())
-                    {
-                        return Err(e);
+                    if let Err(e) = self.connection.reject(&string_of(&message.id)) {
+                        if !e.is_a(TRANSPORT_EXCEPTION) {
+                            return Err(e);
+                        }
+                        // the other messages of the batch are in flight already: fail only when none can be returned
+                        if e.previous().is_some() {
+                            reject_failure.get_or_insert(e);
+                        }
                     }
 
                     continue;
@@ -235,8 +283,14 @@ impl ReceiverInterface for RedisReceiver {
                 envelopes.push(self.decode_message(message)?);
             }
 
-            if envelopes.is_empty() && should_retry {
-                continue;
+            if envelopes.is_empty() {
+                if let Some(e) = reject_failure {
+                    return Err(e);
+                }
+
+                if should_retry {
+                    continue;
+                }
             }
 
             return Ok(envelopes);
@@ -281,22 +335,23 @@ impl MessageCountAwareInterface for RedisReceiver {
 
 impl ListableReceiverInterface for RedisReceiver {
     fn all(&self, limit: Option<i64>) -> Result<Vec<Envelope>> {
-        let messages = self.connection.find_all(limit)?;
+        self.all_lazily(limit).collect()
+    }
 
-        let mut envelopes = Vec::new();
-        for message in &messages {
-            let data = match &message.data {
-                Value::Null => Value::Array(PhpArray::new()),
-                other => other.clone(),
-            };
-            if let Some(envelope) =
-                self.create_envelope_from_data(&message.id, Self::get_message_field(&data))?
-            {
-                envelopes.push(envelope);
-            }
-        }
+    fn all_lazily(&self, limit: Option<i64>) -> LazyEnvelopes<'_> {
+        let messages: Box<dyn Iterator<Item = Result<Message>>> = match limit {
+            None => self.connection.find_all_in_batches(),
+            limit => match self.connection.find_all(limit) {
+                Ok(messages) => Box::new(messages.into_iter().map(Ok)),
+                Err(e) => return Box::new(std::iter::once(Err(e))),
+            },
+        };
 
-        Ok(envelopes)
+        Box::new(messages.filter_map(|message| {
+            message
+                .and_then(|message| self.create_envelope_from_data(&message.id, &message.data))
+                .transpose()
+        }))
     }
 
     fn find(&self, id: &Value) -> Result<Option<Envelope>> {
@@ -304,10 +359,6 @@ impl ListableReceiverInterface for RedisReceiver {
             return Ok(None);
         };
 
-        let data = match &message.data {
-            Value::Null => Value::Array(PhpArray::new()),
-            other => other.clone(),
-        };
-        self.create_envelope_from_data(&message.id, Self::get_message_field(&data))
+        self.create_envelope_from_data(&message.id, &message.data)
     }
 }

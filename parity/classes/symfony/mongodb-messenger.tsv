@@ -1,0 +1,8 @@
+# symfony/mongodb-messenger at 1d15127d893c133252ac99b08f0bcd351509ad58: upstream file	classes	code lines	status	rust files
+Stamp/MongoDbReceivedStamp.php	MongoDbReceivedStamp	18	ported	crates/mongodb-messenger/src/stamp/mongo_db_received_stamp.rs
+Stamp/MongoDbSessionStamp.php	MongoDbSessionStamp	13	ported	crates/mongodb-messenger/src/stamp/mongo_db_session_stamp.rs
+Transport/Connection.php	Connection	325	ported	crates/mongodb-messenger/src/transport/connection.rs
+Transport/MongoDbReceiver.php	MongoDbReceiver	91	ported	crates/mongodb-messenger/src/transport/mongo_db_receiver.rs
+Transport/MongoDbSender.php	MongoDbSender	47	ported	crates/mongodb-messenger/src/transport/mongo_db_sender.rs
+Transport/MongoDbTransport.php	MongoDbTransport	72	ported	crates/mongodb-messenger/src/transport/mongo_db_transport.rs
+Transport/MongoDbTransportFactory.php	MongoDbTransportFactory	20	ported	crates/mongodb-messenger/src/transport/mongo_db_transport_factory.rs

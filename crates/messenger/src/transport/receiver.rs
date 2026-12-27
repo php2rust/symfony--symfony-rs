@@ -22,6 +22,18 @@ pub trait ReceiverInterface: Send + Sync {
     /// A `TransportException` when the transport fails.
     fn get(&self, fetch_size: Option<i64>) -> Result<Vec<Envelope>>;
 
+    /// The generator of a receiver that reads each message only when it is
+    /// asked for: `get($fetchSize)`, or `getFromQueues($queueNames,
+    /// $fetchSize)` with queue names. `None` for a receiver that reads all
+    /// of them at once, as [`get()`](Self::get) does.
+    fn get_lazily<'a>(
+        &'a self,
+        _queue_names: Option<&[String]>,
+        _fetch_size: i64,
+    ) -> Option<LazyEnvelopes<'a>> {
+        None
+    }
+
     /// `ack($envelope)`.
     ///
     /// # Errors
@@ -80,6 +92,10 @@ pub trait ReceiverInterface: Send + Sync {
     }
 }
 
+/// The messages of [`ReceiverInterface::get_lazily()`] and
+/// [`ListableReceiverInterface::all_lazily()`].
+pub type LazyEnvelopes<'a> = Box<dyn Iterator<Item = Result<Envelope>> + 'a>;
+
 /// A shared receiver.
 pub type Receiver = Arc<dyn ReceiverInterface>;
 
@@ -91,6 +107,16 @@ pub trait ListableReceiverInterface: ReceiverInterface {
     ///
     /// A `TransportException` when the transport fails.
     fn all(&self, limit: Option<i64>) -> Result<Vec<Envelope>>;
+
+    /// `all($limit)` of a receiver that gives a generator: the messages are
+    /// read while they are consumed. An item is the exception of a read
+    /// that failed; nothing follows it.
+    fn all_lazily(&self, limit: Option<i64>) -> LazyEnvelopes<'_> {
+        match self.all(limit) {
+            Ok(envelopes) => Box::new(envelopes.into_iter().map(Ok)),
+            Err(e) => Box::new(std::iter::once(Err(e))),
+        }
+    }
 
     /// `find($id)`.
     ///

@@ -4,8 +4,12 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger Transport/AmazonSqsXrayTraceHeaderStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
+use php_value::{PhpArray, PhpObject, Thrown, Value};
+use symfony_messenger::stamp::{
+    NON_SENDABLE_STAMP_INTERFACE, SENDER_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface,
+};
+
+use super::sender_stamps::string;
 
 /// The AWS X-Ray trace header to send with a message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +33,11 @@ impl AmazonSqsXrayTraceHeaderStamp {
     pub fn get_trace_id(&self) -> &str {
         &self.trace_id
     }
+
+    /// What `unserialize()` makes of the properties.
+    pub(crate) fn from_properties(properties: &PhpArray) -> Result<Self, Thrown> {
+        string(properties, Self::CLASS, "traceId").map(Self::new)
+    }
 }
 
 impl PhpObject for AmazonSqsXrayTraceHeaderStamp {
@@ -46,7 +55,10 @@ impl PhpObject for AmazonSqsXrayTraceHeaderStamp {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        class == Self::CLASS || class == STAMP_INTERFACE || class == NON_SENDABLE_STAMP_INTERFACE
+        class == Self::CLASS
+            || class == STAMP_INTERFACE
+            || class == NON_SENDABLE_STAMP_INTERFACE
+            || class == SENDER_STAMP_INTERFACE
     }
 }
 

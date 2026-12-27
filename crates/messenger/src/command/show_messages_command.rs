@@ -83,12 +83,16 @@ impl ShowMessagesCommand {
         if max == Some(0) {
             return Ok(Vec::new());
         }
-        let envelopes = receiver.all(None).map_err(console_error)?;
-        Ok(envelopes
-            .into_iter()
-            .filter(|envelope| envelope.message_class() == class)
+        receiver
+            .all_lazily(None)
+            .filter(|envelope| {
+                envelope
+                    .as_ref()
+                    .map_or(true, |envelope| envelope.message_class() == class)
+            })
             .take(max.unwrap_or(usize::MAX))
-            .collect())
+            .map(|envelope| envelope.map_err(console_error))
+            .collect()
     }
 
     /// `listMessages($receiver, $transportName, $io, $errorIo, $max,

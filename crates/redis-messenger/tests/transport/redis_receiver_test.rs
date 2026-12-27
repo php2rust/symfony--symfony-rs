@@ -4,21 +4,23 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php_value::{PhpArray, PhpString, Thrown, Value};
 use rstest::rstest;
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{ExceptionClass, MessengerException};
+use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
 use symfony_messenger::stamp::TransportMessageIdStamp;
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, ListableReceiverInterface, ReceiverInterface,
 };
-use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use symfony_messenger::transport::serialization::{
+    PhpSerializer, SerializerInterface, SigningSerializer,
+};
 use symfony_redis_messenger::transport::{ConnectionInterface, RedisReceivedStamp, RedisReceiver};
 
 use crate::support::{
     Expect, ExternalMessage, ExternalMessageSerializer, MockConnection, MockSerializer,
-    assert_object_equals, dummy, dummy_headers, entry, envelope_json, json_encode, list_of, map,
-    message_data, object_serializer,
+    assert_object_equals, default_serializer, dummy, dummy_headers, entry, envelope_json,
+    json_encode, list_of, map, message_data, object_serializer,
 };
 
 const DECODING_FAILED: &str =
@@ -254,7 +256,7 @@ fn testKeepalive() {
 fn testAllReturnsAllMessages() {
     let connection = Arc::new(MockConnection::new());
     connection.on(
-        "findAll",
+        "findAllInBatches",
         Expect::any().returns(list_of(vec![
             dummy_entry("1", "Hi"),
             dummy_entry("2", "Hello"),
@@ -295,11 +297,12 @@ fn testAllWithLimit() {
 fn testAllSkipsInvalidMessages() {
     let connection = Arc::new(MockConnection::new());
     connection.on(
-        "findAll",
+        "findAllInBatches",
         Expect::any().returns(list_of(vec![
             entry("1", Value::Null),
             entry("2", message_data("invalid-json")),
-            dummy_entry("3", "Hi"),
+            entry("3", map(vec![("headers", Value::Array(PhpArray::new()))])),
+            dummy_entry("4", "Hi"),
         ])),
     );
 
@@ -347,4 +350,298 @@ fn testFindReturnsNullForInvalidJson() {
     let receiver = receiver(&connection, object_serializer());
 
     assert!(receiver.find(&Value::from("123")).unwrap().is_none());
+}
+
+/// The `MessageDecodingFailedException` that the envelope holds.
+fn decoding_failure(envelope: &Envelope) -> (&MessengerException, &PhpArray) {
+    let exception = envelope
+        .get_message()
+        .downcast_ref::<MessengerException>()
+        .expect("a MessengerException");
+    let ExceptionClass::MessageDecodingFailed(encoded) = &exception.class else {
+        panic!("a MessageDecodingFailedException")
+    };
+    (exception, encoded)
+}
+
+#[test]
+fn testAStreamEntryThatIsNotAMessengerEnvelopeIsNotSentAgainAsAMessage() {
+    let body = || Value::from("{\"message\":\"Hi\"}");
+    // the serializer of the Redis extension can turn the fields of an entry into arrays
+    let entries = [
+        map(vec![
+            ("message", Value::from("12345")),
+            ("body", body()),
+            ("headers", dummy_headers()),
+        ]),
+        map(vec![
+            ("message", Value::from("foo")),
+            ("body", Value::String(b"\xFF\xFE".as_slice().into())),
+            ("headers", dummy_headers()),
+        ]),
+        map(vec![
+            ("body", body()),
+            ("headers", Value::from("{\"type\":")),
+            ("note", dummy_headers()),
+        ]),
+        map(vec![("body", body()), ("headers", dummy_headers())]),
+        map(vec![("message", dummy_headers()), ("body", body())]),
+    ];
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(
+            entries
+                .iter()
+                .enumerate()
+                .map(|(i, data)| entry((i + 1).to_string().as_str(), data.clone()))
+                .collect(),
+        )),
+    );
+
+    let signing = |accept_unverified| {
+        SigningSerializer::new(default_serializer(), "secret", None, accept_unverified).unwrap()
+    };
+    let receiver = receiver(&connection, Arc::new(signing(false)));
+    let failure_transport_serializer = signing(true);
+    let envelopes = receiver.get(Some(5)).unwrap();
+
+    assert_eq!(entries.len(), envelopes.len());
+
+    for (envelope, data) in envelopes.iter().zip(&entries) {
+        // no serializer checked the entry: a failure transport that signs it again must not turn its fields into a message
+        let again = failure_transport_serializer
+            .decode(&failure_transport_serializer.encode(envelope).unwrap())
+            .unwrap();
+        assert_eq!(DECODING_FAILED, again.get_message().class());
+
+        let Value::Array(data) = data else {
+            unreachable!()
+        };
+        let mut strings = PhpArray::new();
+        for (key, value) in data.iter() {
+            if matches!(value, Value::String(_)) {
+                strings.insert(key.clone(), value.clone());
+            }
+        }
+        assert_eq!(&strings, decoding_failure(envelope).1);
+    }
+}
+
+/// `new TransportException('Connection lost', 0, new \RuntimeException('Connection lost'))`.
+fn connection_lost() -> Throwable {
+    MessengerException::new(ExceptionClass::Transport, "Connection lost")
+        .with_previous(Arc::new(Thrown::new(
+            "RuntimeException",
+            PhpString::from("Connection lost"),
+            0,
+        )))
+        .into_throwable()
+}
+
+#[test]
+fn testGetReturnsTheRestOfTheBatchWhenRejectingAnEntryWithoutDataFails() {
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![
+            entry("1", Value::Null),
+            dummy_entry("2", "Hi"),
+        ])),
+    );
+    connection.on(
+        "reject",
+        Expect::once()
+            .with(vec![Value::from("1")])
+            .throws(connection_lost()),
+    );
+
+    let envelopes = receiver(&connection, object_serializer())
+        .get(Some(2))
+        .unwrap();
+
+    assert_eq!(1, envelopes.len());
+    assert_object_equals(&dummy("Hi"), envelopes[0].get_message());
+    assert_eq!(Some("2".to_owned()), redis_received_id(&envelopes[0]));
+}
+
+#[test]
+fn testGetThrowsWhenRejectingTheOnlyEntryWithoutDataFails() {
+    let exception = connection_lost();
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![entry("1", Value::Null)])),
+    );
+    connection.on(
+        "reject",
+        Expect::once()
+            .with(vec![Value::from("1")])
+            .throws(Arc::clone(&exception)),
+    );
+
+    let e = receiver(&connection, object_serializer())
+        .get(None)
+        .expect_err("An exception should have been thrown.");
+    assert!(Arc::ptr_eq(&exception, &e));
+}
+
+const RAW_MESSAGE_BODY: &str = "{\"message\": \"Hi\"}";
+
+/// `['body' => self::RAW_MESSAGE_BODY]`, with the `headers` field.
+fn raw_xadd(headers: Option<&str>) -> Value {
+    let mut fields = vec![("body", Value::from(RAW_MESSAGE_BODY))];
+    if let Some(headers) = headers {
+        fields.push(("headers", Value::from(headers)));
+    }
+    map(fields)
+}
+
+/// A serializer whose `decode()` is called once, with the raw body and
+/// `headers`, and gives `new DummyMessage('Hi')`; and its call count.
+fn raw_serializer(
+    headers: Value,
+) -> (
+    Arc<dyn SerializerInterface>,
+    Arc<std::sync::atomic::AtomicUsize>,
+) {
+    let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = Arc::clone(&calls);
+    let expected = map(vec![
+        ("body", Value::from(RAW_MESSAGE_BODY)),
+        ("headers", headers),
+    ]);
+    let serializer = Arc::new(MockSerializer {
+        decode: Box::new(move |encoded| {
+            count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            assert_eq!(expected, Value::Array(encoded.clone()));
+            Ok(Envelope::new(dummy("Hi"), Vec::new()))
+        }),
+        encode: Box::new(|_| unreachable!("encode is not called")),
+    });
+    (serializer, calls)
+}
+
+/// What `get()` gives for one entry with these fields.
+fn get_entry(data: Value, serializer: Arc<dyn SerializerInterface>) -> Envelope {
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "get",
+        Expect::any().returns(list_of(vec![entry("1", data)])),
+    );
+    let mut envelopes = receiver(&connection, serializer).get(None).unwrap();
+    assert_eq!(1, envelopes.len());
+    envelopes.remove(0)
+}
+
+fn assert_raw_envelope(envelope: &Envelope, calls: &std::sync::atomic::AtomicUsize) {
+    assert_object_equals(&dummy("Hi"), envelope.get_message());
+    assert!(transport_message_id(envelope).is_some());
+    assert!(redis_received_id(envelope).is_some());
+    assert_eq!(1, calls.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+fn no_headers() -> Value {
+    Value::Array(PhpArray::new())
+}
+
+#[test]
+fn testGetReturnsRawXaddMessagesToTheHandler() {
+    let (serializer, calls) = raw_serializer(no_headers());
+    assert_raw_envelope(&get_entry(raw_xadd(None), serializer), &calls);
+}
+
+#[test]
+fn testGetPassesTheRawXaddHeadersFieldToTheSerializer() {
+    let (serializer, calls) = raw_serializer(dummy_headers());
+    let data = raw_xadd(Some(&json_encode(&dummy_headers())));
+    assert_raw_envelope(&get_entry(data, serializer), &calls);
+}
+
+#[test]
+fn testGetIgnoresARawXaddHeadersFieldThatIsNotAJsonObject() {
+    let (serializer, calls) = raw_serializer(no_headers());
+    assert_raw_envelope(&get_entry(raw_xadd(Some("12345")), serializer), &calls);
+}
+
+fn assert_reported(data: Value) {
+    let envelope = get_entry(data, object_serializer());
+    assert_eq!(DECODING_FAILED, envelope.get_message().class());
+    let (exception, _) = decoding_failure(&envelope);
+    assert!(
+        exception
+            .message
+            .to_string()
+            .contains("Could not decode the Redis stream entry")
+    );
+    assert!(redis_received_id(&envelope).is_some());
+}
+
+#[test]
+fn testGetReportsARawXaddHeadersFieldThatIsNotJson() {
+    assert_reported(raw_xadd(Some("not-json")));
+}
+
+#[test]
+fn testGetReportsAMessageFieldThatIsNotJson() {
+    assert_reported(message_data("invalid-json"));
+}
+
+#[test]
+fn testGetKeepsIntegersLargerThanPhpIntMaxIntact() {
+    let decoded = Arc::new(std::sync::Mutex::new(None));
+    let seen = Arc::clone(&decoded);
+    let serializer = Arc::new(MockSerializer {
+        decode: Box::new(move |encoded| {
+            *seen.lock().unwrap() = Some(Value::Array(encoded.clone()));
+            Ok(Envelope::new(dummy("Hi"), Vec::new()))
+        }),
+        encode: Box::new(|_| unreachable!("encode is not called")),
+    });
+
+    get_entry(message_data("{\"id\":9223372036854775808}"), serializer);
+
+    assert_eq!(
+        Some(map(vec![("id", Value::from("9223372036854775808"))])),
+        *decoded.lock().unwrap()
+    );
+}
+
+#[test]
+fn testAllReturnsRawXaddMessages() {
+    let (serializer, calls) = raw_serializer(no_headers());
+    let connection = Arc::new(MockConnection::new());
+    connection.on(
+        "findAllInBatches",
+        Expect::any().returns(list_of(vec![entry("1", raw_xadd(None))])),
+    );
+
+    let envelopes = receiver(&connection, serializer).all(None).unwrap();
+
+    assert_eq!(1, envelopes.len());
+    assert_raw_envelope(&envelopes[0], &calls);
+}
+
+/// What `find('123')` gives for an entry with these fields.
+fn find_entry(data: Value, serializer: Arc<dyn SerializerInterface>) -> Envelope {
+    let connection = Arc::new(MockConnection::new());
+    connection.on("find", Expect::any().returns(entry("123", data)));
+
+    receiver(&connection, serializer)
+        .find(&Value::from("123"))
+        .unwrap()
+        .expect("an envelope")
+}
+
+#[test]
+fn testFindReturnsRawXaddMessageById() {
+    let (serializer, calls) = raw_serializer(no_headers());
+    assert_raw_envelope(&find_entry(raw_xadd(None), serializer), &calls);
+}
+
+#[test]
+fn testFindPassesTheRawXaddHeadersFieldToTheSerializer() {
+    let (serializer, calls) = raw_serializer(dummy_headers());
+    let data = raw_xadd(Some(&json_encode(&dummy_headers())));
+    assert_raw_envelope(&find_entry(data, serializer), &calls);
 }

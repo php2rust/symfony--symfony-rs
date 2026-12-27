@@ -1,6 +1,6 @@
 //! Port of Symfony\Bridge\Twig\Extension\HttpKernelExtension.php and
-//! HttpKernelRuntime.php: the `render()`, `render_*()` and
-//! `fragment_uri()` functions, on the runtime that holds the `HttpKernel` component's
+//! HttpKernelRuntime.php: the `render()`, `render_*()`, the deprecated
+//! `render_hinclude()` and `fragment_uri()` functions, on the runtime that holds the `HttpKernel` component's
 //! fragment handler, and `controller()`, which makes a
 //! `ControllerReference`.
 //!
@@ -21,6 +21,7 @@ use symfony_http_kernel::controller_reference::ControllerReference;
 use symfony_http_kernel::exception::{Throwable, class_of, message_of};
 use symfony_http_kernel::fragment::{FragmentHandler, FragmentUri, FragmentUriGeneratorInterface};
 use twig::TwigCallable;
+use twig::callable::DeprecatedCallableInfo;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::runtime::{Call, R};
@@ -34,6 +35,8 @@ pub struct HttpKernelExtension;
 
 const RENDER_FRAGMENT: &str =
     "[Symfony\\Bridge\\Twig\\Extension\\HttpKernelRuntime, renderFragment]";
+const RENDER_HINCLUDE_FRAGMENT: &str =
+    "[Symfony\\Bridge\\Twig\\Extension\\HttpKernelRuntime, renderHIncludeFragment]";
 const RENDER_FRAGMENT_STRATEGY: &str =
     "[Symfony\\Bridge\\Twig\\Extension\\HttpKernelRuntime, renderFragmentStrategy]";
 const GENERATE_FRAGMENT_URI: &str =
@@ -74,6 +77,19 @@ impl Extension for HttpKernelExtension {
                     uri_and_options(),
                 )
                 .safe(&["html"]),
+            TwigCallable::function("render_hinclude", Some(RENDER_HINCLUDE_FRAGMENT))
+                .rust(
+                    "::symfony_twig_bridge::extension::http_kernel_extension::render_hinclude_fragment",
+                    uri_and_options(),
+                )
+                .safe(&["html"])
+                .deprecated(
+                    DeprecatedCallableInfo::new("symfony/twig-bridge", "8.2").alternative(
+                        Some("render_esi() or render(), or Symfony UX Turbo"),
+                        None,
+                        None,
+                    ),
+                ),
             TwigCallable::function("render_*", Some(RENDER_FRAGMENT_STRATEGY))
                 .rust(
                     "::symfony_twig_bridge::extension::http_kernel_extension::render_fragment_strategy",
@@ -224,6 +240,19 @@ impl HttpKernelRuntime {
         )
     }
 
+    /// `renderHIncludeFragment($uri, $options)`: deprecated since Symfony
+    /// 8.2, use `render_fragment()` with the "esi" strategy or Symfony UX
+    /// Turbo instead.
+    pub fn render_hinclude_fragment(
+        &self,
+        uri: FragmentUri,
+        options: PhpArray,
+    ) -> Result<Option<PhpString>, Error> {
+        self.handler
+            .render(uri, "hinclude", options)
+            .map_err(|e| thrown(&e))
+    }
+
     /// `generateFragmentUri($controller, $absolute, $strict, $sign)`.
     #[expect(clippy::fn_params_excessive_bools, reason = "upstream's signature")]
     pub fn generate_fragment_uri(
@@ -276,6 +305,22 @@ pub fn render_fragment(call: &Call<'_>, arguments: Vec<Value>) -> R {
     let uri = fragment_uri(arguments.first().unwrap_or(&Value::Null), METHOD, 1)?;
     let options = options(&arguments, 1, METHOD)?;
     Ok(Value::String(runtime.render_fragment(uri, options)?))
+}
+
+/// `render_hinclude()`: `renderHIncludeFragment()` on the runtime.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature compiled templates call"
+)]
+pub fn render_hinclude_fragment(call: &Call<'_>, arguments: Vec<Value>) -> R {
+    const METHOD: &str =
+        "Symfony\\Bridge\\Twig\\Extension\\HttpKernelRuntime::renderHIncludeFragment";
+    let runtime = runtime(call)?;
+    let uri = fragment_uri(arguments.first().unwrap_or(&Value::Null), METHOD, 1)?;
+    let options = options(&arguments, 1, METHOD)?;
+    Ok(runtime
+        .render_hinclude_fragment(uri, options)?
+        .map_or(Value::Null, Value::String))
 }
 
 /// `render_*()`: `renderFragmentStrategy()` on the runtime, the strategy

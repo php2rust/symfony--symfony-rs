@@ -11,9 +11,9 @@ pub mod redis_sender;
 pub mod redis_transport;
 pub mod redis_transport_factory;
 
-pub use connection::{Connection, ConnectionInterface, Message};
+pub use connection::{AddedBatch, Connection, ConnectionInterface, Message, NewMessage};
 pub use php_redis::{PhpRedis, PhpRedisCluster};
-pub use redis_client::{Client, ConnectArgs, RedisClient, RedisResult};
+pub use redis_client::{AddCommand, Client, ConnectArgs, RedisClient, RedisResult};
 pub use redis_received_stamp::RedisReceivedStamp;
 pub use redis_receiver::RedisReceiver;
 pub use redis_sender::RedisSender;

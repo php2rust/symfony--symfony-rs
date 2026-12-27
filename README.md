@@ -169,11 +169,13 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`symfony-amazon-dynamo-db-lock`](crates/amazon-dynamo-db-lock/README.md) | `symfony/amazon-dynamo-db-lock` | The Amazon DynamoDB lock store (`DynamoDbStore`) of symfony/lock, on the Rust port of async-aws/dynamo-db |
 | [`symfony-remote-event`](crates/remote-event/README.md) | `symfony/remote-event` | `RemoteEvent` and its mailer and SMS events, `ConsumerInterface`, `PayloadConverterInterface`, `ConsumeRemoteEventMessage` and `ConsumeRemoteEventHandler` (a bus handler that finds the consumer of the event type in a container) |
 | [`symfony-webhook`](crates/webhook/README.md) | `symfony/webhook` | Receiving webhooks (`RequestParser` with HMAC signatures, `AbstractRequestParser`, `WebhookController`, which dispatches `ConsumeRemoteEventMessage`s) and sending them (`Transport`, the header, signature and JSON body configurators, `SendWebhookHandler`); the request parser test case helper |
-| [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
-| [`symfony-doctrine-messenger`](crates/doctrine-messenger/README.md) | `symfony/doctrine-messenger` | The Doctrine DBAL transport of symfony/messenger (`Connection` with delayed messages, redelivery and keepalive; `PostgreSqlConnection` with LISTEN/NOTIFY; the receiver, sender, transport, factory and `PostgreSqlNotifyOnIdleListener`) on the doctrine/dbal port |
-| [`symfony-amazon-sqs-messenger`](crates/amazon-sqs-messenger/README.md) | `symfony/amazon-sqs-messenger` | The Amazon SQS transport of symfony/messenger (`Connection`, `AmazonSqsTransport`, its receiver, sender, stamps, factory and `AddFifoStampMiddleware`) on the Rust port of async-aws/sqs |
-| [`symfony-amqp-messenger`](crates/amqp-messenger/README.md) | `symfony/amqp-messenger` | The AMQP (RabbitMQ) transport of symfony/messenger (`Connection` with delay and retry queues, publisher confirms and heartbeats; `AmqpTransport`, its receiver, sender, stamps and factory) on a small ext-amqp layer over the lapin client |
+| [`symfony-redis-messenger`](crates/redis-messenger/README.md) | `symfony/redis-messenger` | The Redis Streams transport of symfony/messenger (`Connection` with delayed messages, claims of abandoned messages, batches in pipelines, Sentinel and cluster DSNs; `RedisTransport`, its receiver, sender and factory) on symfony-cache's Redis client |
+| [`symfony-doctrine-messenger`](crates/doctrine-messenger/README.md) | `symfony/doctrine-messenger` | The Doctrine DBAL transport of symfony/messenger (`Connection` with delayed messages, batches, redelivery and keepalive; `PostgreSqlConnection` with LISTEN/NOTIFY; `DoctrineInbox`; the receiver, sender, transport, factory and `PostgreSqlNotifyOnIdleListener`) on the doctrine/dbal port |
+| [`symfony-amazon-sqs-messenger`](crates/amazon-sqs-messenger/README.md) | `symfony/amazon-sqs-messenger` | The Amazon SQS transport of symfony/messenger (`Connection`, `AmazonSqsTransport`, its receiver, sender, stamps (also of fair queues), factory and `AddFifoStampMiddleware`) on the Rust port of async-aws/sqs |
+| [`symfony-amqp-messenger`](crates/amqp-messenger/README.md) | `symfony/amqp-messenger` | The AMQP (RabbitMQ) transport of symfony/messenger (`Connection` with delay and retry queues, publisher confirms, long-lived consumers and heartbeats; `AmqpTransport`, its receiver, sender, stamps and factory) on a small ext-amqp layer over the lapin client |
 | [`symfony-beanstalkd-messenger`](crates/beanstalkd-messenger/README.md) | `symfony/beanstalkd-messenger` | The Beanstalkd transport of symfony/messenger (`Connection` with reconnect and keepalive; `BeanstalkdTransport`, its receiver, sender, stamps and factory) on the Rust port of pda/pheanstalk |
+| [`symfony-amp-sql-messenger`](crates/amp-sql-messenger/README.md) | `symfony/amp-sql-messenger` | The SQL transport of symfony/messenger without the Doctrine configuration (`Connection` over SQLite, MySQL and PostgreSQL backends with a connection pool; `AmpSqlTransport`, its receiver, sender, stamp and factory) on the drivers of the doctrine/dbal port |
+| [`symfony-mongodb-messenger`](crates/mongodb-messenger/README.md) | `symfony/mongodb-messenger` | The MongoDB transport of symfony/messenger (`Connection` with delayed messages, batches, redelivery, keepalive and sessions; `MongoDbTransport`, its receiver, sender, stamps and factory) on the workspace's MongoDB client |
 | [`symfony-psr-http-message-bridge`](crates/psr-http-message-bridge/README.md) | `symfony/psr-http-message-bridge` | `PsrHttpFactory` (HttpFoundation requests and responses to PSR-7 ones, over nyholm/psr7 or other PSR-17 factories), `HttpFoundationFactory` (PSR-7 to HttpFoundation, with the bridge's `UploadedFile`), `PsrServerRequestResolver` and `PsrResponseListener` (feature `http-kernel`) |
 | [`symfony-config`](crates/config/README.md) | `symfony/config` | Definition, Builder, dumpers, XmlUtils, loaders, resources, ConfigCache |
 | `symfony-console` | `symfony/console` | The Yaml and Dotenv commands use the [workspace Console crate](crates/console) |
@@ -421,13 +423,13 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/amazon-dynamo-db-lock | 30 | 29 | 1 | 0 |
 | symfony/amazon-mailer | 32 | 32 | 0 | 0 |
 | symfony/amazon-sns-notifier | 16 | 16 | 0 | 0 |
-| symfony/amazon-sqs-messenger | 96 | 92 | 4 | 0 |
-| symfony/amqp-messenger | 128 | 127 | 1 | 0 |
+| symfony/amazon-sqs-messenger | 120 | 116 | 4 | 0 |
+| symfony/amqp-messenger | 181 | 179 | 2 | 0 |
 | symfony/asset-mapper | 259 | 232 | 2 | 25 |
 | symfony/asset | 42 | 34 | 0 | 8 |
 | symfony/azure-mailer | 19 | 19 | 0 | 0 |
 | symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
-| symfony/beanstalkd-messenger | 57 | 54 | 3 | 0 |
+| symfony/beanstalkd-messenger | 68 | 65 | 3 | 0 |
 | symfony/bluesky-notifier | 36 | 36 | 0 | 0 |
 | symfony/brevo-mailer | 24 | 24 | 0 | 0 |
 | symfony/brevo-notifier | 14 | 14 | 0 | 0 |
@@ -449,7 +451,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
 | symfony/discord-notifier | 36 | 36 | 0 | 0 |
 | symfony/doctrine-bridge | 420 | 412 | 0 | 8 |
-| symfony/doctrine-messenger | 131 | 126 | 5 | 0 |
+| symfony/doctrine-messenger | 177 | 172 | 5 | 0 |
 | symfony/dom-crawler | 295 | 291 | 4 | 0 |
 | symfony/dotenv | 64 | 62 | 2 | 0 |
 | symfony/emoji | 14 | 13 | 1 | 0 |
@@ -544,7 +546,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/pushover-notifier | 12 | 12 | 0 | 0 |
 | symfony/pushy-notifier | 20 | 19 | 1 | 0 |
 | symfony/rate-limiter | 179 | 162 | 0 | 17 |
-| symfony/redis-messenger | 162 | 133 | 29 | 0 |
+| symfony/redis-messenger | 202 | 169 | 33 | 0 |
 | symfony/redlink-notifier | 12 | 12 | 0 | 0 |
 | symfony/remote-event | 3 | 1 | 0 | 2 |
 | symfony/resend-mailer | 25 | 25 | 0 | 0 |
@@ -589,7 +591,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
 | symfony/translation | 501 | 425 | 4 | 72 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
-| symfony/twig-bridge | 2,034 | 2,019 | 15 | 0 |
+| symfony/twig-bridge | 2,216 | 2,201 | 15 | 0 |
 | symfony/turbo-smtp-mailer | 21 | 21 | 0 | 0 |
 | symfony/twig-bundle | 44 | 43 | 1 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
@@ -611,7 +613,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **36,338** | **34,230** | **1,350** | **758** |
+| **Total** | **36,694** | **34,581** | **1,355** | **758** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test

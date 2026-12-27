@@ -1,7 +1,7 @@
 //! ext-mongodb's `MongoDB\Driver\Manager`, the part symfony/lock's
 //! `MongoDbStore`, symfony/http-foundation's `MongoDbSessionHandler` and
-//! symfony/cache's `MongoDbAdapter` call: commands, bulk writes and queries over MongoDB's
-//! wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later),
+//! symfony/cache's `MongoDbAdapter` and symfony/mongodb-messenger call:
+//! commands, bulk writes, queries and sessions over MongoDB's wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later),
 //! and the BSON types they use.
 //!
 //! As the extension's manager, it connects when it is first used, to the
@@ -12,16 +12,113 @@
 //! Not ported: authentication (a URI with a user name is refused),
 //! TLS, `mongodb+srv://` URIs, replica set discovery and server selection
 //! by read preference (the first host that answers takes every command),
-//! sessions and transactions, and the URI and driver options.
+//! retries of a write after a network error, and the URI and driver options.
 //!
 //! Upstream: none
 
 use std::fmt;
 use std::io::{Read as _, Write as _};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::atomic::{AtomicI32, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// `MongoDB\BSON\ObjectId`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ObjectId([u8; 12]);
+
+impl ObjectId {
+    /// `new ObjectId()`: the time, a random value of the process and a
+    /// counter.
+    #[must_use]
+    pub fn new() -> Self {
+        static PROCESS: OnceLock<([u8; 5], AtomicU32)> = OnceLock::new();
+
+        let (random, counter) = PROCESS.get_or_init(|| {
+            let mut random = [0; 5];
+            let mut counter = [0; 4];
+            random_bytes(&mut random);
+            random_bytes(&mut counter);
+            (random, AtomicU32::new(u32::from_be_bytes(counter)))
+        });
+        let seconds = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.as_secs());
+        let counter = counter.fetch_add(1, Ordering::Relaxed);
+
+        let mut id = [0; 12];
+        id[..4].copy_from_slice(&seconds.to_be_bytes()[4..]);
+        id[4..9].copy_from_slice(random);
+        id[9..].copy_from_slice(&counter.to_be_bytes()[1..]);
+        Self(id)
+    }
+
+    /// `new ObjectId($id)`.
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for a text that is not 24 hexadecimal
+    /// digits.
+    pub fn parse(id: &str) -> MongoResult<Self> {
+        let digit = |byte: u8| {
+            char::from(byte)
+                .to_digit(16)
+                .and_then(|d| u8::try_from(d).ok())
+        };
+        let mut bytes = [0; 12];
+        let valid = id.len() == 24
+            && bytes
+                .iter_mut()
+                .zip(id.as_bytes().chunks(2))
+                .all(|(byte, pair)| match (digit(pair[0]), digit(pair[1])) {
+                    (Some(high), Some(low)) => {
+                        *byte = high << 4 | low;
+                        true
+                    }
+                    _ => false,
+                });
+        if !valid {
+            return Err(MongoException::new(
+                "InvalidArgumentException",
+                format!("Error parsing ObjectId string: {id}"),
+                0,
+            ));
+        }
+
+        Ok(Self(bytes))
+    }
+}
+
+impl Default for ObjectId {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl fmt::Display for ObjectId {
+    /// `(string) $id`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.iter().try_for_each(|byte| write!(f, "{byte:02x}"))
+    }
+}
+
+impl From<[u8; 12]> for ObjectId {
+    fn from(id: [u8; 12]) -> Self {
+        Self(id)
+    }
+}
+
+impl From<ObjectId> for Bson {
+    fn from(id: ObjectId) -> Self {
+        Self::ObjectId(id.0)
+    }
+}
+
+/// Random bytes; the zeros of a system without them are still unique with
+/// the time.
+fn random_bytes(bytes: &mut [u8]) {
+    let _ = getrandom::fill(bytes);
+}
 
 /// A BSON value.
 #[derive(Debug, Clone, PartialEq)]
@@ -404,15 +501,23 @@ pub struct MongoException {
     pub code: i64,
     /// `getWriteResult()->getWriteErrors()` of a `BulkWriteException`.
     pub write_errors: Vec<WriteError>,
+    /// `getWriteResult()->getInsertedCount()` of a `BulkWriteException`.
+    pub inserted: i64,
+    /// Whether `getWriteResult()->getWriteConcernError()` of a
+    /// `BulkWriteException` gives an error.
+    pub has_write_concern_error: bool,
 }
 
 impl MongoException {
-    fn new(class: &'static str, message: impl Into<String>, code: i64) -> Self {
+    /// An exception of the short class name `class`.
+    pub fn new(class: &'static str, message: impl Into<String>, code: i64) -> Self {
         Self {
             class,
             message: message.into(),
             code,
             write_errors: Vec::new(),
+            inserted: 0,
+            has_write_concern_error: false,
         }
     }
 
@@ -537,6 +642,47 @@ impl BulkWrite {
     }
 }
 
+impl Write {
+    const fn command_name(&self) -> &'static str {
+        match self {
+            Self::Insert { .. } => "insert",
+            Self::Update { .. } => "update",
+            Self::Delete { .. } => "delete",
+        }
+    }
+
+    /// The field of the command that has the writes.
+    const fn payload_name(&self) -> &'static str {
+        match self {
+            Self::Insert { .. } => "documents",
+            Self::Update { .. } => "updates",
+            Self::Delete { .. } => "deletes",
+        }
+    }
+
+    /// The document of the write in the command.
+    fn to_bytes(&self) -> MongoResult<Vec<u8>> {
+        match self {
+            Self::Insert { document } => document.to_bytes(),
+            Self::Update {
+                filter,
+                update,
+                multi,
+                upsert,
+            } => Document::new()
+                .with("q", filter.clone())
+                .with("u", update.clone())
+                .with("multi", *multi)
+                .with("upsert", *upsert)
+                .to_bytes(),
+            Self::Delete { filter, limit } => Document::new()
+                .with("q", filter.clone())
+                .with("limit", *limit)
+                .to_bytes(),
+        }
+    }
+}
+
 /// `MongoDB\Driver\WriteResult`: the counts of a bulk write.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct WriteResult {
@@ -550,6 +696,27 @@ pub struct WriteResult {
     pub upserted: i64,
     /// `getDeletedCount()`.
     pub deleted: i64,
+}
+
+impl WriteResult {
+    /// Adds the counts of the reply to writes like `write`.
+    fn merge(&mut self, write: &Write, reply: &Document) {
+        let n = integer(reply, "n");
+        match write {
+            Write::Insert { .. } => self.inserted += n,
+            Write::Update { .. } => {
+                let upserted = reply
+                    .get("upserted")
+                    .and_then(Bson::as_array)
+                    .map_or(0, <[Bson]>::len);
+                let upserted = i64::try_from(upserted).unwrap_or(i64::MAX);
+                self.upserted += upserted;
+                self.matched += n - upserted;
+                self.modified += integer(reply, "nModified");
+            }
+            Write::Delete { .. } => self.deleted += n,
+        }
+    }
 }
 
 /// `MongoDB\Driver\WriteConcern`.
@@ -566,13 +733,13 @@ pub enum WriteConcern {
 /// `MongoDB\Client`: the getter the Symfony ports call.
 pub trait ClientInterface: Send + Sync + std::fmt::Debug {
     /// `getManager()`.
-    fn get_manager(&self) -> std::sync::Arc<Manager>;
+    fn get_manager(&self) -> Arc<Manager>;
 }
 
 /// `MongoDB\Database`: the getters the Symfony ports call.
 pub trait DatabaseInterface: Send + Sync + std::fmt::Debug {
     /// `getManager()`.
-    fn get_manager(&self) -> std::sync::Arc<Manager>;
+    fn get_manager(&self) -> Arc<Manager>;
 
     /// `getDatabaseName()`.
     fn get_database_name(&self) -> String;
@@ -581,7 +748,7 @@ pub trait DatabaseInterface: Send + Sync + std::fmt::Debug {
 /// `MongoDB\Collection`: the getters the Symfony ports call.
 pub trait CollectionInterface: Send + Sync + std::fmt::Debug {
     /// `getManager()`.
-    fn get_manager(&self) -> std::sync::Arc<Manager>;
+    fn get_manager(&self) -> Arc<Manager>;
 
     /// `getDatabaseName()`.
     fn get_database_name(&self) -> String;
@@ -593,14 +760,14 @@ pub trait CollectionInterface: Send + Sync + std::fmt::Debug {
 /// A `MongoDB\Collection` of a [`Manager`].
 #[derive(Debug, Clone)]
 pub struct Collection {
-    manager: std::sync::Arc<Manager>,
+    manager: Arc<Manager>,
     database: String,
     name: String,
 }
 
 impl Collection {
     /// `new Collection($manager, $databaseName, $collectionName)`.
-    pub fn new(manager: std::sync::Arc<Manager>, database: &str, name: &str) -> Self {
+    pub fn new(manager: Arc<Manager>, database: &str, name: &str) -> Self {
         Self {
             manager,
             database: database.to_owned(),
@@ -610,8 +777,8 @@ impl Collection {
 }
 
 impl CollectionInterface for Collection {
-    fn get_manager(&self) -> std::sync::Arc<Manager> {
-        std::sync::Arc::clone(&self.manager)
+    fn get_manager(&self) -> Arc<Manager> {
+        Arc::clone(&self.manager)
     }
 
     fn get_database_name(&self) -> String {
@@ -627,6 +794,18 @@ const OP_MSG: i32 = 2013;
 const DEFAULT_PORT: u16 = 27017;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const SOCKET_TIMEOUT: Duration = Duration::from_secs(300);
+/// `maxBsonObjectSize` of every server, and what a command adds to it.
+const MAX_DOCUMENT_SIZE: usize = 16 * 1024 * 1024;
+const DOCUMENT_ALLOWANCE: usize = 16 * 1024;
+/// `maxMessageSizeBytes` and `maxWriteBatchSize` of every server.
+const MAX_MESSAGE_SIZE: usize = 48_000_000;
+const MAX_BATCH_DOCUMENTS: usize = 100_000;
+/// The longest message of a `bson_error_t`.
+const MAX_ERROR_LENGTH: usize = 502;
+const EXCEEDED_TIME_LIMIT: i64 = 50;
+/// `MONGOC_ERROR_TRANSACTION_INVALID_STATE` and `MONGOC_ERROR_BSON_INVALID`.
+const TRANSACTION_INVALID_STATE: i64 = 53;
+const BSON_INVALID: i64 = 18;
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -637,6 +816,7 @@ pub struct Manager {
     uri: String,
     stream: Mutex<Option<TcpStream>>,
     request_id: AtomicI32,
+    subscribers: Mutex<Vec<Arc<dyn CommandSubscriber>>>,
 }
 
 impl fmt::Debug for Manager {
@@ -660,6 +840,7 @@ impl Manager {
             uri: uri.to_owned(),
             stream: Mutex::new(None),
             request_id: AtomicI32::new(1),
+            subscribers: Mutex::new(Vec::new()),
         }
     }
 
@@ -737,10 +918,44 @@ impl Manager {
     }
 
     /// Runs a command on a database: the server's reply, `ok` or not.
-    fn run(&self, db: &str, command: Document) -> MongoResult<Document> {
-        let command = command.with("$db", db);
+    fn send(
+        &self,
+        db: &str,
+        command: Document,
+        session: Option<&Session>,
+        payload: Option<&Payload<'_>>,
+    ) -> MongoResult<Document> {
+        let name = command
+            .fields()
+            .first()
+            .map_or_else(String::new, |(name, _)| name.clone());
+        let command = match session {
+            Some(session) => session.add_to(command),
+            None => command,
+        };
+        let subscribers = lock(&self.subscribers).clone();
+        for subscriber in &subscribers {
+            subscriber.command_started(&name);
+        }
+        let reply = self.run(&command.with("$db", db), payload);
+        let succeeded = reply.as_ref().is_ok_and(|reply| check(reply).is_ok());
+        for subscriber in &subscribers {
+            if succeeded {
+                subscriber.command_succeeded(&name);
+            } else {
+                subscriber.command_failed(&name);
+            }
+        }
+        reply
+    }
+
+    fn run(&self, command: &Document, payload: Option<&Payload<'_>>) -> MongoResult<Document> {
+        // flagBits, then a section of kind 0
         let mut body = vec![0, 0, 0, 0, 0];
         body.extend_from_slice(&command.to_bytes()?);
+        if let Some(payload) = payload {
+            payload.write(&mut body)?;
+        }
         let request_id = self.request_id.fetch_add(1, Ordering::SeqCst);
 
         let mut guard = self.connection()?;
@@ -753,7 +968,6 @@ impl Manager {
         }
         drop(guard);
         let reply = reply.map_err(|_| lost())?;
-        // flagBits, then a section of kind 0
         if reply.len() < 5 || reply[4] != 0 {
             return Err(corrupt());
         }
@@ -768,15 +982,38 @@ impl Manager {
     /// `CommandException` for a reply that is not `ok`, and the errors of
     /// the connection.
     pub fn execute_command(&self, db: &str, command: Document) -> MongoResult<Document> {
-        let reply = self.run(db, command)?;
-        if reply.get("ok").and_then(Bson::as_i64) != Some(1) {
+        self.execute_command_in(db, command, None)
+    }
+
+    /// `executeCommand($db, new Command($command), ['session' => $session])`.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Manager::execute_command`].
+    pub fn execute_command_in(
+        &self,
+        db: &str,
+        command: Document,
+        session: Option<&Session>,
+    ) -> MongoResult<Document> {
+        let reply = self.send(db, command, session, None)?;
+        check(&reply)?;
+        Ok(reply)
+    }
+
+    /// `executeWriteCommand($db, new Command($command))`: an error of the
+    /// write concern is thrown too.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Manager::execute_command`].
+    pub fn execute_write_command(&self, db: &str, command: Document) -> MongoResult<Document> {
+        let reply = self.execute_command(db, command)?;
+        if let Some(error) = reply.get("writeConcernError").and_then(Bson::as_document) {
             return Err(MongoException::new(
                 "CommandException",
-                reply
-                    .get("errmsg")
-                    .and_then(Bson::as_str)
-                    .unwrap_or_default(),
-                reply.get("code").and_then(Bson::as_i64).unwrap_or_default(),
+                format!("Write Concern error: {}", text(error, "errmsg")),
+                integer(error, "code"),
             ));
         }
         Ok(reply)
@@ -790,36 +1027,21 @@ impl Manager {
     ///
     /// The errors of [`Manager::execute_command`].
     pub fn execute_read_command(&self, db: &str, command: Document) -> MongoResult<Vec<Document>> {
-        let reply = self.execute_command(db, command)?;
-        let mut documents = Vec::new();
-        let mut cursor = reply.get("cursor").and_then(Bson::as_document).cloned();
-        let mut batch = "firstBatch";
-        while let Some(current) = cursor {
-            for item in current
-                .get(batch)
-                .and_then(Bson::as_array)
-                .unwrap_or_default()
-            {
-                if let Bson::Document(document) = item {
-                    documents.push(document.clone());
-                }
-            }
-            let id = current.get("id").and_then(Bson::as_i64).unwrap_or_default();
-            let namespace = current.get("ns").and_then(Bson::as_str).unwrap_or_default();
-            if id == 0 {
-                break;
-            }
-            let collection = namespace.split_once('.').map_or("", |(_, c)| c);
-            let more = self.execute_command(
-                db,
-                Document::new()
-                    .with("getMore", Bson::Int64(id))
-                    .with("collection", collection),
-            )?;
-            cursor = more.get("cursor").and_then(Bson::as_document).cloned();
-            batch = "nextBatch";
-        }
-        Ok(documents)
+        let mut batches = Batches::new(self, db, command)?;
+        std::iter::from_fn(|| batches.next(self)).collect()
+    }
+
+    /// `executeReadCommand($db, new Command($command))` for a command that
+    /// returns a cursor: the cursor, which reads its documents in batches.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Manager::execute_command`].
+    pub fn cursor(self: &Arc<Self>, db: &str, command: Document) -> MongoResult<Cursor> {
+        Ok(Cursor {
+            batches: Batches::new(self, db, command)?,
+            manager: Arc::clone(self),
+        })
     }
 
     /// `executeQuery($namespace, new Query($filter, ['limit' => $limit,
@@ -864,6 +1086,22 @@ impl Manager {
         bulk: &BulkWrite,
         write_concern: WriteConcern,
     ) -> MongoResult<WriteResult> {
+        self.execute_bulk_write_in(namespace, bulk, write_concern, None)
+    }
+
+    /// `executeBulkWrite($namespace, $bulk, ['writeConcern' => ...,
+    /// 'session' => ...])`.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Manager::execute_bulk_write`].
+    pub fn execute_bulk_write_in(
+        &self,
+        namespace: &str,
+        bulk: &BulkWrite,
+        write_concern: WriteConcern,
+        session: Option<&Session>,
+    ) -> MongoResult<WriteResult> {
         let (db, collection) = split_namespace(namespace)?;
         if bulk.writes.is_empty() {
             return Err(MongoException::new(
@@ -872,9 +1110,12 @@ impl Manager {
                 0,
             ));
         }
+        // an exception of the server selection is thrown as it is
+        drop(self.connection()?);
+
         let mut offset = 0;
         let mut result = WriteResult::default();
-        let mut failure: Option<MongoException> = None;
+        let mut failure = Failure::default();
         for group in bulk.writes.chunk_by(|a, b| {
             matches!(
                 (a, b),
@@ -883,153 +1124,502 @@ impl Manager {
                     | (Write::Delete { .. }, Write::Delete { .. })
             )
         }) {
-            let mut command = write_command(collection, bulk.ordered, group);
+            let mut command = Document::new()
+                .with(group[0].command_name(), collection)
+                .with("ordered", bulk.ordered);
             if write_concern == WriteConcern::Majority {
                 command = command.with("writeConcern", Document::new().with("w", "majority"));
             }
-            let reply = self.execute_command(db, command)?;
-            if let Err(e) = bulk_write_errors(&reply, offset) {
-                if bulk.ordered {
-                    return Err(e);
-                }
-                // the first message, and the write errors of every command
-                match &mut failure {
-                    Some(failure) => failure.write_errors.extend(e.write_errors),
-                    None => failure = Some(e),
-                }
-            }
-            let n = reply.get("n").and_then(Bson::as_i64).unwrap_or_default();
-            match group[0] {
-                Write::Insert { .. } => result.inserted += n,
-                Write::Update { .. } => {
-                    let upserted = reply
-                        .get("upserted")
-                        .and_then(Bson::as_array)
-                        .map_or(0, <[Bson]>::len);
-                    let upserted = i64::try_from(upserted).unwrap_or(i64::MAX);
-                    result.upserted += upserted;
-                    result.matched += n - upserted;
-                    result.modified += reply
-                        .get("nModified")
-                        .and_then(Bson::as_i64)
-                        .unwrap_or_default();
-                }
-                Write::Delete { .. } => result.deleted += n,
-            }
-            offset += group.len();
-        }
-        failure.map_or(Ok(result), Err)
-    }
-}
-
-/// The command for writes of one kind.
-fn write_command(collection: &str, ordered: bool, group: &[Write]) -> Document {
-    match group {
-        [Write::Insert { .. }, ..] => {
             let documents = group
                 .iter()
-                .filter_map(|write| match write {
-                    Write::Insert { document } => Some(Bson::Document(document.clone())),
-                    Write::Update { .. } | Write::Delete { .. } => None,
-                })
-                .collect::<Vec<_>>();
-            Document::new()
-                .with("insert", collection)
-                .with("ordered", ordered)
-                .with("documents", documents)
+                .map(Write::to_bytes)
+                .collect::<MongoResult<Vec<_>>>()?;
+
+            for batch in batches(&documents) {
+                let Some(batch) = batch else {
+                    failure.error = Some(too_large(offset, &documents));
+                    break;
+                };
+                let payload = Payload {
+                    identifier: group[0].payload_name(),
+                    documents: batch,
+                };
+                let lost = match self.send(db, command.clone(), session, Some(&payload)) {
+                    Ok(reply) => {
+                        result.merge(&group[0], &reply);
+                        failure.merge(&reply, offset);
+                        false
+                    }
+                    Err(e) => {
+                        failure.error = Some(e);
+                        true
+                    }
+                };
+                offset += batch.len();
+                if lost || (bulk.ordered && failure.failed()) {
+                    return Err(failure.into_exception(&result));
+                }
+            }
+            if bulk.ordered && failure.failed() {
+                break;
+            }
         }
-        [Write::Update { .. }, ..] => {
-            let updates = group
-                .iter()
-                .filter_map(|write| match write {
-                    Write::Update {
-                        filter,
-                        update,
-                        multi,
-                        upsert,
-                    } => Some(Bson::Document(
-                        Document::new()
-                            .with("q", filter.clone())
-                            .with("u", update.clone())
-                            .with("multi", *multi)
-                            .with("upsert", *upsert),
-                    )),
-                    Write::Insert { .. } | Write::Delete { .. } => None,
-                })
-                .collect::<Vec<_>>();
-            Document::new()
-                .with("update", collection)
-                .with("ordered", ordered)
-                .with("updates", updates)
+        if failure.failed() {
+            return Err(failure.into_exception(&result));
         }
-        [Write::Delete { .. }, ..] | [] => {
-            let deletes = group
-                .iter()
-                .filter_map(|write| match write {
-                    Write::Delete { filter, limit } => Some(Bson::Document(
-                        Document::new()
-                            .with("q", filter.clone())
-                            .with("limit", *limit),
-                    )),
-                    Write::Insert { .. } | Write::Update { .. } => None,
-                })
-                .collect::<Vec<_>>();
-            Document::new()
-                .with("delete", collection)
-                .with("ordered", ordered)
-                .with("deletes", deletes)
+        Ok(result)
+    }
+
+    /// `startSession()`.
+    pub fn start_session(self: &Arc<Self>) -> Session {
+        let mut id = [0; 16];
+        random_bytes(&mut id);
+        // a UUID, version 4
+        id[6] = id[6] & 0x0f | 0x40;
+        id[8] = id[8] & 0x3f | 0x80;
+        Session {
+            manager: Arc::clone(self),
+            id,
+            transaction: Mutex::new(Transaction::default()),
+        }
+    }
+
+    /// `addSubscriber($subscriber)`.
+    pub fn add_subscriber(&self, subscriber: Arc<dyn CommandSubscriber>) {
+        lock(&self.subscribers).push(subscriber);
+    }
+
+    /// `removeSubscriber($subscriber)`.
+    pub fn remove_subscriber(&self, subscriber: &Arc<dyn CommandSubscriber>) {
+        lock(&self.subscribers).retain(|known| !Arc::ptr_eq(known, subscriber));
+    }
+}
+
+/// `MongoDB\Driver\Monitoring\CommandSubscriber`: it is told the name of
+/// each command.
+pub trait CommandSubscriber: Send + Sync {
+    /// `commandStarted($event)`.
+    fn command_started(&self, command_name: &str);
+
+    /// `commandSucceeded($event)`.
+    fn command_succeeded(&self, _command_name: &str) {}
+
+    /// `commandFailed($event)`.
+    fn command_failed(&self, _command_name: &str) {}
+}
+
+/// The transaction of a [`Session`].
+#[derive(Debug, Clone, Copy, Default)]
+struct Transaction {
+    number: i64,
+    state: TransactionState,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+enum TransactionState {
+    #[default]
+    None,
+    /// Started, before its first command.
+    Starting,
+    InProgress,
+}
+
+/// `MongoDB\Driver\Session`.
+pub struct Session {
+    manager: Arc<Manager>,
+    id: [u8; 16],
+    transaction: Mutex<Transaction>,
+}
+
+impl fmt::Debug for Session {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Session").finish_non_exhaustive()
+    }
+}
+
+impl Session {
+    /// `isInTransaction()`.
+    pub fn is_in_transaction(&self) -> bool {
+        lock(&self.transaction).state != TransactionState::None
+    }
+
+    /// `startTransaction()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` when a transaction is in progress.
+    pub fn start_transaction(&self) -> MongoResult<()> {
+        let mut transaction = lock(&self.transaction);
+        if transaction.state != TransactionState::None {
+            return Err(MongoException::new(
+                "RuntimeException",
+                "Transaction already in progress",
+                TRANSACTION_INVALID_STATE,
+            ));
+        }
+        *transaction = Transaction {
+            number: transaction.number + 1,
+            state: TransactionState::Starting,
+        };
+        Ok(())
+    }
+
+    /// `commitTransaction()`.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` without a transaction, and the errors of
+    /// [`Manager::execute_command`].
+    pub fn commit_transaction(&self) -> MongoResult<()> {
+        self.end_transaction("commitTransaction")
+    }
+
+    /// `abortTransaction()`; the server ends a transaction itself when the
+    /// command does not reach it.
+    ///
+    /// # Errors
+    ///
+    /// `RuntimeException` without a transaction.
+    pub fn abort_transaction(&self) -> MongoResult<()> {
+        match self.end_transaction("abortTransaction") {
+            Err(e) if e.code == TRANSACTION_INVALID_STATE => Err(e),
+            _ => Ok(()),
+        }
+    }
+
+    fn end_transaction(&self, command_name: &str) -> MongoResult<()> {
+        let state = lock(&self.transaction).state;
+        let ended = match state {
+            TransactionState::None => {
+                return Err(MongoException::new(
+                    "RuntimeException",
+                    "No transaction started",
+                    TRANSACTION_INVALID_STATE,
+                ));
+            }
+            // the server does not know of it
+            TransactionState::Starting => Ok(()),
+            TransactionState::InProgress => self
+                .manager
+                .execute_command_in("admin", Document::new().with(command_name, 1), Some(self))
+                .map(|_| ()),
+        };
+        lock(&self.transaction).state = TransactionState::None;
+        ended
+    }
+
+    /// The command as a part of the session, and of its transaction.
+    fn add_to(&self, command: Document) -> Document {
+        let command = command.with(
+            "lsid",
+            Document::new().with("id", Bson::Binary(4, self.id.to_vec())),
+        );
+        let mut transaction = lock(&self.transaction);
+        let starts = match transaction.state {
+            TransactionState::None => return command,
+            TransactionState::Starting => true,
+            TransactionState::InProgress => false,
+        };
+        transaction.state = TransactionState::InProgress;
+        let command = command
+            .with("txnNumber", Bson::Int64(transaction.number))
+            .with("autocommit", false);
+        if starts {
+            command.with("startTransaction", true)
+        } else {
+            command
         }
     }
 }
 
-/// The `BulkWriteException` of a write reply with errors.
-fn bulk_write_errors(reply: &Document, offset: usize) -> MongoResult<()> {
-    let offset = i64::try_from(offset).unwrap_or(i64::MAX);
-    let write_errors: Vec<WriteError> = reply
-        .get("writeErrors")
-        .and_then(Bson::as_array)
-        .unwrap_or_default()
+/// The documents of a command that a message has after the command.
+struct Payload<'a> {
+    identifier: &'static str,
+    documents: &'a [Vec<u8>],
+}
+
+impl Payload<'_> {
+    /// Adds the section of kind 1 to a message.
+    fn write(&self, out: &mut Vec<u8>) -> MongoResult<()> {
+        out.push(1);
+        let start = out.len();
+        out.extend_from_slice(&[0; 4]);
+        cstring(self.identifier, out)?;
+        for document in self.documents {
+            out.extend_from_slice(document);
+        }
+        length_prefixed(out, start)
+    }
+}
+
+/// The documents of each message: at most [`MAX_BATCH_DOCUMENTS`], and
+/// [`MAX_MESSAGE_SIZE`] together. `None` when the next document is larger
+/// than the server takes.
+fn batches(documents: &[Vec<u8>]) -> impl Iterator<Item = Option<&[Vec<u8>]>> {
+    let mut rest = documents;
+    std::iter::from_fn(move || {
+        let mut size = 0;
+        let count = rest
+            .iter()
+            .take(MAX_BATCH_DOCUMENTS)
+            .take_while(|document| {
+                size += document.len();
+                document.len() <= MAX_DOCUMENT_SIZE + DOCUMENT_ALLOWANCE
+                    && size <= MAX_MESSAGE_SIZE - DOCUMENT_ALLOWANCE
+            })
+            .count();
+        if rest.is_empty() {
+            return None;
+        }
+        let (batch, next) = rest.split_at(count);
+        rest = next;
+        Some((0 < count).then_some(batch))
+    })
+}
+
+/// The error of the document `index`, the first of `documents` that is too
+/// large.
+fn too_large(index: usize, documents: &[Vec<u8>]) -> MongoException {
+    let length = documents
         .iter()
-        .filter_map(Bson::as_document)
-        .map(|error| WriteError {
-            index: offset
-                + error
-                    .get("index")
-                    .and_then(Bson::as_i64)
-                    .unwrap_or_default(),
-            code: error.get("code").and_then(Bson::as_i64).unwrap_or_default(),
-            message: error
-                .get("errmsg")
-                .and_then(Bson::as_str)
-                .unwrap_or_default()
-                .to_owned(),
-        })
-        .collect();
-    let concern_error = reply.get("writeConcernError").and_then(Bson::as_document);
-    if write_errors.is_empty() && concern_error.is_none() {
+        .map(Vec::len)
+        .find(|length| MAX_DOCUMENT_SIZE + DOCUMENT_ALLOWANCE < *length)
+        .unwrap_or_default();
+    MongoException::new(
+        "RuntimeException",
+        format!(
+            "Document {index} is too large for the cluster. Document is {length} bytes, max is {MAX_DOCUMENT_SIZE}."
+        ),
+        BSON_INVALID,
+    )
+}
+
+/// What went wrong during a bulk write.
+#[derive(Default)]
+struct Failure {
+    write_errors: Vec<WriteError>,
+    write_concern_errors: Vec<(i64, String)>,
+    /// The error of a command as a whole.
+    error: Option<MongoException>,
+}
+
+impl Failure {
+    const fn failed(&self) -> bool {
+        !self.write_errors.is_empty()
+            || !self.write_concern_errors.is_empty()
+            || self.error.is_some()
+    }
+
+    /// Adds the errors of a reply to the documents from `offset` on.
+    fn merge(&mut self, reply: &Document, offset: usize) {
+        if let Err(e) = check(reply) {
+            self.error = Some(e);
+        }
+        let offset = i64::try_from(offset).unwrap_or(i64::MAX);
+        let errors = reply
+            .get("writeErrors")
+            .and_then(Bson::as_array)
+            .unwrap_or_default();
+        self.write_errors
+            .extend(
+                errors
+                    .iter()
+                    .filter_map(Bson::as_document)
+                    .map(|error| WriteError {
+                        index: offset + integer(error, "index"),
+                        code: integer(error, "code"),
+                        message: text(error, "errmsg").to_owned(),
+                    }),
+            );
+        if let Some(error) = reply.get("writeConcernError").and_then(Bson::as_document) {
+            self.write_concern_errors
+                .push((integer(error, "code"), text(error, "errmsg").to_owned()));
+        }
+    }
+
+    /// The `BulkWriteException`. An error that is not the server's has its
+    /// class in the message.
+    fn into_exception(self, result: &WriteResult) -> MongoException {
+        let write_errors = self
+            .write_errors
+            .iter()
+            .map(|error| (error.code, error.message.as_str()))
+            .collect::<Vec<_>>();
+        let concern_errors = self
+            .write_concern_errors
+            .iter()
+            .map(|(code, message)| (*code, message.as_str()))
+            .collect::<Vec<_>>();
+        let (code, message) = compound_error("write", &write_errors)
+            .or_else(|| {
+                self.error.as_ref().map(|error| {
+                    if error.class == "CommandException" {
+                        return (error.code, error.message.clone());
+                    }
+                    (
+                        0,
+                        format!(
+                            "Bulk write failed due to previous MongoDB\\Driver\\Exception\\{}: {}",
+                            error.class, error.message
+                        ),
+                    )
+                })
+            })
+            .or_else(|| compound_error("write concern", &concern_errors))
+            .unwrap_or_default();
+
+        MongoException {
+            class: "BulkWriteException",
+            message,
+            code,
+            write_errors: self.write_errors,
+            inserted: result.inserted,
+            has_write_concern_error: !self.write_concern_errors.is_empty(),
+        }
+    }
+}
+
+/// The driver's one error for the errors of a reply: the first code, and
+/// every message.
+fn compound_error(kind: &str, errors: &[(i64, &str)]) -> Option<(i64, String)> {
+    let code = errors
+        .iter()
+        .map(|(code, _)| *code)
+        .find(|code| *code != 0)?;
+    let mut message = match errors {
+        [(_, message)] => (*message).to_owned(),
+        errors => format!(
+            "Multiple {kind} errors: {}",
+            errors
+                .iter()
+                .map(|(_, message)| format!("\"{message}\""))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+    };
+    message.truncate(message.floor_char_boundary(MAX_ERROR_LENGTH));
+    Some((code, message))
+}
+
+fn integer(document: &Document, name: &str) -> i64 {
+    document
+        .get(name)
+        .and_then(Bson::as_i64)
+        .unwrap_or_default()
+}
+
+fn text<'a>(document: &'a Document, name: &str) -> &'a str {
+    document
+        .get(name)
+        .and_then(Bson::as_str)
+        .unwrap_or_default()
+}
+
+/// The `CommandException` of a reply that is not `ok`.
+fn check(reply: &Document) -> MongoResult<()> {
+    if integer(reply, "ok") == 1 {
         return Ok(());
     }
-    let message = match (write_errors.first(), concern_error) {
-        (Some(error), _) => format!(
-            "Bulk write failed due to previous {}: {}",
-            "MongoDB\\Driver\\WriteError", error.message
-        ),
-        (None, Some(error)) => format!(
-            "Bulk write failed due to previous {}: {}",
-            "MongoDB\\Driver\\WriteConcernError",
-            error
-                .get("errmsg")
-                .and_then(Bson::as_str)
-                .unwrap_or_default()
-        ),
-        (None, None) => String::new(),
-    };
-    Err(MongoException {
-        class: "BulkWriteException",
-        message,
-        code: write_errors.first().map_or(0, |error| error.code),
-        write_errors,
-    })
+    let code = integer(reply, "code");
+    Err(MongoException::new(
+        if code == EXCEEDED_TIME_LIMIT {
+            "ExecutionTimeoutException"
+        } else {
+            "CommandException"
+        },
+        text(reply, "errmsg"),
+        code,
+    ))
+}
+
+/// The documents of a reply, read in batches.
+#[derive(Debug)]
+struct Batches {
+    db: String,
+    collection: String,
+    /// The server's cursor, `0` when it has no more documents.
+    id: i64,
+    documents: std::vec::IntoIter<Document>,
+}
+
+impl Batches {
+    fn new(manager: &Manager, db: &str, command: Document) -> MongoResult<Self> {
+        let reply = manager.execute_command(db, command)?;
+        let mut batches = Self {
+            db: db.to_owned(),
+            collection: String::new(),
+            id: 0,
+            documents: Vec::new().into_iter(),
+        };
+        batches.read(&reply, "firstBatch");
+        Ok(batches)
+    }
+
+    /// Takes the documents of a reply.
+    fn read(&mut self, reply: &Document, batch: &str) {
+        let cursor = reply.get("cursor").and_then(Bson::as_document);
+        self.id = cursor.map_or(0, |cursor| integer(cursor, "id"));
+        cursor
+            .and_then(|cursor| text(cursor, "ns").split_once('.'))
+            .map_or("", |(_, collection)| collection)
+            .clone_into(&mut self.collection);
+        self.documents = cursor
+            .and_then(|cursor| cursor.get(batch))
+            .and_then(Bson::as_array)
+            .unwrap_or_default()
+            .iter()
+            .filter_map(Bson::as_document)
+            .cloned()
+            .collect::<Vec<_>>()
+            .into_iter();
+    }
+
+    fn next(&mut self, manager: &Manager) -> Option<MongoResult<Document>> {
+        loop {
+            if let Some(document) = self.documents.next() {
+                return Some(Ok(document));
+            }
+            if self.id == 0 {
+                return None;
+            }
+            let command = Document::new()
+                .with("getMore", Bson::Int64(self.id))
+                .with("collection", self.collection.as_str());
+            match manager.execute_command(&self.db, command) {
+                Ok(reply) => self.read(&reply, "nextBatch"),
+                Err(e) => {
+                    self.id = 0;
+                    return Some(Err(e));
+                }
+            }
+        }
+    }
+}
+
+/// `MongoDB\Driver\Cursor`: the documents of a reply, read in batches.
+#[derive(Debug)]
+pub struct Cursor {
+    manager: Arc<Manager>,
+    batches: Batches,
+}
+
+impl Iterator for Cursor {
+    type Item = MongoResult<Document>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.batches.next(&self.manager)
+    }
+}
+
+impl Drop for Cursor {
+    fn drop(&mut self) {
+        if self.batches.id != 0 {
+            let command = Document::new()
+                .with("killCursors", self.batches.collection.as_str())
+                .with("cursors", vec![Bson::Int64(self.batches.id)]);
+            let _ = self.manager.execute_command(&self.batches.db, command);
+        }
+    }
 }
 
 fn lost() -> MongoException {

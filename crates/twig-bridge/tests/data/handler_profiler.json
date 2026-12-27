@@ -94,8 +94,10 @@
         "emojify": "emoji",
         "humanize": "form",
         "form_encode_currency": "form",
+        "normalize": "serializer",
         "serialize": "serializer",
         "trans": "translation",
+        "trans_html": "translation",
         "sanitize_html": "html-sanitizer",
         "yaml_encode": "yaml",
         "yaml_dump": "yaml"
@@ -149,12 +151,12 @@
         "workflow_transition_blockers": "workflow"
     },
     "full_stack_enable": {
-        "html-sanitizer": "enable \"framework.html_sanitizer\"",
+        "html-sanitizer": "enable \"html_sanitizer\"",
         "form": "enable \"framework.form\"",
         "security-core": "add the \"SecurityBundle\"",
         "security-http": "add the \"SecurityBundle\"",
         "web-link": "enable \"framework.web_link\"",
-        "workflow": "enable \"framework.workflows\""
+        "workflow": "enable \"workflow\""
     },
     "handler": {
         "composer": {
@@ -184,6 +186,14 @@
                     ]
                 ],
                 [
+                    "normalize",
+                    [
+                        "throws",
+                        "Twig\\Error\\SyntaxError",
+                        "Did you forget to run \"composer require symfony/serializer\"? Unknown filter \"normalize\"."
+                    ]
+                ],
+                [
                     "serialize",
                     [
                         "throws",
@@ -197,6 +207,14 @@
                         "throws",
                         "Twig\\Error\\SyntaxError",
                         "Did you forget to run \"composer require symfony/twig-bundle\"? Unknown filter \"trans\"."
+                    ]
+                ],
+                [
+                    "trans_html",
+                    [
+                        "throws",
+                        "Twig\\Error\\SyntaxError",
+                        "Did you forget to run \"composer require symfony/twig-bundle\"? Unknown filter \"trans_html\"."
                     ]
                 ],
                 [
@@ -800,11 +818,19 @@
                     false
                 ],
                 [
+                    "normalize",
+                    false
+                ],
+                [
                     "serialize",
                     false
                 ],
                 [
                     "trans",
+                    false
+                ],
+                [
+                    "trans_html",
                     false
                 ],
                 [
@@ -856,6 +882,14 @@
                     ]
                 ],
                 [
+                    "normalize",
+                    [
+                        "throws",
+                        "Twig\\Error\\SyntaxError",
+                        "Did you forget to run \"composer require symfony/serializer\"? Unknown filter \"normalize\"."
+                    ]
+                ],
+                [
                     "serialize",
                     [
                         "throws",
@@ -872,11 +906,19 @@
                     ]
                 ],
                 [
+                    "trans_html",
+                    [
+                        "throws",
+                        "Twig\\Error\\SyntaxError",
+                        "Did you forget to run \"composer require symfony/twig-bundle\"? Unknown filter \"trans_html\"."
+                    ]
+                ],
+                [
                     "sanitize_html",
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.html_sanitizer\"? Unknown filter \"sanitize_html\"."
+                        "Did you forget to enable \"html_sanitizer\"? Unknown filter \"sanitize_html\"."
                     ]
                 ],
                 [
@@ -1408,7 +1450,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_can\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_can\"."
                     ]
                 ],
                 [
@@ -1416,7 +1458,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_transitions\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_transitions\"."
                     ]
                 ],
                 [
@@ -1424,7 +1466,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_transition\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_transition\"."
                     ]
                 ],
                 [
@@ -1432,7 +1474,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_has_marked_place\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_has_marked_place\"."
                     ]
                 ],
                 [
@@ -1440,7 +1482,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_marked_places\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_marked_places\"."
                     ]
                 ],
                 [
@@ -1448,7 +1490,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_metadata\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_metadata\"."
                     ]
                 ],
                 [
@@ -1456,7 +1498,7 @@
                     [
                         "throws",
                         "Twig\\Error\\SyntaxError",
-                        "Did you forget to enable \"framework.workflows\"? Unknown function \"workflow_transition_blockers\"."
+                        "Did you forget to enable \"workflow\"? Unknown function \"workflow_transition_blockers\"."
                     ]
                 ],
                 [
@@ -1472,11 +1514,19 @@
                     false
                 ],
                 [
+                    "normalize",
+                    false
+                ],
+                [
                     "serialize",
                     false
                 ],
                 [
                     "trans",
+                    false
+                ],
+                [
+                    "trans_html",
                     false
                 ],
                 [
