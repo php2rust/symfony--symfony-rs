@@ -1,7 +1,7 @@
 # Symfony WebProfilerBundle
 
-Private workspace crate: a port of `symfony/web-profiler-bundle` v8.1.15
-(`f61955fd`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/web-profiler-bundle` v8.2.2
+(`a1262cba`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
@@ -10,6 +10,7 @@ Symfony or PHP.
 | `NonceGenerator`: 16 random bytes as hex; a random source failure is a `Random\RandomException` | `Csp/NonceGenerator.php` | ContentSecurityPolicyHandlerTest |
 | `ContentSecurityPolicyHandler`: nonces from request headers, response headers or new ones; `script-src`/`style-src` directives updated in `Content-Security-Policy` and `-Report-Only` headers, fallback to `default-src`, `'unsafe-inline'` kept when no hash or nonce is there; the header parsed as browsers do (whitespace, name case, first duplicate); `disableCsp()`, `reset()` (`kernel.reset`) | `Csp/ContentSecurityPolicyHandler.php` | ContentSecurityPolicyHandlerTest |
 | `WebDebugToolbarListener`: toolbar injected before the last `</body>` of main HTML responses, `X-Debug-Token-Link` header, redirect interception page, flashes of an intercepted redirect kept before the session is saved, nonces of the dumps before the profiler writes them, AJAX `Symfony-Debug-Toolbar-Replace` header, `text/event-stream` responses wrapped with `symfony:debug:*` events | `EventListener/WebDebugToolbarListener.php` | WebDebugToolbarListenerTest, WebDebugToolbarStreamedResponseListenerTest |
+| `ProfilerLinkLogListener`: the link to a request's profile written to the log | `EventListener/ProfilerLinkLogListener.php` | ProfilerLinkLogListenerTest (6 of 6) |
 | `Configuration`: the `web_profiler` tree (`toolbar` can be enabled, `ajax_replace`, `intercept_redirects`, `excluded_ajax_paths`) | `DependencyInjection/Configuration.php` | ConfigurationTest |
 | `TemplateManager`: the panel templates of a profile, `NotFoundHttpException` for an unknown panel, `UnexpectedValueException` for a missing template | `Profiler/TemplateManager.php` | TemplateManagerTest |
 | Twig `WebProfilerExtension`: `dumpData()` and `dumpLog()` (`{key}` placeholders replaced by dumps; the dumper header once per output, a new output when the outermost template is left, and after the service's `reset()` in the extension of each thread) | `Twig/WebProfilerExtension.php` | WebProfilerExtensionTest |

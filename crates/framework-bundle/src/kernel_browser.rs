@@ -11,12 +11,9 @@
 //! gives the `AbstractBrowser`; [`KernelBrowserMethods`] holds the
 //! methods upstream adds to it. `gc_collect_cycles()` has no counterpart:
 //! a service is dropped when the container forgets it. `loginUser()`
-//! takes a [`UserRef`] (a `UserInterface` by its type). Not ported: `getProfile()` of a kernel
-//! with a profiler (no `profiler` service) and the insulated
-//! `doRequestInProcess()`.
-//!
-//! Requests are never insulated here, so `setContainerConfigurator()` has
-//! no such refusal. The container configurator is called with
+//! takes a [`UserRef`] (a `UserInterface` by its type). Not ported: the insulated
+//! `doRequestInProcess()`, so `insulate()` refuses as upstream does without
+//! the Process component. The container configurator is called with
 //! [`KernelBrowser::get_container`]'s answer.
 
 use std::sync::{Arc, Weak};

@@ -158,6 +158,7 @@ twig = { workspace = true }
 symfony-twig-bridge = { path = "../twig-bridge" }
 
 [dev-dependencies]
+symfony-bundle-test = { path = "../bundle-test" }
 # `\Locale::setDefault()` of ConsoleLocaleTest and ConsoleLocaleListenerTest.
 php-intl = { workspace = true }
 symfony-http-foundation = { path = "../http-foundation", features = ["intl"] }

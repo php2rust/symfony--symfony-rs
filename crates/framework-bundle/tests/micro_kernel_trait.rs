@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::constants::Registry;
 use php_value::object::StdClass;
 use php_value::value::Thrown;
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_config::definition::ConfigurableInterface;
 use symfony_config::definition::configurator::DefinitionConfigurator;
 use symfony_config::loader::LoaderInterface;
@@ -716,13 +716,57 @@ fn testGetKernelParametersWithBundlesFile() {
         ]))),
         parameters.get(&".container.known_envs".into())
     );
+    let mut expected = PhpArray::new();
+    for class in [
+        "DependencyInjection\\Kernel\\ServicesBundle",
+        "Console\\ConsoleBundle",
+        "Routing\\RouterBundle",
+        "Cache\\CacheBundle",
+        "Asset\\AssetBundle",
+        "Serializer\\SerializerBundle",
+        "Validator\\ValidationBundle",
+        "Translation\\TranslationBundle",
+        "WebLink\\WebLinkBundle",
+        "Lock\\LockBundle",
+        "Messenger\\MessengerBundle",
+        "Semaphore\\SemaphoreBundle",
+        "Workflow\\WorkflowBundle",
+        "RemoteEvent\\RemoteEventBundle",
+        "HtmlSanitizer\\HtmlSanitizerBundle",
+        "TypeInfo\\TypeInfoBundle",
+        "PropertyAccess\\PropertyAccessBundle",
+        "PropertyInfo\\PropertyInfoBundle",
+        "Uid\\UidBundle",
+        "Scheduler\\SchedulerBundle",
+        "JsonStreamer\\JsonStreamerBundle",
+        "AssetMapper\\AssetMapperBundle",
+        "RateLimiter\\RateLimiterBundle",
+        "Webhook\\WebhookBundle",
+        "HttpClient\\HttpClientBundle",
+        "Mailer\\MailerBundle",
+        "Notifier\\NotifierBundle",
+        "Process\\ProcessBundle",
+        "JsonPath\\JsonPathBundle",
+        "Mime\\MimeBundle",
+        "ObjectMapper\\ObjectMapperBundle",
+        "KeyManagement\\KeyManagementBundle",
+        "JsonSchema\\JsonSchemaBundle",
+    ] {
+        expected.insert(
+            Key::from(format!("Symfony\\Component\\{class}")),
+            php_array!["all" => true].into(),
+        );
+    }
+    expected.insert(
+        Key::from(FrameworkBundle::CLASS),
+        php_array!["all" => true].into(),
+    );
+    expected.insert(
+        Key::from("TestBundle"),
+        php_array!["test" => true, "dev" => true].into(),
+    );
     assert_eq!(
-        Some(&Value::Array(php_array![
-            "Symfony\\Component\\DependencyInjection\\Kernel\\ServicesBundle" => php_array!["all" => true],
-            "Symfony\\Component\\Console\\ConsoleBundle" => php_array!["all" => true],
-            FrameworkBundle::CLASS => php_array!["all" => true],
-            "TestBundle" => php_array!["test" => true, "dev" => true],
-        ])),
+        Some(&Value::Array(expected)),
         parameters.get(&".kernel.bundles_definition".into())
     );
 }
@@ -909,8 +953,9 @@ fn project_dir(name: &str) -> TempDir {
     dir
 }
 
+/// Not upstream's any more: a `%` in the project's path is kept.
 #[test]
-fn testPercentSignInProjectDir() {
+fn a_percent_sign_in_the_project_dir_is_kept() {
     let dir = project_dir("sf_micro_kernel_%2Fpercent%2F");
     let kernel = EnvDirKernel::debug(&dir.0);
 

@@ -65,22 +65,24 @@ fn build_adds_the_passes_in_upstream_order() {
     assert_eq!(
         names(&[
             "AddBehaviorDescribingTagsPass",
-            "CachePoolPass",
+            "DefaultMessageBusPass",
             "AddEventAliasesPass",
-            "AssetsContextPass",
+            "FindCommandBundlesPass",
             "RegisterControllerArgumentLocatorsPass",
+            "RegisterCompiledExpressionLanguagesPass",
             "RoutingResolverPass",
             "RoutingControllerPass",
             "ProfilerPass",
             "AddExpressionLanguageProvidersPass",
             "FragmentRendererPass",
             "ControllerArgumentValueResolverPass",
+            "DefaultCachePoolsPass",
+            "ReportMissingDependenciesPass",
             "RegisterLocaleAwareServicesPass",
             "RegisterReverseContainerPass",
             "RemoveUnusedSessionMarshallingHandlerPass",
+            "RemoveSecretsLoaderWithoutVaultPass",
             "VirtualRequestStackPass",
-            "DeprecateJsonStreamerValueTransformerTagPass",
-            "JsonPathPass",
             "LoggerPass",
             "ErrorLoggerCompilerPass",
         ]),
@@ -88,18 +90,15 @@ fn build_adds_the_passes_in_upstream_order() {
     );
     assert_eq!(
         names(&[
-            "TranslationLintCommandPass",
             "RemoveEmptyControllerArgumentLocatorsPass",
             "ControllerAttributesListenerPass",
-            "TranslationUpdateCommandPass",
+            "TestStatePass",
             "TestServiceContainerWeakRefPass",
         ]),
         before_removing
     );
     assert_eq!(
         names(&[
-            "CachePoolClearerPass",
-            "CachePoolPrunerPass",
             "TestServiceContainerRealRefPass",
             "RegisterReverseContainerPass",
         ]),
@@ -114,48 +113,17 @@ fn build_adds_the_debug_passes_when_kernel_debug_is_set() {
         Some(&"AddDebugLogProcessorPass".to_owned()),
         before_optimization.get(2)
     );
-    // No .kernel.config_dir: no PhpConfigReferenceDumpPass.
-    assert!(
-        !before_optimization
-            .iter()
-            .any(|p| p == "PhpConfigReferenceDumpPass")
-    );
     assert_eq!(
         names(&[
-            "TranslationLintCommandPass",
             "RemoveEmptyControllerArgumentLocatorsPass",
             "ControllerAttributesListenerPass",
-            "TranslationUpdateCommandPass",
-            "CacheCollectorPass",
+            "TestStatePass",
             "TestServiceContainerWeakRefPass",
             "ContainerBuilderDebugDumpPass",
         ]),
         before_removing
     );
     assert_eq!(Some(&"UnusedTagsPass".to_owned()), after_removing.last());
-}
-
-#[test]
-fn build_adds_the_reference_dump_pass_with_the_config_dir() {
-    let mut container = ContainerBuilder::new();
-    container.set_parameter("kernel.debug", true).unwrap();
-    container
-        .set_parameter(".kernel.config_dir", "/app/config")
-        .unwrap();
-    container
-        .set_parameter(".kernel.bundles_definition", Value::Array(PhpArray::new()))
-        .unwrap();
-    FrameworkBundle::new(Platform::default())
-        .build(&mut container)
-        .unwrap();
-    let passes = container
-        .get_compiler_pass_config()
-        .get_before_optimization_passes();
-    assert!(
-        passes
-            .iter()
-            .any(|p| p.class().ends_with("\\PhpConfigReferenceDumpPass"))
-    );
 }
 
 #[test]
@@ -198,19 +166,28 @@ fn boot_rejects_overriding_get() {
 }
 
 #[test]
-fn the_bundle_requires_the_services_and_console_bundles() {
+fn the_bundle_requires_the_services_bundle_and_the_component_bundles() {
     let required = FrameworkBundle::required_bundles();
-    assert_eq!(2, required.len());
+    // ServicesBundle, RouterBundle and CacheBundle are hard requirements.
+    let hard: Vec<&str> = required
+        .iter()
+        .filter(|bundle| !bundle.ignore_on_invalid)
+        .map(|bundle| &*bundle.class)
+        .collect();
     assert_eq!(
-        "Symfony\\Component\\DependencyInjection\\Kernel\\ServicesBundle",
-        required[0].class
+        [
+            "Symfony\\Component\\DependencyInjection\\Kernel\\ServicesBundle",
+            "Symfony\\Component\\Routing\\RouterBundle",
+            "Symfony\\Component\\Cache\\CacheBundle",
+        ]
+        .as_slice(),
+        hard
     );
-    assert!(!required[0].ignore_on_invalid);
+    assert_eq!(33, required.len());
     assert_eq!(
         "Symfony\\Component\\Console\\ConsoleBundle",
-        required[1].class
+        required[3].class
     );
-    assert!(required[1].ignore_on_invalid);
 }
 
 #[test]

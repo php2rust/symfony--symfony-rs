@@ -2450,6 +2450,20 @@ application's class registry has its classes, as PHP does with
 `class_exists()`. FrameworkBundle stays on 8.1 and keeps its own copies until
 its 8.2 port.
 
+December 27: FrameworkBundle, TwigBundle and WebProfilerBundle are at 8.2.
+FrameworkBundle requires the bundles of the components, so its own copies of
+their configuration, service files, passes and commands are gone. The class
+names that moved are aliases in the class registry (`moved_classes`); the
+deprecation of an old name is reported by `trigger_class_deprecation()`,
+because no autoloader loads it. `kernel.test_state` services are kept between
+requests through their deep clone. `HttpCache` is a container service. In
+TwigBundle, the environment of a thread creates its lazy extensions when it is
+built, where PHP creates them at the first use. Not possible in Rust, and
+`n/a`: the serialized dump of the container, the cache warmer of compiled
+expressions, and the tests of PHP's garbage collector. One test stays
+pending: the Redis session handler that closes its connection at the
+kernel's shutdown. Not done: SecurityBundle, which stays on 8.1.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

@@ -6,6 +6,7 @@
 //! Upstream: symfony/framework-bundle Tests/Test/WebTestCaseTest.php
 
 use php_value::{PhpArray, PhpString, Value};
+use rstest::rstest;
 use symfony_browser_kit::test::constraint::Browser;
 use symfony_browser_kit::{Cookie, CookieJar, History, Request as BrowserKitRequest};
 use symfony_dom_crawler::crawler::{Crawler, CrawlerInput};
@@ -60,7 +61,7 @@ fn get_tester(client: StubClient) {
 }
 
 /// `new Response($content, $status, $headers)`.
-fn response(content: &str, status: i64, headers: &[(&str, &str)]) -> Response {
+pub fn response(content: &str, status: i64, headers: &[(&str, &str)]) -> Response {
     Response::new(
         Some(content),
         status,
@@ -70,7 +71,7 @@ fn response(content: &str, status: i64, headers: &[(&str, &str)]) -> Response {
 }
 
 /// `getResponseTester($response)`.
-fn get_response_tester(response: Response) {
+pub fn get_response_tester(response: Response) {
     let mut server = PhpArray::new();
     server.insert("HTTPS", Value::string("on"));
     server.insert("SERVER_PORT", Value::Int(443));
@@ -160,7 +161,7 @@ fn create_history_tester(method: &str, return_value: bool) {
 }
 
 /// `expectException(AssertionFailedError::class)`: the failure's message.
-fn failure(result: Result<(), AssertionError>) -> String {
+pub fn failure(result: Result<(), AssertionError>) -> String {
     match result {
         Err(error) if error.is_assertion_failed() => error.message(),
         other => panic!("AssertionFailedError expected, got {other:?}"),
@@ -214,7 +215,6 @@ fn testAssertResponseRedirects() {
     );
 }
 
-/// `#is redirected and has header "Location" (with value|matching) "https://example\.com/"\.#`.
 #[test]
 fn testAssertResponseRedirectsWithLocation() {
     get_response_tester(response("", 301, &[("Location", "https://example.com/")]));
@@ -223,7 +223,7 @@ fn testAssertResponseRedirectsWithLocation() {
     get_response_tester(response("", 301, &[]));
     expect_message(
         tester::assert_response_redirects(Some("https://example.com/"), None, "", None),
-        "is redirected and has header \"Location\" matching \"https://example.com/\".",
+        "Response has header \"Location\" matching \"https://example.com/\".",
     );
 }
 
@@ -261,7 +261,7 @@ fn testAssertResponseRedirectsWithLocationWithoutHost() {
     get_response_tester(response("", 301, &[]));
     expect_message(
         tester::assert_response_redirects(Some("/"), None, "", None),
-        "is redirected and has header \"Location\" matching \"/\".",
+        "Failed asserting that the Response has header \"Location\" matching \"/\".",
     );
 }
 
@@ -273,7 +273,7 @@ fn testAssertResponseRedirectsWithLocationWithoutScheme() {
     get_response_tester(response("", 301, &[]));
     expect_message(
         tester::assert_response_redirects(Some("//example.com/"), None, "", None),
-        "is redirected and has header \"Location\" matching \"//example.com/\".",
+        "Failed asserting that the Response has header \"Location\" matching \"//example.com/\".",
     );
 }
 
@@ -285,11 +285,10 @@ fn testAssertResponseRedirectsWithStatusCode() {
     get_response_tester(response("", 302, &[]));
     expect_message(
         tester::assert_response_redirects(None, Some(301), "", None),
-        "is redirected and status code is 301.",
+        "Failed asserting that the Response status code is 301.",
     );
 }
 
-/// `#(:?\( )?is redirected and has header "Location" (with value|matching) "https://example\.com/" (:?\) )?and status code is 301\.#`.
 #[test]
 fn testAssertResponseRedirectsWithLocationAndStatusCode() {
     get_response_tester(response("", 302, &[("Location", "https://example.com/")]));
@@ -298,7 +297,7 @@ fn testAssertResponseRedirectsWithLocationAndStatusCode() {
     get_response_tester(response("", 302, &[]));
     expect_message(
         tester::assert_response_redirects(Some("https://example.com/"), Some(301), "", None),
-        "is redirected and has header \"Location\" matching \"https://example.com/\" and status code is 301.",
+        "Response has header \"Location\" matching \"https://example.com/\".",
     );
 }
 
@@ -415,7 +414,7 @@ fn testAssertResponseCookieValueSame() {
 
     expect_message(
         tester::assert_response_cookie_value_same("bar", "bar", "/", None, ""),
-        "has cookie \"bar\" and has cookie \"bar\" with value \"bar\".",
+        "Failed asserting that the Response has cookie \"bar\".",
     );
 }
 
@@ -448,7 +447,7 @@ fn testAssertBrowserCookieValueSame() {
 
     expect_message(
         tester::assert_browser_cookie_value_same("foo", "babar", false, "/path", None, ""),
-        "has cookie \"foo\" with path \"/path\" and has cookie \"foo\" with path \"/path\" with value \"babar\".",
+        "Failed asserting that the Browser has cookie \"foo\" with path \"/path\" with value \"babar\".",
     );
 }
 
@@ -508,7 +507,7 @@ fn testAssertSelectorExists() {
     get_crawler_tester("<html><head><title>Foo", None);
     expect_message(
         tester::assert_selector_exists("body > h1", ""),
-        "matches selector \"body > h1\".",
+        "Failed asserting that the Crawler matches selector \"body > h1\".",
     );
 }
 
@@ -520,7 +519,7 @@ fn testAssertSelectorNotExists() {
     get_crawler_tester("<html><body><h1>", None);
     expect_message(
         tester::assert_selector_not_exists("body > h1", ""),
-        "does not match selector \"body > h1\".",
+        "Failed asserting that the Crawler does not match selector \"body > h1\".",
     );
 }
 
@@ -550,7 +549,7 @@ fn testAssertSelectorTextNotContains() {
 
     expect_message(
         tester::assert_selector_text_not_contains("body > h1", "Foo", ""),
-        "matches selector \"body > h1\" and the text \"Foo\" of the node matching selector \"body > h1\" does not contain \"Foo\".",
+        "Failed asserting that the text \"Foo\" of the node matching selector \"body > h1\" does not contain \"Foo\".",
     );
 }
 
@@ -562,7 +561,7 @@ fn testAssertAnySelectorTextContains() {
     get_crawler_tester("<ul><li>Bar</li><li>Baz", None);
     expect_message(
         tester::assert_any_selector_text_contains("ul li", "Foo", ""),
-        "matches selector \"ul li\" and the text of any node matching selector \"ul li\" contains \"Foo\".",
+        "Failed asserting that the text of any node matching selector \"ul li\" contains \"Foo\".",
     );
 }
 
@@ -574,7 +573,7 @@ fn testAssertAnySelectorTextSame() {
     get_crawler_tester("<ul><li>Bar</li><li>Baz", None);
     expect_message(
         tester::assert_any_selector_text_same("ul li", "Foo", ""),
-        "matches selector \"ul li\" and has at least a node matching selector \"ul li\" with content \"Foo\".",
+        "Failed asserting that the Crawler has at least a node matching selector \"ul li\" with content \"Foo\".",
     );
 }
 
@@ -586,7 +585,7 @@ fn testAssertAnySelectorTextNotContains() {
     get_crawler_tester("<ul><li>Bar</li><li>Foo", None);
     expect_message(
         tester::assert_any_selector_text_not_contains("ul li", "Foo", ""),
-        "matches selector \"ul li\" and the text of any node matching selector \"ul li\" does not contain \"Foo\".",
+        "Failed asserting that the text of any node matching selector \"ul li\" does not contain \"Foo\".",
     );
 }
 
@@ -598,7 +597,7 @@ fn testAssertPageTitleSame() {
     get_crawler_tester("<html><head><title>Foo", None);
     expect_message(
         tester::assert_page_title_same("Bar", ""),
-        "matches selector \"title\" and has a node matching selector \"title\" with content \"Bar\".",
+        "Failed asserting that the Crawler has a node matching selector \"title\" with content \"Bar\".",
     );
 }
 
@@ -610,7 +609,7 @@ fn testAssertPageTitleContains() {
     get_crawler_tester("<html><head><title>Foo", None);
     expect_message(
         tester::assert_page_title_contains("Bar", ""),
-        "matches selector \"title\" and the text \"Foo\" of the node matching selector \"title\" contains \"Bar\".",
+        "Failed asserting that the text \"Foo\" of the node matching selector \"title\" contains \"Bar\".",
     );
 }
 
@@ -622,10 +621,13 @@ fn testAssertInputValueSame() {
     );
     tester::assert_input_value_same("username", "Fabien", "").unwrap();
 
-    get_crawler_tester("<html><head><title>Foo", None);
+    get_crawler_tester(
+        "<html><body><form><input type=\"text\" name=\"password\" value=\"secret\">",
+        None,
+    );
     expect_message(
         tester::assert_input_value_same("password", "pa$$", ""),
-        "matches selector \"input[name=\"password\"]\" and has a node matching selector \"input[name=\"password\"]\" with attribute \"value\" of value \"pa$$\".",
+        "Failed asserting that the Crawler has a node matching selector \"input[name=\"password\"]\" with attribute \"value\" of value \"pa$$\".",
     );
 }
 
@@ -643,7 +645,7 @@ fn testAssertInputValueNotSame() {
     );
     expect_message(
         tester::assert_input_value_not_same("password", "pa$$", ""),
-        "matches selector \"input[name=\"password\"]\" and does not have a node matching selector \"input[name=\"password\"]\" with attribute \"value\" of value \"pa$$\".",
+        "Failed asserting that the Crawler does not have a node matching selector \"input[name=\"password\"]\" with attribute \"value\" of value \"pa$$\".",
     );
 }
 
@@ -666,7 +668,7 @@ fn testAssertCheckboxChecked() {
     );
     expect_message(
         tester::assert_checkbox_checked("rememberMe", ""),
-        "matches selector \"input[name=\"rememberMe\"]:checked\".",
+        "Failed asserting that the Crawler matches selector \"input[name=\"rememberMe\"]:checked\".",
     );
 }
 
@@ -689,7 +691,7 @@ fn testAssertCheckboxNotChecked() {
     );
     expect_message(
         tester::assert_checkbox_not_checked("rememberMe", ""),
-        "does not match selector \"input[name=\"rememberMe\"]:checked\".",
+        "Failed asserting that the Crawler does not match selector \"input[name=\"rememberMe\"]:checked\".",
     );
 }
 
@@ -771,5 +773,80 @@ fn testExceptionOnServerError() {
             line: 12,
         }),
         previous
+    );
+}
+
+#[test]
+fn testAssertResponseCookieValueSameWithAnotherValue() {
+    get_response_tester(response_with_cookie());
+    expect_message(
+        tester::assert_response_cookie_value_same("foo", "baz", "/", None, ""),
+        "Failed asserting that the Response has cookie \"foo\" with value \"baz\".",
+    );
+}
+
+#[test]
+fn testAssertBrowserCookieValueSameWithoutCookie() {
+    get_client_tester();
+    expect_message(
+        tester::assert_browser_cookie_value_same("bar", "bar", false, "/", None, ""),
+        "Failed asserting that the Browser has cookie \"bar\".",
+    );
+}
+
+#[test]
+fn testAssertSelectorTextContains() {
+    get_crawler_tester("<html><body><h1>Foobar", None);
+    tester::assert_selector_text_contains("body > h1", "Foo", "").unwrap();
+
+    get_crawler_tester("<html><body><h1>Foo", None);
+    expect_message(
+        tester::assert_selector_text_contains("body > h1", "Bar", ""),
+        "Failed asserting that the text \"Foo\" of the node matching selector \"body > h1\" contains \"Bar\".",
+    );
+}
+
+#[test]
+fn testAssertSelectorTextSame() {
+    get_crawler_tester("<html><body><h1>Foo", None);
+    tester::assert_selector_text_same("body > h1", "Foo", "").unwrap();
+
+    get_crawler_tester("<html><body><h1>Foo", None);
+    expect_message(
+        tester::assert_selector_text_same("body > h1", "Bar", ""),
+        "Failed asserting that the Crawler has a node matching selector \"body > h1\" with content \"Bar\".",
+    );
+}
+
+/// An assertion on a selector (or a field name) and a text.
+type CrawlerAssertion = fn(&str, &str, &str) -> Result<(), AssertionError>;
+
+#[rstest]
+#[case::text_contains(tester::assert_selector_text_contains, ["h1", "Foo"], "h1")]
+#[case::any_text_contains(tester::assert_any_selector_text_contains, ["h1", "Foo"], "h1")]
+#[case::text_same(tester::assert_selector_text_same, ["h1", "Foo"], "h1")]
+#[case::any_text_same(tester::assert_any_selector_text_same, ["h1", "Foo"], "h1")]
+#[case::text_not_contains(tester::assert_selector_text_not_contains, ["h1", "Foo"], "h1")]
+#[case::any_text_not_contains(tester::assert_any_selector_text_not_contains, ["h1", "Foo"], "h1")]
+#[case::input_value_same(tester::assert_input_value_same, ["password", "pa$$"], "input[name=\"password\"]")]
+#[case::input_value_not_same(tester::assert_input_value_not_same, ["password", "pa$$"], "input[name=\"password\"]")]
+fn testCrawlerAssertionOnMissingNode(
+    #[case] assertion: CrawlerAssertion,
+    #[case] arguments: [&str; 2],
+    #[case] selector: &str,
+) {
+    get_crawler_tester("<html><body><p>Foo", None);
+    expect_message(
+        assertion(arguments[0], arguments[1], ""),
+        &format!("Failed asserting that the Crawler matches selector \"{selector}\"."),
+    );
+}
+
+#[test]
+fn testAssertRouteSameWithParameters() {
+    get_request_tester();
+    expect_message(
+        tester::assert_route_same("homepage", &[("foo", "baz")], ""),
+        "Failed asserting that the Request has attribute \"foo\" with value \"baz\".",
     );
 }
