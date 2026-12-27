@@ -24,6 +24,7 @@ use symfony_property_info::dependency_injection::extractor_objects::{
 };
 
 use super::component_of;
+use super::constructor_parameters::with_constructor_parameters;
 use crate::Component;
 use crate::cache_warmer::{SERIALIZER_CACHE_WARMER, SerializerCacheWarmer};
 pub use crate::component_object::ComponentObject;
@@ -1116,7 +1117,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .class(class)
             .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
             .with_constructor(*construct);
-        registry.add_class(metadata);
+        registry.add_class(with_constructor_parameters(metadata));
     }
     for class in INSTALLED_CLASSES {
         if registry.class(class).is_none() {

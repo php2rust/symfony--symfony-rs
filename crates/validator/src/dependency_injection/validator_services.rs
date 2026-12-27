@@ -15,6 +15,8 @@ use php_value::value::Thrown;
 use php_value::{Key, Object, PhpArray, PhpObject, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
+#[cfg(feature = "property-info")]
+use symfony_dependency_injection::class_metadata::ParameterMetadata;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error as DiError, ErrorKind};
@@ -880,6 +882,36 @@ fn add_constructor(
     registry.add_class(metadata);
 }
 
+/// The parameters of `PropertyInfoLoader::__construct()`:
+/// `AddAutoMappingConfigurationPass` gives the last one by name.
+#[cfg(feature = "property-info")]
+fn add_property_info_loader_parameters(registry: &mut ClassRegistry) {
+    let class = crate::mapping::loader::property_info_loader::PropertyInfoLoader::CLASS;
+    let Some(metadata) = registry.class(class) else {
+        return;
+    };
+    if metadata.declared_method("__construct").is_some() {
+        return;
+    }
+    let extractor = |name: &str, ty: &str| {
+        ParameterMetadata::new(
+            name,
+            Some(&format!("Symfony\\Component\\PropertyInfo\\{ty}")),
+        )
+    };
+    let parameters = vec![
+        extractor("listExtractor", "PropertyListExtractorInterface"),
+        extractor("typeExtractor", "PropertyTypeExtractorInterface"),
+        extractor("accessExtractor", "PropertyAccessExtractorInterface"),
+        ParameterMetadata::new("classValidatorRegexp", Some("?string")).with_default(Value::Null),
+    ];
+    registry.add_class(
+        (*metadata)
+            .clone()
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameters)),
+    );
+}
+
 /// `Validation::createValidatorBuilder()`.
 #[expect(
     clippy::unnecessary_wraps,
@@ -940,6 +972,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         crate::mapping::loader::property_info_loader::PropertyInfoLoader::CLASS,
         construct_property_info_loader,
     );
+    #[cfg(feature = "property-info")]
+    add_property_info_loader_parameters(registry);
     add_interfaces(registry, &INTERFACES);
     for class in [
         "Symfony\\Component\\Validator\\Constraint",

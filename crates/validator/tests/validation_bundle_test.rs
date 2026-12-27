@@ -26,7 +26,7 @@ use symfony_dependency_injection::container_builder::GlobalsEnvVarResolver;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition, InvalidBehavior, Parameter, Reference, Result,
+    ContainerBuilder, ContainerInterface, Definition, InvalidBehavior, Parameter, Reference, Result,
 };
 use symfony_validator::ConstraintRef;
 use symfony_validator::bundle::ValidationBundle;
@@ -58,6 +58,9 @@ impl ExtensionInterface for FrameworkExtension {
         "FrameworkExtension"
     }
 }
+
+const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
+const PROPERTY_INFO_EXTRACTOR: &str = "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractor";
 
 /// The arguments of `load()`.
 #[expect(
@@ -98,6 +101,8 @@ impl Load {
     fn try_container(self, config: PhpArray) -> Result<ContainerBuilder> {
         let registry = bundle_registry(|registry: &mut ClassRegistry| {
             register_classes(registry);
+            symfony_cache::dependency_injection::register_classes(registry);
+            symfony_property_info::dependency_injection::register_classes(registry);
             registry.add_class(
                 ClassMetadata::class(MOCK_CLOCK).with_constructor(|arguments| {
                     let now = config::string(arguments.get(&0.into()).unwrap_or(&Value::Null));
@@ -128,11 +133,11 @@ impl Load {
         )))));
 
         // what the neighbouring bundles would have registered
-        let mut neighbours = vec!["property_info"];
-        neighbours.extend(self.cache.then_some("cache.system"));
-        neighbours.extend(self.profiler.then_some("profiler"));
-        for id in neighbours {
-            container.register(id, Some("stdClass"))?;
+        let mut neighbours = vec![("property_info", PROPERTY_INFO_EXTRACTOR)];
+        neighbours.extend(self.cache.then_some(("cache.system", ARRAY_ADAPTER)));
+        neighbours.extend(self.profiler.then_some(("profiler", "stdClass")));
+        for (id, class) in neighbours {
+            container.register(id, Some(class))?;
         }
         let bundle = ValidationBundle::bundle();
         bundle.build(&mut container)?;
@@ -721,7 +726,8 @@ fn testDataCollectorFollowsTheProfiler(#[case] debug: bool) {
 }
 
 /// `load([], merge: false)`, with a public alias of the validator.
-fn compiled(clock: Option<&str>) -> ContainerBuilder {
+/// The builder is shared, so that its services can call it back.
+fn compiled(clock: Option<&str>) -> Arc<dyn ContainerInterface> {
     let mut container = Load {
         merge: false,
         ..Load::default()
@@ -740,12 +746,17 @@ fn compiled(clock: Option<&str>) -> ContainerBuilder {
     container
         .compile(false)
         .unwrap_or_else(|e| panic!("{}", e.message()));
-    container
+    let shared = Arc::new(Mutex::new(container));
+    shared
+        .lock()
+        .expect("the builder")
+        .set_shared(Arc::downgrade(&shared));
+    shared
 }
 
 #[test]
 fn testValidatorService() {
-    let mut container = compiled(None);
+    let container = compiled(None);
 
     let validator = container
         .get("validator.alias", InvalidBehavior::Exception)
@@ -756,7 +767,7 @@ fn testValidatorService() {
 
 #[test]
 fn testComparisonAndRangeValidatorsUseTheClock() {
-    let mut container = compiled(Some("2020-01-01 12:00:00"));
+    let container = compiled(Some("2020-01-01 12:00:00"));
 
     let validator = container
         .get("validator.alias", InvalidBehavior::Exception)

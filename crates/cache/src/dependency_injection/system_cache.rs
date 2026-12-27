@@ -391,7 +391,10 @@ const INTERFACES: &[&str] = &[
     "Symfony\\Contracts\\Cache\\CacheInterface",
     "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
     "Symfony\\Contracts\\Service\\ResetInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Psr\\Log\\LoggerAwareInterface",
     "Symfony\\Component\\Cache\\Adapter\\AdapterInterface",
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
     "Symfony\\Component\\Cache\\PruneableInterface",
     "Symfony\\Component\\Cache\\ResettableInterface",
 ];
@@ -468,6 +471,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         &[super::PRUNEABLE_INTERFACE],
         new_chain_adapter,
     );
+    add_interfaces(registry, &[MARSHALLER_INTERFACE]);
     add_constructor(
         registry,
         DEFAULT_MARSHALLER,

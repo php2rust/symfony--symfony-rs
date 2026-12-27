@@ -57,7 +57,8 @@ impl ConfigurableInterface for DefaultPoolsBundle {
     }
 
     fn file_name(&self) -> Vec<u8> {
-        file!().as_bytes().to_vec()
+        symfony_finder::embedded::embed("symfony/cache-test/DefaultPoolsBundle.php", b"")
+            .into_bytes()
     }
 }
 
