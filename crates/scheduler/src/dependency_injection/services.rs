@@ -20,15 +20,24 @@ use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::dependency_injection::pool_of;
 use symfony_clock::PsrClockInterface;
 use symfony_console::application::SharedCommand;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::bundle_support::service::add_interfaces;
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
-use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use symfony_event_dispatcher::Subscription;
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, declare_subscriber, dispatcher_of,
+};
 use symfony_lock::dependency_injection::{LOCK_INTERFACE, lock_of};
 use symfony_messenger::container::ContainerInterface;
 use symfony_messenger::dependency_injection::services::{
-    HandlerObject, TransportFactoryObject, receiver_of,
+    HandlerObject, TransportFactoryObject, declare_handler, receiver_of,
+};
+use symfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
 };
 use symfony_messenger::transport::receiver::ReceiverInterface;
 
@@ -683,11 +692,31 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
     registry.add_class(metadata);
 }
 
+/// Declares to `registry` the Clock component, which this component
+/// requires: `ServicesBundle` then has the `clock` service.
+fn register_clock(registry: &mut ClassRegistry) {
+    const CLOCK: &str = "Symfony\\Component\\Clock\\Clock";
+    const INTERFACES: [&str; 2] = [
+        "Symfony\\Component\\Clock\\ClockInterface",
+        "Psr\\Clock\\ClockInterface",
+    ];
+    add_interfaces(registry, &INTERFACES);
+    if known(registry, CLOCK).constructor.is_none() {
+        add(registry, CLOCK, |_| {
+            Ok(symfony_clock::object::ClockObject::value(
+                CLOCK,
+                Arc::new(symfony_clock::Clock::default()),
+            ))
+        });
+    }
+}
+
 /// Declares to `registry` the constructors of `AddScheduleMessengerPass`,
 /// the attributes, `SchedulerTransportFactory`, `ServiceCallMessageHandler`,
 /// `ServiceCallMessage` and `Schedule`, and `RecurringMessage::every()`
 /// and `cron()`.
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_clock(registry);
     add(registry, AddScheduleMessengerPass::CLASS, |_| {
         Ok(Pass::new(AddScheduleMessengerPass::new()).to_value())
     });
@@ -701,11 +730,26 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         DispatchSchedulerEventListener::CLASS,
         new_event_listener,
     );
+    declare_subscriber(
+        registry,
+        DispatchSchedulerEventListener::CLASS,
+        [
+            (WorkerMessageReceivedEvent::CLASS, "onMessageReceived"),
+            (WorkerMessageHandledEvent::CLASS, "onMessageHandled"),
+            (WorkerMessageFailedEvent::CLASS, "onMessageFailed"),
+        ]
+        .map(|(event, method)| (event, Subscription::Method(method))),
+    );
     add(registry, DebugCommand::CLASS, new_debug_command);
     add(
         registry,
         ServiceCallMessageHandler::CLASS,
         new_service_call_message_handler,
+    );
+    declare_handler(
+        registry,
+        ServiceCallMessageHandler::CLASS,
+        ServiceCallMessage::CLASS,
     );
     add(
         registry,
@@ -744,5 +788,24 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     );
     let recurring = known(registry, RecurringMessage::CLASS);
     let recurring = with_static_method(recurring, "every", "self", every);
-    registry.add_class(with_static_method(recurring, "cron", "self", cron));
+    let mut recurring = with_static_method(recurring, "cron", "self", cron);
+    // AddScheduleMessengerPass names the arguments
+    for method in &mut recurring.methods {
+        let parameters = match method.name.as_str() {
+            "every" => vec![
+                ParameterMetadata::new("frequency", None),
+                ParameterMetadata::new("message", Some("object")),
+                ParameterMetadata::new("from", None).with_default(Value::Null),
+                ParameterMetadata::new("until", None).with_default("3000-01-01".into()),
+            ],
+            "cron" => vec![
+                ParameterMetadata::new("expression", Some("string")),
+                ParameterMetadata::new("message", Some("object")),
+                ParameterMetadata::new("timezone", None).with_default(Value::Null),
+            ],
+            _ => continue,
+        };
+        *method = method.clone().with_parameters(parameters);
+    }
+    registry.add_class(recurring);
 }

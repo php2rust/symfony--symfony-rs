@@ -64,8 +64,8 @@ mod stamps;
 mod transport;
 
 pub use components::{
-    cooldown_strategy_of, cooldown_strategy_value, inbox_of, inbox_value, retry_strategy_of,
-    retry_strategy_value, stamp_header_mapper_of, stamp_header_mapper_value,
+    cooldown_strategy_of, cooldown_strategy_value, declare_handler, inbox_of, inbox_value,
+    retry_strategy_of, retry_strategy_value, stamp_header_mapper_of, stamp_header_mapper_value,
 };
 pub use transport::{
     IN_MEMORY_TRANSPORT_FACTORY, ROUTABLE_MESSAGE_BUS, SERIALIZER, SYNC_TRANSPORT_FACTORY,
@@ -1193,6 +1193,25 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
     registry.add_class(metadata);
 }
 
+/// Declares the parameters of the constructor of `class` to `registry`: a
+/// definition can then name its arguments.
+fn declare_constructor(
+    registry: &mut ClassRegistry,
+    class: &str,
+    parameters: Vec<ParameterMetadata>,
+) {
+    let Some(metadata) = registry.class(class) else {
+        return;
+    };
+    let mut metadata = (*metadata).clone();
+    metadata
+        .methods
+        .retain(|method| !method.name.eq_ignore_ascii_case("__construct"));
+    registry.add_class(
+        metadata.with_method(MethodMetadata::public("__construct").with_parameters(parameters)),
+    );
+}
+
 /// Declares the static method `name` of `class` to `registry`.
 fn add_static_method(
     registry: &mut ClassRegistry,
@@ -1227,6 +1246,18 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )
     });
     add(registry, MESSAGE_BUS, new_message_bus);
+    // MessengerBundle sets the last two arguments by their names
+    declare_constructor(
+        registry,
+        MESSAGE_BUS,
+        vec![
+            ParameterMetadata::new("middlewareHandlers", Some("iterable"))
+                .with_default(PhpArray::new().into()),
+            ParameterMetadata::new("messageTypes", Some("array"))
+                .with_default(PhpArray::new().into()),
+            ParameterMetadata::new("unwrapExceptions", Some("bool")).with_default(false.into()),
+        ],
+    );
     add(
         registry,
         TraceableMessageBus::CLASS,

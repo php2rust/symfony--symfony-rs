@@ -27,7 +27,7 @@ use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject,
 };
 use symfony_messenger::dependency_injection::services::{
-    HandlerObject, MESSAGE_BUS_INTERFACE, bus_of,
+    HandlerObject, MESSAGE_BUS_INTERFACE, bus_of, declare_handler,
 };
 use symfony_serializer::dependency_injection::component_of;
 use symfony_serializer::{
@@ -539,6 +539,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         SendWebhookHandler::CLASS,
         &[],
         new_send_webhook_handler,
+    );
+    declare_handler(
+        registry,
+        SendWebhookHandler::CLASS,
+        crate::messenger::SendWebhookMessage::CLASS,
     );
     add_class(registry, REQUEST_FACTORY, &[], new_request_factory);
 }

@@ -2,6 +2,7 @@
 //!
 //! Upstream: symfony/messenger Tests/DependencyInjection/ConfigurationTest.php
 
+use php_value::compare::loose_equals;
 use php_value::{PhpArray, Value, php_array};
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
 use symfony_messenger::bundle::MessengerBundle;
@@ -189,14 +190,15 @@ fn testBusMiddlewareDontMerge() {
             "unwrap_exceptions" => false,
         ]
     };
-    assert_eq!(
-        Value::Array(php_array![
+    // assertEquals: the order of the keys does not count
+    assert!(loose_equals(
+        &Value::Array(php_array![
             "existing_bus" => bus(true, "existing_bus.middleware"),
             "common_bus" => bus(false, "common_bus.new_middleware"),
             "new_bus" => bus(true, "new_bus.middleware"),
         ]),
-        at(&config, &["buses"])
-    );
+        &at(&config, &["buses"])
+    ));
 }
 
 #[test]

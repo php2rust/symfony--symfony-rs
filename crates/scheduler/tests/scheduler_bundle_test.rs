@@ -240,14 +240,18 @@ fn state(schedule: &Schedule) -> Arc<dyn AdapterInterface> {
 }
 
 /// `$this->assertSame($container->get('test.cache'),
-/// $schedule->getState())`.
+/// $schedule->getState())`: each value of an `ArrayAdapter` service is a
+/// new handle on the same pool, so this looks for an item of the first in
+/// the second.
 #[track_caller]
 fn assert_state_is_the_scheduler_pool(kernel: &Kernel, schedule: &Schedule) {
     let cache = pool_of(&get(kernel, "test.cache")).unwrap();
-    assert!(std::ptr::addr_eq(
-        Arc::as_ptr(&cache),
-        Arc::as_ptr(&state(schedule))
-    ));
+    let state = state(schedule);
+    assert!(!state.has_item(b"same_pool").unwrap());
+    let item = cache.get_item(b"same_pool").unwrap();
+    assert!(cache.save(&item));
+    assert!(state.has_item(b"same_pool").unwrap());
+    assert!(cache.delete_item(b"same_pool").unwrap());
 }
 
 /// The schedule's lock is the one of `test.lock_factory` for

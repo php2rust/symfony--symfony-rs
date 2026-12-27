@@ -7,6 +7,7 @@ use std::any::Any;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
+use php_value::reflection::Visibility;
 use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_bundle_test::{
@@ -48,6 +49,7 @@ use symfony_messenger::stamp::{
 use symfony_messenger::transport::in_memory::InMemoryTransport;
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
+use symfony_messenger::transport::serialization::class_model::ClassModel;
 use symfony_messenger::transport::serialization::{
     PhpSerializer, SerializerInterface, StampHeaderMapperInterface, classes,
 };
@@ -100,6 +102,7 @@ type Kernel = Arc<symfony_dependency_injection::kernel::AbstractKernel<TestKerne
 
 /// The classes of the tests, without the Uid component.
 fn registry_without_uid(register: impl FnOnce(&mut ClassRegistry)) -> Arc<ClassRegistry> {
+    crate::php_serializer_test::load_fixtures();
     bundle_registry(|registry| {
         symfony_lock::dependency_injection::register_classes(registry);
         symfony_serializer::dependency_injection::register_classes(registry);
@@ -660,6 +663,10 @@ impl StampInterface for FlowTenantStamp {}
 
 fn flow_tenant_stamp(tenant: &str) -> Stamp {
     static REGISTER: LazyLock<()> = LazyLock::new(|| {
+        ClassModel::new(FLOW_TENANT_STAMP)
+            .implements(PROPAGATED_STAMP_INTERFACE)
+            .promoted(Visibility::Public, "string", "tenant")
+            .declare();
         classes::register_stamp(FLOW_TENANT_STAMP, |properties| {
             let tenant = properties.get(&"tenant".into()).unwrap();
             let tenant = tenant.to_php_string().unwrap();

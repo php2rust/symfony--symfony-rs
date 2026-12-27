@@ -34,6 +34,7 @@ use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 
 use crate::Envelope;
 use crate::exception::{ExceptionClass, MessengerException};
+use crate::redispatch_message::RedispatchMessage;
 use crate::stamp::{self, Stamp, StampInterface};
 
 /// Rebuilds an object of a class from its unserialized properties, or
@@ -83,6 +84,12 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
         classes,
         Envelope::CLASS,
         Arc::new(|properties| Ok(Arc::new(Envelope::unserialize(properties)?) as Object)),
+        None,
+    );
+    insert(
+        classes,
+        RedispatchMessage::CLASS,
+        Arc::new(|properties| Ok(RedispatchMessage::from_properties(properties)?.into_object())),
         None,
     );
     insert(

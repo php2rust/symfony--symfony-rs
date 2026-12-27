@@ -13,7 +13,7 @@ use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::bundle_support::service::string_argument;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassRegistry, ParameterMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
@@ -24,8 +24,8 @@ use super::components::{cooldown_strategy_of, failure_transports, inbox_of};
 use super::listeners::{reset_services_listener_of, restart_signal_pool};
 use super::transport::{receiver_of, transport_of};
 use super::{
-    LocatorContainer, MessageBusObject, add, argument, middleware, optional_strings,
-    php_serializer_of, strings, type_error,
+    LocatorContainer, MessageBusObject, add, argument, declare_constructor, middleware,
+    optional_strings, php_serializer_of, strings, type_error,
 };
 use crate::command::{
     BusMapping, ConsumeMessagesCommand, ConsumeOptions, DebugCommand, DebugRouting,
@@ -275,6 +275,24 @@ fn clock(arguments: &PhpArray, position: i64) -> Option<Arc<dyn symfony_clock::P
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add(registry, CONSUME_MESSAGES, new_consume_messages);
     add(registry, command!("DebugCommand"), new_debug);
+    // MessengerPass sets the argument `$middleware` by its name
+    declare_constructor(
+        registry,
+        command!("DebugCommand"),
+        [
+            "mapping",
+            "sendersMap",
+            "senderAliases",
+            "attributeMessages",
+            "failureTransports",
+            "handlerTransports",
+            "middleware",
+        ]
+        .map(|name| {
+            ParameterMetadata::new(name, Some("array")).with_default(PhpArray::new().into())
+        })
+        .to_vec(),
+    );
     add(registry, command!("SetupTransportsCommand"), |a| {
         service(SetupTransportsCommand::command(
             locator(a, 0, "transportLocator", transport_of),

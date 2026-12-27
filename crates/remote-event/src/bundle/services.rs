@@ -11,7 +11,7 @@ use symfony_dependency_injection::bundle_support::service::{
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::object::arc_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_messenger::dependency_injection::services::HandlerObject;
+use symfony_messenger::dependency_injection::services::{HandlerObject, declare_handler};
 
 use crate::consumer::CONSUMER_INTERFACE;
 use crate::messenger::ConsumeRemoteEventHandler;
@@ -41,5 +41,10 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 Arc::clone(handler.get_handler()),
             ))
         },
+    );
+    declare_handler(
+        registry,
+        ConsumeRemoteEventHandler::CLASS,
+        crate::messenger::ConsumeRemoteEventMessage::CLASS,
     );
 }

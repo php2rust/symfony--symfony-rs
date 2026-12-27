@@ -16,7 +16,7 @@ use php_value::{PhpArray, Value};
 use symfony_cache::adapter::AdapterInterface;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::bundle_support::Service;
-use symfony_dependency_injection::bundle_support::service::{add_interfaces, string_argument};
+use symfony_dependency_injection::bundle_support::service::string_argument;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
@@ -394,17 +394,107 @@ fn new_redispatch_message_handler(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
+/// The interfaces of the component, each with the interfaces it extends.
+const INTERFACES: &[(&str, &[&str])] = &[
+    ("Cooldown\\CooldownStrategyInterface", &[]),
+    ("Execution\\MessageExecutionStrategyInterface", &[]),
+    ("Handler\\BatchHandlerInterface", &[]),
+    ("Handler\\HandlersLocatorInterface", &[]),
+    ("Inbox\\InboxInterface", &[]),
+    ("Message\\DefaultStampsProviderInterface", &[]),
+    ("MessageBusInterface", &[]),
+    ("Middleware\\MiddlewareInterface", &[]),
+    ("Middleware\\StackInterface", &[]),
+    ("Retry\\RetryStrategyInterface", &[]),
+    (
+        "Stamp\\NonSendableStampInterface",
+        &["Stamp\\StampInterface"],
+    ),
+    (
+        "Stamp\\PropagatedStampInterface",
+        &["Stamp\\StampInterface"],
+    ),
+    (
+        "Stamp\\SenderStampInterface",
+        &["Stamp\\NonSendableStampInterface"],
+    ),
+    ("Stamp\\StampInterface", &[]),
+    ("Transport\\CloseableTransportInterface", &[]),
+    (
+        "Transport\\Receiver\\ConnectionKeepaliveReceiverInterface",
+        &["Transport\\Receiver\\KeepaliveReceiverInterface"],
+    ),
+    (
+        "Transport\\Receiver\\KeepaliveReceiverInterface",
+        &["Transport\\Receiver\\ReceiverInterface"],
+    ),
+    (
+        "Transport\\Receiver\\ListableReceiverInterface",
+        &["Transport\\Receiver\\ReceiverInterface"],
+    ),
+    ("Transport\\Receiver\\MessageCountAwareInterface", &[]),
+    (
+        "Transport\\Receiver\\QueueReceiverInterface",
+        &["Transport\\Receiver\\ReceiverInterface"],
+    ),
+    ("Transport\\Receiver\\ReceiverInterface", &[]),
+    (
+        "Transport\\Sender\\BatchSenderInterface",
+        &["Transport\\Sender\\SenderInterface"],
+    ),
+    ("Transport\\Sender\\SenderInterface", &[]),
+    ("Transport\\Sender\\SendersLocatorInterface", &[]),
+    (
+        "Transport\\Serialization\\MessageTypeAwareSerializerInterface",
+        &[],
+    ),
+    ("Transport\\Serialization\\SerializerInterface", &[]),
+    ("Transport\\Serialization\\StampHeaderMapperInterface", &[]),
+    ("Transport\\SetupableTransportInterface", &[]),
+    ("Transport\\TransportFactoryInterface", &[]),
+    (
+        "Transport\\TransportInterface",
+        &[
+            "Transport\\Receiver\\ReceiverInterface",
+            "Transport\\Sender\\SenderInterface",
+        ],
+    ),
+];
+
+/// Declares the interfaces that `registry` does not know.
+fn register_interfaces(registry: &mut ClassRegistry) {
+    let class = |name: &str| format!("Symfony\\Component\\Messenger\\{name}");
+    for (name, parents) in INTERFACES {
+        let name = class(name);
+        if registry.class(&name).is_none() {
+            let parents: Vec<String> = parents.iter().map(|parent| class(parent)).collect();
+            let parents: Vec<&str> = parents.iter().map(String::as_str).collect();
+            registry.add_class(ClassMetadata::interface(&name).with_interfaces(&parents));
+        }
+    }
+}
+
+/// Declares `__invoke($message)` of the handler class `class` to
+/// `registry`: `MessengerPass` reads the message class `message` from the
+/// type of the parameter.
+pub fn declare_handler(registry: &mut ClassRegistry, class: &str, message: &str) {
+    let Some(handler) = registry.class(class) else {
+        return;
+    };
+    if registry.find_method(&handler, "__invoke").is_some() {
+        return;
+    }
+    if registry.class(message).is_none() {
+        registry.add_class(ClassMetadata::class(message));
+    }
+    let invoke = MethodMetadata::public("__invoke")
+        .with_parameters(vec![ParameterMetadata::new("message", Some(message))]);
+    registry.add_class((*handler).clone().with_method(invoke));
+}
+
 /// Declares the constructors to `registry`.
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
-    add_interfaces(
-        registry,
-        &[
-            RETRY_STRATEGY_INTERFACE,
-            COOLDOWN_STRATEGY_INTERFACE,
-            INBOX_INTERFACE,
-            STAMP_HEADER_MAPPER_INTERFACE,
-        ],
-    );
+    register_interfaces(registry);
     add(
         registry,
         MULTIPLIER_RETRY_STRATEGY,
@@ -439,21 +529,9 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         RedispatchMessageHandler::CLASS,
         new_redispatch_message_handler,
     );
-    // MessengerPass reads the message class from the parameter's type
-    if let Some(handler) = registry.class(RedispatchMessageHandler::CLASS)
-        && !handler
-            .methods
-            .iter()
-            .any(|method| method.name.eq_ignore_ascii_case("__invoke"))
-    {
-        let handler = (*handler).clone().with_method(
-            MethodMetadata::public("__invoke")
-                .with_parameters(vec![ParameterMetadata::new(
-                    "message",
-                    Some(RedispatchMessage::CLASS),
-                )])
-                .with_return_type("mixed"),
-        );
-        registry.add_class(handler);
-    }
+    declare_handler(
+        registry,
+        RedispatchMessageHandler::CLASS,
+        RedispatchMessage::CLASS,
+    );
 }
