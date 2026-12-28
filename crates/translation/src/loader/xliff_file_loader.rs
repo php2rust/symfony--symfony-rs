@@ -38,7 +38,7 @@ use php2rs_compatibility_tools::value::{Key, Number, PhpArray, Value};
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
-use super::local::{Location, locate, quoted};
+use super::local::{Location, exists, is_file, is_wrapped, locate, quoted, read};
 use crate::exception::{Class, Error, Previous};
 use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::util::xliff_utils::XliffUtils;
@@ -156,13 +156,13 @@ impl LoaderInterface for XliffFileLoader {
                     ));
                 }
                 Location::Path(p) => {
-                    if std::fs::metadata(&p).is_err() {
+                    if !exists(&p) {
                         return Err(Error::new(
                             Class::NotFoundResource,
                             quoted("File \"", resource, "\" not found."),
                         ));
                     }
-                    if !p.is_file() {
+                    if !is_file(&p) {
                         return Err(Error::new(
                             Class::InvalidResource,
                             quoted(
@@ -186,6 +186,7 @@ impl LoaderInterface for XliffFileLoader {
 
         let loaded = match &path {
             None => XmlUtils::parse(resource, None),
+            Some(p) if is_wrapped(p) => XmlUtils::parse(&read(p).unwrap_or_default(), None),
             Some(p) => XmlUtils::load_file_named(p, resource, None),
         };
         let dom = match loaded {

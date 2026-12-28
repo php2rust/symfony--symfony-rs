@@ -26,7 +26,7 @@ use php2rs_compatibility_tools::value::numeric::string_to_int;
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 
-use super::local::{Location, locate, quoted};
+use super::local::{Location, exists, locate, quoted, read};
 use super::xliff_file_loader::LoaderInterface;
 use crate::exception::{Class, Error, Previous};
 use crate::message_catalogue::MessageCatalogue;
@@ -62,7 +62,7 @@ impl LoaderInterface for QtFileLoader {
                 ));
             }
             Location::Path(p) => {
-                if std::fs::metadata(&p).is_err() {
+                if !exists(&p) {
                     return Err(Error::new(
                         Class::NotFoundResource,
                         quoted("File \"", resource, "\" not found."),
@@ -75,7 +75,7 @@ impl LoaderInterface for QtFileLoader {
         let file = FileResource::new(resource)
             .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
 
-        let content = std::fs::read(&path).unwrap_or_default();
+        let content = read(&path).unwrap_or_default();
         if content.iter().all(|b| b" \t\n\r\0\x0B".contains(b)) {
             return Err(Error::new(
                 Class::InvalidResource,

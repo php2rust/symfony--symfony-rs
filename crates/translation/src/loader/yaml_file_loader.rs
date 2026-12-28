@@ -11,8 +11,8 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_yaml::{Environment, Flags, Parser};
 
-use super::file_loader::{FileLoader, file_loader_interface};
-use super::local::quoted;
+use super::file_loader::{FileLoader, contents, file_loader_interface};
+use super::local::{is_wrapped, quoted};
 use crate::exception::{Class, Error};
 
 /// `YamlFileLoader`.
@@ -42,14 +42,16 @@ impl FileLoader for YamlFileLoader {
             None => Parser::new(),
         };
         let filename = path.to_string_lossy();
-        let messages = parser
-            .parse_file(&filename, Flags::PARSE_CONSTANT)
-            .map_err(|e| {
-                let mut message =
-                    quoted("The file \"", resource, "\" does not contain valid YAML: ");
-                message.extend_from_slice(e.get_message().as_bytes());
-                Error::new(Class::InvalidResource, message)
-            })?;
+        let messages = if is_wrapped(path) {
+            parser.parse(&contents(path), Flags::PARSE_CONSTANT)
+        } else {
+            parser.parse_file(&filename, Flags::PARSE_CONSTANT)
+        }
+        .map_err(|e| {
+            let mut message = quoted("The file \"", resource, "\" does not contain valid YAML: ");
+            message.extend_from_slice(e.get_message().as_bytes());
+            Error::new(Class::InvalidResource, message)
+        })?;
         match messages {
             Value::Null => Ok(Value::Array(PhpArray::new())),
             Value::Array(array) => Ok(Value::Array(array)),

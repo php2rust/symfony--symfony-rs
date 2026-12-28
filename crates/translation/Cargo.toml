@@ -27,7 +27,6 @@ path = "tests/main.rs"
 dependency-injection = [
     "console",
     "dep:symfony-dependency-injection",
-    "dep:symfony-finder",
 ]
 # The lint:xliff command (Command/XliffLintCommand.php), on symfony-console.
 console = ["dep:symfony-console", "symfony-yaml/console"]
@@ -36,13 +35,16 @@ console = ["dep:symfony-console", "symfony-yaml/console"]
 # The profiler's collector (DataCollector/TranslationDataCollector.php; upstream
 # lists symfony/http-kernel in require-dev only).
 data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep:symfony-var-dumper"]
-php-ast = ["dep:mago-syntax", "dep:mago-allocator", "dep:mago-database", "dep:mago-span", "dep:symfony-finder"]
+php-ast = ["dep:mago-syntax", "dep:mago-allocator", "dep:mago-database", "dep:mago-span"]
 
 [dependencies]
 php2rs-compatibility-tools = { workspace = true, features = ["dom", "dom-html", "intl", "intl-format", "regex", "value"] }
 # LoggingTranslator's logger.
 psr-log = { workspace = true }
 symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
+# The files of an embedded package (`vendor://`), which the loaders read
+# through PHP's stream wrappers; PhpAstExtractor's directory walk.
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # TranslatableMessage implements TranslatableInterface.
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
@@ -58,12 +60,11 @@ serde_json = { version = "1.0.154", features = ["preserve_order"] }
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
 # PhpAstExtractor: the PHP parser (the version php2rust's phpDocumentor port
-# already locks) and the directory walk.
+# already locks).
 mago-syntax = { version = "1.65.1", optional = true }
 mago-allocator = { version = "1.65.1", optional = true }
 mago-database = { version = "1.65.1", optional = true }
 mago-span = { version = "1.65.1", optional = true }
-symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder", optional = true }
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
