@@ -54,6 +54,7 @@ impl TokenHandlerFactoryInterface for OidcUserInfoTokenHandlerFactory {
             id,
             Definition::child("security.access_token_handler.oidc_user_info"),
         )?;
+        token_handler_definition.set_lazy(true);
         token_handler_definition.replace_argument(0, client_definition)?;
         token_handler_definition.replace_argument(2, get(&config, "claim").clone())?;
 
@@ -77,6 +78,10 @@ impl TokenHandlerFactoryInterface for OidcUserInfoTokenHandlerFactory {
                 php_array![ref_value(&cache_id), format!("{id}.oidc_configuration")],
                 false,
             )?;
+            token_handler_definition.add_tag(
+                "kernel.reset",
+                php_array!["method" => "reset", "on_invalid" => "ignore"],
+            );
         }
         Ok(())
     }
@@ -108,10 +113,12 @@ impl TokenHandlerFactoryInterface for OidcUserInfoTokenHandlerFactory {
             .info("Enable the OIDC discovery.")
             .children()
             .array_node("cache", None)?
+            .add_defaults_if_not_set()
             .children()
             .scalar_node("id")?
+            .resolves_at_compile_time(true)
             .info("Cache service id to use to cache the OIDC discovery configuration.")
-            .is_required()?
+            .default_value(Value::from("cache.security.discovery"))?
             .cannot_be_empty()?;
         children
             .scalar_node("claim")?
@@ -120,6 +127,7 @@ impl TokenHandlerFactoryInterface for OidcUserInfoTokenHandlerFactory {
             .cannot_be_empty()?;
         children
             .scalar_node("client")?
+            .resolves_at_compile_time(true)
             .info("HttpClient service id to use to call the OIDC server.");
         Ok(())
     }

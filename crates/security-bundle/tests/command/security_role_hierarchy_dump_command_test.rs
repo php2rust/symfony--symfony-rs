@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use php_value::{PhpArray, Value};
 use symfony_console::command::command::{FAILURE, SUCCESS};
+use symfony_console::env::set_server;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_security_bundle::command::SecurityRoleHierarchyDumpCommand;
 use symfony_security_core::role::RoleHierarchy;
@@ -44,6 +45,7 @@ fn testExecuteWithRoleHierarchy() {
 
     let mut command_tester = tester(hierarchy);
 
+    command_tester.set_capture_stderr_separately(true);
     let exit_code = command_tester
         .execute(PhpArray::new(), ExecuteOptions::default())
         .unwrap();
@@ -93,5 +95,43 @@ fn testExecuteWithInvalidDirection() {
             .get_display(false)
             .unwrap()
             .contains("Invalid direction")
+    );
+}
+
+#[test]
+fn testCommandIsDeprecated() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/main.rs");
+    set_server("SCRIPT_FILENAME", Some(file));
+    set_server(
+        "SYMFONY_CLI_CONSOLE_COMMAND",
+        Some(r#"["symfony","console"]"#),
+    );
+    set_server("SYMFONY_CLI_CONSOLE_SCRIPT", Some(file));
+
+    let mut command_tester = tester(hierarchy(&[("ROLE_ADMIN", &["ROLE_USER"])]));
+    command_tester.set_capture_stderr_separately(true);
+    let (result, deprecations) = symfony_deprecation_contracts::collect(|| {
+        command_tester.execute(PhpArray::new(), ExecuteOptions::default())
+    });
+    result.unwrap();
+
+    let messages: Vec<String> = deprecations
+        .iter()
+        .map(|seen| String::from_utf8_lossy(&seen.message).into_owned())
+        .collect();
+    assert_eq!(
+        vec![
+            "Since symfony/security-bundle 8.2: The \"debug:security:role-hierarchy\" command is deprecated, use \"debug:roles --format=mermaid\" instead."
+        ],
+        messages
+    );
+    let error_output = command_tester.get_error_output(false).unwrap();
+    let error_output = error_output
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        error_output.contains("use \"symfony console debug:roles --format=mermaid\" instead"),
+        "{error_output}"
     );
 }

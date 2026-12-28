@@ -21,7 +21,10 @@ use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_http_kernel::controller_arguments_event_object;
+use symfony_http_kernel::event::ExpressionEvaluator;
 use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::request_payload_value_resolver::{
     PayloadSerializer, PayloadValidator, RequestPayloadValueResolver,
 };
@@ -71,9 +74,7 @@ fn add(
 }
 
 /// `new RequestPayloadValueResolver($serializer, $validator, $translator,
-/// $translationDomain, $expressionLanguage)`. The expression language
-/// (`#[MapRequestPayload(validationGroups: new Expression(...))]`) is
-/// not given: the container's is no Rust evaluator.
+/// $translationDomain, $expressionLanguage)`.
 fn request_payload_value_resolver(arguments: &PhpArray) -> Result<Value> {
     let serializer_value = argument(arguments, 0, "serializer");
     let serializer = component_of(&serializer_value)
@@ -102,9 +103,21 @@ fn request_payload_value_resolver(arguments: &PhpArray) -> Result<Value> {
         validator,
         translator,
         domain.as_deref(),
-        None,
+        ExpressionLanguageObject::created(&argument(arguments, 4, "expressionLanguage"))?
+            .map(|language| language as Arc<dyn ExpressionEvaluator>),
     );
-    Ok(CallableObject::subscriber(Arc::new(resolver)).into_value())
+    let resolver = Arc::new(resolver);
+    let methods = Arc::clone(&resolver);
+    Ok(CallableObject::subscriber(resolver)
+        // what the closure of a service calls
+        .with_methods(&["onKernelControllerArguments"], move |_, arguments| {
+            Some(controller_arguments_event_object::listen(
+                "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\RequestPayloadValueResolver::onKernelControllerArguments",
+                arguments,
+                |event| methods.on_kernel_controller_arguments(event),
+            ))
+        })
+        .into_value())
 }
 
 /// The dependency that the argument `position` of the listener is: the

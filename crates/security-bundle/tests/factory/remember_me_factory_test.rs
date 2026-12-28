@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use php_value::{Key, PhpArray, Value, php_array};
+use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use symfony_security_bundle::dependency_injection::security::factory::{
@@ -155,4 +156,65 @@ fn testTheConfigTreeDoesNotDependOnTheSessionCookie() {
     assert_eq!(with_session_defaults, with_configured_session);
     assert!(!with_session_defaults.contains_key(&Key::from("secure")));
     assert!(!with_session_defaults.contains_key(&Key::from("samesite")));
+}
+
+#[test]
+fn testSecretDefaultsToTheKernelSecret() {
+    let config = process_config(&RememberMeFactory::new(), "remember_me", PhpArray::new());
+
+    assert_eq!(
+        option(&config, "secret"),
+        Value::Array(php_array!["%kernel.secret%"])
+    );
+}
+
+#[test]
+fn testSecretAcceptsSeveralSecrets() {
+    let mut container = ContainerBuilder::new();
+    let factory = create_factory(&mut container, None);
+    let config = process(&factory, php_array!["secret" => php_array!["new", "old"]]);
+
+    factory
+        .create_authenticator(
+            &mut container,
+            "main",
+            &config,
+            Some("security.user.provider.concrete.default"),
+        )
+        .unwrap();
+
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.remember_me_signature_hasher.main")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::Array(php_array!["new", "old"])
+    );
+}
+
+#[test]
+fn testSecretIsOverriddenAcrossFiles() {
+    let node_definition = ArrayNodeDefinition::new("remember_me");
+    RememberMeFactory::new()
+        .add_configuration(&node_definition)
+        .unwrap();
+    let node = node_definition.get_node(false).unwrap();
+    let normalize = |secret: Value| {
+        node.normalize(Value::Array(php_array!["secret" => secret]))
+            .unwrap()
+    };
+
+    let merged = node
+        .merge(
+            normalize(Value::from("old")),
+            normalize(Value::Array(php_array!["new", "old"])),
+        )
+        .unwrap();
+    let config = node.finalize(merged).unwrap();
+
+    assert_eq!(
+        option(config.as_array().unwrap(), "secret"),
+        Value::Array(php_array!["new", "old"])
+    );
 }

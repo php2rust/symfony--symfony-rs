@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+pub mod secure_url;
 pub mod target_path_trait;
 pub mod url_parts;
 

@@ -12,6 +12,7 @@ mod security;
 mod security_authenticator;
 mod security_authenticator_access_token;
 mod security_authenticator_login_link;
+mod security_authenticator_oidc_login;
 mod security_authenticator_remember_me;
 mod security_debug;
 mod security_listeners;
@@ -46,6 +47,10 @@ const FILES: &[(&str, Configure)] = &[
     (
         "security_authenticator_login_link.php",
         security_authenticator_login_link::configure,
+    ),
+    (
+        "security_authenticator_oidc_login.php",
+        security_authenticator_oidc_login::configure,
     ),
     (
         "security_authenticator_remember_me.php",

@@ -64,6 +64,8 @@ rstest = "0.26.1"
 # security collaborators.
 symfony-workflow = { path = "../workflow", features = ["security", "data-collector"] }
 symfony-security-core = { path = "../security-core" }
+symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-http = { path = "../security-http" }
 # MailerPanelTest: a MessageDataCollector of logged messages.
 symfony-mailer = { path = "../mailer", features = ["data-collector"] }
 symfony-mime = { path = "../mime" }

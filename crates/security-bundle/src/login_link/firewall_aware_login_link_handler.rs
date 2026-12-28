@@ -17,6 +17,7 @@ use symfony_security_http::login_link::{LoginLinkDetails, LoginLinkHandlerInterf
 
 use crate::security::FirewallMap;
 use crate::security::firewall_aware::FirewallAware;
+use crate::services::lazy_handlers;
 use crate::services::object::ServiceObject;
 
 /// `FirewallAwareLoginLinkHandler::FIREWALL_OPTION`.
@@ -60,7 +61,7 @@ impl FirewallAwareLoginLinkHandler {
 
 /// The login link handler a value holds.
 pub fn login_link_handler_of(value: &Value) -> Option<Arc<dyn LoginLinkHandlerInterface>> {
-    ServiceObject::<dyn LoginLinkHandlerInterface>::of(value)
+    lazy_handlers::login_link_handler(value, ServiceObject::<dyn LoginLinkHandlerInterface>::of)
 }
 
 /// What the firewall map or the locator threw, as a security error.

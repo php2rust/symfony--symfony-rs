@@ -28,5 +28,5 @@ pub use csrf_token_manager::{CsrfTokenManager, Namespace};
 pub use csrf_token_manager_interface::{CsrfTokenManagerInterface, CsrfTokenManagerRef};
 pub use delegating_csrf_token_manager::DelegatingCsrfTokenManager;
 pub use exception::Error;
-pub use same_origin_csrf_listener::SameOriginCsrfListener;
+pub use same_origin_csrf_listener::{DEFAULT_COOKIE_NAME, SameOriginCsrfListener};
 pub use same_origin_csrf_token_manager::{CheckHeader, SameOriginCsrfTokenManager};

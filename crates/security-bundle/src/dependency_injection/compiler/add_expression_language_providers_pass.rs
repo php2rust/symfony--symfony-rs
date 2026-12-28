@@ -37,11 +37,6 @@ impl CompilerPassInterface for AddExpressionLanguageProvidersPass {
                 )?;
             }
         }
-
-        if !container.has_definition("cache.system") {
-            container.remove_definition("cache.security_expression_language");
-            container.remove_definition("cache.security_is_granted_attribute_expression_language");
-        }
         Ok(())
     }
 }

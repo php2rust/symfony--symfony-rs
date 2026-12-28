@@ -35,6 +35,7 @@ impl AuthenticatorFactoryInterface for HttpBasicFactory {
         builder
             .children()
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("realm")?
             .default_value(Value::from("Secured Area"))?

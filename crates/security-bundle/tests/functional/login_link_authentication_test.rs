@@ -11,6 +11,7 @@ use symfony_http_kernel::program;
 use super::app::with_test_case;
 use super::remember_me_bundle;
 use super::scenario::{Outcome, Step, assert_recorded, run_with};
+use super::steps::{YEAR_2037, mock_time};
 
 const CLASS: &str =
     "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\LoginLinkAuthenticationTest";
@@ -98,4 +99,56 @@ fn testRememberMeCookieIsNotAcceptedAsLoginLink() {
     };
     assert_eq!(Outcome::Bool(true), outcomes[2]);
     assert_eq!(401, last.status());
+}
+
+#[test]
+fn testLoginLinkExpiresWithTheClock() {
+    let name = "testLoginLinkExpiresWithTheClock";
+    with_test_case(CLASS, name, |case| {
+        let outcomes = run_with(
+            case,
+            "LoginLink",
+            &["config.yml"],
+            false,
+            vec![
+                mock_time(YEAR_2037),
+                Step::LoginLink("/get-login-link", "weaverryan", "foo"),
+                Step::RequestLink,
+                mock_time(YEAR_2037 + 11 * 60),
+                Step::RequestLink,
+            ],
+        );
+        assert_eq!(200, outcomes[2].status());
+        assert_eq!(302, outcomes[4].status());
+        assert_recorded(CLASS, name, &outcomes);
+    });
+}
+
+#[test]
+fn testUsedLoginLinksAreForgottenWhenTheKernelIsShutDown() {
+    let name = "testUsedLoginLinksAreForgottenWhenTheKernelIsShutDown";
+    with_test_case(CLASS, name, |case| {
+        let link = || Step::LoginLink("/get-login-link", "weaverryan", "foo");
+        let outcomes = run_with(
+            case,
+            "LoginLink",
+            &["config.yml"],
+            false,
+            vec![
+                mock_time(YEAR_2037),
+                link(),
+                Step::RequestLink,
+                Step::RequestLink,
+                Step::NewClient(PhpArray::new()),
+                link(),
+                Step::RequestLink,
+            ],
+        );
+        // The time stands still, so the second link is the first one: it
+        // is used up unless the kernel's shutdown forgets the uses.
+        assert_eq!(200, outcomes[2].status());
+        assert_eq!(200, outcomes[3].status());
+        assert_eq!(200, outcomes[6].status());
+        assert_recorded(CLASS, name, &outcomes);
+    });
 }

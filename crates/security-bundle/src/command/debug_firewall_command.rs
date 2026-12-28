@@ -19,6 +19,7 @@ use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::CompletionSuggestions;
 use symfony_console::exception::ConsoleError;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::helper::table::Row;
 use symfony_console::helper::table_cell::Cell;
 use symfony_console::input::SuggestedValues;
@@ -88,7 +89,7 @@ impl DebugFirewallCommand {
     }
 
     /// `displayFirewallList($io)`.
-    fn display_firewall_list(&self, io: &mut SymfonyStyle<'_>) -> Result<()> {
+    fn display_firewall_list(&self, invocation: &str, io: &mut SymfonyStyle<'_>) -> Result<()> {
         io.title("Firewalls")?;
         io.text(&["The following firewalls are defined:"])?;
 
@@ -96,7 +97,7 @@ impl DebugFirewallCommand {
         io.listing(&names)?;
 
         io.comment(&[format!(
-            "To view details of a specific firewall, re-run this command with a firewall name. (e.g. <comment>debug:firewall {}</comment>)",
+            "To view details of a specific firewall, re-run this command with a firewall name. (e.g. <comment>{invocation} {}</comment>)",
             self.get_example_name()
         )
         .as_str()])
@@ -307,17 +308,17 @@ impl CommandHandler for DebugFirewallCommand {
                 "The <info>%command.name%</info> command displays the firewalls that are configured
 in your application:
 
-  <info>php %command.full_name%</info>
+  <info>%command.invocation%</info>
 
 You can pass a firewall name to display more detailed information about
 a specific firewall:
 
-  <info>php %command.full_name% {example_name}</info>
+  <info>%command.invocation% {example_name}</info>
 
 To include all events and event listeners for a specific firewall, use the
 <info>events</info> option:
 
-  <info>php %command.full_name% --events {example_name}</info>
+  <info>%command.invocation% --events {example_name}</info>
 "
             ))
             .add_argument(
@@ -340,16 +341,17 @@ To include all events and event listeners for a specific firewall, use the
 
     fn execute(
         &mut self,
-        _command: &mut Command,
+        command: &mut Command,
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        let invocation = format_escaped(Invoked::Command(command), None);
         let name = input.get_argument("name")?;
         let events = input.get_option("events")?.is_truthy();
         let mut io = SymfonyStyle::new(input, output)?;
 
         if name.is_null() {
-            self.display_firewall_list(&mut io)?;
+            self.display_firewall_list(&invocation, &mut io)?;
 
             return Ok(0);
         }

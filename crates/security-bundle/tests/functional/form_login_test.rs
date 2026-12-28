@@ -5,13 +5,21 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/FormLoginTest.php
 
-use php_value::{PhpArray, php_array};
+use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
+use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_kernel::program;
+use symfony_security_core::authentication::authentication_method;
+use symfony_security_core::authorization::authorization_checker::authorization_checker_of;
 
 use super::app::with_test_case;
 use super::form_login_bundle;
-use super::scenario::{Outcome, Step, assert_recorded_masked, run};
+use super::form_login_bundle::RateLimitExceededCollector;
+use super::scenario::{Outcome, Step, assert_recorded_masked, private_service, run, run_with};
+use super::steps::{
+    form_value, login_user, mask_csrf, service, session_get, set_time, token, token_class, with,
+};
+use super::tokens::time;
 
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\FormLoginTest";
 
@@ -55,13 +63,18 @@ pub fn scenario(
     root_config: &str,
     steps: Vec<Step>,
 ) -> Vec<Outcome> {
-    scenario_masked(
-        class,
-        name,
-        root_config,
-        steps,
-        std::borrow::ToOwned::to_owned,
-    )
+    scenario_masked(class, name, root_config, steps, mask_csrf)
+}
+
+/// [`scenario`] on several root configs.
+fn scenario_configs(name: &str, root_configs: &[&str], steps: Vec<Step>) -> Vec<Outcome> {
+    program::declare(form_login_bundle::program());
+    with_test_case(CLASS, name, |case| {
+        let outcomes = run_with(case, "StandardFormLogin", root_configs, false, steps);
+        assert_recorded_masked(CLASS, name, &outcomes, mask_csrf);
+        outcomes
+    })
+    .unwrap_or_default()
 }
 
 /// [`scenario`], with the page texts passed through `mask` before they
@@ -234,5 +247,237 @@ fn testLoginThrottling() {
     assert!(
         attempt(3).contains("Too many failed login attempts, please try again"),
         "Invalid response on 4th attempt"
+    );
+}
+
+#[test]
+fn testAuthenticationTimeIsRecordedAndSurvivesTheSession() {
+    let mut steps = login(johannes());
+    steps.push(Step::FollowRedirect);
+    // a second request, so the token is the one restored from the session
+    steps.push(get("/profile"));
+    steps.push(with(|client| {
+        let proofs = token(client)
+            .expect("a token")
+            .get_authentication_proofs()
+            .expect("the proofs");
+        let password = proofs
+            .get(&Key::from(authentication_method::PASSWORD))
+            .map_or(0, php_value::ops::to_int);
+        let recently = || {
+            let checker = private_service(client, "security.authorization_checker");
+            authorization_checker_of(&checker)
+                .expect("an authorization checker")
+                .is_granted(
+                    &Value::from("IS_AUTHENTICATED_RECENTLY"),
+                    &Value::Null,
+                    None,
+                )
+                .expect("isGranted")
+        };
+        let now = recently();
+        // The trust resolver has the clock service: PHP reads its private
+        // property, here the mocked time of that clock is seen.
+        set_time(Some(time() + 2 * 86400));
+        let later = recently();
+        set_time(None);
+        Outcome::Bools(vec![password >= time() - 60, now, !later])
+    }));
+    let outcomes = scenario(
+        CLASS,
+        "testAuthenticationTimeIsRecordedAndSurvivesTheSession",
+        "base_config.yml",
+        steps,
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(&Outcome::Bools(vec![true, true, true]), last);
+}
+
+/// A login without an authentication proof (nothing says when the user
+/// last proved the credentials), then `/protected_resource`.
+fn outdated() -> Vec<Step> {
+    vec![
+        login_user("johannes", Some("test"), "default", PhpArray::new()),
+        get("/protected_resource"),
+    ]
+}
+
+/// `SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE` of the
+/// session.
+fn re_authentication_attribute() -> Step {
+    session_get("_security.re_authentication_attribute")
+}
+
+#[test]
+fn testAnOutdatedAuthenticationStartsAReAuthenticationOnTheLoginForm() {
+    let mut steps = outdated();
+    steps.extend([
+        re_authentication_attribute(),
+        session_get("_security.default.target_path"),
+        Step::FollowRedirect,
+        form_value("login", "_username"),
+    ]);
+    let outcomes = scenario(
+        CLASS,
+        "testAnOutdatedAuthenticationStartsAReAuthenticationOnTheLoginForm",
+        "re_authentication.yml",
+        steps,
+    );
+    let [_, denied, attribute, target_path, _, username] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_redirect(denied, "/login");
+    assert_eq!("IS_AUTHENTICATED_RECENTLY", text(attribute));
+    assert_eq!("http://localhost/protected_resource", text(target_path));
+    // the form only has the password left to ask for
+    assert_eq!("johannes", text(username));
+}
+
+#[test]
+fn testAReAuthenticationSendsTheUserBackToTheDeniedResource() {
+    let mut steps = outdated();
+    steps.extend([
+        Step::FollowRedirect,
+        Step::Submit("login", johannes()),
+        Step::FollowRedirect,
+        re_authentication_attribute(),
+    ]);
+    let outcomes = scenario(
+        CLASS,
+        "testAReAuthenticationSendsTheUserBackToTheDeniedResource",
+        "re_authentication.yml",
+        steps,
+    );
+    let [_, _, _, login, resource, attribute] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_redirect(login, "/protected_resource");
+    assert_eq!(200, resource.status());
+    assert_eq!(&Outcome::None, attribute);
+}
+
+#[test]
+fn testTheTargetPathOfTheLoginFormWinsOverTheDeniedResource() {
+    let mut fields = johannes();
+    fields.insert("_target_path", Value::from("/profile"));
+    let mut steps = outdated();
+    steps.extend([Step::FollowRedirect, Step::Submit("login", fields)]);
+    let outcomes = scenario(
+        CLASS,
+        "testTheTargetPathOfTheLoginFormWinsOverTheDeniedResource",
+        "re_authentication.yml",
+        steps,
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_redirect(last, "/profile");
+}
+
+#[rstest]
+#[case::fully(
+    "testARememberedUserConfirmsTheirPasswordToReachADeniedResource fully",
+    "/profile",
+    "IS_AUTHENTICATED_FULLY"
+)]
+#[case::recently(
+    "testARememberedUserConfirmsTheirPasswordToReachADeniedResource recently",
+    "/protected_resource",
+    "IS_AUTHENTICATED_RECENTLY"
+)]
+fn testARememberedUserConfirmsTheirPasswordToReachADeniedResource(
+    #[case] name: &str,
+    #[case] path: &'static str,
+    #[case] attribute: &str,
+) {
+    let mut steps = login(johannes());
+    steps.extend([
+        Step::Expire("MOCKSESSID"),
+        get(path),
+        token_class(),
+        re_authentication_attribute(),
+        Step::FollowRedirect,
+        form_value("login", "_username"),
+        Step::Submit("login", php_array!["_password" => "test"]),
+        Step::FollowRedirect,
+        token_class(),
+    ]);
+    let outcomes = scenario_configs(name, &["re_authentication.yml", "remember_me.yml"], steps);
+    let [
+        _,
+        _,
+        _,
+        denied,
+        remembered,
+        required,
+        _,
+        username,
+        confirmed,
+        resource,
+        class,
+    ] = outcomes.as_slice()
+    else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_redirect(denied, "/login");
+    assert_eq!(
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\RememberMeToken",
+        text(remembered)
+    );
+    assert_eq!(attribute, text(required));
+    assert_eq!("johannes", text(username));
+    assert_redirect(confirmed, path);
+    assert_eq!(200, resource.status());
+    assert_eq!(
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken",
+        text(class)
+    );
+}
+
+#[test]
+fn testLoginThrottlingDispatchesRateLimitExceededEvent() {
+    let mut steps = Vec::new();
+    for password in ["wrong", "also_wrong"] {
+        steps.extend(login(
+            php_array!["_username" => "johannes", "_password" => password],
+        ));
+    }
+    steps.push(with(|client| {
+        let collector = service(client, "app.rate_limit_exceeded_collector");
+        let collector = callable_of(&collector).expect("the collector");
+        let events = collector
+            .downcast_ref::<RateLimitExceededCollector>()
+            .expect("the collector")
+            .events();
+        let (limiter, key, accepted) = events.first().expect("an event");
+        Outcome::Texts(vec![
+            events.len().to_string(),
+            limiter.clone().unwrap_or_default(),
+            key.clone().unwrap_or_else(|| "NULL".to_owned()),
+            accepted.to_string(),
+        ])
+    }));
+    let outcomes = scenario(
+        CLASS,
+        "testLoginThrottlingDispatchesRateLimitExceededEvent",
+        "login_throttling.yml",
+        steps,
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(
+        &Outcome::Texts(vec![
+            "1".to_owned(),
+            "security.login_throttling.default.limiter".to_owned(),
+            "NULL".to_owned(),
+            "false".to_owned(),
+        ]),
+        last
     );
 }

@@ -2462,7 +2462,21 @@ built, where PHP creates them at the first use. Not possible in Rust, and
 `n/a`: the serialized dump of the container, the cache warmer of compiled
 expressions, and the tests of PHP's garbage collector. One test stays
 pending: the Redis session handler that closes its connection at the
-kernel's shutdown. Not done: SecurityBundle, which stays on 8.1.
+kernel's shutdown.
+
+2026-12-28: symfony/security-bundle is on 8.2.2, the last package of the move
+to Symfony 8.2. New: the `oidc_login` authenticator with its controllers,
+routes, back-channel logout and `oidc` user provider; the `dpop`,
+`resource_metadata` and scope support of `access_token`; the `switch_user`
+path with its CSRF token; `re_authentication_entry_point`,
+`user_checker_on_refresh`, `entry_point_path` and the firewall listener order
+constraints; `debug:roles`; the compiled access control expressions at
+warm-up (parsed, not written as PHP); `security.route_loader`. An
+application's value resolver that is also an event subscriber is made a
+service with `SubscribingValueResolver` of symfony-http-kernel. The support
+for the 8.1 service definitions of the messenger, login throttling and
+remember-me signature services is gone. Not possible at run time:
+`security:oidc:generate-token` has no container constructor yet.
 
 ### Console extraction (November 27)
 

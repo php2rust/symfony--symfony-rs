@@ -23,6 +23,8 @@ use symfony_security_core::Error;
 use symfony_security_http::http_utils::{RouterInterface, UrlGenerator, UrlMatcher};
 use symfony_security_http::login_link::login_link_handler::LoginLinkUrlGenerator;
 
+use crate::data_collector::LinkMatcher;
+
 /// A router service.
 pub struct Router(pub Value);
 
@@ -219,6 +221,29 @@ impl LoginLinkUrlGenerator for Router {
             object.with_mut(|current| *current = context);
         } else {
             let _ = self.call("setContext", &[RequestContextObject::value(context)]);
+        }
+    }
+}
+
+/// The exceptions of the Routing component
+/// (`Symfony\Component\Routing\Exception\ExceptionInterface`).
+const ROUTING_EXCEPTIONS: &str = "Symfony\\Component\\Routing\\Exception\\";
+
+impl LinkMatcher for Router {
+    fn get_context(&self) -> RequestContext {
+        LoginLinkUrlGenerator::get_context(self)
+    }
+
+    fn set_context(&self, context: RequestContext) {
+        LoginLinkUrlGenerator::set_context(self, context);
+    }
+
+    fn match_path(&self, path_info: &[u8]) -> Result<bool, Throwable> {
+        match self.call("match", &[Value::String(PhpString::from(path_info))]) {
+            Some(Ok(_)) => Ok(true),
+            Some(Err(thrown)) if thrown.class.starts_with(ROUTING_EXCEPTIONS) => Ok(false),
+            Some(Err(thrown)) => Err(Arc::new(Error::thrown(thrown)) as Throwable),
+            None => Ok(false),
         }
     }
 }

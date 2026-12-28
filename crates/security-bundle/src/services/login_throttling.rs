@@ -6,7 +6,6 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_foundation::rate_limiter::RequestRateLimiterInterface;
@@ -64,7 +63,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(limiter),
         ))
     });
-    // `new LoginThrottlingListener($requestStack, $limiter, $stateless = true)`.
+    // `new LoginThrottlingListener($requestStack, $limiter, $limiterName =
+    // null, $stateless = true)`.
     add(registry, login_throttling_listener::CLASS, |arguments| {
         let class = login_throttling_listener::CLASS;
         let given = argument(arguments, 0, "requestStack");
@@ -85,16 +85,15 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             REQUEST_RATE_LIMITER_INTERFACE,
             ServiceObject::<dyn RequestRateLimiterInterface>::of,
         )?;
-        let stateless = match argument(arguments, 2, "stateless") {
-            Value::Null => true,
-            stateless => stateless.is_truthy(),
-        };
+        let limiter_name = string(arguments, 2, "limiterName");
+        let stateless = argument(arguments, 3, "stateless");
+        let stateless = stateless.is_null() || stateless.is_truthy();
         Ok(subscriber(
             Arc::new(LoginThrottlingListener::new(
                 stack,
                 limiter,
                 stateless,
-                string(arguments, 3, "limiterName"),
+                limiter_name,
             )),
             &[],
         ))

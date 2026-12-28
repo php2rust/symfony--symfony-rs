@@ -25,6 +25,7 @@ use symfony_security_http::access_token::{
 use symfony_security_http::authenticator::access_token_authenticator::AccessTokenAuthenticator;
 
 use super::authenticators::{arc, authenticator, failure_handler_of, success_handler_of};
+use super::authorization::{SENDER_CONSTRAINT_INTERFACE, sender_constraint_of};
 use super::object::ServiceObject;
 use super::{add, iterable, optional, required, string, type_error, user_provider_of};
 
@@ -69,11 +70,18 @@ pub fn handler_value(class: &str, handler: Arc<dyn AccessTokenHandlerInterface>)
     ServiceObject::value(class, &[HANDLER_INTERFACE], handler)
 }
 
-/// The access token handler a value holds.
+/// The access token handler a value holds (a lazy service too).
 pub fn handler_of(value: &Value) -> Option<Arc<dyn AccessTokenHandlerInterface>> {
+    super::lazy_handlers::access_token_handler(value, real_handler_of)
+}
+
+/// The access token handler a value that is no proxy holds.
+fn real_handler_of(value: &Value) -> Option<Arc<dyn AccessTokenHandlerInterface>> {
     let handler = ServiceObject::<dyn AccessTokenHandlerInterface>::of(value);
     #[cfg(feature = "oidc")]
-    let handler = handler.or_else(|| super::oidc::handler_of(value));
+    let handler = handler
+        .or_else(|| super::oidc::handler_of(value))
+        .or_else(|| super::token_handlers::handler_of(value));
     handler
 }
 
@@ -83,6 +91,10 @@ fn string_or(arguments: &PhpArray, position: i64, name: &str, default: &str) -> 
 }
 
 /// Registers the constructors.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one constructor per class, as the service files list them"
+)]
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     add(registry, HEADER_EXTRACTOR, |arguments| {
         let extractor = HeaderAccessTokenExtractor::new(
@@ -165,6 +177,14 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             failure_handler_of,
         )?;
         let realm = string(arguments, 5, "realm");
+        let constraint = optional(
+            arguments,
+            class,
+            7,
+            "senderConstraint",
+            SENDER_CONSTRAINT_INTERFACE,
+            sender_constraint_of,
+        )?;
         Ok(authenticator(&arc(AccessTokenAuthenticator::new(
             handler,
             extractor,
@@ -172,7 +192,9 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             success,
             failure,
             realm.as_deref(),
-        ))))
+        )
+        .with_resource_metadata_uri(string(arguments, 6, "resourceMetadataUri").as_deref())
+        .with_sender_constraint(constraint))))
     });
     #[cfg(feature = "http-client")]
     cas::register_classes(registry);

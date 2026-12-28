@@ -17,6 +17,7 @@ use symfony_security_http::remember_me::{RememberMeDetails, RememberMeHandlerInt
 
 use crate::security::FirewallMap;
 use crate::security::firewall_aware::FirewallAware;
+use crate::services::lazy_handlers;
 use crate::services::object::ServiceObject;
 
 /// `FirewallAwareRememberMeHandler::FIREWALL_OPTION`.
@@ -64,7 +65,7 @@ impl FirewallAwareRememberMeHandler {
 
 /// The remember-me handler a value holds.
 pub fn remember_me_handler_of(value: &Value) -> Option<Arc<dyn RememberMeHandlerInterface>> {
-    ServiceObject::<dyn RememberMeHandlerInterface>::of(value)
+    lazy_handlers::remember_me_handler(value, ServiceObject::<dyn RememberMeHandlerInterface>::of)
 }
 
 /// What the firewall map or the locator threw, as a security error.

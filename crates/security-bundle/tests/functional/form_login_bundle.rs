@@ -8,7 +8,7 @@
 //! (`tests/fixtures/form_login`, copies of the bundle's views and of
 //! `app/templates/base.html.twig`).
 //!
-//! Upstream: symfony/security-bundle Tests/Functional/Bundle/FormLoginBundle/FormLoginBundle.php Tests/Functional/Bundle/FormLoginBundle/Controller/LoginController.php Tests/Functional/Bundle/FormLoginBundle/Controller/LocalizedController.php Tests/Functional/Bundle/FormLoginBundle/DependencyInjection/FormLoginExtension.php Tests/Functional/Bundle/FormLoginBundle/Security/LocalizedFormFailureHandler.php Tests/Functional/Bundle/RequestTrackerBundle/RequestTrackerBundle.php Tests/Functional/Bundle/RequestTrackerBundle/DependencyInjection/RequestTrackerExtension.php Tests/Functional/Bundle/RequestTrackerBundle/EventSubscriber/RequestTrackerSubscriber.php
+//! Upstream: symfony/security-bundle Tests/Functional/Bundle/FormLoginBundle/FormLoginBundle.php Tests/Functional/Bundle/FormLoginBundle/Controller/LoginController.php Tests/Functional/Bundle/FormLoginBundle/Controller/LocalizedController.php Tests/Functional/Bundle/FormLoginBundle/DependencyInjection/FormLoginExtension.php Tests/Functional/Bundle/FormLoginBundle/Security/LocalizedFormFailureHandler.php Tests/Functional/Bundle/FormLoginBundle/EventListener/RateLimitExceededCollector.php Tests/Functional/Bundle/RequestTrackerBundle/RequestTrackerBundle.php Tests/Functional/Bundle/RequestTrackerBundle/DependencyInjection/RequestTrackerExtension.php Tests/Functional/Bundle/RequestTrackerBundle/EventSubscriber/RequestTrackerSubscriber.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -34,6 +34,7 @@ use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program::Program;
 use symfony_http_kernel::services::arc_of;
+use symfony_rate_limiter::RateLimitExceededEvent;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_bundle::services::router::Router;
@@ -216,6 +217,56 @@ impl Callable for RequestTrackerSubscriber {
     }
 }
 
+/// `RateLimitExceededCollector::class`.
+const RATE_LIMIT_EXCEEDED_COLLECTOR: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\Bundle\\FormLoginBundle\\EventListener\\RateLimitExceededCollector";
+
+/// The limiter's name, its key and whether the limit is accepted.
+pub type ExceededLimit = (Option<String>, Option<String>, bool);
+
+/// `final class RateLimitExceededCollector`: `$events`, of each its
+/// limiter's name, its key and whether the limit is accepted.
+#[derive(Default)]
+pub struct RateLimitExceededCollector {
+    events: Mutex<Vec<ExceededLimit>>,
+}
+
+impl RateLimitExceededCollector {
+    /// `$events`.
+    pub fn events(&self) -> Vec<ExceededLimit> {
+        self.events
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Callable for RateLimitExceededCollector {
+    fn class(&self) -> &'static str {
+        RATE_LIMIT_EXCEEDED_COLLECTOR
+    }
+
+    /// `onRateLimitExceeded(RateLimitExceededEvent $event)`.
+    fn call(
+        &self,
+        _method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> Result<(), symfony_event_dispatcher::Throwable> {
+        if let Some(event) = event.downcast_mut::<RateLimitExceededEvent>() {
+            self.events
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push((
+                    event.get_limiter_name().map(str::to_owned),
+                    event.get_key().map(str::to_owned),
+                    event.get_rate_limit().is_accepted(),
+                ));
+        }
+        Ok(())
+    }
+}
+
 /// A controller service: its class and the container (the subscriber's
 /// locator) it was made with.
 #[derive(Debug)]
@@ -266,20 +317,25 @@ pub(super) fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<
     }
 }
 
+/// `$this->container->get($id)`.
+fn service(this: &Value, id: &str) -> Result<Value, Throwable> {
+    let controller = this
+        .as_object()
+        .and_then(|o| o.downcast_ref::<ControllerService>())
+        .ok_or_else(|| PhpException::new(PhpClass::Error, "Not a controller.").throwable())?;
+    match arc_of::<ServiceLocator>(&controller.container) {
+        Some(locator) => locator.get(id).map_err(|e| Arc::new(e) as Throwable),
+        None => call(&controller.container, "get", &[Value::from(id)]),
+    }
+}
+
 /// `$this->container->get('twig')->render($name, $context)`.
 pub(super) fn render(
     this: &Value,
     name: &str,
     context: PhpArray,
 ) -> Result<ControllerResult, Throwable> {
-    let service = this
-        .as_object()
-        .and_then(|o| o.downcast_ref::<ControllerService>())
-        .ok_or_else(|| PhpException::new(PhpClass::Error, "Not a controller.").throwable())?;
-    let twig = match arc_of::<ServiceLocator>(&service.container) {
-        Some(locator) => locator.get("twig").map_err(|e| Arc::new(e) as Throwable)?,
-        None => call(&service.container, "get", &[Value::from("twig")])?,
-    };
+    let twig = service(this, "twig")?;
     let page = call(&twig, "render", &[Value::from(name), Value::Array(context)])?;
     response(&page, 200)
 }
@@ -341,7 +397,34 @@ fn runtime(message: &str) -> Throwable {
     PhpException::new(PhpClass::RuntimeException, message).throwable()
 }
 
+/// An action of `LoginController` that renders a page without variables.
+fn page(method: &str, template: &'static str) -> Method {
+    action(LOGIN_CONTROLLER, method, Vec::new(), move |this, _| {
+        render(this, template, PhpArray::new())
+    })
+}
+
+/// `impersonationFormAction()`: the page with a CSRF token of the
+/// `switch_user` id.
+fn impersonation_form(this: &Value) -> Result<ControllerResult, Throwable> {
+    let token = call(
+        &service(this, "csrf")?,
+        "getToken",
+        &[Value::from("switch_user")],
+    )?;
+    let token = call(&token, "getValue", &[])?;
+    render(
+        this,
+        "@FormLogin/Login/impersonate.html.twig",
+        php_array!["csrf_token" => token],
+    )
+}
+
 /// The program the controllers are.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one entry per action of the two controllers"
+)]
 pub fn program() -> Program {
     let request = || Parameter::new("request").typed(REQUEST);
     let user = || Parameter::new("user").typed(USER_INTERFACE);
@@ -366,6 +449,32 @@ pub fn program() -> Program {
                     php_array!["user" => user],
                 )
             },
+        ))
+        .with_method(page(
+            "logoutFormAction",
+            "@FormLogin/Login/logout_form.html.twig",
+        ))
+        .with_method(page(
+            "logoutButtonAction",
+            "@FormLogin/Login/logout_button.html.twig",
+        ))
+        .with_method(page(
+            "impersonationLinkAction",
+            "@FormLogin/Login/impersonation_link.html.twig",
+        ))
+        .with_method(page(
+            "impersonationFormHelperAction",
+            "@FormLogin/Login/impersonation_form.html.twig",
+        ))
+        .with_method(page(
+            "impersonationButtonAction",
+            "@FormLogin/Login/impersonation_button.html.twig",
+        ))
+        .with_method(action(
+            LOGIN_CONTROLLER,
+            "impersonationFormAction",
+            Vec::new(),
+            |this, _| impersonation_form(this),
         ))
         // `loginCheckAction()`: `new Response('', 400)`.
         .with_method(action(
@@ -473,6 +582,11 @@ pub fn register_services(registry: &mut Classes) {
             },
         ));
     }
+    registry.add_implementation(
+        ClassMetadata::class(RATE_LIMIT_EXCEEDED_COLLECTOR).with_constructor(|_| {
+            Ok(CallableObject::new(Arc::new(RateLimitExceededCollector::default())).into_value())
+        }),
+    );
     // `new LocalizedFormFailureHandler(RouterInterface $router)`.
     registry.add_implementation(
         ClassMetadata::class(LOCALIZED_FORM_FAILURE_HANDLER).with_constructor(|arguments| {

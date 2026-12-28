@@ -9029,6 +9029,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "serde_json",
+ "sha2 0.11.3",
  "symfony-browser-kit",
  "symfony-bundle-test",
  "symfony-cache",
@@ -9053,8 +9054,10 @@ dependencies = [
  "symfony-security-core",
  "symfony-security-csrf",
  "symfony-security-http",
+ "symfony-serializer",
  "symfony-twig-bridge",
  "symfony-twig-bundle",
+ "symfony-type-info",
  "symfony-validator",
 ]
 
@@ -9937,6 +9940,8 @@ dependencies = [
  "symfony-routing",
  "symfony-security-bundle",
  "symfony-security-core",
+ "symfony-security-csrf",
+ "symfony-security-http",
  "symfony-serializer",
  "symfony-translation",
  "symfony-twig-bridge",

@@ -510,6 +510,9 @@ impl ValueResolverObject {
         if let Some(resolver) = callable.downcast_ref::<RateLimitValueResolver>() {
             return Some(Arc::new(resolver.clone()));
         }
+        if let Some(resolver) = callable.downcast_ref::<SubscribingValueResolver>() {
+            return Some(Arc::clone(&resolver.resolver));
+        }
         callable
             .downcast_ref::<UnportedRequestPayloadValueResolver>()
             .map(|resolver| Arc::new(*resolver) as Arc<dyn ValueResolverInterface>)
@@ -531,6 +534,54 @@ impl PhpObject for ValueResolverObject {
             || class.eq_ignore_ascii_case(
                 "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface",
             )
+    }
+}
+
+/// An application's value resolver that is also an event subscriber, such
+/// as one that decorates `argument_resolver.request_payload`: as a
+/// service it is `CallableObject::subscriber(Arc::new(SubscribingValueResolver::new(...)))`.
+pub struct SubscribingValueResolver {
+    resolver: Arc<dyn ValueResolverInterface>,
+    subscriber: Arc<dyn EventSubscriber>,
+}
+
+impl SubscribingValueResolver {
+    /// The two sides of `resolver`.
+    pub fn new<R: ValueResolverInterface + EventSubscriber + 'static>(resolver: Arc<R>) -> Self {
+        Self {
+            resolver: Arc::clone(&resolver) as Arc<dyn ValueResolverInterface>,
+            subscriber: resolver,
+        }
+    }
+}
+
+impl std::fmt::Debug for SubscribingValueResolver {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("SubscribingValueResolver")
+            .field(&self.resolver.class())
+            .finish()
+    }
+}
+
+impl symfony_event_dispatcher::Callable for SubscribingValueResolver {
+    fn class(&self) -> &'static str {
+        self.subscriber.class()
+    }
+
+    fn call(
+        &self,
+        method: &str,
+        event: &mut dyn symfony_event_dispatcher::EventObject,
+        event_name: &str,
+        dispatcher: &dyn symfony_event_dispatcher::EventDispatcherInterface,
+    ) -> std::result::Result<(), symfony_event_dispatcher::Throwable> {
+        self.subscriber.call(method, event, event_name, dispatcher)
+    }
+}
+
+impl EventSubscriber for SubscribingValueResolver {
+    fn subscribed_events(&self) -> Vec<(&'static str, symfony_event_dispatcher::Subscription)> {
+        self.subscriber.subscribed_events()
     }
 }
 
@@ -1782,9 +1833,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         controller_attributes_listener::CLASS,
         |arguments| {
-            Ok(subscriber(ControllerAttributesListener::new(
-                attributes_by_event(&argument(arguments, 0, "attributesWithListenersByEvent")),
-            )))
+            Ok(subscriber(
+                ControllerAttributesListener::with_expression_language(
+                    attributes_by_event(&argument(arguments, 0, "attributesWithListenersByEvent")),
+                    ExpressionLanguageObject::created(&argument(
+                        arguments,
+                        1,
+                        "expressionLanguage",
+                    ))?,
+                ),
+            ))
         },
     );
 

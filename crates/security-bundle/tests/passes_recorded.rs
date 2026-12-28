@@ -11,7 +11,10 @@ use std::sync::{Arc, LazyLock};
 use php_value::PhpArray;
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::{ContainerBuilder, recorded_classes};
+use symfony_dependency_injection::{ClassMetadata, ContainerBuilder, recorded_classes};
+use symfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
+    HTTP_CLIENT_INTERFACE, JOSE_ALGORITHM,
+};
 
 static DATA: LazyLock<Json> = LazyLock::new(|| {
     let text = std::fs::read_to_string(concat!(
@@ -22,8 +25,15 @@ static DATA: LazyLock<Json> = LazyLock::new(|| {
     serde_json::from_str(&text).expect("JSON")
 });
 
-static CLASSES: LazyLock<Arc<ClassRegistry>> =
-    LazyLock::new(|| Arc::new(recorded_classes::registry(&DATA["classes"], "vendor:/")));
+static CLASSES: LazyLock<Arc<ClassRegistry>> = LazyLock::new(|| {
+    let mut classes = recorded_classes::registry(&DATA["classes"], "vendor:/");
+    // packages of the bundle's tests that the recording's installation
+    // does not have
+    for class in [HTTP_CLIENT_INTERFACE, JOSE_ALGORITHM] {
+        classes.add_class(ClassMetadata::interface(class));
+    }
+    Arc::new(classes)
+});
 
 /// `new ContainerBuilder()` as PHP's autoloader sees the classes, with
 /// symfony/security-bundle installed (the tree's `docUrl()`).

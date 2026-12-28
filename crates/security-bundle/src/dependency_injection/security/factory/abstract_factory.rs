@@ -15,6 +15,8 @@ use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 
+use crate::dependency_injection::security_extension::ref_value;
+
 /// `abstract class AbstractFactory`: its `$options`,
 /// `$defaultSuccessHandlerOptions` and `$defaultFailureHandlerOptions`.
 #[derive(Debug, Clone)]
@@ -44,6 +46,8 @@ impl Default for AbstractFactory {
                 "failure_forward" => false,
                 "login_path" => "/login",
                 "failure_path_parameter" => "_failure_path",
+                "use_referer" => false,
+                "always_use_default_target_path" => false,
             ],
         }
     }
@@ -121,13 +125,17 @@ impl AbstractFactory {
 
         builder
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .end()
             .boolean_node("remember_me")?
             .default_true()?
+            .set_deprecated("symfony/security-bundle", "8.2", "Setting the \"%path%.%node%\" configuration option has no effect and is deprecated. It will be removed in Symfony 9.0.")
             .end()
             .scalar_node("success_handler")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("failure_handler")?
+            .resolves_at_compile_time(true)
             .end();
 
         let mut defaults = self.options.clone();
@@ -144,9 +152,13 @@ impl AbstractFactory {
             if let Value::Bool(_) = default {
                 builder
                     .boolean_node(&name)?
+                    .resolves_at_compile_time("use_forward" == name)
                     .default_value(default.clone())?;
             } else {
-                builder.scalar_node(&name)?.default_value(default.clone())?;
+                builder
+                    .scalar_node(&name)?
+                    .resolves_at_compile_time("check_path" == name)
+                    .default_value(default.clone())?;
             }
         }
         Ok(())
@@ -172,7 +184,7 @@ impl AbstractFactory {
                 &success_handler_id,
                 Definition::child("security.authentication.custom_success_handler"),
             )?;
-            definition.replace_argument(0, Definition::child(&success_handler))?;
+            definition.replace_argument(0, ref_value(&success_handler))?;
             definition.replace_argument(1, Value::Array(options))?;
             definition.replace_argument(2, Value::from(id))?;
         } else {
@@ -199,6 +211,7 @@ impl AbstractFactory {
         id: &str,
         config: &PhpArray,
     ) -> Result<String> {
+        let firewall_name = id;
         let id = Self::get_failure_handler_id(key, id);
         let options = intersect_key(config, &self.default_failure_handler_options);
 
@@ -207,7 +220,7 @@ impl AbstractFactory {
                 &id,
                 Definition::child("security.authentication.custom_failure_handler"),
             )?;
-            definition.replace_argument(0, Definition::child(&failure_handler))?;
+            definition.replace_argument(0, ref_value(&failure_handler))?;
             definition.replace_argument(1, Value::Array(options))?;
         } else {
             let definition = container.set_definition(
@@ -215,6 +228,7 @@ impl AbstractFactory {
                 Definition::child("security.authentication.failure_handler"),
             )?;
             definition.add_method_call("setOptions", php_array![options], false)?;
+            definition.replace_argument(4, Value::from(firewall_name))?;
         }
 
         Ok(id)

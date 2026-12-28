@@ -11,17 +11,19 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_http_kernel::profiler::services::{
-    LATE_COLLECTOR, collector_value, register_collector_class,
+    LATE_COLLECTOR, collector_of, collector_value, register_collector_class,
 };
 use symfony_http_kernel::services::argument;
 use symfony_security_core::authorization::TraceableAccessDecisionManager;
+use symfony_security_http::impersonate::ImpersonateUrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
 
 use super::expression::role_hierarchy_of;
 use super::object::ServiceObject;
-use super::{add, token_storage_of};
+use super::{add, router, subscriber, token_storage_of, type_error};
+use crate::data_collector::event_listener::SecurityDataCollectorListener;
 use crate::data_collector::security_data_collector::{
-    SecurityDataCollector, TraceableAccessDecisions,
+    LinkMatcher, SecurityDataCollector, TraceableAccessDecisions,
 };
 use crate::debug::TraceableFirewallListener;
 use crate::event_listener::firewall_listener::Map;
@@ -38,7 +40,8 @@ fn traceable_firewall_listener_of(value: &Value) -> Option<Arc<TraceableFirewall
 
 /// `new SecurityDataCollector($tokenStorage, $roleHierarchy,
 /// $logoutUrlGenerator, $accessDecisionManager, $firewallMap,
-/// $firewall)`: an argument this port cannot read as its type is taken
+/// $firewall, $impersonateUrlGenerator, $mermaidDumper, $urlMatcher,
+/// $csrfFieldAttr)`: an argument this port cannot read as its type is taken
 /// as `null` (a manager that is not traceable is what the collector
 /// reads as none).
 fn security_data_collector(arguments: &PhpArray) -> SecurityDataCollector {
@@ -56,6 +59,18 @@ fn security_data_collector(arguments: &PhpArray) -> SecurityDataCollector {
         manager,
         ServiceObject::<FirewallMap>::of(&argument(arguments, 4, "firewallMap")).map(Map::Bundle),
         traceable_firewall_listener_of(&argument(arguments, 5, "firewall")),
+    )
+    .with_impersonate_url_generator(ServiceObject::<ImpersonateUrlGenerator>::of(&argument(
+        arguments,
+        6,
+        "impersonateUrlGenerator",
+    )))
+    .with_url_matcher(
+        router(arguments, 8, "urlMatcher").map(|matcher| matcher as Arc<dyn LinkMatcher>),
+        argument(arguments, 9, "csrfFieldAttr")
+            .as_array()
+            .cloned()
+            .unwrap_or_default(),
     )
 }
 
@@ -75,4 +90,24 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             None,
         ))
     });
+    add(
+        registry,
+        SecurityDataCollectorListener::CLASS,
+        |arguments| {
+            let value = argument(arguments, 0, "dataCollector");
+            let collector = collector_of(&value).ok_or_else(|| {
+                type_error(
+                    SecurityDataCollectorListener::CLASS,
+                    0,
+                    "dataCollector",
+                    CLASS,
+                    &value,
+                )
+            })?;
+            Ok(subscriber(
+                Arc::new(SecurityDataCollectorListener::new(collector)),
+                &[],
+            ))
+        },
+    );
 }

@@ -48,7 +48,23 @@ pub const APP_KERNEL: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional
 
 /// The test classes PHP's recordings are of, by the file name of their
 /// recording.
-const RECORDINGS: [(&str, &str); 20] = [
+const RECORDINGS: [(&str, &str); 24] = [
+    (
+        "ExpressionLanguageProviderTest",
+        include_str!("../data/functional/ExpressionLanguageProviderTest.json"),
+    ),
+    (
+        "IsGrantedTest",
+        include_str!("../data/functional/IsGrantedTest.json"),
+    ),
+    (
+        "OidcBackChannelLogoutTest",
+        include_str!("../data/functional/OidcBackChannelLogoutTest.json"),
+    ),
+    (
+        "OidcLoginRouteLoaderTest",
+        include_str!("../data/functional/OidcLoginRouteLoaderTest.json"),
+    ),
     (
         "JsonLoginLdapTest",
         include_str!("../data/functional/JsonLoginLdapTest.json"),
@@ -314,6 +330,34 @@ fn platform(data: &Json) -> Platform {
     }
 }
 
+/// The classes of web-token/jwt-library that the bundle's services use,
+/// in the namespace `Jose\Component`.
+const JOSE_CLASSES: &[&str] = &[
+    "Core\\Algorithm",
+    "Core\\AlgorithmManager",
+    "Core\\AlgorithmManagerFactory",
+    "Core\\JWK",
+    "Core\\JWKSet",
+    "Encryption\\Algorithm\\ContentEncryption\\A128CBCHS256",
+    "Encryption\\Algorithm\\ContentEncryption\\A128GCM",
+    "Encryption\\Algorithm\\ContentEncryption\\A192CBCHS384",
+    "Encryption\\Algorithm\\ContentEncryption\\A192GCM",
+    "Encryption\\Algorithm\\ContentEncryption\\A256CBCHS512",
+    "Encryption\\Algorithm\\ContentEncryption\\A256GCM",
+    "Encryption\\Algorithm\\KeyEncryption\\ECDHES",
+    "Encryption\\Algorithm\\KeyEncryption\\ECDHSS",
+    "Encryption\\Algorithm\\KeyEncryption\\RSAOAEP",
+    "Signature\\Algorithm\\ES256",
+    "Signature\\Algorithm\\ES384",
+    "Signature\\Algorithm\\ES512",
+    "Signature\\Algorithm\\PS256",
+    "Signature\\Algorithm\\PS384",
+    "Signature\\Algorithm\\PS512",
+    "Signature\\Algorithm\\RS256",
+    "Signature\\Algorithm\\RS384",
+    "Signature\\Algorithm\\RS512",
+];
+
 /// The classes PHP declared, with the Rust constructors of the run-time
 /// classes and of the test bundles' services.
 fn classes(root: &str, data: &Json) -> ClassRegistry {
@@ -322,7 +366,19 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     let run_time_classes = symfony_framework_bundle::run_time_classes();
     registry.adopt_implementations(&run_time_classes);
     symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
-    registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
+    let security_classes = symfony_security_bundle::run_time_classes();
+    registry.adopt_implementations(&security_classes);
+    symfony_bundle_test::declare_later_classes(&mut registry, &security_classes);
+    // web-token/jwt-library is installed; PHP loads its classes only when
+    // the extension or a service needs them.
+    for class in JOSE_CLASSES {
+        let class = format!("Jose\\Component\\{class}");
+        if registry.class(&class).is_none()
+            && let Some(declared) = security_classes.class(&class)
+        {
+            registry.add_class((*declared).clone());
+        }
+    }
     let mut twig_bundle = ClassRegistry::new();
     symfony_twig_bundle::register_classes(&mut twig_bundle);
     symfony_twig_bundle::services::register_classes(&mut twig_bundle);

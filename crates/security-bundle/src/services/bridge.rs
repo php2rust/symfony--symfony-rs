@@ -31,6 +31,8 @@ use symfony_password_hasher::{
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_core::authorization::AuthorizationChecker;
 use symfony_security_core::validator::constraints::UserPasswordValidator;
+use symfony_security_csrf::values::{CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of};
+use symfony_security_http::http_utils::UrlGenerator;
 use symfony_security_http::impersonate::ImpersonateUrlGenerator;
 use symfony_security_http::impersonate::impersonate_url_generator::IMPERSONATE_URL_GENERATOR;
 use symfony_security_http::logout::LogoutUrlGenerator;
@@ -41,7 +43,7 @@ use symfony_validator::dependency_injection::services::ConstraintValidatorObject
 use twig::extension::Extension;
 
 use super::object::ServiceObject;
-use super::{FIREWALL_MAP, add, optional, required, token_storage_of, type_error};
+use super::{FIREWALL_MAP, add, optional, required, router, token_storage_of, type_error};
 use crate::security::FirewallMap;
 
 /// `PasswordHasherFactory::class`.
@@ -220,6 +222,10 @@ fn register_password_hashers(registry: &mut ClassRegistry) {
 }
 
 /// `security.impersonate_url_generator` and `templating_twig.php`.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one constructor per class, as the service files list them"
+)]
 fn register_twig(registry: &mut ClassRegistry) {
     add(registry, IMPERSONATE_URL_GENERATOR, |arguments| {
         let request_stack_value = argument(arguments, 0, "requestStack");
@@ -248,14 +254,25 @@ fn register_twig(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
             token_storage_of,
         )?;
+        let csrf_token_manager = optional(
+            arguments,
+            IMPERSONATE_URL_GENERATOR,
+            4,
+            "csrfTokenManager",
+            CSRF_TOKEN_MANAGER_INTERFACE,
+            token_manager_of,
+        )?;
         Ok(ServiceObject::value(
             IMPERSONATE_URL_GENERATOR,
             &[],
-            Arc::new(ImpersonateUrlGenerator::new(
-                request_stack,
-                map,
-                token_storage,
-            )),
+            Arc::new(
+                ImpersonateUrlGenerator::new(request_stack, map, token_storage)
+                    .with_url_generator(
+                        router(arguments, 3, "urlGenerator")
+                            .map(|router| router as Arc<dyn UrlGenerator>),
+                    )
+                    .with_csrf_token_manager(csrf_token_manager),
+            ),
         ))
     });
     add(registry, LogoutUrlExtension::CLASS, |arguments| {

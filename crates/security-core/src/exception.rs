@@ -194,6 +194,42 @@ impl Class {
         }
     }
 
+    /// The class of this component with this full name.
+    fn component_class(name: &str) -> Option<Self> {
+        [
+            Self::AccessDenied(Box::default()),
+            Self::AccountExpired,
+            Self::AccountStatus,
+            Self::Authentication,
+            Self::AuthenticationExpired,
+            Self::AuthenticationCredentialsNotFound,
+            Self::AuthenticationService,
+            Self::BadCredentials,
+            Self::CookieTheft,
+            Self::CredentialsExpired,
+            Self::ExpiredSignature,
+            Self::InvalidSignature,
+            Self::CustomUserMessageAccountStatus(Box::default()),
+            Self::CustomUserMessageAuthentication(Box::default()),
+            Self::Disabled,
+            Self::InsufficientAuthentication,
+            Self::InvalidArgument,
+            Self::InvalidCsrfToken,
+            Self::Locked,
+            Self::Logic,
+            Self::Logout,
+            Self::ProviderNotFound,
+            Self::Runtime,
+            Self::SessionUnavailable,
+            Self::TokenNotFound,
+            Self::TooManyLoginAttempts(None),
+            Self::UnsupportedUser,
+            Self::UserNotFound(None),
+        ]
+        .into_iter()
+        .find(|class| class.name() == name.trim_start_matches('\\'))
+    }
+
     /// The class and its parents: short names for this component's
     /// classes, `\`-prefixed names for PHP's.
     fn ancestry(&self) -> Vec<&'static str> {
@@ -205,7 +241,10 @@ impl Class {
             "\\Exception",
         ];
         let mut classes: Vec<&'static str> = match self {
-            Self::Php(thrown) => return php_ancestry(&thrown.class),
+            Self::Php(thrown) => {
+                return Self::component_class(&thrown.class)
+                    .map_or_else(|| php_ancestry(&thrown.class), |class| class.ancestry());
+            }
             Self::Subclass(subclass) => return subclass.parent.ancestry(),
             Self::AccessDenied(_)
             | Self::Logout

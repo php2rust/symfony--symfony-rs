@@ -8,31 +8,40 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DataCollector/SecurityDataCollectorTest.php
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use php_value::compare::loose_equals;
 use php_value::object::GenericObject;
-use php_value::{Handle, Key, PhpArray, Value};
+use php_value::{Handle, Key, PhpArray, Value, php_array};
 use rstest::rstest;
-use symfony_event_dispatcher::EventDispatcher;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
 use symfony_http_foundation::request::{Parameters, Request};
-use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
 use symfony_http_kernel::event::RequestEvent;
+use symfony_http_kernel::exception::{PhpClass, PhpException};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_security_bundle::data_collector::{SecurityDataCollector, TraceableAccessDecisions};
+use symfony_http_kernel::profiler::ProfiledCollector as _;
+use symfony_routing::request_context::RequestContext;
+use symfony_routing::route::Route;
+use symfony_routing::route_collection::RouteCollection;
+use symfony_security_bundle::data_collector::{
+    LinkMatcher, SecurityDataCollector, TraceableAccessDecisions,
+};
 use symfony_security_bundle::debug::TraceableFirewallListener;
 use symfony_security_bundle::dependency_injection::main_configuration::MainConfiguration;
+use symfony_security_bundle::event_listener::VoteListener;
 use symfony_security_bundle::event_listener::firewall_listener::Map;
 use symfony_security_bundle::security::{
     FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
     FirewallContextLocator, FirewallMap,
 };
 use symfony_security_core::Error;
+use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{
     SwitchUserToken, TokenRef, UsernamePasswordToken,
@@ -40,15 +49,25 @@ use symfony_security_core::authentication::token::{
 use symfony_security_core::authorization::traceable_access_decision_manager::{
     DecisionLog, VoterDetail,
 };
+use symfony_security_core::authorization::voter::authenticated_voter::AuthenticatedVoter;
+use symfony_security_core::authorization::voter::role_voter::RoleVoter;
 use symfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
 use symfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
+use symfony_security_core::authorization::{
+    AccessDecisionManager, AccessDecisionManagerInterface as _, TraceableAccessDecisionManager,
+};
 use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
 use symfony_security_core::user::{InMemoryUser, UserRef};
+use symfony_security_http::event::TokenDeauthenticatedEvent;
 use symfony_security_http::firewall::FirewallListenerInterface;
+use symfony_security_http::impersonate::{ImpersonateUrlGenerator, SwitchUserConfigs};
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_var_dumper::Data;
+
+use crate::definitions::item;
+use crate::routes::{self, Matcher, TokenManager};
 
 const USERNAME_PASSWORD_TOKEN: &str =
     "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken";
@@ -156,7 +175,6 @@ fn empty_firewall_map() -> Arc<FirewallMap> {
 fn traceable_firewall(map: &Arc<FirewallMap>) -> Arc<TraceableFirewallListener> {
     Arc::new(TraceableFirewallListener::new(
         Map::Bundle(Arc::clone(map)),
-        Arc::new(EventDispatcher::new()),
         Arc::new(LogoutUrlGenerator::new(None, None, None)),
     ))
 }
@@ -424,67 +442,6 @@ fn testCollectDoesNotTriggerLazyFirewallOnStatelessRequest(
     assert_eq!(
         expected_initialized,
         initialized.load(Ordering::SeqCst) == 1
-    );
-}
-
-#[rstest]
-#[case::path("/profile", "/profile?_switch_user=_exit")]
-#[case::double_slash("//example.com/profile", "/%2Fexample.com/profile?_switch_user=_exit")]
-#[case::backslash("/\\example.com/profile", "/%5Cexample.com/profile?_switch_user=_exit")]
-#[case::tab(
-    "/\t/example.com/profile",
-    "/\t%2Fexample.com/profile?_switch_user=_exit"
-)]
-#[case::line_break(
-    "/\r\n\\example.com/profile",
-    "/\r\n%5Cexample.com/profile?_switch_user=_exit"
-)]
-fn testCollectImpersonationExitPath(#[case] request_uri: &str, #[case] exit_path: &str) {
-    let admin_token = UsernamePasswordToken::new(
-        user("yceruto", &["ROLE_ADMIN"]),
-        "provider",
-        strings(&["ROLE_ADMIN"]),
-    )
-    .unwrap()
-    .into_ref();
-    let roles = ["ROLE_USER", "ROLE_PREVIOUS_ADMIN"];
-    let token = SwitchUserToken::new(
-        user("hhamon", &roles),
-        "provider",
-        strings(&roles),
-        admin_token,
-        None,
-    )
-    .unwrap()
-    .into_ref();
-    let config = FirewallConfig::new(
-        "dummy",
-        "security.user_checker.dummy",
-        FirewallConfigOptions {
-            switch_user: Some(php_value::php_array!["parameter" => "_switch_user"]),
-            ..FirewallConfigOptions::default()
-        },
-    );
-    let (_, map) = firewall_map(Vec::new(), Some(config));
-
-    let mut collector = collector(
-        Some(token_storage(Some(token))),
-        Some(role_hierarchy()),
-        None,
-        Some(Map::Bundle(map)),
-        None,
-    );
-    let request = Request::new(Parameters {
-        server: php_value::php_array!["REQUEST_URI" => request_uri],
-        ..Parameters::default()
-    })
-    .unwrap();
-    collector.collect(&request, &Response::default(), None);
-    LateDataCollectorInterface::late_collect(&mut collector);
-
-    assert_eq!(
-        Some(exit_path.to_owned()),
-        collector.get_impersonation_exit_path()
     );
 }
 
@@ -882,4 +839,704 @@ fn testGetVotersIfAccessDecisionManagerHasNoVoters() {
             .get_voters()
             .identical(&Value::Array(PhpArray::new()))
     );
+}
+
+const IN_MEMORY_USER_PROVIDER: &str =
+    "Symfony\\Component\\Security\\Core\\User\\InMemoryUserProvider";
+
+/// `new UsernamePasswordToken(new InMemoryUser('jane', 'password'),
+/// 'main', ['ROLE_USER'])`.
+fn jane() -> TokenRef {
+    UsernamePasswordToken::new(user("jane", &[]), "main", strings(&["ROLE_USER"]))
+        .unwrap()
+        .into_ref()
+}
+
+/// `new TokenDeauthenticatedEvent($token, new Request())`.
+fn deauthenticated() -> TokenDeauthenticatedEvent {
+    TokenDeauthenticatedEvent::new(jane(), Handle::new(request()))
+}
+
+/// The event with a reason and the in-memory user provider.
+fn deauthenticated_because(reason: &str) -> TokenDeauthenticatedEvent {
+    deauthenticated().with_reason(
+        Some(reason.to_owned()),
+        strings(&[IN_MEMORY_USER_PROVIDER]),
+        None,
+    )
+}
+
+/// `new SecurityDataCollector(new TokenStorage())`.
+fn enabled_collector() -> SecurityDataCollector {
+    collector(Some(token_storage(None)), None, None, None, None)
+}
+
+fn assert_identical(expected: PhpArray, actual: &Value) {
+    assert!(Value::Array(expected).identical(actual), "{actual:?}");
+}
+
+/// `unserialize(serialize($collector))`.
+fn unserialized(collector: &SecurityDataCollector) -> SecurityDataCollector {
+    SecurityDataCollector::unserialized(&collector.serialize())
+}
+
+#[test]
+fn testCollectDeauthentication() {
+    let mut collector = enabled_collector();
+    collector.collect_deauthentication(&deauthenticated_because("the user has changed"));
+    collector.collect(&request(), &Response::default(), None);
+
+    assert_identical(
+        php_array![
+            "reason" => "the user has changed",
+            "providers" => php_array![IN_MEMORY_USER_PROVIDER],
+            "user" => "jane",
+        ],
+        &collector.get_deauthentication(),
+    );
+}
+
+#[test]
+fn testDeauthenticationReachesEveryProfileOfTheRequest() {
+    let mut collector = enabled_collector();
+    collector.collect_deauthentication(&deauthenticated());
+
+    // a sub-request finishes before the main one, so it collects first
+    collector.collect(&request(), &Response::default(), None);
+    assert!(!collector.get_deauthentication().is_null());
+
+    collector.collect(&request(), &Response::default(), None);
+    assert!(!collector.get_deauthentication().is_null());
+}
+
+#[test]
+fn testResetClearsDeauthentication() {
+    let mut collector = enabled_collector();
+    collector.collect_deauthentication(&deauthenticated());
+    collector.reset();
+    collector.collect(&request(), &Response::default(), None);
+
+    assert!(collector.get_deauthentication().is_null());
+}
+
+#[test]
+fn testGetDeauthenticationAfterLateCollect() {
+    let reason = "the user could not be found by any user provider";
+    let mut collector = enabled_collector();
+    collector.collect_deauthentication(&deauthenticated_because(reason));
+    collector.collect(&request(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut collector);
+
+    assert_identical(
+        php_array![
+            "reason" => reason,
+            "providers" => php_array![IN_MEMORY_USER_PROVIDER],
+            "user" => "jane",
+        ],
+        &data_value(&collector.get_deauthentication(), true),
+    );
+}
+
+/// The token storage of the impersonated user `hhamon`.
+fn impersonated() -> Arc<dyn TokenStorageInterface> {
+    let admin_token = UsernamePasswordToken::new(
+        user("yceruto", &["ROLE_ADMIN"]),
+        "provider",
+        strings(&["ROLE_ADMIN"]),
+    )
+    .unwrap()
+    .into_ref();
+    let token = SwitchUserToken::new(
+        user("hhamon", &["ROLE_USER"]),
+        "provider",
+        strings(&["ROLE_USER"]),
+        admin_token,
+        None,
+    )
+    .unwrap()
+    .into_ref();
+    token_storage(Some(token))
+}
+
+/// The collector of the impersonated user on `/profile`, after it
+/// collected, with the routes of the URL generators, if there are any.
+fn collect_impersonation(path: &str, routes: Option<&RouteCollection>) -> SecurityDataCollector {
+    let token_storage = impersonated();
+    let config = FirewallConfig::new(
+        "dummy",
+        "security.user_checker.dummy",
+        FirewallConfigOptions {
+            switch_user: Some(php_array![
+                "parameter" => "_switch_user",
+                "path" => path,
+                "enable_csrf" => true,
+                "csrf_parameter" => "_csrf_token",
+                "csrf_token_id" => "switch_user",
+            ]),
+            ..FirewallConfigOptions::default()
+        },
+    );
+    let (_, firewall_map) = firewall_map(Vec::new(), Some(config));
+
+    let request = Handle::new(Request::create("/profile").unwrap());
+    let request_stack = RequestStack::default();
+    request_stack.push(request.clone());
+
+    let context = RequestContext::default();
+    let impersonate_url_generator = ImpersonateUrlGenerator::new(
+        request_stack,
+        Arc::clone(&firewall_map) as Arc<dyn SwitchUserConfigs>,
+        Arc::clone(&token_storage),
+    )
+    .with_url_generator(routes.map(|routes| routes::generator(routes, &context)))
+    .with_csrf_token_manager(Some(Arc::new(TokenManager::default())));
+
+    let mut collector = collector(
+        Some(token_storage),
+        None,
+        None,
+        Some(Map::Bundle(firewall_map)),
+        None,
+    )
+    .with_impersonate_url_generator(Some(Arc::new(impersonate_url_generator)));
+    if let Some(routes) = routes {
+        collector = collector.with_url_matcher(
+            Some(Matcher::new(routes, &context)),
+            php_array!["data-controller" => "csrf-protection"],
+        );
+    }
+    collector.collect_handle(&request, &mut Response::default(), None);
+    collector
+}
+
+#[test]
+fn testCollectImpersonationExitPathFromTheUrlGenerator() {
+    let collector = collect_impersonation("/switch-user", None);
+
+    assert_eq!(
+        Some("/switch-user?_switch_user=_exit&_csrf_token=T0K3N&_target_path=%2Fprofile"),
+        collector.get_impersonation_exit_path().as_deref()
+    );
+}
+
+/// `new Route($path)` with the methods.
+fn route(path: &str, methods: &[&str]) -> Route {
+    let mut route = Route::new(path).unwrap();
+    route.set_methods(methods.iter().copied());
+    route
+}
+
+/// A collection with the one route `app_logout`.
+fn logout_routes(route: Route) -> RouteCollection {
+    let mut routes = RouteCollection::default();
+    routes.add("app_logout", route, 0);
+    routes
+}
+
+/// `(new RequestContext())->setHost('app.example.com')`.
+fn app_context() -> RequestContext {
+    let mut context = RequestContext::default();
+    context.set_host("app.example.com");
+    context
+}
+
+/// `createLogoutCollector($logoutPath, $routes, $context, ...)`, after it
+/// collected.
+fn collect_logout_with(
+    logout_path: &str,
+    routes: &RouteCollection,
+    context: &RequestContext,
+    url_matcher: Option<Arc<dyn LinkMatcher>>,
+    csrf_field_attr: PhpArray,
+) -> SecurityDataCollector {
+    let token = UsernamePasswordToken::new(
+        user("hhamon", &["ROLE_USER"]),
+        "main",
+        strings(&["ROLE_USER"]),
+    )
+    .unwrap()
+    .into_ref();
+    let token_storage = token_storage(Some(token));
+
+    let mut request = Request::create("/profile").unwrap();
+    request.set_method(context.method().as_bytes());
+    let request = Handle::new(request);
+    let request_stack = RequestStack::default();
+    request_stack.push(request.clone());
+
+    let logout_url_generator = LogoutUrlGenerator::new(
+        Some(request_stack),
+        Some(routes::generator(routes, context)),
+        Some(Arc::clone(&token_storage)),
+    );
+    logout_url_generator.register_listener(
+        "main",
+        logout_path,
+        Some("logout"),
+        Some("_csrf_token"),
+        Some(Arc::new(TokenManager::default())),
+        None,
+    );
+
+    let mut collector = SecurityDataCollector::new(
+        Some(token_storage),
+        None,
+        Some(Arc::new(logout_url_generator)),
+        None,
+        None,
+        None,
+    )
+    .with_url_matcher(url_matcher, csrf_field_attr);
+    collector.collect_handle(&request, &mut Response::default(), None);
+    collector
+}
+
+/// The same with a real matcher and the default attributes.
+fn collect_logout(
+    logout_path: &str,
+    routes: &RouteCollection,
+    context: &RequestContext,
+) -> SecurityDataCollector {
+    collect_logout_with(
+        logout_path,
+        routes,
+        context,
+        Some(Matcher::new(routes, context)),
+        php_array!["data-controller" => "csrf-protection"],
+    )
+}
+
+fn logout_form() -> PhpArray {
+    php_array![
+        "action" => "/logout",
+        "fields" => php_array!["_csrf_token" => "T0K3N"],
+        "csrf_field" => "_csrf_token",
+        "csrf_field_attr" => php_array!["data-controller" => "csrf-protection"],
+    ]
+}
+
+fn assert_form(expected: Option<PhpArray>, actual: Option<PhpArray>) {
+    match (expected, actual) {
+        (None, None) => {}
+        (Some(expected), Some(actual)) => assert_identical(expected, &Value::Array(actual)),
+        (_, actual) => panic!("{actual:?}"),
+    }
+}
+
+/// `$collector->getLogoutForm()[$key]`.
+fn logout_form_item(collector: &SecurityDataCollector, key: &str) -> Value {
+    item(&collector.get_logout_form().unwrap(), key)
+}
+
+#[rstest]
+#[case::get_only(&["GET"], false)]
+#[case::post_only(&["POST"], true)]
+#[case::any_method(&[], false)]
+#[case::get_and_post(&["GET", "POST"], false)]
+#[case::post_and_delete(&["POST", "DELETE"], true)]
+#[case::delete_only(&["DELETE"], false)]
+#[case::head_only(&["HEAD"], false)]
+fn testCollectLogoutFormOnlyWhenTheLogoutRouteRejectsGet(
+    #[values("app_logout", "/logout")] logout_path: &str,
+    #[case] methods: &[&str],
+    #[case] expects_form: bool,
+) {
+    let routes = logout_routes(route("/logout", methods));
+    let mut context = RequestContext::default();
+    context.set_method("POST");
+    let matcher = Matcher::new(&routes, &context);
+
+    let mut collector = collect_logout_with(
+        logout_path,
+        &routes,
+        &context,
+        Some(Arc::clone(&matcher) as Arc<dyn LinkMatcher>),
+        php_array!["data-controller" => "csrf-protection"],
+    );
+
+    assert_eq!(
+        Some("/logout?_csrf_token=T0K3N"),
+        collector.get_logout_url().as_deref()
+    );
+    let expected = expects_form.then(logout_form);
+    assert_form(expected.clone(), collector.get_logout_form());
+    assert_eq!(b"POST", matcher.get_context().method().as_bytes());
+
+    LateDataCollectorInterface::late_collect(&mut collector);
+    assert_form(expected, unserialized(&collector).get_logout_form());
+}
+
+#[test]
+fn testCollectLogoutFormStripsTheBaseUrl() {
+    let routes = logout_routes(route("/logout", &["POST"]));
+    let mut context = RequestContext::default();
+    context.set_base_url("/index.php");
+
+    let collector = collect_logout("app_logout", &routes, &context);
+
+    assert_eq!(
+        Value::from("/index.php/logout"),
+        logout_form_item(&collector, "action")
+    );
+}
+
+/// The logout URL is a link, without a form.
+fn assert_only_link(url: &str, collector: &SecurityDataCollector) {
+    assert_eq!(Some(url), collector.get_logout_url().as_deref());
+    assert_form(None, collector.get_logout_form());
+}
+
+#[test]
+fn testCollectNoLogoutFormWithoutUrlMatcher() {
+    let collector = collect_logout_with(
+        "app_logout",
+        &logout_routes(route("/logout", &["POST"])),
+        &RequestContext::default(),
+        None,
+        php_array!["data-controller" => "csrf-protection"],
+    );
+
+    assert_only_link("/logout?_csrf_token=T0K3N", &collector);
+}
+
+#[test]
+fn testCollectNoLogoutFormWhenNoRouteMatchesTheLogoutPath() {
+    let collector = collect_logout(
+        "/logout",
+        &RouteCollection::default(),
+        &RequestContext::default(),
+    );
+
+    assert_only_link("/logout?_csrf_token=T0K3N", &collector);
+}
+
+#[test]
+fn testCollectLogoutFormWhenOnlyAPostRequestMatchesTheConditionOfTheLogoutRoute() {
+    let mut route = route("/logout", &[]);
+    route.set_condition("request.isMethod('POST')");
+
+    let collector = collect_logout(
+        "app_logout",
+        &logout_routes(route),
+        &RequestContext::default(),
+    );
+
+    assert_eq!(
+        Value::from("/logout"),
+        logout_form_item(&collector, "action")
+    );
+}
+
+/// `/logout` of `auth.example.com` for one method, and of
+/// `app.example.com` for another one.
+fn routes_of_two_hosts(auth_method: &str, app_method: &str) -> RouteCollection {
+    let mut auth = route("/logout", &[auth_method]);
+    auth.set_host("auth.example.com").expect("a host");
+    let mut app = route("/logout", &[app_method]);
+    app.set_host("app.example.com").expect("a host");
+    let mut routes = logout_routes(auth);
+    routes.add("app_other", app, 0);
+    routes
+}
+
+#[test]
+fn testCollectNoLogoutFormWhenTheGetOnlyLogoutRouteIsOnAnotherHost() {
+    let collector = collect_logout(
+        "app_logout",
+        &routes_of_two_hosts("GET", "POST"),
+        &app_context(),
+    );
+
+    assert_only_link("//auth.example.com/logout?_csrf_token=T0K3N", &collector);
+}
+
+#[test]
+fn testCollectLogoutFormWhenThePostOnlyLogoutRouteIsOnAnotherHost() {
+    let collector = collect_logout(
+        "app_logout",
+        &routes_of_two_hosts("POST", "GET"),
+        &app_context(),
+    );
+
+    assert_eq!(
+        Value::from("//auth.example.com/logout"),
+        logout_form_item(&collector, "action")
+    );
+}
+
+#[test]
+fn testCollectLogoutFormWhenThePostOnlyLogoutRouteRequiresAnotherScheme() {
+    let mut route = route("/logout", &["POST"]);
+    route.set_schemes(["https"]);
+
+    let collector = collect_logout("app_logout", &logout_routes(route), &app_context());
+
+    assert_eq!(
+        Value::from("https://app.example.com/logout"),
+        logout_form_item(&collector, "action")
+    );
+}
+
+#[test]
+fn testCollectNoLogoutFormWhenTheLogoutPathIsNotUnderTheBaseUrl() {
+    let mut context = RequestContext::default();
+    context.set_base_url("/app");
+
+    let collector = collect_logout(
+        "/abc/logout",
+        &logout_routes(route("/logout", &["POST"])),
+        &context,
+    );
+
+    assert_only_link("/abc/logout?_csrf_token=T0K3N", &collector);
+}
+
+#[test]
+fn testCollectLogoutFormWithCustomCsrfFieldAttributes() {
+    let routes = logout_routes(route("/logout", &["POST"]));
+    let context = RequestContext::default();
+
+    let collector = collect_logout_with(
+        "app_logout",
+        &routes,
+        &context,
+        Some(Matcher::new(&routes, &context)),
+        php_array!["data-csrf" => "on"],
+    );
+
+    assert_identical(
+        php_array!["data-csrf" => "on"],
+        &logout_form_item(&collector, "csrf_field_attr"),
+    );
+}
+
+#[test]
+fn testCollectLogoutFormWithoutCsrfProtection() {
+    let routes = logout_routes(route("/logout", &["POST"]));
+    let context = RequestContext::default();
+    let token = UsernamePasswordToken::new(
+        user("hhamon", &["ROLE_USER"]),
+        "main",
+        strings(&["ROLE_USER"]),
+    )
+    .unwrap()
+    .into_ref();
+    let token_storage = token_storage(Some(token));
+    let logout_url_generator = LogoutUrlGenerator::new(
+        None,
+        Some(routes::generator(&routes, &context)),
+        Some(Arc::clone(&token_storage)),
+    );
+    logout_url_generator.register_listener("main", "app_logout", None, None, None, None);
+
+    let mut collector = SecurityDataCollector::new(
+        Some(token_storage),
+        None,
+        Some(Arc::new(logout_url_generator)),
+        None,
+        None,
+        None,
+    )
+    .with_url_matcher(
+        Some(Matcher::new(&routes, &context)),
+        php_array!["data-controller" => "csrf-protection"],
+    );
+    collector.collect(&request(), &Response::default(), None);
+
+    assert_form(
+        Some(php_array![
+            "action" => "/logout",
+            "fields" => PhpArray::new(),
+            "csrf_field" => Value::Null,
+            "csrf_field_attr" => PhpArray::new(),
+        ]),
+        collector.get_logout_form(),
+    );
+}
+
+/// A matcher whose `match()` throws; it keeps the contexts that it gets.
+#[derive(Default)]
+struct FailingMatcher {
+    calls: Mutex<Vec<String>>,
+}
+
+impl LinkMatcher for FailingMatcher {
+    fn get_context(&self) -> RequestContext {
+        RequestContext::default()
+    }
+
+    fn set_context(&self, context: RequestContext) {
+        self.calls.lock().unwrap().push(format!(
+            "{} {}",
+            context.method().to_string_lossy(),
+            context.path_info().to_string_lossy()
+        ));
+    }
+
+    fn match_path(&self, _: &[u8]) -> Result<bool, symfony_http_kernel::exception::Throwable> {
+        Err(PhpException::new(PhpClass::RuntimeException, "Condition failed.").throwable())
+    }
+}
+
+#[test]
+fn testCollectRestoresTheRequestContextWhenTheUrlMatcherFails() {
+    let url_matcher = Arc::new(FailingMatcher::default());
+
+    let collector = collect_logout_with(
+        "app_logout",
+        &logout_routes(route("/logout", &["POST"])),
+        &RequestContext::default(),
+        Some(Arc::clone(&url_matcher) as Arc<dyn LinkMatcher>),
+        php_array!["data-controller" => "csrf-protection"],
+    );
+
+    // the second one is the original context
+    assert_eq!(
+        vec!["GET /logout".to_owned(), "GET /".to_owned()],
+        *url_matcher.calls.lock().unwrap()
+    );
+    assert_only_link("/logout?_csrf_token=T0K3N", &collector);
+}
+
+#[test]
+fn testGetLogoutFormFromAProfileWithoutIt() {
+    let collector = SecurityDataCollector::unserialized(&php_array!["data" => PhpArray::new()]);
+
+    assert_form(None, collector.get_logout_form());
+    assert_form(None, collector.get_impersonation_exit_form());
+}
+
+#[rstest]
+#[case::get_only(&["GET"], false)]
+#[case::post_only(&["POST"], true)]
+#[case::any_method(&[], false)]
+#[case::get_and_post(&["GET", "POST"], false)]
+#[case::delete_only(&["DELETE"], false)]
+fn testCollectImpersonationExitFormOnlyWhenTheSwitchUserRouteRejectsGet(
+    #[case] methods: &[&str],
+    #[case] expects_form: bool,
+) {
+    let mut routes = RouteCollection::default();
+    routes.add("app_switch_user", route("/switch-user", methods), 0);
+
+    let collector = collect_impersonation("app_switch_user", Some(&routes));
+
+    assert_eq!(
+        Some("/switch-user?_switch_user=_exit&_csrf_token=T0K3N&_target_path=%2Fprofile"),
+        collector.get_impersonation_exit_path().as_deref()
+    );
+    assert_form(
+        expects_form.then(|| {
+            php_array![
+                "action" => "/switch-user",
+                "fields" => php_array![
+                    "_switch_user" => "_exit",
+                    "_csrf_token" => "T0K3N",
+                    "_target_path" => "/profile",
+                ],
+                "csrf_field" => "_csrf_token",
+                "csrf_field_attr" => php_array!["data-controller" => "csrf-protection"],
+            ]
+        }),
+        collector.get_impersonation_exit_form(),
+    );
+}
+
+#[test]
+fn testLateCollectReportsTheDecisionsMadeBeforeCollect() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let traceable = |voter: Arc<dyn VoterInterface>| -> Box<dyn VoterInterface> {
+        Box::new(TraceableVoter::new(voter, dispatcher.clone()))
+    };
+    let access_decision_manager = Arc::new(TraceableAccessDecisionManager::new(Arc::new(
+        AccessDecisionManager::new(
+            vec![
+                traceable(Arc::new(RoleVoter::new("ROLE_"))),
+                traceable(Arc::new(AuthenticatedVoter::new(Box::new(
+                    AuthenticationTrustResolver::default(),
+                )))),
+            ],
+            None,
+        ),
+    )));
+    dispatcher
+        .add_subscriber(Arc::new(VoteListener::new(Arc::clone(
+            &access_decision_manager,
+        ))))
+        .unwrap();
+    let token = jane();
+
+    access_decision_manager
+        .decide(&token, &[Value::from("ROLE_USER")], &Value::Null, None)
+        .unwrap();
+
+    let mut data_collector = collector(
+        None,
+        None,
+        Some(Arc::clone(&access_decision_manager) as Arc<dyn TraceableAccessDecisions>),
+        None,
+        None,
+    );
+    data_collector.collect(&request(), &Response::default(), None);
+
+    access_decision_manager
+        .decide(
+            &token,
+            &[Value::from("IS_AUTHENTICATED")],
+            &Value::Null,
+            None,
+        )
+        .unwrap();
+
+    LateDataCollectorInterface::late_collect(&mut data_collector);
+
+    let role_voter =
+        php_array!["Symfony\\Component\\Security\\Core\\Authorization\\Voter\\RoleVoter"];
+    let decision_log = data_value(&data_collector.get_access_decision_log(), true);
+    let Value::Array(decision_log) = decision_log else {
+        panic!("{decision_log:?}");
+    };
+    assert_eq!(1, decision_log.len());
+    let decision = decision_log.values().next().unwrap().as_array().unwrap();
+    assert_identical(php_array!["ROLE_USER"], &item(decision, "attributes"));
+    let details = item(decision, "voter_details");
+    let classes = PhpArray::list(
+        details
+            .as_array()
+            .unwrap()
+            .values()
+            .map(|detail| item(detail.as_array().unwrap(), "class")),
+    );
+    assert_identical(role_voter.clone(), &Value::Array(classes));
+    assert_identical(role_voter, &data_value(&data_collector.get_voters(), true));
+}
+
+#[test]
+fn testLateCollectAfterUnserialize() {
+    let token = UsernamePasswordToken::new(
+        user("jane", &["ROLE_ADMIN"]),
+        "main",
+        strings(&["ROLE_ADMIN"]),
+    )
+    .unwrap()
+    .into_ref();
+    let mut collector = collector(
+        Some(token_storage(Some(token))),
+        Some(role_hierarchy()),
+        None,
+        None,
+        None,
+    );
+    collector.collect(&request(), &Response::default(), None);
+    LateDataCollectorInterface::late_collect(&mut collector);
+
+    let mut collector = unserialized(&collector);
+    LateDataCollectorInterface::late_collect(&mut collector);
+
+    assert!(
+        data_value(&collector.get_token_class(), false)
+            .identical(&Value::from(USERNAME_PASSWORD_TOKEN))
+    );
+    let diagram = collector.get_roles_diagram().unwrap();
+    assert!(diagram.contains("ROLE_ADMIN"), "{diagram}");
 }

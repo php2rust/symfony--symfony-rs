@@ -45,7 +45,7 @@ fn create_container(with_lock_factory: bool) -> ContainerBuilder {
     );
     listener
         .set_abstract(true)
-        .set_arguments(php_array![Value::Null, Value::Null]);
+        .set_arguments(php_array![Value::Null, Value::Null, Value::Null]);
     container
         .set_definition("security.listener.login_throttling", listener)
         .unwrap();

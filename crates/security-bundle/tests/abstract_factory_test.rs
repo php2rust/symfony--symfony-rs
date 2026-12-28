@@ -6,7 +6,7 @@ use php_value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
+use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 use symfony_security_bundle::dependency_injection::security::factory::authenticator_factory_interface::Authenticators;
 use symfony_security_bundle::dependency_injection::security::factory::{
     AbstractFactory, AuthenticatorFactoryInterface,
@@ -75,9 +75,9 @@ fn call(calls: &PhpArray, i: i64) -> (String, Value) {
     )
 }
 
-/// `$arguments[$key]`, a child definition's parent.
-fn child_parent(arguments: &PhpArray, key: &str) -> Option<String> {
-    Definition::from_value(arguments.get(&Key::from(key)).unwrap()).and_then(|d| d.parent())
+/// `(string) $arguments[$key]`, a reference's service id.
+fn reference_id(arguments: &PhpArray, key: &str) -> Option<String> {
+    Reference::from_value(arguments.get(&Key::from(key)).unwrap()).map(|r| r.id().to_owned())
 }
 
 #[rstest]
@@ -117,7 +117,7 @@ fn testDefaultFailureHandler(
         let arguments = failure_handler.arguments();
         assert_eq!(
             service_id.map(str::to_owned),
-            child_parent(&arguments, "index_0")
+            reference_id(&arguments, "index_0")
         );
         assert_eq!(
             Some(&expected_failure_handler_options),
@@ -167,7 +167,7 @@ fn testDefaultSuccessHandler(
         let arguments = success_handler.arguments();
         assert_eq!(
             service_id.map(str::to_owned),
-            child_parent(&arguments, "index_0")
+            reference_id(&arguments, "index_0")
         );
         assert_eq!(
             (
@@ -180,4 +180,30 @@ fn testDefaultSuccessHandler(
             )
         );
     }
+}
+
+#[test]
+fn testDefaultFailureHandlerReceivesRefererOptionsAndFirewallName() {
+    let mut container = ContainerBuilder::new();
+
+    call_factory(
+        &mut container,
+        "main",
+        &php_array!["use_referer" => true],
+        "user_provider",
+    );
+
+    let handler = container
+        .get_definition("security.authentication.failure_handler.main.stub")
+        .unwrap();
+
+    assert_eq!(handler.argument(4).unwrap(), Value::from("main"));
+    assert_eq!(handler.method_calls().len(), 1);
+    assert_eq!(
+        call(&handler.method_calls(), 0),
+        (
+            "setOptions".to_owned(),
+            Value::Array(php_array!["use_referer" => true])
+        )
+    );
 }

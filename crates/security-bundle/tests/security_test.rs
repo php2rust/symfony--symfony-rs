@@ -38,7 +38,8 @@ use symfony_security_core::authentication::token::storage::{TokenStorage, TokenS
 use symfony_security_core::authentication::token::{NullToken, TokenRef, UsernamePasswordToken};
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::{
-    AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
+    AuthorizationCheckerInterface, GuestAuthorizationCheckerInterface,
+    UserAuthorizationCheckerInterface,
 };
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
@@ -260,6 +261,18 @@ impl UserAuthorizationCheckerInterface for MockChecker {
     }
 }
 
+impl GuestAuthorizationCheckerInterface for MockChecker {
+    fn is_granted_for_user_or_guest(
+        &self,
+        user: Option<&UserRef>,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error> {
+        Ok(self.answer(user, attribute, subject, access_decision))
+    }
+}
+
 fn authorization_checker(checker: &Arc<MockChecker>) -> Value {
     ServiceObject::value(
         "MockAuthorizationChecker",
@@ -368,6 +381,44 @@ fn testAccessDecisionForUser() {
             true
         )],
         *user_authorization_checker_mock.calls.lock().unwrap()
+    );
+    assert!(!access_decision.is_granted);
+}
+
+#[test]
+fn testAccessDecisionForGuest() {
+    let user_authorization_checker = Arc::new(MockChecker::default());
+
+    let security = Security::new(
+        container(vec![(
+            "security.user_authorization_checker",
+            ServiceObject::value(
+                "MockGuestAuthorizationChecker",
+                &[
+                    "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface",
+                ],
+                Arc::clone(&user_authorization_checker)
+                    as Arc<dyn GuestAuthorizationCheckerInterface>,
+            ),
+        )]),
+        Vec::new(),
+    );
+    let access_decision = security
+        .get_access_decision_for_user(
+            None,
+            &Value::from("SOME_ATTRIBUTE"),
+            &Value::from("SOME_SUBJECT"),
+        )
+        .unwrap();
+
+    assert_eq!(
+        vec![(
+            None,
+            Value::from("SOME_ATTRIBUTE"),
+            Value::from("SOME_SUBJECT"),
+            true
+        )],
+        *user_authorization_checker.calls.lock().unwrap()
     );
     assert!(!access_decision.is_granted);
 }

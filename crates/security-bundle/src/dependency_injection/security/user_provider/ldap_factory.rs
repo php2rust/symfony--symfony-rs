@@ -51,6 +51,7 @@ impl UserProviderFactoryInterface for LdapFactory {
         let children = node.children();
         children
             .scalar_node("service")?
+            .resolves_at_compile_time(true)
             .is_required()?
             .cannot_be_empty()?
             .example(Value::from("ldap"))?;
@@ -72,7 +73,10 @@ impl UserProviderFactoryInterface for LdapFactory {
         default_roles
             .requires_at_least_one_element()
             .prototype("scalar")?;
-        children.scalar_node("role_fetcher")?.default_null()?;
+        children
+            .scalar_node("role_fetcher")?
+            .resolves_at_compile_time(true)
+            .default_null()?;
         children
             .scalar_node("uid_key")?
             .default_value(Value::from("sAMAccountName"))?;

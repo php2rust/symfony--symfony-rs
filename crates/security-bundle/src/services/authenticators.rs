@@ -36,7 +36,11 @@ use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, Entr
 use symfony_security_http::http_utils::HttpUtils;
 
 use super::object::{self, ServiceObject};
-use super::{add, logger, optional, required, string, token_storage_argument, user_provider_of};
+use super::{
+    add, lazy_handlers, logger, optional, required, string, token_storage_argument,
+    user_provider_of,
+};
+use crate::security::test_browser_access_token_authenticator;
 
 const SUCCESS_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
@@ -92,15 +96,29 @@ const FAILURE_HANDLER_METHODS: &[object::Method<DefaultAuthenticationFailureHand
         Ok(Value::Null)
     })];
 
-/// The success handler a value holds.
+/// The success handler a value holds (a lazy service too).
 pub fn success_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationSuccessHandlerInterface>> {
+    lazy_handlers::success_handler(value, real_success_handler_of)
+}
+
+/// The success handler a value that is no proxy holds.
+fn real_success_handler_of(
+    value: &Value,
+) -> Option<Arc<dyn AuthenticationSuccessHandlerInterface>> {
     ServiceObject::<DefaultAuthenticationSuccessHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationSuccessHandlerInterface>)
         .or_else(|| ServiceObject::<dyn AuthenticationSuccessHandlerInterface>::of(value))
 }
 
-/// The failure handler a value holds.
+/// The failure handler a value holds (a lazy service too).
 pub fn failure_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationFailureHandlerInterface>> {
+    lazy_handlers::failure_handler(value, real_failure_handler_of)
+}
+
+/// The failure handler a value that is no proxy holds.
+fn real_failure_handler_of(
+    value: &Value,
+) -> Option<Arc<dyn AuthenticationFailureHandlerInterface>> {
     ServiceObject::<DefaultAuthenticationFailureHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationFailureHandlerInterface>)
         .or_else(|| ServiceObject::<dyn AuthenticationFailureHandlerInterface>::of(value))
@@ -138,6 +156,11 @@ pub(super) fn arc<T: AuthenticatorInterface + 'static>(
     authenticator: T,
 ) -> Arc<dyn AuthenticatorInterface> {
     Arc::new(authenticator)
+}
+
+/// The authenticator a value holds.
+pub(crate) fn authenticator_of(value: &Value) -> Option<Arc<dyn AuthenticatorInterface>> {
+    AuthenticatorObject::of(value)
 }
 
 pub(super) fn authenticator(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
@@ -386,6 +409,38 @@ fn register_authenticators(registry: &mut ClassRegistry) {
         ))))
     });
     register_pre_authenticated_authenticators(registry);
+    // `new TestBrowserAccessTokenAuthenticator($authenticator,
+    // $firewallName, $userProvider)`.
+    add(
+        registry,
+        test_browser_access_token_authenticator::CLASS,
+        |arguments| {
+            let class = test_browser_access_token_authenticator::CLASS;
+            let inner = required(
+                arguments,
+                class,
+                0,
+                "authenticator",
+                AUTHENTICATOR_INTERFACE,
+                AuthenticatorObject::of,
+            )?;
+            let provider = optional(
+                arguments,
+                class,
+                2,
+                "userProvider",
+                USER_PROVIDER_INTERFACE,
+                user_provider_of,
+            )?;
+            Ok(authenticator(&arc(
+                test_browser_access_token_authenticator::TestBrowserAccessTokenAuthenticator::new(
+                    inner,
+                    string(arguments, 1, "firewallName").unwrap_or_default(),
+                    provider,
+                ),
+            )))
+        },
+    );
     add(registry, TRACEABLE_AUTHENTICATOR, |arguments| {
         let inner = required(
             arguments,

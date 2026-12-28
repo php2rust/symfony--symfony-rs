@@ -52,13 +52,24 @@ pub struct FirewallListener {
 }
 
 impl FirewallListener {
-    /// `new FirewallListener($map, $dispatcher, $logoutUrlGenerator)`; the firewall of
-    /// security-http 8.2 does not use the dispatcher.
-    pub fn new(
+    /// `new FirewallListener($map, $dispatcher, $logoutUrlGenerator)`, the
+    /// signature before 8.2. The firewall does not use the dispatcher; to
+    /// pass it is deprecated since Symfony 8.2.
+    pub fn with_dispatcher(
         map: Map,
         _dispatcher: Arc<dyn EventDispatcherInterface>,
         logout_url_generator: Arc<LogoutUrlGenerator>,
     ) -> Self {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/security-bundle",
+            b"8.2",
+            format!("Passing an event dispatcher to \"{FIREWALL_LISTENER}::__construct()\" is deprecated, the argument will be removed in 9.0.").as_bytes(),
+        );
+        Self::new(map, logout_url_generator)
+    }
+
+    /// `new FirewallListener($map, $logoutUrlGenerator)`.
+    pub fn new(map: Map, logout_url_generator: Arc<LogoutUrlGenerator>) -> Self {
         Self {
             parent: Firewall::new(map.as_interface()),
             map,

@@ -87,7 +87,7 @@ impl Drop for Folder {
     }
 }
 
-fn environment() -> Environment {
+pub fn environment() -> Environment {
     let mut routes = RouteCollection::default();
     for (name, path) in [
         ("_profiler", "/_profiler/{token}"),

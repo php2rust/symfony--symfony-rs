@@ -50,6 +50,7 @@ impl AuthenticatorFactoryInterface for CustomAuthenticatorFactory {
 
     fn add_configuration(&self, builder: &ArrayNodeDefinition) -> Result<(), ConfigError> {
         builder
+            .resolves_at_compile_time(true)
             .info("An array of service ids for all of your \"authenticators\".")
             .requires_at_least_one_element()
             .prototype("scalar")?;

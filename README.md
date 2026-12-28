@@ -580,7 +580,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/scaleway-key-management | 42 | 42 | 0 | 0 |
 | symfony/scaleway-mailer | 26 | 26 | 0 | 0 |
 | symfony/scheduler | 206 | 206 | 0 | 0 |
-| symfony/security-bundle | 364 | 364 | 0 | 0 |
+| symfony/security-bundle | 780 | 780 | 0 | 0 |
 | symfony/security-core | 264 | 261 | 1 | 2 |
 | symfony/security-csrf | 111 | 111 | 0 | 0 |
 | symfony/security-http | 1,292 | 1,287 | 5 | 0 |
@@ -637,7 +637,7 @@ percentage; later changes are authoritative in `parity/`):
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,272** | **36,859** | **1,381** | **32** |
+| **Total** | **38,688** | **37,275** | **1,381** | **32** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test
@@ -774,8 +774,8 @@ Test vectors from real PHP: `scripts/record.sh <recorder>|all`
 scripts/upstream_watch.py` (a weekly scheduled workflow; the other checks
 run locally, there is no hosted CI) lists advisories and newer patch
 releases for the pinned packages; `parity/advisories.tsv` holds the triage.
-`parity/changelog-8.1.tsv` names, for each fix and feature of Symfony's 8.1
-changelog, the test that keeps it.
+`parity/changelog-8.1.tsv` and `parity/changelog-8.2.tsv` name, for each fix
+and feature of Symfony's 8.1 and 8.2 changelogs, the test that keeps it.
 
 ## Licence
 

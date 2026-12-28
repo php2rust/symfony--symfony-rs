@@ -122,6 +122,7 @@ fn testUserWillBeMarkedAsChangedIfRolesHasChanged(
         ],
     );
     let [_, _, _, admin, _, revoked] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     // user1 has ROLE_ADMIN and can visit secure page
@@ -151,6 +152,7 @@ fn testLogin(#[case] name: &str, #[case] authenticator: &'static str) {
         ],
     );
     let [_, response, user] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     assert_eq!(200, response.status());
@@ -178,6 +180,7 @@ fn testLoginBetweenStatefulFirewalls() {
         ],
     );
     let [_, _, _, second, main] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     assert_eq!(message("Welcome back @chalasr"), decoded(second));
@@ -204,6 +207,7 @@ fn logout(name: &str, root_config: &str, debug: bool, before: Vec<Step>, paramet
     steps.push(Step::HelperUser);
     let outcomes = scenario(name, "SecurityHelper", root_config, debug, steps);
     let [.., response, user] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     assert_eq!(200, response.status());
@@ -284,6 +288,7 @@ fn testLoginFromStatelessFirewallChangesTheSessionId() {
         ],
     );
     let [_, _, login, same_session, logged_in] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     assert_eq!(message("Welcome @chalasr!"), decoded(login));
@@ -301,6 +306,7 @@ fn testExpressionsDecideForTheTokenPassedToTheAccessDecisionManager() {
         vec![Step::ExpressionDecisions, Step::ExpressionChecks],
     );
     let [decisions, checks] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     // The admin's token, then the user's.
@@ -324,6 +330,7 @@ fn testProfileListsOnlyTheAccessDecisionsOfItsRequest() {
         ],
     );
     let [_, _, first, _, second] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
         return;
     };
     assert_eq!(&Outcome::Int(1), first);

@@ -15,6 +15,9 @@ use crate::dependency_injection::security_extension::{invalid_configuration, ref
 /// `AuthenticationEntryPointInterface::class`.
 const AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface";
+/// `FallbackAuthenticationEntryPointInterface::class`.
+const FALLBACK_AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\EntryPoint\\FallbackAuthenticationEntryPointInterface";
 
 pass!(
     /// `class RegisterEntryPointPass implements CompilerPassInterface`.
@@ -41,6 +44,7 @@ impl CompilerPassInterface for RegisterEntryPointPass {
             }
 
             let mut entry_points = PhpArray::new();
+            let mut fallback_entry_points = PhpArray::new();
             let indexed_authenticators = container.get_parameter(&indexed)?;
             // this is a compile-only parameter, removing it cleans up space and avoids unintended usage
             container.get_parameter_bag_mut().remove(&indexed)?;
@@ -64,16 +68,21 @@ impl CompilerPassInterface for RegisterEntryPointPass {
                     }
                 };
 
-                if authenticator_class.is_some_and(|class| {
-                    container
-                        .class_registry()
-                        .is_a(&class, AUTHENTICATION_ENTRY_POINT_INTERFACE)
-                }) {
+                let registry = container.class_registry();
+                let is_a = |interface: &str| {
+                    authenticator_class
+                        .as_deref()
+                        .is_some_and(|class| registry.is_a(class, interface))
+                };
+                if is_a(FALLBACK_AUTHENTICATION_ENTRY_POINT_INTERFACE) {
+                    fallback_entry_points
+                        .insert(key.clone(), Value::from(authenticator_id.as_str()));
+                } else if is_a(AUTHENTICATION_ENTRY_POINT_INTERFACE) {
                     entry_points.insert(key.clone(), Value::from(authenticator_id.as_str()));
                 }
             }
 
-            if entry_points.is_empty() {
+            if entry_points.is_empty() && fallback_entry_points.is_empty() {
                 continue;
             }
 
@@ -81,28 +90,36 @@ impl CompilerPassInterface for RegisterEntryPointPass {
                 .get_definition(&format!("security.firewall.map.config.{firewall_name}"))?;
             let configured_entry_point = config.argument(7)?;
 
-            let entry_point = if !configured_entry_point.is_null() {
+            let entry_point = if configured_entry_point.is_null() {
+                // a fallback entry point only stands in for a firewall that declares no other
+                // one, so that an authenticator gaining one never makes a firewall ambiguous
+                if entry_points.is_empty() {
+                    entry_points = fallback_entry_points;
+                }
+                if entry_points.len() == 1 {
+                    entry_points.values().next().cloned().unwrap_or_default()
+                } else {
+                    let names: Vec<String> = entry_points
+                        .iter()
+                        .map(|(key, service_id)| match key {
+                            Key::Int(_) => string(service_id),
+                            Key::Str(s) if is_numeric(s.as_bytes()) => string(service_id),
+                            Key::Str(s) => String::from_utf8_lossy(s.as_bytes()).into_owned(),
+                        })
+                        .collect();
+                    return Err(invalid_configuration(format!(
+                        "Because you have multiple authenticators in firewall \"{firewall_name}\", you need to set the \"entry_point\" key to one of your authenticators (\"{}\") or a service ID implementing \"{AUTHENTICATION_ENTRY_POINT_INTERFACE}\". The \"entry_point\" determines what should happen (e.g. redirect to \"/login\") when an anonymous user tries to access a protected page.",
+                        names.join("\", \"")
+                    )));
+                }
+            } else {
                 // allow entry points to be configured by authenticator key (e.g. "http_basic")
                 let key = Key::from(string(&configured_entry_point).as_str());
                 entry_points
                     .get(&key)
+                    .or_else(|| fallback_entry_points.get(&key))
                     .cloned()
                     .unwrap_or(configured_entry_point)
-            } else if entry_points.len() == 1 {
-                entry_points.values().next().cloned().unwrap_or_default()
-            } else {
-                let names: Vec<String> = entry_points
-                    .iter()
-                    .map(|(key, service_id)| match key {
-                        Key::Int(_) => string(service_id),
-                        Key::Str(s) if is_numeric(s.as_bytes()) => string(service_id),
-                        Key::Str(s) => String::from_utf8_lossy(s.as_bytes()).into_owned(),
-                    })
-                    .collect();
-                return Err(invalid_configuration(format!(
-                    "Because you have multiple authenticators in firewall \"{firewall_name}\", you need to set the \"entry_point\" key to one of your authenticators (\"{}\") or a service ID implementing \"{AUTHENTICATION_ENTRY_POINT_INTERFACE}\". The \"entry_point\" determines what should happen (e.g. redirect to \"/login\") when an anonymous user tries to access a protected page.",
-                    names.join("\", \"")
-                )));
             };
 
             config.replace_argument(7, entry_point.clone())?;

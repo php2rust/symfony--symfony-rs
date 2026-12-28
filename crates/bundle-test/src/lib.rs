@@ -433,6 +433,18 @@ pub fn container(registry: &Arc<ClassRegistry>, parameters: &PhpArray) -> Result
 /// [`declare_later_classes`] declares.
 const LATER_CLASSES: &[(&str, &[&str])] = &[
     (
+        "Symfony\\Bundle\\FrameworkBundle\\ErrorHandler\\ErrorRenderer\\RuntimeModeErrorRendererSelector",
+        &[],
+    ),
+    (
+        "Symfony\\Component\\HttpKernel\\Controller\\ErrorController",
+        &[],
+    ),
+    (
+        "Symfony\\Component\\Security\\Http\\AccessMap",
+        &["Symfony\\Component\\Security\\Http\\AccessMapInterface"],
+    ),
+    (
         "Symfony\\Bundle\\FrameworkBundle\\Test\\TestContainer",
         &["Symfony\\Component\\DependencyInjection\\ContainerInterface"],
     ),

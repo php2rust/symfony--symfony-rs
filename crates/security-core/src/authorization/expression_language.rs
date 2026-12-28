@@ -358,8 +358,14 @@ impl Evaluate for BaseExpressionLanguage {
     }
 }
 
+/// `registerProvider($provider)` of an [`ExpressionLanguageObject`].
+pub type RegisterProvider = Arc<dyn Fn(&Value) -> Result<(), Thrown> + Send + Sync>;
+
 /// A security `ExpressionLanguage` as a PHP value (a service).
-pub struct ExpressionLanguageObject(Arc<dyn Evaluate>);
+pub struct ExpressionLanguageObject {
+    language: Arc<dyn Evaluate>,
+    register_provider: Option<RegisterProvider>,
+}
 
 impl std::fmt::Debug for ExpressionLanguageObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -370,7 +376,22 @@ impl std::fmt::Debug for ExpressionLanguageObject {
 impl ExpressionLanguageObject {
     /// `language` as a PHP value.
     pub fn value(language: Arc<dyn Evaluate>) -> Value {
-        Value::new_object(Self(language))
+        Value::new_object(Self {
+            language,
+            register_provider: None,
+        })
+    }
+
+    /// `language` as a PHP value on which PHP code can call
+    /// `registerProvider($provider)`.
+    pub fn with_register_provider(
+        language: Arc<dyn Evaluate>,
+        register_provider: RegisterProvider,
+    ) -> Value {
+        Value::new_object(Self {
+            language,
+            register_provider: Some(register_provider),
+        })
     }
 
     /// What evaluates the expressions, when `value` is an
@@ -379,7 +400,7 @@ impl ExpressionLanguageObject {
         value
             .as_object()
             .and_then(|object| object.downcast_ref::<Self>())
-            .map(|object| Arc::clone(&object.0))
+            .map(|object| Arc::clone(&object.language))
     }
 }
 
@@ -396,5 +417,18 @@ impl php_value::PhpObject for ExpressionLanguageObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(EXPRESSION_LANGUAGE)
             || class.eq_ignore_ascii_case(BASE_EXPRESSION_LANGUAGE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.register_provider
+            .iter()
+            .map(|_| "registerProvider".to_owned())
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let register = self.register_provider.as_ref()?;
+        name.eq_ignore_ascii_case("registerProvider")
+            .then(|| register(arguments.first().unwrap_or(&Value::Null)).map(|()| Value::Null))
     }
 }

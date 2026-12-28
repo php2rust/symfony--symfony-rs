@@ -10,11 +10,13 @@
 
 use php_value::{PhpArray, php_array};
 use rstest::rstest;
+use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
 use super::remember_me_bundle;
-use super::scenario::{Outcome, Step, assert_recorded, run_with};
+use super::scenario::{Outcome, Step, assert_recorded, private_service, run_with};
+use super::steps::{YEAR_2037, mock_time, with};
 
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\RememberMeTest";
 
@@ -325,4 +327,65 @@ fn testProfilerDoesNotTriggerLazyFirewallOnStatelessRoute() {
     assert_eq!(Outcome::Bool(false), outcomes[7]);
     assert_eq!(Outcome::Bool(true), outcomes[8]);
     assert_eq!("johannes", last.content());
+}
+
+#[rstest]
+#[case::session(
+    "testAnonymousRequestLeavesTheDependenciesOfAuthenticatorsAndVotersUninitialized #0",
+    "config_session.yml"
+)]
+#[case::persistent(
+    "testAnonymousRequestLeavesTheDependenciesOfAuthenticatorsAndVotersUninitialized #1",
+    "config_persistent.yml"
+)]
+fn testAnonymousRequestLeavesTheDependenciesOfAuthenticatorsAndVotersUninitialized(
+    #[case] name: &str,
+    #[case] root_config: &str,
+) {
+    // PHP reads the private properties of the authenticator and the voter;
+    // the proxies that they hold are these services.
+    let dependencies = with(|client| {
+        let uninitialized = [
+            "security.authenticator.remember_me_handler.default",
+            "security.expression_language",
+        ]
+        .map(|id| is_uninitialized_lazy_object(&private_service(client, id)));
+        Outcome::Bools(uninitialized.to_vec())
+    });
+    let outcomes = scenario(
+        name,
+        &["config.yml", root_config],
+        vec![get("/profile"), dependencies],
+    );
+    let [response, uninitialized] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_redirect(response, "/login");
+    assert_eq!(&Outcome::Bools(vec![true, true]), uninitialized);
+}
+
+#[test]
+fn testRememberMeCookieExpiresWithTheClock() {
+    let outcomes = scenario(
+        "testRememberMeCookieExpiresWithTheClock",
+        &["config.yml", "config_session.yml"],
+        vec![
+            mock_time(YEAR_2037),
+            login(),
+            Step::Expire("MOCKSESSID"),
+            get("/profile"),
+            // +1 year +1 day
+            mock_time(YEAR_2037 + 366 * 86400),
+            Step::Expire("MOCKSESSID"),
+            get("/profile"),
+        ],
+    );
+    let [_, login, _, remembered, _, _, expired] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(302, login.status());
+    assert_eq!("johannes", remembered.content());
+    assert_redirect(expired, "/login");
 }

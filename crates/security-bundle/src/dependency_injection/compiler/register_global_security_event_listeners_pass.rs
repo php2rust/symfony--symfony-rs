@@ -14,7 +14,7 @@ use super::{pass, string_list};
 use crate::dependency_injection::security_extension::string;
 
 /// `EVENT_BUBBLING_EVENTS`.
-const EVENT_BUBBLING_EVENTS: [&str; 10] = [
+const EVENT_BUBBLING_EVENTS: [&str; 13] = [
     "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent",
     "Symfony\\Component\\Security\\Http\\Event\\LoginFailureEvent",
     "Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent",
@@ -22,7 +22,10 @@ const EVENT_BUBBLING_EVENTS: [&str; 10] = [
     "Symfony\\Component\\Security\\Http\\Event\\AuthenticationTokenCreatedEvent",
     "Symfony\\Component\\Security\\Core\\Event\\AuthenticationSuccessEvent",
     "Symfony\\Component\\Security\\Http\\Event\\InteractiveLoginEvent",
+    "Symfony\\Component\\Security\\Http\\Event\\CheckRefreshedUserEvent",
     "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent",
+    "Symfony\\Component\\Security\\Http\\Event\\OidcAuthorizationRequestEvent",
+    "Symfony\\Component\\RateLimiter\\Event\\RateLimitExceededEvent",
     // When events are registered by their name
     // AuthenticationEvents::AUTHENTICATION_SUCCESS
     "security.authentication.success",
