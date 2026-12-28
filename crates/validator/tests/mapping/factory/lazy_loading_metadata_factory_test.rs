@@ -5,7 +5,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use php2rs_rustfony_validator::constraint::constraints_eq;
 use php2rs_rustfony_validator::constraints::Common;
 use php2rs_rustfony_validator::constraints::auto_mapping::{DisableAutoMapping, EnableAutoMapping};
@@ -335,6 +335,37 @@ fn testNonClassNameStringValues() {
     let result = factory.get_metadata_for(&tested_value);
     assert!(matches!(result, Err(e) if e.class == Class::NoSuchMetadata));
     assert_eq!(cache.get_item_calls.load(Ordering::SeqCst), 0);
+}
+
+/// The class of an object exists, also when the class table does not know
+/// it (an uploaded file in a form's data).
+#[test]
+fn the_class_of_an_object_exists() -> TestResult {
+    #[derive(Debug)]
+    struct Undeclared;
+
+    impl PhpObject for Undeclared {
+        fn class(&self) -> &str {
+            "App\\Undeclared"
+        }
+
+        fn properties(&self) -> PhpArray {
+            PhpArray::new()
+        }
+    }
+
+    let factory = LazyLoadingMetadataFactory::new(None);
+    let object = Value::new_object(Undeclared);
+
+    assert!(factory.has_metadata_for(&object));
+    assert_eq!(
+        "App\\Undeclared",
+        factory
+            .get_class_metadata_for(&object)?
+            .read()
+            .get_class_name()
+    );
+    Ok(())
 }
 
 #[test]

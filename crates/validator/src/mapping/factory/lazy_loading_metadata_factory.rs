@@ -85,17 +85,24 @@ impl LazyLoadingMetadataFactory {
     /// `getMetadataFor($value)` as the class metadata it is.
     pub fn get_class_metadata_for(&self, value: &Value) -> Result<Arc<SharedClassMetadata>, Error> {
         let class = class_of(value)?;
-        self.class_metadata(&class)
+        // The class of an object exists, declared in the class table or not.
+        self.load(&class, matches!(value, Value::Object(_)))
     }
 
     /// `getMetadataFor($class)` for a class name.
     pub fn class_metadata(&self, class: &str) -> Result<Arc<SharedClassMetadata>, Error> {
+        self.load(class, false)
+    }
+
+    /// `getMetadataFor()` for the class `class`; `exists` when the class is
+    /// known to exist.
+    fn load(&self, class: &str, exists: bool) -> Result<Arc<SharedClassMetadata>, Error> {
         let class = class.trim_start_matches('\\');
         if let Some(loaded) = self.loaded(class) {
             return Ok(loaded);
         }
 
-        if !class_table::class_exists(class) && !class_table::interface_exists(class) {
+        if !exists && !class_table::class_exists(class) && !class_table::interface_exists(class) {
             return Err(Error::new(
                 Class::NoSuchMetadata,
                 format!("The class or interface \"{class}\" does not exist."),
@@ -242,7 +249,8 @@ impl MetadataFactoryInterface for LazyLoadingMetadataFactory {
 
     fn has_metadata_for(&self, value: &Value) -> bool {
         let class = match value {
-            Value::Object(object) => object.class().to_owned(),
+            // The class of an object exists.
+            Value::Object(_) => return true,
             Value::String(name) => name.to_string_lossy().trim_start_matches('\\').to_owned(),
             _ => return false,
         };
