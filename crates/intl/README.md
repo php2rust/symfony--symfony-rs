@@ -9,6 +9,8 @@ Symfony or PHP.
 The names come from symfony/intl's own data, as shipped: its PHP bundles
 (`Resources/data/<type>/<locale>.php`) converted to JSON by the oracle
 (`scripts/record.sh intl-data`), in `Resources/data/<type>/<locale>.json`.
+The files are compiled into the program (about 10 MB), so a program needs no
+data files next to it; `Intl::get_data_directory()` only names them.
 A bundle stores each name at the position of its code in the `Index` of the
 `meta` bundle. The names of the locales are made at run time from the names
 of their language, script and region.
