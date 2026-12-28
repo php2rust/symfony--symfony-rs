@@ -6,6 +6,8 @@
 //!
 //! Upstream: symfony/messenger Inbox/InboxInterface.php
 
+use std::any::Any;
+
 use crate::exception::Result;
 use crate::transport::SetupableTransportInterface;
 
@@ -22,6 +24,12 @@ pub trait InboxInterface: Send + Sync {
 
     /// `$inbox instanceof SetupableTransportInterface`, as one.
     fn as_setupable(&self) -> Option<&dyn SetupableTransportInterface> {
+        None
+    }
+
+    /// The inbox itself, for `$inbox instanceof` its class; `None` for an
+    /// inbox that no caller asks for its class.
+    fn as_any(&self) -> Option<&dyn Any> {
         None
     }
 

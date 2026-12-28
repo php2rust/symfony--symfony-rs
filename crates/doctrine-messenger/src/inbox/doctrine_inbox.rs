@@ -7,6 +7,7 @@
 //!
 //! Upstream: symfony/doctrine-messenger Inbox/DoctrineInbox.php
 
+use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
@@ -244,6 +245,10 @@ impl InboxInterface for DoctrineInbox {
     }
 
     fn as_setupable(&self) -> Option<&dyn SetupableTransportInterface> {
+        Some(self)
+    }
+
+    fn as_any(&self) -> Option<&dyn Any> {
         Some(self)
     }
 
