@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php_value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::ParameterType;
 use psr_cache::Throwable;
 
@@ -42,6 +42,28 @@ impl Default for TagOptions {
             col: "item_tag".to_owned(),
             index_name: "idx_cache_tags_item_tag".to_owned(),
         }
+    }
+}
+
+impl TagOptions {
+    /// The `db_tag_*` options of the constructor.
+    #[must_use]
+    pub fn from_array(options: &PhpArray) -> Self {
+        let mut out = Self::default();
+        for (name, field) in [
+            ("db_tags_table", &mut out.table),
+            ("db_tags_col", &mut out.col),
+            ("db_tags_tag_index_name", &mut out.index_name),
+        ] {
+            if let Some(value) = options
+                .get(&Key::from(name))
+                .filter(|value| !value.is_null())
+                .and_then(Value::to_php_string)
+            {
+                *field = value.to_string_lossy().into_owned();
+            }
+        }
+        out
     }
 }
 

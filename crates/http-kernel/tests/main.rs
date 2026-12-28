@@ -80,6 +80,7 @@ mod flatten_exception_test;
 mod fragment_handler_test;
 mod fragment_listener_test;
 mod fragment_renderer_pass_test;
+mod fragment_services_test;
 mod fragment_uri_generator_test;
 mod hinclude_fragment_renderer_test;
 mod http_cache_test;

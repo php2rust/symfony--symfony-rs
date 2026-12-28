@@ -99,6 +99,12 @@ use crate::value_resolver::{
 };
 use crate::{attribute, controller_attributes_listener, program};
 
+mod fragments;
+
+pub use fragments::{
+    ESI_FRAGMENT_RENDERER, HINCLUDE_FRAGMENT_RENDERER, SSI_FRAGMENT_RENDERER, surrogate_argument,
+};
+
 /// `Symfony\Component\HttpKernel\HttpKernel`.
 pub const HTTP_KERNEL: &str = "Symfony\\Component\\HttpKernel\\HttpKernel";
 /// `Symfony\Component\HttpKernel\Controller\ContainerControllerResolver`.
@@ -1574,6 +1580,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_fragment_classes(registry);
+    fragments::register_classes(registry);
     register_uri_signer_classes(registry);
     crate::as_controller_attribute_listener::register_classes(registry);
     crate::config::file_locator::register_classes(registry);

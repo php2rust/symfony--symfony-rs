@@ -111,6 +111,14 @@ impl ValidateQuestionInputListener {
         Self { validator }
     }
 
+    /// `getSubscribedEvents()`.
+    pub fn get_subscribed_events() -> Vec<(&'static str, Subscription)> {
+        vec![(
+            QUESTION_ANSWERED,
+            Subscription::Method("onQuestionAnswered"),
+        )]
+    }
+
     /// `onQuestionAnswered($event)`.
     ///
     /// # Errors
@@ -165,9 +173,6 @@ impl Callable for ValidateQuestionInputListener {
 impl EventSubscriber for ValidateQuestionInputListener {
     /// `getSubscribedEvents()`.
     fn subscribed_events(&self) -> Vec<(&'static str, Subscription)> {
-        vec![(
-            QUESTION_ANSWERED,
-            Subscription::Method("onQuestionAnswered"),
-        )]
+        Self::get_subscribed_events()
     }
 }

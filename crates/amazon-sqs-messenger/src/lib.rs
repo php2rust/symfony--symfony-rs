@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod message_deduplication_aware_interface;
 pub mod message_group_aware_interface;
 pub mod middleware;

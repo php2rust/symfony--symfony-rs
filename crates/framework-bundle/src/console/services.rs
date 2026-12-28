@@ -10,16 +10,28 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_console::application::SharedCommand;
+use symfony_dependency_injection::bundle_support::service::{add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+use symfony_error_handler::command::error_dump_command::{
+    EntrypointLookupInterface, ErrorDumpCommand,
+};
+use symfony_event_dispatcher::dependency_injection::{CallableObject, declare_subscriber};
+use symfony_http_kernel::services::{ERROR_RENDERER_INTERFACE, ErrorRendererObject};
 use symfony_messenger::dependency_injection::services::HandlerObject;
 use symfony_messenger::exception::Throwable;
 use symfony_messenger::run_command::{RunCommandMessage, RunCommandMessageHandler};
+use symfony_validator::console_question::ValidateQuestionInputListener;
+use symfony_validator::dependency_injection::validator_services::ValidatorObject;
 
 use super::Application;
+use crate::filesystem_services::{FILESYSTEM, filesystem_of};
 
 /// `Application::class`.
 pub const APPLICATION: &str = "Symfony\\Bundle\\FrameworkBundle\\Console\\Application";
+/// `ErrorDumpCommand::class`.
+pub const ERROR_DUMP_COMMAND: &str = "Symfony\\Component\\ErrorHandler\\Command\\ErrorDumpCommand";
 /// `RunCommandMessageHandler::class`.
 pub const RUN_COMMAND_MESSAGE_HANDLER: &str =
     "Symfony\\Component\\Console\\Messenger\\RunCommandMessageHandler";
@@ -191,4 +203,73 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         RUN_COMMAND_MESSAGE_HANDLER,
         new_run_command_message_handler,
     );
+    register_question_listener(registry);
+    register_error_dump_command(registry);
+}
+
+/// `.console.validate_question_input_listener` (`new
+/// ValidateQuestionInputListener($validator)`).
+fn register_question_listener(registry: &mut ClassRegistry) {
+    let class = ValidateQuestionInputListener::CLASS;
+    add_class(registry, class, &[], |arguments| {
+        let class = ValidateQuestionInputListener::CLASS;
+        let validator = typed_argument(
+            arguments,
+            class,
+            (0, "validator"),
+            "Symfony\\Component\\Validator\\Validator\\ValidatorInterface",
+            ValidatorObject::validator_of,
+        )?;
+        let listener = ValidateQuestionInputListener::new(validator);
+        Ok(CallableObject::subscriber(Arc::new(listener)).into_value())
+    });
+    declare_subscriber(
+        registry,
+        class,
+        ValidateQuestionInputListener::get_subscribed_events(),
+    );
+}
+
+/// `WebpackEncoreBundle`'s `EntrypointLookupInterface` service.
+struct EntrypointLookup(Value);
+
+impl EntrypointLookupInterface for EntrypointLookup {
+    fn reset(&self) {
+        if let Some(lookup) = self.0.as_object() {
+            lookup.call_method("reset", &[]);
+        }
+    }
+}
+
+/// `console.command.error_dumper` (`new ErrorDumpCommand($filesystem,
+/// $errorRenderer, $entrypointLookup)`).
+fn register_error_dump_command(registry: &mut ClassRegistry) {
+    add_class(registry, ERROR_DUMP_COMMAND, &[], |arguments| {
+        let class = ERROR_DUMP_COMMAND;
+        let filesystem = typed_argument(
+            arguments,
+            class,
+            (0, "filesystem"),
+            FILESYSTEM,
+            filesystem_of,
+        )?;
+        let renderer = typed_argument(
+            arguments,
+            class,
+            (1, "errorRenderer"),
+            ERROR_RENDERER_INTERFACE,
+            ErrorRendererObject::of,
+        )?;
+        let lookup = argument(arguments, 2, "entrypointLookup");
+        let lookup = (!lookup.is_null())
+            .then(|| Arc::new(EntrypointLookup(lookup)) as Arc<dyn EntrypointLookupInterface>);
+        let command = ErrorDumpCommand::command(filesystem, renderer, lookup).map_err(|e| {
+            let thrown = e.into_thrown();
+            Error::new(
+                ErrorKind::Other(thrown.class.clone()),
+                thrown.message.to_string_lossy().into_owned(),
+            )
+        })?;
+        Ok(SharedCommand::new(command).to_value())
+    });
 }

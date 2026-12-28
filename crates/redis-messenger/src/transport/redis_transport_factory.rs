@@ -20,6 +20,10 @@ use super::redis_transport::RedisTransport;
 pub struct RedisTransportFactory;
 
 impl RedisTransportFactory {
+    /// The class name.
+    pub const CLASS: &'static str =
+        "Symfony\\Component\\Messenger\\Bridge\\Redis\\Transport\\RedisTransportFactory";
+
     /// `new RedisTransportFactory()`.
     pub const fn new() -> Self {
         Self

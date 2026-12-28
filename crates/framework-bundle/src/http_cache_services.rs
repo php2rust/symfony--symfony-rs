@@ -70,22 +70,7 @@ fn http_cache(arguments: &PhpArray) -> Result<Value> {
         }
         None => Cache::Dir(string_argument(arguments, 1, "cache")),
     };
-    let surrogate = match argument(arguments, 2, "surrogate") {
-        Value::Null => None,
-        given => Some(
-            Service::<Arc<dyn SurrogateInterface>>::of(&given)
-                .cloned()
-                .ok_or_else(|| {
-                    type_error(
-                        CLASS,
-                        2,
-                        "surrogate",
-                        &format!("?{SURROGATE_INTERFACE}"),
-                        &given,
-                    )
-                })?,
-        ),
-    };
+    let surrogate = symfony_http_kernel::services::surrogate_argument(arguments, CLASS, 2)?;
     let options = argument(arguments, 3, "options").as_array().cloned();
     let cache = HttpCache::create(kernel, cache, surrogate, options).map_err(|e| error(&e))?;
     Ok(HttpKernelObject::terminable(CLASS, cache).into_value())

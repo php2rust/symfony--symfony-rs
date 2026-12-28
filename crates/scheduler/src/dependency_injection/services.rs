@@ -717,6 +717,8 @@ fn register_clock(registry: &mut ClassRegistry) {
 /// and `cron()`.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_clock(registry);
+    #[cfg(feature = "serializer")]
+    register_normalizer(registry);
     add(registry, AddScheduleMessengerPass::CLASS, |_| {
         Ok(Pass::new(AddScheduleMessengerPass::new()).to_value())
     });
@@ -808,4 +810,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         *method = method.clone().with_parameters(parameters);
     }
     registry.add_class(recurring);
+}
+
+/// The normalizer that `SchedulerBundle` gives to the `serializer` service.
+#[cfg(feature = "serializer")]
+fn register_normalizer(registry: &mut ClassRegistry) {
+    add(
+        registry,
+        crate::messenger::SchedulerTriggerNormalizer::CLASS,
+        |_| {
+            Ok(
+                symfony_serializer::component_object::ComponentObject::value(Arc::new(
+                    crate::messenger::SchedulerTriggerNormalizer,
+                )),
+            )
+        },
+    );
 }

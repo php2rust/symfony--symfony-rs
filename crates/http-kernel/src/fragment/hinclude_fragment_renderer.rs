@@ -24,7 +24,7 @@ use symfony_http_foundation::uri_signer::UriSigner;
 
 use super::{
     FragmentRendererInterface, FragmentUri, FragmentUriGenerator, FragmentUriGeneratorInterface,
-    RoutableFragmentRenderer,
+    LazyUriSigner, RoutableFragmentRenderer,
 };
 use crate::controller::ResponseHandle;
 use crate::exception::Throwable;
@@ -42,7 +42,7 @@ pub trait TemplateEngine: Send + Sync {
 pub struct HIncludeFragmentRenderer {
     routable: RoutableFragmentRenderer,
     twig: Option<Arc<dyn TemplateEngine>>,
-    signer: Option<UriSigner>,
+    signer: Option<LazyUriSigner>,
     global_default_template: Option<PhpString>,
     charset: PhpString,
 }
@@ -92,6 +92,18 @@ impl HIncludeFragmentRenderer {
         global_default_template: Option<PhpString>,
         charset: Option<PhpString>,
     ) -> Self {
+        let signer = signer.map(|signer| LazyUriSigner::ready(Arc::new(signer)));
+        Self::with_lazy_signer(twig, signer, global_default_template, charset)
+    }
+
+    /// [`Self::new`] with a signer that a lazy service gives at its first
+    /// use.
+    pub fn with_lazy_signer(
+        twig: Option<Arc<dyn TemplateEngine>>,
+        signer: Option<LazyUriSigner>,
+        global_default_template: Option<PhpString>,
+        charset: Option<PhpString>,
+    ) -> Self {
         trigger_deprecation(
             b"symfony/http-kernel",
             b"8.2",
@@ -132,10 +144,12 @@ impl FragmentRendererInterface for HIncludeFragmentRenderer {
     ) -> Result<ResponseHandle, Throwable> {
         let uri = match uri {
             FragmentUri::Uri(uri) => uri,
-            FragmentUri::Controller(mut reference) => {
-                FragmentUriGenerator::new(self.routable.fragment_path(), self.signer.clone(), None)
-                    .generate(&mut reference, Some(request), false, true, true)?
-            }
+            FragmentUri::Controller(mut reference) => FragmentUriGenerator::with_lazy_signer(
+                self.routable.fragment_path(),
+                self.signer.clone(),
+                None,
+            )
+            .generate(&mut reference, Some(request), false, true, true)?,
         };
 
         // We need to replace ampersands in the URI with the encoded form in order to return valid html/xml content.

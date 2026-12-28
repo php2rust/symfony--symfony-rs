@@ -109,6 +109,7 @@ mod security_recorded;
 mod security_test;
 mod serializer_error_renderer_test;
 mod serializer_test;
+mod service_constructors_test;
 mod service_files_recorded;
 mod session_clear_command_test;
 mod session_handler_services_test;

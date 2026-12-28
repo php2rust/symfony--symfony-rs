@@ -307,6 +307,9 @@ pub fn pool_of(value: &Value) -> Option<Arc<dyn AdapterInterface>> {
     if let Some(pool) = super::redis_services::redis_pool_of(object) {
         return Some(pool);
     }
+    if let Some(pool) = super::pool_services::other_pool_of(object) {
+        return Some(pool);
+    }
     if object.downcast_ref::<NullAdapterObject>().is_some() {
         return Some(Arc::new(NullAdapter::new()));
     }
@@ -320,7 +323,8 @@ pub type TagAwarePool = dyn TagAwareCacheInterface<Item = CacheItem>;
 
 /// The `TagAwareCacheInterface` a container value is: a
 /// `TagAwareAdapter`, a `FilesystemTagAwareAdapter` or a `NullAdapter`,
-/// or a recorder (`TraceableTagAwareAdapter`).
+/// one of the pools of [`pool_services`](super::pool_services) or a
+/// recorder (`TraceableTagAwareAdapter`).
 pub fn tag_aware_pool_of(value: &Value) -> Option<Arc<TagAwarePool>> {
     #[cfg(feature = "data-collector")]
     if let Some(pool) = super::data_collector_services::traceable_tag_aware_pool_of(value) {
@@ -332,6 +336,9 @@ pub fn tag_aware_pool_of(value: &Value) -> Option<Arc<TagAwarePool>> {
     }
     if let Some(pool) = object.downcast_ref::<FilesystemTagAwareAdapterObject>() {
         return Some(pool.0.clone());
+    }
+    if let Some(pool) = super::pool_services::other_tag_aware_pool_of(object) {
+        return Some(pool);
     }
     object
         .downcast_ref::<NullAdapterObject>()
@@ -357,7 +364,7 @@ fn create_php_array_adapter(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// `AbstractTagAwareAdapter::class`.
-const ABSTRACT_TAG_AWARE_ADAPTER: &str =
+pub(super) const ABSTRACT_TAG_AWARE_ADAPTER: &str =
     "Symfony\\Component\\Cache\\Adapter\\AbstractTagAwareAdapter";
 
 /// Gives `class` the constructor `new`; the class is the registry's
@@ -541,6 +548,7 @@ fn register_connections(registry: &mut ClassRegistry) {
     super::redis_services::register_classes(registry);
     #[cfg(feature = "pdo")]
     super::pdo_services::register_classes(registry);
+    super::pool_services::register_classes(registry);
     super::connection_services::register_classes(registry);
 }
 

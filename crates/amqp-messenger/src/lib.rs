@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod ext_amqp;
 pub mod lapin_client;
 mod php;

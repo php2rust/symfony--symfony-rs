@@ -12,6 +12,16 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# EmojiExtension (`twig.extension.emoji`), on symfony/emoji.
+emoji = ["symfony-twig-bridge/emoji"]
+# TwigValidator (`twig.validator`), on symfony/validator.
+validator = [
+    "dep:symfony-validator",
+    "symfony-validator/dependency-injection",
+    "symfony-twig-bridge/validator",
+]
+
 [dependencies]
 symfony-config = { path = "../config" }
 symfony-dependency-injection = { path = "../dependency-injection" }
@@ -42,7 +52,10 @@ symfony-serializer = { path = "../serializer" }
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 # The locale switcher and the converter the `twig.mime_body_renderer`
 # service takes.
-symfony-translation = { path = "../translation" }
+symfony-translation = { path = "../translation", features = ["dependency-injection"] }
+# The registry of the `workflow.twig_extension` service.
+symfony-workflow = { path = "../workflow", features = ["dependency-injection"] }
+symfony-validator = { path = "../validator", optional = true }
 symfony-mime = { path = "../mime", features = ["dependency-injection"] }
 twig = { workspace = true }
 php-value = { workspace = true }

@@ -46,6 +46,7 @@ use crate::middleware::{
     MiddlewareInterface, RejectRedeliveredMessageMiddleware, SendMessageMiddleware, StackInterface,
 };
 use crate::stamp::STAMP_INTERFACE;
+use crate::transport::TransportFactoryInterface;
 use crate::transport::sender::{SenderInterface, SendersLocator, SendersLocatorInterface};
 use crate::transport::serialization::{
     PhpSerializer, SerializerInterface, SigningKeys, SigningSerializer, classes,
@@ -1192,6 +1193,22 @@ fn add(registry: &mut ClassRegistry, class: &str, constructor: fn(&PhpArray) -> 
     registry.add_class(metadata);
 }
 
+/// Gives `registry` the transport factory `class` of a bridge, which
+/// `new` makes from the constructor's arguments.
+pub fn add_transport_factory(
+    registry: &mut ClassRegistry,
+    class: &'static str,
+    new: impl Fn(&PhpArray) -> Arc<dyn TransportFactoryInterface> + Send + Sync + 'static,
+) {
+    let metadata = registry
+        .class(class)
+        .map_or_else(|| ClassMetadata::class(class), |c| (*c).clone())
+        .with_constructor(move |arguments| {
+            Ok(TransportFactoryObject::value(class, new(arguments)))
+        });
+    registry.add_class(metadata);
+}
+
 /// Declares the parameters of the constructor of `class` to `registry`: a
 /// definition can then name its arguments.
 fn declare_constructor(
@@ -1238,12 +1255,9 @@ fn add_static_method(
 /// the locators, the handler descriptors and (feature `data-collector`)
 /// the collector.
 pub fn register_classes(registry: &mut ClassRegistry) {
-    add(registry, super::MessengerPass::CLASS, |_| {
-        Ok(
-            symfony_dependency_injection::compiler::Pass::new(super::MessengerPass::new())
-                .to_value(),
-        )
-    });
+    register_pass(registry);
+    #[cfg(feature = "serializer")]
+    register_normalizers(registry);
     add(registry, MESSAGE_BUS, new_message_bus);
     // MessengerBundle sets the last two arguments by their names
     declare_constructor(
@@ -1407,4 +1421,36 @@ mod collector {
             Ok(new_messenger_data_collector())
         });
     }
+}
+
+/// `MessengerPass`.
+fn register_pass(registry: &mut ClassRegistry) {
+    add(registry, super::MessengerPass::CLASS, |_| {
+        Ok(
+            symfony_dependency_injection::compiler::Pass::new(super::MessengerPass::new())
+                .to_value(),
+        )
+    });
+}
+
+/// The normalizers that `MessengerBundle` gives to the `serializer`
+/// service.
+#[cfg(feature = "serializer")]
+fn register_normalizers(registry: &mut ClassRegistry) {
+    use symfony_serializer::component_object::ComponentObject;
+
+    use crate::transport::serialization::normalizer::{
+        FlattenExceptionNormalizer, MessageStampNormalizer,
+    };
+
+    add(registry, FlattenExceptionNormalizer::CLASS, |_| {
+        Ok(ComponentObject::value(Arc::new(
+            FlattenExceptionNormalizer::new(),
+        )))
+    });
+    add(registry, MessageStampNormalizer::CLASS, |_| {
+        Ok(ComponentObject::value(Arc::new(
+            MessageStampNormalizer::new(),
+        )))
+    });
 }

@@ -10,5 +10,7 @@
     reason = "test code"
 )]
 
+#[cfg(feature = "dependency-injection")]
+mod dependency_injection;
 mod support;
 mod transport;

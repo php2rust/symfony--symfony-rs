@@ -13,8 +13,10 @@ use std::sync::Arc;
 
 use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_cache::dependency_injection::redis_services::RedisConnectionObject;
+use symfony_cache::marshaller::MarshallerObject;
 use symfony_cache::session::session_handler_factory::Connection;
 use symfony_clock::PsrClockInterface;
+use symfony_dependency_injection::bundle_support::service::{Service, add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
@@ -25,6 +27,13 @@ use symfony_http_foundation::session::UsageReporter;
 use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
 use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
 use symfony_http_foundation::session::session_factory::{AttributeBagFactory, SessionFactory};
+use symfony_http_foundation::session::storage::handler::identity_marshaller::{
+    self, IdentityMarshaller,
+};
+use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use symfony_http_foundation::session::storage::handler::marshalling_session_handler::{
+    self, MarshallingSessionHandler,
+};
 use symfony_http_foundation::session::storage::handler::native_file_session_handler::{
     self, NativeFileSessionHandler,
 };
@@ -33,7 +42,9 @@ use symfony_http_foundation::session::storage::handler::pdo_session_handler;
 use symfony_http_foundation::session::storage::handler::strict_session_handler::{
     self, StrictSessionHandler,
 };
-use symfony_http_foundation::session::storage::handler::{session_handler_factory, thrown};
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, session_handler_factory, thrown,
+};
 use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
 use symfony_http_foundation::session::storage::mock_file_session_storage_factory::MockFileSessionStorageFactory;
 use symfony_http_foundation::session::storage::native_session_storage::SaveHandler;
@@ -300,6 +311,7 @@ fn register_handlers(registry: &mut ClassRegistry) {
             .map(|handler| SessionHandlerObject::value(Arc::new(handler)))
             .map_err(|e| handler_error(&(Arc::new(e) as Throwable)))
     });
+    register_marshalling_handler(registry);
     #[cfg(feature = "pdo")]
     add(
         registry,
@@ -480,5 +492,74 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 attribute_bag_factory(&argument(arguments, 3, "attributeBagFactory")),
             )),
         ))
+    });
+}
+
+/// A marshaller of symfony/cache as the marshaller of the sessions.
+#[derive(Debug)]
+struct CacheMarshaller(Arc<dyn symfony_cache::marshaller::MarshallerInterface>);
+
+impl MarshallerInterface for CacheMarshaller {
+    fn marshall(&self, values: &PhpArray, failed: &mut PhpArray) -> HandlerResult<PhpArray> {
+        let values: Vec<_> = values
+            .iter()
+            .map(|(key, value)| (key.bytes().to_vec(), value.clone()))
+            .collect();
+        let (values, ids) = self.0.marshall(&values)?;
+        *failed = ids
+            .into_iter()
+            .map(|id| Value::from(PhpString::from(id)))
+            .enumerate()
+            .map(|(i, id)| (Key::Int(i64::try_from(i).unwrap_or(i64::MAX)), id))
+            .collect();
+        Ok(values
+            .into_iter()
+            .map(|(id, value)| (Key::from(PhpString::from(id)), Value::from(value)))
+            .collect())
+    }
+
+    fn unmarshall(&self, value: &PhpString) -> HandlerResult<Value> {
+        self.0.unmarshall(value.as_bytes())
+    }
+}
+
+/// `session.marshaller` and `session.marshalling_handler`.
+fn register_marshalling_handler(registry: &mut ClassRegistry) {
+    add_class(
+        registry,
+        identity_marshaller::CLASS,
+        &[symfony_cache::marshaller::MARSHALLER_INTERFACE],
+        |_| {
+            let marshaller = Arc::new(IdentityMarshaller) as Arc<dyn MarshallerInterface>;
+            Ok(Service::new(identity_marshaller::CLASS, marshaller)
+                .implementing(&[symfony_cache::marshaller::MARSHALLER_INTERFACE])
+                .into_value())
+        },
+    );
+    add(registry, marshalling_session_handler::CLASS, |arguments| {
+        let class = marshalling_session_handler::CLASS;
+        let handler = typed_argument(
+            arguments,
+            class,
+            (0, "handler"),
+            "Symfony\\Component\\HttpFoundation\\Session\\Storage\\Handler\\AbstractSessionHandler",
+            SessionHandlerObject::handler,
+        )?;
+        let marshaller = typed_argument(
+            arguments,
+            class,
+            (1, "marshaller"),
+            symfony_cache::marshaller::MARSHALLER_INTERFACE,
+            |given| {
+                if let Some(marshaller) = Service::<Arc<dyn MarshallerInterface>>::of(given) {
+                    return Some(Arc::clone(marshaller));
+                }
+                let given = given.as_object()?.downcast_ref::<MarshallerObject>()?;
+                Some(Arc::new(CacheMarshaller(Arc::clone(&given.0))) as _)
+            },
+        )?;
+        MarshallingSessionHandler::new(handler, marshaller)
+            .map(|handler| SessionHandlerObject::value(Arc::new(handler)))
+            .map_err(|e| handler_error(&(Arc::new(e) as Throwable)))
     });
 }

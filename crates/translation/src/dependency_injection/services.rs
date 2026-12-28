@@ -13,8 +13,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
-use symfony_dependency_injection::bundle_support::service::Service;
+use symfony_dependency_injection::bundle_support::service::{Service, add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::ClassMetadata;
+use symfony_dependency_injection::logger_object::logger_of;
 pub use symfony_translation_contracts::translator_object::{Methods, TranslatorObject};
 use symfony_translation_contracts::{LocaleAwareInterface, TranslatorInterface};
 
@@ -29,6 +30,7 @@ use crate::loader::{
     XliffFileLoader, YamlFileLoader,
 };
 use crate::locale_switcher::{self, LocaleSwitcher, LocaleSwitcherObject};
+use crate::logging_translator::LoggingTranslator;
 
 /// `Symfony\Component\Translation\IdentityTranslator`.
 pub const IDENTITY_TRANSLATOR: &str = "Symfony\\Component\\Translation\\IdentityTranslator";
@@ -349,6 +351,7 @@ fn construct_locale_switcher(arguments: &PhpArray) -> Value {
 /// metadata the registry already has (recorded from PHP) is kept.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_data_collector_translator(registry);
+    register_logging_translator(registry);
     #[cfg(feature = "data-collector")]
     crate::data_collector::services::register_classes(registry);
     let mut add = |class: &str, constructor: Arc<dyn Fn(&PhpArray) -> Value + Send + Sync>| {
@@ -461,45 +464,105 @@ pub fn translator_bag_value(
 }
 
 /// The `DataCollectorTranslator` methods beyond `trans()` and
-/// `getLocale()`; another method goes to the decorated translator
-/// (`__call()`).
+/// `getLocale()`.
 fn data_collector_translator_call(
     collector: &DataCollectorTranslator,
     inner: &Value,
     name: &str,
     arguments: &[Value],
 ) -> Option<Result<Value, Thrown>> {
-    let argument = |i: usize| arguments.get(i).and_then(string_of).unwrap_or_default();
     Some(match name.to_ascii_lowercase().as_str() {
         "reset" => {
             collector.reset();
             Ok(Value::Null)
         }
-        "setlocale" => collector.set_locale(&argument(0)).map(|()| Value::Null),
+        "getcollectedmessages" => Ok(Value::Array(collector.get_collected_messages())),
+        _ => return decorator_call(collector, inner, name, arguments),
+    })
+}
+
+/// The methods beyond `trans()` and `getLocale()` of a translator that
+/// decorates `inner`; another method goes to `inner` (`__call()`).
+fn decorator_call(
+    decorator: &dyn TranslatorBag,
+    inner: &Value,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    let argument = |i: usize| arguments.get(i).and_then(string_of).unwrap_or_default();
+    Some(match name.to_ascii_lowercase().as_str() {
+        "setlocale" => decorator.set_locale(&argument(0)).map(|()| Value::Null),
         "getfallbacklocales" => Ok(Value::Array(PhpArray::list(
-            collector
+            decorator
                 .get_fallback_locales()
                 .unwrap_or_default()
                 .into_iter()
                 .map(Value::from),
         ))),
         "getglobalparameters" => Ok(Value::Array(
-            collector.get_global_parameters().unwrap_or_default(),
+            decorator.get_global_parameters().unwrap_or_default(),
         )),
         "warmup" => {
             let build_dir = arguments
                 .get(1)
                 .filter(|v| !v.is_null())
                 .and_then(string_of);
-            collector
+            decorator
                 .warm_up(&argument(0), build_dir.as_deref())
                 .unwrap_or_else(|| Ok(Vec::new()))
                 .map(|files| Value::Array(PhpArray::list(files.into_iter().map(Value::from))))
         }
-        "getcollectedmessages" => Ok(Value::Array(collector.get_collected_messages())),
         "trans" | "getlocale" => return None,
         _ => return inner.as_object()?.call_method(name, arguments),
     })
+}
+
+/// `Symfony\Component\Translation\LoggingTranslator`.
+pub const LOGGING_TRANSLATOR: &str = "Symfony\\Component\\Translation\\LoggingTranslator";
+
+/// The classes and interfaces a `LoggingTranslator` is an instance of.
+const LOGGING_TRANSLATOR_TYPES: &[&str] = &[
+    LOGGING_TRANSLATOR,
+    TRANSLATOR_INTERFACE,
+    super::TRANSLATOR_BAG_INTERFACE,
+    LOCALE_AWARE_INTERFACE,
+];
+
+/// Declares to `registry` the constructor of `LoggingTranslator`
+/// (`translator.logging`).
+fn register_logging_translator(registry: &mut ClassRegistry) {
+    let interfaces = &LOGGING_TRANSLATOR_TYPES[1..];
+    add_class(registry, LOGGING_TRANSLATOR, interfaces, |arguments| {
+        let translator = typed_argument(
+            arguments,
+            LOGGING_TRANSLATOR,
+            (0, "translator"),
+            &format!(
+                "{TRANSLATOR_INTERFACE}&{}&{LOCALE_AWARE_INTERFACE}",
+                super::TRANSLATOR_BAG_INTERFACE
+            ),
+            translator_bag_of,
+        )?;
+        let logger = typed_argument(
+            arguments,
+            LOGGING_TRANSLATOR,
+            (1, "logger"),
+            "Psr\\Log\\LoggerInterface",
+            logger_of,
+        )?;
+        let inner = argument(arguments, 0, "translator")
+            .cloned()
+            .unwrap_or_default();
+        let translator = Arc::new(LoggingTranslator::new(translator, logger));
+        let decorator = Arc::clone(&translator);
+        Ok(translator_bag_value(
+            LOGGING_TRANSLATOR_TYPES,
+            translator,
+            Arc::new(move |name, arguments| {
+                decorator_call(decorator.as_ref(), &inner, name, arguments)
+            }),
+        ))
+    });
 }
 
 /// `new DataCollectorTranslator($translator)`.

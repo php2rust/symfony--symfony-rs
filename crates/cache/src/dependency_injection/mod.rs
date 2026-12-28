@@ -15,6 +15,7 @@ pub mod data_collector_services;
 pub mod doctrine_dbal_services;
 #[cfg(feature = "pdo")]
 pub mod pdo_services;
+pub mod pool_services;
 #[cfg(feature = "redis")]
 pub mod redis_services;
 mod system_cache;
