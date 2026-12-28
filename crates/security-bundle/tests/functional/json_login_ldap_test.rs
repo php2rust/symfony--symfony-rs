@@ -7,12 +7,15 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/JsonLoginLdapTest.php
 
-use php_value::{Value, php_array};
+use std::sync::{Arc, PoisonError};
+
+use php_value::{PhpArray, Value, php_array};
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
-use super::json_login_ldap_bundle;
-use super::scenario::{Step, assert_recorded, run_with};
+use super::json_login_ldap_bundle::{self, CheckedIdentifiers, mock_ldap_adapter};
+use super::scenario::{Outcome, Step, assert_recorded, run_with};
+use super::steps::{set_service, with};
 
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\JsonLoginLdapTest";
 
@@ -60,4 +63,123 @@ fn testDefaultJsonLdapLoginSuccess() {
         );
         assert_recorded(CLASS, "testDefaultJsonLdapLoginSuccess", &outcomes);
     });
+}
+
+/// The mocked directory, then a JSON login with `content` and, for
+/// `basic`, HTTP basic requests: the outcomes, with the identifiers whose
+/// password the directory checked after each request.
+fn ldap_users_only(
+    name: &str,
+    root_config: &str,
+    before: Vec<Step>,
+    content: &'static str,
+    basic: Option<PhpArray>,
+) -> Vec<Outcome> {
+    let checked = CheckedIdentifiers::default();
+    let adapter = Arc::clone(&checked);
+    let checks = || {
+        let checked = Arc::clone(&checked);
+        with(move |_| {
+            let mut checked = checked.lock().unwrap_or_else(PoisonError::into_inner);
+            Outcome::Text(std::mem::take(&mut *checked).join(","))
+        })
+    };
+    let mut steps = before;
+    steps.push(with(move |client| {
+        let adapter = mock_ldap_adapter(adapter);
+        set_service(
+            client,
+            "Symfony\\Component\\Ldap\\Adapter\\ExtLdap\\Adapter",
+            adapter,
+        );
+        Outcome::None
+    }));
+    steps.push(Step::Json("POST", "/login", content));
+    steps.push(checks());
+    if let Some(server) = basic {
+        steps.push(Step::Request("GET", "/login", PhpArray::new(), server));
+        steps.push(checks());
+    }
+    program::declare(json_login_ldap_bundle::program());
+    with_test_case(CLASS, name, |case| {
+        let outcomes = run_with(case, "JsonLoginLdap", &[root_config], true, steps);
+        assert_recorded(CLASS, name, &outcomes);
+        outcomes
+    })
+    .unwrap_or_default()
+}
+
+/// The checked identifiers.
+fn checked(identifiers: &str) -> Outcome {
+    Outcome::Text(identifiers.to_owned())
+}
+
+#[test]
+fn testLdapUsersOnlyLeavesOtherProvidersToTheRegularPasswordChecker() {
+    let outcomes = ldap_users_only(
+        "testLdapUsersOnlyLeavesOtherProvidersToTheRegularPasswordChecker",
+        "ldap_users_only.yml",
+        Vec::new(),
+        r#"{"user":{"login":"bob","password":"db-pass"}}"#,
+        None,
+    );
+    let [_, response, identifiers] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(200, response.status());
+    assert_eq!(&checked(""), identifiers);
+}
+
+#[test]
+fn testLdapUsersOnlyStillRejectsAWrongPasswordFromAnotherProvider() {
+    let outcomes = ldap_users_only(
+        "testLdapUsersOnlyStillRejectsAWrongPasswordFromAnotherProvider",
+        "ldap_users_only.yml",
+        Vec::new(),
+        r#"{"user":{"login":"bob","password":"nope"}}"#,
+        None,
+    );
+    let [_, response, identifiers] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(401, response.status());
+    assert_eq!(&checked(""), identifiers);
+}
+
+#[test]
+fn testLdapUsersOnlyStillBindsLdapUsers() {
+    let outcomes = ldap_users_only(
+        "testLdapUsersOnlyStillBindsLdapUsers",
+        "ldap_users_only.yml",
+        Vec::new(),
+        r#"{"user":{"login":"spomky","password":"ldap-pass"}}"#,
+        None,
+    );
+    let [_, response, identifiers] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(200, response.status());
+    assert_eq!(&checked("spomky"), identifiers);
+}
+
+#[test]
+fn testLdapUsersOnlyAppliesToItsOwnAuthenticator() {
+    let outcomes = ldap_users_only(
+        "testLdapUsersOnlyAppliesToItsOwnAuthenticator",
+        "ldap_users_only_mixed.yml",
+        vec![Step::DisableReboot],
+        r#"{"user":{"login":"bob","password":"db-pass"}}"#,
+        Some(php_array!["PHP_AUTH_USER" => "bob", "PHP_AUTH_PW" => "db-pass"]),
+    );
+    let [_, _, json, json_checked, basic, basic_checked] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(200, json.status());
+    assert_eq!(&checked(""), json_checked);
+    assert_eq!(401, basic.status());
+    assert_eq!(&checked("bob"), basic_checked);
 }

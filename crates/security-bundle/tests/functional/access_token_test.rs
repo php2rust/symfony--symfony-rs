@@ -2,11 +2,12 @@
 //!
 //! Each test's steps are also compared with PHP's
 //! (`data/functional/AccessTokenTest.json`; the cookies' values aside),
-//! but for the OIDC tests: their tokens are made at run time from the
-//! time, and the oracle's installation has no web-token/jwt-library (not
-//! in upstream/), so they check upstream's assertions only; the JWE and
-//! JWS code is checked against web-token in security-http's tests.
+//! but for the OIDC tests, which check upstream's assertions only: their
+//! tokens are made at run time from the time. The JWE and JWS code is
+//! checked against web-token in security-http's tests.
 //! After each request the scenario reads the `WWW-Authenticate` header.
+//! The tests of the scopes, the resource's metadata, `DPoP`, the
+//! introspection and `loginUser()` are in `access_token_scope_test.rs`.
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AccessTokenTest.php
 
@@ -27,12 +28,12 @@ use super::scenario::{Outcome, Step, assert_recorded, run};
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\AccessTokenTest";
 
 /// The `WWW-Authenticate` header of an invalid token.
-const INVALID_TOKEN: &str =
+pub const INVALID_TOKEN: &str =
     "Bearer realm=\"My API\",error=\"invalid_token\",error_description=\"Invalid credentials.\"";
 
 /// `$client->request('GET', $path, [], [], $server)`, then the
 /// `WWW-Authenticate` header.
-fn get(path: &'static str, server: PhpArray) -> Vec<Step> {
+pub fn get(path: &'static str, server: PhpArray) -> Vec<Step> {
     vec![
         Step::Request("GET", path, PhpArray::new(), server),
         Step::Header("WWW-Authenticate"),
@@ -54,17 +55,17 @@ fn form() -> PhpArray {
 }
 
 /// One server variable.
-fn server(name: &str, value: &str) -> PhpArray {
+pub fn server(name: &str, value: &str) -> PhpArray {
     php_array![name => value]
 }
 
 /// `json_decode($content, true)`.
-fn decoded(outcome: &Outcome) -> Value {
+pub fn decoded(outcome: &Outcome) -> Value {
     php_value::json::decode_assoc(outcome.content().as_bytes(), 512, false).expect("JSON content")
 }
 
 /// `['message' => $message]`.
-fn message(message: &str) -> Value {
+pub fn message(message: &str) -> Value {
     Value::Array(php_array!["message" => message])
 }
 
@@ -79,7 +80,8 @@ fn scenario(name: &str, root_config: &str, steps: Vec<Step>) -> Option<(Outcome,
     })?;
     match outcomes.as_slice() {
         [.., response, header] => Some((response.clone(), header.clone())),
-        _ => None,
+        [] => None,
+        other => panic!("no response: {other:?}"),
     }
 }
 
@@ -465,7 +467,8 @@ fn oidc_scenario(name: &str, root_config: &str, token: &str) -> Option<(Outcome,
     })?;
     match outcomes.as_slice() {
         [.., response, header] => Some((response.clone(), header.clone())),
-        _ => None,
+        [] => None,
+        other => panic!("no response: {other:?}"),
     }
 }
 
@@ -493,8 +496,13 @@ fn with(mut array: PhpArray, key: &str, value: impl Into<Value>) -> PhpArray {
     array
 }
 
-/// `createJws($claims, $header)`.
+/// `createJws($claims)`: with the header `['typ' => 'at+jwt']`.
 fn create_jws(claims: PhpArray) -> String {
+    create_jws_with(claims, php_array!["typ" => "at+jwt"])
+}
+
+/// `createJws($claims, $header)`.
+fn create_jws_with(claims: PhpArray, header: PhpArray) -> String {
     let key = Jwk::new(php_array![
         "kty" => "EC",
         "crv" => "P-256",
@@ -505,7 +513,7 @@ fn create_jws(claims: PhpArray) -> String {
     .unwrap();
     JwsBuilder::new(AlgorithmManager::new(vec![Arc::new(Es256)]))
         .with_payload(json_encode(&Value::Array(claims)).unwrap())
-        .sign(&key, php_array!["alg" => "ES256"])
+        .sign(&key, with(header, "alg", "ES256"))
         .unwrap()
         .serialize()
 }
@@ -569,7 +577,9 @@ fn invalid_access_token(case: &str) -> String {
         "iat" => create_jws(with(claims, "iat", time + 3600)),
         "username" => create_jws(with(claims, "username", "Invalid Username")),
         "jwe_exp" => create_jwe(&create_jws(claims), &php_array!["exp" => time - 3600]),
-        _ => create_jwe(&create_jws(claims), &php_array!["cty" => "x-specific"]),
+        "jwe_cty" => create_jwe(&create_jws(claims), &php_array!["cty" => "x-specific"]),
+        "typ" => create_jws_with(claims, php_array!["typ" => "JWT"]),
+        _ => create_jws_with(claims, PhpArray::new()),
     }
 }
 
@@ -582,6 +592,8 @@ fn invalid_access_token(case: &str) -> String {
 #[case::username("#5", "username")]
 #[case::jwe_exp("#6", "jwe_exp")]
 #[case::jwe_cty("#7", "jwe_cty")]
+#[case::typ("#8", "typ")]
+#[case::no_typ("#9", "no_typ")]
 fn testOidcFailure(#[case] name: &str, #[case] token: &str) {
     let outcome = oidc_scenario(
         &format!("testOidcFailure {name}"),

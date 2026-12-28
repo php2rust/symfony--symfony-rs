@@ -14,7 +14,7 @@ use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_browser_kit::cookie::{Cookie, Expires};
 use symfony_dom_crawler::abstract_uri_element::UriElement;
-use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;
+use symfony_event_dispatcher::dependency_injection::{callable_of, full_dispatcher_of};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_expression_language::Expression;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
@@ -44,6 +44,7 @@ use symfony_security_core::user::user_interface::{UserRef, user_value};
 use symfony_var_dumper::Data;
 
 use super::app::{Case, data};
+use super::bundles::RequestContextRunner;
 use super::form_login_bundle::RequestTrackerSubscriber;
 use super::security_test_bundle::UserWithoutEquatable;
 
@@ -142,8 +143,8 @@ pub enum Step {
     /// The session usage index of `request_tracker_subscriber`'s last
     /// request.
     UsageIndex,
-    /// `$client->followRedirects(true)`.
-    FollowRedirects,
+    /// `$client->followRedirects($follow)`.
+    FollowRedirects(bool),
     /// `$client->getProfile()->getCollector('security')->getUser()`.
     ProfileUser,
     /// `LoginLinkAuthenticationTest::createLoginLink()`: as
@@ -180,6 +181,8 @@ pub enum Step {
     DenyMainRequests,
     /// `$client->request($method, $path, [], [], $server, $content)`.
     Content(&'static str, &'static str, PhpArray, &'static str),
+    /// What only a few tests do (`steps.rs`), as the recorder's closures.
+    With(Box<dyn FnOnce(&SharedClient) -> Outcome>),
 }
 
 /// A cookie of the client's jar: path, domain, secure, httpOnly and
@@ -301,7 +304,7 @@ fn cookies(response: &Response) -> Vec<ResponseCookie> {
 }
 
 /// The error of a request: class and message, outermost first.
-fn chain(error: Error) -> Vec<(String, String)> {
+pub fn chain(error: Error) -> Vec<(String, String)> {
     let mut chain = Vec::new();
     match error {
         Error::Thrown(thrown) => {
@@ -317,7 +320,12 @@ fn chain(error: Error) -> Vec<(String, String)> {
 }
 
 /// `$client->request(...)`: the response, or the error.
-fn request(client: &SharedClient, method: &str, path: &str, options: RequestOptions) -> Outcome {
+pub fn request(
+    client: &SharedClient,
+    method: &str,
+    path: &str,
+    options: RequestOptions,
+) -> Outcome {
     client.with_mut(|browser| match browser.request(method, path, options) {
         Ok(_) => {
             let response = browser.get_response().expect("getResponse");
@@ -339,7 +347,7 @@ fn request(client: &SharedClient, method: &str, path: &str, options: RequestOpti
 
 /// A private service of the client's container, through
 /// `test.service_container`.
-fn private_service(client: &SharedClient, id: &str) -> Value {
+pub fn private_service(client: &SharedClient, id: &str) -> Value {
     let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
     let test_container = container
         .get("test.service_container")
@@ -385,42 +393,28 @@ fn create_login_link(
 }
 
 /// `callInRequestContext($client, $callable)`: `$callable` gets
-/// `security.csrf.token_storage` in a listener of a request to
-/// `/not-existent`, which ends that request.
+/// `security.csrf.token_storage` when `request_context_runner` runs it in
+/// a request to `/not-existent`, which ends that request.
 fn in_request_context(
     client: &SharedClient,
     callable: impl Fn(&Value) -> Outcome + Send + Sync + 'static,
 ) -> Outcome {
     let container = client.with(|browser| browser.client().get_container().expect("getContainer"));
-    let dispatcher = dispatcher(client);
+    let runner = container
+        .get("request_context_runner")
+        .expect("request_context_runner");
+    let runner = callable_of(&runner).expect("a listener");
     let outcome = Arc::new(Mutex::new(Outcome::None));
     let result = Arc::clone(&outcome);
-    let listener = Listener::closure(move |event, _, _| {
-        let storage = container
-            .get("security.csrf.token_storage")
-            .map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)?;
-        *result.lock().unwrap_or_else(PoisonError::into_inner) = callable(&storage);
-        let event = event
-            .downcast_mut::<RequestEvent>()
-            .expect("a RequestEvent");
-        event.set_response(php_value::Handle::new(
-            Response::new(
-                Some(php_value::PhpString::from("")),
-                200,
-                ResponseHeaderBag::empty(),
-            )
-            .expect("a response"),
-        ));
-        event.stop_propagation();
-        Ok(())
-    });
-    dispatcher
-        .add_listener("kernel.request", listener.clone(), 0)
-        .expect("addListener");
+    runner
+        .downcast_ref::<RequestContextRunner>()
+        .expect("a RequestContextRunner")
+        .set_callable(move || {
+            let storage = container.get("security.csrf.token_storage")?;
+            *result.lock().unwrap_or_else(PoisonError::into_inner) = callable(&storage);
+            Ok(())
+        });
     let response = request(client, "GET", "/not-existent", RequestOptions::default());
-    dispatcher
-        .remove_listener("kernel.request", &listener)
-        .expect("removeListener");
     assert!(
         matches!(response, Outcome::Response(..)),
         "the request in context: {response:?}"
@@ -431,10 +425,10 @@ fn in_request_context(
         .clone()
 }
 
-/// A method of the CSRF token storage.
-fn call(storage: &Value, method: &str, arguments: &[Value]) -> Value {
+/// A method of a service.
+pub fn call(storage: &Value, method: &str, arguments: &[Value]) -> Value {
     let Value::Object(object) = storage else {
-        panic!("the token storage is an object");
+        panic!("the service is an object");
     };
     object
         .call_method(method, arguments)
@@ -495,6 +489,7 @@ pub fn run_with(
     let mut login_link: Option<String> = None;
     let mut saved_cookie: Option<Cookie> = None;
     let checks = Arc::new(Mutex::new(Vec::new()));
+    super::steps::set_time(None);
     super::remember_me_bundle::set_change_password(false);
     super::security_test_bundle::reset_array_users();
     let mut clients = vec![client];
@@ -545,6 +540,7 @@ pub fn run_with(
                             ..RequestOptions::default()
                         },
                     ),
+                    Step::With(step) => step(client),
                     Step::DisableReboot => {
                         client.with_mut(|browser| browser.client_mut().disable_reboot());
                         Outcome::None
@@ -693,8 +689,8 @@ fn page_step(client: &SharedClient, step: Step) -> Outcome {
                 Err(e) => Outcome::Thrown(chain(e)),
             }
         }
-        Step::FollowRedirects => {
-            client.with_mut(|browser| browser.follow_redirects(true));
+        Step::FollowRedirects(follow) => {
+            client.with_mut(|browser| browser.follow_redirects(follow));
             Outcome::None
         }
         Step::ProfileUser => {
@@ -1152,7 +1148,7 @@ fn click(client: &SharedClient, text: &str, index: usize) -> Outcome {
 }
 
 /// `$callable` on `$client->getProfile()->getCollector('security')`.
-fn profile_security(
+pub fn profile_security(
     client: &SharedClient,
     callable: impl Fn(&SecurityDataCollector) -> Outcome,
 ) -> Outcome {

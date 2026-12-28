@@ -35,6 +35,7 @@ impl AuthenticatorFactoryInterface for RemoteUserFactory {
     fn add_configuration(&self, node: &ArrayNodeDefinition) -> Result<(), ConfigError> {
         node.children()
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("user")?
             .default_value(Value::from("REMOTE_USER"))?

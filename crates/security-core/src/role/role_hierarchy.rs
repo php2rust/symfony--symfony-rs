@@ -140,8 +140,13 @@ impl RoleHierarchy {
         parent_roles
     }
 
+    /// The protected `$map`: each role with the roles it reaches.
+    pub fn map(&self) -> &[(String, Vec<String>)] {
+        &self.map
+    }
+
     /// `isset($this->rolePlaceholdersPatterns[$role])`.
-    fn is_placeholder(&self, role: &str) -> bool {
+    pub fn is_placeholder(&self, role: &str) -> bool {
         self.role_placeholders_patterns
             .iter()
             .any(|(placeholder, _)| placeholder == role)

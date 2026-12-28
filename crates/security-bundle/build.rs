@@ -3,8 +3,9 @@
 //! and of `app/templates/base.html.twig`; `tests/fixtures/csrf_form_login`:
 //! the `CsrfFormLoginBundle` views, with twig-bridge's `FormExtension`), as an application compiles
 //! the templates its `twig` service loads, with the extensions whose
-//! functions they call: twig-bridge's `RoutingExtension` (`path()`) and
-//! `LogoutUrlExtension` (`logout_path()`, `logout_url()`).
+//! functions they call: twig-bridge's `RoutingExtension` (`path()`),
+//! `LogoutUrlExtension` (`logout_path()`, `logout_form()`) and
+//! `SecurityExtension` (`impersonation_form()`).
 //!
 //! Upstream: none
 
@@ -27,7 +28,9 @@ use symfony_routing::request_context::RequestContext;
 use symfony_routing::route_collection::RouteCollection;
 use symfony_routing::url_generator::UrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
-use symfony_twig_bridge::extension::{FormExtension, LogoutUrlExtension, RoutingExtension};
+use symfony_twig_bridge::extension::{
+    FormExtension, LogoutUrlExtension, RoutingExtension, SecurityExtension,
+};
 use twig::extension::Extension;
 use twig::{Environment, compiler};
 
@@ -49,6 +52,7 @@ fn main() {
         Rc::new(LogoutUrlExtension::new(Arc::new(LogoutUrlGenerator::new(
             None, None, None,
         )))),
+        Rc::new(SecurityExtension::new(None, None)),
     ];
     compile("form_login", &Environment::new(extensions.clone()).unwrap());
     // `CsrfFormLoginBundle`'s login page renders its form (`form_widget()`).

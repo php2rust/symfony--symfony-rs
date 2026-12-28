@@ -153,12 +153,20 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
     fn add_configuration(&self, node: &ArrayNodeDefinition) -> Result<(), ConfigError> {
         let builder = node.children();
         builder
-            .scalar_node("secret")?
-            .cannot_be_empty()?
-            .default_value(Value::from("%kernel.secret%"))?;
-        builder.scalar_node("service")?;
+            .array_node("secret", None)?
+            .info("Secret used to sign the cookies. List several to rotate it: the first one signs, all of them verify.")
+            .accept_and_wrap(&[ExprType::String], None)?
+            .requires_at_least_one_element()
+            .perform_no_deep_merging()
+            .default_value(Value::Array(php_array!["%kernel.secret%"]))?
+            .scalar_prototype()?
+            .cannot_be_empty()?;
+        builder
+            .scalar_node("service")?
+            .resolves_at_compile_time(true);
         builder
             .array_node("user_providers", Some("user_provider"))?
+            .resolves_at_compile_time(true)
             .accept_and_wrap(&[ExprType::String], None)?
             .prototype("scalar")?;
         builder.boolean_node("catch_exceptions")?.default_true()?;
@@ -174,15 +182,18 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
             .children();
         token_provider
             .scalar_node("service")?
+            .resolves_at_compile_time(true)
             .info("The service ID of a custom remember-me token provider.");
         token_provider
             .array_node("doctrine", None)?
             .can_be_enabled(None)?
             .children()
             .scalar_node("connection")?
+            .resolves_at_compile_time(true)
             .default_null()?;
         builder
             .scalar_node("token_verifier")?
+            .resolves_at_compile_time(true)
             .info("The service ID of a custom rememberme token verifier.");
 
         for (name, value) in self.options().iter() {
@@ -191,6 +202,7 @@ impl AuthenticatorFactoryInterface for RememberMeFactory {
                 ("secure", _) => {
                     builder
                         .enum_node(&name)?
+                        .resolves_at_compile_time(true)
                         .values(vec![Value::Bool(true), Value::Bool(false), Value::from("auto")])?
                         .info("Defaults to the value of \"framework.session.cookie_secure\", or to \"auto\".");
                 }

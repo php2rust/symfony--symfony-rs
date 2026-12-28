@@ -29,7 +29,8 @@ use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::authorization_checker::authorization_checker_of;
 use symfony_security_core::authorization::{
-    AuthorizationChecker, AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
+    AuthorizationChecker, AuthorizationCheckerInterface, GuestAuthorizationCheckerInterface,
+    UserAuthorizationCheckerInterface,
 };
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::UserRef;
@@ -72,14 +73,48 @@ fn security(e: Error) -> Throwable {
 
 /// `security.user_authorization_checker`: a user authorization checker
 /// service, or the authorization checker that is also one.
-fn user_authorization_checker_of(
-    value: &Value,
-) -> Option<Arc<dyn UserAuthorizationCheckerInterface>> {
+fn user_authorization_checker_of(value: &Value) -> Option<UserChecker> {
     if let Some(checker) = ServiceObject::<dyn UserAuthorizationCheckerInterface>::of(value) {
-        return Some(checker);
+        return Some(UserChecker::User(checker));
     }
-    ServiceObject::<AuthorizationChecker>::of(value)
-        .map(|checker| checker as Arc<dyn UserAuthorizationCheckerInterface>)
+    ServiceObject::<dyn GuestAuthorizationCheckerInterface>::of(value)
+        .or_else(|| {
+            ServiceObject::<AuthorizationChecker>::of(value)
+                .map(|checker| checker as Arc<dyn GuestAuthorizationCheckerInterface>)
+        })
+        .map(UserChecker::Guest)
+}
+
+/// What the `security.user_authorization_checker` service is.
+enum UserChecker {
+    /// It checks for a user only.
+    User(Arc<dyn UserAuthorizationCheckerInterface>),
+    /// It checks for a user or a guest.
+    Guest(Arc<dyn GuestAuthorizationCheckerInterface>),
+}
+
+impl UserChecker {
+    /// `isGrantedForUser($user, $attribute, $subject, $accessDecision)`.
+    fn is_granted_for_user(
+        &self,
+        user: Option<&UserRef>,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error> {
+        match (self, user) {
+            (Self::Guest(checker), user) => {
+                checker.is_granted_for_user_or_guest(user, attribute, subject, access_decision)
+            }
+            (Self::User(checker), Some(user)) => {
+                checker.is_granted_for_user(user, attribute, subject, access_decision)
+            }
+            (Self::User(_), None) => Err(Error::php(
+                "TypeError",
+                "isGrantedForUser(): Argument #1 ($user) must be of type Symfony\\Component\\Security\\Core\\User\\UserInterface, null given",
+            )),
+        }
+    }
 }
 
 /// A firewall's authenticator manager, as the user authenticator it is.
@@ -92,7 +127,7 @@ pub(crate) fn user_authenticator_of(value: &Value) -> Option<Arc<dyn UserAuthent
 }
 
 /// `class Security implements AuthorizationCheckerInterface,
-/// UserAuthorizationCheckerInterface`.
+/// GuestAuthorizationCheckerInterface`.
 pub struct Security {
     container: Arc<dyn ContainerInterface>,
     authenticators: Vec<(String, Arc<ServiceLocator>)>,
@@ -201,9 +236,9 @@ impl Security {
     /// # Errors
     ///
     /// What the container or the checker throws.
-    pub fn is_granted_for_user_with(
+    pub fn is_granted_for_user_with<'a>(
         &self,
-        user: &UserRef,
+        user: impl Into<Option<&'a UserRef>>,
         attribute: &Value,
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,
@@ -212,7 +247,7 @@ impl Security {
         let checker = user_authorization_checker_of(&self.service(id)?)
             .ok_or_else(|| not_a(id, "user authorization checker"))?;
         checker
-            .is_granted_for_user(user, attribute, subject, access_decision)
+            .is_granted_for_user(user.into(), attribute, subject, access_decision)
             .map_err(security)
     }
 
@@ -221,9 +256,9 @@ impl Security {
     /// # Errors
     ///
     /// What [`Self::is_granted_for_user_with`] throws.
-    pub fn get_access_decision_for_user(
+    pub fn get_access_decision_for_user<'a>(
         &self,
-        user: &UserRef,
+        user: impl Into<Option<&'a UserRef>>,
         attributes: &Value,
         subject: &Value,
     ) -> Result<AccessDecision, Throwable> {
@@ -586,6 +621,10 @@ impl AuthorizationCheckerInterface for Security {
         Some(self)
     }
 
+    fn as_guest_checker(&self) -> Option<&dyn GuestAuthorizationCheckerInterface> {
+        Some(self)
+    }
+
     fn debug_type(&self) -> &'static str {
         "Symfony\\Bundle\\SecurityBundle\\Security"
     }
@@ -595,6 +634,19 @@ impl UserAuthorizationCheckerInterface for Security {
     fn is_granted_for_user(
         &self,
         user: &UserRef,
+        attribute: &Value,
+        subject: &Value,
+        access_decision: Option<&mut AccessDecision>,
+    ) -> Result<bool, Error> {
+        self.is_granted_for_user_with(user, attribute, subject, access_decision)
+            .map_err(|e| Error::php("RuntimeException", e.to_string()))
+    }
+}
+
+impl GuestAuthorizationCheckerInterface for Security {
+    fn is_granted_for_user_or_guest(
+        &self,
+        user: Option<&UserRef>,
         attribute: &Value,
         subject: &Value,
         access_decision: Option<&mut AccessDecision>,

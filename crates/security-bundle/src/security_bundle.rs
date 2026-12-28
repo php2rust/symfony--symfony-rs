@@ -2,13 +2,6 @@
 //! which adds the factories to the `security` extension and registers
 //! the compiler passes.
 //!
-//! Only the factories that this crate ports are added: the in-memory
-//! user provider. The authenticator factories (form login, JSON login,
-//! HTTP basic, remember-me, X.509, remote user, custom authenticators,
-//! login throttling, login link, access token) and the LDAP user provider
-//! are not ported, so a configuration that uses their keys fails with an
-//! "Unrecognized option" error.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/security-bundle SecurityBundle.php
@@ -26,9 +19,11 @@ use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use crate::dependency_injection::SecurityExtension;
 use crate::dependency_injection::compiler::{
     AddExpressionLanguageProvidersPass, AddSecurityVotersPass, AddSessionDomainConstraintPass,
-    CleanRememberMeVerifierPass, MakeFirewallsEventDispatcherTraceablePass,
-    RegisterCsrfFeaturesPass, RegisterEntryPointPass, RegisterGlobalSecurityEventListenersPass,
-    RegisterLdapLocatorPass, RegisterTokenUsageTrackingPass, ReplaceDecoratedRememberMeHandlerPass,
+    MakeFirewallsEventDispatcherTraceablePass, RegisterCsrfFeaturesPass,
+    RegisterDebugRoleHierarchyPass, RegisterEntryPointPass,
+    RegisterGlobalSecurityEventListenersPass, RegisterLdapLocatorPass,
+    RegisterTokenUsageTrackingPass, RemoveSecurityDataCollectorListenerPass,
+    RemoveUnusedChannelListenerPass, ReplaceDecoratedRememberMeHandlerPass,
     SortFirewallListenersPass,
 };
 use crate::dependency_injection::security::access_token::{
@@ -40,10 +35,12 @@ use crate::dependency_injection::security::factory::http_basic_ldap_factory::htt
 use crate::dependency_injection::security::factory::json_login_ldap_factory::json_login_ldap_factory;
 use crate::dependency_injection::security::factory::{
     AccessTokenFactory, CustomAuthenticatorFactory, FormLoginFactory, HttpBasicFactory,
-    JsonLoginFactory, LoginLinkFactory, LoginThrottlingFactory, RememberMeFactory,
-    RemoteUserFactory, X509Factory,
+    JsonLoginFactory, LoginLinkFactory, LoginThrottlingFactory, OidcLoginFactory,
+    RememberMeFactory, RemoteUserFactory, X509Factory,
 };
-use crate::dependency_injection::security::user_provider::{InMemoryFactory, LdapFactory};
+use crate::dependency_injection::security::user_provider::{
+    InMemoryFactory, LdapFactory, OidcFactory,
+};
 
 /// `array_merge(AuthenticationEvents::ALIASES, SecurityEvents::ALIASES)`.
 const EVENT_ALIASES: [(&str, &str); 3] = [
@@ -101,6 +98,7 @@ impl SecurityBundle {
         extension.add_authenticator_factory(Arc::new(CustomAuthenticatorFactory));
         extension.add_authenticator_factory(Arc::new(LoginThrottlingFactory));
         extension.add_authenticator_factory(Arc::new(LoginLinkFactory::new()));
+        extension.add_authenticator_factory(Arc::new(OidcLoginFactory::new()));
         extension.add_authenticator_factory(Arc::new(AccessTokenFactory::new(vec![
             Arc::new(ServiceTokenHandlerFactory),
             Arc::new(OidcUserInfoTokenHandlerFactory),
@@ -110,6 +108,7 @@ impl SecurityBundle {
         ])));
         extension.add_user_provider_factory(Arc::new(InMemoryFactory));
         extension.add_user_provider_factory(Arc::new(LdapFactory));
+        extension.add_user_provider_factory(Arc::new(OidcFactory));
     }
 }
 
@@ -118,6 +117,10 @@ impl BundleSubclass for SecurityBundle {
         "vendor://symfony/security-bundle/SecurityBundle.php".to_owned()
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream method, kept in its order"
+    )]
     fn build(bundle: &Bundle<Self>, container: &mut ContainerBuilder) -> Result<()> {
         // parent::build($container) does nothing. The factories are added
         // in create_container_extension(), as the extension is made.
@@ -155,12 +158,6 @@ impl BundleSubclass for SecurityBundle {
         )?;
         add(
             container,
-            Pass::new(CleanRememberMeVerifierPass::new()),
-            PassType::BeforeOptimization,
-            0,
-        )?;
-        add(
-            container,
             Pass::new(RegisterCsrfFeaturesPass::new()),
             PassType::BeforeOptimization,
             0,
@@ -174,6 +171,12 @@ impl BundleSubclass for SecurityBundle {
         add(
             container,
             Pass::new(RegisterLdapLocatorPass::new()),
+            PassType::BeforeOptimization,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RemoveSecurityDataCollectorListenerPass::new()),
             PassType::BeforeOptimization,
             0,
         )?;
@@ -197,9 +200,22 @@ impl BundleSubclass for SecurityBundle {
             PassType::BeforeRemoving,
             0,
         )?;
+        // execute after DecoratorServicePass, so that a decorated access map is seen
+        add(
+            container,
+            Pass::new(RemoveUnusedChannelListenerPass::new()),
+            PassType::BeforeRemoving,
+            0,
+        )?;
         add(
             container,
             Pass::new(ReplaceDecoratedRememberMeHandlerPass::new()),
+            PassType::Optimize,
+            0,
+        )?;
+        add(
+            container,
+            Pass::new(RegisterDebugRoleHierarchyPass::new()),
             PassType::Optimize,
             0,
         )?;

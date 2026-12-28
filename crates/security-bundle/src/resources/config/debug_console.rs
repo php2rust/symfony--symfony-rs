@@ -1,5 +1,4 @@
-//! Port of Symfony\Bundle\SecurityBundle\Resources\config\debug_console.php: the
-//! service definitions `SecurityExtension` loads from it.
+//! The service definitions of `Resources/config/debug_console.php`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -10,11 +9,15 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, php_array};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, param, service, tagged_locator,
 };
+
+const DEBUG_FIREWALL_COMMAND: &str =
+    "Symfony\\Bundle\\SecurityBundle\\Command\\DebugFirewallCommand";
+const DEBUG_ROLES_COMMAND: &str = "Symfony\\Bundle\\SecurityBundle\\Command\\DebugRolesCommand";
 
 /// `return static function (ContainerConfigurator $container) { ... }`.
 pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
@@ -22,7 +25,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.command.debug_firewall"),
-            Some("Symfony\\Bundle\\SecurityBundle\\Command\\DebugFirewallCommand"),
+            Some(DEBUG_FIREWALL_COMMAND),
         )?
         .args(php_array![
             param("security.firewalls"),
@@ -34,9 +37,16 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
                 true
             ),
             PhpArray::new(),
-            Value::Bool(false)
+            false
         ])?
         .tag("console.command", php_array!["command" => "debug:firewall"])?;
+    services
+        .set(
+            Some("security.command.debug_role_hierarchy"),
+            Some(DEBUG_ROLES_COMMAND),
+        )?
+        .args(php_array![service("debug.security.role_hierarchy")])?
+        .tag("console.command", php_array!["command" => "debug:roles"])?;
 
     Ok(())
 }

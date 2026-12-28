@@ -12,6 +12,8 @@ use std::sync::Arc;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::{CallableObject, full_dispatcher_of};
+use symfony_http_kernel::event::ExpressionEvaluator;
+use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::services::argument;
 use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_security_core::Error as SecurityError;
@@ -25,11 +27,12 @@ use symfony_security_http::event_listener::is_csrf_token_valid_attribute_listene
 use symfony_security_http::event_listener::{
     CheckCredentialsListener, CsrfProtectionListener, IsCsrfTokenValidAttributeListener,
     PasswordMigratingListener, SessionStrategyListener, UserCheckerListener, UserProviderListener,
-    check_credentials_listener, csrf_protection_listener, password_migrating_listener,
-    session_strategy_listener, user_checker_listener, user_provider_listener,
+    authentication_proofs_listener, check_credentials_listener, csrf_protection_listener,
+    password_migrating_listener, refreshed_user_checker_listener, session_strategy_listener,
+    user_checker_listener, user_not_found_password_check_listener, user_provider_listener,
 };
 use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
-use symfony_security_http::http_utils::UrlGenerator;
+use symfony_security_http::http_utils::{HttpUtils, UrlGenerator};
 use symfony_security_http::session::{
     SessionAuthenticationStrategy, SessionAuthenticationStrategyInterface,
 };
@@ -37,7 +40,7 @@ use symfony_security_http::session::{
 use super::logout::clearable_storage_of;
 use super::object::ServiceObject;
 use super::{
-    access_decision_manager_of, add, container_error, iterable, listener, logger, optional,
+    access_decision_manager_of, add, clock, container_error, iterable, listener, logger, optional,
     required, router, string, subscriber, token_storage_argument, user_provider_of,
 };
 
@@ -153,6 +156,22 @@ fn switch_user_listener(arguments: &PhpArray) -> symfony_dependency_injection::R
     let url_generator =
         router(arguments, 10, "urlGenerator").map(|router| router as Arc<dyn UrlGenerator>);
     let target_route = string(arguments, 11, "targetRoute");
+    let http_utils = optional(
+        arguments,
+        class,
+        12,
+        "httpUtils",
+        "Symfony\\Component\\Security\\Http\\HttpUtils",
+        ServiceObject::<HttpUtils>::of,
+    )?;
+    let csrf_token_manager = optional(
+        arguments,
+        class,
+        14,
+        "csrfTokenManager",
+        "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
+        token_manager_of,
+    )?;
     let switch_user =
         SwitchUserListener::new(token_storage, provider, checker, &firewall_name, manager)
             .map_err(|e| container_error(&e))?
@@ -167,12 +186,20 @@ fn switch_user_listener(arguments: &PhpArray) -> symfony_dependency_injection::R
             )
             .with_dispatcher(dispatcher)
             .with_stateless(argument(arguments, 9, "stateless").is_truthy())
-            .with_target_route(url_generator, target_route.as_deref());
+            .with_target_route(url_generator, target_route.as_deref())
+            .with_path(http_utils, string(arguments, 13, "path").as_deref())
+            .map_err(|e| container_error(&e))?
+            .with_csrf(
+                csrf_token_manager,
+                &string(arguments, 15, "csrfParameter").unwrap_or_else(|| "_csrf_token".to_owned()),
+                &string(arguments, 16, "csrfTokenId").unwrap_or_else(|| "switch_user".to_owned()),
+            );
     Ok(listener(class, Arc::new(switch_user)))
 }
 
-/// `new IsCsrfTokenValidAttributeListener($csrfTokenManager)`: it makes
-/// its own `ExpressionLanguage`, as PHP does without the argument.
+/// `new IsCsrfTokenValidAttributeListener($csrfTokenManager,
+/// $expressionLanguage)`: without the second argument it makes its own
+/// `ExpressionLanguage`, as PHP does.
 fn is_csrf_token_valid_attribute_listener(
     arguments: &PhpArray,
 ) -> symfony_dependency_injection::Result<Value> {
@@ -184,7 +211,11 @@ fn is_csrf_token_valid_attribute_listener(
         "Symfony\\Component\\Security\\Csrf\\CsrfTokenManagerInterface",
         token_manager_of,
     )?;
-    let listener = IsCsrfTokenValidAttributeListener::new(manager, None);
+    let listener = IsCsrfTokenValidAttributeListener::new(
+        manager,
+        ExpressionLanguageObject::created(&argument(arguments, 1, "expressionLanguage"))?
+            .map(|language| language as Arc<dyn ExpressionEvaluator>),
+    );
     Ok(subscriber(Arc::new(listener), &[]))
 }
 
@@ -247,6 +278,56 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             &[],
         ))
     });
+    // `new RefreshedUserCheckerListener($userChecker)`.
+    add(
+        registry,
+        refreshed_user_checker_listener::CLASS,
+        |arguments| {
+            let checker = required(
+                arguments,
+                refreshed_user_checker_listener::CLASS,
+                0,
+                "userChecker",
+                USER_CHECKER_INTERFACE,
+                user_checker_of,
+            )?;
+            Ok(CallableObject::new(Arc::new(
+                refreshed_user_checker_listener::RefreshedUserCheckerListener::new(checker),
+            ))
+            .into_value())
+        },
+    );
+    // `new UserNotFoundPasswordCheckListener($hasherFactory, $userClass,
+    // $hashLdapPasswords = false)`.
+    add(
+        registry,
+        user_not_found_password_check_listener::CLASS,
+        |arguments| {
+            let factory = hasher_factory(arguments, user_not_found_password_check_listener::CLASS)?;
+            Ok(subscriber(
+                Arc::new(
+                    user_not_found_password_check_listener::UserNotFoundPasswordCheckListener::new(
+                        factory,
+                        string(arguments, 1, "userClass").unwrap_or_default(),
+                        argument(arguments, 2, "hashLdapPasswords").is_truthy(),
+                    ),
+                ),
+                &[],
+            ))
+        },
+    );
+    // `new AuthenticationProofsListener($clock = null)`.
+    add(
+        registry,
+        authentication_proofs_listener::CLASS,
+        |arguments| {
+            let clock = clock(arguments, authentication_proofs_listener::CLASS, 0, "clock")?;
+            Ok(subscriber(
+                Arc::new(authentication_proofs_listener::AuthenticationProofsListener::new(clock)),
+                &[],
+            ))
+        },
+    );
     add(registry, session_strategy_listener::CLASS, |arguments| {
         let strategy = required(
             arguments,

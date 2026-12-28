@@ -7,7 +7,7 @@
 
 use php_value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
-use symfony_config::definition::builder::ArrayNodeDefinition;
+use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 
 use super::authenticator_factory_interface::Authenticators;
@@ -66,20 +66,27 @@ impl AuthenticatorFactoryInterface for LoginLinkFactory {
         );
         builder
             .scalar_node("used_link_cache")?
+            .resolves_at_compile_time(true)
             .info("Cache service id used to expired links of max_uses is set.");
-        builder.scalar_node("success_handler")?.info(
+        builder.scalar_node("success_handler")?.resolves_at_compile_time(true).info(
             "A service id that implements Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationSuccessHandlerInterface.",
         );
-        builder.scalar_node("failure_handler")?.info(
+        builder.scalar_node("failure_handler")?.resolves_at_compile_time(true).info(
             "A service id that implements Symfony\\Component\\Security\\Http\\Authentication\\AuthenticationFailureHandlerInterface.",
         );
         builder
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .info("The user provider to load users from.");
         builder
-            .scalar_node("secret")?
-            .cannot_be_empty()?
-            .default_value(Value::from("%kernel.secret%"))?;
+            .array_node("secret", None)?
+            .info("Secret used to sign the links. List several to rotate it: the first one signs, all of them verify.")
+            .accept_and_wrap(&[ExprType::String], None)?
+            .requires_at_least_one_element()
+            .perform_no_deep_merging()
+            .default_value(Value::Array(php_array!["%kernel.secret%"]))?
+            .scalar_prototype()?
+            .cannot_be_empty()?;
 
         for (name, default) in self.parent.handler_options().iter() {
             let name = String::from_utf8_lossy(&name.bytes()).into_owned();

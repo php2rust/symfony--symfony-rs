@@ -13,7 +13,7 @@ use std::sync::Arc;
 use php_value::Value;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_http::firewall_map::{FirewallListeners, FirewallMapInterface};
 
 use crate::security::firewall_config::FirewallConfig;
@@ -22,7 +22,28 @@ use crate::security::firewall_context::FirewallContextInterface;
 /// `FirewallMap::class`.
 pub const FIREWALL_MAP: &str = "Symfony\\Bundle\\SecurityBundle\\Security\\FirewallMap";
 
+/// `FirewallMap::ATTRIBUTE_FIREWALL`: the route default that names the
+/// firewall.
+const ATTRIBUTE_FIREWALL: &str = "_firewall";
+
+/// `FirewallMap::ATTRIBUTE_FIREWALL_CONTEXT`.
 const FIREWALL_CONTEXT: &str = "_firewall_context";
+
+/// `FirewallMap::FIREWALL_CONTEXT_PREFIX`.
+const FIREWALL_CONTEXT_PREFIX: &str = "security.firewall.map.context.";
+
+/// `new \LogicException($message)`.
+fn logic_exception(message: String) -> Throwable {
+    PhpException::new(PhpClass::LogicException, message).throwable()
+}
+
+/// The exception for a `_firewall` route default that is no name.
+fn invalid_firewall(firewall: &Value) -> Throwable {
+    logic_exception(format!(
+        "The \"_firewall\" route default must be a non-empty string, \"{}\" given.",
+        firewall.debug_type()
+    ))
+}
 
 /// `$this->container->get($contextId)`.
 pub trait FirewallContextLocator: Send + Sync {
@@ -107,6 +128,36 @@ impl FirewallMap {
                 .has(FIREWALL_CONTEXT)
                 .then(|| attributes.get(FIREWALL_CONTEXT, Value::Null))
         });
+        let firewall = request.with(|r| {
+            let attributes = r.attributes();
+            (stored.is_none() && attributes.has(ATTRIBUTE_FIREWALL))
+                .then(|| attributes.get(ATTRIBUTE_FIREWALL, Value::Null))
+        });
+        if let Some(firewall) = firewall {
+            let Value::String(name) = &firewall else {
+                return Err(invalid_firewall(&firewall));
+            };
+            if name.as_bytes().is_empty() {
+                return Err(invalid_firewall(&firewall));
+            }
+
+            let name = name.to_string_lossy();
+            let context_id = format!("{FIREWALL_CONTEXT_PREFIX}{name}");
+            if self.entries()?.iter().any(|(id, _)| *id == context_id) {
+                request.with_mut(|r| {
+                    r.attributes_mut()
+                        .set(FIREWALL_CONTEXT, Value::from(context_id.as_str()));
+                });
+
+                return self.container.get(&context_id).map(Some);
+            }
+
+            // falling back to the request matchers would silently authenticate with another firewall
+            return Err(logic_exception(format!(
+                "Invalid firewall \"{name}\" requested by the route: no firewall with this name is configured."
+            )));
+        }
+
         if let Some(stored_context_id) = stored {
             for (context_id, _) in self.entries()? {
                 if stored_context_id.identical(&Value::from(context_id.as_str())) {

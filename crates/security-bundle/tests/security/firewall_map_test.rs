@@ -215,3 +215,99 @@ fn testGetListeners(#[case] attributes: php_value::PhpArray, #[case] expected_st
     );
     assert_eq!(1, *matcher.calls.lock().unwrap());
 }
+
+#[test]
+fn testGetListenersWithFirewallAttribute() {
+    let request = new_request(php_array!["_firewall" => "main"]);
+
+    let firewall_config = Arc::new(FirewallConfig::new(
+        "main",
+        "user_checker",
+        FirewallConfigOptions::default(),
+    ));
+    let listener: Arc<dyn FirewallListenerInterface> = Arc::new(StubListener);
+    let exception_listener: Arc<dyn FirewallExceptionListener> = Arc::new(StubListener);
+    let logout_listener: Arc<dyn FirewallListenerInterface> = Arc::new(StubListener);
+    let firewall_context: Arc<dyn FirewallContextInterface> = Arc::new(FirewallContext::new(
+        vec![listener.clone()],
+        Some(exception_listener.clone()),
+        Some(logout_listener.clone()),
+        Some(firewall_config.clone()),
+    ));
+
+    let matcher = Arc::new(MockMatcher::default());
+
+    let container = Arc::new(TestContainer {
+        services: vec![(
+            "security.firewall.map.context.main".to_owned(),
+            firewall_context,
+        )],
+        ..TestContainer::default()
+    });
+
+    let firewall_map = FirewallMap::new(
+        container,
+        vec![(
+            "security.firewall.map.context.main".to_owned(),
+            Some(matcher.clone() as Arc<dyn RequestMatcherInterface>),
+        )],
+    );
+
+    let listeners = firewall_map.get_listeners(&request).unwrap();
+    assert_eq!(1, listeners.authentication.len());
+    assert!(Arc::ptr_eq(&listener, &listeners.authentication[0]));
+    assert!(Arc::ptr_eq(
+        &exception_listener,
+        listeners.exception.as_ref().unwrap()
+    ));
+    assert!(Arc::ptr_eq(
+        &logout_listener,
+        listeners.logout.as_ref().unwrap()
+    ));
+    assert_eq!(
+        *firewall_config,
+        *firewall_map.get_firewall_config(&request).unwrap().unwrap()
+    );
+    assert_eq!(
+        Value::from("security.firewall.map.context.main"),
+        request.with(|r| r.attributes().get(ATTRIBUTE_FIREWALL_CONTEXT, Value::Null))
+    );
+    assert_eq!(0, *matcher.calls.lock().unwrap());
+}
+
+/// `getListeners()` throws a `\LogicException` with this message.
+fn assert_logic_exception(map: &FirewallMap, request: &RequestHandle, message: &str) {
+    let error = map.get_listeners(request).err().expect("an exception");
+    let thrown = symfony_http_kernel::exception::to_thrown(&*error);
+    assert_eq!("LogicException", thrown.class);
+    assert_eq!(message, thrown.message.to_string_lossy());
+}
+
+#[test]
+fn testGetListenersWithUnknownFirewallAttributeThrows() {
+    let request = new_request(php_array!["_firewall" => "mian"]);
+
+    let map = FirewallMap::new(
+        Arc::new(TestContainer::default()),
+        vec![("security.firewall.map.context.main".to_owned(), None)],
+    );
+
+    assert_logic_exception(
+        &map,
+        &request,
+        "Invalid firewall \"mian\" requested by the route: no firewall with this name is configured.",
+    );
+}
+
+#[test]
+fn testGetListenersWithNonStringFirewallAttributeThrows() {
+    let request = new_request(php_array!["_firewall" => php_array!["main"]]);
+
+    let map = FirewallMap::new(Arc::new(TestContainer::default()), Vec::new());
+
+    assert_logic_exception(
+        &map,
+        &request,
+        "The \"_firewall\" route default must be a non-empty string, \"array\" given.",
+    );
+}

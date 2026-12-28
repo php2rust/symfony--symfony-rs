@@ -10,6 +10,9 @@
 //! the array. There, a passport's badge has only its class and whether it
 //! is resolved.
 //!
+//! The voters and the decision log have their final form in the data at
+//! once: upstream keeps the voter objects until `lateCollect()`.
+//!
 //! The access decision manager is a [`TraceableAccessDecisions`] (the
 //! `instanceof TraceableAccessDecisionManager` branch): pass `None` for a
 //! manager that is not traceable. The firewall config is read only from
@@ -25,6 +28,7 @@
 use std::sync::Arc;
 
 use php_value::object::GenericObject;
+use php_value::url::parse_url;
 use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::header_bag::ClearCookie;
@@ -39,19 +43,22 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_http_kernel::template_getters;
 use symfony_http_kernel::throwable_object::throwable_value;
+use symfony_routing::request_context::RequestContext;
 use symfony_security_core::authentication::token::storage::token_storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::switch_user_token::SwitchUserToken;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authorization::TraceableAccessDecisionManager;
 use symfony_security_core::authorization::traceable_access_decision_manager::DecisionLog;
 use symfony_security_core::authorization::voter::voter_interface::VoterInterface;
+use symfony_security_core::dumper::{MermaidDirection, MermaidDumper};
 use symfony_security_core::role::RoleHierarchyInterface;
 use symfony_security_core::user::user_interface::user_value;
 use symfony_security_http::authenticator::debug::traceable_authenticator::TraceableAuthenticatorInfo;
 use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::firewall::switch_user_listener::SwitchUserListener;
-use symfony_security_http::impersonate::impersonate_url_generator::same_host_uri;
+use symfony_security_http::event::TokenDeauthenticatedEvent;
+use symfony_security_http::impersonate::ImpersonateUrlGenerator;
 use symfony_security_http::logout::LogoutUrlGenerator;
+use symfony_security_http::util::UrlForm;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::caster::class_stub;
 
@@ -234,6 +241,30 @@ pub struct SecurityDataCollector {
     listeners: Vec<ListenerInfo>,
     /// `$this->data['authenticators']`.
     authenticators: Vec<TraceableAuthenticatorInfo>,
+    impersonate_url_generator: Option<Arc<ImpersonateUrlGenerator>>,
+    mermaid_dumper: MermaidDumper,
+    url_matcher: Option<Arc<dyn LinkMatcher>>,
+    csrf_field_attr: PhpArray,
+    /// `$this->deauthentication`.
+    deauthentication: Option<PhpArray>,
+}
+
+/// What the collector uses of the `UrlMatcherInterface` (the router): the
+/// request context, and whether a path has a route.
+pub trait LinkMatcher: Send + Sync {
+    /// `getContext()`: its current values.
+    fn get_context(&self) -> RequestContext;
+
+    /// `setContext($context)`.
+    fn set_context(&self, context: RequestContext);
+
+    /// `match($pathinfo)`: `false` for an exception of the Routing
+    /// component.
+    ///
+    /// # Errors
+    ///
+    /// Any other exception that the matcher throws.
+    fn match_path(&self, path_info: &[u8]) -> Result<bool, Throwable>;
 }
 
 impl std::fmt::Debug for SecurityDataCollector {
@@ -251,7 +282,7 @@ impl SecurityDataCollector {
 
     /// `new SecurityDataCollector($tokenStorage, $roleHierarchy,
     /// $logoutUrlGenerator, $accessDecisionManager, $firewallMap,
-    /// $firewall)`.
+    /// $firewall)`; the other parameters have a method each.
     pub fn new(
         token_storage: Option<Arc<dyn TokenStorageInterface>>,
         role_hierarchy: Option<Arc<dyn RoleHierarchyInterface>>,
@@ -270,7 +301,43 @@ impl SecurityDataCollector {
             firewall,
             listeners: Vec::new(),
             authenticators: Vec::new(),
+            impersonate_url_generator: None,
+            mermaid_dumper: MermaidDumper::new(),
+            url_matcher: None,
+            csrf_field_attr: PhpArray::new(),
+            deauthentication: None,
         }
+    }
+
+    /// `$impersonateUrlGenerator`.
+    #[must_use]
+    pub fn with_impersonate_url_generator(
+        mut self,
+        impersonate_url_generator: Option<Arc<ImpersonateUrlGenerator>>,
+    ) -> Self {
+        self.impersonate_url_generator = impersonate_url_generator;
+        self
+    }
+
+    /// `$urlMatcher` and `$csrfFieldAttr`.
+    #[must_use]
+    pub fn with_url_matcher(
+        mut self,
+        url_matcher: Option<Arc<dyn LinkMatcher>>,
+        csrf_field_attr: PhpArray,
+    ) -> Self {
+        self.url_matcher = url_matcher;
+        self.csrf_field_attr = csrf_field_attr;
+        self
+    }
+
+    /// `collectDeauthentication($event)`.
+    pub fn collect_deauthentication(&mut self, event: &TokenDeauthenticatedEvent) {
+        self.deauthentication = Some(php_array![
+            "reason" => optional(event.get_reason()),
+            "providers" => string_list(event.get_provider_classes()),
+            "user" => Value::from(event.get_original_token().get_user_identifier()),
+        ]);
     }
 
     /// A collector read back from a profile (`__unserialize($data)`): its
@@ -290,9 +357,11 @@ impl SecurityDataCollector {
         data.insert("impersonated", Value::Bool(false));
         data.insert("impersonator_user", Value::Null);
         data.insert("impersonation_exit_path", Value::Null);
+        data.insert("impersonation_exit_form", Value::Null);
         data.insert("token", Value::Null);
         data.insert("token_class", Value::Null);
         data.insert("logout_url", Value::Null);
+        data.insert("logout_form", Value::Null);
         data.insert("user", Value::from(""));
         data.insert("roles", Value::Array(PhpArray::new()));
         data.insert("inherited_roles", Value::Array(PhpArray::new()));
@@ -336,12 +405,19 @@ impl SecurityDataCollector {
         }
 
         let mut logout_url = Value::Null;
+        let mut logout_form = Value::Null;
         if let Some(generator) = &self.logout_url_generator
             && let Some(firewall_name) = token.firewall_name()
         {
             // fail silently when the logout URL cannot be generated
             if let Ok(url) = generator.get_logout_path(Some(&firewall_name)) {
-                logout_url = Value::String(url);
+                logout_url = Value::String(url.clone());
+                if let Ok(form) = generator
+                    .get_logout_form(Some(&firewall_name))
+                    .and_then(|form| self.form_if_only_post_is_allowed(url.as_bytes(), &form))
+                {
+                    logout_form = form;
+                }
             }
         }
 
@@ -351,9 +427,11 @@ impl SecurityDataCollector {
         data.insert("impersonated", Value::Bool(impersonator_user.is_some()));
         data.insert("impersonator_user", optional(impersonator_user.as_deref()));
         data.insert("impersonation_exit_path", Value::Null);
+        data.insert("impersonation_exit_form", Value::Null);
         data.insert("token", token_value(&token));
-        data.insert("token_class", class_stub(token.class()));
+        data.insert("token_class", Value::from(token.class()));
         data.insert("logout_url", logout_url);
+        data.insert("logout_form", logout_form);
         data.insert("user", Value::from(token.get_user_identifier()));
         data.insert("roles", string_list(&assigned_roles));
         data.insert("inherited_roles", string_list(&inherited_roles));
@@ -416,7 +494,7 @@ impl SecurityDataCollector {
         }
     }
 
-    fn collect_firewall(data: &mut PhpArray, config: &FirewallConfig, request: &RequestHandle) {
+    fn collect_firewall(data: &mut PhpArray, config: &FirewallConfig) {
         let mut firewall = PhpArray::new();
         firewall.insert("name", Value::from(config.get_name()));
         firewall.insert("request_matcher", optional(config.get_request_matcher()));
@@ -439,30 +517,94 @@ impl SecurityDataCollector {
         firewall.insert("user_checker", Value::from(config.get_user_checker()));
         firewall.insert("authenticators", string_list(config.get_authenticators()));
         data.insert("firewall", Value::Array(firewall));
+    }
 
-        // generate exit impersonation path from current request
-        let impersonated = data
-            .get(&Key::from("impersonated"))
-            .is_some_and(Value::is_truthy);
-        if impersonated && let Some(switch_user) = config.get_switch_user() {
-            let parameter = switch_user
-                .get(&Key::from("parameter"))
-                .and_then(|v| php_value::ops::to_string(v).ok())
-                .unwrap_or_default();
-            let exit_path = request.with_mut(|r| {
-                let mut exit_path = same_host_uri(&r.get_request_uri().unwrap_or_default());
-                let has_query = matches!(r.get_query_string(), Ok(Some(_)));
-                exit_path.push(if has_query { b'&' } else { b'?' });
-                exit_path.extend(php_value::url::urlencode(parameter.as_bytes()));
-                exit_path.push(b'=');
-                exit_path.extend(SwitchUserListener::EXIT_VALUE.as_bytes());
-                exit_path
-            });
-            data.insert(
-                "impersonation_exit_path",
-                Value::String(PhpString::from(exit_path)),
-            );
+    /// The path and the form that exit the impersonation: nothing when
+    /// they cannot be generated.
+    fn collect_impersonation_exit(&self, data: &mut PhpArray) {
+        let Some(generator) = &self.impersonate_url_generator else {
+            return;
+        };
+        let Ok(path) = generator.generate_exit_path(None) else {
+            return;
+        };
+        data.insert("impersonation_exit_path", Value::String(path.clone()));
+        if let Ok(form) = generator
+            .generate_exit_form(None)
+            .and_then(|form| self.form_if_only_post_is_allowed(&path, &form))
+        {
+            data.insert("impersonation_exit_form", form);
         }
+    }
+
+    /// `getFormIfOnlyPostIsAllowed($url, $form)`: keeps the form only when
+    /// the router rejects a GET request to the link and accepts a POST
+    /// request to the form action, so that the toolbar keeps using the
+    /// link everywhere else.
+    fn form_if_only_post_is_allowed(&self, url: &[u8], form: &UrlForm) -> Result<Value, Throwable> {
+        let Some(matcher) = &self.url_matcher else {
+            return Ok(Value::Null);
+        };
+        if form.action.is_empty()
+            || Self::matches(&**matcher, url, "GET")?
+            || !Self::matches(&**matcher, form.action.as_bytes(), "POST")?
+        {
+            return Ok(Value::Null);
+        }
+        let mut array = form.to_array();
+        let attributes = if form.csrf_field.is_some() {
+            self.csrf_field_attr.clone()
+        } else {
+            PhpArray::new()
+        };
+        array.insert("csrf_field_attr", Value::Array(attributes));
+        Ok(Value::Array(array))
+    }
+
+    /// `matches($url, $method)`.
+    fn matches(matcher: &dyn LinkMatcher, url: &[u8], method: &str) -> Result<bool, Throwable> {
+        let original_context = matcher.get_context();
+        let mut context = original_context.clone();
+        context.set_method(method);
+
+        // `false` has no parts, as PHP's `parse_url()` of a component
+        let parts = parse_url(url).unwrap_or_default();
+        // the generator returns an absolute or network path when the route
+        // requires another host or scheme
+        if let Some(host) = &parts.host {
+            if let Some(scheme) = &parts.scheme {
+                context.set_scheme(scheme);
+            }
+            context.set_host(host);
+        }
+
+        let mut path_info = parts
+            .path
+            .as_deref()
+            .filter(|path| !path.is_empty() && *path != b"0")
+            .unwrap_or(b"/");
+        let base_url = context.base_url().clone();
+        if !base_url.is_empty() {
+            let Some(rest) = path_info
+                .strip_prefix(base_url.as_bytes())
+                .filter(|rest| rest.is_empty() || rest.starts_with(b"/"))
+            else {
+                return Ok(false);
+            };
+            path_info = if rest.is_empty() || rest == b"0" {
+                b"/"
+            } else {
+                rest
+            };
+        }
+
+        context
+            .set_path_info(path_info)
+            .set_query_string(Some(parts.query.as_deref().unwrap_or_default()));
+        matcher.set_context(context);
+        let is_match = matcher.match_path(path_info);
+        matcher.set_context(original_context);
+        is_match
     }
 
     /// The profile token cookies of a stateful firewall.
@@ -570,7 +712,13 @@ impl SecurityDataCollector {
         // collect firewall context information
         data.insert("firewall", Value::Null);
         if let Some(config) = &firewall_config {
-            Self::collect_firewall(&mut data, config, request);
+            Self::collect_firewall(&mut data, config);
+            let impersonated = data
+                .get(&Key::from("impersonated"))
+                .is_some_and(Value::is_truthy);
+            if impersonated && config.get_switch_user().is_some() {
+                self.collect_impersonation_exit(&mut data);
+            }
         }
 
         // collect firewall listeners information
@@ -592,6 +740,15 @@ impl SecurityDataCollector {
             Value::Array(PhpArray::list(
                 self.authenticators.iter().map(authenticator_value),
             )),
+        );
+
+        // kept until reset(), which runs before the next main request: sub-requests of the
+        // same request must report it too, the main profile is not always collected first
+        data.insert(
+            "deauthentication",
+            self.deauthentication
+                .clone()
+                .map_or(Value::Null, Value::Array),
         );
 
         if !self.listeners.is_empty() && !lazy_firewall_pending {
@@ -669,7 +826,14 @@ impl SecurityDataCollector {
         self.optional_string("impersonation_exit_path")
     }
 
-    /// `getTokenClass()`: a `ClassStub`, its `Data`, or `null`.
+    /// `getImpersonationExitForm()`: the form exiting the impersonation
+    /// when its path accepts POST but not GET requests.
+    pub fn get_impersonation_exit_form(&self) -> Option<PhpArray> {
+        self.get_form("impersonation_exit_form")
+    }
+
+    /// `getTokenClass()`: the class, its `Data` after `lateCollect()`, or
+    /// `null`.
     pub fn get_token_class(&self) -> Value {
         self.field("token_class")
     }
@@ -682,6 +846,37 @@ impl SecurityDataCollector {
     /// `getLogoutUrl()`.
     pub fn get_logout_url(&self) -> Option<String> {
         self.optional_string("logout_url")
+    }
+
+    /// `getLogoutForm()`: the logout form when the logout path accepts
+    /// POST but not GET requests.
+    pub fn get_logout_form(&self) -> Option<PhpArray> {
+        self.get_form("logout_form")
+    }
+
+    /// `getForm($key)`: the profile stores the form as a `Data` object;
+    /// the template gets scalar attribute values.
+    fn get_form(&self, key: &str) -> Option<PhpArray> {
+        let form = self.field(key);
+        let form = match Data::from_value(&form) {
+            Some(data) => data.get_value(true),
+            None => form,
+        };
+        match form {
+            Value::Array(form) => Some(form),
+            _ => None,
+        }
+    }
+
+    /// `getDeauthentication()`: why the user was deauthenticated, if
+    /// applicable.
+    pub fn get_deauthentication(&self) -> Value {
+        self.field("deauthentication")
+    }
+
+    /// `getRolesDiagram()`.
+    pub fn get_roles_diagram(&self) -> Option<String> {
+        self.optional_string("roles_diagram")
     }
 
     /// `getVoters()`: the `ClassStub` of each voter, or their `Data`.
@@ -766,12 +961,28 @@ impl DataCollectorInterface for SecurityDataCollector {
         self.base.data = Value::Array(PhpArray::new());
         self.listeners.clear();
         self.authenticators.clear();
+        self.deauthentication = None;
     }
 }
 
 impl LateDataCollectorInterface for SecurityDataCollector {
     fn late_collect(&mut self) {
-        let data = self.base.data.clone();
+        let Value::Array(mut data) = self.base.data.clone() else {
+            return;
+        };
+        if let Some(Value::String(class)) = data.get(&Key::from("token_class")).cloned() {
+            data.insert("token_class", class_stub(&class.to_string_lossy()));
+        }
+        if !data.contains_key(&Key::from("voters")) {
+            data.insert("voters", Value::Array(PhpArray::new()));
+        }
+        if let Some(role_hierarchy) = &self.role_hierarchy {
+            let diagram = self
+                .mermaid_dumper
+                .dump(&**role_hierarchy, MermaidDirection::default());
+            data.insert("roles_diagram", Value::from(diagram));
+        }
+        let data = Value::Array(data);
         self.base.data = self.base.clone_var(&data).to_value();
     }
 }
@@ -791,6 +1002,10 @@ impl ProfiledCollector for SecurityDataCollector {
         "isImpersonated" => Value::Bool(self.is_impersonated()),
         "getImpersonatorUser" => optional(self.get_impersonator_user().as_deref()),
         "getImpersonationExitPath" => optional(self.get_impersonation_exit_path().as_deref()),
+        "getImpersonationExitForm" => self.get_impersonation_exit_form().map_or(Value::Null, Value::Array),
+        "getLogoutForm" => self.get_logout_form().map_or(Value::Null, Value::Array),
+        "getDeauthentication" => self.get_deauthentication(),
+        "getRolesDiagram" => optional(self.get_roles_diagram().as_deref()),
         "getTokenClass" => self.get_token_class(),
         "getToken" => self.get_token(),
         "getLogoutUrl" => optional(self.get_logout_url().as_deref()),

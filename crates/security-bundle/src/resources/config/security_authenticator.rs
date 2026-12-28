@@ -1,5 +1,4 @@
-//! Port of Symfony\Bundle\SecurityBundle\Resources\config\security_authenticator.php: the
-//! service definitions `SecurityExtension` loads from it.
+//! The service definitions of `Resources/config/security_authenticator.php`.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -16,6 +15,44 @@ use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service,
 };
 
+const AUTHENTICATION_PROOFS_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\AuthenticationProofsListener";
+const AUTHENTICATOR_MANAGER: &str =
+    "Symfony\\Component\\Security\\Http\\Authentication\\AuthenticatorManager";
+const AUTHENTICATOR_MANAGER_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\Firewall\\AuthenticatorManagerListener";
+const CHECK_CREDENTIALS_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\CheckCredentialsListener";
+const CHECK_PASSPORT_EVENT: &str = "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent";
+const FORM_LOGIN_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\FormLoginAuthenticator";
+const HTTP_BASIC_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\HttpBasicAuthenticator";
+const JSON_LOGIN_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\JsonLoginAuthenticator";
+const LOGIN_THROTTLING_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\LoginThrottlingListener";
+const PASSWORD_MIGRATING_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\PasswordMigratingListener";
+const REFRESHED_USER_CHECKER_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\RefreshedUserCheckerListener";
+const REMOTE_USER_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\RemoteUserAuthenticator";
+const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
+const SESSION_STRATEGY_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\SessionStrategyListener";
+const USER_AUTHENTICATOR: &str = "Symfony\\Bundle\\SecurityBundle\\Security\\UserAuthenticator";
+const USER_AUTHENTICATOR_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\Authentication\\UserAuthenticatorInterface";
+const USER_CHECKER_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\UserCheckerListener";
+const USER_NOT_FOUND_PASSWORD_CHECK_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\UserNotFoundPasswordCheckListener";
+const USER_PROVIDER_LISTENER: &str =
+    "Symfony\\Component\\Security\\Http\\EventListener\\UserProviderListener";
+const X509_AUTHENTICATOR: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\X509Authenticator";
+
 /// `return static function (ContainerConfigurator $container) { ... }`.
 #[expect(clippy::too_many_lines, reason = "upstream's service list")]
 pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
@@ -23,7 +60,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.manager"),
-            Some("Symfony\\Component\\Security\\Http\\Authentication\\AuthenticatorManager"),
+            Some(AUTHENTICATOR_MANAGER),
         )?
         .r#abstract(true)?
         .args(php_array![
@@ -39,66 +76,85 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.managers_locator"),
-            Some("Symfony\\Component\\DependencyInjection\\ServiceLocator"),
+            Some(SERVICE_LOCATOR),
         )?
         .args(php_array![PhpArray::new()])?;
     services
         .set(
             Some("security.user_authenticator"),
-            Some("Symfony\\Bundle\\SecurityBundle\\Security\\UserAuthenticator"),
+            Some(USER_AUTHENTICATOR),
         )?
         .args(php_array![
             service("security.firewall.map"),
             service("security.authenticator.managers_locator"),
             service("request_stack")
         ])?;
-    services.alias(
-        "Symfony\\Component\\Security\\Http\\Authentication\\UserAuthenticatorInterface",
-        "security.user_authenticator",
-    )?;
+    services.alias(USER_AUTHENTICATOR_INTERFACE, "security.user_authenticator")?;
     services
         .set(
             Some("security.firewall.authenticator"),
-            Some("Symfony\\Component\\Security\\Http\\Firewall\\AuthenticatorManagerListener"),
+            Some(AUTHENTICATOR_MANAGER_LISTENER),
         )?
         .r#abstract(true)?
         .args(php_array![abstract_arg("authenticator manager")])?;
     services
         .set(
             Some("security.listener.check_authenticator_credentials"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\CheckCredentialsListener"),
+            Some(CHECK_CREDENTIALS_LISTENER),
         )?
         .args(php_array![service("security.password_hasher_factory")])?
         .tag("kernel.event_subscriber", PhpArray::new())?;
-    services
-        .set(Some("security.listener.user_provider"), Some("Symfony\\Component\\Security\\Http\\EventListener\\UserProviderListener"))?
-        .args(php_array![service("security.user_providers")])?
-        .tag("kernel.event_listener", php_array!["event" => "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent", "priority" => Value::Int(1024), "method" => "checkPassport"])?;
+    services.set(Some("security.listener.user_provider"), Some(USER_PROVIDER_LISTENER))?.args(php_array![service("security.user_providers")])?.tag("kernel.event_listener", php_array!["event" => CHECK_PASSPORT_EVENT, "priority" => 1024, "method" => "checkPassport"])?;
     services
         .set(
             Some("security.listener.user_provider.abstract"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\UserProviderListener"),
+            Some(USER_PROVIDER_LISTENER),
         )?
         .r#abstract(true)?
         .args(php_array![abstract_arg("user provider")])?;
     services
         .set(
             Some("security.listener.password_migrating"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\PasswordMigratingListener"),
+            Some(PASSWORD_MIGRATING_LISTENER),
         )?
         .args(php_array![service("security.password_hasher_factory")])?
         .tag("kernel.event_subscriber", PhpArray::new())?;
     services
         .set(
             Some("security.listener.user_checker"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\UserCheckerListener"),
+            Some(USER_CHECKER_LISTENER),
+        )?
+        .r#abstract(true)?
+        .args(php_array![abstract_arg("user checker"), Value::Null, false])?;
+    services
+        .set(
+            Some("security.listener.user_not_found_password_check"),
+            Some(USER_NOT_FOUND_PASSWORD_CHECK_LISTENER),
+        )?
+        .r#abstract(true)?
+        .args(php_array![
+            service("security.password_hasher_factory"),
+            abstract_arg("user class"),
+            false
+        ])?;
+    services
+        .set(
+            Some("security.listener.user_checker_on_refresh"),
+            Some(REFRESHED_USER_CHECKER_LISTENER),
         )?
         .r#abstract(true)?
         .args(php_array![abstract_arg("user checker")])?;
     services
         .set(
+            Some("security.listener.authentication_proofs"),
+            Some(AUTHENTICATION_PROOFS_LISTENER),
+        )?
+        .r#abstract(true)?
+        .args(php_array![service("clock").null_on_invalid()])?;
+    services
+        .set(
             Some("security.listener.session"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\SessionStrategyListener"),
+            Some(SESSION_STRATEGY_LISTENER),
         )?
         .r#abstract(true)?
         .args(php_array![service(
@@ -107,18 +163,19 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.listener.login_throttling"),
-            Some("Symfony\\Component\\Security\\Http\\EventListener\\LoginThrottlingListener"),
+            Some(LOGIN_THROTTLING_LISTENER),
         )?
         .r#abstract(true)?
         .args(php_array![
             service("request_stack"),
             abstract_arg("request rate limiter"),
+            Value::Null,
             true
         ])?;
     services
         .set(
             Some("security.authenticator.http_basic"),
-            Some("Symfony\\Component\\Security\\Http\\Authenticator\\HttpBasicAuthenticator"),
+            Some(HTTP_BASIC_AUTHENTICATOR),
         )?
         .r#abstract(true)?
         .args(php_array![
@@ -130,7 +187,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.form_login"),
-            Some("Symfony\\Component\\Security\\Http\\Authenticator\\FormLoginAuthenticator"),
+            Some(FORM_LOGIN_AUTHENTICATOR),
         )?
         .r#abstract(true)?
         .args(php_array![
@@ -143,7 +200,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.json_login"),
-            Some("Symfony\\Component\\Security\\Http\\Authenticator\\JsonLoginAuthenticator"),
+            Some(JSON_LOGIN_AUTHENTICATOR),
         )?
         .r#abstract(true)?
         .args(php_array![
@@ -162,7 +219,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.x509"),
-            Some("Symfony\\Component\\Security\\Http\\Authenticator\\X509Authenticator"),
+            Some(X509_AUTHENTICATOR),
         )?
         .r#abstract(true)?
         .args(php_array![
@@ -178,7 +235,7 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(
             Some("security.authenticator.remote_user"),
-            Some("Symfony\\Component\\Security\\Http\\Authenticator\\RemoteUserAuthenticator"),
+            Some(REMOTE_USER_AUTHENTICATOR),
         )?
         .r#abstract(true)?
         .args(php_array![

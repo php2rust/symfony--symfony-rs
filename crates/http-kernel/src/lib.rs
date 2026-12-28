@@ -26,6 +26,7 @@ pub mod config;
 pub mod console;
 pub mod container_controller_resolver;
 pub mod controller;
+pub mod controller_arguments_event_object;
 pub mod controller_attribute_event;
 pub mod controller_attributes_listener;
 pub mod controller_metadata;

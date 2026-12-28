@@ -7,7 +7,9 @@
 
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference, Result};
+use symfony_dependency_injection::{
+    ContainerBuilder, InvalidBehavior, Parameter, Reference, Result,
+};
 
 use super::pass;
 use crate::dependency_injection::security_extension::{ref_value, string};
@@ -38,17 +40,13 @@ impl CompilerPassInterface for RegisterCsrfFeaturesPass {
 
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         register_csrf_protection_listener(container)?;
-        register_logout_handler(container)
+        register_logout_handler(container)?;
+        configure_csrf_field_attr(container)
     }
 }
 
 /// `registerCsrfProtectionListener()`.
 fn register_csrf_protection_listener(container: &mut ContainerBuilder) -> Result<()> {
-    if !container.has_definition("cache.system") {
-        container
-            .remove_definition("cache.security_is_csrf_token_valid_attribute_expression_language");
-    }
-
     if !container.has("security.authenticator.manager")
         || !container.has("security.csrf.token_manager")
     {
@@ -105,5 +103,28 @@ fn register_logout_handler(container: &mut ContainerBuilder) -> Result<()> {
         )?
         .add_argument(ref_value("security.csrf.token_storage"))
         .add_tag("kernel.event_subscriber", PhpArray::new());
+    Ok(())
+}
+
+/// `configureCsrfFieldAttr()`: the logout and impersonation buttons, also in
+/// the web debug toolbar, render their CSRF field with the same attributes
+/// as forms.
+fn configure_csrf_field_attr(container: &mut ContainerBuilder) -> Result<()> {
+    if !container.has_parameter("form.type_extension.csrf.field_attr") {
+        return Ok(());
+    }
+
+    for (id, index) in [
+        ("twig.extension.logout_url", 1),
+        ("twig.extension.security", 2),
+        ("data_collector.security", 9),
+    ] {
+        if container.has_definition(id) {
+            container.get_definition(id)?.replace_argument(
+                index,
+                Value::from(Parameter::new("form.type_extension.csrf.field_attr")),
+            )?;
+        }
+    }
     Ok(())
 }

@@ -22,6 +22,9 @@ mod profiler_controller_kernel_test;
 mod profiler_controller_test;
 mod profiler_link_log_listener_test;
 mod router_controller_test;
+#[path = "../../security-bundle/tests/routes.rs"]
+mod security_routes;
+mod security_toolbar_test;
 mod support;
 mod template_manager_test;
 mod web_debug_toolbar_listener_test;

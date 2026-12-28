@@ -39,7 +39,7 @@ fn merged(config: &PhpArray) -> PhpArray {
 fn process(configs: Vec<PhpArray>) -> Result<PhpArray, ConfigError> {
     symfony_config::composer::set_installed_versions([(
         "symfony/security-bundle",
-        Some("8.1.15.0"),
+        Some("8.2.2.0"),
     )]);
     Processor::new().process_configuration(
         &MainConfiguration::new(vec![], vec![]),
@@ -420,4 +420,92 @@ fn testNamesWithDashesAreNotNormalized(
     let keys: Vec<Key> = config.as_array().unwrap().keys().cloned().collect();
     let expected: Vec<Key> = expected_keys.iter().map(|&key| Key::from(key)).collect();
     assert_eq!(keys, expected);
+}
+
+/// The refusal of `$minimalConfig` with a `main` firewall.
+fn assert_firewall_refused(firewall: PhpArray, message: &str) {
+    let error = process(vec![merged(
+        &php_array!["firewalls" => php_array!["main" => firewall]],
+    )])
+    .expect_err("an InvalidConfigurationException");
+    let shown = String::from_utf8_lossy(error.get_message()).into_owned();
+    assert!(shown.contains(message), "{shown}");
+    assert_invalid_configuration(Err(error));
+}
+
+#[test]
+fn testSwitchUserPathCannotBeEmpty() {
+    assert_firewall_refused(
+        php_array!["switch_user" => php_array!["path" => ""]],
+        "The path \"security.firewalls.main.switch_user.path\" cannot contain an empty value, but got \"\".",
+    );
+}
+
+#[test]
+fn testEntryPointAndEntryPointPathCannotBeUsedTogether() {
+    assert_firewall_refused(
+        php_array!["entry_point" => "form_login", "entry_point_path" => "/login"],
+        "\"entry_point\" and \"entry_point_path\" cannot be used together.",
+    );
+}
+
+/// What processing `$minimalConfig` with an access control rule gives, and
+/// its deprecations.
+fn process_rule(rule: PhpArray) -> (PhpArray, Vec<String>) {
+    let (processed, seen) = symfony_deprecation_contracts::collect(|| {
+        process(vec![merged(
+            &php_array!["access_control" => php_array![rule]],
+        )])
+        .unwrap()
+    });
+    let seen = seen
+        .iter()
+        .map(|seen| String::from_utf8_lossy(&seen.message).into_owned())
+        .collect();
+    (processed, seen)
+}
+
+#[rstest]
+#[case(Value::Array(php_array!["ROLE_ADMIN", "ROLE_USER"]), &["ROLE_ADMIN", "ROLE_USER"])]
+#[case(Value::from("ROLE_ADMIN, ROLE_USER"), &["ROLE_ADMIN", "ROLE_USER"])]
+fn testConfiguringManyAccessControlRuleRolesIsDeprecated(
+    #[case] roles: Value,
+    #[case] resulting_roles: &[&str],
+) {
+    let (processed, seen) = process_rule(php_array!["path" => "/", "roles" => roles]);
+
+    assert_eq!(
+        seen,
+        [
+            "Since symfony/security-bundle 8.2: Configuring an access control rule with many \"roles\" is deprecated, use \"allow_if\" or role hierarchy instead."
+        ]
+    );
+
+    let rules = at(&processed, &["access_control"]).unwrap();
+    let rule = rules.as_array().unwrap().values().next().unwrap();
+    let mut roles: Vec<String> = at(rule.as_array().unwrap(), &["roles"])
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .values()
+        .map(crate::definitions::text)
+        .collect();
+    roles.sort();
+    assert_eq!(roles, resulting_roles);
+}
+
+#[test]
+fn testConfiguringAccessControlRuleRolesAndAllowIfIsDeprecated() {
+    let (_, seen) = process_rule(php_array![
+        "path" => "/",
+        "roles" => "ROLE_USER",
+        "allow_if" => "is_granted(\"ROLE_ADMIN\")",
+    ]);
+
+    assert_eq!(
+        seen,
+        [
+            "Since symfony/security-bundle 8.2: Configuring both an access control rule \"allow_if\" and \"roles\" is deprecated, update \"allow_if\" instead."
+        ]
+    );
 }

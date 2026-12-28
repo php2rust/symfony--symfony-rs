@@ -1,12 +1,11 @@
 //! `JsonLdapLoginBundle` (`Tests/Functional/Bundle/JsonLdapLoginBundle`):
 //! the `TestController` the `JsonLoginLdap` test case routes to, the
 //! `DummyRoleFetcher` of its `ldap` user provider, and
-//! `JsonLoginLdapTest::testDefaultJsonLdapLoginSuccess()`'s stub LDAP
-//! adapter.
+//! `JsonLoginLdapTest`'s stub and mocked LDAP adapters.
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/Bundle/JsonLdapLoginBundle/Controller/TestController.php Tests/Functional/Bundle/JsonLdapLoginBundle/Security/Ldap/DummyRoleFetcher.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::constants::Registry;
 use php_value::{Handle, PhpArray, Value, php_array};
@@ -195,5 +194,90 @@ pub fn ldap_stub() -> Value {
             connection: Arc::new(StubConnection),
             query: Arc::new(StubQuery(collection)),
         }),
+    )
+}
+
+/// The identifiers whose password a [`mock_ldap_adapter`] checked.
+pub type CheckedIdentifiers = Arc<Mutex<Vec<String>>>;
+
+/// `mockLdapAdapter()`'s connection: `bind()` of a user's DN notes the
+/// user and accepts only `spomky`'s password.
+#[derive(Debug)]
+struct MockConnection(CheckedIdentifiers);
+
+impl ConnectionInterface for MockConnection {
+    fn is_bound(&self) -> bool {
+        true
+    }
+
+    fn bind(&self, dn: Option<&str>, password: Option<&str>) -> Result<(), LdapError> {
+        let user = dn
+            .and_then(|dn| dn.strip_prefix("uid="))
+            .and_then(|dn| dn.split_once(','))
+            .map(|(user, _)| user);
+        let Some(user) = user else {
+            return Ok(());
+        };
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(user.to_owned());
+        if user != "spomky" || password != Some("ldap-pass") {
+            return Err(LdapError::new(LdapClass::InvalidCredentials, ""));
+        }
+        Ok(())
+    }
+
+    fn sasl_bind(&self, _sasl: &SaslBind<'_>) -> Result<(), LdapError> {
+        Ok(())
+    }
+
+    fn whoami(&self) -> Result<String, LdapError> {
+        Ok(String::new())
+    }
+}
+
+/// `mockLdapAdapter()`'s adapter: a directory of `spomky` alone, whose
+/// `escape()` gives the subject back.
+#[derive(Debug)]
+struct MockAdapter(Arc<MockConnection>);
+
+impl AdapterInterface for MockAdapter {
+    fn get_connection(&self) -> Result<Arc<dyn ConnectionInterface>, LdapError> {
+        Ok(Arc::clone(&self.0) as Arc<dyn ConnectionInterface>)
+    }
+
+    fn create_query(
+        &self,
+        _dn: &str,
+        query: &str,
+        _options: &PhpArray,
+    ) -> Result<QueryRef, LdapError> {
+        let entries = if query.contains("spomky") {
+            vec![Entry::new(
+                "uid=spomky,dc=onfroy,dc=net",
+                [("uid", vec!["spomky"])],
+            )]
+        } else {
+            Vec::new()
+        };
+        Ok(Arc::new(StubQuery(Arc::new(ArrayCollection(entries)))))
+    }
+
+    fn get_entry_manager(&self) -> Result<Arc<dyn EntryManagerInterface>, LdapError> {
+        Err(LdapError::new(LdapClass::Ldap, "not stubbed"))
+    }
+
+    fn escape(&self, subject: &str, _ignore: &str, _flags: i64) -> String {
+        subject.to_owned()
+    }
+}
+
+/// `mockLdapAdapter($client)`'s adapter, which notes in `checked` the
+/// identifiers whose password was checked against the directory.
+pub fn mock_ldap_adapter(checked: CheckedIdentifiers) -> Value {
+    adapter_value(
+        "Symfony\\Component\\Ldap\\Adapter\\AdapterInterface@anonymous",
+        Arc::new(MockAdapter(Arc::new(MockConnection(checked)))),
     )
 }

@@ -101,7 +101,6 @@ fn testOnKernelRequestRecordsListeners() {
 
     let firewall = TraceableFirewallListener::new(
         Map::Bundle(firewall_map),
-        Arc::new(EventDispatcher::new()),
         Arc::new(LogoutUrlGenerator::new(None, None, None)),
     );
     firewall.configure_logout_url_generator(&event).unwrap();
@@ -214,7 +213,7 @@ fn testOnKernelRequestRecordsAuthenticatorsInfo() {
             traceable(&supporting_authenticator),
         ],
         Arc::new(TokenStorage::new()),
-        dispatcher.clone(),
+        dispatcher,
         "main",
         None,
         ExposeSecurityLevel::None,
@@ -232,7 +231,6 @@ fn testOnKernelRequestRecordsAuthenticatorsInfo() {
 
     let firewall = TraceableFirewallListener::new(
         Map::Bundle(firewall_map),
-        dispatcher,
         Arc::new(LogoutUrlGenerator::new(None, None, None)),
     );
     firewall.configure_logout_url_generator(&event).unwrap();
@@ -329,7 +327,6 @@ impl Lazy {
             token_storage,
             firewall: TraceableFirewallListener::new(
                 Map::Bundle(firewall_map),
-                Arc::new(EventDispatcher::new()),
                 Arc::new(LogoutUrlGenerator::new(None, None, None)),
             ),
             event: RequestEvent::new(

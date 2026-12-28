@@ -6,14 +6,17 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/SwitchUserTest.php
 
-use php_value::{Value, php_array};
+use php_value::{PhpArray, Value, php_array};
 use rstest::rstest;
+use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_framework_bundle::test::SharedClient;
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
 use super::form_login_test::{get, scenario};
 use super::json_login_bundle;
-use super::scenario::{Outcome, Step, assert_recorded, run};
+use super::scenario::{Outcome, Step, assert_recorded, profile_security, request, run};
+use super::steps::{csrf_controller, mask_csrf, status, status_of, submit_status, with};
 
 const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\SwitchUserTest";
 
@@ -21,7 +24,7 @@ const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\SwitchU
 /// form submitted with `$username` and `test`.
 fn authenticated(username: &'static str) -> Vec<Step> {
     vec![
-        Step::FollowRedirects,
+        Step::FollowRedirects(true),
         get("/login"),
         Step::Submit(
             "login",
@@ -154,4 +157,241 @@ fn testSwitchUserStateless() {
         assert_eq!(Some("dunglas"), user(&outcomes[1]));
         assert_recorded(CLASS, "testSwitchUserStateless", &outcomes);
     });
+}
+
+/// `createAuthenticatedClient('user_can_switch', ['root_config' =>
+/// $rootConfig])`, then `steps`: their outcomes.
+fn switch_user(name: &str, root_config: &str, steps: Vec<Step>) -> Vec<Outcome> {
+    let mut all = authenticated("user_can_switch");
+    let login = all.len();
+    all.extend(steps);
+    let mut outcomes = scenario(CLASS, name, root_config, all);
+    outcomes.drain(..login.min(outcomes.len()));
+    outcomes
+}
+
+/// `['_switch_user' => 'user_cannot_switch_1']`.
+fn target() -> PhpArray {
+    php_array!["_switch_user" => "user_cannot_switch_1"]
+}
+
+/// The security collector's `getImpersonationExitPath()`.
+fn exit_path(client: &SharedClient) -> String {
+    match profile_security(client, |security| {
+        Outcome::Text(security.get_impersonation_exit_path().expect("a path"))
+    }) {
+        Outcome::Text(path) => path,
+        other => panic!("not a path: {other:?}"),
+    }
+}
+
+/// The last two outcomes are the status and the profile's user.
+fn assert_status_and_user(outcomes: &[Outcome], code: i64, expected: &str) {
+    let [.., status, last] = outcomes else {
+        return;
+    };
+    assert_eq!(&Outcome::Int(code), status);
+    assert_eq!(Some(expected), user(last));
+}
+
+#[test]
+fn testSwitchUserViaPostOnlyRouteRejectsGet() {
+    // the route is POST-only, so routing rejects a GET before it reaches
+    // the switch-user listener
+    let outcomes = switch_user(
+        "testSwitchUserViaPostOnlyRouteRejectsGet",
+        "switchuser_path.yml",
+        vec![status(
+            "GET",
+            "/switch-user?_switch_user=user_cannot_switch_1",
+            PhpArray::new(),
+        )],
+    );
+    let [status] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(&Outcome::Int(405), status);
+}
+
+#[test]
+fn testSwitchUserViaPostOnlyRoute() {
+    let outcomes = switch_user(
+        "testSwitchUserViaPostOnlyRoute",
+        "switchuser_path.yml",
+        vec![status("POST", "/switch-user", target()), Step::ProfileUser],
+    );
+    assert_status_and_user(&outcomes, 200, "user_cannot_switch_1");
+}
+
+#[test]
+fn testSwitchUserViaPathWithoutCsrfTokenIsDenied() {
+    let outcomes = switch_user(
+        "testSwitchUserViaPathWithoutCsrfTokenIsDenied",
+        "switchuser_csrf.yml",
+        vec![status("POST", "/switch-user", target()), Step::ProfileUser],
+    );
+    assert_status_and_user(&outcomes, 403, "user_can_switch");
+}
+
+#[test]
+fn testSwitchUserViaPathWithValidCsrfToken() {
+    // a form with a valid session-bound CSRF token
+    let outcomes = switch_user(
+        "testSwitchUserViaPathWithValidCsrfToken",
+        "switchuser_csrf.yml",
+        vec![
+            status("GET", "/impersonation-form", PhpArray::new()),
+            submit_status("switch", target()),
+            Step::ProfileUser,
+        ],
+    );
+    assert_status_and_user(&outcomes, 200, "user_cannot_switch_1");
+}
+
+#[test]
+fn testExitImpersonationPathTargetsTheConfiguredPath() {
+    let mut parameters = target();
+    parameters.insert("_target_path", Value::from("/profile"));
+    let outcomes = switch_user(
+        "testExitImpersonationPathTargetsTheConfiguredPath",
+        "switchuser_path.yml",
+        vec![
+            status("POST", "/switch-user", parameters),
+            with(|client| Outcome::Text(exit_path(client))),
+        ],
+    );
+    let Some(last) = outcomes.last() else {
+        return;
+    };
+    assert_eq!(
+        &Outcome::Text("/switch-user?_switch_user=_exit&_target_path=%2Fprofile".to_owned()),
+        last
+    );
+}
+
+#[test]
+fn testExitImpersonationPathCarriesACsrfToken() {
+    let outcomes = switch_user(
+        "testExitImpersonationPathCarriesACsrfToken",
+        "switchuser_csrf.yml",
+        vec![
+            status("GET", "/impersonation-form", PhpArray::new()),
+            submit_status("switch", target()),
+            with(|client| Outcome::Text(mask_csrf(&exit_path(client)))),
+            // the route is POST-only
+            with(|client| {
+                let path = exit_path(client);
+                status_of(&request(client, "POST", &path, RequestOptions::default()))
+            }),
+            Step::ProfileUser,
+        ],
+    );
+    let [_, _, path, ..] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(
+        &Outcome::Text(
+            "/switch-user?_switch_user=_exit&_csrf_token=TOKEN&_target_path=%2F".to_owned()
+        ),
+        path
+    );
+    assert_status_and_user(&outcomes, 200, "user_can_switch");
+}
+
+/// The path of `/impersonation-link`, requested with POST: the status.
+fn follow_impersonation_link(client: &SharedClient) -> Outcome {
+    let page = request(
+        client,
+        "GET",
+        "/impersonation-link",
+        RequestOptions::default(),
+    );
+    let path = page.content().trim().to_owned();
+    status_of(&request(client, "POST", &path, RequestOptions::default()))
+}
+
+#[test]
+fn testImpersonationPathCarriesACsrfToken() {
+    let outcomes = switch_user(
+        "testImpersonationPathCarriesACsrfToken",
+        "switchuser_csrf.yml",
+        vec![with(follow_impersonation_link), Step::ProfileUser],
+    );
+    assert_status_and_user(&outcomes, 200, "user_cannot_switch_1");
+}
+
+#[test]
+fn testImpersonationPathCarriesATokenOfTheCsrfTokenManagerOfTheFirewall() {
+    let outcomes = switch_user(
+        "testImpersonationPathCarriesATokenOfTheCsrfTokenManagerOfTheFirewall",
+        "switchuser_csrf_custom_manager.yml",
+        vec![with(follow_impersonation_link), Step::ProfileUser],
+    );
+    assert_status_and_user(&outcomes, 200, "user_cannot_switch_1");
+}
+
+#[test]
+fn testTheImpersonationFormHelperBuildsAFormTheListenerAccepts() {
+    let outcomes = switch_user(
+        "testTheImpersonationFormHelperBuildsAFormTheListenerAccepts",
+        "switchuser_csrf_custom_manager.yml",
+        vec![
+            status("GET", "/impersonation-form-helper", PhpArray::new()),
+            submit_status("switch", PhpArray::new()),
+            Step::ProfileUser,
+        ],
+    );
+    assert_status_and_user(&outcomes, 200, "user_cannot_switch_1");
+}
+
+#[test]
+fn testTheExitFormHelperBuildsAFormTheListenerAccepts() {
+    let outcomes = switch_user(
+        "testTheExitFormHelperBuildsAFormTheListenerAccepts",
+        "switchuser_csrf_custom_manager.yml",
+        vec![
+            status("GET", "/impersonation-form-helper", PhpArray::new()),
+            submit_status("switch", PhpArray::new()),
+            submit_status("exit", PhpArray::new()),
+            Step::ProfileUser,
+        ],
+    );
+    assert_status_and_user(&outcomes, 200, "user_can_switch");
+}
+
+#[test]
+fn testTheImpersonationButtonsPostFormsTheListenerAccepts() {
+    let exit_buttons = with(|client| {
+        let buttons = client.with(|browser| {
+            browser
+                .get_crawler()
+                .expect("getCrawler")
+                .select_button("Exit impersonation")
+                .count()
+        });
+        Outcome::Int(i64::try_from(buttons).expect("a count"))
+    });
+    let outcomes = switch_user(
+        "testTheImpersonationButtonsPostFormsTheListenerAccepts",
+        "switchuser_csrf_custom_manager.yml",
+        vec![
+            status("GET", "/impersonation-button", PhpArray::new()),
+            exit_buttons,
+            csrf_controller(),
+            submit_status("Impersonate", PhpArray::new()),
+            Step::ProfileUser,
+            submit_status("Exit impersonation", PhpArray::new()),
+            Step::ProfileUser,
+        ],
+    );
+    let [_, buttons, controller, _, switched, ..] = outcomes.as_slice() else {
+        assert!(outcomes.is_empty(), "{outcomes:?}");
+        return;
+    };
+    assert_eq!(&Outcome::Int(0), buttons);
+    assert_eq!(&Outcome::Text("csrf-protection".to_owned()), controller);
+    assert_eq!(Some("user_cannot_switch_1"), user(switched));
+    assert_status_and_user(&outcomes, 200, "user_can_switch");
 }

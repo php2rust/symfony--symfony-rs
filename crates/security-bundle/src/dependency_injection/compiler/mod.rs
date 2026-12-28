@@ -5,26 +5,30 @@
 mod add_expression_language_providers_pass;
 mod add_security_voters_pass;
 mod add_session_domain_constraint_pass;
-mod clean_remember_me_verifier_pass;
 mod make_firewalls_event_dispatcher_traceable_pass;
 mod register_csrf_features_pass;
+mod register_debug_role_hierarchy_pass;
 mod register_entry_point_pass;
 mod register_global_security_event_listeners_pass;
 mod register_ldap_locator_pass;
 mod register_token_usage_tracking_pass;
+mod remove_security_data_collector_listener_pass;
+mod remove_unused_channel_listener_pass;
 mod replace_decorated_remember_me_handler_pass;
 mod sort_firewall_listeners_pass;
 
 pub use add_expression_language_providers_pass::AddExpressionLanguageProvidersPass;
 pub use add_security_voters_pass::AddSecurityVotersPass;
 pub use add_session_domain_constraint_pass::AddSessionDomainConstraintPass;
-pub use clean_remember_me_verifier_pass::CleanRememberMeVerifierPass;
 pub use make_firewalls_event_dispatcher_traceable_pass::MakeFirewallsEventDispatcherTraceablePass;
 pub use register_csrf_features_pass::RegisterCsrfFeaturesPass;
+pub use register_debug_role_hierarchy_pass::RegisterDebugRoleHierarchyPass;
 pub use register_entry_point_pass::RegisterEntryPointPass;
 pub use register_global_security_event_listeners_pass::RegisterGlobalSecurityEventListenersPass;
 pub use register_ldap_locator_pass::RegisterLdapLocatorPass;
 pub use register_token_usage_tracking_pass::RegisterTokenUsageTrackingPass;
+pub use remove_security_data_collector_listener_pass::RemoveSecurityDataCollectorListenerPass;
+pub use remove_unused_channel_listener_pass::RemoveUnusedChannelListenerPass;
 pub use replace_decorated_remember_me_handler_pass::ReplaceDecoratedRememberMeHandlerPass;
 pub use sort_firewall_listeners_pass::SortFirewallListenersPass;
 

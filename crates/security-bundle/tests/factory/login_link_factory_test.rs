@@ -44,3 +44,48 @@ fn testBasicServiceConfiguration() {
         Some(&Value::from("login_link"))
     );
 }
+
+#[test]
+fn testSecretAcceptsSeveralSecrets() {
+    let mut container = ContainerBuilder::new();
+    let factory = LoginLinkFactory::new();
+    let config = process_config(
+        &factory,
+        "login-link",
+        php_array![
+            "check_route" => "app_check_login_link",
+            "signature_properties" => php_array!["email"],
+            "secret" => php_array!["new", "old"],
+        ],
+    );
+
+    factory
+        .create_authenticator(&mut container, "firewall1", &config, Some("userprovider"))
+        .unwrap();
+
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.login_link_signature_hasher.firewall1")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::Array(php_array!["new", "old"])
+    );
+}
+
+#[test]
+fn testSecretDefaultsToTheKernelSecret() {
+    let config = process_config(
+        &LoginLinkFactory::new(),
+        "login-link",
+        php_array![
+            "check_route" => "app_check_login_link",
+            "signature_properties" => php_array!["email"],
+        ],
+    );
+
+    assert_eq!(
+        config.get(&Key::from("secret")),
+        Some(&Value::Array(php_array!["%kernel.secret%"]))
+    );
+}

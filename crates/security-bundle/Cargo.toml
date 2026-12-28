@@ -14,7 +14,7 @@ path = "tests/main.rs"
 
 [features]
 # Command/*: symfony/console is a dev requirement of upstream's bundle.
-console = ["dep:symfony-console"]
+console = ["dep:symfony-console", "symfony-password-hasher/console"]
 # The CAS 2.0 token handler of the `cas` access token handler factory
 # (symfony/http-client is a dev requirement of upstream's bundle).
 http-client = ["dep:symfony-http-client", "symfony-security-http/http-client"]
@@ -30,6 +30,8 @@ oidc = ["http-client", "symfony-security-http/oidc"]
 php-value = { workspace = true }
 # The firewall pattern check of `check_path` (preg_match()).
 php-pcre = { workspace = true }
+# The deprecations of 8.2.
+symfony-deprecation-contracts = { workspace = true }
 # The loggers that the run-time service constructors pass on.
 psr-log = { workspace = true }
 # The `security` configuration tree.
@@ -55,7 +57,7 @@ symfony-expression-language = { path = "../expression-language" }
 symfony-console = { workspace = true, optional = true }
 # The token storage of the lazy firewall context; the traceable access
 # decision manager and its votes.
-symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation", "validator"] }
+symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation", "string", "validator"] }
 # The security.validator.user_password service (a constraint validator).
 symfony-validator = { path = "../validator", features = ["dependency-injection"] }
 # ExposeSecurityLevel; the firewall and its listeners.
@@ -116,11 +118,14 @@ symfony-security-http = { path = "../security-http", features = ["oidc"] }
 symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
 # RememberMeFactoryTest registers FrameworkExtension.
 symfony-framework-bundle = { path = "../framework-bundle" }
-# The deprecation of `erase_credentials`.
-symfony-deprecation-contracts = { workspace = true }
 # The functional tests' kernel (tests/functional): its container class
 # hash, test client and globals.
 md-5 = "0.11.0"
+# The `ath` claim of AccessTokenTest's DPoP proof.
+sha2 = { version = "0.11.2", default-features = false }
+# IsGrantedTest's class that the request's content is mapped to.
+symfony-serializer = { path = "../serializer" }
+symfony-type-info = { path = "../type-info" }
 symfony-browser-kit = { path = "../browser-kit" }
 symfony-dotenv = { path = "../dotenv" }
 # The StandardFormLogin test case's TwigBundle, and the crawler of its pages.

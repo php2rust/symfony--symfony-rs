@@ -43,15 +43,28 @@ pub struct TraceableFirewallListener {
 }
 
 impl TraceableFirewallListener {
-    /// `new TraceableFirewallListener($map, $dispatcher,
-    /// $logoutUrlGenerator)`.
-    pub fn new(
+    /// `new TraceableFirewallListener($map, $logoutUrlGenerator)`.
+    pub fn new(map: Map, logout_url_generator: Arc<LogoutUrlGenerator>) -> Self {
+        Self::around(FirewallListener::new(map, logout_url_generator))
+    }
+
+    /// The constructor's signature before 8.2, see
+    /// [`FirewallListener::with_dispatcher`].
+    pub fn with_dispatcher(
         map: Map,
         dispatcher: Arc<dyn EventDispatcherInterface>,
         logout_url_generator: Arc<LogoutUrlGenerator>,
     ) -> Self {
+        Self::around(FirewallListener::with_dispatcher(
+            map,
+            dispatcher,
+            logout_url_generator,
+        ))
+    }
+
+    fn around(parent: FirewallListener) -> Self {
         Self {
-            parent: FirewallListener::new(map, dispatcher, logout_url_generator),
+            parent,
             state: Mutex::new(State::default()),
         }
     }

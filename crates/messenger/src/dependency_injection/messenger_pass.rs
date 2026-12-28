@@ -696,7 +696,6 @@ fn register_handlers(
     container.add_definitions(std::mem::take(&mut collector.definitions))?;
 
     register_signing_serializers(container, &collector.signed)?;
-    register_configured_signing_serializers(container, &collector.signed)?;
 
     let configured = if collector.handler_transports.is_empty() {
         None
@@ -781,59 +780,6 @@ fn register_signing_serializers(
     }
     for (id, serializer_id) in decorated {
         container.set_alias(&id, serializer_id.as_str())?;
-    }
-    Ok(())
-}
-
-/// The signing serializer of the configuration of Symfony 8.1, which this
-/// port's `FrameworkBundle` still has: its third argument is a map of the
-/// serializers, not an algorithm. Every serializer of the map gets a
-/// decorator; without a signed type, there is no signing serializer.
-fn register_configured_signing_serializers(
-    container: &mut ContainerBuilder,
-    signed: &[PhpString],
-) -> Result<()> {
-    if !container.has_definition("messenger.signing_serializer") {
-        return Ok(());
-    }
-    let signing = container.get_definition("messenger.signing_serializer")?;
-    let mapping = match signing.arguments().get(&Key::Int(2)) {
-        None | Some(Value::String(_)) => return Ok(()),
-        Some(mapping) => mapping.clone(),
-    };
-    if signed.is_empty() {
-        container.remove_definition("messenger.signing_serializer");
-        return Ok(());
-    }
-
-    signing.replace_argument(
-        2,
-        Value::Array(PhpArray::list(
-            signed.iter().map(|m| Value::String(m.clone())),
-        )),
-    )?;
-
-    // Transports accept any message type, not only the listed ones, so
-    // every serializer is decorated whatever is signed.
-    let mut serializer_ids: Vec<String> = Vec::new();
-    if let Value::Array(mapping) = mapping {
-        for serializers in mapping.values() {
-            for serializer in serializers
-                .as_array()
-                .into_iter()
-                .flat_map(PhpArray::values)
-            {
-                let id = string(serializer);
-                if !serializer_ids.contains(&id) {
-                    serializer_ids.push(id);
-                }
-            }
-        }
-    }
-    for serializer_id in serializer_ids {
-        let child = Definition::child("messenger.signing_serializer");
-        child.set_decorated_service(Some(&serializer_id), None, 0, InvalidBehavior::Exception)?;
-        container.set_definition(&format!(".signing.{serializer_id}"), child)?;
     }
     Ok(())
 }

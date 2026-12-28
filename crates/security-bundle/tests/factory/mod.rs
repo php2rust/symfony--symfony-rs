@@ -5,6 +5,7 @@
 mod access_token_factory_test;
 mod login_link_factory_test;
 mod login_throttling_factory_test;
+mod oidc_login_factory_test;
 mod remember_me_factory_test;
 
 use php_value::{PhpArray, Value};

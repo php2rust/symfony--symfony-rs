@@ -276,7 +276,6 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         #[cfg(feature = "lock")]
         crate::event_listener::ReleaseDeduplicationLockOnFailureListener =>
             new_release_deduplication_lock;
-        #[cfg(feature = "console")]
         crate::event_listener::DispatchPcntlSignalListener =>
             |_| Ok(subscriber(crate::event_listener::DispatchPcntlSignalListener::new()));
     }

@@ -2,7 +2,7 @@
 # Written by `SYMFONY_RS_WRITE_DIFFERENCES=1 cargo test -p symfony-mime --test integration fileinfo_recorded`.
 # set	path	PHP finfo	port
 # samples: 107 of 124 files match
-# upstream: 18613 of 19058 files match
+# upstream: 18708 of 19159 files match
 samples	HWP2016.hwp.testfile	application/x-hwp	application/hwp+zip
 samples	HWP2016.hwpx.zip.testfile	application/x-hwp+zip	application/octet-stream
 samples	a.rar	application/x-rar	application/vnd.rar
@@ -380,15 +380,21 @@ upstream	upstream/symfony/scaleway-mailer/Tests/Webhook/Fixtures/trust-chain.pem
 upstream	upstream/symfony/scaleway-mailer/composer.json	application/json	text/plain
 upstream	upstream/symfony/scheduler/composer.json	application/json	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/AccessToken/config_cas.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/AccessToken/config_oauth2.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/AccessToken/config_oauth2_signed.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/Authenticator/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/CsrfFormLogin/base_config.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/ExpressionLanguageProvider/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/LoginLink/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/LoginLink/remember_me.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/OidcLoginRouteLoader/config_oidc_backchannel_shared_context.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/RememberMe/clear_on_change_config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/RememberMe/clear_on_change_persistent_config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/RememberMe/shared_context_clear_on_change_config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/SecurityHelper/config.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/Tests/Functional/app/SecurityHelper/config_logout_csrf.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/StandardFormLogin/login_throttling.yml	text/x-c++	text/plain
+upstream	upstream/symfony/security-bundle/Tests/Functional/app/config/framework.yml	text/x-c++	text/plain
 upstream	upstream/symfony/security-bundle/composer.json	application/json	text/plain
 upstream	upstream/symfony/security-core/composer.json	application/json	text/plain
 upstream	upstream/symfony/security-csrf/composer.json	application/json	text/plain

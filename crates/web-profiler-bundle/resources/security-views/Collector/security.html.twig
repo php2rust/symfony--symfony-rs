@@ -80,6 +80,50 @@
         #collector-content .authenticators .badge.badge-not_resolved {
             background-color: var(--yellow-500);
         }
+
+        #collector-content .roles-diagram {
+            position: relative;
+        }
+        #collector-content .roles-diagram .sf-mermaid {
+            margin: 0;
+        }
+        #collector-content .roles-diagram .btn-zoom {
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        #roles-diagram-dialog {
+            background: var(--page-background);
+            border: 1px solid var(--table-border-color);
+            border-radius: 6px;
+            box-shadow: var(--shadow);
+            box-sizing: border-box;
+            height: calc(100vh - 40px);
+            max-height: none;
+            max-width: none;
+            overflow: hidden;
+            padding: 0;
+            width: calc(100vw - 40px);
+        }
+        #roles-diagram-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+        }
+        #roles-diagram-dialog .dialog-content {
+            box-sizing: border-box;
+            display: flex;
+            height: 100%;
+            overflow: auto;
+            padding: 20px;
+        }
+        #roles-diagram-dialog .dialog-content svg {
+            flex-shrink: 0;
+            margin: auto;
+        }
+        #roles-diagram-dialog .btn-close {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+        }
     </style>
 {% endblock %}
 
@@ -169,9 +213,17 @@
                         <div class="sf-toolbar-info-piece">
                             <b>Actions</b>
                             <span>
-                                <a href="{{ collector.logoutUrl }}">Logout</a>
+                                {% if collector.logoutForm %}
+                                    {{ _self.post_form(collector.logoutForm, 'Logout') }}
+                                {% else %}
+                                    <a href="{{ collector.logoutUrl }}">Logout</a>
+                                {% endif %}
                                 {% if collector.impersonated and collector.impersonationExitPath %}
-                                    | <a href="{{ collector.impersonationExitPath }}">Exit impersonation</a>
+                                    {% if collector.impersonationExitForm %}
+                                        | {{ _self.post_form(collector.impersonationExitForm, 'Exit impersonation') }}
+                                    {% else %}
+                                        | <a href="{{ collector.impersonationExitPath }}">Exit impersonation</a>
+                                    {% endif %}
                                 {% endif %}
                             </span>
                         </div>
@@ -189,7 +241,7 @@
 {% endblock %}
 
 {% block menu %}
-    <span class="label {{ not collector.firewall or not collector.token ? 'disabled' }}">
+    <span class="label {{ not collector.firewall or not collector.firewall.security_enabled ? 'disabled' }}">
         <span class="icon" aria-hidden="true">{{ source('@Security/Collector/icon.svg') }}</span>
         <strong>Security</strong>
     </span>
@@ -199,84 +251,6 @@
     <h2>Security</h2>
     {% if collector.enabled %}
         <div class="sf-tabs">
-            <div class="tab {{ collector.token is empty ? 'disabled' }}">
-                <h3 class="tab-title">Token</h3>
-
-                <div class="tab-content">
-                    {% if collector.token %}
-                        <div class="metrics">
-                            <div class="metric">
-                                <span class="value">{{ collector.user }}</span>
-                                <span class="label">Username</span>
-                            </div>
-
-                            <div class="metric">
-                                <span class="value">{{ source('@WebProfiler/Icon/' ~ (collector.authenticated ? 'yes' : 'no') ~ '.svg') }}</span>
-                                <span class="label">Authenticated</span>
-                            </div>
-
-                            {% if collector.authProfileToken %}
-                                <div class="metric">
-                                    <span class="value">
-                                        <a href="{{ path('_profiler', {token: collector.authProfileToken, panel: 'security'}) }}">
-                                            {{- collector.authProfileToken -}}
-                                        </a>
-                                    </span>
-                                    <span class="label">From</span>
-                                </div>
-                            {% endif %}
-                        </div>
-
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col" class="key">Property</th>
-                                    <th scope="col">Value</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th>Roles</th>
-                                    <td>
-                                        {{ collector.roles is empty ? 'none' : profiler_dump(collector.roles, maxDepth: 1) }}
-
-                                        {% if not collector.authenticated and collector.roles is empty %}
-                                            <p class="help">User is not authenticated probably because they have no roles.</p>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-
-                                {% if collector.supportsRoleHierarchy %}
-                                <tr>
-                                    <th>Inherited Roles</th>
-                                    <td>{{ collector.inheritedRoles is empty ? 'none' : profiler_dump(collector.inheritedRoles, maxDepth: 1) }}</td>
-                                </tr>
-                                {% endif %}
-
-                                {% if collector.token %}
-                                <tr>
-                                    <th>Token</th>
-                                    <td>{{ profiler_dump(collector.token) }}</td>
-                                </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    {% elseif collector.enabled %}
-                        <div class="empty">
-                            <p>
-                                There is no security token.
-                                {% if collector.deauthProfileToken %}
-                                    It was removed in
-                                    <a href="{{ path('_profiler', {token: collector.deauthProfileToken, panel: 'security'}) }}">
-                                        {{- collector.deauthProfileToken -}}
-                                    </a>.
-                                {% endif %}
-                            </p>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-
             <div class="tab {{ (not collector.firewall or collector.firewall.security_enabled is empty) ? 'disabled' }}">
                 <h3 class="tab-title">Firewall</h3>
                 <div class="tab-content">
@@ -337,6 +311,182 @@
                                 </tbody>
                             </table>
                         {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="tab {{ collector.token or collector.deauthentication ? 'active' : (collector.deauthProfileToken ? '' : 'disabled') }}">
+                <h3 class="tab-title">Token</h3>
+
+                <div class="tab-content">
+                    {% if collector.token %}
+                        <div class="metrics">
+                            <div class="metric">
+                                <span class="value">{{ collector.user }}</span>
+                                <span class="label">Username</span>
+                            </div>
+
+                            <div class="metric">
+                                <span class="value">{{ source('@WebProfiler/Icon/' ~ (collector.authenticated ? 'yes' : 'no') ~ '.svg') }}</span>
+                                <span class="label">Authenticated</span>
+                            </div>
+
+                            {% if collector.authProfileToken %}
+                                <div class="metric">
+                                    <span class="value">
+                                        <a href="{{ path('_profiler', {token: collector.authProfileToken, panel: 'security'}) }}">
+                                            {{- collector.authProfileToken -}}
+                                        </a>
+                                    </span>
+                                    <span class="label">From</span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="key">Property</th>
+                                    <th scope="col">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>Roles</th>
+                                    <td>
+                                        {{ collector.roles is empty ? 'none' : profiler_dump(collector.roles, maxDepth: 1) }}
+
+                                        {% if not collector.authenticated and collector.roles is empty %}
+                                            <p class="help">User is not authenticated probably because they have no roles.</p>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                                {% if collector.supportsRoleHierarchy and collector.rolesDiagram is not empty %}
+                                <script>
+                                    {{ source('@WebProfiler/Script/Mermaid/mermaid-flowchart-v2.min.js') }}
+                                    const isDarkMode = document.querySelector('body').classList.contains('theme-dark');
+                                    mermaid.initialize({
+                                        flowchart: {
+                                            useMaxWidth: true,
+                                        },
+                                        securityLevel: 'loose',
+                                        theme: 'base',
+                                        themeVariables: {
+                                            darkMode: isDarkMode,
+                                            fontFamily: 'var(--font-family-system)',
+                                            fontSize: 'var(--font-size-body)',
+                                            // the properties below don't support CSS variables
+                                            primaryColor: isDarkMode ? 'lightsteelblue' : 'aliceblue',
+                                            primaryTextColor: isDarkMode ? '#000' : '#000',
+                                            primaryBorderColor: isDarkMode ? 'steelblue' : 'lightsteelblue',
+                                            lineColor: isDarkMode ? '#939393' : '#d4d4d4',
+                                            secondaryColor: isDarkMode ? 'lightyellow' : 'lightyellow',
+                                            tertiaryColor: isDarkMode ? 'lightSalmon' : 'lightSalmon',
+                                        }
+                                    });
+                                    // Mermaid cannot compute the size of the diagram while its tab is hidden,
+                                    // so the diagram is rendered only when the tab is displayed
+                                    document.addEventListener('DOMContentLoaded', () => {
+                                        const mEl = document.querySelector('.sf-mermaid');
+                                        const tab = mEl.closest('.tab');
+                                        const observer = new MutationObserver(() => {
+                                            if (!tab.classList.contains('block')) {
+                                                return;
+                                            }
+                                            observer.disconnect();
+                                            mermaid.run({
+                                                nodes: [mEl],
+                                            });
+                                        });
+                                        observer.observe(tab, { attributeFilter: ['class'] });
+
+                                        const dialog = document.getElementById('roles-diagram-dialog');
+                                        document.querySelector('.roles-diagram .btn-zoom').addEventListener('click', () => {
+                                            const diagram = mEl.querySelector('svg');
+                                            if (!diagram) {
+                                                return;
+                                            }
+
+                                            // the inline diagram is scaled down to fit the panel; the dialog shows it at its natural size
+                                            const fullSizeDiagram = diagram.cloneNode(true);
+                                            const [, , width, height] = diagram.getAttribute('viewBox').split(' ');
+                                            fullSizeDiagram.style.maxWidth = 'none';
+                                            fullSizeDiagram.setAttribute('width', width);
+                                            fullSizeDiagram.setAttribute('height', height);
+
+                                            dialog.querySelector('.dialog-content').replaceChildren(fullSizeDiagram);
+                                            dialog.showModal();
+                                        });
+                                        dialog.querySelector('.btn-close').addEventListener('click', () => dialog.close());
+                                        dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+                                    });
+                                </script>
+                                <tr>
+                                    <th>Inherited Roles</th>
+                                    <td>{{ collector.inheritedRoles is empty ? 'none' : profiler_dump(collector.inheritedRoles, maxDepth: 1) }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Available Roles</th>
+                                    <td>
+                                        <div class="roles-diagram">
+                                            <button type="button" class="btn btn-sm btn-zoom" title="View the diagram in full size">
+                                                {{ source('@WebProfiler/Icon/search.svg') }}
+                                            </button>
+                                            <pre class="sf-mermaid">
+                                                {{ collector.rolesDiagram }}
+                                            </pre>
+                                        </div>
+
+                                        <dialog id="roles-diagram-dialog" aria-label="Role hierarchy diagram">
+                                            <button type="button" class="btn btn-sm btn-close" title="Close">
+                                                {{ source('@WebProfiler/Icon/close.svg') }}
+                                            </button>
+                                            <div class="dialog-content"></div>
+                                        </dialog>
+                                    </td>
+                                </tr>
+                                {% endif %}
+
+                                {% if collector.token %}
+                                <tr>
+                                    <th>Token</th>
+                                    <td>{{ profiler_dump(collector.token) }}</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+
+                        {% if collector.deauthentication %}
+                            <p class="help">
+                                <strong>{{ collector.deauthentication.user }}</strong> was deauthenticated during this request{% if collector.deauthentication.reason %} because {{ collector.deauthentication.reason }}{% endif %}, before the current token was set.
+                            </p>
+                        {% endif %}
+                    {% elseif collector.enabled %}
+                        <div class="empty">
+                            <p>
+                                {% if collector.deauthentication %}
+                                    <strong>{{ collector.deauthentication.user }}</strong> has been deauthenticated{% if collector.deauthentication.reason %} because {{ collector.deauthentication.reason }}{% endif %}.
+                                {% else %}
+                                    There is no security token.
+                                {% endif %}
+                                {% if collector.deauthProfileToken %}
+                                    It was removed in
+                                    <a href="{{ path('_profiler', {token: collector.deauthProfileToken, panel: 'security'}) }}">
+                                        {{- collector.deauthProfileToken -}}
+                                    </a>.
+                                {% endif %}
+                            </p>
+
+                            {% if collector.deauthentication and collector.deauthentication.providers is not empty %}
+                                <p class="help">
+                                    User provider{{ collector.deauthentication.providers|length > 1 ? 's' }}:
+                                    {% for providerClass in collector.deauthentication.providers %}
+                                        {{ providerClass|abbr_class }}{{ not loop.last ? ', ' }}
+                                    {% endfor %}
+                                </p>
+                            {% endif %}
+                        </div>
                     {% endif %}
                 </div>
             </div>
@@ -424,6 +574,9 @@
                                             {% if authenticator.supports is same as(false) %}
                                                 <div class="empty">
                                                     <p>This authenticator did not support the request.</p>
+                                                    {% if authenticator.unsupportedReasons is defined and authenticator.unsupportedReasons|length %}
+                                                        <p>Reason: {{ authenticator.unsupportedReasons|join(', ') }}</p>
+                                                    {% endif %}
                                                 </div>
                                             {% elseif authenticator.authenticated is null %}
                                                 <div class="empty">
@@ -607,3 +760,17 @@
         </div>
     {% endif %}
 {% endblock %}
+
+{% macro post_form(form, label) %}
+    <form class="sf-toolbar-action-form" method="post" action="{{ form.action }}">
+        {%- for name, value in form.fields %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}"
+                {%- if name == form.csrf_field %}
+                    {%- for attr, attr_value in form.csrf_field_attr|default([]) %}
+                        {%- if attr not in ['type', 'name', 'value'] and attr_value is not same as(false) %} {{ attr }}="{{ attr_value is same as(true) ? attr : attr_value }}"{% endif %}
+                    {%- endfor %}
+                {%- endif %}>
+        {%- endfor %}
+        <button type="submit">{{ label }}</button>
+    </form>
+{% endmacro %}

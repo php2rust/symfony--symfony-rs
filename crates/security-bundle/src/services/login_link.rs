@@ -141,7 +141,11 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         if let Some(lifetime) = option(&given, "lifetime") {
             options.lifetime = php_value::ops::to_int(lifetime);
         }
-        let handler = LoginLinkHandler::new(Arc::new(Router(router)), provider, hasher, options);
+        let mut handler =
+            LoginLinkHandler::new(Arc::new(Router(router)), provider, hasher, options);
+        if let Some(clock) = super::clock(arguments, class, 4, "clock")? {
+            handler = handler.with_clock(clock);
+        }
         Ok(handler_value(class, Arc::new(handler)))
     });
     add(registry, FIREWALL_AWARE_LOGIN_LINK_HANDLER, |arguments| {

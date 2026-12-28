@@ -25,6 +25,7 @@ impl TokenHandlerFactoryInterface for CasTokenHandlerFactory {
         let http_client = get(&config, "http_client");
         container
             .register(id, Some(CAS2_HANDLER))?
+            .set_lazy(true)
             .set_arguments(php_array![
                 ref_value("request_stack"),
                 get(&config, "validation_url").clone(),
@@ -54,6 +55,7 @@ impl TokenHandlerFactoryInterface for CasTokenHandlerFactory {
             .default_value(Value::from("cas"))?;
         children
             .scalar_node("http_client")?
+            .resolves_at_compile_time(true)
             .info("HTTP Client service")
             .default_null()?;
         Ok(())

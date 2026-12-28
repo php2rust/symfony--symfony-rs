@@ -434,7 +434,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Some(language) => {
                 ExpressionLanguageObject::value(COMPILED_EXPRESSION_LANGUAGE, language)
             }
-            None => value,
+            None => initialize_lazy_object(&value)?,
         })
     });
     add(registry, ExpressionCollector::CLASS, expression_collector);

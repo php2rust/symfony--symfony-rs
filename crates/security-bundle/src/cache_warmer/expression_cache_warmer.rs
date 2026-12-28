@@ -46,6 +46,8 @@ const NAMES: [&str; 8] = [
 ];
 
 /// `final class ExpressionCacheWarmer implements CacheWarmerInterface`.
+/// Deprecated since Symfony 8.2: the expressions of `access_control` rules are
+/// compiled when the cache is warmed up.
 pub struct ExpressionCacheWarmer {
     expressions: Vec<Expression>,
     expression_language: Arc<dyn ParseExpression>,
@@ -58,6 +60,11 @@ impl ExpressionCacheWarmer {
         expressions: Vec<Expression>,
         expression_language: Arc<dyn ParseExpression>,
     ) -> Self {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/security-bundle",
+            b"8.2",
+            b"The \"Symfony\\Bundle\\SecurityBundle\\CacheWarmer\\ExpressionCacheWarmer\" class is deprecated, as the expressions of \"access_control\" rules are compiled when warming up the cache.",
+        );
         Self {
             expressions,
             expression_language,

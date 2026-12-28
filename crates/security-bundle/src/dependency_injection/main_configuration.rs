@@ -14,7 +14,9 @@ use std::sync::Arc;
 use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{Class, ConfigurationInterface, Error};
+use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_security_http::authentication::ExposeSecurityLevel;
+use symfony_security_http::authentication::expose_security_level::EXPOSE_SECURITY_LEVEL;
 
 use super::security::factory::AuthenticatorFactoryInterface;
 use super::security::user_provider::UserProviderFactoryInterface;
@@ -27,12 +29,17 @@ pub const CLASS: &str = "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\M
 const AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface";
 
+/// `ReAuthenticationEntryPointInterface::class`.
+const RE_AUTHENTICATION_ENTRY_POINT_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface";
+
 /// The badge namespace `required_badges` completes short names with.
 const BADGE_NAMESPACE: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\";
 
 /// The badge classes of symfony/security-http.
 const BADGES: &[&str] = &[
+    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\AuthenticationMethodBadge",
     "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge",
     "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PasswordUpgradeBadge",
     "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PreAuthenticatedUserBadge",
@@ -101,6 +108,18 @@ impl ConfigurationInterface for MainConfiguration {
             .default_null()?
             .example("/foo/error403")?
             .end()
+            .integer_node("recent_authentication_lifetime")?
+            .min(1)?
+            .default_value(Value::Int(2 * 3600))?
+            .info("Number of seconds an interactive authentication keeps granting IS_AUTHENTICATED_RECENTLY. Use it to make sensitive actions require the user to authenticate again.")
+            .example("600")?
+            .end()
+            .integer_node("very_recent_authentication_lifetime")?
+            .min(1)?
+            .default_value(Value::Int(5 * 60))?
+            .info("Number of seconds an interactive authentication keeps granting IS_AUTHENTICATED_VERY_RECENTLY, a stricter bar than IS_AUTHENTICATED_RECENTLY for the most sensitive actions.")
+            .example("60")?
+            .end()
             .enum_node("session_fixation_strategy")?
             .values(vec![
                 Value::from("none"),
@@ -110,16 +129,9 @@ impl ConfigurationInterface for MainConfiguration {
             .default_value(Value::from("migrate"))?
             .end()
             .enum_node("expose_security_errors")?
-            .before_normalization()
-            .if_string()
-            .then(|v| {
-                Ok(v.as_string()
-                    .and_then(|s| std::str::from_utf8(s.as_bytes()).ok())
-                    .and_then(ExposeSecurityLevel::try_from_str)
-                    .map_or(Value::Null, ExposeSecurityLevel::to_value))
-            })
-            .end()?
-            .values(ExposeSecurityLevel::case_values())?
+            .resolves_at_compile_time(true)
+            .enum_fqcn(EXPOSE_SECURITY_LEVEL, &ExposeSecurityLevel::registry())?
+            .cannot_be_empty()?
             .default_value(ExposeSecurityLevel::None.to_value())?
             .end()
             .boolean_node("erase_credentials")?
@@ -134,16 +146,21 @@ impl ConfigurationInterface for MainConfiguration {
             .add_defaults_if_not_set()
             .children()
             .enum_node("strategy")?
+            .resolves_at_compile_time(true)
             .values(Self::get_access_decision_strategies())?
             .end()
             .scalar_node("service")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("strategy_service")?
+            .resolves_at_compile_time(true)
             .end()
             .boolean_node("allow_if_all_abstain")?
+            .resolves_at_compile_time(true)
             .default_false()?
             .end()
             .boolean_node("allow_if_equal_granted_denied")?
+            .resolves_at_compile_time(true)
             .default_true()?
             .end()
             .end()
@@ -198,8 +215,23 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .array_node("access_control", Some("rule"))?
         .cannot_be_overwritten(true)
         .array_prototype()?;
+    rule.before_normalization()
+        .if_array()
+        .then(|v| {
+            if isset_in(&v, "allow_if") && (isset_in(&v, "roles") || isset_in(&v, "role")) {
+                trigger_deprecation(
+                    b"symfony/security-bundle",
+                    b"8.2",
+                    b"Configuring both an access control rule \"allow_if\" and \"roles\" is deprecated, update \"allow_if\" instead.",
+                );
+            }
+
+            Ok(v)
+        })
+        .end()?;
     rule.children()
         .scalar_node("request_matcher")?
+        .resolves_at_compile_time(true)
         .default_null()?
         .end()
         .scalar_node("requires_channel")?
@@ -214,6 +246,7 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .default_null()?
         .end()
         .integer_node("port")?
+        .resolves_at_compile_time(true)
         .default_null()?
         .end()
         .array_node("ips", Some("ip"))?
@@ -231,6 +264,7 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .default_null()?
         .end()
         .array_node("methods", Some("method"))?
+        .resolves_at_compile_time(true)
         .before_normalization()
         .if_string()
         .then(|v| Ok(split_commas_value(&v)))
@@ -245,8 +279,6 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .end()?
         .default_null()?
         .end()
-        .end();
-    rule.children()
         .array_node("roles", Some("role"))?
         .before_normalization()
         .if_string()
@@ -254,14 +286,26 @@ fn add_access_control_section(root_node: &Root) -> Result<(), Error> {
         .end()?
         .prototype("scalar")?
         .end()
+        .validate()
+        .if_true_with(|v| v.as_array().is_some_and(|v| v.len() > 1))
+        .then(|v| {
+            trigger_deprecation(
+                b"symfony/security-bundle",
+                b"8.2",
+                b"Configuring an access control rule with many \"roles\" is deprecated, use \"allow_if\" or role hierarchy instead.",
+            );
+
+            Ok(v)
+        })
+        .end()?
         .end()
         .end();
     Ok(())
 }
 
-/// The logout configuration's `beforeNormalization()`: a CSRF token
+/// The `beforeNormalization()` of the logout and switch user configurations: a CSRF token
 /// manager enables CSRF, and enabled CSRF gets the default manager.
-fn normalize_logout(v: Value) -> Value {
+fn normalize_csrf(v: Value) -> Value {
     let Value::Array(mut v) = v else {
         return v;
     };
@@ -436,6 +480,7 @@ impl MainConfiguration {
 
         firewall_node_builder
             .scalar_node("pattern")?
+            .resolves_at_compile_time(true)
             .before_normalization()
             .if_array()
             .then(|v| {
@@ -456,6 +501,7 @@ impl MainConfiguration {
             .scalar_node("host")?
             .end()
             .array_node("methods", None)?
+            .resolves_at_compile_time(true)
             .before_normalization()
             .if_string()
             .then(|v| Ok(split_commas_value(&v)))
@@ -464,33 +510,56 @@ impl MainConfiguration {
             .end()
             .end()
             .boolean_node("security")?
+            .resolves_at_compile_time(true)
             .default_true()?
             .end()
             .scalar_node("user_checker")?
+            .resolves_at_compile_time(true)
             .default_value(Value::from("security.user_checker"))?
             .treat_null_like(Value::from("security.user_checker"))
             .info("The UserChecker to use when authenticating users in this firewall.")
             .end()
+            .boolean_node("user_checker_on_refresh")?
+            .resolves_at_compile_time(true)
+            .default_false()?
+            .info("Whether to run this firewall's UserChecker again when the user is refreshed from the session, so that an account disabled during the session is rejected on the next request. It then runs on every request of this firewall, so enable it only if that checker is safe to call that often.")
+            .end()
             .scalar_node("request_matcher")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("access_denied_url")?
             .end()
             .scalar_node("access_denied_handler")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("entry_point")?
+            .resolves_at_compile_time(true)
             .info(format!(
                 "An enabled authenticator name or a service id that implements \"{AUTHENTICATION_ENTRY_POINT_INTERFACE}\"."
             ))
             .end()
+            .scalar_node("entry_point_path")?
+            .info("A path, an absolute URL or a route name to redirect anonymous users to when they need to authenticate.")
+            .end()
+            .scalar_node("re_authentication_entry_point")?
+            .resolves_at_compile_time(true)
+            .info(format!(
+                "An enabled authenticator name or a service id implementing \"{RE_AUTHENTICATION_ENTRY_POINT_INTERFACE}\", started when the vote denying access asks for a re-authentication. Defaults to the firewall entry point when it implements this interface."
+            ))
+            .end()
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .end()
             .boolean_node("stateless")?
+            .resolves_at_compile_time(true)
             .default_false()?
             .end()
             .boolean_node("lazy")?
+            .resolves_at_compile_time(true)
             .default_false()?
             .end()
             .scalar_node("context")?
+            .resolves_at_compile_time(true)
             .cannot_be_empty()?
             .end();
 
@@ -500,11 +569,12 @@ impl MainConfiguration {
             .can_be_unset(true)
             .before_normalization()
             .if_array()
-            .then(|v| Ok(normalize_logout(v)))
+            .then(|v| Ok(normalize_csrf(v)))
             .end()?;
         logout
             .children()
             .boolean_node("enable_csrf")?
+            .resolves_at_compile_time(true)
             .default_null()?
             .end()
             .scalar_node("csrf_token_id")?
@@ -514,14 +584,17 @@ impl MainConfiguration {
             .default_value(Value::from("_csrf_token"))?
             .end()
             .scalar_node("csrf_token_manager")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("path")?
+            .resolves_at_compile_time(true)
             .default_value(Value::from("/logout"))?
             .end()
             .scalar_node("target")?
             .default_value(Value::from("/"))?
             .end()
             .boolean_node("invalidate_session")?
+            .resolves_at_compile_time(true)
             .default_true()?
             .end()
             .array_node("clear_site_data", None)?
@@ -600,8 +673,13 @@ impl MainConfiguration {
         firewall_node_builder
             .array_node("switch_user", None)?
             .can_be_unset(true)
+            .before_normalization()
+            .if_array()
+            .then(|v| Ok(normalize_csrf(v)))
+            .end()?
             .children()
             .scalar_node("provider")?
+            .resolves_at_compile_time(true)
             .end()
             .scalar_node("parameter")?
             .default_value(Value::from("_switch_user"))?
@@ -611,6 +689,24 @@ impl MainConfiguration {
             .end()
             .scalar_node("target_route")?
             .default_value(Value::Null)?
+            .end()
+            .scalar_node("path")?
+            .default_null()?
+            .cannot_be_empty()?
+            .info("Restrict user switching to this path (a path or route name). Declaring the route POST-only is up to the application. The parameter is no longer read from the request headers in this mode.")
+            .end()
+            .boolean_node("enable_csrf")?
+            .resolves_at_compile_time(true)
+            .default_null()?
+            .end()
+            .scalar_node("csrf_token_id")?
+            .default_value(Value::from("switch_user"))?
+            .end()
+            .scalar_node("csrf_parameter")?
+            .default_value(Value::from("_csrf_token"))?
+            .end()
+            .scalar_node("csrf_token_manager")?
+            .resolves_at_compile_time(true)
             .end()
             .end()
             .end()
@@ -650,6 +746,10 @@ impl MainConfiguration {
                 })
             })
             .then(move |firewall| check_check_paths(firewall, &abstract_factory_keys))
+            .end()?
+            .validate()
+            .if_true_with(|v| isset_in(v, "entry_point") && isset_in(v, "entry_point_path"))
+            .then_invalid("\"entry_point\" and \"entry_point_path\" cannot be used together.")
             .end()?;
         Ok(())
     }
@@ -668,10 +768,12 @@ impl MainConfiguration {
         provider_node_builder
             .children()
             .scalar_node("id")?
+            .resolves_at_compile_time(true)
             .end()
             .array_node("chain", None)?
             .children()
             .array_node("providers", Some("provider"))?
+            .resolves_at_compile_time(true)
             .before_normalization()
             .if_string()
             .then(|v| Ok(split_commas_value(&v)))
@@ -756,6 +858,7 @@ fn add_password_hashers_section(root_node: &Root) -> Result<(), Error> {
         .accept_and_wrap(&[ExprType::String], Some(b"algorithm"))?
         .children()
         .scalar_node("algorithm")?
+        .resolves_at_compile_time(true)
         .cannot_be_empty()?
         .validate()
         .if_true_with(|v| !matches!(v, Value::String(_)))
@@ -763,6 +866,7 @@ fn add_password_hashers_section(root_node: &Root) -> Result<(), Error> {
         .end()?
         .end()
         .array_node("migrate_from", None)?
+        .resolves_at_compile_time(true)
         .accept_and_wrap(&[ExprType::String], None)?
         .prototype("scalar")?
         .end()
@@ -784,17 +888,22 @@ fn add_password_hashers_section(root_node: &Root) -> Result<(), Error> {
         .default_value(Value::Int(5000))?
         .end()
         .integer_node("cost")?
+        .info("Defaults to the lowest value bcrypt accepts when \"framework.test\" is enabled.")
         .min(4)?
         .max(31)?
         .default_null()?
         .end()
         .scalar_node("memory_cost")?
+        .resolves_at_compile_time(true)
+        .info("Defaults to the lowest value argon2 accepts when \"framework.test\" is enabled.")
         .default_null()?
         .end()
         .scalar_node("time_cost")?
+        .info("Defaults to the lowest value argon2 accepts when \"framework.test\" is enabled.")
         .default_null()?
         .end()
         .scalar_node("id")?
+        .resolves_at_compile_time(true)
         .end()
         .end()
         .end()

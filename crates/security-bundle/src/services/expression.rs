@@ -9,38 +9,51 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::service_object::ServiceObject as PlainObject;
 use symfony_expression_language::expression::Expression;
 use symfony_expression_language::syntax_error::Error as SyntaxError;
+use symfony_expression_language::{
+    ExpressionFunctionProvider, ExpressionLanguage as BaseExpressionLanguage,
+};
+use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_kernel::expression_services::FunctionProviderObject;
 use symfony_http_kernel::services::argument;
 use symfony_security_core::authorization::expression_language::{
-    EXPRESSION_LANGUAGE, Evaluate, ExpressionLanguageObject, expression_language,
+    EXPRESSION_LANGUAGE, EXPRESSION_LANGUAGE_PROVIDER, Evaluate, ExpressionLanguageObject,
+    ExpressionLanguageProvider, expression_language,
 };
 use symfony_security_core::authorization::voter::VoterInterface;
 use symfony_security_core::authorization::voter::expression_voter::{
     EXPRESSION_VOTER, ExpressionVoter,
 };
 use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
+use symfony_security_http::attribute::is_granted::IS_GRANTED;
 
 use super::lazy::Iterable;
 use super::object::ServiceObject;
 use super::{
-    VOTER_INTERFACES, add, authorization_checker_of, iterable, optional, required, token_checks,
-    type_error,
+    VOTER_INTERFACES, add, authorization_checker_of, iterable, lazy_handlers, optional, required,
+    token_checks, token_storage_of, type_error,
 };
 use crate::cache_warmer::{ExpressionCacheWarmer, ParseExpression};
+use crate::debug::debug_role_hierarchy::{DEBUG_ROLE_HIERARCHY, DebugRoleHierarchy};
 
 /// `Symfony\Component\Security\Core\Role\RoleHierarchy`.
 const ROLE_HIERARCHY: &str = "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchy";
 
 /// `Symfony\Component\Security\Core\Role\RoleHierarchyInterface`.
-const ROLE_HIERARCHY_INTERFACE: &str =
+pub(super) const ROLE_HIERARCHY_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface";
+
+/// `ExpressionFunctionProviderInterface::class`.
+const PROVIDER_INTERFACE: &str =
+    "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface";
 
 /// `Symfony\Bundle\SecurityBundle\CacheWarmer\ExpressionCacheWarmer`.
 const EXPRESSION_CACHE_WARMER: &str =
@@ -111,9 +124,74 @@ const WARMER_METHODS: &[super::object::Method<LazyExpressionCacheWarmer>] = &[
     }),
 ];
 
+/// The security `ExpressionLanguage` service: a container calls
+/// `registerProvider()` before anything else has the language.
+struct Language(Mutex<Arc<BaseExpressionLanguage>>);
+
+impl Language {
+    fn language(&self) -> Arc<BaseExpressionLanguage> {
+        Arc::clone(&self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// `registerProvider($provider)`.
+    fn register_provider(&self, provider: &Value) -> Result<(), Thrown> {
+        let given = FunctionProviderObject::of(provider).ok_or_else(|| {
+            Thrown::new(
+                "TypeError",
+                format!(
+                    "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage::registerProvider(): Argument #1 ($provider) must be of type {PROVIDER_INTERFACE}, {} given",
+                    provider.debug_type()
+                ),
+                0,
+            )
+        })?;
+        let mut language = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        Arc::get_mut(&mut language)
+            .ok_or_else(|| {
+                Thrown::new(
+                    "LogicException",
+                    "Registering functions after calling evaluate(), compile() or parse() is not supported.",
+                    0,
+                )
+            })?
+            .register_provider(&*given)
+            .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0))
+    }
+}
+
+impl Evaluate for Language {
+    fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, SyntaxError> {
+        self.language().evaluate(expression, values)
+    }
+
+    fn parse(&self, expression: &Expression, names: &PhpArray) -> Result<(), SyntaxError> {
+        Evaluate::parse(&*self.language(), expression, names)
+    }
+}
+
 /// The role hierarchy a value holds.
 pub fn role_hierarchy_of(value: &Value) -> Option<Arc<dyn RoleHierarchyInterface>> {
-    ServiceObject::<dyn RoleHierarchyInterface>::of(value)
+    debug_role_hierarchy_of(value)
+        .map(|hierarchy| hierarchy as Arc<dyn RoleHierarchyInterface>)
+        .or_else(|| ServiceObject::<dyn RoleHierarchyInterface>::of(value))
+}
+
+/// The `DebugRoleHierarchy` a value holds.
+pub(super) fn debug_role_hierarchy_of(value: &Value) -> Option<Arc<DebugRoleHierarchy>> {
+    ServiceObject::<DebugRoleHierarchy>::of(value)
+}
+
+/// A shared role hierarchy as the voter's own.
+pub(super) struct SharedHierarchy(pub(super) Arc<dyn RoleHierarchyInterface>);
+
+impl RoleHierarchyInterface for SharedHierarchy {
+    fn get_reachable_role_names(&self, roles: &[String]) -> Vec<String> {
+        self.0.get_reachable_role_names(roles)
+    }
+
+    fn as_role_hierarchy(&self) -> Option<&RoleHierarchy> {
+        self.0.as_role_hierarchy()
+    }
 }
 
 /// `array<string, list<string>>`: each role and the roles it includes.
@@ -140,8 +218,42 @@ fn hierarchy(value: &Value) -> Vec<(String, Vec<String>)> {
         .collect()
 }
 
+/// The controller attributes that hold expressions, which the cache warmer
+/// compiles and `lint:expressions` checks, with the names of their
+/// constructors' parameters.
+const ATTRIBUTES: &[(&str, &[&str])] = &[
+    (
+        "Symfony\\Component\\Security\\Http\\Attribute\\IsCsrfTokenValid",
+        &["id", "tokenKey", "methods", "tokenSource"],
+    ),
+    (
+        IS_GRANTED,
+        &[
+            "attribute",
+            "subject",
+            "message",
+            "statusCode",
+            "exceptionCode",
+            "methods",
+        ],
+    ),
+];
+
 /// Declares the constructors to `registry`.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one constructor per class, as the service files list them"
+)]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    for (class, parameters) in ATTRIBUTES {
+        add(registry, class, move |arguments| {
+            let mut attribute = PlainObject::new(*class);
+            for (position, name) in (0..).zip(*parameters) {
+                attribute = attribute.with_property(name, argument(arguments, position, name));
+            }
+            Ok(attribute.into_value())
+        });
+    }
     add(registry, ROLE_HIERARCHY, |arguments| {
         let value = argument(arguments, 0, "hierarchy");
         if value.as_array().is_none() {
@@ -153,14 +265,84 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(RoleHierarchy::new(hierarchy(&value))) as Arc<dyn RoleHierarchyInterface>,
         ))
     });
-    add(registry, EXPRESSION_LANGUAGE, |_| {
-        let language = expression_language(None, &[]).map_err(|e| {
+    // `new DebugRoleHierarchy($hierarchy)`.
+    add(registry, DEBUG_ROLE_HIERARCHY, |arguments| {
+        let value = argument(arguments, 0, "hierarchy");
+        if value.as_array().is_none() {
+            return Err(type_error(
+                DEBUG_ROLE_HIERARCHY,
+                0,
+                "hierarchy",
+                "array",
+                &value,
+            ));
+        }
+        Ok(ServiceObject::value(
+            DEBUG_ROLE_HIERARCHY,
+            &[ROLE_HIERARCHY_INTERFACE, ROLE_HIERARCHY],
+            Arc::new(DebugRoleHierarchy::new(hierarchy(&value))),
+        ))
+    });
+    // `new ExpressionLanguage($cache, $providers)`.
+    add(registry, EXPRESSION_LANGUAGE, |arguments| {
+        let mut providers = Vec::new();
+        if let Some(given) = Iterable::of(&argument(arguments, 1, "providers")) {
+            for provider in given.values()? {
+                providers.push(FunctionProviderObject::of(&provider).ok_or_else(|| {
+                    type_error(
+                        EXPRESSION_LANGUAGE,
+                        1,
+                        "providers",
+                        &format!("iterable<{PROVIDER_INTERFACE}>"),
+                        &provider,
+                    )
+                })?);
+            }
+        }
+        let providers: Vec<&dyn ExpressionFunctionProvider> = providers
+            .iter()
+            .map(|provider| &**provider as &dyn ExpressionFunctionProvider)
+            .collect();
+        let language = expression_language(None, &providers).map_err(|e| {
             Error::new(
                 ErrorKind::Other(e.class().name().to_owned()),
                 e.message().to_string_lossy().into_owned(),
             )
         })?;
-        Ok(ExpressionLanguageObject::value(Arc::new(language)))
+        let language = Arc::new(Language(Mutex::new(Arc::new(language))));
+        let registered = Arc::clone(&language);
+        Ok(ExpressionLanguageObject::with_register_provider(
+            language,
+            Arc::new(move |provider| registered.register_provider(provider)),
+        ))
+    });
+    // `new ExpressionLanguageProvider($authorizationChecker,
+    // $tokenStorage, $requestStack)`.
+    add(registry, EXPRESSION_LANGUAGE_PROVIDER, |arguments| {
+        let checker = optional(
+            arguments,
+            EXPRESSION_LANGUAGE_PROVIDER,
+            0,
+            "authorizationChecker",
+            "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+            authorization_checker_of,
+        )?;
+        let storage = optional(
+            arguments,
+            EXPRESSION_LANGUAGE_PROVIDER,
+            1,
+            "tokenStorage",
+            "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+            token_storage_of,
+        )?;
+        let mut provider = ExpressionLanguageProvider::new(checker, storage);
+        if let Some(stack) = RequestStackObject::stack(&argument(arguments, 2, "requestStack")) {
+            provider = provider.with_request_stack(stack);
+        }
+        Ok(FunctionProviderObject::value(
+            EXPRESSION_LANGUAGE_PROVIDER,
+            Arc::new(provider),
+        ))
     });
     // `new Expression($expression)`.
     add(registry, Expression::CLASS, |arguments: &PhpArray| {
@@ -177,7 +359,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             1,
             "expressionLanguage",
             EXPRESSION_LANGUAGE,
-            ExpressionLanguageObject::of,
+            lazy_handlers::expression_language,
         )?;
         Ok(ServiceObject::with_methods(
             EXPRESSION_CACHE_WARMER,
@@ -196,7 +378,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             0,
             "expressionLanguage",
             EXPRESSION_LANGUAGE,
-            ExpressionLanguageObject::of,
+            lazy_handlers::expression_language,
         )?;
         let trust_resolver = argument(arguments, 1, "trustResolver");
         let trust_resolver = (!trust_resolver.is_null()).then_some(trust_resolver);

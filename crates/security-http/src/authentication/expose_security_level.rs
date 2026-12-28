@@ -7,6 +7,7 @@
 
 use std::sync::{Arc, LazyLock};
 
+use php_value::constants::Registry;
 use php_value::object::EnumCase;
 use php_value::{Object, PhpObject, Value};
 
@@ -25,21 +26,30 @@ pub enum ExposeSecurityLevel {
     All,
 }
 
+/// The enum's declaration.
+static REGISTRY: LazyLock<Registry> = LazyLock::new(|| {
+    let mut registry = Registry::empty();
+    registry.define_enum(
+        EXPOSE_SECURITY_LEVEL,
+        ExposeSecurityLevel::CASES
+            .into_iter()
+            .map(|case| {
+                EnumCase::new(
+                    EXPOSE_SECURITY_LEVEL,
+                    case.value_name(),
+                    Some(Value::from(case.value())),
+                )
+            })
+            .collect(),
+    );
+    registry
+});
+
 /// The cases as PHP objects: one object per case, as PHP's enum cases are
 /// singletons (`===` compares them).
 static CASES: LazyLock<[Object; 3]> = LazyLock::new(|| {
-    let declared = EnumCase::declare(
-        EXPOSE_SECURITY_LEVEL,
-        &[
-            ("None".to_owned(), Some(Value::from("none"))),
-            (
-                "AccountStatus".to_owned(),
-                Some(Value::from("account_status")),
-            ),
-            ("All".to_owned(), Some(Value::from("all"))),
-        ],
-    );
-    let mut objects = declared.into_iter().map(|c| Arc::new(c) as Object);
+    let declared = REGISTRY.cases(EXPOSE_SECURITY_LEVEL).unwrap_or_default();
+    let mut objects = declared.iter().cloned();
     let mut next = || {
         objects
             .next()
@@ -51,6 +61,12 @@ static CASES: LazyLock<[Object; 3]> = LazyLock::new(|| {
 impl ExposeSecurityLevel {
     /// `ExposeSecurityLevel::cases()`.
     pub const CASES: [Self; 3] = [Self::None, Self::AccountStatus, Self::All];
+
+    /// The enum's declaration, for a configuration node of the enum
+    /// (`enumFqcn(ExposeSecurityLevel::class)`).
+    pub fn registry() -> Registry {
+        REGISTRY.clone()
+    }
 
     /// The backing value (`->value`).
     pub const fn value(self) -> &'static str {

@@ -4,17 +4,20 @@
 //! signature and encryption algorithms, the `AlgorithmManagerFactory`
 //! services and their `create()` factory, `JWKSet::createFromJson()` and
 //! `JWK::createFromJson()`, and the `OidcTokenHandler` with its
-//! `enableJweSupport()` method call. `enableDiscovery()` is not callable on
-//! the run-time handler (crates/security-bundle/README.md).
+//! `enableJweSupport()` and `enableDiscovery()` method calls.
 //!
 //! Upstream: none
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::Value;
 use php_value::value::Thrown;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php_value::{Key, Value};
+use symfony_cache::ProxyAdapter;
+use symfony_cache::dependency_injection::pool_of;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_http_client::contracts::HttpClientInterface;
+use symfony_http_client::dependency_injection::services::HttpClientObject;
 use symfony_http_kernel::services::{add_static, argument};
 use symfony_security_core::Error as SecurityError;
 use symfony_security_http::access_token::AccessTokenHandlerInterface;
@@ -25,6 +28,7 @@ use symfony_security_http::access_token::oidc::jose::{
 use symfony_security_http::access_token::oidc::jwe::{
     A128CbcHs256, A128Gcm, A192CbcHs384, A192Gcm, A256CbcHs512, A256Gcm, EcdhEs, EcdhSs, RsaOaep,
 };
+use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
 use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
 use symfony_security_http::authenticator::passport::badge::UserBadge;
 
@@ -34,17 +38,20 @@ use super::{add, iterable, logger, optional, required, string, thrown, type_erro
 
 const ALGORITHM: &str = "Jose\\Component\\Core\\Algorithm";
 const ALGORITHM_INTERFACES: &[&str] = &[ALGORITHM];
-const ALGORITHM_MANAGER: &str = "Jose\\Component\\Core\\AlgorithmManager";
+pub(super) const ALGORITHM_MANAGER: &str = "Jose\\Component\\Core\\AlgorithmManager";
 const ALGORITHM_MANAGER_FACTORY: &str = "Jose\\Component\\Core\\AlgorithmManagerFactory";
-const JWK_SET: &str = "Jose\\Component\\Core\\JWKSet";
-const JWK_CLASS: &str = "Jose\\Component\\Core\\JWK";
+pub(super) const JWK_SET: &str = "Jose\\Component\\Core\\JWKSet";
+pub(super) const JWK_CLASS: &str = "Jose\\Component\\Core\\JWK";
 const OIDC_TOKEN_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\AccessToken\\Oidc\\OidcTokenHandler";
 const OIDC_TOKEN_HANDLER_INTERFACES: &[&str] = &[HANDLER_INTERFACE];
 const CLOCK_INTERFACE: &str = "Psr\\Clock\\ClockInterface";
+pub(super) const CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\CacheInterface";
+pub(super) const HTTP_CLIENT_INTERFACE: &str =
+    "Symfony\\Contracts\\HttpClient\\HttpClientInterface";
 
 /// A security error as the container's error.
-fn container_error(e: SecurityError) -> Error {
+pub(super) fn container_error(e: SecurityError) -> Error {
     Error::new(ErrorKind::Other(e.class.name()), e.message)
 }
 
@@ -131,13 +138,18 @@ fn manager_value(manager: AlgorithmManager) -> Value {
 }
 
 /// The algorithm manager a value holds.
-fn manager_of(value: &Value) -> Option<Arc<AlgorithmManager>> {
+pub(super) fn manager_of(value: &Value) -> Option<Arc<AlgorithmManager>> {
     ServiceObject::<AlgorithmManager>::of(value)
 }
 
 /// The key set a value holds.
-fn jwk_set_of(value: &Value) -> Option<Arc<JwkSet>> {
+pub(super) fn jwk_set_of(value: &Value) -> Option<Arc<JwkSet>> {
     ServiceObject::<JwkSet>::of(value)
+}
+
+/// The key a value holds.
+pub(super) fn jwk_of(value: &Value) -> Option<Arc<Jwk>> {
+    ServiceObject::<Jwk>::of(value)
 }
 
 /// `AlgorithmManagerFactory`: the algorithms by alias.
@@ -193,8 +205,124 @@ impl AccessTokenHandlerInterface for OidcHandlerService {
     }
 }
 
-const HANDLER_SERVICE_METHODS: &[Method<OidcHandlerService>] =
-    &[("enableJweSupport", enable_jwe_support)];
+const HANDLER_SERVICE_METHODS: &[Method<OidcHandlerService>] = &[
+    ("enableJweSupport", enable_jwe_support),
+    ("enableDiscovery", enable_discovery),
+    ("reset", |handler, _| {
+        handler
+            .0
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .reset();
+        Ok(Value::Null)
+    }),
+];
+
+/// `enableDiscovery($cache, $client, $oidcConfigurationCacheKey,
+/// $enforceKeyUsageVerification = true)`: one client, or a list of them.
+/// A client by a base URI keeps it as its key, as the array PHP gets.
+fn enable_discovery(
+    handler: &OidcHandlerService,
+    arguments: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let method = Call {
+        class: OIDC_TOKEN_HANDLER,
+        method: "enableDiscovery",
+        arguments,
+    };
+    let cache = method.required(0, "cache", CACHE_INTERFACE, discovery_cache_of)?;
+    let clients = match arguments.get(1) {
+        Some(Value::Array(clients)) => clients
+            .iter()
+            .map(|(key, client)| {
+                let issuer = match key {
+                    Key::Int(_) => None,
+                    Key::Str(issuer) => Some(issuer.to_string_lossy().into_owned()),
+                };
+                http_client_of(client)
+                    .map(|client| (issuer, client))
+                    .ok_or_else(|| method.type_error(1, "client", HTTP_CLIENT_INTERFACE))
+            })
+            .collect::<std::result::Result<Vec<_>, Thrown>>()?,
+        _ => vec![(
+            None,
+            method.required(1, "client", HTTP_CLIENT_INTERFACE, http_client_of)?,
+        )],
+    };
+    handler
+        .0
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .enable_discovery(
+            &cache,
+            clients,
+            &method.string(2),
+            arguments.get(3).is_none_or(Value::is_truthy),
+        );
+    Ok(Value::Null)
+}
+
+/// A call of a service's method: what its argument errors name.
+pub(super) struct Call<'a> {
+    pub(super) class: &'static str,
+    pub(super) method: &'static str,
+    pub(super) arguments: &'a [Value],
+}
+
+impl Call<'_> {
+    /// The `TypeError` for the argument at `position`.
+    pub(super) fn type_error(&self, position: usize, name: &str, type_name: &str) -> Thrown {
+        thrown(&SecurityError::php(
+            "TypeError",
+            format!(
+                "{}::{}(): Argument #{} (${name}) must be of type {type_name}, {} given",
+                self.class,
+                self.method,
+                position + 1,
+                self.arguments
+                    .get(position)
+                    .map_or_else(|| "null".to_owned(), Value::debug_type)
+            ),
+        ))
+    }
+
+    /// The argument that `of` reads.
+    pub(super) fn required<T: ?Sized>(
+        &self,
+        position: usize,
+        name: &str,
+        type_name: &str,
+        of: impl Fn(&Value) -> Option<Arc<T>>,
+    ) -> std::result::Result<Arc<T>, Thrown> {
+        self.arguments
+            .get(position)
+            .and_then(of)
+            .ok_or_else(|| self.type_error(position, name, type_name))
+    }
+
+    /// A string argument.
+    pub(super) fn string(&self, position: usize) -> String {
+        self.arguments
+            .get(position)
+            .and_then(Value::to_php_string)
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    }
+}
+
+/// The HTTP client a value holds.
+pub(super) fn http_client_of(value: &Value) -> Option<Arc<dyn HttpClientInterface>> {
+    HttpClientObject::of(value).map(|client| Arc::new(client) as Arc<dyn HttpClientInterface>)
+}
+
+/// The cache pool a value holds, as the `CacheInterface` of a discovery.
+pub(super) fn discovery_cache_of(value: &Value) -> Option<Arc<dyn DiscoveryCache>> {
+    let pool = pool_of(value)?;
+    ProxyAdapter::new(pool, b"", 0)
+        .ok()
+        .map(|cache| Arc::new(cache) as Arc<dyn DiscoveryCache>)
+}
 
 /// `enableJweSupport($decryptionKeyset, $decryptionAlgorithms,
 /// $enforceEncryption)`.
@@ -259,6 +387,16 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
                 Arc::new(make()),
             ))
         });
+    }
+    let factory = registry.class(ALGORITHM_MANAGER_FACTORY).map_or_else(
+        || ClassMetadata::class(ALGORITHM_MANAGER_FACTORY),
+        |class| (*class).clone(),
+    );
+    if factory.declared_method("create").is_none() {
+        registry.add_class(
+            factory
+                .with_method(MethodMetadata::public("create").with_return_type(ALGORITHM_MANAGER)),
+        );
     }
     // `new AlgorithmManagerFactory($algorithms)`: by `name()`.
     add(registry, ALGORITHM_MANAGER_FACTORY, |arguments| {

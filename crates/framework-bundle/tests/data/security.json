@@ -6,7 +6,7 @@
         },
         "symfony/security-bundle": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/browser-kit": {
             "dev_requirement": true,
@@ -288,12 +288,12 @@
                     "security.token_storage",
                     "security.logout_url_generator",
                     "debug.security.firewall",
+                    "clock",
                     "security.authentication.trust_resolver",
                     "security.http_utils",
                     "security.exception_listener.main",
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
-                    "security.access_map",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -301,6 +301,7 @@
                     "debug.security.firewall.authenticator.main",
                     "debug.security.access.decision_manager.inner",
                     "debug.security.access.decision_manager",
+                    "security.access_map",
                     "security.access_listener",
                     "kernel.controller_attributes_listener",
                     "exception_listener",
@@ -315,7 +316,7 @@
             "GET",
             "/secured",
             null,
-            403,
+            401,
             null,
             null,
             {
@@ -352,12 +353,12 @@
                     "security.token_storage",
                     "security.logout_url_generator",
                     "debug.security.firewall",
+                    "clock",
                     "security.authentication.trust_resolver",
                     "security.http_utils",
                     "security.exception_listener.main",
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
-                    "security.access_map",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -365,10 +366,10 @@
                     "debug.security.firewall.authenticator.main",
                     "debug.security.access.decision_manager.inner",
                     "debug.security.access.decision_manager",
+                    "security.access_map",
                     "security.access_listener",
                     "kernel.controller_attributes_listener",
                     "security.user_value_resolver",
-                    "clock",
                     "session.storage.factory.mock_file",
                     "session.factory",
                     "exception_listener",
@@ -428,12 +429,12 @@
                     "security.token_storage",
                     "security.logout_url_generator",
                     "debug.security.firewall",
+                    "clock",
                     "security.authentication.trust_resolver",
                     "security.http_utils",
                     "security.exception_listener.main",
                     "security.firewall.map.config.main",
                     "security.firewall.map.context.main",
-                    "security.access_map",
                     "security.event_dispatcher.main",
                     "security.context_listener.0",
                     "security.authenticator.manager.main",
@@ -441,10 +442,10 @@
                     "debug.security.firewall.authenticator.main",
                     "debug.security.access.decision_manager.inner",
                     "debug.security.access.decision_manager",
+                    "security.access_map",
                     "security.access_listener",
                     "kernel.controller_attributes_listener",
                     "security.user_value_resolver",
-                    "clock",
                     "session.storage.factory.mock_file",
                     "session.factory",
                     "security.user.provider.concrete.users",
@@ -624,10 +625,10 @@
             "interfaces": []
         },
         {
-            "name": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "name": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/SecurityKernelTestDebugContainer.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/SecurityKernelTestDebugContainer.php",
             "abstract": false,
             "final": false,
             "parent": "Symfony\\Component\\DependencyInjection\\Container",
@@ -660,7 +661,7 @@
                             "type": "string",
                             "default": [
                                 "string",
-                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJGcUFYbjZK"
+                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJQZnVXeDlO"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -913,6 +914,27 @@
                     ],
                     "return": null,
                     "doc": "/**\n     * Gets the private 'argument_resolver' shared service.\n     *\n     * @return \\Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getClockService",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * Gets the private 'clock' shared service.\n     *\n     * @return \\Symfony\\Component\\Clock\\Clock\n     */",
                     "attributes": []
                 },
                 {
@@ -1966,10 +1988,10 @@
             ]
         },
         {
-            "name": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "name": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/SecurityKernelTestDebugContainer.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/SecurityKernelTestDebugContainer.php",
             "abstract": false,
             "final": false,
             "parent": "Symfony\\Component\\DependencyInjection\\Container",
@@ -2002,7 +2024,7 @@
                             "type": "string",
                             "default": [
                                 "string",
-                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJGcUFYbjZK"
+                                "L3RtcC92YXIvY2FjaGUvdGVzdC9Db250YWluZXJQZnVXeDlO"
                             ],
                             "optional": true,
                             "variadic": false,
@@ -2255,6 +2277,27 @@
                     ],
                     "return": null,
                     "doc": "/**\n     * Gets the private 'argument_resolver' shared service.\n     *\n     * @return \\Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getClockService",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * Gets the private 'clock' shared service.\n     *\n     * @return \\Symfony\\Component\\Clock\\Clock\n     */",
                     "attributes": []
                 },
                 {
@@ -3308,13 +3351,13 @@
             ]
         },
         {
-            "name": "ContainerFqAXn6J\\getArgumentResolver_DatetimeService",
+            "name": "ContainerPfuWx9N\\getArgumentResolver_DatetimeService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getArgumentResolver_DatetimeService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getArgumentResolver_DatetimeService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3358,13 +3401,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getCachePoolClearer_CacheWarmerService",
+            "name": "ContainerPfuWx9N\\getCachePoolClearer_CacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getCachePoolClearer_CacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getCachePoolClearer_CacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3408,13 +3451,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getCacheWarmerService",
+            "name": "ContainerPfuWx9N\\getCacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getCacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getCacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3458,13 +3501,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getCache_SystemClearerService",
+            "name": "ContainerPfuWx9N\\getCache_SystemClearerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getCache_SystemClearerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getCache_SystemClearerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3508,13 +3551,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getCache_SystemService",
+            "name": "ContainerPfuWx9N\\getCache_SystemService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getCache_SystemService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getCache_SystemService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3558,13 +3601,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getContainer_EnvVarProcessorService",
+            "name": "ContainerPfuWx9N\\getContainer_EnvVarProcessorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getContainer_EnvVarProcessorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getContainer_EnvVarProcessorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3608,13 +3651,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getContainer_EnvVarProcessorsLocatorService",
+            "name": "ContainerPfuWx9N\\getContainer_EnvVarProcessorsLocatorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getContainer_EnvVarProcessorsLocatorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getContainer_EnvVarProcessorsLocatorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3658,13 +3701,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getController_IsGrantedAttributeListenerService",
+            "name": "ContainerPfuWx9N\\getController_IsGrantedAttributeListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getController_IsGrantedAttributeListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getController_IsGrantedAttributeListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3708,13 +3751,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_ErrorHandlerConfiguratorService",
+            "name": "ContainerPfuWx9N\\getDebug_ErrorHandlerConfiguratorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_ErrorHandlerConfiguratorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_ErrorHandlerConfiguratorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3758,13 +3801,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_Security_Access_DecisionManagerService",
+            "name": "ContainerPfuWx9N\\getDebug_Security_Access_DecisionManagerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_Security_Access_DecisionManagerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_Security_Access_DecisionManagerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3808,13 +3851,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_Security_Access_DecisionManager_InnerService",
+            "name": "ContainerPfuWx9N\\getDebug_Security_Access_DecisionManager_InnerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_Security_Access_DecisionManager_InnerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_Security_Access_DecisionManager_InnerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3858,13 +3901,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_Security_Firewall_Authenticator_MainService",
+            "name": "ContainerPfuWx9N\\getDebug_Security_Firewall_Authenticator_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_Security_Firewall_Authenticator_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_Security_Firewall_Authenticator_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3908,13 +3951,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_Security_Firewall_Authenticator_Main_InnerService",
+            "name": "ContainerPfuWx9N\\getDebug_Security_Firewall_Authenticator_Main_InnerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_Security_Firewall_Authenticator_Main_InnerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_Security_Firewall_Authenticator_Main_InnerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -3958,13 +4001,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getDebug_Security_Voter_VoteListenerService",
+            "name": "ContainerPfuWx9N\\getDebug_Security_Voter_VoteListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getDebug_Security_Voter_VoteListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getDebug_Security_Voter_VoteListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4008,13 +4051,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getErrorControllerService",
+            "name": "ContainerPfuWx9N\\getErrorControllerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getErrorControllerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getErrorControllerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4058,13 +4101,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getErrorHandler_ErrorRenderer_DefaultService",
+            "name": "ContainerPfuWx9N\\getErrorHandler_ErrorRenderer_DefaultService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getErrorHandler_ErrorRenderer_DefaultService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getErrorHandler_ErrorRenderer_DefaultService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4108,13 +4151,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getErrorHandler_ErrorRenderer_HtmlService",
+            "name": "ContainerPfuWx9N\\getErrorHandler_ErrorRenderer_HtmlService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getErrorHandler_ErrorRenderer_HtmlService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getErrorHandler_ErrorRenderer_HtmlService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4158,13 +4201,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouter_CacheWarmerService",
+            "name": "ContainerPfuWx9N\\getRouter_CacheWarmerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouter_CacheWarmerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouter_CacheWarmerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4208,13 +4251,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_LoaderService",
+            "name": "ContainerPfuWx9N\\getRouting_LoaderService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_LoaderService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_LoaderService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4258,13 +4301,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_Attribute_DirectoryService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_Attribute_DirectoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_Attribute_DirectoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_Attribute_DirectoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4308,13 +4351,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_Attribute_FileService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_Attribute_FileService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_Attribute_FileService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_Attribute_FileService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4358,13 +4401,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_ContainerService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_ContainerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_ContainerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_ContainerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4408,13 +4451,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_DirectoryService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_DirectoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_DirectoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_DirectoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4458,13 +4501,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_GlobService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_GlobService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_GlobService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_GlobService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4508,13 +4551,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_PhpService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_PhpService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_PhpService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_PhpService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4558,13 +4601,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_Psr4Service",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_Psr4Service",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_Psr4Service.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_Psr4Service.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4608,13 +4651,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_Loader_YmlService",
+            "name": "ContainerPfuWx9N\\getRouting_Loader_YmlService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_Loader_YmlService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_Loader_YmlService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4658,13 +4701,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getRouting_ResolverService",
+            "name": "ContainerPfuWx9N\\getRouting_ResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getRouting_ResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getRouting_ResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4708,13 +4751,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_AccessListenerService",
+            "name": "ContainerPfuWx9N\\getSecurity_AccessListenerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_AccessListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_AccessListenerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4758,13 +4801,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_Access_AuthenticatedVoterService",
+            "name": "ContainerPfuWx9N\\getSecurity_Access_AuthenticatedVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_Access_AuthenticatedVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_Access_AuthenticatedVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4808,13 +4851,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_Authenticator_Manager_MainService",
+            "name": "ContainerPfuWx9N\\getSecurity_Authenticator_Manager_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_Authenticator_Manager_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_Authenticator_Manager_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4858,13 +4901,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_AuthorizationCheckerService",
+            "name": "ContainerPfuWx9N\\getSecurity_AuthorizationCheckerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_AuthorizationCheckerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_AuthorizationCheckerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -4908,63 +4951,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_ChannelListenerService",
+            "name": "ContainerPfuWx9N\\getSecurity_ExceptionListener_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_ChannelListenerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_ExceptionListener_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
-            "interfaces": [],
-            "traits": [],
-            "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
-            "attributes": [],
-            "methods": [
-                {
-                    "name": "do",
-                    "returns": null,
-                    "visibility": "public",
-                    "static": true,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "container",
-                            "type": null,
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "lazyLoad",
-                            "type": null,
-                            "default": [
-                                "bool",
-                                true
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": null,
-                    "doc": "/**\n     * Gets the private 'security.channel_listener' service.\n     *\n     * @return \\Symfony\\Component\\Security\\Http\\Firewall\\ChannelListener\n     */",
-                    "attributes": []
-                }
-            ],
-            "properties": [],
-            "constants": []
-        },
-        {
-            "name": "ContainerFqAXn6J\\getSecurity_ExceptionListener_MainService",
-            "kind": "class",
-            "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_ExceptionListener_MainService.php",
-            "abstract": false,
-            "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5008,13 +5001,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_Firewall_Map_Config_MainService",
+            "name": "ContainerPfuWx9N\\getSecurity_Firewall_Map_Config_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_Firewall_Map_Config_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_Firewall_Map_Config_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5058,13 +5051,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_Firewall_Map_Context_MainService",
+            "name": "ContainerPfuWx9N\\getSecurity_Firewall_Map_Context_MainService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_Firewall_Map_Context_MainService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_Firewall_Map_Context_MainService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5108,13 +5101,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_HttpUtilsService",
+            "name": "ContainerPfuWx9N\\getSecurity_HttpUtilsService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_HttpUtilsService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_HttpUtilsService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5158,13 +5151,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_SecurityTokenValueResolverService",
+            "name": "ContainerPfuWx9N\\getSecurity_SecurityTokenValueResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_SecurityTokenValueResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_SecurityTokenValueResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5208,13 +5201,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_UserValueResolverService",
+            "name": "ContainerPfuWx9N\\getSecurity_UserValueResolverService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_UserValueResolverService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_UserValueResolverService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5258,13 +5251,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSecurity_User_Provider_Concrete_UsersService",
+            "name": "ContainerPfuWx9N\\getSecurity_User_Provider_Concrete_UsersService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSecurity_User_Provider_Concrete_UsersService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSecurity_User_Provider_Concrete_UsersService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5308,13 +5301,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getServicesResetterService",
+            "name": "ContainerPfuWx9N\\getServicesResetterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getServicesResetterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getServicesResetterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5358,13 +5351,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSession_FactoryService",
+            "name": "ContainerPfuWx9N\\getSession_FactoryService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSession_FactoryService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSession_FactoryService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5408,13 +5401,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getSession_Storage_Factory_MockFileService",
+            "name": "ContainerPfuWx9N\\getSession_Storage_Factory_MockFileService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getSession_Storage_Factory_MockFileService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getSession_Storage_Factory_MockFileService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5458,13 +5451,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getTest_ClientService",
+            "name": "ContainerPfuWx9N\\getTest_ClientService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getTest_ClientService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getTest_ClientService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5508,13 +5501,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getTest_PrivateServicesLocatorService",
+            "name": "ContainerPfuWx9N\\getTest_PrivateServicesLocatorService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getTest_PrivateServicesLocatorService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getTest_PrivateServicesLocatorService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5558,13 +5551,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\getTest_ServiceContainerService",
+            "name": "ContainerPfuWx9N\\getTest_ServiceContainerService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/getTest_ServiceContainerService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getTest_ServiceContainerService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5608,13 +5601,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService",
+            "name": "ContainerPfuWx9N\\get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/get_Debug_Security_Voter_Security_Access_AuthenticatedVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -5658,13 +5651,13 @@
             "constants": []
         },
         {
-            "name": "ContainerFqAXn6J\\get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService",
+            "name": "ContainerPfuWx9N\\get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService",
             "kind": "class",
             "internal": false,
-            "file": "ROOT/project/var/cache/test/ContainerFqAXn6J/get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService.php",
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/get_Debug_Security_Voter_Security_Access_SimpleRoleVoterService.php",
             "abstract": false,
             "final": false,
-            "parent": "ContainerFqAXn6J\\SecurityKernelTestDebugContainer",
+            "parent": "ContainerPfuWx9N\\SecurityKernelTestDebugContainer",
             "interfaces": [],
             "traits": [],
             "doc": "/**\n * @internal This class has been auto-generated by the Symfony Dependency Injection Component.\n */",
@@ -16978,6 +16971,84 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Controller\\ProtectedResourceMetadataController",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Controller/ProtectedResourceMetadataController.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Serves the RFC 9728 protected resource metadata document of an \"access_token\" firewall,\n * which tells a client which authorization servers issue the access tokens the firewall\n * accepts. The route loader declares a route for it at each firewall's well-known path.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n *\n * @see https://datatracker.ietf.org/doc/html/rfc9728\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadata",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, array<string, mixed>> $metadata Metadata documents, indexed by firewall name\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "metadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\Debug\\TraceableFirewallListener",
             "kind": "class",
             "internal": false,
@@ -17408,46 +17479,6 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\CleanRememberMeVerifierPass",
-            "kind": "class",
-            "internal": false,
-            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/CleanRememberMeVerifierPass.php",
-            "abstract": false,
-            "final": false,
-            "parent": null,
-            "interfaces": [
-                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
-            ],
-            "traits": [],
-            "doc": "/**\n * Cleans up the remember me verifier cache if cache is missing.\n *\n * @author Jordi Boggiano <j.boggiano@seld.be>\n */",
-            "attributes": [],
-            "methods": [
-                {
-                    "name": "process",
-                    "returns": null,
-                    "visibility": "public",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "container",
-                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": null,
-                    "attributes": []
-                }
-            ],
-            "properties": [],
-            "constants": []
-        },
-        {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\MakeFirewallsEventDispatcherTraceablePass",
             "kind": "class",
             "internal": false,
@@ -17548,6 +17579,67 @@
                     "name": "registerLogoutHandler",
                     "returns": null,
                     "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "configureCsrfFieldAttr",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RegisterDebugRoleHierarchyPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RegisterDebugRoleHierarchyPass.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
                     "static": false,
                     "abstract": false,
                     "parameters": [
@@ -17730,7 +17822,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxUb2tlbkRlYXV0aGVudGljYXRlZEV2ZW50"
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxDaGVja1JlZnJlc2hlZFVzZXJFdmVudA=="
                                 ]
                             ],
                             [
@@ -17740,13 +17832,43 @@
                                 ],
                                 [
                                     "string",
-                                    "c2VjdXJpdHkuYXV0aGVudGljYXRpb24uc3VjY2Vzcw=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxUb2tlbkRlYXV0aGVudGljYXRlZEV2ZW50"
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     9
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxPaWRjQXV0aG9yaXphdGlvblJlcXVlc3RFdmVudA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    10
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUmF0ZUxpbWl0ZXJcRXZlbnRcUmF0ZUxpbWl0RXhjZWVkZWRFdmVudA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    11
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYXV0aGVudGljYXRpb24uc3VjY2Vzcw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    12
                                 ],
                                 [
                                     "string",
@@ -17811,6 +17933,86 @@
             ],
             "traits": [],
             "doc": "/**\n * Injects the session tracker enabler in \"security.context_listener\" + binds \"security.untracked_token_storage\" to ProcessorInterface instances.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RemoveSecurityDataCollectorListenerPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RemoveSecurityDataCollectorListenerPass.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Removes the listener feeding the security data collector when the profiler\n * is not enabled, as its \"kernel.event_subscriber\" tag would otherwise keep\n * it, and the collector, alive in a production container.\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RemoveUnusedChannelListenerPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RemoveUnusedChannelListenerPass.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Removes the channel listener from the firewalls when no access control rule requires a channel.\n *\n * The listener would otherwise match the request against the access control rules on every\n * request, only to find no channel to redirect to. An access map that is not the one built\n * from the configuration keeps the listener, as it can return channels of its own.\n *\n * @internal\n */",
             "attributes": [],
             "methods": [
                 {
@@ -17937,7 +18139,7 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Sorts firewall listeners based on the execution order provided by FirewallListenerInterface::getPriority().\n *\n * @author Christian Scheb <me@christianscheb.de>\n */",
+            "doc": "/**\n * Sorts firewall listeners based on the execution order provided by FirewallListenerInterface::getPriority() and #[FirewallListenerOrder].\n *\n * @author Christian Scheb <me@christianscheb.de>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -17985,6 +18187,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -18019,6 +18230,123 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getListenerPriority",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "applyConstraints",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "listeners",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "priorities",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logoutListener",
+                            "type": "?Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Reorders the listeners of a firewall so that their #[FirewallListenerOrder] constraints are met.\n     *\n     * A priority is never crossed. The logout listener can be targeted, at the position where the firewall calls it.\n     *\n     * @param list<Reference>    $listeners  The listeners, sorted by priority\n     * @param array<string, int> $priorities The priority of each listener, by service id\n     *\n     * @return list<Reference>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDecorationChain",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the service ids and the classes a listener answers to, following the services it decorates.\n     *\n     * @return array{list<string>, list<\\ReflectionClass>}\n     */",
                     "attributes": []
                 }
             ],
@@ -18489,6 +18817,15 @@
                         },
                         {
                             "name": "providerIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userClasses",
                             "type": "array",
                             "default": null,
                             "optional": false,
@@ -18972,7 +19309,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": null,
+                    "doc": "/**\n     * When neither the firewall nor the application configures an access denied handler or an access denied URL,\n     * the listener falls back on the \"security.fallback_access_denied_handler.<firewall>\" handler an authenticator\n     * factory of that firewall may have registered, as AccessTokenFactory does to answer the RFC 6750 §3.1\n     * challenge. That handler hands back every denial no scope took part in, so an application-wide handler keeps\n     * answering those, and an application-wide URL keeps being rendered.\n     */",
                     "attributes": []
                 },
                 {
@@ -19266,6 +19603,48 @@
                     "attributes": []
                 },
                 {
+                    "name": "getUserClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "providers",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the class of the users of a provider, or of the first provider of a chain whose class is known.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getSortedFactories",
                     "returns": null,
                     "visibility": "private",
@@ -19273,7 +19652,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * @return array<int, AuthenticatorFactoryInterface>\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -19295,6 +19674,54 @@
                         {
                             "name": "container",
                             "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerCsrfTokenManager",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenManagerId",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -19379,6 +19806,18 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "frameworkTest",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
                 }
             ],
             "constants": [
@@ -19434,7 +19873,7 @@
                                 ],
                                 [
                                     "string",
-                                    "cmVtZW1iZXJfbWU="
+                                    "b2lkY19sb2dpbg=="
                                 ]
                             ],
                             [
@@ -19444,13 +19883,23 @@
                                 ],
                                 [
                                     "string",
-                                    "cmVtb3RlX3VzZXI="
+                                    "cmVtZW1iZXJfbWU="
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     6
+                                ],
+                                [
+                                    "string",
+                                    "cmVtb3RlX3VzZXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
                                 ],
                                 [
                                     "string",
@@ -19564,7 +20013,7 @@
                 "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\AccessToken\\TokenHandlerFactoryInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Configures a token handler for an OAuth2 Token Introspection endpoint.\n *\n * @internal\n */",
+            "doc": "/**\n * Configures a token handler for an OAuth2 Token Introspection endpoint.\n *\n * Where the authorization server lives and how this resource server authenticates there is the\n * business of the HTTP client the \"http_client\" option names, not of the firewall: a scoped client\n * declares the introspection endpoint as its \"base_uri\" and the credentials RFC 7662 §2.1 requires\n * the endpoint to demand as its \"auth_basic\". Those credentials are sent as given, where the\n * \"client_secret_basic\" of RFC 6749 §2.3.1 form-urlencodes both halves, so a client id or a secret\n * holding a colon, a plus, a space or a non-ASCII byte must be encoded before it is passed. What is\n * configured here is only what the firewall itself needs, namely what the response is confronted\n * with.\n *\n * The JWKSet and the algorithm manager the \"response_signature\" option builds are the ones of the\n * \"oidc\" token handler: neither is tied to OpenID Connect, they turn a JSON document into a JWKSet\n * and the algorithms tagged in the bundle into a JWS algorithm manager, which is what RFC 9701 asks\n * of a resource server verifying a signed introspection response.\n *\n * @internal\n */",
             "attributes": [],
             "methods": [
                 {
@@ -20344,6 +20793,26 @@
                                     "string",
                                     "X2ZhaWx1cmVfcGF0aA=="
                                 ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dXNlX3JlZmVyZXI="
+                                ],
+                                [
+                                    "bool",
+                                    false
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YWx3YXlzX3VzZV9kZWZhdWx0X3RhcmdldF9wYXRo"
+                                ],
+                                [
+                                    "bool",
+                                    false
+                                ]
                             ]
                         ]
                     ]
@@ -20479,6 +20948,111 @@
                     "attributes": []
                 },
                 {
+                    "name": "createFallbackAccessDeniedHandler",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "realm",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "resourceMetadataUri",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "senderConstraintId",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Registers the access denied handler the firewall falls back on, unless it configures one of its own,\n     * so that a denial caused by a missing scope gets the RFC 6750 §3.1 \"insufficient_scope\" challenge.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createSenderConstraint",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenHandler",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Registers what a request has to prove possession of for the access token it presents to be accepted,\n     * and returns its service id; null when the firewall accepts bearer tokens, which is the default.\n     *\n     * @param string $tokenHandler The key of the configured token handler, which decides whether a bound\n     *                             token can be recognized for one at all\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "createExtractor",
                     "returns": null,
                     "visibility": "private",
@@ -20511,10 +21085,109 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "senderConstrained",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * @param array<string> $extractors\n     */",
+                    "doc": "/**\n     * @param array<string> $extractors\n     * @param bool          $senderConstrained Whether the tokens of this firewall are bound to what the request has to\n     *                                         prove possession of, which changes what the \"header\" extractor reads:\n     *                                         RFC 9449, Section 7.1 presents a bound token under the \"DPoP\" scheme\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createResourceMetadata",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "extractors",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "dpop",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenHandler",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Registers the RFC 9728 metadata document of the firewall and the route serving it,\n     * and returns the URL to advertise for it in the \"WWW-Authenticate\" header.\n     *\n     * @param array<string> $extractors\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createBearerMethods",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "extractors",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param array<string> $extractors\n     *\n     * @return array<string>\n     */",
                     "attributes": []
                 },
                 {
@@ -20564,6 +21237,27 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "finalizeTokenHandler",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -20583,6 +21277,127 @@
                     [
                         "int",
                         -40
+                    ]
+                ],
+                [
+                    "WELL_KNOWN_PATH",
+                    [
+                        "string",
+                        "Ly53ZWxsLWtub3duL29hdXRoLXByb3RlY3RlZC1yZXNvdXJjZQ=="
+                    ]
+                ],
+                [
+                    "EXTRACTOR_ALIASES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "cXVlcnlfc3RyaW5n"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5xdWVyeV9zdHJpbmc="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cmVxdWVzdF9ib2R5"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5yZXF1ZXN0X2JvZHk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5oZWFkZXI="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "BEARER_METHODS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5oZWFkZXI="
+                                ],
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5kcG9wX2hlYWRlcg=="
+                                ],
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5yZXF1ZXN0X2JvZHk="
+                                ],
+                                [
+                                    "string",
+                                    "Ym9keQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5xdWVyeV9zdHJpbmc="
+                                ],
+                                [
+                                    "string",
+                                    "cXVlcnk="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "HANDLERS_READING_NOTHING_OF_THE_TOKEN",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "b2lkY191c2VyX2luZm8="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "Y2Fz"
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -20640,7 +21455,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * Configures the node of this authenticator in the firewall config tree.\n     *\n     * The node must not depend on anything external, such as container parameters, env vars or the machine it is built on: the same tree must come out whatever the environment.\n     */",
                     "attributes": []
                 },
                 {
@@ -20799,6 +21614,62 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\FirewallListenerFactoryInterface",
+            "kind": "interface",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Security/Factory/FirewallListenerFactoryInterface.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Can be implemented by a security factory to add a listener to the firewall.\n *\n * @author Christian Scheb <me@christianscheb.de>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "createListeners",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": true,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Creates the firewall listener services for the provided configuration.\n     *\n     * @param array<string, mixed> $config\n     *\n     * @return string[] The listener service IDs to be used by the firewall\n     */",
                     "attributes": []
                 }
             ],
@@ -21004,6 +21875,66 @@
                     ],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
                     "attributes": []
                 }
             ],
@@ -21279,6 +22210,66 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -21484,6 +22475,66 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -21559,6 +22610,66 @@
                     ],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
                     "attributes": []
                 }
             ],
@@ -21829,6 +22940,252 @@
             ],
             "properties": [],
             "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\OidcLoginFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Security/Factory/OidcLoginFactory.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\AbstractFactory",
+            "interfaces": [
+                "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\FirewallListenerFactoryInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * OidcLoginFactory creates services for OpenID Connect Authorization Code Flow authentication.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "addConfiguration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\Config\\Definition\\Builder\\NodeDefinition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @psalm-suppress ParamNameMismatch\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createClientCertificateNode",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Config\\Definition\\Builder\\ArrayNodeDefinition",
+                    "doc": "/**\n     * Builds the node of the certificate the client presents to the provider.\n     *\n     * It belongs to the client and not to its authentication method, since a client may present one only to have its tokens bound to it (RFC 8705, Section 4).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createClientAuthentication",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "discovery",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Registers the client authentication of the firewall and returns its service id.\n     *\n     * A method this bundle knows is built here, which is what lets the configuration check the\n     * rules a public client cannot bend; anything else is the service the \"id\" option names,\n     * whose method is only known once it is built.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createAssertionAudience",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "discovery",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\DependencyInjection\\Reference",
+                    "doc": "/**\n     * What a client assertion names as its audience, or null for the endpoint the request is made to.\n     *\n     * The issuer is named by the discovery rather than by the configured \"provider_uri\", and so\n     * resolved when the assertion is signed rather than while the container compiles: the two are\n     * compared ignoring a trailing slash, and what a provider verifies an audience against is the\n     * spelling it announces itself.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getPriority",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createAuthenticator",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createListeners",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "PRIORITY",
+                    [
+                        "int",
+                        -25
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\RememberMeFactory",
@@ -22635,6 +23992,96 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\OidcFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Security/UserProvider/OidcFactory.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\UserProviderFactoryInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * OidcFactory creates services for the OIDC user provider.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "addConfiguration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "builder",
+                            "type": "Symfony\\Component\\Config\\Definition\\Builder\\NodeDefinition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\UserProviderFactoryInterface",
             "kind": "interface",
             "internal": false,
@@ -22752,17 +24199,8 @@
                             "attributes": []
                         },
                         {
-                            "name": "dispatcher",
-                            "type": "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
                             "name": "logoutUrlGenerator",
-                            "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                            "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator|Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -22771,7 +24209,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param LogoutUrlGenerator $logoutUrlGenerator Passing the removed \"EventDispatcherInterface $dispatcher\" as 2nd argument (pre-8.2 signature) is deprecated since Symfony 8.2\n     */",
                     "attributes": []
                 },
                 {
@@ -22897,6 +24335,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -22917,20 +24386,20 @@
             ],
             "properties": [
                 {
-                    "name": "map",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
-                    "attributes": [],
-                    "default": null
-                },
-                {
                     "name": "logoutUrlGenerator",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "map",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -23104,6 +24573,291 @@
                     "static": false,
                     "readonly": true,
                     "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\OidcLoginRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/OidcLoginRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Registers a route for each oidc_login firewall callback path, so the provider's\n * redirect lands on a matched route and is handled by the firewall instead of\n * returning a 404 from the router, a route for each start path, which redirects\n * to the provider so that e.g. a login page can link to it, and a route for each\n * back-channel logout path, where the provider pushes its logout tokens.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "callbackUris",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callbackUrisParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "startPaths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "startPathsParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "backChannelLogoutPaths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "backChannelLogoutPathsParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, string> $callbackUris                        Callback URIs indexed by the corresponding firewall name\n     * @param string                $callbackUrisParameterName           Name of the container parameter containing {@see $callbackUris} value\n     * @param array<string, string> $startPaths                          Start paths indexed by the corresponding firewall name\n     * @param string                $startPathsParameterName             Name of the container parameter containing {@see $startPaths} value\n     * @param array<string, string> $backChannelLogoutPaths              Back-channel logout paths indexed by the corresponding firewall name\n     * @param string                $backChannelLogoutPathsParameterName Name of the container parameter containing {@see $backChannelLogoutPaths} value\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "callbackUris",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "callbackUrisParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "startPaths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "startPathsParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "backChannelLogoutPaths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "backChannelLogoutPathsParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\ProtectedResourceMetadataRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/ProtectedResourceMetadataRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Registers a route serving the RFC 9728 protected resource metadata document of each\n * \"access_token\" firewall that configures one, at the well-known path derived from its\n * resource identifier.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "paths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, string> $paths         Well-known paths indexed by the corresponding firewall name\n     * @param string                $parameterName Name of the container parameter containing {@see $paths} value\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "paths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "parameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\SecurityRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/SecurityRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Loads the routes that the firewalls declare, such as their logout paths.\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "loaders",
+                            "type": "iterable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param iterable<callable(): RouteCollection> $loaders\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "loaders",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "iterable",
                     "attributes": [],
                     "default": null
                 }
@@ -23861,7 +25615,29 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "ATTRIBUTE_FIREWALL",
+                    [
+                        "string",
+                        "X2ZpcmV3YWxs"
+                    ]
+                ],
+                [
+                    "ATTRIBUTE_FIREWALL_CONTEXT",
+                    [
+                        "string",
+                        "X2ZpcmV3YWxsX2NvbnRleHQ="
+                    ]
+                ],
+                [
+                    "FIREWALL_CONTEXT_PREFIX",
+                    [
+                        "string",
+                        "c2VjdXJpdHkuZmlyZXdhbGwubWFwLmNvbnRleHQu"
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\Security\\LazyFirewallContext",
@@ -46306,6 +48082,179 @@
                     "default": null
                 }
             ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\DependencyInjection\\Argument\\LazyClosure",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dependency-injection/Argument/LazyClosure.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "initializer",
+                            "type": "Closure",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "__get",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getCode",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "initializer",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callable",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "service",
+                    "visibility": "public",
+                    "static": false,
+                    "readonly": true,
+                    "type": "object",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "initializer",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Closure",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\DependencyInjection\\Argument\\LazyClosure@anonymous\u0000/tmp/var/cache/test/ContainerPfuWx9N/getController_IsGrantedAttributeListenerService.php:27$19a",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/project/var/cache/test/ContainerPfuWx9N/getController_IsGrantedAttributeListenerService.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\DependencyInjection\\Argument\\LazyClosure",
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "onKernelControllerArguments",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
             "constants": []
         },
         {
@@ -86184,7 +88133,7 @@
                                             ],
                                             [
                                                 "string",
-                                                "cHJlQ2hlY2tDcmVkZW50aWFscw=="
+                                                "Y2hlY2tQYXNzcG9ydA=="
                                             ]
                                         ],
                                         [
@@ -86194,38 +88143,7 @@
                                             ],
                                             [
                                                 "int",
-                                                256
-                                            ]
-                                        ]
-                                    ]
-                                ]
-                            ],
-                            [
-                                [
-                                    "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcQ29yZVxFdmVudFxBdXRoZW50aWNhdGlvblN1Y2Nlc3NFdmVudA=="
-                                ],
-                                [
-                                    "array",
-                                    [
-                                        [
-                                            [
-                                                "int",
-                                                0
-                                            ],
-                                            [
-                                                "string",
-                                                "cG9zdENoZWNrQ3JlZGVudGlhbHM="
-                                            ]
-                                        ],
-                                        [
-                                            [
-                                                "int",
-                                                1
-                                            ],
-                                            [
-                                                "int",
-                                                256
+                                                257
                                             ]
                                         ]
                                     ]
@@ -102245,94 +104163,6 @@
                     "static": false,
                     "readonly": false,
                     "type": "bool",
-                    "attributes": [],
-                    "default": null
-                }
-            ],
-            "constants": []
-        },
-        {
-            "name": "Symfony\\Component\\HttpKernel\\Attribute\\WithHttpStatus",
-            "kind": "class",
-            "internal": false,
-            "file": "ROOT/vendor/symfony/http-kernel/Attribute/WithHttpStatus.php",
-            "abstract": false,
-            "final": false,
-            "parent": null,
-            "interfaces": [],
-            "traits": [],
-            "doc": "/**\n * Defines the HTTP status code applied to an exception.\n *\n * @author Dejan Angelov <angelovdejan@protonmail.com>\n */",
-            "attributes": [
-                [
-                    "Attribute",
-                    [
-                        "array",
-                        [
-                            [
-                                [
-                                    "int",
-                                    0
-                                ],
-                                [
-                                    "int",
-                                    1
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
-            ],
-            "methods": [
-                {
-                    "name": "__construct",
-                    "returns": null,
-                    "visibility": "public",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "statusCode",
-                            "type": "int",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
-                            "name": "headers",
-                            "type": "array",
-                            "default": [
-                                "array",
-                                []
-                            ],
-                            "optional": true,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": null,
-                    "doc": "/**\n     * @param int                   $statusCode The HTTP status code to use\n     * @param array<string, string> $headers    The HTTP headers to add to the response\n     */",
-                    "attributes": []
-                }
-            ],
-            "properties": [
-                {
-                    "name": "statusCode",
-                    "visibility": "public",
-                    "static": false,
-                    "readonly": true,
-                    "type": "int",
-                    "attributes": [],
-                    "default": null
-                },
-                {
-                    "name": "headers",
-                    "visibility": "public",
-                    "static": false,
-                    "readonly": true,
-                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -137467,6 +139297,140 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-core/Exception/AuthenticationException.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * AuthenticationException is the base class for all authentication exceptions.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Alexander <iam.asm89@gmail.com>\n */",
+            "attributes": [
+                [
+                    "Symfony\\Component\\HttpKernel\\Attribute\\WithHttpStatus",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "int",
+                                    401
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "getToken",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "setToken",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "__serialize",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns all the necessary state of the object for serialization purposes.\n     *\n     * There is no need to serialize any entry, they should be returned as-is.\n     * If you extend this method, keep in mind you MUST guarantee parent data is present in the state.\n     * Here is an example of how to extend this method:\n     * <code>\n     *     public function __serialize(): array\n     *     {\n     *         return [$this->childAttribute, parent::__serialize()];\n     *     }\n     * </code>\n     *\n     * @see __unserialize()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__unserialize",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "data",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Restores the object state from an array given by __serialize().\n     *\n     * There is no need to unserialize any entry in $data, they are already ready-to-use.\n     * If you extend this method, keep in mind you MUST pass the parent data to its respective class.\n     * Here is an example of how to extend this method:\n     * <code>\n     *     public function __unserialize(array $data): void\n     *     {\n     *         [$this->childAttribute, $parentData] = $data;\n     *         parent::__unserialize($parentData);\n     *     }\n     * </code>\n     *\n     * @see __serialize()\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMessageKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": "/**\n     * Message key to be used by the translation component.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMessageData",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Message data to be used by the translation component.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "token",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface",
             "kind": "interface",
             "internal": false,
@@ -137482,6 +139446,34 @@
             "doc": "/**\n * Base ExceptionInterface for the Security component.\n *\n * @author Bernhard Schussek <bschussek@gmail.com>\n */",
             "attributes": [],
             "methods": [],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Core\\Exception\\InsufficientAuthenticationException",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-core/Exception/InsufficientAuthenticationException.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * InsufficientAuthenticationException is thrown if the user credentials are not sufficiently trusted.\n *\n * This is the case when a user is anonymous and the resource to be displayed has an access role.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Alexander <iam.asm89@gmail.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getMessageKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
             "properties": [],
             "constants": []
         },
@@ -139424,6 +141416,175 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Component\\Security\\Http\\Authorization\\OAuth2ScopeVoter",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/Authorization/OAuth2ScopeVoter.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\CacheableVoterInterface",
+                "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\VoterInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Grants access when the access token carries the OAuth2 scopes an attribute requires.\n *\n * An attribute lists the scopes it requires between parentheses, separated by spaces, which is the\n * separator RFC 6749 Appendix A leaves out of a scope token: \"OAUTH2_SCOPE(profile:read admin:manage)\"\n * requires both of them. Requiring any of several scopes instead takes an expression that checks each\n * of them: \"is_granted('OAUTH2_SCOPE(profile:read)') or is_granted('OAUTH2_SCOPE(admin:manage)')\".\n *\n * The scopes the token was granted are read from the attribute AccessTokenAuthenticator fills in.\n *\n * @see https://datatracker.ietf.org/doc/html/rfc6749#section-3.3\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "getRequiredScopes",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?array",
+                    "doc": "/**\n     * Reads the scopes an attribute requires, all of which are required.\n     *\n     * @return string[]|null the required scopes, or null when the attribute is not one of this voter\n     *                       or lists no scope, so that an attribute of another voter is left alone\n     *                       and a malformed one is abstained on rather than silently honored\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "vote",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "subject",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "vote",
+                            "type": "?Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Vote",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supportsAttribute",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "attribute",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supportsType",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "subjectType",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getGrantedScopes",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @return string[]\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "REQUIRED_SCOPES",
+                    [
+                        "string",
+                        "b2F1dGgyX3JlcXVpcmVkX3Njb3Blcw=="
+                    ]
+                ],
+                [
+                    "ATTRIBUTE_PREFIX",
+                    [
+                        "string",
+                        "T0FVVEgyX1NDT1BFKA=="
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Component\\Security\\Http\\Controller\\SecurityTokenValueResolver",
             "kind": "class",
             "internal": false,
@@ -139577,6 +141738,125 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Http\\EventListener\\AuthenticationProofsListener",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/EventListener/AuthenticationProofsListener.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Records on the token which authentication methods the user proved and when, and\n * keeps that record across the re-authentications of a session.\n *\n * The record is what IS_AUTHENTICATED_RECENTLY is checked against, so that a\n * sensitive action can require the user to prove possession of their credentials\n * again rather than relying on a session that was opened long ago.\n *\n * An interactive login is recorded at the moment it succeeds, under the methods its\n * AuthenticationMethodBadge states, added to whatever the token already holds; or as\n * unspecified when the authenticator states none and nothing is recorded yet. An\n * authenticator that knows better, such as an OIDC client reading the \"amr\" and\n * \"auth_time\" claims, records the proofs itself in createToken(), and this listener\n * never overwrites them.\n *\n * A successful authentication replaces the token, so the proofs the previous one\n * carried would be lost with it: a second factor proven at login has to survive a\n * password re-check hours later for a policy to be able to require both. They are\n * carried over as long as the user is the same, the newer entry winning.\n *\n * @see AuthenticatedVoter::IS_AUTHENTICATED_RECENTLY\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "clock",
+                            "type": "?Psr\\Clock\\ClockInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onLoginSuccess",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSubscribedEvents",
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxMb2dpblN1Y2Nlc3NFdmVudA=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25Mb2dpblN1Y2Nlc3M="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                256
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "clock",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Psr\\Clock\\ClockInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -140364,6 +142644,200 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hashLdapPasswords",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\Security\\Http\\EventListener\\UserNotFoundPasswordCheckListener",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-http/EventListener/UserNotFoundPasswordCheckListener.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Hashes the presented password when the user is not found.\n *\n * This makes a login with an unknown user identifier take about as long as a login with a wrong password.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "hasherFactory",
+                            "type": "Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userClass",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "hashLdapPasswords",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param bool $hashLdapPasswords Whether to also hash the password of LDAP logins, as needed when some users are not checked by the LDAP server\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "checkPassport",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSubscribedEvents",
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxDaGVja1Bhc3Nwb3J0RXZlbnQ="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "Y2hlY2tQYXNzcG9ydA=="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                257
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "hashPassword",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "password",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "hasher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\PasswordHasher\\PasswordHasherInterface|false",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "hasherFactory",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "userClass",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
                     "attributes": [],
                     "default": null
                 },

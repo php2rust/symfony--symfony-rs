@@ -12,6 +12,7 @@ use php_value::Value;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
 use symfony_console::exception::ConsoleError;
+use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
@@ -30,7 +31,8 @@ fn directions() -> Vec<&'static str> {
         .collect()
 }
 
-/// `class SecurityRoleHierarchyDumpCommand extends Command`.
+/// `class SecurityRoleHierarchyDumpCommand extends Command`. Deprecated since
+/// Symfony 8.2: use `debug:roles --format=mermaid`.
 pub struct SecurityRoleHierarchyDumpCommand {
     role_hierarchy: Arc<dyn RoleHierarchyInterface>,
 }
@@ -85,8 +87,8 @@ impl CommandHandler for SecurityRoleHierarchyDumpCommand {
             .set_help(concat!(
                 "The <info>%command.name%</info> command dumps the role hierarchy in Mermaid format.\n",
                 "\n",
-                "<info>Mermaid</info>: %command.full_name% > roles.mmd\n",
-                "<info>Mermaid with direction</info>: %command.full_name% --direction=BT > roles.mmd",
+                "<info>Mermaid</info>: %command.invocation% > roles.mmd\n",
+                "<info>Mermaid with direction</info>: %command.invocation% --direction=BT > roles.mmd",
             ));
         Ok(())
     }
@@ -97,6 +99,17 @@ impl CommandHandler for SecurityRoleHierarchyDumpCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
+        symfony_deprecation_contracts::trigger_deprecation(
+            b"symfony/security-bundle",
+            b"8.2",
+            b"The \"debug:security:role-hierarchy\" command is deprecated, use \"debug:roles --format=mermaid\" instead.",
+        );
+        SymfonyStyle::new(input, output)?.get_error_style()?.warning(&[format!(
+            "The \"debug:security:role-hierarchy\" command is deprecated, use \"{} --format=mermaid\" instead.",
+            format_escaped(Invoked::Name("debug:roles"), None)
+        )
+        .as_str()])?;
+
         let direction = input.get_option("direction")?;
         let direction = match &direction {
             Value::String(direction) => {

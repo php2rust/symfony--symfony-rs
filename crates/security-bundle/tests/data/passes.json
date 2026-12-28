@@ -1,5 +1,5 @@
 {
-    "version": "8.1.15.0",
+    "version": "8.2.2.0",
     "fixtures": {
         "access_decision_manager_customized_config": [
             "array",
@@ -923,6 +923,16 @@
                                                                                                 "string",
                                                                                                 "eyJrZXlzIjpbeyJrdHkiOiJSU0EiLCJuIjoiYWJjIiwiZSI6IkFRQUIifV19"
                                                                                             ]
+                                                                                        ],
+                                                                                        [
+                                                                                            [
+                                                                                                "string",
+                                                                                                "ZW5mb3JjZV9hdF9qd3RfdHlwZQ=="
+                                                                                            ],
+                                                                                            [
+                                                                                                "bool",
+                                                                                                true
+                                                                                            ]
                                                                                         ]
                                                                                     ]
                                                                                 ]
@@ -1096,6 +1106,16 @@
                                                                                             [
                                                                                                 "string",
                                                                                                 "eyJrZXlzIjpbeyJrdHkiOiJSU0EiLCJuIjoiYWJjIiwiZSI6IkFRQUIifV19"
+                                                                                            ]
+                                                                                        ],
+                                                                                        [
+                                                                                            [
+                                                                                                "string",
+                                                                                                "ZW5mb3JjZV9hdF9qd3RfdHlwZQ=="
+                                                                                            ],
+                                                                                            [
+                                                                                                "bool",
+                                                                                                true
                                                                                             ]
                                                                                         ],
                                                                                         [
@@ -2524,16 +2544,6 @@
                                                     [
                                                         [
                                                             "string",
-                                                            "cm9sZQ=="
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "SVNfQVVUSEVOVElDQVRFRF9BTk9OWU1PVVNMWQ=="
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "string",
                                                             "YWxsb3dfaWY="
                                                         ],
                                                         [
@@ -3946,16 +3956,6 @@
                                                     [
                                                         [
                                                             "string",
-                                                            "cm9sZQ=="
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "SVNfQVVUSEVOVElDQVRFRF9BTk9OWU1PVVNMWQ=="
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "string",
                                                             "YWxsb3dfaWY="
                                                         ],
                                                         [
@@ -5171,16 +5171,6 @@
                                                         [
                                                             "string",
                                                             "L2Jsb2cvNTI0"
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "string",
-                                                            "cm9sZQ=="
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "SVNfQVVUSEVOVElDQVRFRF9BTk9OWU1PVVNMWQ=="
                                                         ]
                                                     ],
                                                     [
@@ -7479,16 +7469,6 @@
                                                     [
                                                         [
                                                             "string",
-                                                            "cm9sZQ=="
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "SVNfQVVUSEVOVElDQVRFRF9BTk9OWU1PVVNMWQ=="
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "string",
                                                             "YWxsb3dfaWY="
                                                         ],
                                                         [
@@ -9099,16 +9079,6 @@
                                                         [
                                                             "string",
                                                             "L2Jsb2cvNTI0"
-                                                        ]
-                                                    ],
-                                                    [
-                                                        [
-                                                            "string",
-                                                            "cm9sZQ=="
-                                                        ],
-                                                        [
-                                                            "string",
-                                                            "SVNfQVVUSEVOVElDQVRFRF9BTk9OWU1PVVNMWQ=="
                                                         ]
                                                     ],
                                                     [
@@ -12792,7 +12762,7 @@
                 "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface"
             ],
             "traits": [],
-            "doc": null,
+            "doc": "/**\n * @deprecated since Symfony 8.2, the expressions of access_control rules are compiled when warming up the cache\n */",
             "attributes": [],
             "methods": [
                 {
@@ -12813,7 +12783,7 @@
                         },
                         {
                             "name": "expressionLanguage",
-                            "type": "Symfony\\Component\\Security\\Core\\Authorization\\ExpressionLanguage",
+                            "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -12884,7 +12854,7 @@
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
-                    "type": "Symfony\\Component\\Security\\Core\\Authorization\\ExpressionLanguage",
+                    "type": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
                     "attributes": [],
                     "default": null
                 }
@@ -13285,6 +13255,382 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Command\\DebugRolesCommand",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Command/DebugRolesCommand.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\Console\\Command\\Command",
+            "interfaces": [],
+            "traits": [],
+            "doc": null,
+            "attributes": [
+                [
+                    "Symfony\\Component\\Console\\Attribute\\AsCommand",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "bmFtZQ=="
+                                ],
+                                [
+                                    "string",
+                                    "ZGVidWc6cm9sZXM="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "ZGVzY3JpcHRpb24="
+                                ],
+                                [
+                                    "string",
+                                    "RGlzcGxheSB0aGUgcm9sZSBoaWVyYXJjaHk="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "roleHierarchy",
+                            "type": "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "configure",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "initialize",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "interact",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "execute",
+                    "returns": null,
+                    "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "input",
+                            "type": "Symfony\\Component\\Console\\Input\\InputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "outputMap",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "map",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "outputTree",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "output",
+                            "type": "Symfony\\Component\\Console\\Output\\OutputInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tree",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "generateTree",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tree",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "indent",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "last",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "root",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Generator",
+                    "doc": "/**\n     * Generates a tree representation, line by line, in the tree unix style.\n     *\n     * Example output:\n     *\n     *     ROLE_A\n     *     └── ROLE_B\n     *\n     *     ROLE_C\n     *     ├── ROLE_A\n     *     │   └── ROLE_B\n     *     └── ROLE_D\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "stylePlaceholder",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "role",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isBuiltInRoleHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getBuiltInDebugHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Bundle\\SecurityBundle\\Debug\\DebugRoleHierarchy",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "roleHierarchy",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchyInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "FORMATS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dHh0"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "bWVybWFpZA=="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\Command\\SecurityRoleHierarchyDumpCommand",
             "kind": "class",
             "internal": false,
@@ -13294,7 +13640,7 @@
             "parent": "Symfony\\Component\\Console\\Command\\Command",
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * Command to dump the role hierarchy as a Mermaid flowchart.\n *\n * @author Damien Fernandes <damien.fernandes24@gmail.com>\n */",
+            "doc": "/**\n * Command to dump the role hierarchy as a Mermaid flowchart.\n *\n * @author Damien Fernandes <damien.fernandes24@gmail.com>\n *\n * @deprecated since Symfony 8.2, use the \"debug:roles --format=mermaid\" command instead\n */",
             "attributes": [
                 [
                     "Symfony\\Component\\Console\\Attribute\\AsCommand",
@@ -13403,6 +13749,393 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Controller\\OidcLoginBackChannelLogoutController",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Controller/OidcLoginBackChannelLogoutController.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Receives the logout tokens an OIDC provider pushes to an oidc_login firewall and records\n * that the sessions they name have ended. The route loader declares a route for it at each\n * firewall's \"backchannel_logout.path\".\n *\n * The request comes from the provider and not from a browser: it carries no session, no\n * cookie and no CSRF token, and nothing of it is trusted until the token it carries is\n * verified (OpenID Connect Back-Channel Logout 1.0, Section 2.6).\n *\n * @see https://openid.net/specs/openid-connect-backchannel-1_0.html\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "backChannelLogouts",
+                            "type": "Psr\\Container\\ContainerInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param ContainerInterface $backChannelLogouts OidcBackChannelLogout services, indexed by firewall name\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "error",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "description",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\JsonResponse",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "backChannelLogouts",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": [
+                [
+                    "PARAMETER",
+                    [
+                        "string",
+                        "bG9nb3V0X3Rva2Vu"
+                    ]
+                ],
+                [
+                    "HEADERS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "Q2FjaGUtQ29udHJvbA=="
+                                ],
+                                [
+                                    "string",
+                                    "bm8tY2FjaGUsIG5vLXN0b3Jl"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "UHJhZ21h"
+                                ],
+                                [
+                                    "string",
+                                    "bm8tY2FjaGU="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Controller\\OidcLoginStartController",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Controller/OidcLoginStartController.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Starts the OIDC Authorization Code Flow of an oidc_login firewall by redirecting\n * to the provider, so that a page can link to it, e.g. the login page of a firewall\n * offering several ways to log in. The route loader declares a route for it at each\n * firewall's \"start_path\".\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "authenticators",
+                            "type": "Psr\\Container\\ContainerInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param ContainerInterface $authenticators oidc_login authenticators, indexed by firewall name\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "authenticators",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Psr\\Container\\ContainerInterface",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Controller\\ProtectedResourceMetadataController",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Controller/ProtectedResourceMetadataController.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Serves the RFC 9728 protected resource metadata document of an \"access_token\" firewall,\n * which tells a client which authorization servers issue the access tokens the firewall\n * accepts. The route loader declares a route for it at each firewall's well-known path.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n *\n * @see https://datatracker.ietf.org/doc/html/rfc9728\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "metadata",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, array<string, mixed>> $metadata Metadata documents, indexed by firewall name\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "metadata",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DataCollector\\EventListener\\SecurityDataCollectorListener",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DataCollector/EventListener/SecurityDataCollectorListener.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Feeds the {@see SecurityDataCollector} with deauthentication information\n * gathered from {@see TokenDeauthenticatedEvent}, keeping profiler-specific\n * plumbing out of the production {@see \\Symfony\\Component\\Security\\Http\\Firewall\\ContextListener}.\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "dataCollector",
+                            "type": "Symfony\\Bundle\\SecurityBundle\\DataCollector\\SecurityDataCollector",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getSubscribedEvents",
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxUb2tlbkRlYXV0aGVudGljYXRlZEV2ZW50"
+                                ],
+                                [
+                                    "string",
+                                    "b25Ub2tlbkRlYXV0aGVudGljYXRlZA=="
+                                ]
+                            ]
+                        ]
+                    ],
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onTokenDeauthenticated",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "dataCollector",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Bundle\\SecurityBundle\\DataCollector\\SecurityDataCollector",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\DataCollector\\SecurityDataCollector",
             "kind": "class",
             "internal": false,
@@ -13489,9 +14222,77 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "impersonateUrlGenerator",
+                            "type": "?Symfony\\Component\\Security\\Http\\Impersonate\\ImpersonateUrlGenerator",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "mermaidDumper",
+                            "type": "Symfony\\Component\\Security\\Core\\Dumper\\MermaidDumper",
+                            "default": [
+                                "object",
+                                "Symfony\\Component\\Security\\Core\\Dumper\\MermaidDumper",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "urlMatcher",
+                            "type": "?Symfony\\Component\\Routing\\Matcher\\UrlMatcherInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "csrfFieldAttr",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "collectDeauthentication",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "event",
+                            "type": "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
                     "doc": null,
                     "attributes": []
                 },
@@ -13658,6 +14459,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getImpersonationExitForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?array",
+                    "doc": "/**\n     * Returns the form exiting the impersonation when its path accepts POST but not GET requests.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null, csrf_field_attr: array<string, mixed>}|null\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getTokenClass",
                     "returns": null,
                     "visibility": "public",
@@ -13688,6 +14500,17 @@
                     "parameters": [],
                     "return": "?string",
                     "doc": "/**\n     * Get the logout URL.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getLogoutForm",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?array",
+                    "doc": "/**\n     * Returns the logout form when the logout path accepts POST but not GET requests.\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null, csrf_field_attr: array<string, mixed>}|null\n     */",
                     "attributes": []
                 },
                 {
@@ -13779,6 +14602,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getDeauthentication",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\VarDumper\\Cloner\\Data|array|null",
+                    "doc": "/**\n     * Returns information about why the user was deauthenticated, if applicable.\n     *\n     * @return array{reason: ?string, providers: list<class-string>, user: string}|Data|null\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getName",
                     "returns": null,
                     "visibility": "public",
@@ -13786,6 +14620,98 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRolesDiagram",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getForm",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getFormIfOnlyPostIsAllowed",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "form",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?array",
+                    "doc": "/**\n     * Keeps the form only when the router rejects a GET request to the link and accepts a POST request to the form action, so that the toolbar keeps using the link everywhere else.\n     *\n     * @param array{action: string, fields: array<string, string>, csrf_field: string|null} $form\n     *\n     * @return array{action: string, fields: array<string, string>, csrf_field: string|null, csrf_field_attr: array<string, mixed>}|null\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "matches",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
                     "doc": null,
                     "attributes": []
                 }
@@ -13799,6 +14725,17 @@
                     "type": "bool",
                     "attributes": [],
                     "default": null
+                },
+                {
+                    "name": "deauthentication",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
                 },
                 {
                     "name": "tokenStorage",
@@ -13851,6 +14788,179 @@
                     "static": false,
                     "readonly": false,
                     "type": "?Symfony\\Bundle\\SecurityBundle\\Debug\\TraceableFirewallListener",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "impersonateUrlGenerator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Http\\Impersonate\\ImpersonateUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "mermaidDumper",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Security\\Core\\Dumper\\MermaidDumper",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "urlMatcher",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Routing\\Matcher\\UrlMatcherInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "csrfFieldAttr",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Debug\\DebugRoleHierarchy",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Debug/DebugRoleHierarchy.php",
+            "abstract": false,
+            "final": true,
+            "parent": "Symfony\\Component\\Security\\Core\\Role\\RoleHierarchy",
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Extended Role Hierarchy to access inner configuration data.\n *\n * @author Nicolas Rigaud <squrious@protonmail.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "hierarchy",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getHierarchy",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "roles",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Get the hierarchy tree.\n     *\n     * Example output:\n     *\n     *     [\n     *       'ROLE_A' => [\n     *          'ROLE_B' => [],\n     *          'ROLE_C' => [\n     *             'ROLE_D' => []\n     *          ]\n     *       ],\n     *       'ROLE_C' => [\n     *          'ROLE_D' => []\n     *       ]\n     *     ]\n     *\n     * @param string[] $roles Optionally restrict the tree to these roles\n     *\n     * @return array<string,array<string,array>>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getMap",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Get the computed role map.\n     *\n     * @return array<string,string[]>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isPlaceholder",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "role",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Return whether a given role is processed as a placeholder.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "buildHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "roles",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "ancestors",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "debugHierarchy",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
                     "attributes": [],
                     "default": null
                 }
@@ -14288,46 +15398,6 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\CleanRememberMeVerifierPass",
-            "kind": "class",
-            "internal": false,
-            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/CleanRememberMeVerifierPass.php",
-            "abstract": false,
-            "final": false,
-            "parent": null,
-            "interfaces": [
-                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
-            ],
-            "traits": [],
-            "doc": "/**\n * Cleans up the remember me verifier cache if cache is missing.\n *\n * @author Jordi Boggiano <j.boggiano@seld.be>\n */",
-            "attributes": [],
-            "methods": [
-                {
-                    "name": "process",
-                    "returns": null,
-                    "visibility": "public",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "container",
-                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "void",
-                    "doc": null,
-                    "attributes": []
-                }
-            ],
-            "properties": [],
-            "constants": []
-        },
-        {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\MakeFirewallsEventDispatcherTraceablePass",
             "kind": "class",
             "internal": false,
@@ -14428,6 +15498,67 @@
                     "name": "registerLogoutHandler",
                     "returns": null,
                     "visibility": "protected",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "configureCsrfFieldAttr",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RegisterDebugRoleHierarchyPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RegisterDebugRoleHierarchyPass.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": null,
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
                     "static": false,
                     "abstract": false,
                     "parameters": [
@@ -14610,7 +15741,7 @@
                                 ],
                                 [
                                     "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxUb2tlbkRlYXV0aGVudGljYXRlZEV2ZW50"
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxDaGVja1JlZnJlc2hlZFVzZXJFdmVudA=="
                                 ]
                             ],
                             [
@@ -14620,13 +15751,43 @@
                                 ],
                                 [
                                     "string",
-                                    "c2VjdXJpdHkuYXV0aGVudGljYXRpb24uc3VjY2Vzcw=="
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxUb2tlbkRlYXV0aGVudGljYXRlZEV2ZW50"
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     9
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcSHR0cFxFdmVudFxPaWRjQXV0aG9yaXphdGlvblJlcXVlc3RFdmVudA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    10
+                                ],
+                                [
+                                    "string",
+                                    "U3ltZm9ueVxDb21wb25lbnRcUmF0ZUxpbWl0ZXJcRXZlbnRcUmF0ZUxpbWl0RXhjZWVkZWRFdmVudA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    11
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYXV0aGVudGljYXRpb24uc3VjY2Vzcw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    12
                                 ],
                                 [
                                     "string",
@@ -14691,6 +15852,86 @@
             ],
             "traits": [],
             "doc": "/**\n * Injects the session tracker enabler in \"security.context_listener\" + binds \"security.untracked_token_storage\" to ProcessorInterface instances.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RemoveSecurityDataCollectorListenerPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RemoveSecurityDataCollectorListenerPass.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Removes the listener feeding the security data collector when the profiler\n * is not enabled, as its \"kernel.event_subscriber\" tag would otherwise keep\n * it, and the collector, alive in a production container.\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "process",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Compiler\\RemoveUnusedChannelListenerPass",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Compiler/RemoveUnusedChannelListenerPass.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Removes the channel listener from the firewalls when no access control rule requires a channel.\n *\n * The listener would otherwise match the request against the access control rules on every\n * request, only to find no channel to redirect to. An access map that is not the one built\n * from the configuration keeps the listener, as it can return channels of its own.\n *\n * @internal\n */",
             "attributes": [],
             "methods": [
                 {
@@ -14817,7 +16058,7 @@
                 "Symfony\\Component\\DependencyInjection\\Compiler\\CompilerPassInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Sorts firewall listeners based on the execution order provided by FirewallListenerInterface::getPriority().\n *\n * @author Christian Scheb <me@christianscheb.de>\n */",
+            "doc": "/**\n * Sorts firewall listeners based on the execution order provided by FirewallListenerInterface::getPriority() and #[FirewallListenerOrder].\n *\n * @author Christian Scheb <me@christianscheb.de>\n */",
             "attributes": [],
             "methods": [
                 {
@@ -14865,6 +16106,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -14899,6 +16149,123 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getListenerPriority",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "applyConstraints",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "listeners",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "priorities",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "logoutListener",
+                            "type": "?Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Reorders the listeners of a firewall so that their #[FirewallListenerOrder] constraints are met.\n     *\n     * A priority is never crossed. The logout listener can be targeted, at the position where the firewall calls it.\n     *\n     * @param list<Reference>    $listeners  The listeners, sorted by priority\n     * @param array<string, int> $priorities The priority of each listener, by service id\n     *\n     * @return list<Reference>\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getDecorationChain",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the service ids and the classes a listener answers to, following the services it decorates.\n     *\n     * @return array{list<string>, list<\\ReflectionClass>}\n     */",
                     "attributes": []
                 }
             ],
@@ -15369,6 +16736,15 @@
                         },
                         {
                             "name": "providerIds",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userClasses",
                             "type": "array",
                             "default": null,
                             "optional": false,
@@ -15852,7 +17228,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": null,
+                    "doc": "/**\n     * When neither the firewall nor the application configures an access denied handler or an access denied URL,\n     * the listener falls back on the \"security.fallback_access_denied_handler.<firewall>\" handler an authenticator\n     * factory of that firewall may have registered, as AccessTokenFactory does to answer the RFC 6750 §3.1\n     * challenge. That handler hands back every denial no scope took part in, so an application-wide handler keeps\n     * answering those, and an application-wide URL keeps being rendered.\n     */",
                     "attributes": []
                 },
                 {
@@ -16146,6 +17522,48 @@
                     "attributes": []
                 },
                 {
+                    "name": "getUserClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "providers",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "array",
+                            "default": [
+                                "array",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the class of the users of a provider, or of the first provider of a chain whose class is known.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "getSortedFactories",
                     "returns": null,
                     "visibility": "private",
@@ -16153,7 +17571,7 @@
                     "abstract": false,
                     "parameters": [],
                     "return": "array",
-                    "doc": "/**\n     * @return array<int, AuthenticatorFactoryInterface>\n     */",
+                    "doc": null,
                     "attributes": []
                 },
                 {
@@ -16175,6 +17593,54 @@
                         {
                             "name": "container",
                             "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "registerCsrfTokenManager",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenManagerId",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -16259,6 +17725,18 @@
                         "array",
                         []
                     ]
+                },
+                {
+                    "name": "frameworkTest",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
                 }
             ],
             "constants": [
@@ -16314,7 +17792,7 @@
                                 ],
                                 [
                                     "string",
-                                    "cmVtZW1iZXJfbWU="
+                                    "b2lkY19sb2dpbg=="
                                 ]
                             ],
                             [
@@ -16324,13 +17802,23 @@
                                 ],
                                 [
                                     "string",
-                                    "cmVtb3RlX3VzZXI="
+                                    "cmVtZW1iZXJfbWU="
                                 ]
                             ],
                             [
                                 [
                                     "int",
                                     6
+                                ],
+                                [
+                                    "string",
+                                    "cmVtb3RlX3VzZXI="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
                                 ],
                                 [
                                     "string",
@@ -16444,7 +17932,7 @@
                 "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\AccessToken\\TokenHandlerFactoryInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Configures a token handler for an OAuth2 Token Introspection endpoint.\n *\n * @internal\n */",
+            "doc": "/**\n * Configures a token handler for an OAuth2 Token Introspection endpoint.\n *\n * Where the authorization server lives and how this resource server authenticates there is the\n * business of the HTTP client the \"http_client\" option names, not of the firewall: a scoped client\n * declares the introspection endpoint as its \"base_uri\" and the credentials RFC 7662 §2.1 requires\n * the endpoint to demand as its \"auth_basic\". Those credentials are sent as given, where the\n * \"client_secret_basic\" of RFC 6749 §2.3.1 form-urlencodes both halves, so a client id or a secret\n * holding a colon, a plus, a space or a non-ASCII byte must be encoded before it is passed. What is\n * configured here is only what the firewall itself needs, namely what the response is confronted\n * with.\n *\n * The JWKSet and the algorithm manager the \"response_signature\" option builds are the ones of the\n * \"oidc\" token handler: neither is tied to OpenID Connect, they turn a JSON document into a JWKSet\n * and the algorithms tagged in the bundle into a JWS algorithm manager, which is what RFC 9701 asks\n * of a resource server verifying a signed introspection response.\n *\n * @internal\n */",
             "attributes": [],
             "methods": [
                 {
@@ -17224,6 +18712,26 @@
                                     "string",
                                     "X2ZhaWx1cmVfcGF0aA=="
                                 ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "dXNlX3JlZmVyZXI="
+                                ],
+                                [
+                                    "bool",
+                                    false
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "YWx3YXlzX3VzZV9kZWZhdWx0X3RhcmdldF9wYXRo"
+                                ],
+                                [
+                                    "bool",
+                                    false
+                                ]
                             ]
                         ]
                     ]
@@ -17359,6 +18867,111 @@
                     "attributes": []
                 },
                 {
+                    "name": "createFallbackAccessDeniedHandler",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "realm",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "resourceMetadataUri",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "senderConstraintId",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Registers the access denied handler the firewall falls back on, unless it configures one of its own,\n     * so that a denial caused by a missing scope gets the RFC 6750 §3.1 \"insufficient_scope\" challenge.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createSenderConstraint",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenHandler",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Registers what a request has to prove possession of for the access token it presents to be accepted,\n     * and returns its service id; null when the firewall accepts bearer tokens, which is the default.\n     *\n     * @param string $tokenHandler The key of the configured token handler, which decides whether a bound\n     *                             token can be recognized for one at all\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "createExtractor",
                     "returns": null,
                     "visibility": "private",
@@ -17391,10 +19004,109 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "senderConstrained",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                false
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * @param array<string> $extractors\n     */",
+                    "doc": "/**\n     * @param array<string> $extractors\n     * @param bool          $senderConstrained Whether the tokens of this firewall are bound to what the request has to\n     *                                         prove possession of, which changes what the \"header\" extractor reads:\n     *                                         RFC 9449, Section 7.1 presents a bound token under the \"DPoP\" scheme\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createResourceMetadata",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "extractors",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "dpop",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tokenHandler",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Registers the RFC 9728 metadata document of the firewall and the route serving it,\n     * and returns the URL to advertise for it in the \"WWW-Authenticate\" header.\n     *\n     * @param array<string> $extractors\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createBearerMethods",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "extractors",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * @param array<string> $extractors\n     *\n     * @return array<string>\n     */",
                     "attributes": []
                 },
                 {
@@ -17444,6 +19156,27 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "finalizeTokenHandler",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -17463,6 +19196,127 @@
                     [
                         "int",
                         -40
+                    ]
+                ],
+                [
+                    "WELL_KNOWN_PATH",
+                    [
+                        "string",
+                        "Ly53ZWxsLWtub3duL29hdXRoLXByb3RlY3RlZC1yZXNvdXJjZQ=="
+                    ]
+                ],
+                [
+                    "EXTRACTOR_ALIASES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "cXVlcnlfc3RyaW5n"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5xdWVyeV9zdHJpbmc="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "cmVxdWVzdF9ib2R5"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5yZXF1ZXN0X2JvZHk="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ],
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5oZWFkZXI="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "BEARER_METHODS",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5oZWFkZXI="
+                                ],
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5kcG9wX2hlYWRlcg=="
+                                ],
+                                [
+                                    "string",
+                                    "aGVhZGVy"
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5yZXF1ZXN0X2JvZHk="
+                                ],
+                                [
+                                    "string",
+                                    "Ym9keQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "c2VjdXJpdHkuYWNjZXNzX3Rva2VuX2V4dHJhY3Rvci5xdWVyeV9zdHJpbmc="
+                                ],
+                                [
+                                    "string",
+                                    "cXVlcnk="
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                [
+                    "HANDLERS_READING_NOTHING_OF_THE_TOKEN",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "b2lkY191c2VyX2luZm8="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "Y2Fz"
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -17520,7 +19374,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": null,
+                    "doc": "/**\n     * Configures the node of this authenticator in the firewall config tree.\n     *\n     * The node must not depend on anything external, such as container parameters, env vars or the machine it is built on: the same tree must come out whatever the environment.\n     */",
                     "attributes": []
                 },
                 {
@@ -17941,6 +19795,66 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -18215,6 +20129,66 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -18420,6 +20394,66 @@
                     "return": "string",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -18495,6 +20529,66 @@
                     ],
                     "return": "string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "providesLdapUsers",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": "/**\n     * Returns null when a provider class cannot be determined, so a setup we cannot read is never rejected.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "resolveClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * User providers are child definitions, whose class only gets resolved by a later pass.\n     */",
                     "attributes": []
                 }
             ],
@@ -18765,6 +20859,252 @@
             ],
             "properties": [],
             "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\OidcLoginFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Security/Factory/OidcLoginFactory.php",
+            "abstract": false,
+            "final": false,
+            "parent": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\AbstractFactory",
+            "interfaces": [
+                "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\FirewallListenerFactoryInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * OidcLoginFactory creates services for OpenID Connect Authorization Code Flow authentication.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "addConfiguration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "node",
+                            "type": "Symfony\\Component\\Config\\Definition\\Builder\\NodeDefinition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * @psalm-suppress ParamNameMismatch\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createClientCertificateNode",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Config\\Definition\\Builder\\ArrayNodeDefinition",
+                    "doc": "/**\n     * Builds the node of the certificate the client presents to the provider.\n     *\n     * It belongs to the client and not to its authentication method, since a client may present one only to have its tokens bound to it (RFC 8705, Section 4).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createClientAuthentication",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "discovery",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Registers the client authentication of the firewall and returns its service id.\n     *\n     * A method this bundle knows is built here, which is what lets the configuration check the\n     * rules a public client cannot bend; anything else is the service the \"id\" option names,\n     * whose method is only known once it is built.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "createAssertionAudience",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "discovery",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\DependencyInjection\\Reference",
+                    "doc": "/**\n     * What a client assertion names as its audience, or null for the endpoint the request is made to.\n     *\n     * The issuer is named by the discovery rather than by the configured \"provider_uri\", and so\n     * resolved when the assertion is signed rather than while the container compiles: the two are\n     * compared ignoring a trailing slash, and what a provider verifies an audience against is the\n     * spelling it announces itself.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getPriority",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "int",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createAuthenticator",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProviderId",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createListeners",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": [
+                [
+                    "PRIORITY",
+                    [
+                        "int",
+                        -25
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\Factory\\RememberMeFactory",
@@ -19571,6 +21911,96 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\OidcFactory",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/DependencyInjection/Security/UserProvider/OidcFactory.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\UserProviderFactoryInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * OidcFactory creates services for the OIDC user provider.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "create",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "config",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getKey",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "addConfiguration",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "builder",
+                            "type": "Symfony\\Component\\Config\\Definition\\Builder\\NodeDefinition",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\DependencyInjection\\Security\\UserProvider\\UserProviderFactoryInterface",
             "kind": "interface",
             "internal": false,
@@ -19688,17 +22118,8 @@
                             "attributes": []
                         },
                         {
-                            "name": "dispatcher",
-                            "type": "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        },
-                        {
                             "name": "logoutUrlGenerator",
-                            "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                            "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator|Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -19707,7 +22128,7 @@
                         }
                     ],
                     "return": null,
-                    "doc": null,
+                    "doc": "/**\n     * @param LogoutUrlGenerator $logoutUrlGenerator Passing the removed \"EventDispatcherInterface $dispatcher\" as 2nd argument (pre-8.2 signature) is deprecated since Symfony 8.2\n     */",
                     "attributes": []
                 },
                 {
@@ -19833,6 +22254,37 @@
                             [
                                 [
                                     "string",
+                                    "a2VybmVsLmV4Y2VwdGlvbg=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "b25LZXJuZWxFeGNlcHRpb24="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "int",
+                                                1
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
                                     "a2VybmVsLmZpbmlzaF9yZXF1ZXN0"
                                 ],
                                 [
@@ -19853,20 +22305,20 @@
             ],
             "properties": [
                 {
-                    "name": "map",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
-                    "attributes": [],
-                    "default": null
-                },
-                {
                     "name": "logoutUrlGenerator",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "map",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -20065,7 +22517,7 @@
                         }
                     ],
                     "return": "Symfony\\Component\\Security\\Http\\LoginLink\\LoginLinkDetails",
-                    "doc": null,
+                    "doc": "/**\n     * @param array<string, \\Stringable|scalar> $parameters A list of additional query string parameters that should be part of the login link URL\n     */",
                     "attributes": []
                 },
                 {
@@ -20481,6 +22933,291 @@
             "constants": []
         },
         {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\OidcLoginRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/OidcLoginRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Registers a route for each oidc_login firewall callback path, so the provider's\n * redirect lands on a matched route and is handled by the firewall instead of\n * returning a 404 from the router, a route for each start path, which redirects\n * to the provider so that e.g. a login page can link to it, and a route for each\n * back-channel logout path, where the provider pushes its logout tokens.\n *\n * @author Mathieu Santostefano <msantostefano@proton.me>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "callbackUris",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "callbackUrisParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "startPaths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "startPathsParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "backChannelLogoutPaths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "backChannelLogoutPathsParameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, string> $callbackUris                        Callback URIs indexed by the corresponding firewall name\n     * @param string                $callbackUrisParameterName           Name of the container parameter containing {@see $callbackUris} value\n     * @param array<string, string> $startPaths                          Start paths indexed by the corresponding firewall name\n     * @param string                $startPathsParameterName             Name of the container parameter containing {@see $startPaths} value\n     * @param array<string, string> $backChannelLogoutPaths              Back-channel logout paths indexed by the corresponding firewall name\n     * @param string                $backChannelLogoutPathsParameterName Name of the container parameter containing {@see $backChannelLogoutPaths} value\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "callbackUris",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "callbackUrisParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "startPaths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "startPathsParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "backChannelLogoutPaths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "backChannelLogoutPathsParameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\ProtectedResourceMetadataRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/ProtectedResourceMetadataRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Registers a route serving the RFC 9728 protected resource metadata document of each\n * \"access_token\" firewall that configures one, at the well-known path derived from its\n * resource identifier.\n *\n * @author Florent Morselli <florent.morselli@spomky-labs.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "paths",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "parameterName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param array<string, string> $paths         Well-known paths indexed by the corresponding firewall name\n     * @param string                $parameterName Name of the container parameter containing {@see $paths} value\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "paths",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "array",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "parameterName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Routing\\SecurityRouteLoader",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Routing/SecurityRouteLoader.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * Loads the routes that the firewalls declare, such as their logout paths.\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "loaders",
+                            "type": "iterable",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param iterable<callable(): RouteCollection> $loaders\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "__invoke",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "Symfony\\Component\\Routing\\RouteCollection",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "loaders",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "iterable",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
             "name": "Symfony\\Bundle\\SecurityBundle\\Security",
             "kind": "class",
             "internal": false,
@@ -20490,10 +23227,11 @@
             "parent": null,
             "interfaces": [
                 "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
+                "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface",
                 "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface"
             ],
             "traits": [],
-            "doc": "/**\n * Helper class for commonly-needed security tasks.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n * @author Robin Chalas <robin.chalas@gmail.com>\n * @author Arnaud Frézet <arnaud@larriereguichet.fr>\n *\n * @final\n */",
+            "doc": "/**\n * Returns the current user and token, checks permissions, and logs users in and out.\n *\n * @author Ryan Weaver <ryan@symfonycasts.com>\n * @author Robin Chalas <robin.chalas@gmail.com>\n * @author Arnaud Frézet <arnaud@larriereguichet.fr>\n *\n * @final\n */",
             "attributes": [],
             "methods": [
                 {
@@ -20624,7 +23362,7 @@
                     "parameters": [
                         {
                             "name": "user",
-                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -20664,7 +23402,7 @@
                         }
                     ],
                     "return": "bool",
-                    "doc": "/**\n     * Checks if the attribute is granted against the user and optionally supplied subject.\n     *\n     * This should be used over isGranted() when checking permissions against a user that is not currently logged in or while in a CLI context.\n     */",
+                    "doc": "/**\n     * Checks if the attribute is granted against the user and optionally supplied subject.\n     *\n     * This should be used over isGranted() when checking permissions against a user that is not currently logged in or while in a CLI context.\n     * A null user means a guest: the attribute is voted on with no user and no roles.\n     */",
                     "attributes": []
                 },
                 {
@@ -20676,7 +23414,7 @@
                     "parameters": [
                         {
                             "name": "user",
-                            "type": "Symfony\\Component\\Security\\Core\\User\\UserInterface",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserInterface",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -21763,7 +24501,29 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "ATTRIBUTE_FIREWALL",
+                    [
+                        "string",
+                        "X2ZpcmV3YWxs"
+                    ]
+                ],
+                [
+                    "ATTRIBUTE_FIREWALL_CONTEXT",
+                    [
+                        "string",
+                        "X2ZpcmV3YWxsX2NvbnRleHQ="
+                    ]
+                ],
+                [
+                    "FIREWALL_CONTEXT_PREFIX",
+                    [
+                        "string",
+                        "c2VjdXJpdHkuZmlyZXdhbGwubWFwLmNvbnRleHQu"
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Bundle\\SecurityBundle\\Security\\LazyFirewallContext",
@@ -21912,6 +24672,290 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Bundle\\SecurityBundle\\Security\\TestBrowserAccessTokenAuthenticator",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/security-bundle/Security/TestBrowserAccessTokenAuthenticator.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface",
+                "Symfony\\Component\\Security\\Http\\EntryPoint\\FallbackAuthenticationEntryPointInterface",
+                "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Authenticates the user of KernelBrowser::loginUser() on a stateless firewall that uses the \"access_token\" authenticator.\n *\n * A stateless firewall doesn't read the session, so the test client sends its token with each request, in a request attribute.\n * Only code that runs in the same process can set this attribute.\n * The user is loaded like for a real access token, and the token attributes given to loginUser() are added to the authenticated token.\n * When the request contains its own access token, the decorated authenticator handles it.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n *\n * @internal\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "authenticator",
+                            "type": "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface&Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "userProvider",
+                            "type": "?Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "supports",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "authenticate",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "createToken",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "passport",
+                            "type": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onAuthenticationSuccess",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "token",
+                            "type": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firewallName",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "onAuthenticationFailure",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "exception",
+                            "type": "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "start",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "authException",
+                            "type": "?Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+                            "default": [
+                                "null"
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getTestToken",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "request",
+                            "type": "Symfony\\Component\\HttpFoundation\\Request",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "authenticator",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "Symfony\\Component\\Security\\Http\\Authenticator\\AuthenticatorInterface&Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "firewallName",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "userProvider",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "?Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
                     "attributes": [],
                     "default": null
                 }
@@ -59229,7 +62273,7 @@
                                             ],
                                             [
                                                 "string",
-                                                "cHJlQ2hlY2tDcmVkZW50aWFscw=="
+                                                "Y2hlY2tQYXNzcG9ydA=="
                                             ]
                                         ],
                                         [
@@ -59239,38 +62283,7 @@
                                             ],
                                             [
                                                 "int",
-                                                256
-                                            ]
-                                        ]
-                                    ]
-                                ]
-                            ],
-                            [
-                                [
-                                    "string",
-                                    "U3ltZm9ueVxDb21wb25lbnRcU2VjdXJpdHlcQ29yZVxFdmVudFxBdXRoZW50aWNhdGlvblN1Y2Nlc3NFdmVudA=="
-                                ],
-                                [
-                                    "array",
-                                    [
-                                        [
-                                            [
-                                                "int",
-                                                0
-                                            ],
-                                            [
-                                                "string",
-                                                "cG9zdENoZWNrQ3JlZGVudGlhbHM="
-                                            ]
-                                        ],
-                                        [
-                                            [
-                                                "int",
-                                                1
-                                            ],
-                                            [
-                                                "int",
-                                                256
+                                                257
                                             ]
                                         ]
                                     ]
@@ -60160,6 +63173,280 @@
                 }
             ],
             "properties": [],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/expression-language/ConstantFunctionProvider.php",
+            "abstract": false,
+            "final": true,
+            "parent": null,
+            "interfaces": [
+                "Symfony\\Component\\ExpressionLanguage\\ExpressionFunctionProviderInterface"
+            ],
+            "traits": [],
+            "doc": "/**\n * Provides the constant() and enum() functions, restricted to a list of allowed constants.\n *\n * Each entry is a constant name, such as \"PHP_EOL\" or \"App\\Security\\Roles::ROLE_ADMIN\", in which \"*\" matches any sequence of characters except \"::\".\n * For example, \"App\\Security\\Roles::ROLE_*\" allows the constants of that class whose name starts with \"ROLE_\", and \"App\\Enum\\*::*\" allows the cases of every enum in that namespace and in its sub-namespaces.\n * Names are matched case-sensitively, and \"self::\", \"static::\" and \"parent::\" are never allowed since they resolve against the scope the expression runs in.\n *\n * @author Nicolas Grekas <p@tchwork.com>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "allowedConstants",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param string[] $allowedConstants\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getFunctions",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getConstant",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "regexp",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "getEnumCase",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "regexp",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "UnitEnum",
+                    "doc": "/**\n     * @internal\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compileConstant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluateConstant",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "compileEnum",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "evaluateEnum",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "arguments",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "UnitEnum",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "parseStringLiteral",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "code",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the value of a string literal generated by Compiler::string(), or null for any other code.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "compileNotAllowed",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "kind",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                }
+            ],
+            "properties": [
+                {
+                    "name": "regexp",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {

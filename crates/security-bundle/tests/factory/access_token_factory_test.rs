@@ -30,12 +30,17 @@ use symfony_security_bundle::dependency_injection::security::factory::{
 use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
 use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
 use symfony_security_http::access_token::oidc::jose::AlgorithmManager;
+use symfony_config::definition::Processor;
+
+use crate::definitions::{
+    Failure, INVALID_CONFIGURATION_EXCEPTION, assert_fails, at, create as create_authenticator, definition, has, id, item, maybe, union,
+};
 
 const JWKSET: &str = r#"{"keys":[{"kty":"EC","crv":"P-256","x":"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars","y":"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY","d":"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0"},{"kty":"EC","crv":"P-256","x":"0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4","y":"KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo","d":"iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220"}]}"#;
 
 const USER_INFO_URI: &str = "https://www.example.com/realms/demo/protocol/openid-connect/userinfo";
 
-/// `new ContainerBuilder()`, with the classes of the test's packages.
+/// `createContainerBuilder()`, with the classes of the test's packages.
 fn container() -> ContainerBuilder {
     let mut classes = ClassRegistry::new();
     classes
@@ -45,6 +50,21 @@ fn container() -> ContainerBuilder {
         .add_class(ClassMetadata::class(OIDC_TOKEN_GENERATE_COMMAND));
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(classes));
+    container
+        .set_parameter(
+            "security.access_token.resource_metadata_paths",
+            PhpArray::new(),
+        )
+        .unwrap();
+    container
+        .register(
+            "security.authenticator.access_token.protected_resource_metadata_controller",
+            Some(
+                "Symfony\\Bundle\\SecurityBundle\\Controller\\ProtectedResourceMetadataController",
+            ),
+        )
+        .unwrap()
+        .set_arguments(php_array![PhpArray::new()]);
     container
 }
 
@@ -161,6 +181,7 @@ fn oidc_config(extra: &PhpArray) -> PhpArray {
         "algorithms" => php_array!["RS256", "ES256"],
         "issuers" => php_array!["https://www.example.com"],
         "audience" => "audience",
+        "enforce_at_jwt_type" => false,
     ];
     for (key, value) in extra.iter() {
         oidc.insert(key.clone(), value.clone());
@@ -295,20 +316,6 @@ fn testInvalidOidcTokenHandlerConfigurationKeyMissing() {
 }
 
 #[test]
-fn testInvalidOidcTokenHandlerConfigurationMissingAlgorithmParameters() {
-    assert_invalid(
-        php_array![
-            "token_handler" => php_array!["oidc" => php_array![
-                "issuers" => php_array!["https://www.example.com"],
-                "audience" => "audience",
-                "keyset" => "keyset",
-            ]],
-        ],
-        "The child config \"algorithms\" under \"access_token.token_handler.oidc\" must be configured: Algorithms used to sign the token.",
-    );
-}
-
-#[test]
 fn testInvalidOidcTokenHandlerConfigurationMissingEncryptionKeyset() {
     assert_invalid(
         oidc_config(&php_array![
@@ -402,6 +409,8 @@ fn testOidcTokenHandlerConfigurationWithMultipleAlgorithms() {
             "index_2" => "audience",
             "index_3" => php_array!["https://www.example.com"],
             "index_4" => "sub",
+            "index_7" => 0,
+            "index_8" => false,
         ],
     );
 }
@@ -434,6 +443,8 @@ fn assert_discovery(container: &ContainerBuilder, base_uris: &[&str]) {
             "index_2" => "audience",
             "index_3" => php_array!["https://www.example.com"],
             "index_4" => "sub",
+            "index_7" => 0,
+            "index_8" => false,
         ],
     );
     let clients = PhpArray::list(base_uris.iter().map(|uri| {
@@ -714,4 +725,1785 @@ fn testOidcTokenGeneratorCommandWithNoTokenHandler() {
     ]);
 
     assert!(!container.has_definition("security.access_token_handler.oidc.command.generate"));
+}
+
+/// `processConfig($config, $factory)`, with what it throws.
+fn process(config: PhpArray, factory: &AccessTokenFactory) -> Result<PhpArray, Failure> {
+    crate::definitions::process(factory, "access_token", config)
+}
+
+#[test]
+fn testOidcTokenHandlerConfigurationDefaultsToRs256() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => "audience",
+                "keyset" => "keyset",
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    assert_eq!(
+        at(
+            &at(&item(&finalized_config, "token_handler"), "oidc"),
+            "algorithms"
+        ),
+        Value::Array(php_array!["RS256"])
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerConfigurationWithSeveralAudiences() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => true,
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => php_array!["https://api.example.com", "https://admin.example.com"],
+                "keyset" => "{\"keys\":[]}",
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::Array(php_array![
+            "https://api.example.com",
+            "https://admin.example.com"
+        ])
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerDiscoveryCachesInTheDiscoveryPoolByDefault() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "discovery" => php_array!["base_uri" => "https://www.example.com/realms/demo/"],
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    let factory = factory();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &process(config, &factory).unwrap(),
+        "userprovider",
+    )
+    .unwrap();
+    let call = item(
+        &container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .method_calls(),
+        0,
+    );
+    let (method, arguments) = (at(&call, 0), at(&call, 1));
+    assert_eq!(method, Value::from("enableDiscovery"));
+    assert_eq!(id(&at(&arguments, 0)), "cache.security.discovery");
+}
+
+#[test]
+fn testOidcTokenHandlerDiscoveryLeavesTheIssuersToTheDiscoveryDocumentsByDefault() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "discovery" => php_array![
+                    "base_uri" => "https://www.example.com/realms/demo/",
+                    "check_issuer" => true,
+                ],
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    let factory = factory();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &process(config, &factory).unwrap(),
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(3)
+            .unwrap(),
+        Value::Array(PhpArray::new())
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerRequiresIssuersWithoutDiscovery() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "keyset" => "keyset",
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    assert_fails(
+        || {
+            process(config, &factory())?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "Invalid configuration for path ",
+            "\"access_token.token_handler.oidc\": You must set \"issuers\" ",
+            "when \"discovery\" is not set."
+        ),
+    );
+}
+
+#[rstest]
+#[case::omitted(PhpArray::new(), php_array![
+    0 => "https://my-idp.example.com/",
+    1 => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::disabled(php_array!["check_issuer" => false], php_array![
+    0 => "https://my-idp.example.com/",
+    1 => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::is_null(php_array!["check_issuer" => Value::Null], php_array![
+    0 => "https://my-idp.example.com/",
+    1 => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::enabled(php_array!["check_issuer" => true], php_array![
+    "https://my-idp.example.com/" => "https://my-idp.example.com/",
+    "https://login.microsoftonline.com/tenant-id/" => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::a_map(php_array![
+    "check_issuer" => php_array![
+        "https://login.microsoftonline.com/tenant-id/" => "https://sts.windows.net/tenant-id/",
+    ],
+], php_array![
+    "https://my-idp.example.com/" => "https://my-idp.example.com/",
+    "https://sts.windows.net/tenant-id/" => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::a_map_keyed_by_a_url_with_a_dash(php_array![
+    "check_issuer" => php_array!["https://my-idp.example.com/" => "https://issuer.example.com"],
+], php_array![
+    "https://issuer.example.com" => "https://my-idp.example.com/",
+    "https://login.microsoftonline.com/tenant-id/" => "https://login.microsoftonline.com/tenant-id/",
+])]
+#[case::an_empty_map(php_array!["check_issuer" => PhpArray::new()], php_array![
+    "https://my-idp.example.com/" => "https://my-idp.example.com/",
+    "https://login.microsoftonline.com/tenant-id/" => "https://login.microsoftonline.com/tenant-id/",
+])]
+fn testOidcTokenHandlerDiscoveryKeysTheClientsByTheIssuerTheyMustAnnounce(
+    #[case] discovery: PhpArray,
+    #[case] expected_base_uris: PhpArray,
+) {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "discovery" => union(discovery, &php_array![
+                    "base_uri" => php_array![
+                        "https://my-idp.example.com/",
+                        "https://login.microsoftonline.com/tenant-id/",
+                    ],
+                    "cache" => php_array!["id" => "oidc_cache"],
+                ]),
+                "issuers" => php_array!["https://my-idp.example.com/", "https://sts.windows.net/tenant-id/"],
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    let factory = factory();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &process(config, &factory).unwrap(),
+        "userprovider",
+    )
+    .unwrap();
+    let method_calls = container
+        .get_definition("security.access_token_handler.firewall1")
+        .unwrap()
+        .method_calls();
+    assert_eq!(
+        at(&item(&method_calls, 0), 0),
+        Value::from("enableDiscovery")
+    );
+    let mut base_uris = PhpArray::new();
+    for (issuer, client) in at(&at(&item(&method_calls, 0), 1), 1).as_array().unwrap() {
+        base_uris.insert(
+            issuer.clone(),
+            at(&definition(client).argument(0).unwrap(), "base_uri"),
+        );
+    }
+    assert_eq!(base_uris, expected_base_uris);
+}
+
+#[test]
+fn testOidcTokenHandlerDiscoveryIssuerChecksAreMergedByBaseUri() {
+    let node_definition =
+        symfony_config::definition::builder::ArrayNodeDefinition::new("access_token");
+    factory().add_configuration(&node_definition).unwrap();
+    let config = Processor.process(&node_definition.get_node(false).unwrap(), &php_array![
+    php_array!["token_handler" => php_array!["oidc" => php_array![
+        "enforce_at_jwt_type" => false,
+        "discovery" => php_array![
+            "base_uri" => php_array!["https://my-idp.example.com/", "https://login.microsoftonline.com/tenant-id/"],
+            "cache" => php_array!["id" => "oidc_cache"],
+            "check_issuer" => php_array!["https://my-idp.example.com/" => "https://issuer.example.com"],
+        ],
+        "issuers" => php_array!["https://issuer.example.com", "https://sts.windows.net/tenant-id/"],
+        "audience" => "audience",
+    ]]],
+    php_array!["token_handler" => php_array!["oidc" => php_array![
+        "discovery" => php_array![
+            "check_issuer" => php_array!["https://login.microsoftonline.com/tenant-id/" => "https://sts.windows.net/tenant-id/"],
+        ],
+    ]]],
+]).unwrap();
+    assert_eq!(
+        at(
+            &at(&at(&item(&config, "token_handler"), "oidc"), "discovery"),
+            "check_issuer"
+        ),
+        Value::Array(php_array![
+            "https://my-idp.example.com/" => "https://issuer.example.com",
+            "https://login.microsoftonline.com/tenant-id/" => "https://sts.windows.net/tenant-id/",
+        ])
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerDiscoveryRejectsAnIssuerCheckForAnotherUri() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "discovery" => php_array![
+                    "base_uri" => "https://login.microsoftonline.com/tenant-id/",
+                    "cache" => php_array!["id" => "oidc_cache"],
+                    "check_issuer" => php_array![
+                        "https://login.microsoftonline.com/other-tenant-id/" => "https://sts.windows.net/tenant-id/",
+                    ],
+                ],
+                "issuers" => php_array!["https://sts.windows.net/tenant-id/"],
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    assert_fails(
+        || {
+            process(config, &factory())?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "Invalid configuration for path ",
+            "\"access_token.token_handler.oidc.discovery\": The ",
+            "\"check_issuer\" option lists ",
+            "\"https://login.microsoftonline.com/other-tenant-id/\", which ",
+            "is not a \"base_uri\"."
+        ),
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerDiscoveryRejectsAnIssuerExpectedFromSeveralBaseUris() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "discovery" => php_array![
+                    "base_uri" => php_array!["https://my-idp.example.com/", "https://my-idp.example.com/v2/"],
+                    "cache" => php_array!["id" => "oidc_cache"],
+                    "check_issuer" => php_array!["https://my-idp.example.com/v2/" => "https://my-idp.example.com"],
+                ],
+                "issuers" => php_array!["https://my-idp.example.com/"],
+                "audience" => "audience",
+            ],
+        ],
+    ];
+    assert_fails(
+        || {
+            process(config, &factory())?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "Invalid configuration for path ",
+            "\"access_token.token_handler.oidc.discovery\": The ",
+            "\"check_issuer\" option expects the issuer ",
+            "\"https://my-idp.example.com\" from more than one \"base_uri\"."
+        ),
+    );
+}
+
+#[test]
+fn testOidcUserInfoTokenHandlerDiscoveryCachesInTheDiscoveryPoolByDefault() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc_user_info" => php_array![
+                "discovery" => PhpArray::new(),
+                "base_uri" => "https://www.example.com/realms/demo/",
+            ],
+        ],
+    ];
+    let factory = factory();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &process(config, &factory).unwrap(),
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        norm(&Value::Array(
+            container
+                .get_definition("security.access_token_handler.firewall1")
+                .unwrap()
+                .method_calls()
+        )),
+        norm(&Value::Array(php_array![php_array![
+            "enableDiscovery",
+            php_array![
+                Value::from(Reference::new("cache.security.discovery")),
+                "security.access_token_handler.firewall1.oidc_configuration",
+            ],
+        ],]))
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithAScopedClient() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "http_client" => "oauth2.introspection",
+                "audience" => "https://api.example.com",
+                "issuer" => "https://www.example.com",
+                "claim" => "username",
+                "allowed_time_drift" => 5,
+                "cache" => php_array!["id" => "oauth2_cache"],
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    let definition = container
+        .get_definition("security.access_token_handler.firewall1")
+        .unwrap();
+    assert_eq!(
+        norm(&Value::Array(definition.arguments())),
+        norm(&Value::Array(php_array![
+            "index_0" => Value::from(Reference::new("oauth2.introspection")),
+            "index_2" => "https://api.example.com",
+            "index_3" => "https://www.example.com",
+            "index_4" => "username",
+            "index_6" => 5,
+        ]))
+    );
+    assert_eq!(
+        norm(&Value::Array(definition.method_calls())),
+        norm(&Value::Array(php_array![php_array![
+            "enableCache",
+            php_array![
+                Value::from(Reference::new("oauth2_cache")),
+                "security.access_token_handler.firewall1.introspection.",
+                60,
+            ],
+        ],]))
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithSeveralAudiences() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "audience" => php_array!["https://api.example.com", "https://admin.example.com"],
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::Array(php_array![
+            "https://api.example.com",
+            "https://admin.example.com"
+        ])
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithASignedResponse() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "audience" => "https://api.example.com",
+                "issuer" => "https://www.example.com",
+                "response_signature" => php_array![
+                    "enabled" => true,
+                    "algorithms" => php_array!["RS256"],
+                    "keyset" => "{\"keys\":[]}",
+                ],
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        norm(&Value::Array(
+            container
+                .get_definition("security.access_token_handler.firewall1")
+                .unwrap()
+                .method_calls()
+        )),
+        norm(&Value::Array(php_array![php_array![
+            "enableSignedResponse",
+            php_array![
+                Value::from(
+                    Definition::child("security.access_token_handler.oidc.signature")
+                        .replace_argument(0, php_array!["RS256"])
+                        .unwrap()
+                ),
+                Value::from(
+                    Definition::child("security.access_token_handler.oidc.jwkset")
+                        .replace_argument(0, "{\"keys\":[]}")
+                        .unwrap()
+                ),
+                true,
+            ],
+        ],]))
+    );
+    assert!(
+        !container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .tags()
+            .contains_key(&Key::from("kernel.reset"))
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithASignedResponseDiscovery() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "audience" => "https://api.example.com",
+                "issuer" => "https://www.example.com",
+                "response_signature" => php_array!["discovery" => true],
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    let call = item(
+        &container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .method_calls(),
+        1,
+    );
+    let (method, arguments) = (at(&call, 0), at(&call, 1));
+    assert_eq!(method, Value::from("enableSignedResponseDiscovery"));
+    assert_eq!(id(&at(&arguments, 0)), "cache.security.discovery");
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .tag("kernel.reset"),
+        php_array![php_array!["method" => "reset", "on_invalid" => "ignore"]]
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithASignedResponseDisabled() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array!["http_client" => "oauth2.client", "response_signature" => false],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .method_calls(),
+        PhpArray::new()
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationSignedResponseDefaultsToRs256() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "http_client" => "oauth2.client",
+                "issuer" => "https://authorization-server.example.com/",
+                "audience" => "https://api.example.com",
+                "response_signature" => php_array!["enabled" => true, "keyset" => "{\"keys\":[]}"],
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    assert_eq!(
+        at(
+            &at(
+                &at(&item(&finalized_config, "token_handler"), "oauth2"),
+                "response_signature"
+            ),
+            "algorithms"
+        ),
+        Value::Array(php_array!["RS256"])
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithASignedResponseAndNoIssuer() {
+    let config = php_array![
+        "token_handler" => php_array![
+            "oauth2" => php_array![
+                "audience" => "https://api.example.com",
+                "response_signature" => php_array![
+                    "enabled" => true,
+                    "algorithms" => php_array!["RS256"],
+                    "keyset" => "{\"keys\":[]}",
+                ],
+            ],
+        ],
+    ];
+    assert_fails(
+        || {
+            process(config, &factory())?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "The \"issuer\" and \"audience\" options of the \"oauth2\" token ",
+            "handler are required when \"response_signature\" is enabled: ",
+            "RFC 9701 §5 makes \"iss\" and \"aud\" mandatory claims of the ",
+            "response."
+        ),
+    );
+}
+
+#[test]
+fn testOAuth2TokenHandlerConfigurationWithAClientAsAString() {
+    let mut container = container();
+    let config = php_array!["token_handler" => php_array!["oauth2" => "oauth2.introspection"]];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        id(&container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(0)
+            .unwrap()),
+        "oauth2.introspection"
+    );
+}
+
+#[test]
+fn testTheTokensOfAFirewallAreBearerTokensByDefault() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array!["token_handler" => "in_memory_token_handler_service_id"],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert!(
+        container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(7)
+            .unwrap()
+            .is_null()
+    );
+    assert!(
+        !container
+            .has_definition("security.authenticator.access_token.sender_constraint.dpop.firewall1")
+    );
+    assert_eq!(
+        id(&container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(1)
+            .unwrap()),
+        "security.access_token_extractor.header"
+    );
+}
+
+#[test]
+fn testDpopBindsTheTokensOfTheFirewallToTheKeyOfTheirProof() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "dpop" => true,
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let sender_constraint_id =
+        "security.authenticator.access_token.sender_constraint.dpop.firewall1";
+    assert_eq!(
+        id(&container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(7)
+            .unwrap()),
+        sender_constraint_id
+    );
+    let sender_constraint = container.get_definition(sender_constraint_id).unwrap();
+    assert_eq!(
+        definition(&sender_constraint.argument(0).unwrap())
+            .argument(0)
+            .unwrap(),
+        Value::Array(php_array!["ES256", "RS256"])
+    );
+    assert_eq!(
+        id(&sender_constraint.argument(1).unwrap()),
+        "cache.security"
+    );
+    assert_eq!(sender_constraint.argument(3).unwrap(), Value::from(60));
+    assert_eq!(sender_constraint.argument(4).unwrap(), Value::from(5));
+    // the same constraint names the scheme of the 403 a missing scope is answered with
+    assert_eq!(
+        id(&container
+            .get_definition("security.fallback_access_denied_handler.firewall1")
+            .unwrap()
+            .argument(3)
+            .unwrap()),
+        sender_constraint_id
+    );
+}
+
+/// A token handler reading nothing of the access token never hands over a "cnf" claim, so a bound
+/// token cannot be recognized for one and every request would be refused.
+#[rstest]
+#[case::the_claims_of_the_user_the_provider_answers(php_array![
+    "oidc_user_info" => php_array![
+        "base_uri" => "https://www.example.com/userinfo",
+        "client" => "oidc.client",
+    ],
+], "oidc_user_info")]
+#[case::the_ticket_a_cas_server_validates(php_array![
+    "cas" => php_array!["validation_url" => "https://www.example.com/cas/validate"],
+], "cas")]
+fn testDpopIsRefusedWithATokenHandlerThatReadsNothingOfTheToken(
+    #[case] token_handler: PhpArray,
+    #[case] key: &str,
+) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array!["token_handler" => token_handler, "dpop" => true],
+        &factory,
+    )
+    .unwrap();
+    assert_fails(
+        || {
+            create_authenticator(
+                &factory,
+                &mut container,
+                "firewall1",
+                &config,
+                "userprovider",
+            )?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        &format!(
+            "The \"dpop\" option of the \"firewall1\" firewall cannot be used with the \"{key}\" token handler"
+        ),
+    );
+}
+
+/// The two handlers that read the claims of the token itself, the "cnf" of a bound one among them.
+#[rstest]
+#[case::the_signed_token_itself(php_array![
+    "oidc" => php_array![
+        "algorithms" => php_array!["ES256"],
+        "issuers" => php_array!["https://www.example.com"],
+        "audience" => "audience",
+        "keyset" => "keyset",
+        "enforce_at_jwt_type" => true,
+    ],
+])]
+#[case::the_introspection_response(php_array!["oauth2" => true])]
+fn testDpopIsAcceptedWithATokenHandlerReadingTheToken(#[case] token_handler: PhpArray) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array!["token_handler" => token_handler, "dpop" => true],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert!(
+        container
+            .has_definition("security.authenticator.access_token.sender_constraint.dpop.firewall1")
+    );
+}
+
+#[test]
+fn testADpopBoundTokenIsReadFromTheSchemeItIsPresentedUnder() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "dpop" => true,
+            "resource_metadata" => php_array!["resource" => "https://api.example.com"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        id(&container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(1)
+            .unwrap()),
+        "security.access_token_extractor.dpop_header"
+    );
+    // RFC 9728, Section 2: the method is where the token travels, which the scheme does not change
+    assert_eq!(
+        at(
+            &at(
+                &container
+                    .get_definition(
+                        "security.authenticator.access_token.protected_resource_metadata_controller"
+                    )
+                    .unwrap()
+                    .argument(0)
+                    .unwrap(),
+                "firewall1"
+            ),
+            "bearer_methods_supported"
+        ),
+        Value::Array(php_array!["header"])
+    );
+}
+
+#[test]
+fn testTheResourceMetadataOfADpopFirewallAnnouncesThatItRequiresBoundTokens() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "dpop" => php_array!["algorithms" => php_array!["ES256", "PS256"]],
+            "resource_metadata" => php_array!["resource" => "https://api.example.com"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert_eq!(
+        at(&metadata, "dpop_signing_alg_values_supported"),
+        Value::Array(php_array!["ES256", "PS256"])
+    );
+    assert_eq!(
+        at(&metadata, "dpop_bound_access_tokens_required"),
+        Value::Bool(true)
+    );
+}
+
+#[test]
+fn testTheResourceMetadataOfABearerFirewallSaysNothingOfDpop() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "resource_metadata" => php_array!["resource" => "https://api.example.com"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert!(!has(&metadata, "dpop_signing_alg_values_supported"));
+    assert!(!has(&metadata, "dpop_bound_access_tokens_required"));
+}
+
+#[test]
+fn testNoResourceMetadataIsServedByDefault() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array!["token_handler" => "in_memory_token_handler_service_id"],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert!(
+        container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(6)
+            .unwrap()
+            .is_null()
+    );
+    assert_eq!(
+        container
+            .get_parameter("security.access_token.resource_metadata_paths")
+            .unwrap(),
+        Value::Array(PhpArray::new())
+    );
+    assert_eq!(
+        container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller"
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        Value::Array(PhpArray::new())
+    );
+}
+
+#[test]
+fn testResourceMetadataIsServedAtTheWellKnownPath() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "resource_metadata" => php_array![
+                "authorization_servers" => "https://accounts.example.com",
+                "scopes_supported" => php_array!["profile", "email"],
+                "resource_name" => "My API",
+            ],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    // without a "resource", the URL can only be resolved against the incoming request
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(6)
+            .unwrap(),
+        Value::from("/.well-known/oauth-protected-resource")
+    );
+    assert_eq!(
+        container
+            .get_parameter("security.access_token.resource_metadata_paths")
+            .unwrap(),
+        Value::Array(php_array!["firewall1" => "/.well-known/oauth-protected-resource"])
+    );
+    assert_eq!(
+        container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller"
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        Value::Array(php_array![
+            "firewall1" => php_array![
+                "authorization_servers" => php_array!["https://accounts.example.com"],
+                "scopes_supported" => php_array!["profile", "email"],
+                "bearer_methods_supported" => php_array!["header"],
+                "resource_name" => "My API",
+            ],
+        ])
+    );
+}
+
+#[test]
+fn testTheResourcePathIsInsertedAfterTheWellKnownPath() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "resource_metadata" => php_array!["resource" => "https://api.example.com:8443/v1/"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(6)
+            .unwrap(),
+        Value::from("https://api.example.com:8443/.well-known/oauth-protected-resource/v1")
+    );
+    assert_eq!(
+        container
+            .get_parameter("security.access_token.resource_metadata_paths")
+            .unwrap(),
+        Value::Array(php_array!["firewall1" => "/.well-known/oauth-protected-resource/v1"])
+    );
+    assert_eq!(
+        container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller"
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        Value::Array(php_array![
+            "firewall1" => php_array![
+                "resource" => "https://api.example.com:8443/v1/",
+                "bearer_methods_supported" => php_array!["header"],
+            ],
+        ])
+    );
+}
+
+#[rstest]
+#[case::aliases(php_array!["header", "request_body", "query_string"], php_array!["header", "body", "query"])]
+#[case::service_ids(php_array!["security.access_token_extractor.query_string"], php_array!["query"])]
+#[case::the_same_method_twice(php_array!["header", "security.access_token_extractor.header"], php_array!["header"])]
+#[case::a_custom_extractor_names_no_method(php_array!["custom_extractor_service_id"], PhpArray::new())]
+#[case::a_custom_extractor_next_to_a_known_one(php_array!["custom_extractor_service_id", "header"], php_array!["header"])]
+fn testBearerMethodsAreDeducedFromTheTokenExtractors(
+    #[case] extractors: PhpArray,
+    #[case] expected: PhpArray,
+) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "token_extractors" => extractors,
+            "resource_metadata" => PhpArray::new(),
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert_eq!(
+        maybe(&metadata, "bearer_methods_supported")
+            .unwrap_or_else(|| Value::Array(PhpArray::new())),
+        Value::Array(expected)
+    );
+}
+
+#[test]
+fn testConfiguredBearerMethodsWinOverTheDeducedOnes() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "token_extractors" => php_array!["custom_extractor_service_id"],
+            "resource_metadata" => php_array!["bearer_methods_supported" => "header"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert_eq!(
+        at(&metadata, "bearer_methods_supported"),
+        Value::Array(php_array!["header"])
+    );
+}
+
+#[rstest]
+#[case::oidc(php_array![
+    "oidc" => php_array![
+        "enforce_at_jwt_type" => false,
+        "keyset" => "keyset",
+        "audience" => "audience",
+        "issuers" => php_array!["https://accounts.example.com", "https://login.example.com"],
+    ],
+], Value::Array(php_array!["https://accounts.example.com", "https://login.example.com"]))]
+#[case::oidc_with_discovery(php_array![
+    "oidc" => php_array![
+        "enforce_at_jwt_type" => false,
+        "discovery" => php_array!["base_uri" => "https://accounts.example.com/"],
+        "audience" => "audience",
+        "issuers" => php_array!["https://accounts.example.com"],
+    ],
+], Value::Array(php_array!["https://accounts.example.com"]))]
+#[case::oidc_with_discovery_and_no_issuers(php_array![
+    "oidc" => php_array![
+        "enforce_at_jwt_type" => false,
+        "discovery" => php_array!["base_uri" => "https://accounts.example.com/"],
+        "audience" => "audience",
+    ],
+], Value::Null)]
+#[case::oauth2(php_array!["oauth2" => php_array!["issuer" => "https://accounts.example.com"]], Value::Array(php_array!["https://accounts.example.com"]))]
+#[case::oauth2_without_issuer(php_array!["oauth2" => true], Value::Null)]
+#[case::a_service(php_array!["id" => "in_memory_token_handler_service_id"], Value::Null)]
+fn testAuthorizationServersDefaultToTheIssuersOfTheTokenHandler(
+    #[case] token_handler: PhpArray,
+    #[case] expected: Value,
+) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => token_handler,
+            "resource_metadata" => PhpArray::new(),
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert_eq!(
+        maybe(&metadata, "authorization_servers").unwrap_or(Value::Null),
+        expected
+    );
+}
+
+#[test]
+fn testConfiguredAuthorizationServersWinOverTheIssuersOfTheTokenHandler() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(php_array![
+    "token_handler" => php_array!["oauth2" => php_array!["issuer" => "https://accounts.example.com"]],
+    "resource_metadata" => php_array!["authorization_servers" => "https://login.example.com"],
+], &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    let metadata = at(
+        &container
+            .get_definition(
+                "security.authenticator.access_token.protected_resource_metadata_controller",
+            )
+            .unwrap()
+            .argument(0)
+            .unwrap(),
+        "firewall1",
+    );
+    assert_eq!(
+        at(&metadata, "authorization_servers"),
+        Value::Array(php_array!["https://login.example.com"])
+    );
+}
+
+#[rstest]
+#[case::oidc(php_array![
+    "oidc" => php_array![
+        "enforce_at_jwt_type" => true,
+        "keyset" => "keyset",
+        "issuers" => php_array!["https://accounts.example.com"],
+    ],
+])]
+#[case::oauth2(php_array!["oauth2" => true])]
+#[case::oauth2_with_signed_response(php_array![
+    "oauth2" => php_array![
+        "issuer" => "https://accounts.example.com",
+        "response_signature" => php_array!["enabled" => true, "keyset" => "{\"keys\":[]}"],
+    ],
+])]
+fn testAudienceDefaultsToTheResourceOfResourceMetadata(#[case] token_handler: PhpArray) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => token_handler,
+            "resource_metadata" => php_array!["resource" => "https://api.example.com/v1"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::from("https://api.example.com/v1")
+    );
+}
+
+#[rstest]
+#[case::oidc(php_array![
+    "oidc" => php_array![
+        "enforce_at_jwt_type" => true,
+        "keyset" => "keyset",
+        "issuers" => php_array!["https://accounts.example.com"],
+        "audience" => "showcase-api",
+    ],
+])]
+#[case::oauth2(php_array!["oauth2" => php_array!["audience" => "showcase-api"]])]
+fn testConfiguredAudienceWinsOverTheResourceOfResourceMetadata(#[case] token_handler: PhpArray) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => token_handler,
+            "resource_metadata" => php_array!["resource" => "https://api.example.com/v1"],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(2)
+            .unwrap(),
+        Value::from("showcase-api")
+    );
+}
+
+#[rstest]
+#[case::no_resource_metadata(PhpArray::new())]
+#[case::resource_metadata_without_a_resource(php_array!["resource_metadata" => PhpArray::new()])]
+#[case::resource_metadata_with_a_path(php_array!["resource_metadata" => php_array!["resource" => "/v1"]])]
+fn testOidcAudienceIsRequiredWhenResourceMetadataHasNoResourceUrl(#[case] extra_config: PhpArray) {
+    assert_fails(
+        || {
+            process(
+                union(
+                    php_array![
+                        "token_handler" => php_array![
+                            "oidc" => php_array![
+                                "enforce_at_jwt_type" => true,
+                                "keyset" => "keyset",
+                                "issuers" => php_array!["https://accounts.example.com"],
+                            ],
+                        ],
+                    ],
+                    &extra_config,
+                ),
+                &factory(),
+            )?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "You must set the \"audience\" of the \"oidc\" token handler when ",
+            "the \"resource\" of \"resource_metadata\" is not a URL."
+        ),
+    );
+}
+
+#[rstest]
+#[case::no_resource_metadata(PhpArray::new())]
+#[case::resource_metadata_without_a_resource(php_array!["resource_metadata" => PhpArray::new()])]
+#[case::resource_metadata_with_a_path(php_array!["resource_metadata" => php_array!["resource" => "/v1"]])]
+fn testOAuth2SignedResponseRequiresAudienceWhenResourceMetadataHasNoResourceUrl(
+    #[case] extra_config: PhpArray,
+) {
+    assert_fails(
+        || {
+            process(
+                union(
+                    php_array![
+                        "token_handler" => php_array![
+                            "oauth2" => php_array![
+                                "issuer" => "https://accounts.example.com",
+                                "response_signature" => php_array!["enabled" => true, "keyset" => "{\"keys\":[]}"],
+                            ],
+                        ],
+                    ],
+                    &extra_config,
+                ),
+                &factory(),
+            )?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "The \"issuer\" and \"audience\" options of the \"oauth2\" token ",
+            "handler are required when \"response_signature\" is enabled: ",
+            "RFC 9701 §5 makes \"iss\" and \"aud\" mandatory claims of the ",
+            "response."
+        ),
+    );
+}
+
+#[test]
+fn testEachFirewallGetsItsOwnMetadata() {
+    let mut container = container();
+    let factory = factory();
+    for (firewall_name, resource) in [
+        ("firewall1", "https://example.com/api"),
+        ("firewall2", "https://example.com/admin"),
+    ] {
+        let config = process(
+            php_array![
+                "token_handler" => "in_memory_token_handler_service_id",
+                "resource_metadata" => php_array!["resource" => resource],
+            ],
+            &factory,
+        )
+        .unwrap();
+        create_authenticator(
+            &factory,
+            &mut container,
+            firewall_name,
+            &config,
+            "userprovider",
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        container
+            .get_parameter("security.access_token.resource_metadata_paths")
+            .unwrap(),
+        Value::Array(php_array![
+            "firewall1" => "/.well-known/oauth-protected-resource/api",
+            "firewall2" => "/.well-known/oauth-protected-resource/admin",
+        ])
+    );
+    let metadata = container
+        .get_definition(
+            "security.authenticator.access_token.protected_resource_metadata_controller",
+        )
+        .unwrap()
+        .argument(0)
+        .unwrap();
+    assert_eq!(
+        metadata
+            .as_array()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>(),
+        [Key::from("firewall1"), Key::from("firewall2")]
+    );
+}
+
+#[rstest]
+#[case::a_host_without_a_scheme("api.example.com/v1")]
+#[case::not_https("http://api.example.com")]
+#[case::a_test_domain_over_http("http://api.example.test")]
+#[case::with_a_fragment("https://api.example.com/v1#api")]
+#[case::no_url_at_all("https://api.example.com:port/v1")]
+#[case::a_path_with_a_fragment("/v1#api")]
+#[case::a_network_path_reference("//api.example.com/v1")]
+fn testInvalidResourceIdentifier(#[case] resource: &str) {
+    assert_fails(
+        || {
+            process(
+                php_array![
+                    "token_handler" => "in_memory_token_handler_service_id",
+                    "resource_metadata" => php_array!["resource" => resource],
+                ],
+                &factory(),
+            )?;
+            Ok(())
+        },
+        INVALID_CONFIGURATION_EXCEPTION,
+        concat!(
+            "The protected resource \"resource\" identifier must be an ",
+            "HTTPS URL without a fragment"
+        ),
+    );
+}
+
+#[rstest]
+#[case::https(
+    "https://api.example.com",
+    "/.well-known/oauth-protected-resource",
+    "https://api.example.com/.well-known/oauth-protected-resource"
+)]
+#[case::a_loopback_host_over_http(
+    "http://127.0.0.1:8000/api",
+    "/.well-known/oauth-protected-resource/api",
+    "http://127.0.0.1:8000/.well-known/oauth-protected-resource/api"
+)]
+#[case::a_localhost_subdomain_over_http(
+    "http://api.localhost",
+    "/.well-known/oauth-protected-resource",
+    "http://api.localhost/.well-known/oauth-protected-resource"
+)]
+#[case::with_a_query(
+    "https://api.example.com/v1?tenant=acme",
+    "/.well-known/oauth-protected-resource/v1",
+    "https://api.example.com/.well-known/oauth-protected-resource/v1?tenant=acme"
+)]
+#[case::a_path(
+    "/v1/",
+    "/.well-known/oauth-protected-resource/v1",
+    "/.well-known/oauth-protected-resource/v1"
+)]
+#[case::a_path_with_a_query(
+    "/v1?tenant=acme",
+    "/.well-known/oauth-protected-resource/v1",
+    "/.well-known/oauth-protected-resource/v1?tenant=acme"
+)]
+fn testValidResourceIdentifier(
+    #[case] resource: &str,
+    #[case] expected_path: &str,
+    #[case] expected_uri: &str,
+) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array![
+            "token_handler" => "in_memory_token_handler_service_id",
+            "resource_metadata" => php_array!["resource" => resource],
+        ],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert_eq!(
+        at(
+            &container
+                .get_parameter("security.access_token.resource_metadata_paths")
+                .unwrap(),
+            "firewall1"
+        ),
+        Value::from(expected_path)
+    );
+    assert_eq!(
+        container
+            .get_definition("security.authenticator.access_token.firewall1")
+            .unwrap()
+            .argument(6)
+            .unwrap(),
+        Value::from(expected_uri)
+    );
+}
+
+#[rstest]
+#[case::oidc(php_array![
+    "oidc" => php_array![
+        "issuers" => php_array!["https://www.example.com"],
+        "audience" => "audience",
+        "keyset" => "keyset",
+        "enforce_at_jwt_type" => true,
+    ],
+])]
+#[case::oidc_with_discovery(php_array![
+    "oidc" => php_array![
+        "issuers" => php_array!["https://www.example.com"],
+        "audience" => "audience",
+        "discovery" => php_array!["base_uri" => "https://www.example.com/realms/demo/"],
+        "enforce_at_jwt_type" => true,
+    ],
+])]
+#[case::oidc_user_info(php_array![
+    "oidc_user_info" => php_array![
+        "base_uri" => "https://www.example.com/userinfo",
+        "client" => "oidc.client",
+    ],
+])]
+#[case::oauth2(php_array!["oauth2" => true])]
+#[case::cas(php_array![
+    "cas" => php_array!["validation_url" => "https://www.example.com/cas/validate"],
+])]
+fn testBuiltInTokenHandlersAreLazy(#[case] token_handler: PhpArray) {
+    let mut container = container();
+    let factory = factory();
+    let config = process(php_array!["token_handler" => token_handler], &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .is_lazy()
+    );
+}
+
+#[test]
+fn testATokenHandlerServiceIsLeftAsDefined() {
+    let mut container = container();
+    let factory = factory();
+    let config = process(
+        php_array!["token_handler" => "in_memory_token_handler_service_id"],
+        &factory,
+    )
+    .unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &config,
+        "userprovider",
+    )
+    .unwrap();
+    assert!(
+        !container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .is_lazy()
+    );
+}
+
+#[test]
+fn testNotSettingTheAtJwtTypeEnforcementIsDeprecated() {
+    let mut container = container();
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "algorithms" => php_array!["RS256", "ES256"],
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => "audience",
+                "keyset" => "{\"keys\":[{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars\",\"y\":\"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY\",\"d\":\"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0\"}]}",
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    let ((), seen) = symfony_deprecation_contracts::collect(|| {
+        create_authenticator(
+            &factory,
+            &mut container,
+            "firewall1",
+            &finalized_config,
+            "userprovider",
+        )
+        .unwrap();
+    });
+    assert_eq!(
+        seen.iter()
+            .map(|d| String::from_utf8_lossy(&d.message).into_owned())
+            .collect::<Vec<_>>(),
+        [
+            "Since symfony/security-bundle 8.2: Not setting the \"enforce_at_jwt_type\" option of the \"oidc\" token handler is deprecated, set it explicitly; it will default to true in 9.0."
+        ]
+    );
+    assert_eq!(
+        container
+            .get_definition("security.access_token_handler.firewall1")
+            .unwrap()
+            .argument(8)
+            .unwrap(),
+        Value::Bool(false)
+    );
+}
+
+#[test]
+fn testOidcTokenHandlerConfigurationWithEnforcedAtJwtType() {
+    let mut container = container();
+    let jwkset = "{\"keys\":[{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars\",\"y\":\"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY\",\"d\":\"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0\"}]}";
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "algorithms" => php_array!["RS256", "ES256"],
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => "audience",
+                "keyset" => jwkset,
+                "enforce_at_jwt_type" => true,
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    let expected = php_array![
+        "index_0" => Value::from(Definition::child("security.access_token_handler.oidc.signature").replace_argument(0, php_array!["RS256", "ES256"]).unwrap()),
+        "index_1" => Value::from(Definition::child("security.access_token_handler.oidc.jwkset").replace_argument(0, jwkset).unwrap()),
+        "index_2" => "audience",
+        "index_3" => php_array!["https://www.example.com"],
+        "index_4" => "sub",
+        "index_7" => 0,
+        "index_8" => true,
+    ];
+    assert_arguments(&container, expected);
+}
+
+#[test]
+fn testOidcTokenHandlerConfigurationWithAllowedTimeDrift() {
+    let mut container = container();
+    let jwkset = "{\"keys\":[{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars\",\"y\":\"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY\",\"d\":\"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0\"},{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4\",\"y\":\"KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo\",\"d\":\"iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220\"}]}";
+    let config = php_array![
+        "token_handler" => php_array![
+            "oidc" => php_array![
+                "enforce_at_jwt_type" => false,
+                "algorithms" => php_array!["RS256", "ES256"],
+                "issuers" => php_array!["https://www.example.com"],
+                "audience" => "audience",
+                "keyset" => jwkset,
+                "allowed_time_drift" => 5,
+            ],
+        ],
+    ];
+    let factory = factory();
+    let finalized_config = process(config, &factory).unwrap();
+    create_authenticator(
+        &factory,
+        &mut container,
+        "firewall1",
+        &finalized_config,
+        "userprovider",
+    )
+    .unwrap();
+    let expected = php_array![
+        "index_0" => Value::from(Definition::child("security.access_token_handler.oidc.signature").replace_argument(0, php_array!["RS256", "ES256"]).unwrap()),
+        "index_1" => Value::from(Definition::child("security.access_token_handler.oidc.jwkset").replace_argument(0, jwkset).unwrap()),
+        "index_2" => "audience",
+        "index_3" => php_array!["https://www.example.com"],
+        "index_4" => "sub",
+        "index_7" => 5,
+        "index_8" => false,
+    ];
+    assert_arguments(&container, expected);
 }

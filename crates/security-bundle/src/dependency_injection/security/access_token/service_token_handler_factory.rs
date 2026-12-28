@@ -27,7 +27,8 @@ impl TokenHandlerFactoryInterface for ServiceTokenHandlerFactory {
     }
 
     fn add_configuration(&self, node: &TokenHandlerNodeBuilder) -> Result<(), ConfigError> {
-        node.scalar_node(self.get_key())?;
+        node.scalar_node(self.get_key())?
+            .resolves_at_compile_time(true);
         Ok(())
     }
 }

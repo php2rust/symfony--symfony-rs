@@ -10,7 +10,6 @@
 
 mod add_error_details_stamp;
 mod dispatch_on_failure;
-#[cfg(feature = "console")]
 mod dispatch_pcntl_signal;
 #[cfg(feature = "lock")]
 mod release_deduplication_lock_on_failure;
@@ -22,7 +21,6 @@ mod stop_worker_on_restart_signal;
 
 pub use add_error_details_stamp::AddErrorDetailsStampListener;
 pub use dispatch_on_failure::DispatchOnFailureListener;
-#[cfg(feature = "console")]
 pub use dispatch_pcntl_signal::DispatchPcntlSignalListener;
 #[cfg(feature = "lock")]
 pub use release_deduplication_lock_on_failure::ReleaseDeduplicationLockOnFailureListener;

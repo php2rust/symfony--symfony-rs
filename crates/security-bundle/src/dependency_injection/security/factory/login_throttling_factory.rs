@@ -95,25 +95,32 @@ impl AuthenticatorFactoryInterface for LoginThrottlingFactory {
 
     fn add_configuration(&self, builder: &ArrayNodeDefinition) -> Result<(), ConfigError> {
         let children = builder.children();
-        children.scalar_node("limiter")?.info(format!(
-            "A service id implementing \"{REQUEST_RATE_LIMITER_INTERFACE}\"."
-        ));
+        children
+            .scalar_node("limiter")?
+            .resolves_at_compile_time(true)
+            .info(format!(
+                "A service id implementing \"{REQUEST_RATE_LIMITER_INTERFACE}\"."
+            ));
         children
             .integer_node("max_attempts")?
+            .resolves_at_compile_time(true)
             .default_value(Value::Int(5))?;
         children
             .scalar_node("interval")?
             .default_value(Value::from("1 minute"))?;
         children
             .scalar_node("lock_factory")?
+            .resolves_at_compile_time(true)
             .info("The service ID of the lock factory used by the login rate limiter (\"auto\" to use the default one when the Lock component is configured, or null to disable locking).")
             .default_value(Value::from("auto"))?;
         children
             .string_node("cache_pool")?
+            .resolves_at_compile_time(true)
             .info("The cache pool to use for storing the limiter state")
             .default_value(Value::from("cache.rate_limiter"))?;
         children
             .string_node("storage_service")?
+            .resolves_at_compile_time(true)
             .info("The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"")
             .default_null()?;
         Ok(())
@@ -177,6 +184,7 @@ impl AuthenticatorFactoryInterface for LoginThrottlingFactory {
                 Definition::child("security.listener.login_throttling"),
             )?
             .replace_argument(1, ref_value(&limiter))?
+            .replace_argument(2, Value::from(limiter.as_str()))?
             .add_tag(
                 "kernel.event_subscriber",
                 php_array!["dispatcher" => format!("security.event_dispatcher.{firewall_name}")],

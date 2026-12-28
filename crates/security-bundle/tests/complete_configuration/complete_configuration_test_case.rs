@@ -230,6 +230,10 @@ fn expected_firewall_configs() -> PhpArray {
                 "parameter" => "_switch_user",
                 "role" => "ROLE_ALLOWED_TO_SWITCH",
                 "target_route" => Value::Null,
+                "path" => Value::Null,
+                "enable_csrf" => Value::Null,
+                "csrf_token_id" => "switch_user",
+                "csrf_parameter" => "_csrf_token",
             ],
             php_array![
                 "csrf_parameter" => "_csrf_token",
@@ -490,9 +494,8 @@ pub fn testAccess(loader: Loader) {
                 assert_eq!(def.argument(0).unwrap(), Value::from("/blog/.*"));
             }
             3 => {
-                assert_equals("IS_AUTHENTICATED_ANONYMOUSLY", &at(&attributes, 0_i64));
                 let expression = container
-                    .get_definition(&reference_id(&at(&attributes, 1_i64)))
+                    .get_definition(&reference_id(&at(&attributes, 0_i64)))
                     .unwrap()
                     .argument(0)
                     .unwrap();

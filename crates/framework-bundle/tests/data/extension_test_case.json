@@ -154,7 +154,7 @@
         },
         "symfony/security-bundle": {
             "dev_requirement": true,
-            "version": "8.1.15.0"
+            "version": "8.2.2.0"
         },
         "symfony/semaphore": {
             "dev_requirement": true,

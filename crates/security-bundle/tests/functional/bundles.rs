@@ -4,11 +4,11 @@
 //! methods (their class metadata, `getSubscribedEvents()` included, is
 //! the recorded one).
 //!
-//! Upstream: symfony/security-bundle Tests/Functional/Bundle/TestBundle.php Tests/Functional/Bundle/MissingUserProviderBundle/MissingUserProviderBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiringBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiredServices.php Tests/Functional/Bundle/EventBundle/EventBundle.php Tests/Functional/Bundle/EventBundle/DependencyInjection/EventExtension.php Tests/Functional/Bundle/EventBundle/EventSubscriber/TestSubscriber.php Tests/Functional/Bundle/FirewallEntryPointBundle/FirewallEntryPointBundle.php Tests/Functional/Bundle/FirewallEntryPointBundle/DependencyInjection/FirewallEntryPointExtension.php Tests/Functional/Bundle/FirewallEntryPointBundle/Security/EntryPointStub.php
+//! Upstream: symfony/security-bundle Tests/Functional/Bundle/TestBundle.php Tests/Functional/Bundle/MissingUserProviderBundle/MissingUserProviderBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiringBundle.php Tests/Functional/Bundle/AutowiringBundle/AutowiredServices.php Tests/Functional/Bundle/EventBundle/EventBundle.php Tests/Functional/Bundle/EventBundle/DependencyInjection/EventExtension.php Tests/Functional/Bundle/EventBundle/EventSubscriber/TestSubscriber.php Tests/Functional/Bundle/FirewallEntryPointBundle/FirewallEntryPointBundle.php Tests/Functional/Bundle/FirewallEntryPointBundle/DependencyInjection/FirewallEntryPointExtension.php Tests/Functional/Bundle/FirewallEntryPointBundle/Security/EntryPointStub.php Tests/Functional/app/RequestContextRunner.php Tests/Functional/FixedCsrfTokenManager.php
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Handle, Key, PhpArray, Value};
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::LoaderInterface as _;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -26,7 +26,10 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
+use symfony_http_kernel::event::RequestEvent;
 use symfony_security_core::Error as SecurityError;
+use symfony_security_csrf::values::token_manager_value;
+use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error as CsrfError};
 use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
 
 /// The test bundles' namespace.
@@ -264,6 +267,98 @@ impl Callable for TestSubscriber {
     }
 }
 
+/// `RequestContextRunner::class`.
+const REQUEST_CONTEXT_RUNNER: &str =
+    "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\app\\RequestContextRunner";
+
+/// `FixedCsrfTokenManager::class`.
+const FIXED_CSRF_TOKEN_MANAGER: &str =
+    "Symfony\\Bundle\\SecurityBundle\\Tests\\Functional\\FixedCsrfTokenManager";
+
+/// What [`RequestContextRunner`] runs.
+type ContextCallable =
+    Box<dyn FnOnce() -> std::result::Result<(), symfony_browser_kit::Error> + Send>;
+
+/// `class RequestContextRunner`: runs a callable in a request, for the
+/// services of the request's scope that it needs.
+#[derive(Default)]
+pub struct RequestContextRunner {
+    callable: Mutex<Option<ContextCallable>>,
+}
+
+impl RequestContextRunner {
+    /// `$runner->callable = $callable`.
+    pub fn set_callable(
+        &self,
+        callable: impl FnOnce() -> std::result::Result<(), symfony_browser_kit::Error> + Send + 'static,
+    ) {
+        *self.callable.lock().unwrap_or_else(PoisonError::into_inner) = Some(Box::new(callable));
+    }
+}
+
+impl Callable for RequestContextRunner {
+    fn class(&self) -> &'static str {
+        REQUEST_CONTEXT_RUNNER
+    }
+
+    /// `__invoke(RequestEvent $event)`: the callable runs one time, and an
+    /// empty response ends the request.
+    fn call(
+        &self,
+        _method: &str,
+        event: &mut dyn EventObject,
+        _event_name: &str,
+        _dispatcher: &dyn EventDispatcherInterface,
+    ) -> std::result::Result<(), Throwable> {
+        let callable = self
+            .callable
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
+        let Some(callable) = callable else {
+            return Ok(());
+        };
+        callable().map_err(|e| Box::new(e) as Throwable)?;
+        if let Some(event) = event.downcast_mut::<RequestEvent>() {
+            let response = Response::new(Some(""), 200, ResponseHeaderBag::empty())
+                .map_err(|e| Box::new(e) as Throwable)?;
+            event.set_response(Handle::new(response));
+        }
+        Ok(())
+    }
+}
+
+/// `class FixedCsrfTokenManager implements CsrfTokenManagerInterface`.
+#[derive(Debug)]
+pub struct FixedCsrfTokenManager;
+
+impl FixedCsrfTokenManager {
+    /// `FixedCsrfTokenManager::VALUE`.
+    pub const VALUE: &str = "a-token-no-other-manager-mints";
+}
+
+impl CsrfTokenManagerInterface for FixedCsrfTokenManager {
+    fn get_token(&self, token_id: &str) -> std::result::Result<CsrfToken, CsrfError> {
+        Ok(CsrfToken::new(token_id, Some(Self::VALUE)))
+    }
+
+    fn refresh_token(&self, token_id: &str) -> std::result::Result<CsrfToken, CsrfError> {
+        self.get_token(token_id)
+    }
+
+    fn remove_token(&self, _token_id: &str) -> std::result::Result<Option<String>, CsrfError> {
+        Ok(None)
+    }
+
+    fn is_token_valid(&self, token: &CsrfToken) -> std::result::Result<bool, CsrfError> {
+        Ok(token.get_value() == Self::VALUE)
+    }
+
+    fn class(&self) -> &'static str {
+        FIXED_CSRF_TOKEN_MANAGER
+    }
+}
+
 /// `class EntryPointStub implements AuthenticationEntryPointInterface`.
 struct EntryPointStub;
 
@@ -287,6 +382,7 @@ impl AuthenticationEntryPointInterface for EntryPointStub {
 pub fn register_services(registry: &mut ClassRegistry) {
     super::json_login_bundle::register_services(registry);
     super::login_link_bundle::register_services(registry);
+    super::decorating_handlers::register_services(registry);
     super::remember_me_bundle::register_services(registry);
     super::authenticator_bundle::register_services(registry);
     super::security_test_bundle::register_services(registry);
@@ -294,6 +390,17 @@ pub fn register_services(registry: &mut ClassRegistry) {
     super::form_login_bundle::register_services(registry);
     super::csrf_form_login_bundle::register_services(registry);
     super::json_login_ldap_bundle::register_services(registry);
+    super::oidc_bundle::register_services(registry);
+    super::is_granted_test::register_services(registry);
+    registry.add_implementation(
+        ClassMetadata::class(REQUEST_CONTEXT_RUNNER).with_constructor(|_| {
+            Ok(CallableObject::new(Arc::new(RequestContextRunner::default())).into_value())
+        }),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(FIXED_CSRF_TOKEN_MANAGER)
+            .with_constructor(|_| Ok(token_manager_value(Arc::new(FixedCsrfTokenManager)))),
+    );
     // `new AutowiredServices($accessDecisionManager)`.
     registry.add_implementation(ClassMetadata::class(AUTOWIRED_SERVICES).with_constructor(
         |arguments: &PhpArray| {

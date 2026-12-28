@@ -71,9 +71,18 @@
 // last request). A
 // kernel that does not boot gives one result: the error chain.
 //
-// SecurityTest's own classes (UserWithoutEquatable, the controllers) are
-// declared from the end of SecurityTest.php: the test class itself needs
-// PHPUnit, which is not installed.
+// A step can also be a closure that gets the client: what it returns is
+// the step's result (the steps only one test has). A scenario's fourth
+// entry is the kernel's debug mode, its fifth the env vars ($_ENV) that are
+// set while the kernel boots. The OIDC tests need web-token/jwt-library,
+// mounted at /jose (JOSE_VENDOR_DIR, as security-http-jws); its classes are
+// not recorded, since the port has its own JOSE subset. Where a test's
+// result has random parts (state, nonce), the step returns only what is
+// stable.
+//
+// SecurityTest's and IsGrantedTest's own classes (UserWithoutEquatable, the
+// controllers, the voter) are declared from the end of their files: the test
+// class itself needs PHPUnit, which is not installed.
 // (scripts/record.sh security-bundle-functional-kernel)
 //
 // The checkout is mounted read-only and the kernel writes
@@ -113,6 +122,85 @@ use Symfony\Component\Filesystem\Filesystem;
 
 const FUNCTIONAL = '/work/upstream/symfony/security-bundle/Tests/Functional';
 
+// JsonLoginLdapTest::mockLdapAdapter()'s directory, a JSON login, and the
+// identifiers whose password was checked against the directory.
+$ldapUsersOnly = static fn (string $login, string $password): array => [
+    ['ldap_mock'],
+    ['request', 'POST', '/login', [], ['CONTENT_TYPE' => 'application/json'], json_encode(['user' => ['login' => $login, 'password' => $password]])],
+    ['ldap_checked'],
+];
+
+// The tokens of AccessTokenTest and OidcBackChannelLogoutTest.
+final class Tokens
+{
+    private const KEY = ['kty' => 'EC', 'crv' => 'P-256', 'x' => '0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4', 'y' => 'KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo', 'd' => 'iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220'];
+    private const DPOP_KEY = ['kty' => 'EC', 'crv' => 'P-256', 'x' => 'WVnRsXoNEpNEzsNLkmDjaEtKkhpcP-KkihslW781L-I', 'y' => '2KbDKglsg62x9FWBk740sp1etkmwoD_Dv416SQG3_mA', 'd' => 'dYp0PmjMg_xzq-J3Srfzpghejc38uVOaoOOHQXgEhpw'];
+
+    public static function claims(): array
+    {
+        return ['iat' => time() - 1, 'nbf' => time() - 1, 'exp' => time() + 3600, 'iss' => 'https://www.example.com', 'aud' => 'Symfony OIDC', 'sub' => 'e21bf182-1538-406e-8ccb-e25a17aba39f', 'username' => 'dunglas'];
+    }
+
+    public static function jws(array $claims, array $header = ['typ' => 'at+jwt'], array $key = self::KEY): string
+    {
+        $builder = new Jose\Component\Signature\JWSBuilder(new Jose\Component\Core\AlgorithmManager([new Jose\Component\Signature\Algorithm\ES256()]));
+
+        return (new Jose\Component\Signature\Serializer\CompactSerializer())->serialize($builder->withPayload(json_encode($claims))->addSignature(new Jose\Component\Core\JWK($key), [...$header, 'alg' => 'ES256'])->build());
+    }
+
+    // The headers of a GET request to http://localhost/foo with a token bound
+    // to the DPoP key and its proof.
+    public static function dpopServer(string $scheme): array
+    {
+        $key = new Jose\Component\Core\JWK(self::DPOP_KEY);
+        $token = self::jws(self::claims() + ['cnf' => ['jkt' => $key->toPublic()->thumbprint('sha256')]]);
+        $proof = self::jws([
+            'jti' => bin2hex(random_bytes(16)),
+            'htm' => 'GET',
+            'htu' => 'http://localhost/foo',
+            'iat' => time(),
+            'ath' => rtrim(strtr(base64_encode(hash('sha256', $token, true)), '+/', '-_'), '='),
+        ], ['typ' => 'dpop+jwt', 'jwk' => $key->toPublic()->all()], self::DPOP_KEY);
+
+        return ['HTTP_AUTHORIZATION' => $scheme.' '.$token, 'HTTP_DPOP' => $proof];
+    }
+
+    public static function logoutToken(string $sid): string
+    {
+        return self::jws([
+            'iss' => 'https://accounts.example.com',
+            'aud' => 'client_id',
+            'iat' => time(),
+            'exp' => time() + 120,
+            'jti' => bin2hex(random_bytes(8)),
+            'events' => [Symfony\Component\Security\Http\Oidc\OidcLogoutToken::EVENT => new stdClass()],
+            'sid' => $sid,
+        ], ['kid' => 'signing-key', 'typ' => 'logout+jwt']);
+    }
+
+    // The mockProvider() of OidcLoginRouteLoaderTest and
+    // OidcBackChannelLogoutTest.
+    public static function provider($client, array $tokenResponse = [], int $status = 200): void
+    {
+        $client->getContainer()->set(Symfony\Contracts\HttpClient\HttpClientInterface::class, new Symfony\Component\HttpClient\MockHttpClient(static function (string $method, string $url) use ($tokenResponse, $status) {
+            if (str_contains($url, '/.well-known/openid-configuration')) {
+                return new Symfony\Component\HttpClient\Response\JsonMockResponse([
+                    'issuer' => 'https://accounts.example.com',
+                    'authorization_endpoint' => 'https://accounts.example.com/authorize',
+                    'token_endpoint' => 'https://accounts.example.com/token',
+                    'userinfo_endpoint' => 'https://accounts.example.com/userinfo',
+                    'jwks_uri' => 'https://accounts.example.com/jwks',
+                ]);
+            }
+            if (str_ends_with($url, '/jwks')) {
+                return new Symfony\Component\HttpClient\Response\JsonMockResponse(['keys' => [array_diff_key(self::KEY, ['d' => 1]) + ['kid' => 'signing-key', 'use' => 'sig', 'alg' => 'ES256']]]);
+            }
+
+            return new Symfony\Component\HttpClient\Response\JsonMockResponse($tokenResponse, ['http_code' => $status]);
+        }));
+    }
+}
+
 $cases = [
     'MissingUserProviderTest' => [
         'test_case' => 'MissingUserProvider',
@@ -131,7 +219,7 @@ $cases = [
     ],
     'FirewallEntryPointTest' => [
         'test_case' => 'FirewallEntryPoint',
-        'kernels' => ['config_form_login.yml' => ['config_form_login.yml', false]],
+        'kernels' => ['config_form_login.yml' => ['config_form_login.yml', false], 'config_entry_point_path.yml' => ['config_entry_point_path.yml', false]],
         'requests' => [['GET', '/secure/resource', []]],
     ],
     'LogoutTest' => [
@@ -158,7 +246,71 @@ $cases = [
                 ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
                 ['request', 'GET', '/logout', [], []],
             ]],
+            'testCookieClearingOnLogoutWithoutTarget' => ['Logout', 'config_without_target.yml', [
+                ['cookie', 'flavor', 'chocolate', 86400, null, 'localhost'],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['request', 'GET', '/logout-without-target', [], []],
+                ['header', 'Clear-Site-Data'],
+                ['jar_get', 'flavor'],
+            ]],
+            'testTheCsrfTokenManagerOfTheFirewallMintsTheLogoutToken' => ['Logout', 'config_csrf_custom_manager.yml', $minted = [
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                static fn ($client) => $client->getContainer()->get('test.service_container')->get('security.csrf.token_manager')->getToken('logout')->getValue(),
+                ['request', 'GET', '/logout?_csrf_token=a-token-no-other-manager-mints', [], []],
+            ]],
+            'testTheCsrfTokenManagerOfTheFirewallWinsOverStatelessTokenIds' => ['Logout', 'config_csrf_custom_manager_stateless.yml', $minted],
+            'testTheLogoutFormHelperBuildsAFormTheListenerAccepts' => ['StandardFormLogin', 'logout_csrf.yml', [
+                ...$authenticated = [
+                    ['follow_redirects'],
+                    ['request', 'GET', '/login', [], []],
+                    ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']],
+                    ['follow_redirects', false],
+                ],
+                static function ($client) {
+                    $client->request('GET', '/logout-form');
+
+                    return $client->getResponse()->getStatusCode();
+                },
+                ['submit', 'logout', []],
+            ]],
+            'testTheLogoutButtonPostsAFormTheListenerAccepts' => ['StandardFormLogin', 'logout_csrf.yml', [
+                ...$authenticated,
+                static function ($client) {
+                    $client->request('GET', '/logout-button');
+
+                    return $client->getResponse()->getStatusCode();
+                },
+                ['csrf_controller'],
+                ['submit', 'Log out', []],
+            ]],
+            'testLoggingOutWithoutTheTokenTheFormCarriesIsDenied' => ['StandardFormLogin', 'logout_csrf.yml', [
+                ...$authenticated,
+                static function ($client) {
+                    $client->request('POST', '/logout');
+
+                    return $client->getResponse()->getStatusCode();
+                },
+            ]],
+            'testTheLogoutPathCannotBeFollowedAsALinkWhenTheRouteIsPostOnly' => ['StandardFormLogin', 'logout_csrf.yml', [
+                ...$authenticated,
+                static function ($client) {
+                    $client->request('GET', '/logout');
+
+                    return $client->getResponse()->getStatusCode();
+                },
+            ]],
+            'testTheProfilerCollectsALogoutFormTheListenerAcceptsWhenTheRouteIsPostOnly' => ['StandardFormLogin', 'logout_csrf.yml', [
+                ...$authenticated,
+                static function ($client) {
+                    $client->request('GET', '/profile');
+                    $form = $client->getProfile()->getCollector('security')->getLogoutForm();
+                    $client->request('POST', $form['action'], $form['fields']);
+
+                    return [(string) $form['action'], json_encode($form['csrf_field_attr']), implode(',', array_keys($form['fields'])), (string) $client->getResponse()->getStatusCode(), $client->getResponse()->headers->get('location')];
+                },
+            ]],
         ],
+        'requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/css-selector'],
     ],
     'RememberMeCookieTest' => [
         'scenarios' => [
@@ -213,6 +365,22 @@ $cases = [
                 ['cookie_as_link', 'REMEMBERME', '/login-link-check'],
                 ['request', 'GET', '/account', [], []],
             ]],
+            'testLoginLinkExpiresWithTheClock' => ['LoginLink', 'config.yml', [
+                ['mock_time', '2037-01-01 00:00:00 UTC'],
+                ['login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+                ['mock_time', '+11 minutes'],
+                ['request_link'],
+            ]],
+            'testUsedLoginLinksAreForgottenWhenTheKernelIsShutDown' => ['LoginLink', 'config.yml', [
+                ['mock_time', '2037-01-01 00:00:00 UTC'],
+                ['login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+                ['request_link'],
+                ['new_client', []],
+                ['login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+            ]],
         ],
     ],
     'PreAuthenticatedTest' => [
@@ -225,6 +393,7 @@ $cases = [
         ),
     ],
     'RememberMeTest' => [
+        'requires' => ['symfony/expression-language'],
         'scenarios' => [
             'testRememberMe #0' => ['RememberMe', ['config.yml', 'config_session.yml'], $rememberMe = [
                 ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
@@ -235,6 +404,29 @@ $cases = [
                 ['jar_get', 'REMEMBERME'],
             ]],
             'testRememberMe #1' => ['RememberMe', ['config.yml', 'config_persistent.yml'], $rememberMe],
+            'testAnonymousRequestLeavesTheDependenciesOfAuthenticatorsAndVotersUninitialized #0' => ['RememberMe', ['config.yml', 'config_session.yml'], $anonymous = [
+                ['request', 'GET', '/profile', [], []],
+                static function ($client) {
+                    $container = $client->getContainer()->get('test.service_container');
+
+                    return array_map(static function ($id, $property) use ($container) {
+                        $service = $container->get($id);
+                        $dependency = (new ReflectionProperty($service, $property))->getValue($service);
+
+                        return (new ReflectionClass($dependency))->isUninitializedLazyObject($dependency);
+                    }, ['security.authenticator.remember_me.default', 'security.access.expression_voter'], ['rememberMeHandler', 'expressionLanguage']);
+                },
+            ]],
+            'testAnonymousRequestLeavesTheDependenciesOfAuthenticatorsAndVotersUninitialized #1' => ['RememberMe', ['config.yml', 'config_persistent.yml'], $anonymous],
+            'testRememberMeCookieExpiresWithTheClock' => ['RememberMe', ['config.yml', 'config_session.yml'], [
+                ['mock_time', '2037-01-01 00:00:00 UTC'],
+                ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/profile', [], []],
+                ['mock_time', '+1 year +1 day'],
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', '/profile', [], []],
+            ]],
             'testUserChangeClearsCookie' => ['RememberMe', 'clear_on_change_config.yml', [
                 ['request', 'POST', '/login', ['_username' => 'johannes', '_password' => 'test'], []],
                 ['save_cookie', 'REMEMBERME'],
@@ -413,6 +605,68 @@ $cases = [
             array_push($throttling, ...$login(['_username' => $username, '_password' => $password]), ...[['follow_redirect'], ['text']]);
         }
         $scenarios['testLoginThrottling'] = ['StandardFormLogin', 'login_throttling.yml', $throttling];
+        $scenarios['testAuthenticationTimeIsRecordedAndSurvivesTheSession'] = ['StandardFormLogin', 'base_config.yml', [
+            ...$login(['_username' => 'johannes', '_password' => 'test']),
+            ['follow_redirect'],
+            ['request', 'GET', '/profile', [], []],
+            static function ($client) {
+                $container = $client->getContainer()->get('test.service_container');
+                $proofs = $container->get('security.token_storage')->getToken()->getAuthenticationProofs();
+                $trustResolver = $container->get('security.authentication.trust_resolver');
+
+                return [
+                    ($proofs[Symfony\Component\Security\Core\Authentication\AuthenticationMethod::PASSWORD] ?? 0) >= time() - 60,
+                    $container->get('security.authorization_checker')->isGranted('IS_AUTHENTICATED_RECENTLY'),
+                    (new ReflectionProperty($trustResolver, 'clock'))->getValue($trustResolver) instanceof Psr\Clock\ClockInterface,
+                ];
+            },
+        ]];
+        $outdated = [
+            ['login_user', 'johannes', 'test', ['ROLE_USER'], 'default'],
+            ['request', 'GET', '/protected_resource', [], []],
+        ];
+        $scenarios['testAnOutdatedAuthenticationStartsAReAuthenticationOnTheLoginForm'] = ['StandardFormLogin', 're_authentication.yml', [
+            ...$outdated,
+            ['session_get', '_security.re_authentication_attribute'],
+            ['session_get', '_security.default.target_path'],
+            ['follow_redirect'],
+            ['form_value', 'login', '_username'],
+        ]];
+        $scenarios['testAReAuthenticationSendsTheUserBackToTheDeniedResource'] = ['StandardFormLogin', 're_authentication.yml', [
+            ...$outdated,
+            ['follow_redirect'],
+            ['submit', 'login', ['_username' => 'johannes', '_password' => 'test']],
+            ['follow_redirect'],
+            ['session_get', '_security.re_authentication_attribute'],
+        ]];
+        $scenarios['testTheTargetPathOfTheLoginFormWinsOverTheDeniedResource'] = ['StandardFormLogin', 're_authentication.yml', [
+            ...$outdated,
+            ['follow_redirect'],
+            ['submit', 'login', ['_username' => 'johannes', '_password' => 'test', '_target_path' => '/profile']],
+        ]];
+        foreach (['fully' => '/profile', 'recently' => '/protected_resource'] as $set => $path) {
+            $scenarios['testARememberedUserConfirmsTheirPasswordToReachADeniedResource '.$set] = ['StandardFormLogin', ['re_authentication.yml', 'remember_me.yml'], [
+                ...$login(['_username' => 'johannes', '_password' => 'test']),
+                ['expire', 'MOCKSESSID'],
+                ['request', 'GET', $path, [], []],
+                ['token_class'],
+                ['session_get', '_security.re_authentication_attribute'],
+                ['follow_redirect'],
+                ['form_value', 'login', '_username'],
+                ['submit', 'login', ['_password' => 'test']],
+                ['follow_redirect'],
+                ['token_class'],
+            ]];
+        }
+        $scenarios['testLoginThrottlingDispatchesRateLimitExceededEvent'] = ['StandardFormLogin', 'login_throttling.yml', [
+            ...$login(['_username' => 'johannes', '_password' => 'wrong']),
+            ...$login(['_username' => 'johannes', '_password' => 'also_wrong']),
+            static function ($client) {
+                $events = $client->getContainer()->get('app.rate_limit_exceeded_collector')->events;
+
+                return [(string) count($events), $events[0]->getLimiterName(), var_export($events[0]->getKey(), true), var_export($events[0]->getRateLimit()->isAccepted(), true)];
+            },
+        ]];
 
         return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/rate-limiter', 'symfony/lock'], 'scenarios' => $scenarios];
     })(),
@@ -504,7 +758,53 @@ $cases = [
             ['profile_user'],
         ]];
 
-        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/serializer'], 'scenarios' => $scenarios];
+        $status = static fn (string $method, string $path, array $parameters = []): Closure => static function ($client) use ($method, $path, $parameters) {
+            $client->request($method, $path, $parameters);
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $submit = static fn (string $button, array $fields = []): Closure => static function ($client) use ($button, $fields) {
+            $client->submit($client->getCrawler()->selectButton($button)->form($fields));
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $link = static function ($client) {
+            $client->request('GET', '/impersonation-link');
+            $client->request('POST', trim($client->getResponse()->getContent()));
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $exitPath = static fn ($client) => preg_replace('/(_csrf_token=)[^&]+/', '$1TOKEN', $client->getProfile()->getCollector('security')->getImpersonationExitPath());
+        $target = ['_switch_user' => 'user_cannot_switch_1'];
+        foreach ([
+            'testSwitchUserViaPostOnlyRouteRejectsGet' => ['switchuser_path.yml', [$status('GET', '/switch-user?_switch_user=user_cannot_switch_1')]],
+            'testSwitchUserViaPostOnlyRoute' => ['switchuser_path.yml', [$status('POST', '/switch-user', $target), ['profile_user']]],
+            'testSwitchUserViaPathWithoutCsrfTokenIsDenied' => ['switchuser_csrf.yml', [$status('POST', '/switch-user', $target), ['profile_user']]],
+            'testSwitchUserViaPathWithValidCsrfToken' => ['switchuser_csrf.yml', [$status('GET', '/impersonation-form'), $submit('switch', $target), ['profile_user']]],
+            'testExitImpersonationPathTargetsTheConfiguredPath' => ['switchuser_path.yml', [$status('POST', '/switch-user', $target + ['_target_path' => '/profile']), $exitPath]],
+            'testExitImpersonationPathCarriesACsrfToken' => ['switchuser_csrf.yml', [$status('GET', '/impersonation-form'), $submit('switch', $target), $exitPath, static function ($client) {
+                $client->request('POST', $client->getProfile()->getCollector('security')->getImpersonationExitPath());
+
+                return $client->getResponse()->getStatusCode();
+            }, ['profile_user']]],
+            'testImpersonationPathCarriesACsrfToken' => ['switchuser_csrf.yml', [$link, ['profile_user']]],
+            'testImpersonationPathCarriesATokenOfTheCsrfTokenManagerOfTheFirewall' => ['switchuser_csrf_custom_manager.yml', [$link, ['profile_user']]],
+            'testTheImpersonationFormHelperBuildsAFormTheListenerAccepts' => ['switchuser_csrf_custom_manager.yml', [$status('GET', '/impersonation-form-helper'), $submit('switch'), ['profile_user']]],
+            'testTheExitFormHelperBuildsAFormTheListenerAccepts' => ['switchuser_csrf_custom_manager.yml', [$status('GET', '/impersonation-form-helper'), $submit('switch'), $submit('exit'), ['profile_user']]],
+            'testTheImpersonationButtonsPostFormsTheListenerAccepts' => ['switchuser_csrf_custom_manager.yml', [
+                $status('GET', '/impersonation-button'),
+                static fn ($client) => count($client->getCrawler()->selectButton('Exit impersonation')),
+                ['csrf_controller'],
+                $submit('Impersonate'),
+                ['profile_user'],
+                $submit('Exit impersonation'),
+                ['profile_user'],
+            ]],
+        ] as $name => [$config, $steps]) {
+            $scenarios[$name] = ['StandardFormLogin', $config, [...$authenticated('user_can_switch'), ...$steps]];
+        }
+
+        return ['requires' => ['symfony/twig-bundle', 'symfony/expression-language', 'symfony/serializer', 'symfony/css-selector'], 'scenarios' => $scenarios];
     })(),
     'AuthenticationCommencingTest' => [
         'requires' => ['symfony/twig-bundle', 'symfony/expression-language'],
@@ -593,10 +893,104 @@ $cases = [
             'testCustomMissingQueryAccessTokenShouldFail' => ['AccessToken', 'config_query_custom.yml', $get('/foo')],
             'testSelfContainedTokens' => ['AccessToken', 'config_self_contained_token.yml', [['catch_exceptions', false], ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer SELF_CONTAINED_ACCESS_TOKEN'])]],
             'testCustomUserLoader' => ['AccessToken', 'config_custom_user_loader.yml', [['catch_exceptions', false], ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer SELF_CONTAINED_ACCESS_TOKEN'])]],
+            'testProtectedResourceMetadataIsServedAndAdvertised' => ['AccessToken', 'config_resource_metadata.yml', [
+                ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN']),
+                ['header', 'Content-Type'],
+                ...$get('/foo'),
+                ['header', 'Content-Type'],
+                ['request', 'GET', '/.well-known/oauth-protected-resource', [], []],
+                ['header', 'Content-Type'],
+            ]],
+            'testTheProtectedResourceMetadataCanBeReadFromAnyOrigin' => ['AccessToken', 'config_resource_metadata.yml', [
+                ['request', 'OPTIONS', '/.well-known/oauth-protected-resource', [], ['HTTP_ORIGIN' => 'https://client.example.org', 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET', 'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'mcp-protocol-version']],
+                ['header', 'Access-Control-Allow-Origin'],
+                ['header', 'Access-Control-Allow-Headers'],
+                ['request', 'GET', '/.well-known/oauth-protected-resource', [], ['HTTP_ORIGIN' => 'https://client.example.org']],
+                ['header', 'Access-Control-Allow-Origin'],
+            ]],
+            'testNoProtectedResourceMetadataRouteWithoutTheConfiguration' => ['AccessToken', 'config_header_default.yml', [static function ($client) {
+                $client->request('GET', '/.well-known/oauth-protected-resource');
+
+                return $client->getResponse()->getStatusCode();
+            }]],
+            'testTheEnvVarsOfTheResourceAreResolvedWhenTheContainerIsCompiled #0' => ['AccessToken', 'config_resource_metadata_env.yml', $resource = [
+                ['disable_reboot'],
+                ...$get('/foo'),
+                ['request', 'GET', '/.well-known/oauth-protected-resource/foo', [], []],
+            ], true, ['RESOURCE_URL' => 'http://localhost/foo']],
+            'testTheEnvVarsOfTheResourceAreResolvedWhenTheContainerIsCompiled #1' => ['AccessToken', 'config_resource_metadata_env_host.yml', $resource, true, ['RESOURCE_HOST' => 'localhost']],
+            'testAResourcePathIsResolvedAgainstTheOriginOfTheRequest #0' => ['AccessToken', 'config_resource_metadata_path.yml', [...$get('http://localhost/foo'), ['request', 'GET', 'http://localhost/.well-known/oauth-protected-resource/foo', [], []]], true],
+            'testAResourcePathIsResolvedAgainstTheOriginOfTheRequest #1' => ['AccessToken', 'config_resource_metadata_path.yml', [...$get('https://api.example.com/foo'), ['request', 'GET', 'https://api.example.com/.well-known/oauth-protected-resource/foo', [], []]], true],
+            'testAccessControlGrantedOnTheScopesTheTokenCarries' => ['AccessToken', 'config_scope.yml', $get('/foo', $scoped = ['HTTP_AUTHORIZATION' => 'Bearer SCOPED_ACCESS_TOKEN'])],
+            'testTheInsufficientScopeChallengeAdvertisesTheResourceMetadata' => ['AccessToken', 'config_scope_metadata.yml', $get('/foo', $valid = ['HTTP_AUTHORIZATION' => 'Bearer VALID_ACCESS_TOKEN'])],
+            'testAccessControlDeniedOnAMissingScope' => ['AccessToken', 'config_scope.yml', [...$get('/foo', $valid), ['header', 'Content-Type']]],
+            'testTheApplicationWideAccessDeniedUrlStillApplies' => ['AccessToken', 'config_scope_denied_url.yml', $get('/foo', $valid)],
+            'testTheApplicationWideAccessDeniedHandlerStillAnswersTheDenialsItUsedTo' => ['AccessToken', 'config_scope_app_handler.yml', [...$get('/bar', $valid), ...$get('/foo', $valid)]],
+            'testAllowIfDeniedOnTheScopesItsChecksRequire' => ['AccessToken', 'config_scope_expression.yml', $get('/foo', $scoped)],
+            'testIsGrantedDeniedOnAMissingScope' => ['AccessToken', 'config_scope.yml', $get('/scoped', $scoped)],
+            'testIsGrantedDeniedOnOneOfTheScopesAnAttributeRequires' => ['AccessToken', 'config_scope.yml', $get('/all-scopes', $scoped)],
+            'testADenialNoScopeTookPartInKeepsThePlainForbiddenResponse' => ['AccessToken', 'config_scope.yml', [static function ($client) use ($valid) {
+                $client->request('GET', '/bar', [], [], $valid);
+
+                return $client->getResponse()->getStatusCode();
+            }, ['header', 'WWW-Authenticate']]],
+            'testDpopBoundTokenIsAcceptedOnceWithItsProof' => ['AccessToken', 'config_dpop.yml', [static function ($client) {
+                $server = Tokens::dpopServer('DPoP');
+                $results = [];
+                for ($i = 0; $i < 2; ++$i) {
+                    $client->request('GET', '/foo', [], [], $server);
+                    array_push($results, (string) $client->getResponse()->getStatusCode(), $client->getResponse()->getContent(), (string) $client->getResponse()->headers->get('WWW-Authenticate'));
+                }
+
+                return $results;
+            }]],
+            'testDpopFirewallDoesNotReadABearerToken' => ['AccessToken', 'config_dpop.yml', $bearer = [static function ($client) {
+                $client->request('GET', '/foo', [], [], Tokens::dpopServer('Bearer'));
+
+                return [(string) $client->getResponse()->getStatusCode(), (string) $client->getResponse()->headers->get('WWW-Authenticate')];
+            }]],
+            'testBearerFirewallRefusesADpopBoundToken' => ['AccessToken', 'config_oidc.yml', $bearer],
+            'testOidcSuccess #0' => ['AccessToken', 'config_oidc.yml', [static function ($client) {
+                $client->request('GET', '/foo', [], [], ['HTTP_AUTHORIZATION' => 'Bearer '.Tokens::jws(Tokens::claims())]);
+
+                return [(string) $client->getResponse()->getStatusCode(), $client->getResponse()->getContent()];
+            }]],
+            'testOidcFailureWithJweEnforced' => ['AccessToken', 'config_oidc_jwe.yml', $jws = [static function ($client) {
+                $client->request('GET', '/foo', [], [], ['HTTP_AUTHORIZATION' => 'Bearer '.Tokens::jws(Tokens::claims())]);
+
+                return [(string) $client->getResponse()->getStatusCode(), (string) $client->getResponse()->headers->get('WWW-Authenticate')];
+            }]],
+            'testOidcDiscoveryFailureWithJweEnforced' => ['AccessToken', 'config_oidc_jwe_discovery.yml', $jws],
+            'testOidcDiscoveryHandlerDecoratedWithoutResetSurvivesServicesReset #0' => ['AccessToken', 'config_oidc_discovery_decorated.yml', $decorated = [
+                ['disable_reboot'],
+                ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN']),
+                ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN']),
+            ]],
+            'testOidcDiscoveryHandlerDecoratedWithoutResetSurvivesServicesReset #1' => ['AccessToken', 'config_oidc_user_info_discovery_decorated.yml', $decorated],
+            'testOAuth2IntrospectionSuccess' => ['AccessToken', 'config_oauth2.yml', [...$get('/foo', $valid), $introspection = static function ($client) {
+                $request = $client->getContainer()->get(Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\AccessTokenBundle\Security\Handler\IntrospectionResponseFactory::class)->requests[0];
+
+                return [$request['method'], $request['url'], $request['options']['normalized_headers']['authorization'][0], $request['options']['normalized_headers']['accept'][0], $request['options']['body']];
+            }]],
+            'testOAuth2IntrospectionFailureOnAnInactiveToken' => ['AccessToken', 'config_oauth2.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN'])],
+            'testOAuth2IntrospectionSuccessWithASignedResponse' => ['AccessToken', 'config_oauth2_signed.yml', [...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer SIGNED_ACCESS_TOKEN']), $introspection]],
+            'testOAuth2IntrospectionFailureOnAnUnsignedResponse' => ['AccessToken', 'config_oauth2_signed.yml', $get('/foo', $valid)],
+            'testOAuth2IntrospectionFailureOnAForeignIssuer' => ['AccessToken', 'config_oauth2.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer FOREIGN_ISSUER_ACCESS_TOKEN'])],
+            'testOAuth2IntrospectionFailureOnAUserTheUserProviderDoesNotKnow' => ['AccessToken', 'config_oauth2.yml', $get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer UNKNOWN_USER_ACCESS_TOKEN'])],
+            'testLoginUserOnAStatelessFirewallSurvivesKernelReboots' => ['AccessToken', 'config_login_user.yml', [['login_user', 'dunglas', null, ['ROLE_USER'], 'api'], ...$get('/foo'), ...$get('/foo')]],
+            'testLoginUserOnAStatelessFirewallGivesTheTokenAttributes' => ['AccessToken', 'config_login_user.yml', [
+                ['login_user', 'dunglas', null, ['ROLE_USER'], 'api', ['oauth2_scope' => ['profile:write']]],
+                ...$get('/scoped'),
+                ['login_user', 'dunglas', null, ['ROLE_USER'], 'api', ['oauth2_scope' => ['profile:read']]],
+                ...$get('/scoped'),
+            ]],
+            'testLoginUserOnAStatelessFirewallLoadsTheUserFromItsUserProvider' => ['AccessToken', 'config_login_user.yml', [['login_user', 'unknown', null, ['ROLE_USER'], 'api'], ...$get('/foo')]],
+            'testAnAccessTokenSentWithTheRequestPrevailsOverLoginUser' => ['AccessToken', 'config_login_user.yml', [['login_user', 'dunglas', null, ['ROLE_USER'], 'api'], ...$get('/foo', ['HTTP_AUTHORIZATION' => 'Bearer INVALID_ACCESS_TOKEN'])]],
+            'testRestartLogsOutOfAStatelessFirewall' => ['AccessToken', 'config_login_user.yml', [['login_user', 'dunglas', null, ['ROLE_USER'], 'api'], ...$get('/foo'), ['restart'], ...$get('/foo')]],
             'testCasSuccess' => ['AccessToken', 'config_cas.yml', [['cas_mock'], ...$get('/foo?ticket=PGTIOU-84678-8a9d')]],
         ];
 
-        return ['requires' => ['symfony/serializer', 'symfony/http-client'], 'scenarios' => $scenarios];
+        return ['requires' => ['symfony/serializer', 'symfony/http-client', 'symfony/expression-language', 'symfony/console'], 'jose' => true, 'scenarios' => $scenarios];
     })(),
     'JsonLoginLdapTest' => [
         'requires' => ['symfony/ldap'],
@@ -606,8 +1000,173 @@ $cases = [
                 ['ldap_stub'],
                 ['request', 'POST', '/login', [], ['CONTENT_TYPE' => 'application/json'], '{"user": {"login": "spomky", "password": "foo"}}'],
             ], true],
+            'testLdapUsersOnlyLeavesOtherProvidersToTheRegularPasswordChecker' => ['JsonLoginLdap', 'ldap_users_only.yml', $ldapUsersOnly('bob', 'db-pass'), true],
+            'testLdapUsersOnlyStillRejectsAWrongPasswordFromAnotherProvider' => ['JsonLoginLdap', 'ldap_users_only.yml', $ldapUsersOnly('bob', 'nope'), true],
+            'testLdapUsersOnlyStillBindsLdapUsers' => ['JsonLoginLdap', 'ldap_users_only.yml', $ldapUsersOnly('spomky', 'ldap-pass'), true],
+            'testLdapUsersOnlyAppliesToItsOwnAuthenticator' => ['JsonLoginLdap', 'ldap_users_only_mixed.yml', [
+                ['disable_reboot'],
+                ...$ldapUsersOnly('bob', 'db-pass'),
+                ['request', 'GET', '/login', [], ['PHP_AUTH_USER' => 'bob', 'PHP_AUTH_PW' => 'db-pass']],
+                ['ldap_checked'],
+            ], true],
         ],
     ],
+    'ExpressionLanguageProviderTest' => [
+        'requires' => ['symfony/expression-language'],
+        'scenarios' => [
+            'testTheSecurityFunctionsAreEvaluatedThroughTheServices' => ['ExpressionLanguageProvider', 'config.yml', [static function ($client) {
+                $container = $client->getContainer();
+                $user = new Symfony\Component\Security\Core\User\InMemoryUser('chalasr', 'the-password', ['ROLE_FOO']);
+                $container->get('test.request_stack')->push(new Symfony\Component\HttpFoundation\Request());
+                $container->get('test.security.token_storage')->setToken(new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken($user, 'main', ['ROLE_FOO']));
+                $language = new Symfony\Component\ExpressionLanguage\ExpressionLanguage();
+                $language->registerProvider($container->get('test.security.expression_language_provider'));
+
+                return [$user === $language->evaluate('current_user()'), $language->evaluate('is_granted("ROLE_FOO")'), $language->evaluate('is_granted("ROLE_BAR")'), $language->evaluate('is_authenticated()')];
+            }]],
+            'testTheSecurityFunctionsAreAvailableInControllerExpressions' => ['ExpressionLanguageProvider', 'config.yml', [static function ($client) {
+                $container = $client->getContainer();
+                $user = new Symfony\Component\Security\Core\User\InMemoryUser('chalasr', 'the-password', ['ROLE_FOO']);
+                $container->get('test.request_stack')->push($request = new Symfony\Component\HttpFoundation\Request());
+                $container->get('test.security.token_storage')->setToken(new Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken($user, 'main', ['ROLE_FOO']));
+                $language = $container->get('test.controller.expression_language');
+                $variables = ['request' => $request, 'args' => [], 'this' => null];
+
+                return [$user === $language->evaluate('current_user()', $variables), 'chalasr' === $language->evaluate('current_user().getUserIdentifier()', $variables), $language->evaluate('is_granted("ROLE_FOO")', $variables)];
+            }]],
+            'testConstantFunctionAllowsAnyConstant' => ['ExpressionLanguageProvider', 'config.yml', [static fn ($client) => array_map(
+                static fn (string $id): bool => \PHP_VERSION === $client->getContainer()->get('test.security.'.$id.'_attribute_expression_language')->evaluate('constant("PHP_VERSION")'),
+                ['is_granted', 'is_csrf_token_valid'],
+            )]],
+        ],
+    ],
+    'IsGrantedTest' => (static function (): array {
+        $post = static fn (string $path, string $content): Closure => static function ($client) use ($path, $content) {
+            $client->request('POST', $path, [], [], ['CONTENT_TYPE' => 'application/json'], $content);
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $mapped = [
+            ['request', 'POST', '/post', [], ['CONTENT_TYPE' => 'application/json'], '{"title": "allowed"}'],
+            $post('/post', '{"title": "denied"}'),
+        ];
+
+        return ['requires' => ['symfony/serializer', 'symfony/property-access', 'symfony/property-info', 'symfony/expression-language'], 'scenarios' => [
+            'testVoterReceivesThePayloadMappedFromTheRequest #0' => ['IsGranted', 'config.yml', $mapped],
+            'testVoterReceivesThePayloadMappedFromTheRequest #1' => ['IsGranted', 'config_decorated.yml', $mapped],
+            'testChecksWorkWithoutTheSerializer' => ['IsGranted', 'config_no_serializer.yml', [['request', 'GET', '/posts', [], []]]],
+            'testChecksRunInTheOrderTheyAreDeclared' => ['IsGranted', 'config.yml', [
+                $post('/post/closed', '{"title": '),
+                $post('/post/closed-after-mapping', '{"title": '),
+            ]],
+        ]];
+    })(),
+    'OidcLoginRouteLoaderTest' => (static function (): array {
+        $logged = static function (string $config, array $response, int $status = 200): array {
+            return ['OidcLoginRouteLoader', $config, [
+                ['login_user', 'john', 'test', ['ROLE_USER'], 'oidc', ['oauth2_access_token' => 'access-123', 'oauth2_refresh_token' => 'refresh-123', 'oauth2_access_token_expires_at' => time() - 1]],
+                static function ($client) use ($response, $status) {
+                    Tokens::provider($client, $response, $status);
+                    $client->getContainer()->get('security.token_storage')->setToken(null);
+                    $client->request('GET', '/oidc/start');
+                    $token = $client->getRequest()->getSession()->get('_security_oidc');
+                    if (null === $token) {
+                        return null;
+                    }
+                    $token = unserialize($token);
+
+                    return [$token->getAttribute('oauth2_access_token'), $token->getAttribute('oauth2_refresh_token'), $token->getAttribute('oauth2_access_token_expires_at') > time() ? 'renewed' : 'expired'];
+                },
+            ]];
+        };
+        $renewed = ['access_token' => 'access-456', 'refresh_token' => 'refresh-456', 'expires_in' => 300];
+        $start = [static function ($client) {
+            Tokens::provider($client);
+            $client->request('GET', '/oidc/start');
+            $location = parse_url($client->getResponse()->headers->get('Location'));
+            parse_str($location['query'], $query);
+            foreach (['state', 'nonce', 'code_challenge'] as $random) {
+                $query[$random] = '' === ($query[$random] ?? '') ? 'EMPTY' : 'RANDOM';
+            }
+
+            return [(string) $client->getResponse()->getStatusCode(), $location['scheme'].'://'.$location['host'].$location['path'], ...array_map(static fn ($k, $v) => $k.'='.$v, array_keys($query), $query)];
+        }];
+        $routes = static function ($client) {
+            $lines = [];
+            foreach ($client->getContainer()->get('test.service_container')->get('router')->getRouteCollection()->all() as $name => $route) {
+                $lines[] = $name.' '.$route->getPath().' '.json_encode($route->getDefaults(), \JSON_UNESCAPED_SLASHES);
+            }
+
+            return $lines;
+        };
+
+        return ['requires' => ['symfony/http-client', 'symfony/console'], 'jose' => true, 'scenarios' => [
+            'testRouteLoaderCanBeImportedWithoutOidcLoginFirewall' => ['OidcLoginRouteLoader', 'config.yml', [$routes]],
+            'testLogoutRouteLoaderServiceIsDeprecated' => ['OidcLoginRouteLoader', 'config_legacy_logout_route_loader.yml', [static function ($client) use ($routes) {
+                $messages = [];
+                set_error_handler(static function ($type, $message) use (&$messages) {
+                    $messages[] = $message;
+
+                    return true;
+                });
+                try {
+                    return [...$routes($client), ...$messages];
+                } finally {
+                    restore_error_handler();
+                }
+            }]],
+            'testRouteLoaderDeclaresTheCallbackAndStartRoutes' => ['OidcLoginRouteLoader', 'config_oidc.yml', [$routes]],
+            'testStartRouteRedirectsToTheProvider' => ['OidcLoginRouteLoader', 'config_oidc.yml', $start],
+            'testTheAuthorizationRequestEventCanTailorTheParams' => ['OidcLoginRouteLoader', 'config_oidc_event.yml', $start],
+            'testTheAccessTokenIsRenewedOnTheNextRequest' => $logged('config_oidc_refresh.yml', $renewed),
+            'testTheAccessTokenIsRenewedOnALazyFirewall' => $logged('config_oidc_refresh_lazy.yml', $renewed),
+            'testTheUserIsLoggedOutWhenTheProviderRejectsTheRefreshToken' => $logged('config_oidc_refresh.yml', ['error' => 'invalid_grant'], 400),
+            'testTheUserIsLoggedOutOnALazyFirewallWhenTheProviderRejectsTheRefreshToken' => $logged('config_oidc_refresh_lazy.yml', ['error' => 'invalid_grant'], 400),
+            'testTheAccessTokenIsNotRenewedWithoutTheOption' => $logged('config_oidc.yml', ['access_token' => 'access-456']),
+            'testTheStartRouteNamesTheDpopKey' => ['OidcLoginRouteLoader', 'config_oidc_dpop.yml', $start],
+            'testTheAccessTokenIsRenewedWithADpopProof' => $logged('config_oidc_dpop.yml', ['access_token' => 'access-456', 'token_type' => 'DPoP', 'expires_in' => 300]),
+            'testARenewedAccessTokenTheProviderDidNotBindIsRefused' => $logged('config_oidc_dpop.yml', ['access_token' => 'access-456', 'token_type' => 'Bearer', 'expires_in' => 300]),
+        ]];
+    })(),
+    'OidcBackChannelLogoutTest' => (static function (): array {
+        $ended = static fn (string $config, string $context, ?string $sid, string $path): array => ['OidcLoginRouteLoader', $config, [
+            ['disable_reboot'],
+            static function ($client) use ($context, $sid, $path) {
+                $user = new Symfony\Component\Security\Core\User\InMemoryUser('john', 'test', ['ROLE_USER']);
+                if (null === $sid) {
+                    $client->loginUser($user, $context);
+                } else {
+                    $token = new Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken($user, 'oidc', $user->getRoles());
+                    $token->setAttribute('oidc_sid', $sid);
+                    $session = $client->getSession();
+                    $session->set('_security_'.$context, serialize($token));
+                    $session->save();
+                }
+                Tokens::provider($client);
+                if (null === $sid) {
+                    $client->getContainer()->get('security.token_storage')->setToken(null);
+                }
+                $cookie = $client->getCookieJar()->get('MOCKSESSID');
+                $client->getCookieJar()->clear();
+                $client->request('POST', '/oidc/backchannel-logout', ['logout_token' => Tokens::logoutToken('session-42')]);
+                $status = $client->getResponse()->getStatusCode();
+                $noStore = str_contains($client->getResponse()->headers->get('Cache-Control'), 'no-store');
+                $client->getCookieJar()->set($cookie);
+                $client->request('GET', $path);
+                $session = $client->getRequest()->getSession();
+
+                return [200 === $status, $noStore, null === $session->get('_security_'.$context), $cookie->getValue() === $session->getId()];
+            },
+        ]];
+
+        return ['requires' => ['symfony/http-client', 'symfony/console'], 'jose' => true, 'scenarios' => [
+            'testTheLoginOfAnEndedProviderSessionIsDeauthenticatedOnTheNextRequest own context' => $ended('config_oidc_backchannel.yml', 'oidc', 'session-42', '/oidc/start'),
+            'testTheLoginOfAnEndedProviderSessionIsDeauthenticatedOnTheNextRequest context shared with a firewall declared first' => $ended('config_oidc_backchannel_shared_context.yml', 'shared', 'session-42', '/oidc/start'),
+            'testTheLoginIsAlsoRefusedOnAnotherFirewallOfTheContext' => $ended('config_oidc_backchannel_shared_context.yml', 'shared', 'session-42', '/admin/protected'),
+            'testTheLoginOfAnotherProviderSessionIsKept' => $ended('config_oidc_backchannel.yml', 'oidc', 'session-43', '/oidc/start'),
+            'testALoginOfAnotherAuthenticatorOfTheContextIsLeftAlone' => $ended('config_oidc_backchannel_shared_context.yml', 'shared', null, '/admin/protected'),
+        ]];
+    })(),
     'AuthenticatorTest' => [
         'scenarios' => [
             'testFirewallUserProvider #0' => ['Authenticator', 'firewall_user_provider.yml', [['request', 'GET', '/profile', [], ['HTTP_X-USER-EMAIL' => 'jane@example.org']]]],
@@ -647,6 +1206,19 @@ if (!isset($cases[$testClass])) {
 $case = $cases[$testClass];
 
 $versions = upstream_install('symfony/security-bundle', ['symfony/framework-bundle', 'symfony/form', 'symfony/validator', 'symfony/security-csrf', 'symfony/asset', 'symfony/browser-kit', 'symfony/yaml', ...($case['requires'] ?? [])]);
+if ($case['jose'] ?? false) {
+    if (!is_file('/jose/vendor/autoload.php')) {
+        fwrite(STDERR, "web-token/jwt-library is not mounted at /jose (JOSE_VENDOR_DIR)\n");
+        exit(1);
+    }
+    // symfony/cache's wrapper of a value with metadata: its class name is no
+    // word, so upstream_install()'s class map does not have it.
+    require_once '/work/upstream/symfony/cache/Traits/ValueWrapper.php';
+    // Only the packages upstream/ does not have.
+    $jose = require '/jose/vendor/autoload.php';
+    $jose->unregister();
+    spl_autoload_register(static fn (string $class) => preg_match('/^(Jose|SpomkyLabs|Brick)\\\\/', $class) ? $jose->loadClass($class) : null);
+}
 
 $app = '/tmp/app';
 $fs = new Filesystem();
@@ -658,6 +1230,11 @@ foreach ($testCases as $testCase) {
     $fs->mirror(FUNCTIONAL.'/app/'.$testCase, $app.'/'.$testCase);
 }
 require $app.'/AppKernel.php';
+if ('IsGrantedTest' === $testClass) {
+    $source = file_get_contents(FUNCTIONAL.'/IsGrantedTest.php');
+    $header = substr($source, strpos($source, 'namespace '), strpos($source, 'class IsGrantedTest') - strpos($source, 'namespace '));
+    eval($header.substr($source, strpos($source, "class IsGrantedPost\n")));
+}
 if ('SecurityTest' === $testClass) {
     $source = file_get_contents(FUNCTIONAL.'/SecurityTest.php');
     $header = substr($source, strpos($source, 'namespace '), strpos($source, 'class SecurityTest') - strpos($source, 'namespace '));
@@ -668,7 +1245,7 @@ if ('SecurityTest' === $testClass) {
 $varDir = 'SB'.$testClass;
 $environment = static fn (string $testCase): string => strtolower($varDir.$testCase);
 $tmp = sys_get_temp_dir().'/'.$varDir;
-$root = static fn (string $s): string => str_replace([$tmp, $app, '/work/upstream'], ['ROOT/var', 'ROOT/project', 'ROOT/vendor'], $s);
+$root = static fn (string $s): string => str_replace([$app, '/work/upstream'], ['ROOT/project', 'ROOT/vendor'], preg_replace('#'.preg_quote($tmp, '#').'(-\d+)?#', 'ROOT/var', $s));
 
 // The chain of a throwable: [class, message] pairs, outermost first.
 $chain = static function (Throwable $e) use ($root): array {
@@ -688,18 +1265,65 @@ $responseOf = static fn ($response): array => [
     array_map(static fn ($c) => [$c->getName(), $c->getValue(), $c->getPath(), $c->getDomain(), $c->isSecure(), $c->isHttpOnly(), $c->getSameSite()], $response->headers->getCookies()),
 ];
 
+// JsonLoginLdapTest::mockLdapAdapter()'s adapter.
+function ldap_mock(ArrayObject $checked): Symfony\Component\Ldap\Adapter\AdapterInterface
+{
+    $connection = new class($checked) implements Symfony\Component\Ldap\Adapter\ConnectionInterface {
+        public function __construct(private ArrayObject $checked) {}
+        public function isBound(): bool { return true; }
+        public function bind(?string $dn = null, #[\SensitiveParameter] ?string $password = null): void
+        {
+            if (!preg_match('/^uid=([^,]++),/', (string) $dn, $m)) {
+                return;
+            }
+            $this->checked[] = $m[1];
+            if ('spomky' !== $m[1] || 'ldap-pass' !== $password) {
+                throw new Symfony\Component\Ldap\Exception\InvalidCredentialsException();
+            }
+        }
+        public function saslBind(?string $dn = null, #[\SensitiveParameter] ?string $password = null, ?string $mech = null, ?string $realm = null, ?string $authcId = null, ?string $authzId = null, ?string $props = null): void {}
+        public function whoami(): string { return ''; }
+    };
+
+    return new class($connection) implements Symfony\Component\Ldap\Adapter\AdapterInterface {
+        public function __construct(private Symfony\Component\Ldap\Adapter\ConnectionInterface $connection) {}
+        public function getConnection(): Symfony\Component\Ldap\Adapter\ConnectionInterface { return $this->connection; }
+        public function createQuery(string $dn, string $query, array $options = []): Symfony\Component\Ldap\Adapter\QueryInterface
+        {
+            $entries = str_contains($query, 'spomky') ? [new Symfony\Component\Ldap\Entry('uid=spomky,dc=onfroy,dc=net', ['uid' => ['spomky']])] : [];
+
+            return new class($entries) implements Symfony\Component\Ldap\Adapter\QueryInterface {
+                public function __construct(private array $entries) {}
+                public function execute(): Symfony\Component\Ldap\Adapter\CollectionInterface
+                {
+                    return new class($this->entries) extends ArrayObject implements Symfony\Component\Ldap\Adapter\CollectionInterface {
+                        public function toArray(): array { return $this->getArrayCopy(); }
+                    };
+                }
+            };
+        }
+        public function getEntryManager(): Symfony\Component\Ldap\Adapter\EntryManagerInterface { throw new LogicException('not stubbed'); }
+        public function escape(string $subject, string $ignore = '', int $flags = 0): string { return $subject; }
+    };
+}
+
 $kernels = [];
 $scenarios = [];
+$varDirs = 0;
 foreach ($case['scenarios'] ?? [] as $name => $scenario) {
+    // A var directory of its own: no routes, sessions or used login links of
+    // another scenario.
+    $scenarioTmp = $tmp.'-'.++$varDirs;
     [$testCase, $rootConfig, $steps] = $scenario;
     $debug = $scenario[3] ?? false;
     $_SERVER['APP_RUNTIME_MODE'] = 'web=1';
-    $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment($testCase), $debug);
+    $kernel = new AppKernel($scenarioTmp, $testCase, $rootConfig, $environment($testCase), $debug);
     $loginLink = null;
     $savedCookie = null;
     if (class_exists(Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::class, false)) {
         Symfony\Bundle\SecurityBundle\Tests\Functional\Bundle\RememberMeBundle\Security\UserChangingUserProvider::$changePassword = false;
     }
+    $_ENV = $env = ($scenario[4] ?? []) + $_ENV;
     try {
         $kernel->boot();
     } catch (Throwable $e) {
@@ -707,12 +1331,52 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
         // only result.
         $scenarios[$name] = [$chain($e)];
         continue;
+    } finally {
+        $_ENV = array_diff_key($env, $scenario[4] ?? []);
     }
     $client = $kernel->getContainer()->get('test.client');
     $clients = [$client];
     $results = [];
     foreach ($steps as $step) {
+        if ($step instanceof Closure) {
+            try {
+                $results[] = $step($client);
+            } catch (Throwable $e) {
+                fwrite(STDERR, $name.': '.$e->getMessage()."\n");
+                $results[] = $chain($e);
+            }
+            continue;
+        }
         switch ($step[0]) {
+            case 'mock_time':
+                // ClockSensitiveTrait::mockTime().
+                Symfony\Component\Clock\Clock::set(new Symfony\Component\Clock\MockClock(Symfony\Component\Clock\now($step[1])));
+                $results[] = null;
+                break;
+            case 'restart':
+                $client->restart();
+                $results[] = null;
+                break;
+            case 'session_get':
+                $results[] = $client->getRequest()->getSession()->get($step[1]);
+                break;
+            case 'form_value':
+                $results[] = $client->getCrawler()->selectButton($step[1])->form()[$step[2]]->getValue();
+                break;
+            case 'token_class':
+                $results[] = $client->getContainer()->get('test.service_container')->get('security.token_storage')->getToken()::class;
+                break;
+            case 'csrf_controller':
+                $results[] = $client->getCrawler()->filter('input[name="_csrf_token"]')->attr('data-controller');
+                break;
+            case 'ldap_mock':
+                $ldapChecked = new ArrayObject();
+                $client->getContainer()->set('Symfony\Component\Ldap\Adapter\ExtLdap\Adapter', ldap_mock($ldapChecked));
+                $results[] = null;
+                break;
+            case 'ldap_checked':
+                $results[] = implode(',', $ldapChecked->getArrayCopy());
+                break;
             case 'disable_reboot':
                 $client->disableReboot();
                 $results[] = null;
@@ -864,7 +1528,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 }
                 break;
             case 'follow_redirects':
-                $client->followRedirects(true);
+                $client->followRedirects($step[1] ?? true);
                 $results[] = null;
                 break;
             case 'profile_user':
@@ -880,8 +1544,9 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
             case 'new_client':
                 // ensureKernelShutdown(), then createClient($options,
                 // $server): the clients made before keep their kernel.
+                $kernel->getContainer()->get('test.service_container')->resetState();
                 $kernel->shutdown();
-                $kernel = new AppKernel($tmp, $testCase, $rootConfig, $environment($testCase), $debug);
+                $kernel = new AppKernel($scenarioTmp, $testCase, $rootConfig, $environment($testCase), $debug);
                 $kernel->boot();
                 $clients[] = $client = $kernel->getContainer()->get('test.client');
                 $client->setServerParameters($step[1]);
@@ -947,7 +1612,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 $results[] = null !== $client->getCookieJar()->get($step[1]);
                 break;
             case 'login_user':
-                $client->loginUser(new Symfony\Component\Security\Core\User\InMemoryUser($step[1], $step[2], $step[3]), $step[4]);
+                $client->loginUser(new Symfony\Component\Security\Core\User\InMemoryUser($step[1], $step[2], $step[3]), $step[4], $step[5] ?? []);
                 $results[] = null;
                 break;
             case 'set_property':
@@ -1044,6 +1709,7 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
         }
     }
     $scenarios[$name] = $results;
+    Symfony\Component\Clock\Clock::set(new Symfony\Component\Clock\NativeClock());
     $kernel->getContainer()->get('services_resetter');
     $kernel->shutdown();
 }
@@ -1094,7 +1760,7 @@ echo json_encode([
     'extensions' => get_loaded_extensions(),
     'classes' => array_values(array_filter(
         declared_classes($root),
-        static fn (array $class): bool => !str_starts_with($class['file'] ?? '', 'ROOT/var/'),
+        static fn (array $class): bool => !str_starts_with($class['file'] ?? '', 'ROOT/var/') && !str_starts_with($class['file'] ?? '', '/jose/') && 'Tokens' !== $class['name'] && mb_check_encoding($class['name'], 'UTF-8'),
     )),
     'functions' => get_defined_functions()['internal'],
     'kernels' => $kernels,

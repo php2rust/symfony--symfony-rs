@@ -14,6 +14,7 @@ struct ReadmeExample;
 pub mod cache_warmer;
 #[cfg(feature = "console")]
 pub mod command;
+pub mod controller;
 pub mod data_collector;
 pub mod debug;
 pub mod dependency_injection;

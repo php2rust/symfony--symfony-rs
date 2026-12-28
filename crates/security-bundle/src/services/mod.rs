@@ -13,19 +13,20 @@
 //! them ([`lazy`]); the router is read through its own methods
 //! ([`router`]).
 //!
-//! Not ported, and refused when the container makes them: an access
-//! denied handler in an exception listener, and a logout listener in a
-//! firewall context.
-//!
 //! Upstream: none
 
 pub mod access_token;
 mod authentication_listeners;
-mod authenticators;
+pub(crate) mod authenticators;
+pub mod authorization;
 mod bridge;
+#[cfg(feature = "console")]
+mod commands;
+mod controllers;
 mod data_collector;
 pub mod expression;
 pub mod lazy;
+pub(crate) mod lazy_handlers;
 #[cfg(feature = "ldap")]
 pub mod ldap;
 mod login_link;
@@ -34,9 +35,14 @@ mod logout;
 pub mod object;
 #[cfg(feature = "oidc")]
 pub mod oidc;
+#[cfg(feature = "oidc")]
+mod oidc_login;
 mod remember_me;
 pub mod request_matchers;
+mod route_loaders;
 pub mod router;
+#[cfg(feature = "oidc")]
+mod token_handlers;
 
 use std::any::Any;
 use std::sync::Arc;
@@ -45,6 +51,7 @@ use php_value::value::Thrown;
 use php_value::{PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::service_locator::ServiceLocator;
@@ -54,7 +61,9 @@ use symfony_event_dispatcher::dependency_injection::{
 use symfony_event_dispatcher::{EventDispatcherInterface, EventSubscriber};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
-use symfony_http_kernel::exception::{Throwable, class_of};
+use symfony_http_kernel::controller_arguments_event_object;
+use symfony_http_kernel::exception::{Throwable, to_thrown};
+use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::services::{ValueResolverObject, arc_of, argument};
 use symfony_security_core::authentication::token::storage::{
     TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
@@ -70,6 +79,7 @@ use symfony_security_core::authorization::strategy::{
     PriorityStrategy, UnanimousStrategy,
 };
 use symfony_security_core::authorization::voter::closure_voter::CLOSURE_VOTER;
+use symfony_security_core::authorization::voter::role_voter::ROLE_HIERARCHY_VOTER;
 use symfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
 use symfony_security_core::authorization::voter::{
     AuthenticatedVoter, ClosureVoter, RoleVoter, VoterInterface,
@@ -101,6 +111,7 @@ use symfony_security_http::firewall_map::FirewallExceptionListener;
 use symfony_security_http::http_utils::{HttpUtils, UrlGenerator, UrlMatcher};
 use symfony_security_http::logout::LogoutUrlGenerator;
 
+pub use self::authenticators::{failure_handler_of, success_handler_of};
 pub use self::lazy::{Iterable, LazyChainUserProvider, LazyUserProvider, LazyVoter};
 pub use self::object::ServiceObject;
 pub use self::router::Router;
@@ -160,6 +171,7 @@ const AUTHORIZATION_CHECKER: &str =
 const AUTHORIZATION_CHECKER_INTERFACES: &[&str] = &[
     "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
     "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface",
+    "Symfony\\Component\\Security\\Core\\Authorization\\GuestAuthorizationCheckerInterface",
 ];
 const ACCESS_MAP: &str = "Symfony\\Component\\Security\\Http\\AccessMap";
 const ACCESS_MAP_INTERFACES: &[&str] = &["Symfony\\Component\\Security\\Http\\AccessMapInterface"];
@@ -223,9 +235,10 @@ fn type_error(class: &str, position: i64, name: &str, type_name: &str, given: &V
 
 /// A throwable as the container's error: its class and message.
 fn container_error(e: &Throwable) -> Error {
+    let thrown = to_thrown(e.as_ref());
     Error::new(
-        ErrorKind::Other(class_of(e.as_ref()).to_owned()),
-        e.to_string(),
+        ErrorKind::Other(thrown.class),
+        thrown.message.to_string_lossy(),
     )
 }
 
@@ -768,6 +781,26 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             Arc::new(RoleVoter::new(&prefix)) as Arc<dyn VoterInterface>,
         ))
     });
+    // `new RoleHierarchyVoter($roleHierarchy, $prefix = 'ROLE_')`.
+    add(registry, ROLE_HIERARCHY_VOTER, |arguments| {
+        let hierarchy = required(
+            arguments,
+            ROLE_HIERARCHY_VOTER,
+            0,
+            "roleHierarchy",
+            expression::ROLE_HIERARCHY_INTERFACE,
+            expression::role_hierarchy_of,
+        )?;
+        let prefix = string(arguments, 1, "prefix").unwrap_or_else(|| "ROLE_".to_owned());
+        Ok(ServiceObject::value(
+            ROLE_HIERARCHY_VOTER,
+            VOTER_INTERFACES,
+            Arc::new(RoleVoter::with_hierarchy(
+                Box::new(expression::SharedHierarchy(hierarchy)),
+                &prefix,
+            )) as Arc<dyn VoterInterface>,
+        ))
+    });
     add(registry, TRACEABLE_VOTER, |arguments| {
         let voter = required(
             arguments,
@@ -862,6 +895,16 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
 
+    authorization::register_classes(registry);
+    route_loaders::register_classes(registry);
+    controllers::register_classes(registry);
+    #[cfg(feature = "console")]
+    commands::register_classes(registry);
+    #[cfg(feature = "oidc")]
+    {
+        oidc_login::register_classes(registry);
+        token_handlers::register_classes(registry);
+    }
     register_http_classes(registry);
     register_bundle_classes(registry);
     bridge::register_classes(registry);
@@ -1232,12 +1275,22 @@ fn register_http_classes(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface",
             authenticators::entry_point_of,
         )?;
-        if !argument(arguments, 6, "accessDeniedHandler").is_null() {
-            return Err(Error::new(
-                ErrorKind::Other("LogicException".to_owned()),
-                format!("{EXCEPTION_LISTENER}: the argument $accessDeniedHandler is not ported."),
-            ));
-        }
+        let access_denied_handler = optional(
+            arguments,
+            EXCEPTION_LISTENER,
+            6,
+            "accessDeniedHandler",
+            authorization::ACCESS_DENIED_HANDLER_INTERFACE,
+            authorization::access_denied_handler_of,
+        )?;
+        let re_authentication_entry_point = optional(
+            arguments,
+            EXCEPTION_LISTENER,
+            9,
+            "reAuthenticationEntryPoint",
+            "Symfony\\Component\\Security\\Http\\EntryPoint\\ReAuthenticationEntryPointInterface",
+            authorization::re_authentication_entry_point_of,
+        )?;
         let listener = ExceptionListener::new(
             token_storage,
             trust_resolver,
@@ -1246,10 +1299,10 @@ fn register_http_classes(registry: &mut ClassRegistry) {
             ExceptionListenerOptions {
                 authentication_entry_point: entry_point,
                 error_page: string(arguments, 5, "errorPage"),
-                access_denied_handler: None,
+                access_denied_handler,
                 logger: logger(&argument(arguments, 7, "logger")),
                 stateless: argument(arguments, 8, "stateless").is_truthy(),
-                re_authentication_entry_point: None,
+                re_authentication_entry_point,
             },
         );
         Ok(ServiceObject::value(
@@ -1301,10 +1354,19 @@ fn register_http_classes(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
             authorization_checker_of,
         )?;
-        Ok(subscriber(
-            Arc::new(IsGrantedAttributeListener::new(checker)),
-            &[],
-        ))
+        let mut listener = IsGrantedAttributeListener::new(checker);
+        if let Some(language) =
+            ExpressionLanguageObject::created(&argument(arguments, 1, "expressionLanguage"))?
+        {
+            listener = listener.with_expression_language(language);
+        }
+        let payload = argument(arguments, 2, "mapRequestPayload");
+        if let Some(closure) = Closure::from_value(&payload).cloned() {
+            listener = listener.with_map_request_payload(Arc::new(move |event| {
+                controller_arguments_event_object::call(&closure, event)
+            }));
+        }
+        Ok(subscriber(Arc::new(listener), &[]))
     });
 }
 
@@ -1353,10 +1415,7 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
         }
         Ok(ServiceObject::value(
             SECURITY_HELPER,
-            &[
-                "Symfony\\Component\\Security\\Core\\Authorization\\AuthorizationCheckerInterface",
-                "Symfony\\Component\\Security\\Core\\Authorization\\UserAuthorizationCheckerInterface",
-            ],
+            AUTHORIZATION_CHECKER_INTERFACES,
             Arc::new(crate::Security::new(container, authenticators)),
         ))
     });
@@ -1507,21 +1566,28 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 "Symfony\\Component\\Security\\Http\\FirewallMapInterface",
                 ServiceObject::<FirewallMap>::of,
             )?;
-            let dispatcher = dispatcher(arguments, class, 1, "dispatcher")?;
+            // The signature of Symfony 8.1 has the event dispatcher here.
+            let given_dispatcher =
+                full_dispatcher_of(&argument(arguments, 1, "logoutUrlGenerator")).filter(|_| {
+                    ServiceObject::<LogoutUrlGenerator>::of(&argument(arguments, 2, "")).is_some()
+                });
             let generator = required(
                 arguments,
                 class,
-                2,
+                if given_dispatcher.is_some() { 2 } else { 1 },
                 "logoutUrlGenerator",
                 "Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator",
                 ServiceObject::<LogoutUrlGenerator>::of,
             )?;
             if class == TRACEABLE_FIREWALL_LISTENER {
-                let listener = Arc::new(TraceableFirewallListener::new(
-                    Map::Bundle(map),
-                    dispatcher,
-                    generator,
-                ));
+                let listener = Arc::new(match given_dispatcher {
+                    Some(dispatcher) => TraceableFirewallListener::with_dispatcher(
+                        Map::Bundle(map),
+                        dispatcher,
+                        generator,
+                    ),
+                    None => TraceableFirewallListener::new(Map::Bundle(map), generator),
+                });
                 let methods = Arc::clone(&listener);
                 Ok(CallableObject::subscriber(listener)
                     .with_interfaces(&[RESET_INTERFACE])
@@ -1531,11 +1597,12 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                     })
                     .into_value())
             } else {
-                let listener = Arc::new(FirewallListener::new(
-                    Map::Bundle(map),
-                    dispatcher,
-                    generator,
-                ));
+                let listener = Arc::new(match given_dispatcher {
+                    Some(dispatcher) => {
+                        FirewallListener::with_dispatcher(Map::Bundle(map), dispatcher, generator)
+                    }
+                    None => FirewallListener::new(Map::Bundle(map), generator),
+                });
                 let methods = Arc::clone(&listener);
                 Ok(CallableObject::subscriber(listener)
                     .with_interfaces(&[RESET_INTERFACE])

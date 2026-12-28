@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php_value::{Key, PhpArray, PhpString, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -183,9 +183,13 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
                     .map(|s| s.to_string_lossy().into_owned())
                     .collect()
             });
-        let secret = argument(arguments, 2, "secret")
-            .to_php_string()
-            .map_or_default(|s| s.as_bytes().to_vec());
+        // `#[\SensitiveParameter] string|array $secret`
+        let secret = argument(arguments, 2, "secret");
+        let secrets: Vec<PhpString> = match &secret {
+            Value::Array(secrets) => secrets.values().filter_map(Value::to_php_string).collect(),
+            secret => secret.to_php_string().into_iter().collect(),
+        };
+        let secrets: Vec<&[u8]> = secrets.iter().map(PhpString::as_bytes).collect();
         let storage = super::optional(
             arguments,
             SIGNATURE_HASHER,
@@ -196,22 +200,12 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         )?;
         let max_uses = argument(arguments, 4, "maxUses");
         let max_uses = (!max_uses.is_null()).then(|| php_value::ops::to_int(&max_uses));
-        // the purpose was the sixth argument before Symfony 8.2 added the
-        // clock before it, and the 8.1 configuration of this bundle gives it
-        // there
-        let old_purpose = argument(arguments, 5, "clock").as_string().is_some();
-        let (clock, purpose) = if old_purpose {
-            (None, string(arguments, 5, "clock"))
-        } else {
-            (
-                super::clock(arguments, SIGNATURE_HASHER, 5, "clock")?,
-                string(arguments, 6, "purpose"),
-            )
-        };
-        let mut hasher = SignatureHasher::new(
+        let clock = super::clock(arguments, SIGNATURE_HASHER, 5, "clock")?;
+        let purpose = string(arguments, 6, "purpose");
+        let mut hasher = SignatureHasher::with_secrets(
             accessor,
             properties,
-            &secret,
+            &secrets,
             storage.map(|storage| storage.storage()),
             max_uses,
         )
@@ -248,13 +242,16 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         let stack = RequestStackObject::stack(&given)
             .ok_or_else(|| super::type_error(class, 2, "requestStack", REQUEST_STACK, &given))?;
         let options = remember_me_options(&argument(arguments, 3, "options"));
-        let handler = SignatureRememberMeHandler::new(
+        let mut handler = SignatureRememberMeHandler::new(
             hasher,
             provider,
             stack,
             options,
             logger(&argument(arguments, 4, "logger")),
         );
+        if let Some(clock) = super::clock(arguments, class, 5, "clock")? {
+            handler = handler.with_clock(clock);
+        }
         Ok(handler_value(class, Arc::new(handler)))
     });
     add(registry, CACHE_TOKEN_VERIFIER, |arguments| {
