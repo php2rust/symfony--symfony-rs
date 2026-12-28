@@ -16,7 +16,7 @@ use guzzle_promises::promise_interface::{
     self as guzzle, PromiseRef as GuzzlePromiseRef, State as GuzzleState,
 };
 use php_http_promise::promise::{
-    PROMISE_INTERFACE, PROMISE_METHODS, call_promise_method, register_promise_type,
+    PROMISE_INTERFACE, PROMISE_METHODS, call_promise_method, register_promise_type, to_thrown,
 };
 use php_http_promise::{Callback, Promise, PromiseRef, State, Throws, as_promise};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
@@ -141,8 +141,11 @@ impl PhpObject for HttplugPromise {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         if name.eq_ignore_ascii_case("cancel") {
-            self.cancel();
-            return Some(Ok(Value::Null));
+            return Some(
+                self.cancel()
+                    .map(|()| Value::Null)
+                    .map_err(|e| to_thrown(&e)),
+            );
         }
         call_promise_method(self, Self::CLASS, name, arguments)
     }

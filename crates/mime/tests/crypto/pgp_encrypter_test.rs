@@ -40,8 +40,17 @@ fn encrypted_part(message: &Message) -> Vec<u8> {
     encrypted.to_string().unwrap()
 }
 
+/// The home directory is the test's own: when the default one does not
+/// exist, each gpg creates it, and those of tests that run at the same time
+/// stop with "can't create directory: File exists".
 fn list_packets(armored: Vec<u8>) -> String {
-    let process = Process::new(["gpg", "--list-packets"]);
+    let home = TemporaryDir::new();
+    let process = Process::new([
+        "gpg",
+        "--homedir",
+        home.path().to_str().unwrap(),
+        "--list-packets",
+    ]);
     process.set_input(Some(Input::Text(armored))).unwrap();
     process.run().unwrap();
     process.get_output().unwrap() + &process.get_error_output().unwrap()
