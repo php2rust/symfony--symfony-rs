@@ -22,14 +22,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::constants::Registry;
-use php_value::datetime::{DateTime, DateTimeImmutable};
-use php_value::numeric::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
+use php2rs_compatibility_tools::value::numeric::{
     Number, hexdec, is_numeric, octdec, string_to_float, string_to_int, var_export_float,
 };
-use php_value::object::{ArrayObject, EnumCase, StdClass, to_array};
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::object::{ArrayObject, EnumCase, StdClass, to_array};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use regex::bytes::Regex;
 
 use crate::escaper::{
@@ -1579,7 +1579,7 @@ impl Inline {
                 Some(scalar),
             ));
         }
-        php_value::base64::decode_strict(&parsed)
+        php2rs_compatibility_tools::value::base64::decode_strict(&parsed)
             .map(PhpString::from)
             .ok_or_else(|| {
                 self.error(
@@ -1624,7 +1624,7 @@ impl Inline {
 
     fn dump_object(
         &self,
-        object: &php_value::Object,
+        object: &php2rs_compatibility_tools::value::Object,
         flags: Flags,
     ) -> Result<PhpString, DumpException> {
         // `$value instanceof \DateTimeInterface`
@@ -1889,14 +1889,14 @@ fn find_delimiter(s: &[u8], delimiters: &[Delimiter]) -> Option<usize> {
 }
 
 /// `$object->format($format)` for a `\DateTimeInterface`.
-fn format_date(object: &php_value::Object, format: &str) -> Option<String> {
+fn format_date(object: &php2rs_compatibility_tools::value::Object, format: &str) -> Option<String> {
     if let Some(date) = object.downcast_ref::<DateTimeImmutable>() {
         return Some(date.format(format));
     }
     if let Some(date) = object.downcast_ref::<DateTime>() {
         return Some(date.format(format));
     }
-    let date = php_date::object::date_of(&Value::Object(object.clone()))?;
+    let date = php2rs_compatibility_tools::date::object::date_of(&Value::Object(object.clone()))?;
     Some(date.format(format))
 }
 
@@ -1943,7 +1943,10 @@ fn dump_string(value: &PhpString, flags: Flags) -> PhpString {
         return PhpString::from("''");
     }
     if is_binary_string(bytes) {
-        return PhpString::from(format!("!!binary {}", php_value::base64::encode(bytes)));
+        return PhpString::from(format!(
+            "!!binary {}",
+            php2rs_compatibility_tools::value::base64::encode(bytes)
+        ));
     }
     if requires_double_quoting(bytes) || flags.contains(Flags::DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES) {
         return PhpString::from(escape_with_double_quotes(bytes));

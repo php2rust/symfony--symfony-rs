@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{ClassMetadata, ClassMetadataFactoryInterface};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{ClassMetadata, ClassMetadataFactoryInterface};
 
 use super::{class_factory, without_constructor};
 use crate::declared::fixture;
@@ -15,7 +15,7 @@ const VIEW: &str = "ClassMap\\CostRequestWithSourceAndAutoMappedView";
 fn parameter<'a>(
     metadata: &'a ClassMetadata,
     name: &str,
-) -> &'a symfony_object_mapper::metadata::ConstructorParameterMetadata {
+) -> &'a php2rs_rustfony_object_mapper::metadata::ConstructorParameterMetadata {
     let found = metadata
         .constructor_parameters
         .iter()

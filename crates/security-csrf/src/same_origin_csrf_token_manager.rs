@@ -12,7 +12,7 @@ use std::collections::HashSet;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Value, ops};
+use php2rs_compatibility_tools::value::{Value, ops};
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};

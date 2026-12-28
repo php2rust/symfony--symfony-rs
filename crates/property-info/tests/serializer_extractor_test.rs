@@ -13,10 +13,10 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::{PhpArray, Value, vectors};
+use php2rs_compatibility_tools::value::{PhpArray, Value, vectors};
+use php2rs_rustfony_property_info::{Context, PropertyListExtractor};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
-use symfony_property_info::{Context, PropertyListExtractor};
 use symfony_serializer::mapping::factory::ClassMetadataFactory;
 use symfony_serializer::mapping::loader::AttributeLoader;
 use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};

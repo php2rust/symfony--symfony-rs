@@ -7,7 +7,7 @@
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 use symfony_event_dispatcher_contracts::EventObject;
 
 use crate::event::workflow_event::{Event, compute_name};

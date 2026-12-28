@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, GlobResult, LoaderInterface, LoaderResolverInterface};
@@ -50,9 +50,13 @@ impl GlobFileLoader {
             "pattern",
         )?;
         let mut collection = RouteCollection::new();
-        let (paths, glob_resource) =
-            self.file
-                .glob(&pattern, false, false, false, php_value::PhpArray::new())?;
+        let (paths, glob_resource) = self.file.glob(
+            &pattern,
+            false,
+            false,
+            false,
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        )?;
         for path in paths {
             let imported =
                 self.file

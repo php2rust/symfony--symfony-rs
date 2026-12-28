@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_fake_sms_notifier::FakeSmsLoggerTransport;
 use psr_log::{LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
-use symfony_fake_sms_notifier::FakeSmsLoggerTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

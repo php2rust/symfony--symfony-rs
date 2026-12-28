@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_container::ContainerInterface;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::Throwable;

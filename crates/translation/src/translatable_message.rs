@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 
 /// `Symfony\Component\Translation\TranslatableMessage`.

@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_security_core::Error;
 use symfony_security_core::user::UserRef;
 

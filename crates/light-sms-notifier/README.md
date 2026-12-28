@@ -2,7 +2,7 @@
 
 Port of [symfony/light-sms-notifier](https://github.com/symfony/light-sms-notifier)
 (pin in `parity/packages.tsv`): the [LightSms](https://www.lightsms.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 lightsms://LOGIN:TOKEN@default?from=PHONE

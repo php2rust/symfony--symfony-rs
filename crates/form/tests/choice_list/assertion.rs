@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/ChoiceList/ChoiceListAssertionTrait.php
 
-use php_value::Value;
-use symfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface, LazyChoiceList};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface, LazyChoiceList};
+use php2rs_rustfony_form::exception::Error;
 
 use crate::common::assert_equals;
 

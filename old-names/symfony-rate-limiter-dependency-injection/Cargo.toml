@@ -1,0 +1,13 @@
+[package]
+name = "symfony-rate-limiter-dependency-injection"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-rate-limiter-dependency-injection; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-rate-limiter-dependency-injection = { path = "../../crates/rate-limiter-dependency-injection" }
+
+[lints]
+workspace = true

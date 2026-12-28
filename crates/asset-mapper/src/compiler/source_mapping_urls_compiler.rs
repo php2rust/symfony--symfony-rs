@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_filesystem::Path;
 
 use super::AssetCompilerInterface;
@@ -48,8 +48,10 @@ impl AssetCompilerInterface for SourceMappingUrlsCompiler {
             let whole = group(subject, groups, 0).unwrap_or_default();
             let opener = group(subject, groups, 1).unwrap_or_default();
             let map = group(subject, groups, 2).unwrap_or_default();
-            let resolved_path =
-                Path::join(&[&php_value::path::dirname(asset.source_path()?), map])?;
+            let resolved_path = Path::join(&[
+                &php2rs_compatibility_tools::value::path::dirname(asset.source_path()?),
+                map,
+            ])?;
             let Some(dependent_asset) = asset_mapper.get_asset_from_source_path(&resolved_path)?
             else {
                 // return original, unchanged path
@@ -58,7 +60,9 @@ impl AssetCompilerInterface for SourceMappingUrlsCompiler {
             asset.add_dependency(Arc::clone(&dependent_asset));
             let relative_path = Path::make_relative(
                 dependent_asset.public_path()?,
-                &php_value::path::dirname(asset.public_path_without_digest()?),
+                &php2rs_compatibility_tools::value::path::dirname(
+                    asset.public_path_without_digest()?,
+                ),
             )?;
             Ok([opener, b"# sourceMappingURL=", &relative_path].concat())
         });

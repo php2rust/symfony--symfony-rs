@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/translation Tests/Util/ArrayConverterTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::util::ArrayConverter;
 use rstest::rstest;
-use symfony_translation::util::ArrayConverter;
 
 #[rstest]
 #[case::nested(

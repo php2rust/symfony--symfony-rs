@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/lock Tests/Store/SharedLockStoreTestTrait.php
 
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::SharedLockStoreInterface;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::SharedLockStoreInterface;
 
 const METHOD: &str = "Symfony\\Component\\Lock\\Tests\\Store\\SharedLockStoreTestTrait::";
 
@@ -21,7 +21,7 @@ fn exists(store: &dyn SharedLockStoreInterface, key: &Key) -> bool {
     store.exists(key).unwrap()
 }
 
-fn conflicts(result: symfony_lock::exception::Result<()>) {
+fn conflicts(result: php2rs_rustfony_lock::exception::Result<()>) {
     let e = result.expect_err("The store shouldn't save the second key");
     assert!(e.is_conflicted(), "{e:?}");
 }
@@ -104,14 +104,14 @@ pub fn shared_lock_write_first(store: &dyn SharedLockStoreInterface, class: &str
 /// `uniqid($prefix, true)`: the prefix, 13 hex digits of the time and a
 /// random fraction.
 fn uniqid(prefix: &str) -> String {
-    let now = php_value::clock::microtime();
+    let now = php2rs_compatibility_tools::value::clock::microtime();
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "PHP's uniqid() takes the seconds and microseconds of the time"
     )]
     let (seconds, micros) = (now as u64, ((now.fract()) * 1_000_000.0) as u64);
-    let random = symfony_lock::php::random_int(0, 99_999_999);
+    let random = php2rs_rustfony_lock::php::random_int(0, 99_999_999);
     format!("{prefix}{seconds:08x}{micros:05x}.{random:08}")
 }
 

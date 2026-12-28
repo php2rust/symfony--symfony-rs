@@ -1,11 +1,18 @@
 [package]
-name = "symfony-property-info"
-version = "0.1.0"
+name = "php2rs-rustfony-property-info"
+# This crate's own version, then the version of symfony/property-info it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 autotests = false
-description = "Port of symfony/property-info"
+description = "Unofficial Rust port of symfony/property-info. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "property-info"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [features]
 # The compiler passes, the bundle and the cache warmer
@@ -20,31 +27,31 @@ dependency-injection = [
 
 [dependencies]
 indexmap = "2"
-php-value = { workspace = true }
-phpdocumentor-reflection-docblock = { workspace = true }
-phpdocumentor-type-resolver = { workspace = true }
-phpstan-phpdoc-parser = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+reflection-docblock = { workspace = true }
+type-resolver = { workspace = true }
+phpdoc-parser = { workspace = true }
 psr-cache = { workspace = true }
-symfony-config = { path = "../config", optional = true }
-symfony-cache = { path = "../cache", features = ["dependency-injection"], optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
-symfony-type-info = { path = "../type-info" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["dependency-injection"], optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 
 [dev-dependencies]
 # The bundle tests.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-type-info = { path = "../type-info", features = ["dependency-injection"] }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info", features = ["dependency-injection"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 rstest = "0.26.1"
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-property-info = { path = ".", features = ["dependency-injection"] }
-symfony-cache = { path = "../cache" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-property-info = { package = "php2rs-rustfony-property-info", path = ".", features = ["dependency-injection"] }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 # SerializerExtractorTest: the extractor lives in symfony-serializer,
 # which depends on this crate.
-symfony-serializer = { path = "../serializer" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
 
 [[test]]
 name = "integration"

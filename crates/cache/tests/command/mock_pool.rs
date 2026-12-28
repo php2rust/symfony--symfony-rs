@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `$this->createMock($interface)` of a pool: each method returns the
 /// value the test gives (`null` otherwise), and its calls are recorded.

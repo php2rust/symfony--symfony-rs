@@ -15,8 +15,8 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use php_value::compare::loose_equals;
-use php_value::{Handle, Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpObject, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};

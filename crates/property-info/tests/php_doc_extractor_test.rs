@@ -10,13 +10,15 @@
     reason = "test helpers and data providers; a failure fails the test"
 )]
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
-use rstest::rstest;
-use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_property_info::{
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo,
+};
+use php2rs_rustfony_property_info::extractor::PhpDocExtractor;
+use php2rs_rustfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor,
     PropertyDocBlockExtractor, PropertyTypeExtractor,
 };
+use rstest::rstest;
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_type_info::{IsList, Type};
 

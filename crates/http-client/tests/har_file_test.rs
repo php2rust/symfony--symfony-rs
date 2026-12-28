@@ -9,9 +9,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_http_client::{HarFile, Result};
 use symfony_clock::{Clock, MockClock, NativeClock};
-use symfony_http_client::{HarFile, Result};
 
 use crate::http_client_test_case::expect_exception;
 
@@ -91,7 +91,7 @@ fn testUpdateAppendsAndReturnsTheIndex() {
     let dir = Dir::new();
     let records = dir.0.join("records");
     let file = records.join("my.har");
-    let path = php_value::path::from_path(&file);
+    let path = php2rs_compatibility_tools::value::path::from_path(&file);
     let add = |har: &mut HarFile| -> Result<usize> {
         Ok(har.add_entry(entry("GET", "https://example.com/café", None, 200, "é")))
     };

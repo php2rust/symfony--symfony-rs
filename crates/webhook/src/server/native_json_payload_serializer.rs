@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/webhook Server/NativeJsonPayloadSerializer.php
 
-use php_value::json::{EncodeFailure, JSON_THROW_ON_ERROR, encode};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::json::{EncodeFailure, JSON_THROW_ON_ERROR, encode};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use super::payload_serializer_interface::PayloadSerializerInterface;
 use crate::exception::Result;

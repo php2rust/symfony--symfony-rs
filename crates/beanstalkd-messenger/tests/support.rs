@@ -20,9 +20,9 @@ use pheanstalk::{
     PheanstalkManagerInterface, PheanstalkPublisherInterface, PheanstalkSubscriberInterface,
     ServerStats, TubeList, TubeName, TubeStats,
 };
-use php_value::compare::loose_equals;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
-use symfony_beanstalkd_messenger::transport::{BeanstalkdEnvelope, ConnectionInterface};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_beanstalkd_messenger::transport::{BeanstalkdEnvelope, ConnectionInterface};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
@@ -710,7 +710,7 @@ impl ConnectionInterface for MockConnection {
     fn get_message_count(&self) -> Result<i64> {
         self.mock
             .call("getMessageCount", &[])
-            .map(|value| php_value::ops::to_int(&value))
+            .map(|value| php2rs_compatibility_tools::value::ops::to_int(&value))
     }
 
     fn close(&self) {
@@ -720,7 +720,7 @@ impl ConnectionInterface for MockConnection {
     fn get_message_priority(&self, id: &str) -> Result<i64> {
         self.mock
             .call("getMessagePriority", &[Value::from(id)])
-            .map(|value| php_value::ops::to_int(&value))
+            .map(|value| php2rs_compatibility_tools::value::ops::to_int(&value))
     }
 }
 
@@ -728,7 +728,7 @@ impl ConnectionInterface for MockConnection {
 pub static DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
     let dummy = ClassModel::new(DUMMY_MESSAGE)
         .promoted(
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
             "string",
             "message",
         )

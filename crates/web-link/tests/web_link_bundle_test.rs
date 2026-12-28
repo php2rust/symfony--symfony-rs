@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_web_link::bundle::{WebLinkBundle, services};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
-use symfony_web_link::bundle::{WebLinkBundle, services};
 
 #[test]
 fn testLinkHeaderListenerIsRegistered() {

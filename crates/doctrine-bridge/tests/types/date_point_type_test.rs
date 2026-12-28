@@ -2,13 +2,15 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Types/DatePointTypeTest.php
 
-use php_value::Value;
-use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::datetime::{
+    DateTimeImmutable, Fields, date_default_timezone_get,
+};
+use php2rs_rustfony_doctrine_bridge::types::date_point_type::{DatePointDbalType, date_point_type};
 use php2rust_doctrine_dbal::platforms::{PostgreSQLPlatform, SQLitePlatform};
 use php2rust_doctrine_dbal::types::Type;
 use rstest::{fixture, rstest};
 use symfony_clock::DatePoint;
-use symfony_doctrine_bridge::types::date_point_type::{DatePointDbalType, date_point_type};
 
 use super::date_points::{date_point_of, same};
 

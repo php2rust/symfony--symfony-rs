@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Encoder/JsonEncodeTest.php
 
-use php_value::json::JSON_FORCE_OBJECT;
-use php_value::object::ArrayObject;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_serializer::encoder::{EncoderInterface, JsonEncode, JsonEncoder};
+use php2rs_compatibility_tools::value::json::JSON_FORCE_OBJECT;
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_serializer::encoder::{EncoderInterface, JsonEncode, JsonEncoder};
 
 use super::array;
 

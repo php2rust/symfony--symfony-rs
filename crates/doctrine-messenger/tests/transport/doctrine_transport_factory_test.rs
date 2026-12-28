@@ -10,13 +10,13 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value};
-use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
-use symfony_doctrine_messenger::transport::doctrine_transport_factory::NotifyOnIdleListener;
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_doctrine_messenger::transport::doctrine_transport_factory::NotifyOnIdleListener;
+use php2rs_rustfony_doctrine_messenger::transport::{
     Connection, ConnectionInterface, ConnectionRegistry, DbalConnection, DoctrineTransport,
     DoctrineTransportFactory, PostgreSqlConnection,
 };
+use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use symfony_messenger::exception::Result;
 use symfony_messenger::transport::TransportFactoryInterface;
 

@@ -7,18 +7,18 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use symfony_form::FormRef;
-use symfony_form::abstract_extension::AbstractExtension;
-use symfony_form::exception::{Class, Error};
-use symfony_form::extension::core::core_extension::CoreLoader;
-use symfony_form::extension::core::types::{collection_type, form_type, text_type};
-use symfony_form::extension::csrf::csrf_extension;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_error::FormError;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::abstract_extension::AbstractExtension;
+use php2rs_rustfony_form::exception::{Class, Error};
+use php2rs_rustfony_form::extension::core::core_extension::CoreLoader;
+use php2rs_rustfony_form::extension::core::types::{collection_type, form_type, text_type};
+use php2rs_rustfony_form::extension::csrf::csrf_extension;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_error::FormError;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use symfony_security_csrf::exception::Error as CsrfError;
 use symfony_security_csrf::values::{token_manager_value, token_value};
 use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface};
@@ -518,7 +518,7 @@ fn testNoCsrfProtectionOnPrototype() -> Result<(), Error> {
             },
         )?
         .create_view(None)?;
-    let prototype_view = symfony_form::form_view::view_of(&view.var("prototype"))
+    let prototype_view = php2rs_rustfony_form::form_view::view_of(&view.var("prototype"))
         .ok_or_else(|| Error::new(Class::Logic, "no prototype view"))?;
 
     assert_eq!(test.token_manager.get_token_calls(), ["collection"]);

@@ -4,8 +4,8 @@
 //! strings: bytes, split into lines on `\n`. Upstream's arrays become the
 //! structs below, with the array keys as field names.
 
-use symfony_tui::ansi::ScreenBufferHtmlRenderer;
-use symfony_tui::terminal::ScreenBuffer;
+use php2rs_rustfony_tui::ansi::ScreenBufferHtmlRenderer;
+use php2rs_rustfony_tui::terminal::ScreenBuffer;
 
 /// A line's `type`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

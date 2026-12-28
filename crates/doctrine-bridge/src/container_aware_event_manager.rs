@@ -28,7 +28,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_event_manager::{
     EmptyEventArgs, EventArgs, EventDispatcher, EventListener, EventListenerIntrospector,
     EventListenerRegistry, EventManagerInterface, EventSubscriber, EventSubscriberRegistry,

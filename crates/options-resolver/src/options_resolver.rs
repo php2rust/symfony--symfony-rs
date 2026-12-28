@@ -19,8 +19,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::reflection::MethodInfo;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::exception::{Class, Error};

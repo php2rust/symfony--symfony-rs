@@ -6,8 +6,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{Object, PhpArray, Thrown, Value, args};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, args};
 
 use super::ServiceCallMessage;
 

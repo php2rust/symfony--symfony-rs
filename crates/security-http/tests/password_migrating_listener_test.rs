@@ -4,7 +4,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    BadgeRef, PasswordUpgradeBadge, UserBadge,
+};
+use php2rs_rustfony_security_http::event::LoginSuccessEvent;
+use php2rs_rustfony_security_http::event_listener::PasswordMigratingListener;
 use rstest::rstest;
 use symfony_password_hasher::hasher::password_hasher_factory_interface::{
     HasherSubject, PasswordHasherFactoryInterface,
@@ -19,12 +25,6 @@ use symfony_security_core::user::user_interface::{
 };
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    BadgeRef, PasswordUpgradeBadge, UserBadge,
-};
-use symfony_security_http::event::LoginSuccessEvent;
-use symfony_security_http::event_listener::PasswordMigratingListener;
 
 use crate::common::request;
 use crate::fixtures::DummyAuthenticator;
@@ -145,7 +145,7 @@ impl PasswordUpgraderInterface for MockMigratingUserProvider {
 #[derive(Debug)]
 struct DummyTestPasswordAuthenticatedUser;
 
-impl php_value::PhpObject for DummyTestPasswordAuthenticatedUser {
+impl php2rs_compatibility_tools::value::PhpObject for DummyTestPasswordAuthenticatedUser {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Security\\Http\\Tests\\EventListener\\DummyTestPasswordAuthenticatedUser"
     }

@@ -7,10 +7,10 @@ is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_security_csrf::token_storage::{SessionTokenStorage, TokenStorageInterface};
-use symfony_security_csrf::{CsrfTokenManager, CsrfTokenManagerInterface, Namespace};
+use php2rs_rustfony_security_csrf::token_storage::{SessionTokenStorage, TokenStorageInterface};
+use php2rs_rustfony_security_csrf::{CsrfTokenManager, CsrfTokenManagerInterface, Namespace};
 
-# fn main() -> Result<(), symfony_security_csrf::Error> {
+# fn main() -> Result<(), php2rs_rustfony_security_csrf::Error> {
 # use symfony_http_foundation::request::{Parameters, Request};
 # use symfony_http_foundation::request_stack::RequestStack;
 # use symfony_http_foundation::session::Session;
@@ -19,7 +19,7 @@ use symfony_security_csrf::{CsrfTokenManager, CsrfTokenManagerInterface, Namespa
 # let mut request = Request::new(Parameters::default())?;
 # request.set_session(session);
 # let request_stack = RequestStack::default();
-# request_stack.push(php_value::Handle::new(request));
+# request_stack.push(php2rs_compatibility_tools::value::Handle::new(request));
 let storage: Arc<dyn TokenStorageInterface> =
     Arc::new(SessionTokenStorage::new(request_stack, None));
 let manager = CsrfTokenManager::new(None, Some(storage), Namespace::from(""));

@@ -21,7 +21,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use symfony_http_foundation::php::{OutputCall, with_output};
 
@@ -1025,7 +1025,7 @@ impl ErrorHandler {
                         let mut line = name.bytes().into_owned();
                         line.extend_from_slice(b": ");
                         line.extend_from_slice(
-                            php_value::ops::to_string(value)
+                            php2rs_compatibility_tools::value::ops::to_string(value)
                                 .unwrap_or_default()
                                 .as_bytes(),
                         );

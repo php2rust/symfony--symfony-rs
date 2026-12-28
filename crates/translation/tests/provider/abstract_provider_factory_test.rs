@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/translation Tests/Provider/AbstractProviderFactoryTest.php
 
-use symfony_translation::provider::{AbstractProviderFactory, Dsn};
+use php2rs_rustfony_translation::provider::{AbstractProviderFactory, Dsn};
 
 struct Factory;
 

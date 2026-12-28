@@ -12,10 +12,10 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::numeric::is_numeric;
-use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::object::{EnumCase, EnumFromError, backed_enum_from};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::argument_resolver::ValueResolverInterface;
@@ -52,7 +52,7 @@ impl BackedEnumValueResolver {
 }
 
 /// The backing value of the enum's first case.
-fn first_value(cases: &[php_value::Object]) -> Option<&Value> {
+fn first_value(cases: &[php2rs_compatibility_tools::value::Object]) -> Option<&Value> {
     cases.first()?.downcast_ref::<EnumCase>()?.value()
 }
 

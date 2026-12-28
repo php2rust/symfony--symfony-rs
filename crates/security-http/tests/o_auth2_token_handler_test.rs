@@ -6,7 +6,19 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oauth2::{
+    Oauth2TokenHandler, Oauth2TokenHandlerOptions,
+};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    AlgorithmManager, Hs256, Jwk, JwkSet, SignatureAlgorithm,
+};
+use php2rs_rustfony_security_http::access_token::{
+    AccessTokenHandlerInterface, HeaderAccessTokenExtractor,
+};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::AccessTokenAuthenticator;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
 use psr_cache::CacheItemPoolInterface;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
@@ -18,16 +30,6 @@ use symfony_http_foundation::request::{Create, Request};
 use symfony_security_core::Error;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::{InMemoryUser, OAuth2User};
-use symfony_security_http::access_token::oauth2::{Oauth2TokenHandler, Oauth2TokenHandlerOptions};
-use symfony_security_http::access_token::oidc::jose::{
-    AlgorithmManager, Hs256, Jwk, JwkSet, SignatureAlgorithm,
-};
-use symfony_security_http::access_token::{
-    AccessTokenHandlerInterface, HeaderAccessTokenExtractor,
-};
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::AccessTokenAuthenticator;
-use symfony_security_http::authenticator::passport::Passport;
 
 use crate::oidc_support::{
     Recorder, at, client, discovery_cache, ec_jwk, es256, json, json_response, json_response_with,
@@ -176,7 +178,7 @@ impl Default for JwtResponse<'_> {
         Self {
             jwk: ec_jwk(),
             token_type: Some(JWT_TYPE),
-            algorithm: Arc::new(symfony_security_http::access_token::oidc::jose::Es256),
+            algorithm: Arc::new(php2rs_rustfony_security_http::access_token::oidc::jose::Es256),
             content_type: JWT_MEDIA_TYPE,
         }
     }
@@ -262,7 +264,7 @@ fn authenticate(handler: Oauth2TokenHandler, users: &PhpArray) -> Passport {
     .unwrap();
 
     authenticator
-        .authenticate(&php_value::Handle::new(request))
+        .authenticate(&php2rs_compatibility_tools::value::Handle::new(request))
         .unwrap()
 }
 
@@ -698,7 +700,7 @@ fn cache_key() -> Vec<u8> {
     use sha2::{Digest, Sha256};
 
     let digest = Sha256::digest(b"a-secret-token");
-    let hash = php_value::url::bin2hex(&digest);
+    let hash = php2rs_compatibility_tools::value::url::bin2hex(&digest);
     [b"introspection.".as_slice(), hash.as_ref()].concat()
 }
 
@@ -709,7 +711,7 @@ fn assert_expires_in(cache: &ArrayAdapter, key: &[u8], seconds: f64) {
     let Value::Float(expiry) = at(&item.get_metadata(), METADATA_EXPIRY) else {
         panic!("no expiry");
     };
-    assert!((expiry - php_value::clock::microtime() - seconds).abs() < 2.0);
+    assert!((expiry - php2rs_compatibility_tools::value::clock::microtime() - seconds).abs() < 2.0);
 }
 
 /// The pool is keyed by the digest of the token, so it never holds a usable
@@ -1208,7 +1210,7 @@ fn testRejectsASignedResponseWhenNoneIsExpected() {
 
 #[rstest]
 fn testChecksTheDatesAgainstTheSystemTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(NOW);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(NOW);
 
     let client = client(
         vec![

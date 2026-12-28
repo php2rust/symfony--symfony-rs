@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 use symfony_security_http::access_token::chain_access_token_extractor::ChainAccessTokenExtractor;

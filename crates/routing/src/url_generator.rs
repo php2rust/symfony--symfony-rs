@@ -25,11 +25,11 @@ use std::collections::HashMap;
 use std::net::Ipv6Addr;
 use std::sync::{Arc, Mutex};
 
-use php_pcre::{Pcre, PcreError};
-use php_value::compare::loose_equals;
-use php_value::numeric::float_to_string;
-use php_value::url::{QueryEncoding, http_build_query_with, rawurlencode};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::url::{QueryEncoding, http_build_query_with, rawurlencode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 
 use crate::exception::{Class, Error, concat};

@@ -1,7 +1,7 @@
 //! Upstream: symfony/discord-notifier Tests/Embeds/DiscordAuthorEmbedObjectTest.php
 
-use php_value::Value;
-use symfony_discord_notifier::embeds::DiscordAuthorEmbedObject;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_discord_notifier::embeds::DiscordAuthorEmbedObject;
 
 #[test]
 fn testCanBeInstantiated() {

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use super::greeting::Greeting;
 use super::greeting_exception::GreetingException;

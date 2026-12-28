@@ -11,7 +11,6 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
@@ -31,7 +30,7 @@ fn exception(error: &rusqlite::Error) -> Thrown {
 
 fn string_argument(arguments: &[Value], at: usize) -> Result<String, Thrown> {
     let value = arguments.get(at).cloned().unwrap_or_default();
-    let s = php_value::ops::to_string(&value)?;
+    let s = php2rs_compatibility_tools::value::ops::to_string(&value)?;
     Ok(String::from_utf8_lossy(s.as_bytes()).into_owned())
 }
 
@@ -236,7 +235,9 @@ impl PhpObject for Sqlite3ResultObject {
                 i64::try_from(self.column_names.len()).unwrap_or(i64::MAX),
             ))),
             "columnname" => {
-                let index = arguments.first().map_or(0, php_value::ops::to_int);
+                let index = arguments
+                    .first()
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 Some(Ok(usize::try_from(index)
                     .ok()
                     .and_then(|i| self.column_names.get(i))

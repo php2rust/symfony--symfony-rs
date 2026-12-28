@@ -17,7 +17,7 @@ Names are sorted with the `Collator` of php-intl
 in the order of ICU 78.3.
 
 ```rust
-use symfony_intl::{Countries, Currencies, Languages, Timezones};
+use php2rs_rustfony_intl::{Countries, Currencies, Languages, Timezones};
 
 assert_eq!("Deutschland", Countries::get_name("DE", Some("de")).unwrap());
 assert_eq!("€", Currencies::get_symbol("EUR", Some("en")).unwrap());

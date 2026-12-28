@@ -32,7 +32,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// What a generator's body yields next: a key and a value, or what it
 /// threw.

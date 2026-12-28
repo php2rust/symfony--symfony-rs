@@ -6,14 +6,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use psr_log::{ContextValue, LogLevel};
-use symfony_lock::exception::Result;
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
-use symfony_lock::store::InMemoryStore;
-use symfony_lock::store::expiring_store_trait::check_not_expired;
-use symfony_lock::{
+use php2rs_rustfony_lock::exception::Result;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_rustfony_lock::store::InMemoryStore;
+use php2rs_rustfony_lock::store::expiring_store_trait::check_not_expired;
+use php2rs_rustfony_lock::{
     Exception, ExceptionClass, Key, Lock, LockInterface, SharedLockInterface, Store,
 };
+use psr_log::{ContextValue, LogLevel};
 
 use crate::support::{Kind, MockStore, TestLogger, method, time_sensitive};
 
@@ -28,7 +28,7 @@ fn mock(kind: Kind) -> MockStore {
 /// `$store->method('save')->willReturnCallback(...)`: succeeds or throws
 /// `LockConflictedException('boom')` at random.
 fn random_conflict(_: &Key, _: f64) -> Result<bool> {
-    if symfony_lock::php::random_int(0, 1) == 1 {
+    if php2rs_rustfony_lock::php::random_int(0, 1) == 1 {
         return Ok(false);
     }
     Err(Exception::new(ExceptionClass::LockConflicted, "boom"))
@@ -359,7 +359,7 @@ fn testReleaseThrowsAndLog() {
     let store = Arc::new(mock(Kind::Persisting).returns("exists", &[true]));
     let logger = Arc::new(TestLogger::default());
     let mut lock = Lock::new(key.clone(), store.shared(), Some(10.0), true);
-    lock.set_logger(Arc::clone(&logger) as symfony_lock::Logger);
+    lock.set_logger(Arc::clone(&logger) as php2rs_rustfony_lock::Logger);
 
     let e = lock.release().unwrap_err();
     assert!(is_releasing(&e), "{e:?}");
@@ -382,11 +382,11 @@ fn testReleaseThrowsAndLog() {
 
 #[test]
 fn testSuccessReleaseLog() {
-    let key = Key::new(symfony_lock::php::random_int(100, 1000).to_string());
+    let key = Key::new(php2rs_rustfony_lock::php::random_int(100, 1000).to_string());
     let store: Store = Arc::new(InMemoryStore::new());
     let logger = Arc::new(TestLogger::default());
     let mut lock = Lock::new(key.clone(), store, Some(10.0), true);
-    lock.set_logger(Arc::clone(&logger) as symfony_lock::Logger);
+    lock.set_logger(Arc::clone(&logger) as php2rs_rustfony_lock::Logger);
 
     lock.release().unwrap();
 
@@ -497,7 +497,7 @@ fn testAcquireReadTwiceWithExpiration() {
 
     assert!(lock.acquire_read(false).unwrap());
     lock.release().unwrap();
-    symfony_lock::php::sleep(ttl + 1);
+    php2rs_rustfony_lock::php::sleep(ttl + 1);
     assert!(lock.acquire_read(false).unwrap());
     lock.release().unwrap();
 }
@@ -512,7 +512,7 @@ fn testAcquireTwiceWithExpiration() {
 
     assert!(lock.acquire(false).unwrap());
     lock.release().unwrap();
-    symfony_lock::php::sleep(ttl + 1);
+    php2rs_rustfony_lock::php::sleep(ttl + 1);
     assert!(lock.acquire(false).unwrap());
     lock.release().unwrap();
 }

@@ -82,7 +82,7 @@ pub enum HeaderBody {
     /// `UnstructuredHeader`, `ParameterizedHeader`: the value.
     Text(Vec<u8>),
     /// `DateHeader`.
-    Date(php_date::DateTimeImmutable),
+    Date(php2rs_compatibility_tools::date::DateTimeImmutable),
     /// `MailboxHeader`, `PathHeader`.
     Address(Address),
     /// `MailboxListHeader`: its mailboxes.

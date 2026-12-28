@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, type_error,
 };
@@ -92,7 +92,10 @@ fn collection_value(collection: TranslationProviderCollection) -> Value {
                     "has" => Value::Bool(collection.has(&name_argument())),
                     "keys" => {
                         let keys = collection.keys();
-                        Value::Array(PhpArray::list(keys.iter().map(php_value::Key::to_value)))
+                        Value::Array(PhpArray::list(
+                            keys.iter()
+                                .map(php2rs_compatibility_tools::value::Key::to_value),
+                        ))
                     }
                     "__tostring" => Value::String(collection.to_php_string()),
                     _ => return None,

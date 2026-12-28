@@ -1,6 +1,6 @@
 # PHP's call stack
 
-Private workspace crate (`symfony-php-call-stack`): recursion as deep as
+Private workspace crate (`php2rs-call-stack`): recursion as deep as
 the data, for the ports. It ports no PHP file. symfony/serializer and
 symfony/validator use it. MIT. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
@@ -14,7 +14,7 @@ of its data: the call continues on a new part of stack from the heap when
 the thread's stack is nearly full.
 
 ```rust
-use symfony_php_call_stack::with_room;
+use php2rs_call_stack::with_room;
 
 fn depth(levels: u32) -> u32 {
     with_room(|| {

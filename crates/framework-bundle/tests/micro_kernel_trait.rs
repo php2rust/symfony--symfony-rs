@@ -13,10 +13,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::object::StdClass;
-use php_value::value::Thrown;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_config::definition::ConfigurableInterface;
 use symfony_config::definition::configurator::DefinitionConfigurator;
 use symfony_config::loader::LoaderInterface;
@@ -36,8 +38,6 @@ use symfony_dependency_injection::loader::{ClosureLoader, SharedContainer};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::EventObject;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -147,7 +147,7 @@ pub(crate) fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_dependency_injection::service_locator::register_classes(&mut classes);
     symfony_http_kernel::cache_warmer::register_classes(&mut classes);
     symfony_http_kernel::cache_clearer::register_classes(&mut classes);
-    symfony_framework_bundle::secrets::register_classes(&mut classes);
+    php2rs_rustfony_framework_bundle::secrets::register_classes(&mut classes);
     symfony_routing::dependency_injection::register_classes(&mut classes);
     symfony_dependency_injection::kernel::file_locator::register_classes(&mut classes);
     symfony_dependency_injection::config::run_time::register_classes(&mut classes);
@@ -158,8 +158,8 @@ pub(crate) fn bootable_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
     symfony_dependency_injection::services_resetter::register_classes(&mut classes);
     symfony_http_kernel::debug_handlers_listener::register_classes(&mut classes);
     symfony_http_kernel::log::register_classes(&mut classes);
-    symfony_framework_bundle::http_services::register_classes(&mut classes);
-    symfony_framework_bundle::request_services::register_classes(&mut classes);
+    php2rs_rustfony_framework_bundle::http_services::register_classes(&mut classes);
+    php2rs_rustfony_framework_bundle::request_services::register_classes(&mut classes);
     for fixture in fixtures {
         classes.add_class(fixture.clone());
     }
@@ -342,7 +342,9 @@ impl MicroKernelSubclass for ConcreteMicroKernel {
         routes: &RoutingConfigurator,
     ) -> std::result::Result<(), symfony_config::Error> {
         if self.trait_routes {
-            return symfony_framework_bundle::kernel::micro::configure_routes(self, kernel, routes);
+            return php2rs_rustfony_framework_bundle::kernel::micro::configure_routes(
+                self, kernel, routes,
+            );
         }
         routes
             .add("halloween", "/")?
@@ -1247,7 +1249,8 @@ fn register_container_configuration_configures_the_router_and_kernel() {
 fn console_application_runs_list_on_a_booted_kernel() {
     let dir = TempDir::new("sf_micro_kernel_console_list");
     let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
-    let mut application = symfony_framework_bundle::console::Application::new(kernel).unwrap();
+    let mut application =
+        php2rs_rustfony_framework_bundle::console::Application::new(kernel).unwrap();
     let mut input = symfony_console::input::input::Input::array(php_array!["list"], None).unwrap();
     let mut output = symfony_console::output::output::BufferedOutput::new(None, false, None);
 
@@ -1285,7 +1288,8 @@ fn cache_warmup_command_warms_a_booted_kernel() {
         let options = case["options"].as_array().unwrap();
         let dir = TempDir::new(&format!("sf_micro_kernel_cache_warmup_{}", options.len()));
         let kernel = kernel("test", ConcreteMicroKernel::bootable(&dir), &[]);
-        let mut application = symfony_framework_bundle::console::Application::new(kernel).unwrap();
+        let mut application =
+            php2rs_rustfony_framework_bundle::console::Application::new(kernel).unwrap();
         let mut arguments = php_array!["command" => "cache:warmup"];
         for option in options {
             arguments.insert(option.as_str().unwrap(), Value::Bool(true));
@@ -1347,7 +1351,7 @@ fn booted_kernel_router_loads_config_routes() {
         .unwrap()
         .unwrap();
     assert!(
-        php_value::vectors::phpunit_equals(
+        php2rs_compatibility_tools::value::vectors::phpunit_equals(
             &Value::Array(php_array!["env" => "test", "name" => "world", "_route" => "hello"]),
             &matched
         ),
@@ -1961,7 +1965,7 @@ impl MicroKernelSubclass for FlexStyleMicroKernel {
         kernel: &MicroAppKernel<Self>,
         routes: &RoutingConfigurator,
     ) -> std::result::Result<(), symfony_config::Error> {
-        symfony_framework_bundle::kernel::micro::configure_routes(self, kernel, routes)?;
+        php2rs_rustfony_framework_bundle::kernel::micro::configure_routes(self, kernel, routes)?;
 
         let this = kernel
             .to_value()
@@ -2180,7 +2184,7 @@ fn testKernelCommand() {
         classes: Arc::new(bootable_classes(&kernel_command_classes())),
     };
     let kernel = kernel("test", subclass, &[]);
-    let mut application = symfony_framework_bundle::console::Application::new(
+    let mut application = php2rs_rustfony_framework_bundle::console::Application::new(
         kernel as Arc<dyn symfony_http_kernel::kernel::KernelInterface>,
     )
     .unwrap();

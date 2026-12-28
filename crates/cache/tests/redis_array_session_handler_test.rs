@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_cache::redis_trait::{RedisArray, RedisConnection};
 use rstest::rstest;
-use symfony_cache::redis_trait::{RedisArray, RedisConnection};
 
 use crate::abstract_redis_session_handler_test_case as base;
 use crate::redis_adapter_test::redis_host;

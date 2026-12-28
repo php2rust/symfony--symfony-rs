@@ -9,7 +9,7 @@
 use std::env;
 use std::process::Command;
 
-use symfony_intl::Countries;
+use php2rs_rustfony_intl::Countries;
 
 const VARIABLE: &str = "SYMFONY_INTL_WITH_USER_ASSIGNED";
 

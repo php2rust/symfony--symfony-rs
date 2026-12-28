@@ -1,7 +1,7 @@
 //! Upstream: symfony/mobyt-notifier Tests/MobytTransportTest.php
 
+use php2rs_rustfony_mobyt_notifier::{MobytOptions, MobytTransport};
 use rstest::rstest;
-use symfony_mobyt_notifier::{MobytOptions, MobytTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

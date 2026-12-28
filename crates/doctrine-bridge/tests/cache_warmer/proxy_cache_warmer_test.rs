@@ -9,14 +9,14 @@ use std::fs;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_doctrine_bridge::cache_warmer::ProxyCacheWarmer;
 use php2rust_doctrine_orm::configuration::Configuration;
 use php2rust_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rust_doctrine_persistence::{
     Connection, ConnectionRegistry, ManagerRegistry, ObjectManager, ObjectRepository,
 };
 use rstest::rstest;
-use symfony_doctrine_bridge::cache_warmer::ProxyCacheWarmer;
 
 use crate::doctrine_test_helper::create_test_entity_manager;
 

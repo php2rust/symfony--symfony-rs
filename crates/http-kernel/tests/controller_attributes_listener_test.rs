@@ -9,28 +9,30 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::controller_attribute_event::{
+    AttributeKernelEvent, ControllerAttributeEvent,
+};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::{
+    AttributesByEvent, BeforeControllerEvent, ControllerAttributesListener,
+};
+use php2rs_rustfony_http_kernel::event::{
+    ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ResponseEvent,
+};
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable, from_box};
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
+use php2rs_rustfony_http_kernel::recoverable_attribute::declare_recoverable;
+use php2rs_rustfony_http_kernel::throwable_object::throwable_of;
+use php2rs_rustfony_http_kernel::user_exception::{ExceptionClass, ParentClass, UserException};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, ResponseHandle};
-use symfony_http_kernel::controller_attribute_event::{
-    AttributeKernelEvent, ControllerAttributeEvent,
-};
-use symfony_http_kernel::controller_attributes_listener::{
-    AttributesByEvent, BeforeControllerEvent, ControllerAttributesListener,
-};
-use symfony_http_kernel::event::{
-    ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ResponseEvent,
-};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, from_box};
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
-use symfony_http_kernel::recoverable_attribute::declare_recoverable;
-use symfony_http_kernel::throwable_object::throwable_of;
-use symfony_http_kernel::user_exception::{ExceptionClass, ParentClass, UserException};
 use symfony_routing::condition_constants;
 
 const BUZ: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Attribute\\Buz";
@@ -576,7 +578,7 @@ fn testClosuresGetTheirOwnAttributes() {
     }
 
     let expected = ["a", "a", "b", "b"].map(|value| Value::Array(PhpArray::list([bar(value)])));
-    assert!(php_value::compare::loose_equals(
+    assert!(php2rs_compatibility_tools::value::compare::loose_equals(
         &Value::Array(PhpArray::list(expected)),
         &Value::Array(PhpArray::list(attributes))
     ));

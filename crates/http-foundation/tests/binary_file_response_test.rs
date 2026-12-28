@@ -13,18 +13,18 @@
 use std::sync::Arc;
 
 use files::{TestResult, fixture};
-use php_value::{PhpString, Value, clock};
-use rstest::rstest;
-use symfony_http_foundation::binary_file_response::{
+use php2rs_compatibility_tools::value::{PhpString, Value, clock};
+use php2rs_rustfony_http_foundation::binary_file_response::{
     self, FileArgument, TempFile, trust_x_sendfile_type_header,
 };
-use symfony_http_foundation::file::{File, FileLike};
-use symfony_http_foundation::file_stream::Stream;
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_INLINE};
-use symfony_http_foundation::php::{OutputCall, with_output};
-use symfony_http_foundation::request::{Create, Request};
-use symfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::file::{File, FileLike};
+use php2rs_rustfony_http_foundation::file_stream::Stream;
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_INLINE};
+use php2rs_rustfony_http_foundation::php::{OutputCall, with_output};
+use php2rs_rustfony_http_foundation::request::{Create, Request};
+use php2rs_rustfony_http_foundation::response::Response;
+use rstest::rstest;
 
 use crate::files;
 
@@ -229,7 +229,9 @@ fn testSetContentDispositionGeneratesOneFallbackCharacterPerCharacter(
     let mut response = response(path(this_file()), 200, NO_HEADERS)?;
     response.set_content_disposition(DISPOSITION_ATTACHMENT.as_bytes(), filename, b"")?;
 
-    let encoded = String::from_utf8(php_value::url::rawurlencode(filename))?;
+    let encoded = String::from_utf8(php2rs_compatibility_tools::value::url::rawurlencode(
+        filename,
+    ))?;
     assert_eq!(
         Some(format!(
             "attachment; filename={expected_fallback}; filename*=utf-8''{encoded}"
@@ -381,10 +383,10 @@ fn testRangeRequestsWithoutLastModifiedDate() -> TestResult {
 
     // prepare a request for a range of the testing file
     let mut request = Request::create("/")?;
-    let now = php_value::datetime::DateTimeImmutable::from_timestamp(
+    let now = php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
         clock::time(),
         0,
-        php_value::datetime::TimeZone::Utc,
+        php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
     );
     set_header(
         &mut request,
@@ -556,7 +558,9 @@ fn testXSendfileUrlEncodesThePath(#[case] kind: &str) -> TestResult {
     assert!(header.ends_with("percent%252Fspace%20name.txt"), "{header}");
     assert_eq!(
         files::realpath(&file),
-        Some(php_value::url::rawurldecode(header.as_bytes()))
+        Some(php2rs_compatibility_tools::value::url::rawurldecode(
+            header.as_bytes()
+        ))
     );
     Ok(())
 }
@@ -580,8 +584,8 @@ fn testSupportedXSendfileTypes() -> TestResult {
 
         let all = response.headers().all_preserve_case();
         assert!(
-            all.iter()
-                .any(|(name, _)| *name == php_value::Key::from_bytes(header.as_bytes())),
+            all.iter().any(|(name, _)| *name
+                == php2rs_compatibility_tools::value::Key::from_bytes(header.as_bytes())),
             "{kind}"
         );
         assert!(
@@ -640,11 +644,11 @@ impl FileLike for FakeFile {
         Some(self.realpath.clone())
     }
 
-    fn get_size(&self) -> symfony_http_foundation::exception::Result<Option<i64>> {
+    fn get_size(&self) -> php2rs_rustfony_http_foundation::exception::Result<Option<i64>> {
         Ok(Some(42))
     }
 
-    fn get_m_time(&self) -> symfony_http_foundation::exception::Result<i64> {
+    fn get_m_time(&self) -> php2rs_rustfony_http_foundation::exception::Result<i64> {
         Ok(clock::time())
     }
 }
@@ -710,9 +714,9 @@ fn testXAccelMapping() -> TestResult {
                         _ => rest = tail,
                     }
                 }
-                Some(String::from_utf8(php_value::url::rawurldecode(
-                    header.as_bytes(),
-                ))?)
+                Some(String::from_utf8(
+                    php2rs_compatibility_tools::value::url::rawurldecode(header.as_bytes()),
+                )?)
             }
             (_, header) => header,
         };
@@ -799,10 +803,10 @@ fn testStream() -> TestResult {
 #[test]
 fn testPrepareNotAddingContentTypeHeaderIfNoContentResponse() -> TestResult {
     let mut request = Request::create("/")?;
-    let now = php_value::datetime::DateTimeImmutable::from_timestamp(
+    let now = php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
         clock::time(),
         0,
-        php_value::datetime::TimeZone::Utc,
+        php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
     );
     set_header(
         &mut request,
@@ -811,10 +815,10 @@ fn testPrepareNotAddingContentTypeHeaderIfNoContentResponse() -> TestResult {
     )?;
 
     let mut response = response(path(fixture("test.gif")), 200, octet_stream())?;
-    let yesterday = php_value::datetime::DateTimeImmutable::from_timestamp(
+    let yesterday = php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
         clock::time() - 86_400,
         0,
-        php_value::datetime::TimeZone::Utc,
+        php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
     );
     response.set_last_modified(Some(&yesterday))?;
 

@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 
 use crypto_box::aead::OsRng;
 use crypto_box::{PublicKey, SecretKey};
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use symfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 use symfony_string::lazy_string::{Callable, LazyString, Returned};
 use symfony_var_exporter::php_file::{self, Returned as Included};
 
@@ -126,7 +126,7 @@ fn sodium_crypto_box_seal(message: &[u8], public_key: &[u8]) -> Vec<u8> {
 
 /// `writeEncodedFile($path, $raw)`.
 fn write_encoded_file(path: &Path, raw: &[u8]) {
-    let encoded = String::from_utf8(php_value::url::rawurlencode(raw))
+    let encoded = String::from_utf8(php2rs_compatibility_tools::value::url::rawurlencode(raw))
         .unwrap()
         .replace('%', "\\x");
     std::fs::write(path, format!("<?php\n\nreturn \"{encoded}\";\n")).unwrap();
@@ -162,7 +162,7 @@ impl Drop for SecretsDir {
 
 /// `$envVars['MY_SECRET'] = (string) $envVars['MY_SECRET']`.
 fn cast_my_secret(mut env_vars: PhpArray) -> PhpArray {
-    let key = php_value::Key::from("MY_SECRET");
+    let key = php2rs_compatibility_tools::value::Key::from("MY_SECRET");
     let value = match env_vars.get(&key) {
         Some(Value::Object(object)) => match object.call_method("__toString", &[]) {
             Some(Ok(Value::String(s))) => s,
@@ -511,7 +511,9 @@ fn recorded_files(data: &serde_json::Value) -> BTreeMap<String, Vec<u8>> {
         .map(|(name, content)| {
             (
                 name.clone(),
-                php_value::base64::decode(content.as_str().unwrap().as_bytes()),
+                php2rs_compatibility_tools::value::base64::decode(
+                    content.as_str().unwrap().as_bytes(),
+                ),
             )
         })
         .collect()
@@ -523,9 +525,11 @@ fn recorded_list(data: &serde_json::Value) -> PhpArray {
     for entry in data["list"].as_array().unwrap() {
         list.insert(
             Key::from(entry[0].as_str().unwrap()),
-            Value::String(PhpString::from(php_value::base64::decode(
-                entry[1].as_str().unwrap().as_bytes(),
-            ))),
+            Value::String(PhpString::from(
+                php2rs_compatibility_tools::value::base64::decode(
+                    entry[1].as_str().unwrap().as_bytes(),
+                ),
+            )),
         );
     }
     list

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::choice_list::view::ChoiceView;
 
@@ -70,7 +70,7 @@ impl PhpObject for ChoiceListView {
 
     fn property(&self, name: &[u8]) -> Option<Value> {
         self.properties()
-            .get(&php_value::Key::from_bytes(name))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(name))
             .cloned()
     }
 }

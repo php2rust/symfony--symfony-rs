@@ -6,21 +6,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_deprecation_contracts::collect;
-use symfony_security_core::authentication::token::{NullToken, TokenRef};
-use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
-use symfony_security_core::authorization::strategy::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::token::{NullToken, TokenRef};
+use php2rs_rustfony_security_core::authorization::access_decision_manager::MultipleAttributes;
+use php2rs_rustfony_security_core::authorization::strategy::{
     AccessDecisionStrategyInterface, AffirmativeStrategy, AllAbstain, ConsensusStrategy,
     PriorityStrategy, Results, UnanimousStrategy,
 };
-use symfony_security_core::authorization::voter::RoleVoter;
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::RoleVoter;
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
-use symfony_security_core::authorization::{AccessDecisionManager, AccessDecisionManagerInterface};
-use symfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::authorization::{
+    AccessDecisionManager, AccessDecisionManagerInterface,
+};
+use php2rs_rustfony_security_core::exception::Error;
+use rstest::rstest;
+use symfony_deprecation_contracts::collect;
 
 use crate::common::{ConcreteToken, same};
 use crate::mocks::MockVoter;

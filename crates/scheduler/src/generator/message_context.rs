@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/scheduler Generator/MessageContext.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::trigger::{Trigger, TriggerObject};
 

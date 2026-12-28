@@ -45,7 +45,7 @@ pub use json_serializable_normalizer::JsonSerializableNormalizer;
 pub use mime_message_normalizer::MimeMessageNormalizer;
 pub use number_normalizer::NumberNormalizer;
 pub use object_normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 pub use problem_normalizer::ProblemNormalizer;
 pub use property_normalizer::{PropertyNormalizer, PropertyNormalizerArgs};
 pub use translatable_normalizer::TranslatableNormalizer;
@@ -146,7 +146,7 @@ pub fn extract_object_to_populate(
     class: &str,
     context: &Context,
     key: Option<&str>,
-) -> Option<php_value::Object> {
+) -> Option<php2rs_compatibility_tools::value::Object> {
     let key = key.unwrap_or(abstract_normalizer::OBJECT_TO_POPULATE);
     let object = crate::php::ArrayExt::get_str(context, key)?.as_object()?;
     crate::php::instance_of(object, class).then(|| object.clone())

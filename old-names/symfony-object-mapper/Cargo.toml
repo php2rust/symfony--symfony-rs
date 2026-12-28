@@ -1,0 +1,19 @@
+[package]
+name = "symfony-object-mapper"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-object-mapper; use that crate instead"
+
+[features]
+default = ["php2rs-rustfony-object-mapper/default"]
+http-kernel = ["php2rs-rustfony-object-mapper/http-kernel"]
+property-access = ["php2rs-rustfony-object-mapper/property-access"]
+dependency-injection = ["php2rs-rustfony-object-mapper/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-object-mapper = { path = "../../crates/object-mapper", default-features = false }
+
+[lints]
+workspace = true

@@ -2,10 +2,10 @@
 
 use std::sync::{Arc, MutexGuard};
 
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::RedisStore;
 use symfony_cache::redis_trait::RedisConnection;
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::RedisStore;
 
 use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY, Case};
 use crate::{
@@ -249,8 +249,8 @@ fn testCloseResetsALazyConnection() {
     let Some(_guard) = setup() else {
         return;
     };
-    let mut options = php_value::PhpArray::new();
-    options.insert("lazy", php_value::Value::Bool(true));
+    let mut options = php2rs_compatibility_tools::value::PhpArray::new();
+    options.insert("lazy", php2rs_compatibility_tools::value::Value::Bool(true));
     let dsn = format!("redis://{}", std::env::var("REDIS_HOST").unwrap());
     let connection = symfony_cache::redis_trait::create_connection(&dsn, &options).unwrap();
     let RedisConnection::Redis(redis) = connection.clone() else {

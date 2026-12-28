@@ -11,15 +11,15 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value, base64, php_array};
-use symfony_clock::{Clock, MockClock, NativeClock};
-use symfony_http_client::recorder::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64, php_array};
+use php2rs_rustfony_http_client::recorder::{
     RecorderConfiguration, RecorderConfigurationInterface, RecorderMode,
 };
-use symfony_http_client::{
+use php2rs_rustfony_http_client::{
     Exception, FactoryItem, HttpClientInterface, MockHttpClient, MockResponse, RecorderHttpClient,
     Response, ResponseFactory, ResponseStream, Returned,
 };
+use symfony_clock::{Clock, MockClock, NativeClock};
 
 use crate::har_file_test::global_clock;
 use crate::http_client_test_case::{expect_exception, text};
@@ -45,7 +45,7 @@ impl HarPath {
     fn configuration(&self, mode: RecorderMode) -> Arc<dyn RecorderConfigurationInterface> {
         Arc::new(RecorderConfiguration::new(
             mode,
-            php_value::path::from_path(&self.0),
+            php2rs_compatibility_tools::value::path::from_path(&self.0),
         ))
     }
 
@@ -81,7 +81,11 @@ impl HarPath {
 
     /// `json_decode(file_get_contents($this->harFile), true)`.
     fn har(&self) -> PhpArray {
-        match php_value::json::decode_assoc(self.contents().as_bytes(), 512, false) {
+        match php2rs_compatibility_tools::value::json::decode_assoc(
+            self.contents().as_bytes(),
+            512,
+            false,
+        ) {
             Ok(Value::Array(har)) => har,
             other => panic!("not a JSON object: {other:?}"),
         }
@@ -223,7 +227,7 @@ impl Configuration {
     fn new(mode: RecorderMode, har: &HarPath) -> Arc<Self> {
         Arc::new(Self {
             mode: Mutex::new(mode),
-            har_file_path: php_value::path::from_path(&har.0),
+            har_file_path: php2rs_compatibility_tools::value::path::from_path(&har.0),
             misses: Mutex::default(),
         })
     }

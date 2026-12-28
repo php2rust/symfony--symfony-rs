@@ -1,6 +1,6 @@
 # PHP PDO
 
-Private workspace crate (`symfony-php-pdo`): PHP's `\PDO` and
+Private workspace crate (`php2rs-ext-pdo`): PHP's `\PDO` and
 `\PDOStatement`, the part the Symfony ports call, on the driver-level
 connections of the Doctrine DBAL port (`pdo_sqlite` and `pdo_pgsql`). It
 ports no PHP file. symfony/lock (`symfony_lock::pdo`, which re-exports it)

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/browser-kit Tests/Test/Constraint/BrowserHasCookieTest.php
 
-use symfony_browser_kit::test::constraint::{Browser, BrowserHasCookie, Constraint};
-use symfony_browser_kit::{Cookie, CookieJar, History};
+use php2rs_rustfony_browser_kit::test::constraint::{Browser, BrowserHasCookie, Constraint};
+use php2rs_rustfony_browser_kit::{Cookie, CookieJar, History};
 
 /// The stub browser of the upstream tests: only `getCookieJar()`.
 pub struct StubBrowser {

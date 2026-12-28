@@ -10,9 +10,9 @@ or PHP.
 ```rust
 use std::sync::Arc;
 
-use php_value::php_array;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::{LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface};
 
 let factory = RateLimiterFactory::new(
     &php_array!["id" => "login", "policy" => "fixed_window", "limit" => 2, "interval" => "1 minute"],

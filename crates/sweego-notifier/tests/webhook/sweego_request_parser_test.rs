@@ -3,12 +3,12 @@
 //!
 //! Upstream: symfony/sweego-notifier Tests/Webhook/SweegoRequestParserTest.php
 
-use php_value::{PhpArray, PhpString, Value, base64, clock};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64, clock};
+use php2rs_rustfony_sweego_notifier::webhook::SweegoRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
-use symfony_sweego_notifier::webhook::SweegoRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
 use symfony_webhook::hash::hash_hmac_binary;
 use symfony_webhook::test::{AbstractRequestParserTestCase, mock_clock};
@@ -79,7 +79,8 @@ impl AbstractRequestParserTestCase for SweegoRequestParserTest {
 
 /// `Fixtures/<name>.php`: the expected event.
 fn expected(name: &str, payload: &str) -> SmsEvent {
-    let Ok(Value::Array(payload)) = php_value::json::decode_assoc(payload.as_bytes(), 512, true)
+    let Ok(Value::Array(payload)) =
+        php2rs_compatibility_tools::value::json::decode_assoc(payload.as_bytes(), 512, true)
     else {
         panic!("a JSON object");
     };

@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::bundle_support::{Classes, attribute_argument, config};
 use symfony_dependency_injection::class_metadata::{AttributeMetadata, Reflector};

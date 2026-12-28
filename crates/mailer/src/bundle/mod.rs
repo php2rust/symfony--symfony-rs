@@ -9,7 +9,7 @@ mod mailer_debug_config;
 mod mailer_transports_config;
 mod mailer_webhook_config;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};

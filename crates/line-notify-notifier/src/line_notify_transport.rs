@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{array, at, request, text, to_array};
@@ -100,7 +100,7 @@ impl LineNotifyTransport {
             let result = to_array(&response)?;
 
             let original_content = chat.subject();
-            let error_code = php_value::ops::to_int(at(&result, "status"));
+            let error_code = php2rs_compatibility_tools::value::ops::to_int(at(&result, "status"));
             let error_message = text(at(&result, "message"));
             return Err(Error::http_transport(
                 format!(

@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Widget/Util/StringUtilsTest.php
 
+use php2rs_rustfony_tui::widget::util::string_utils;
 use rstest::rstest;
-use symfony_tui::widget::util::string_utils;
 
 // --- hasControlChars ---
 

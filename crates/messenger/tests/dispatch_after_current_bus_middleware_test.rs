@@ -3,23 +3,23 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, PhpObject, Value};
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{
     DelayedMessageHandlingException, Result, WrappedExceptions, downcast, thrown,
 };
-use symfony_messenger::inbox::InboxInterface;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::inbox::InboxInterface;
+use php2rs_rustfony_messenger::middleware::{
     DispatchAfterCurrentBusMiddleware, InboxMiddleware, Middleware, MiddlewareInterface,
     SendMessageMiddleware, StackInterface,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     DispatchAfterCurrentBusStamp, MessageIdStamp, ReceivedStamp, stamp,
 };
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::outbox_sender::OutboxSender;
-use symfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
+use php2rs_rustfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::support::{CallbackMiddleware, DummyInbox, dummy_message};
 

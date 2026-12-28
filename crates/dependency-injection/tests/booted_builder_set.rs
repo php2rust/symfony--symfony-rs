@@ -8,9 +8,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
-use symfony_dependency_injection::{ContainerBuilder, Reference};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::container_interface::{
+    ContainerInterface, InvalidBehavior,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference};
 
 /// A compiled, shared builder: the public services `foo` and `bar`
 /// (`bar` takes the private, inlined `baz`), `stdClass` all.

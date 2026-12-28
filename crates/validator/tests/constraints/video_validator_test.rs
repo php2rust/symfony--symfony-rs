@@ -6,12 +6,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::numeric::Number;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_validator::constraints::file::FileOptions;
-use symfony_validator::constraints::video::{Video, VideoOptions, VideoValidator};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::constraints::file::FileOptions;
+use php2rs_rustfony_validator::constraints::video::{Video, VideoOptions, VideoValidator};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::constraints::file_validator_test_case::fixture;
 
@@ -106,7 +106,7 @@ fn testValidVideoWithFilenameStartingWithHyphen() -> Result<(), Error> {
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     );
-    let source = php_value::path::to_path(&source).unwrap_or_default();
+    let source = php2rs_compatibility_tools::value::path::to_path(&source).unwrap_or_default();
     if let Err(error) = std::fs::copy(source, &filename) {
         panic!("{error}");
     }

@@ -13,7 +13,7 @@
 
 use std::fmt;
 
-use php_date::{DateError, DateTimeImmutable};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable};
 use psr_cache::Throwable;
 use symfony_options_resolver::Error as OptionsError;
 

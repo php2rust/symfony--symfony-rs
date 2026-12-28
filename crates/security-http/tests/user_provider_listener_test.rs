@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{UserBadge, user_badge};
+use php2rs_rustfony_security_http::event::CheckPassportEvent;
+use php2rs_rustfony_security_http::event_listener::UserProviderListener;
 use rstest::{fixture, rstest};
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::EquatableInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{UserBadge, user_badge};
-use symfony_security_http::event::CheckPassportEvent;
-use symfony_security_http::event_listener::UserProviderListener;
 
 use crate::fixtures::DummyAuthenticator;
 

@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/AllTest.php
 
-use php_value::Value;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::all::All;
-use symfony_validator::constraints::composite::Nested;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::all::All;
+use php2rs_rustfony_validator::constraints::composite::Nested;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 use crate::common::shared;
 

@@ -2,7 +2,7 @@
 
 Port of [symfony/spot-hit-notifier](https://github.com/symfony/spot-hit-notifier)
 (pin in `parity/packages.tsv`): the [SpotHit](https://www.spot-hit.fr) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 spothit://TOKEN@default?from=FROM&smslong=1&smslongnbr=3

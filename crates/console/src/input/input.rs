@@ -18,7 +18,6 @@
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::input_argument::InputArgument;
@@ -1163,7 +1162,9 @@ pub(crate) fn loose_equals_str(value: &Value, string: &str) -> bool {
                 v.as_bytes() == s
             }
         }
-        Value::Resource(_) => php_value::compare::loose_equals(value, &Value::string(string)),
+        Value::Resource(_) => {
+            php2rs_compatibility_tools::value::compare::loose_equals(value, &Value::string(string))
+        }
         Value::Array(_) | Value::Object(_) => false,
     }
 }

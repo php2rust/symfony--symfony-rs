@@ -4,8 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::datetime::{
+    DateTimeImmutable, Fields, date_default_timezone_get,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_orm_key_management::Encrypted;
+use php2rs_rustfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use php2rust_doctrine_dbal::types::{Type, TypeRegistry};
 use php2rust_doctrine_dbal::{Configuration as DbalConfiguration, Connection};
 use php2rust_doctrine_event_manager::{EventListenerRegistry as _, EventManager};
@@ -17,8 +21,6 @@ use php2rust_doctrine_orm::events;
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::schema_tool::SchemaTool;
 use symfony_doctrine_dbal_key_management::EncryptedType;
-use symfony_doctrine_orm_key_management::Encrypted;
-use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use symfony_key_management::test::InMemoryKms;
 use symfony_key_management::{Envelope, EnvelopeCrypter, EnvelopeEncrypter};
 
@@ -171,7 +173,10 @@ fn testTheValuesAreEncryptedAtRestAndReadBack() {
         assert_text(value, &get(&person, name));
     }
     let read = get(&person, "birthday");
-    assert_eq!(php_value::ops::spaceship(&read, &birthday), 0);
+    assert_eq!(
+        php2rs_compatibility_tools::value::ops::spaceship(&read, &birthday),
+        0
+    );
     let address = get_object(&person, "address");
     assert_text("12 St James Square", &get(&address, "street"));
 }

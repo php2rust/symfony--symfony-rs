@@ -8,14 +8,14 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::clock::microtime;
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::clock::microtime;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::event_listener::PostgreSqlNotifyOnIdleListener;
+use php2rs_rustfony_doctrine_messenger::transport::{DbalConnection, PostgreSqlConnection};
 use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use symfony_clock::{ClockInterface, MockClock, TimeZoneInput};
-use symfony_doctrine_messenger::event_listener::PostgreSqlNotifyOnIdleListener;
-use symfony_doctrine_messenger::transport::{DbalConnection, PostgreSqlConnection};
 use symfony_event_dispatcher::{EventSubscriber, Subscription};
 use symfony_messenger::event::{WorkerRunningEvent, WorkerStartedEvent};
 use symfony_messenger::exception::Throwable;
@@ -292,7 +292,7 @@ fn create_connection_with_get_notify_capture(
     driver.on(
         "getNotify",
         Expect::any().callback(move |args| {
-            lock(&captured).push(php_value::ops::to_int(&args[0]));
+            lock(&captured).push(php2rs_compatibility_tools::value::ops::to_int(&args[0]));
             Ok(Value::Null)
         }),
     );

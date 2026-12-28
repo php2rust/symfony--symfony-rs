@@ -19,11 +19,11 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::Error;
@@ -255,7 +255,7 @@ fn attribute_of(value: &Value) -> Result<AttributeMetadata, Error> {
     // `$data['name'] instanceof \Stringable`: the unserialized object is
     // not one of the metadata classes, so no `__toString()` can run
     if let Some(Value::Object(_)) = entry("name") {
-        return Err(Error::php(php_value::Thrown::new(
+        return Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
             "BadMethodCallException",
             format!("Cannot unserialize {ATTRIBUTE_METADATA}"),
             0,

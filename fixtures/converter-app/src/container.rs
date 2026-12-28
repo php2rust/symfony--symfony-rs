@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 use psr_container::{ContainerInterface, Throwable};
 use symfony_http_kernel::container_controller_resolver::DependencyInjectionContainer;
 

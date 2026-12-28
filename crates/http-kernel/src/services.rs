@@ -29,9 +29,9 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
-use php_value::date_interval::DateInterval;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
 use symfony_clock::php::DateTimeImmutable;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
@@ -698,13 +698,13 @@ impl ValueClock {
 
 impl symfony_clock::PsrClockInterface for ValueClock {
     /// The date `now()` returns; the system time if it returns no date.
-    fn now(&self) -> php_date::DateTimeImmutable {
+    fn now(&self) -> php2rs_compatibility_tools::date::DateTimeImmutable {
         self.0
             .as_object()
             .and_then(|object| object.call_method("now", &[]))
             .and_then(std::result::Result::ok)
-            .and_then(|now| php_date::object::date_of(&now))
-            .unwrap_or_else(php_date::DateTimeImmutable::now)
+            .and_then(|now| php2rs_compatibility_tools::date::object::date_of(&now))
+            .unwrap_or_else(php2rs_compatibility_tools::date::DateTimeImmutable::now)
     }
 }
 
@@ -1498,7 +1498,9 @@ pub fn declare_classes(classes: &mut Program) {
                     )
                     .throwable()
                 })?;
-                let code = arguments.get(1).map_or(0, php_value::ops::to_int);
+                let code = arguments
+                    .get(1)
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 controller
                     .preview(&request, code)
                     .map(ControllerResult::Response)
@@ -1529,7 +1531,8 @@ fn exceptions_mapping(value: &Value) -> Vec<(String, ExceptionMapping)> {
                 log_level: get("log_level").and_then(|l| {
                     attribute::log_level(&String::from_utf8_lossy(string(&l).as_bytes()))
                 }),
-                status_code: get("status_code").map(|c| php_value::ops::to_int(&c)),
+                status_code: get("status_code")
+                    .map(|c| php2rs_compatibility_tools::value::ops::to_int(&c)),
                 log_channel: get("log_channel")
                     .map(|c| String::from_utf8_lossy(string(&c).as_bytes()).into_owned()),
             };
@@ -1992,7 +1995,9 @@ fn register_uri_signer_classes(registry: &mut ClassRegistry) {
             Value::Object(object) => object
                 .downcast_ref::<DateInterval>()
                 .map(|interval| DefaultExpiration::Interval(*interval)),
-            seconds => Some(DefaultExpiration::Seconds(php_value::ops::to_int(seconds))),
+            seconds => Some(DefaultExpiration::Seconds(
+                php2rs_compatibility_tools::value::ops::to_int(seconds),
+            )),
         };
         let signer = UriSigner::new(secrets, hash.as_deref(), expiration.as_deref(), clock)
             .map_err(|e| {
@@ -2052,7 +2057,9 @@ fn expiration_argument(value: &Value) -> Option<Expiration> {
                     .downcast_ref::<DateTimeImmutable>()
                     .map(|date| Expiration::Date(date.clone()))
             }),
-        value => Some(Expiration::Timestamp(php_value::ops::to_int(value))),
+        value => Some(Expiration::Timestamp(
+            php2rs_compatibility_tools::value::ops::to_int(value),
+        )),
     }
 }
 

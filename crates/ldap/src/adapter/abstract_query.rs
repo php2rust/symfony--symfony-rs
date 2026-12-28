@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/ldap Adapter/AbstractQuery.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_options_resolver::{AllowedValue, DefaultValue, OptionClosure, OptionsResolver};
 
 use super::query_interface::{
@@ -79,7 +79,7 @@ pub fn resolve_options(options: &PhpArray) -> Result<QueryOptions, Error> {
     )?;
     let values = resolver.resolve(options)?;
     let get = |name: &str| values.get(&name.into()).cloned().unwrap_or_default();
-    let int = |name: &str| php_value::ops::to_int(&get(name));
+    let int = |name: &str| php2rs_compatibility_tools::value::ops::to_int(&get(name));
     let filter = match get("filter") {
         Value::Array(list) => list
             .values()

@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/translation Tests/Catalogue/TargetOperationTest.php Tests/Catalogue/AbstractOperationTestCase.php
 use common::{TestResult, catalogue, messages, same_catalogue};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_translation::catalogue::{Batch, TargetOperation as Operation};
-use symfony_translation::{Class, MessageCatalogue};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::catalogue::{Batch, TargetOperation as Operation};
+use php2rs_rustfony_translation::{Class, MessageCatalogue};
 
 use crate::common;
 const MERGE: bool = false;

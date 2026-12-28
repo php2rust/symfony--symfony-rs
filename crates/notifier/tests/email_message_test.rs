@@ -1,8 +1,8 @@
 //! Upstream: symfony/notifier Tests/Message/EmailMessageTest.php
 
-use symfony_notifier::Notification;
-use symfony_notifier::message::EmailMessage;
-use symfony_notifier::recipient::Recipient;
+use php2rs_rustfony_notifier::Notification;
+use php2rs_rustfony_notifier::message::EmailMessage;
+use php2rs_rustfony_notifier::recipient::Recipient;
 
 #[test]
 fn testEnsureNonEmptyEmailOnCreationFromNotification() {

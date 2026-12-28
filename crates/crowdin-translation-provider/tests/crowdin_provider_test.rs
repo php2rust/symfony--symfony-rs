@@ -7,11 +7,11 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_rustfony_crowdin_translation_provider::CrowdinProvider;
 use psr_log::{Context, LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
-use symfony_crowdin_translation_provider::CrowdinProvider;
 use symfony_http_client::mock_http_client::FactoryFn;
 use symfony_http_client::{
     FactoryItem, HttpClientInterface, JsonMockResponse, MockHttpClient, MockResponse, Response,
@@ -111,7 +111,8 @@ fn body(options: &PhpArray) -> String {
 
 /// `new JsonMockResponse($json, ['http_code' => $code])`.
 fn json_response(json: &str, code: i64) -> Response {
-    let body = php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap();
+    let body =
+        php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap();
     let mut info = PhpArray::new();
     info.insert("http_code", Value::Int(code));
     JsonMockResponse::new(&body, info).unwrap()

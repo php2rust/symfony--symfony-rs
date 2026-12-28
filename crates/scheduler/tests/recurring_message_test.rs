@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_date::{
+use php2rs_compatibility_tools::date::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get, date_default_timezone_set,
 };
-use php_value::Object;
-use php_value::object::StringableObject;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_rustfony_scheduler::RecurringMessage;
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::{DateInput, TimeZone};
 #[cfg(feature = "messenger")]
 use symfony_messenger::Envelope;
-use symfony_scheduler::RecurringMessage;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::{DateInput, TimeZone};
 
 use crate::support::{date, std_class};
 
@@ -101,11 +101,11 @@ fn testTaskIsDescribedByTheMessageInsideTheEnvelope() {
 fn testEnvelopeIsTheMessageThatGetsDispatched() {
     let envelope = envelope(dummy_stringable_message());
     let message = RecurringMessage::cron("* * * * *", Arc::clone(&envelope), None).unwrap();
-    let context = symfony_scheduler::generator::MessageContext::new(
+    let context = php2rs_rustfony_scheduler::generator::MessageContext::new(
         "dummy",
         message.get_id(),
         Arc::clone(message.get_trigger()),
-        php_date::DateTimeImmutable::now(),
+        php2rs_compatibility_tools::date::DateTimeImmutable::now(),
         None,
     );
 

@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::definition::DefinitionConfigurator;
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, NodeBuilder};
 use symfony_config::{Class, Error};
@@ -184,7 +184,8 @@ fn places_from_glob(env: &Env, places: &Value) -> Result<Value, Error> {
         )));
     };
     let regex = Glob::to_regex(pattern, false, true, Some(b'#'));
-    let regex = php_pcre::Pcre::new(&regex).map_err(|e| Error::new(Class::Error, e.to_string()))?;
+    let regex = php2rs_compatibility_tools::regex::Pcre::new(&regex)
+        .map_err(|e| Error::new(Class::Error, e.to_string()))?;
     let mut places = PhpArray::new();
     for (name, value) in constants {
         if regex
@@ -565,7 +566,7 @@ pub(super) fn configure(definition: &DefinitionConfigurator) -> Result<(), Error
         .integer_node("weight")?
         .default_value(Value::Int(1))?
         .validate()
-        .if_true_with(|v| php_value::ops::less(v, &Value::Int(1)))
+        .if_true_with(|v| php2rs_compatibility_tools::value::ops::less(v, &Value::Int(1)))
         .then_invalid("The weight must be greater than 0.")
         .end()?
         .end();

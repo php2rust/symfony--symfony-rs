@@ -1,0 +1,16 @@
+[package]
+name = "symfony-doctrine-dbal-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-doctrine-dbal-key-management; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-doctrine-dbal-key-management/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-doctrine-dbal-key-management = { path = "../../crates/doctrine-dbal-key-management" }
+
+[lints]
+workspace = true

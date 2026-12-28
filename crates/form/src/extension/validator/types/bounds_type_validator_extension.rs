@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::OptionsResolver;
 
 use crate::exception::Error;

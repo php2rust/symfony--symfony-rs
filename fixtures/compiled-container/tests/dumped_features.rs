@@ -7,7 +7,7 @@
 //! Upstream: none
 
 use compiled_container_fixture::container;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::InvalidBehavior;
 use symfony_dependency_injection::service_object::{
     call_method, initialize_lazy_object, is_uninitialized_lazy_object,

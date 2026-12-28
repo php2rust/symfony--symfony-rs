@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{LazyLock, PoisonError, RwLock};
 
-use php_value::{Key, Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_mime::address::Address;
 use symfony_mime::group::{AddressListEntry, Group};
 use symfony_mime::header::{
@@ -99,7 +99,7 @@ pub(super) fn string_of(value: &Value, what: &str) -> Result<Vec<u8>, Thrown> {
     match value {
         Value::String(s) => Ok(s.as_bytes().to_vec()),
         Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
-            php_value::ops::to_string(value).map(|s| s.as_bytes().to_vec())
+            php2rs_compatibility_tools::value::ops::to_string(value).map(|s| s.as_bytes().to_vec())
         }
         other => Err(Thrown::new(
             "TypeError",

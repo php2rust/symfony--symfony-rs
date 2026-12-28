@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::Classes;
-use php_value::value::{PhpObject, new_object};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::value::{PhpObject, new_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{downcast, object_value};

@@ -3,16 +3,16 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{RenderContext, Renderer};
-use symfony_tui::style::{
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{RenderContext, Renderer};
+use php2rs_rustfony_tui::style::{
     Border, BorderPattern, Color, Direction, Padding, Style, StyleSheet, border_pattern,
 };
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::widget::{
     AbstractWidget, ContainerWidget, ParentInterface, TextWidget, VerticallyExpandableInterface,
     Widget, WidgetRef,
 };
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, contains, position};
 
@@ -732,7 +732,7 @@ impl Widget for BeforeRenderTestContainer {
         self.inner.base()
     }
 
-    fn render(&self, context: &RenderContext) -> symfony_tui::Result<Vec<Vec<u8>>> {
+    fn render(&self, context: &RenderContext) -> php2rs_rustfony_tui::Result<Vec<Vec<u8>>> {
         self.inner.render(context)
     }
 

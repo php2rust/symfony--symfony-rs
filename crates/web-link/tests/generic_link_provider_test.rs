@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use symfony_web_link::{GenericLinkProvider, Link};
+use php2rs_rustfony_web_link::{GenericLinkProvider, Link};
 
 fn link(href: &str, rel: &str) -> Arc<Link> {
     Arc::new(

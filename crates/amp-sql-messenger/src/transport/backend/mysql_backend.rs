@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/amp-sql-messenger Transport/Backend/MysqlBackend.php
 
-use php_value::version::version_compare;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::version::version_compare;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_messenger::exception::Result;
 
 use super::{BackendInterface, StoredMessage, insert_params, insert_sql, transport_exception};

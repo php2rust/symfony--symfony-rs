@@ -1,8 +1,8 @@
 //! Upstream: symfony/whats-app-notifier Tests/WhatsAppTransportFactoryTest.php
 
+use php2rs_rustfony_whats_app_notifier::WhatsAppTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_whats_app_notifier::WhatsAppTransportFactory;
 
 #[fixture]
 fn factory() -> WhatsAppTransportFactory {

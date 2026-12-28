@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use symfony_notifier::transport::{NullTransport, TransportInterface};
+use php2rs_rustfony_notifier::transport::{NullTransport, TransportInterface};
 
 use crate::support::{DummyMessage, MockDispatcher};
 

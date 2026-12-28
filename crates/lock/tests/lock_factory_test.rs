@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_lock::lock_factory::DEFAULT_TTL;
+use php2rs_rustfony_lock::{Key, LockFactory, LockInterface};
 use psr_log::NullLogger;
-use symfony_lock::lock_factory::DEFAULT_TTL;
-use symfony_lock::{Key, LockFactory, LockInterface};
 
 use crate::support::{Kind, MockStore};
 

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/key-management Tests/KeyLoader/FilesystemKeyLoaderTest.php Tests/KeyLoader/InMemoryKeyLoaderTest.php
 
-use rstest::rstest;
-use symfony_key_management::exception::{INVALID_ARGUMENT, KEY_NOT_FOUND};
-use symfony_key_management::key_loader::{
+use php2rs_rustfony_key_management::exception::{INVALID_ARGUMENT, KEY_NOT_FOUND};
+use php2rs_rustfony_key_management::key_loader::{
     FilesystemKeyLoader, InMemoryKeyLoader, KeyLoaderInterface as _,
 };
+use rstest::rstest;
 
 use crate::support::{TempDir, assert_throws};
 

@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::{Loader, LoaderInterface, LoaderResolverInterface};
 

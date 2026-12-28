@@ -7,6 +7,7 @@
 use std::sync::Arc;
 
 use monolog::Level;
+use php2rs_rustfony_monolog_bridge::handler::ChromePhpHandler;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -14,7 +15,6 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_monolog_bridge::handler::ChromePhpHandler;
 
 use crate::stub_kernel::StubKernel;
 

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeToTimestampTransformer.php
 
-use php_date::DateTimeImmutable;
-use php_value::Value;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::Value;
 
 use super::base_date_time_transformer::{
     BaseDateTimeTransformer, date_time_interface, date_time_object,
@@ -42,7 +42,9 @@ fn timestamp(value: &Value) -> Option<i64> {
             reason = "PHP's float to int conversion truncates"
         )]
         Value::Float(f) if f.is_finite() => Some(f.trunc() as i64),
-        Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()) => {
+        Value::String(s)
+            if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
+        {
             let text = String::from_utf8_lossy(s.as_bytes());
             let text = text.trim();
             text.parse::<i64>().ok().or_else(|| {

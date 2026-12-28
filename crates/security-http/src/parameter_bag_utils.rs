@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::parameter_bag::ParameterBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::Throwable;

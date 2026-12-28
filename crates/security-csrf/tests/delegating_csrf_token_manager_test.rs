@@ -7,12 +7,12 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Thrown, Value};
-use psr_container::{ContainerInterface, Throwable};
-use symfony_security_csrf::values::token_manager_value;
-use symfony_security_csrf::{
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_security_csrf::values::token_manager_value;
+use php2rs_rustfony_security_csrf::{
     CsrfToken, CsrfTokenManagerInterface, DelegatingCsrfTokenManager, Error,
 };
+use psr_container::{ContainerInterface, Throwable};
 
 /// `createMock(CsrfTokenManagerInterface::class)`: the calls with their
 /// token id, and one answer for each method.

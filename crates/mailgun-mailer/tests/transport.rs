@@ -13,7 +13,7 @@ use symfony_mailer::test::api::{at, strings_of};
 /// `$options['headers'][2]`, where the `Authorization` line is with an
 /// iterable body; the body here is a string, which adds a
 /// `Content-Length` line).
-pub fn has_header(options: &php_value::PhpArray, needle: &str) -> bool {
+pub fn has_header(options: &php2rs_compatibility_tools::value::PhpArray, needle: &str) -> bool {
     strings_of(at(options, "headers"))
         .iter()
         .any(|line| line.to_lowercase().contains(&needle.to_lowercase()))

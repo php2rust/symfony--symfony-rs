@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_security_http::entry_point::{
+    AuthenticationEntryPointInterface, RedirectAuthenticationEntryPoint,
+};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
 use rstest::rstest;
 use symfony_http_foundation::response::Response;
 use symfony_routing::url_generator::ReferenceType;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
-use symfony_security_http::entry_point::{
-    AuthenticationEntryPointInterface, RedirectAuthenticationEntryPoint,
-};
-use symfony_security_http::http_utils::HttpUtils;
 
 use crate::common::{create_request, http_utils};
 use crate::http_utils_test::StubGenerator;

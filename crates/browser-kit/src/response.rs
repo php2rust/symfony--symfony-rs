@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit Response.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::error::Error;
 use crate::php;
@@ -84,7 +84,7 @@ impl Response {
         Some(match value {
             Value::Array(values) if values.is_empty() => String::new(),
             Value::Array(values) => values
-                .get(&php_value::Key::Int(0))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
                 .map_or_else(String::new, php::to_text),
             other => php::to_text(other),
         })
@@ -115,13 +115,15 @@ impl Response {
     /// `JsonException`: the content is not JSON, or not a JSON array or
     /// object.
     pub fn to_array(&self) -> Result<PhpArray, Error> {
-        let content =
-            php_value::json::decode_assoc(self.content.as_bytes(), 512, true).map_err(|e| {
-                Error::Json {
-                    message: e.message().to_owned(),
-                    code: e.code(),
-                }
-            })?;
+        let content = php2rs_compatibility_tools::value::json::decode_assoc(
+            self.content.as_bytes(),
+            512,
+            true,
+        )
+        .map_err(|e| Error::Json {
+            message: e.message().to_owned(),
+            code: e.code(),
+        })?;
         match content {
             Value::Array(array) => Ok(array),
             other => Err(Error::Json {

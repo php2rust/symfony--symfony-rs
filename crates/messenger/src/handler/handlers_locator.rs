@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/messenger Handler/HandlersLocator.php Handler/HandlersLocatorInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::handler_descriptor::HandlerDescriptor;
 use crate::Envelope;
@@ -36,7 +36,7 @@ pub struct MessageClass {
 
 impl MessageClass {
     /// The class of a message.
-    pub fn of(message: &php_value::Object) -> Self {
+    pub fn of(message: &php2rs_compatibility_tools::value::Object) -> Self {
         let (parents, interfaces) = message.class_info().map_or_else(Default::default, |info| {
             (info.parents.clone(), info.interfaces.clone())
         });
@@ -93,7 +93,10 @@ impl HandlersLocator {
     }
 
     /// `$message instanceof $type`.
-    pub(crate) fn is_instance(message: &php_value::Object, r#type: &str) -> bool {
+    pub(crate) fn is_instance(
+        message: &php2rs_compatibility_tools::value::Object,
+        r#type: &str,
+    ) -> bool {
         let r#type = r#type.trim_start_matches('\\');
         message.class().eq_ignore_ascii_case(r#type)
             || message.instance_of(r#type)

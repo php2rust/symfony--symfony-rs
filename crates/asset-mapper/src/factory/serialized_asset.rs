@@ -17,10 +17,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 use symfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, ResourceInterface, directory_resource,
     file_existence_resource, file_resource,

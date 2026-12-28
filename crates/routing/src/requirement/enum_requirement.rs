@@ -11,9 +11,9 @@
 //!
 //! Upstream: symfony/routing Requirement/EnumRequirement.php
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::exception::{Class, Error};
 
@@ -110,7 +110,10 @@ impl EnumRequirement {
                 .as_ref()
                 .and_then(Value::to_php_string)
                 .unwrap_or_default();
-            requirement.extend(php_pcre::preg_quote(value.as_bytes(), None));
+            requirement.extend(php2rs_compatibility_tools::regex::preg_quote(
+                value.as_bytes(),
+                None,
+            ));
         }
         Ok(Self {
             requirement: PhpString::from(requirement),

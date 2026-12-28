@@ -7,9 +7,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 
@@ -107,8 +107,10 @@ impl InMemoryTransport {
         self.clock.as_ref().map_or_else(
             || {
                 // only a timestamp outside of the integers is refused
-                DateTimeImmutable::create_from_timestamp(php_value::clock::microtime())
-                    .unwrap_or_else(|_| DateTimeImmutable::now())
+                DateTimeImmutable::create_from_timestamp(
+                    php2rs_compatibility_tools::value::clock::microtime(),
+                )
+                .unwrap_or_else(|_| DateTimeImmutable::now())
             },
             |clock| clock.now(),
         )

@@ -8,8 +8,8 @@ use common::fs::{
     SourceDateEpoch, TempDir, mkdir, os, remove_directory, text, time, touch, unlink,
 };
 use common::{TestResult, expect_class};
-use symfony_config::Class;
-use symfony_config::resource::{
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::resource::{
     DirectoryResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 use symfony_finder::fs::realpath;
@@ -297,7 +297,9 @@ fn testIsFreshWithUnreadableSubdirectory() -> TestResult {
 }
 
 /// `unserialize(serialize(new DirectoryResource($directory)))`.
-fn unserialized_resource(directory: &[u8]) -> Result<DirectoryResource, symfony_config::Error> {
+fn unserialized_resource(
+    directory: &[u8],
+) -> Result<DirectoryResource, php2rs_rustfony_config::Error> {
     DirectoryResource::from_serialized(&DirectoryResource::new(directory, None)?.serialize()?)
 }
 

@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
@@ -207,7 +207,7 @@ impl symfony_security_http::impersonate::SwitchUserConfigs for FirewallMap {
     fn get_switch_user(
         &self,
         request: &RequestHandle,
-    ) -> Result<Option<php_value::PhpArray>, Throwable> {
+    ) -> Result<Option<php2rs_compatibility_tools::value::PhpArray>, Throwable> {
         Ok(self
             .get_firewall_config(request)?
             .and_then(|config| config.get_switch_user().cloned()))

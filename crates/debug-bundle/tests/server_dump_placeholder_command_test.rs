@@ -7,12 +7,12 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_debug_bundle::command::server_dump_placeholder_command::ServerDumpPlaceholderCommand;
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_console::command::command::Command;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_debug_bundle::command::server_dump_placeholder_command::ServerDumpPlaceholderCommand;
 
 #[fixture]
 fn data() -> Json {

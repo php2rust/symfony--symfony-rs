@@ -3,8 +3,10 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Validator/Constraints/TwigTest.php
 
-use php_value::reflection::{ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_twig_bridge::validator::constraints::Twig;
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::mapping::MetadataInterface;

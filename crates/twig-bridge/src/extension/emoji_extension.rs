@@ -8,7 +8,7 @@
 
 use std::any::Any;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 #[cfg(feature = "emoji")]
 use symfony_emoji::EmojiTransliterator;
 use twig::TwigCallable;

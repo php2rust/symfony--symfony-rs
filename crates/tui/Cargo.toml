@@ -1,10 +1,17 @@
 [package]
-name = "symfony-tui"
-version = "0.1.0"
+name = "php2rs-rustfony-tui"
+# This crate's own version, then the version of symfony/tui it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/tui component"
+description = "Unofficial Rust port of the symfony/tui component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "tui"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,16 +22,16 @@ path = "tests/main.rs"
 
 [dependencies]
 # Grapheme clusters (`grapheme_str_split()`) and CodePointString::width().
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
 # The events extend Symfony\Contracts\EventDispatcher\Event.
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # PHP's ordered arrays: ScreenBuffer's cells, the renderer's CSS map.
 indexmap = "2"
 # PHP's float to string and to int, microtime() and its mocked clock.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # revolt/event-loop: AdaptativeTicker, Terminal and Tui run on it
 # (php2rust/revolt--event-loop-rs).
-revolt-event-loop = { git = "https://github.com/php2rust/revolt--event-loop-rs", branch = "main" }
+revolt-event-loop = { package = "php2rs-revolt-event-loop", version = "0.1.0", git = "https://github.com/php2rust/revolt--event-loop-rs", branch = "main" }
 # FigletFont::load() reads fonts zipped the way FIGlet ships them
 # (ZipArchive in upstream), as Lokalise's provider reads its export.
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2"] }

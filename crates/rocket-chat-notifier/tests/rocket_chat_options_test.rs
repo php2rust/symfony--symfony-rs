@@ -1,9 +1,9 @@
 //! Upstream: symfony/rocket-chat-notifier Tests/RocketChatOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_rocket_chat_notifier::RocketChatOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_rocket_chat_notifier::RocketChatOptions;
 
 fn attachment() -> PhpArray {
     PhpArray::from_iter([

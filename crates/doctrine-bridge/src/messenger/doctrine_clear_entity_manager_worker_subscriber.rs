@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_persistence::ManagerRegistry;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,

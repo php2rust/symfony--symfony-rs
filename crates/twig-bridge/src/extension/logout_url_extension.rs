@@ -11,7 +11,7 @@ pub mod definition;
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_kernel::exception::{Throwable, class_of, message_of};
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_security_http::util::UrlForm;

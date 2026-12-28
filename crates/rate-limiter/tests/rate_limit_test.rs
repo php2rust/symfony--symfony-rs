@@ -2,8 +2,8 @@
 //!
 //! PHPUnit group `time-sensitive`: each test mocks the clock.
 
-use php_date::DateTimeImmutable;
-use symfony_rate_limiter::{RateLimit, php};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_rate_limiter::{RateLimit, php};
 
 use crate::support::{assert_delta, time_sensitive};
 

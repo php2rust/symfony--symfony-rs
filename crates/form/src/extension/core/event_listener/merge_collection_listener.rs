@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/EventListener/MergeCollectionListener.php
 
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable as DispatcherCallable, EventDispatcherInterface, EventObject, EventSubscriber,
     Subscription, Throwable, UndefinedMethod,
@@ -73,7 +73,7 @@ impl MergeCollectionListener {
     pub fn on_submit(&self, event: &mut FormEvent) -> Result<(), Error> {
         let mut data_to_merge_into = event.get_form().get_norm_data()?;
         let data = match event.get_data() {
-            Value::Null => Value::Array(php_value::PhpArray::new()),
+            Value::Null => Value::Array(php2rs_compatibility_tools::value::PhpArray::new()),
             data => data.clone(),
         };
 

@@ -9,7 +9,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Handle, PhpArray, PhpString, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, php_array};
+use php2rs_rustfony_framework_bundle::http_cache::{Cache, HttpCache};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_config::loader::LoaderInterface;
@@ -18,7 +19,6 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface as _};
 use symfony_dependency_injection::loader::SharedContainer;
-use symfony_framework_bundle::http_cache::{Cache, HttpCache};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;

@@ -5,12 +5,14 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::text_type;
-use symfony_form::form_type_guesser_chain::FormTypeGuesserChain;
-use symfony_form::form_type_guesser_interface::{FormTypeGuesserInterface, FormTypeGuesserRef};
-use symfony_form::guess::{HIGH_CONFIDENCE, TypeGuess, ValueGuess};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::text_type;
+use php2rs_rustfony_form::form_type_guesser_chain::FormTypeGuesserChain;
+use php2rs_rustfony_form::form_type_guesser_interface::{
+    FormTypeGuesserInterface, FormTypeGuesserRef,
+};
+use php2rs_rustfony_form::guess::{HIGH_CONFIDENCE, TypeGuess, ValueGuess};
 
 /// The anonymous guesser that keeps its calls.
 #[derive(Default)]

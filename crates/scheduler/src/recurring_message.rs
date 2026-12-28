@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 
 use crate::exception::{Error, Result};
 use crate::generator::message_context::MessageContext;
@@ -169,9 +169,11 @@ impl RecurringMessage {
             description.push(')');
         }
 
-        let serialized = php_value::serialize::serialize(&Value::Object(Arc::clone(&message)));
+        let serialized = php2rs_compatibility_tools::value::serialize::serialize(&Value::Object(
+            Arc::clone(&message),
+        ));
         let hash = twox_hash::XxHash3_128::oneshot(serialized.as_bytes()).to_be_bytes();
-        let id: String = php_value::base64::encode(&hash)
+        let id: String = php2rs_compatibility_tools::value::base64::encode(&hash)
             .chars()
             .take(7)
             .map(|c| match c {

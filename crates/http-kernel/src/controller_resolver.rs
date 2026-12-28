@@ -43,8 +43,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::string::levenshtein;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::string::levenshtein;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use psr_log::LoggerInterface;
 use symfony_http_foundation::exception::{Class as FoundationClass, Error as FoundationError};
 use symfony_http_foundation::request::Request;
@@ -513,7 +513,7 @@ impl ClosureObject {
 
 impl PhpObject for ClosureObject {
     fn class(&self) -> &str {
-        php_value::object::Closure::CLASS
+        php2rs_compatibility_tools::value::object::Closure::CLASS
     }
 
     fn properties(&self) -> PhpArray {
@@ -587,7 +587,7 @@ enum ObjectClass<'a> {
 
 enum Closure<'a> {
     Declared(&'a ClosureObject),
-    Value(&'a php_value::object::Closure),
+    Value(&'a php2rs_compatibility_tools::value::object::Closure),
 }
 
 impl Closure<'_> {
@@ -797,7 +797,9 @@ impl ClassRegistry {
         if let Some(closure) = object.downcast_ref::<ClosureObject>() {
             return ObjectClass::Closure(Closure::Declared(closure));
         }
-        if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
+        if let Some(closure) =
+            object.downcast_ref::<php2rs_compatibility_tools::value::object::Closure>()
+        {
             return ObjectClass::Closure(Closure::Value(closure));
         }
         match self.class(object.class().as_bytes()) {
@@ -1394,7 +1396,9 @@ impl ControllerResolver {
                         concat(&[
                             format!(
                                 "Too few arguments to function {}::__construct(), 0 passed in ",
-                                php_value::value::debug_class_name(declaring)
+                                php2rs_compatibility_tools::value::value::debug_class_name(
+                                    declaring
+                                )
                             )
                             .as_bytes(),
                             self.source_file.as_bytes(),
@@ -1662,7 +1666,8 @@ impl ControllerResolver {
                     ),
                 };
                 if anonymous {
-                    let closure = PhpString::from(php_value::object::Closure::CLASS);
+                    let closure =
+                        PhpString::from(php2rs_compatibility_tools::value::object::Closure::CLASS);
                     (Some(ClassArg::Name(closure.clone())), closure, attributes)
                 } else if let Some(class) = called {
                     let name = PhpString::from(format!("{class}::{name}"));

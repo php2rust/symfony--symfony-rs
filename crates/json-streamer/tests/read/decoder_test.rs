@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Read/DecoderTest.php
 
-use php_value::Value;
-use php_value::json::decode_object;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::json::decode_object;
+use php2rs_rustfony_json_streamer::read::decoder;
+use php2rs_rustfony_json_streamer::stream::Stream;
 use rstest::rstest;
-use symfony_json_streamer::read::decoder;
-use symfony_json_streamer::stream::Stream;
 
 fn stream(content: &str) -> Stream {
     let stream = Stream::temp();

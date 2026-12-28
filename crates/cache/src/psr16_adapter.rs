@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::object::StdClass;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::StdClass;
 use psr_cache::Throwable;
 use psr_simple_cache::{CacheInterface, Ttl};
 
@@ -81,7 +81,7 @@ impl AbstractAdapter<Psr16> {
         let backend = Psr16 {
             pool,
             resettable,
-            miss: StdClass::object(php_value::PhpArray::new()),
+            miss: StdClass::object(php2rs_compatibility_tools::value::PhpArray::new()),
         };
         Self::new(backend, namespace, default_lifetime)
     }

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Test/Action/Input/AbstractInputTestCase.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::action::input::AbstractInput;
 

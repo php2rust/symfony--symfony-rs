@@ -15,12 +15,12 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::service_object::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::RewindableGenerator;
+use php2rs_rustfony_dependency_injection::service_object::{
     RESET_INTERFACE, SHUTDOWN_INTERFACE, initialize_lazy_object, is_uninitialized_lazy_object,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     Error, ErrorKind, ResetMap, ResetMethod, ServiceObject, ServicesResetter,
     ServicesResetterInterface,
 };
@@ -39,7 +39,7 @@ fn count(c: &Counter) -> i64 {
 
 fn bump(
     c: &Counter,
-) -> impl Fn(&ServiceObject, &[Value]) -> symfony_dependency_injection::Result<Value>
+) -> impl Fn(&ServiceObject, &[Value]) -> php2rs_rustfony_dependency_injection::Result<Value>
 + Send
 + Sync
 + 'static {
@@ -161,7 +161,7 @@ impl Calls {
     }
 }
 
-type Method = symfony_dependency_injection::Result<Value>;
+type Method = php2rs_rustfony_dependency_injection::Result<Value>;
 
 /// `$shutdown` of `reset(bool $shutdown = false)`.
 fn shutdown(arguments: &[Value]) -> Value {

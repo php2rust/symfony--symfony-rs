@@ -6,8 +6,8 @@
 
 use std::sync::OnceLock;
 
-use php_value::PhpArray;
-use symfony_amazon_dynamo_db_lock::{ClientOrDsn, DynamoDbStore};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_amazon_dynamo_db_lock::{ClientOrDsn, DynamoDbStore};
 
 use crate::abstract_store_test_case as base;
 

@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::Closure;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, json};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, json};
 use symfony_http_client::HttpClientInterface as _;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory, Returned};
 use symfony_http_client::response::mock_response::{MockBody, MockResponse};

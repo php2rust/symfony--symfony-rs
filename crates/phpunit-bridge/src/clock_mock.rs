@@ -1,27 +1,27 @@
 //! `ClockMock`: the clock functions of a `time-sensitive` test, on a
 //! mocked clock.
 //!
-//! The mocked clock is the workspace's shared one, [`php_value::clock`]:
-//! every port that reads `php_value::clock::time()` or `microtime()` sees
+//! The mocked clock is the workspace's shared one, [`php2rs_compatibility_tools::value::clock`]:
+//! every port that reads `php2rs_compatibility_tools::value::clock::time()` or `microtime()` sees
 //! the time this module sets, for the current thread.
 //!
 //! PHP's `ClockMock::register($class)` declares `time()`, `microtime()`,
 //! ... in the test class's namespace so that the code under test calls the
 //! mocked functions without a change. Rust has no namespaced function
 //! fallback: callers call this module's functions (or read
-//! [`php_value::clock`]) directly, so `register()` has nothing to do and is
+//! [`php2rs_compatibility_tools::value::clock`]) directly, so `register()` has nothing to do and is
 //! not ported.
 //!
 //! `date()` reads the default time zone of `php-date`
-//! ([`php_date::date_default_timezone_get`]); `strtotime()` is
-//! [`php_value::dateparse::strtotime`], which reads texts in UTC and
+//! ([`php2rs_compatibility_tools::date::date_default_timezone_get`]); `strtotime()` is
+//! [`php2rs_compatibility_tools::value::dateparse::strtotime`], which reads texts in UTC and
 //! refuses ([`Unsupported`]) the texts it does not know.
 //!
 //! With the feature `clock`, this module's functions follow the
 //! `MockClock` that is set as the global clock
 //! (`symfony_clock::Clock::set()`) after the mock is enabled, for example
 //! by `ClockSensitiveTrait::mock_time()`. Code that reads
-//! [`php_value::clock`] itself does not follow it. The global clock is
+//! [`php2rs_compatibility_tools::value::clock`] itself does not follow it. The global clock is
 //! the one of the process, not of the thread.
 //!
 //! Upstream: symfony/phpunit-bridge ClockMock.php
@@ -31,9 +31,9 @@ use std::fmt;
 use std::sync::LazyLock;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_value::clock::{self, MockClock};
-pub use php_value::dateparse::Unsupported;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+pub use php2rs_compatibility_tools::value::dateparse::Unsupported;
 
 thread_local! {
     /// The guard of the clock `with_clock_mock()` set on this thread.
@@ -307,7 +307,7 @@ pub fn date(format: &str, timestamp: Option<i64>) -> String {
 /// `gmdate($format, $timestamp)`: the timestamp (the clock's `time()` when
 /// `None`) in UTC, `T` being "GMT".
 pub fn gmdate(format: &str, timestamp: Option<i64>) -> String {
-    php_value::datetime::gmdate(format, timestamp.unwrap_or_else(time))
+    php2rs_compatibility_tools::value::datetime::gmdate(format, timestamp.unwrap_or_else(time))
 }
 
 /// What `hrtime()` returns: `[seconds, nanoseconds]` or the nanoseconds as
@@ -416,5 +416,8 @@ pub fn strtotime(
     datetime: impl AsRef<[u8]>,
     timestamp: Option<i64>,
 ) -> Result<Option<i64>, Unsupported> {
-    php_value::dateparse::strtotime(datetime.as_ref(), timestamp.unwrap_or_else(time))
+    php2rs_compatibility_tools::value::dateparse::strtotime(
+        datetime.as_ref(),
+        timestamp.unwrap_or_else(time),
+    )
 }

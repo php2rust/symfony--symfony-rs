@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/FileTest.php
 
-use php_value::Value;
-use php_value::numeric::Number;
-use symfony_validator::constraints::file::{File, FileOptions};
-use symfony_validator::exception::Class;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_rustfony_validator::constraints::file::{File, FileOptions};
+use php2rs_rustfony_validator::exception::Class;
 
 use crate::common::TestResult;
 
@@ -41,7 +41,7 @@ fn valid_sizes() -> Vec<(Value, i64, bool)> {
 /// `provideInvalidSizes()`.
 const INVALID_SIZES: &[&str] = &["+100", "foo", "1Ko", "1kio"];
 
-fn with_max_size(max_size: Value) -> Result<File, symfony_validator::exception::Error> {
+fn with_max_size(max_size: Value) -> Result<File, php2rs_rustfony_validator::exception::Error> {
     File::new(FileOptions {
         max_size: Some(max_size),
         ..FileOptions::default()

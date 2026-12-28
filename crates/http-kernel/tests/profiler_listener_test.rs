@@ -7,29 +7,31 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::ArgumentResolver;
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
+use php2rs_rustfony_http_kernel::controller_resolver::{
+    ClassRegistry, ClosureObject, ControllerResolver,
+};
+use php2rs_rustfony_http_kernel::data_collector::ExceptionDataCollector;
+use php2rs_rustfony_http_kernel::error_listener::ErrorListener;
+use php2rs_rustfony_http_kernel::event::{ExceptionEvent, ResponseEvent, TerminateEvent};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, Options, TerminableInterface as _,
+};
+use php2rs_rustfony_http_kernel::profiler::{
+    Find, Profile, ProfileRef, Profiler, ProfilerStorageInterface, collector,
+};
+use php2rs_rustfony_http_kernel::profiler_listener::{ProfilerListener, ProfilerListenerTarget};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::argument_resolver::ArgumentResolver;
-use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
-use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, ControllerResolver};
-use symfony_http_kernel::data_collector::ExceptionDataCollector;
-use symfony_http_kernel::error_listener::ErrorListener;
-use symfony_http_kernel::event::{ExceptionEvent, ResponseEvent, TerminateEvent};
-use symfony_http_kernel::exception::{
-    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
-};
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, Options, TerminableInterface as _,
-};
-use symfony_http_kernel::profiler::{
-    Find, Profile, ProfileRef, Profiler, ProfilerStorageInterface, collector,
-};
-use symfony_http_kernel::profiler_listener::{ProfilerListener, ProfilerListenerTarget};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 const SUB_REQUEST: i64 = <dyn HttpKernelInterface>::SUB_REQUEST;
@@ -172,7 +174,7 @@ fn testKernelTerminate() {
 }
 
 /// `Request::create('/', 'GET', $parameters)`.
-fn create(parameters: php_value::PhpArray) -> Request {
+fn create(parameters: php2rs_compatibility_tools::value::PhpArray) -> Request {
     Request::create_with(
         "/",
         Create {
@@ -638,7 +640,7 @@ fn testExcludedPathsRejectInvalidRegularExpressions() {
     assert_eq!(
         format!(
             "Invalid regular expression in the \"$excludedPaths\" argument of \"{}\": \"^/foo(\".",
-            symfony_http_kernel::profiler_listener::CLASS
+            php2rs_rustfony_http_kernel::profiler_listener::CLASS
         ),
         invalid_pattern(&["^/foo("], &[])
     );
@@ -649,7 +651,7 @@ fn testExcludedHttpCodesRejectInvalidRegularExpressions() {
     assert_eq!(
         format!(
             "Invalid regular expression in the \"$excludedHttpCodes\" argument of \"{}\": \"^/foo(\".",
-            symfony_http_kernel::profiler_listener::CLASS
+            php2rs_rustfony_http_kernel::profiler_listener::CLASS
         ),
         invalid_pattern(&[], &[(404, &["^/foo("] as &[&str])])
     );

@@ -4,8 +4,8 @@
 
 use std::fs;
 
-use php_value::Value;
-use php_value::json::decode_assoc;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::json::decode_assoc;
 
 use super::BundleReader;
 use crate::Error;

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/translation StaticMessage.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown};
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 
 /// `StaticMessage`.

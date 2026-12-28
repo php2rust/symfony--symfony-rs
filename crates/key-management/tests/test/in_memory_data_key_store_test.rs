@@ -4,15 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
-use symfony_clock::MockClock;
-use symfony_key_management::exception::{DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, LOGIC, RUNTIME};
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_key_management::exception::{
+    DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, LOGIC, RUNTIME,
+};
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
+use php2rs_rustfony_key_management::{
     DataKey, DataKeyStoreInterface as _, EncrypterInterface as _,
     RewrappableDataKeyStoreInterface as _, StoredDataKey,
 };
+use symfony_clock::MockClock;
 use symfony_uid::uuid::{Static, Uuid, UuidClass};
 
 use crate::fixtures::{

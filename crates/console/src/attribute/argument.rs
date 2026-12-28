@@ -11,7 +11,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::numeric::{Number, is_numeric, numeric_value};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
@@ -268,8 +267,12 @@ pub(crate) fn bind_suggested_values(
     SuggestedValues::Closure(Arc::new(move |input, suggestions| {
         let input = crate::completion::completion_input::completion_input_value(input);
         with_suggestions_value(suggestions, |suggestions| {
-            php_value::reflection::engine::call(&instance, &method, &[input, suggestions])
-                .unwrap_or(Value::Null)
+            php2rs_compatibility_tools::value::reflection::engine::call(
+                &instance,
+                &method,
+                &[input, suggestions],
+            )
+            .unwrap_or(Value::Null)
         })
     }))
 }

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/DateTest.php
 
-use symfony_validator::constraints::date::Date;
+use php2rs_rustfony_validator::constraints::date::Date;
 
 use crate::common::message_constraint_attributes;
 

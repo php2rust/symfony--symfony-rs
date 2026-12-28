@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/json-path Tests/Test/JsonPathAssertionsTraitTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_json_path::test::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_path::test::{
     assert_json_path_contains, assert_json_path_count, assert_json_path_equals,
     assert_json_path_not_contains, assert_json_path_not_equals, assert_json_path_not_same,
     assert_json_path_same,
@@ -17,7 +17,7 @@ fn list(values: impl IntoIterator<Item = Value>) -> Value {
 
 /// `assertMatchesRegularExpression($pattern, $message)`.
 fn assert_matches(pattern: &str, message: &str) {
-    let regex = php_pcre::Pcre::new(pattern.as_bytes()).unwrap();
+    let regex = php2rs_compatibility_tools::regex::Pcre::new(pattern.as_bytes()).unwrap();
     assert!(
         regex.is_match(message.as_bytes()).unwrap(),
         "{message:?} does not match {pattern}"

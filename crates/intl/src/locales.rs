@@ -11,7 +11,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::intl::Intl;
 use crate::resource_bundle::{
@@ -81,7 +81,7 @@ impl Locales {
     ///
     /// What reading the data throws, but a missing resource.
     pub fn exists(locale: &str) -> Result<bool, Error> {
-        let display_locale = php_intl::Locale::get_default();
+        let display_locale = php2rs_compatibility_tools::intl::Locale::get_default();
         if found(read_locale_name(locale, &display_locale))?.is_some() {
             return Ok(true);
         }
@@ -94,8 +94,10 @@ impl Locales {
     ///
     /// `MissingResourceException` for an unknown locale.
     pub fn get_name(locale: &str, display_locale: Option<&str>) -> Result<String, Error> {
-        let display_locale =
-            display_locale.map_or_else(php_intl::Locale::get_default, str::to_owned);
+        let display_locale = display_locale.map_or_else(
+            php2rs_compatibility_tools::intl::Locale::get_default,
+            str::to_owned,
+        );
         match read_locale_name(locale, &display_locale) {
             Err(e) if e.is_missing_resource() => match alias_of(locale)? {
                 Some(aliased) => read_locale_name(&aliased, &display_locale),
@@ -113,7 +115,7 @@ impl Locales {
     pub fn get_names(display_locale: Option<&str>) -> Result<PhpArray, Error> {
         let names = match display_locale {
             Some(locale) => read_locale_names(locale)?,
-            None => read_locale_names(&php_intl::Locale::get_default())?,
+            None => read_locale_names(&php2rs_compatibility_tools::intl::Locale::get_default())?,
         };
         asort(&names, display_locale)
     }

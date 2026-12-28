@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Security/UserProvider/LdapFactory.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};

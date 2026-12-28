@@ -28,8 +28,8 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::value::Thrown;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::application::{
     Application as BaseApplication, ApplicationSubclass, SharedCommand,
 };
@@ -234,7 +234,7 @@ impl FrameworkApplication {
             names
                 .as_array()
                 .into_iter()
-                .flat_map(php_value::PhpArray::values)
+                .flat_map(php2rs_compatibility_tools::value::PhpArray::values)
                 .map(|name| {
                     let name = name.to_php_string().unwrap_or_default();
                     self.kernel
@@ -288,7 +288,7 @@ impl FrameworkApplication {
             let lazy_command_ids = if container.has_parameter("console.lazy_command.ids") {
                 parameter(&*container, "console.lazy_command.ids")?
             } else {
-                Value::Array(php_value::PhpArray::new())
+                Value::Array(php2rs_compatibility_tools::value::PhpArray::new())
             };
             let command_ids = parameter(&*container, "console.command.ids")?;
             let ids: Vec<Value> = command_ids
@@ -299,8 +299,10 @@ impl FrameworkApplication {
                     .to_php_string()
                     .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
                 let is_lazy = lazy_command_ids.as_array().is_some_and(|lazy| {
-                    lazy.get(&php_value::array::Key::from(id.as_str()))
-                        .is_some()
+                    lazy.get(&php2rs_compatibility_tools::value::array::Key::from(
+                        id.as_str(),
+                    ))
+                    .is_some()
                 });
                 if !is_lazy {
                     let added = get(&*container, &id).and_then(|command| {

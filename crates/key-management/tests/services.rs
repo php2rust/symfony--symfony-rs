@@ -5,7 +5,9 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_key_management::base64_url_safe;
+use php2rs_rustfony_key_management::crypto::random_bytes;
 use php2rust_doctrine_dbal::{Connection, DriverManager};
 use symfony_dependency_injection::bundle_support::service::{Service, add_interfaces, argument};
 use symfony_dependency_injection::class_metadata::{
@@ -13,8 +15,6 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::loader::{SharedContainer, lock, shared};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, logger_object};
-use symfony_key_management::base64_url_safe;
-use symfony_key_management::crypto::random_bytes;
 
 /// `Speaker::class`.
 pub const SPEAKER: &str = "Symfony\\Component\\KeyManagement\\Tests\\Fixtures\\Entity\\Speaker";
@@ -93,7 +93,7 @@ pub fn registry_without(namespace: &str) -> Arc<ClassRegistry> {
         registry.add_class(ClassMetadata::class(
             "Symfony\\Component\\Console\\Application",
         ));
-        symfony_key_management::dependency_injection::register_classes(registry);
+        php2rs_rustfony_key_management::dependency_injection::register_classes(registry);
 
         if namespace.contains("Bridge\\DoctrineDbal") {
             registry.add_class(ClassMetadata::class("Doctrine\\DBAL\\Types\\Type"));

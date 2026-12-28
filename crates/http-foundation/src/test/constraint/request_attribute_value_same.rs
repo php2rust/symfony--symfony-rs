@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/http-foundation Test/Constraint/RequestAttributeValueSame.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::Constraint;
 use crate::request::Request;

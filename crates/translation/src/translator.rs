@@ -32,7 +32,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::config_cache::ConfigCacheInterface;
 use symfony_config::config_cache_factory::{ConfigCacheFactory, ConfigCacheFactoryInterface};
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
@@ -156,7 +156,7 @@ fn config_thrown(e: &symfony_config::Error) -> Thrown {
 
 /// `class_exists(\Locale::class) ? \Locale::getDefault() : 'en'`.
 fn default_locale() -> String {
-    php_intl::Locale::get_default()
+    php2rs_compatibility_tools::intl::Locale::get_default()
 }
 
 impl Translator {
@@ -544,17 +544,19 @@ impl Translator {
         }
         /* Read catalogue from cache. */
         let path = cache.get_path().to_vec();
-        let content =
-            std::fs::read(php_value::path::to_path(&path).unwrap_or_default()).map_err(|e| {
-                Thrown::new(
-                    "Error",
-                    format!(
-                        "Failed opening required '{}': {e}",
-                        String::from_utf8_lossy(&path)
-                    ),
-                    0,
-                )
-            })?;
+        let content = std::fs::read(
+            php2rs_compatibility_tools::value::path::to_path(&path).unwrap_or_default(),
+        )
+        .map_err(|e| {
+            Thrown::new(
+                "Error",
+                format!(
+                    "Failed opening required '{}': {e}",
+                    String::from_utf8_lossy(&path)
+                ),
+                0,
+            )
+        })?;
         let catalogue = read_cached_catalogue(&content).map_err(|e| {
             Thrown::new(
                 Class::Refused.name(),
@@ -598,9 +600,10 @@ impl Translator {
     /// `getCatalogueCachePath($locale)`.
     fn get_catalogue_cache_path(&self, locale: &str) -> Vec<u8> {
         let vary = self.lock().cache_vary.clone();
-        let serialized = php_value::serialize::serialize(&Value::Array(vary));
+        let serialized =
+            php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(vary));
         let hash = twox_hash::XxHash3_128::oneshot(serialized.as_bytes()).to_be_bytes();
-        let encoded = php_value::base64::encode(&hash);
+        let encoded = php2rs_compatibility_tools::value::base64::encode(&hash);
         let part: String = encoded
             .chars()
             .take(7)

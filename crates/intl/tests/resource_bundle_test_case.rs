@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_intl::{Countries, Error, Locale};
 use serde_json::Value as Json;
-use symfony_intl::{Countries, Error, Locale};
 
 /// The recorded constants of the upstream test classes.
 fn constants() -> &'static Json {
@@ -52,7 +52,7 @@ pub fn map(test: &str, name: &str) -> Vec<(String, Json)> {
 /// `setUp()`: `Locale::setDefault('en')`, `Locale::setDefaultFallback('en')`.
 /// The user-assigned countries are off unless a test class turns them on.
 pub fn set_up() {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
     Locale::set_default_fallback(Some("en"));
     Countries::with_user_assigned(Some(false));
 }

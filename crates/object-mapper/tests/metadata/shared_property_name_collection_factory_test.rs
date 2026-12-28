@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
     PropertyNameCollectionFactoryInterface, ReflectionPropertyNameCollectionFactory,
     SharedPropertyNameCollectionFactory,
 };

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_notifier::dependency_injection::add_transport_factory;
 use symfony_webhook::bundle::services::add_plain_request_parser;

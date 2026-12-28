@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_tui::input::{KeyEventType, KeyParser};
 use serde_json::Value;
-use symfony_tui::input::{KeyEventType, KeyParser};
 
 use crate::support::{recorded, show};
 

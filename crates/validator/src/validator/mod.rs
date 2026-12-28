@@ -12,7 +12,7 @@ pub mod traceable_validator;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::constraint::ConstraintRef;
 use crate::constraint_violation_list::ConstraintViolationList;

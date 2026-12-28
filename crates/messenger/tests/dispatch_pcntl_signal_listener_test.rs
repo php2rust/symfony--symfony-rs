@@ -8,10 +8,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
+use php2rs_rustfony_messenger::event::WorkerRunningEvent;
+use php2rs_rustfony_messenger::event_listener::DispatchPcntlSignalListener;
 use symfony_console::pcntl::{self, SIGUSR1, SignalDisposition};
 use symfony_event_dispatcher::{EventSubscriber, Subscription};
-use symfony_messenger::event::WorkerRunningEvent;
-use symfony_messenger::event_listener::DispatchPcntlSignalListener;
 
 use crate::support::plain_worker;
 

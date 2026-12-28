@@ -6,10 +6,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_translation::provider::{FilteringProvider, ProviderInterface};
+use php2rs_rustfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
 use rstest::rstest;
-use symfony_translation::provider::{FilteringProvider, ProviderInterface};
-use symfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
 
 /// `createMock(ProviderInterface::class)` whose `read()` returns
 /// `$expectedBag` and records its arguments.

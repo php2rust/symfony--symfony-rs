@@ -10,13 +10,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::LazyExtensionPass;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_twig_bundle::dependency_injection::compiler::LazyExtensionPass;
 
 const ENVIRONMENT: &str = "Twig\\Environment";
 const ABSTRACT_EXTENSION: &str = "Twig\\Extension\\AbstractExtension";

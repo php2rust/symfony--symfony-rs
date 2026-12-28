@@ -11,8 +11,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use composer_semver::VersionParser;
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_clock::SharedClock;
 use symfony_http_client::HttpClient;
@@ -217,7 +217,8 @@ impl ImportMapUpdateChecker {
     ) -> Result<bool> {
         let content = response.get_content(true)?;
         let metadata =
-            php_value::json::decode_assoc(content.as_bytes(), 512, false).unwrap_or(Value::Null);
+            php2rs_compatibility_tools::value::json::decode_assoc(content.as_bytes(), 512, false)
+                .unwrap_or(Value::Null);
         let Value::Array(metadata) = &metadata else {
             // a TypeError, without its "called in" location
             return Err(Error::new(
@@ -247,7 +248,7 @@ impl ImportMapUpdateChecker {
                                 "package",
                                 psr_log::ContextValue::from(s(&update_info.package_name).as_ref()),
                             ),
-                            ("age", psr_log::ContextValue::from(php_value::Value::Int(self.minimum_release_age))),
+                            ("age", psr_log::ContextValue::from(php2rs_compatibility_tools::value::Value::Int(self.minimum_release_age))),
                         ]),
                     );
                 }
@@ -275,7 +276,7 @@ impl ImportMapUpdateChecker {
                 let now = clock.now();
                 (now.get_timestamp(), now.get_microsecond())
             }
-            None => (php_value::clock::time(), 0),
+            None => (php2rs_compatibility_tools::value::clock::time(), 0),
         };
         let boundary = (now.saturating_sub(self.minimum_release_age), microseconds);
 

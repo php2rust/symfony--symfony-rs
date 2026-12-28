@@ -2,15 +2,15 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_mailer::event::{MessageEvent, MessageEvents};
+use php2rs_rustfony_mailer::event_listener::MessageLoggerListener;
+use php2rs_rustfony_mailer::messenger::{MessageHandler, SendEmailMessage};
+use php2rs_rustfony_mailer::transport::{NullTransport, SharedTransport, Transports};
+use php2rs_rustfony_mailer::{Mailer, MailerInterface};
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mailer::event::{MessageEvent, MessageEvents};
-use symfony_mailer::event_listener::MessageLoggerListener;
-use symfony_mailer::messenger::{MessageHandler, SendEmailMessage};
-use symfony_mailer::transport::{NullTransport, SharedTransport, Transports};
-use symfony_mailer::{Mailer, MailerInterface};
 use symfony_messenger::handler::HandlersLocator;
 use symfony_messenger::middleware::HandleMessageMiddleware;
 use symfony_messenger::{MessageBus, MessageBusInterface};

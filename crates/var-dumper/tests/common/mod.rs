@@ -5,7 +5,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyStore};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
@@ -46,7 +45,10 @@ impl PhpObject for Fixture {
     }
 
     fn properties(&self) -> PhpArray {
-        php_value::reflection::engine::public_properties(&self.info, &self.store)
+        php2rs_compatibility_tools::value::reflection::engine::public_properties(
+            &self.info,
+            &self.store,
+        )
     }
 
     fn class_info(&self) -> Option<&ClassInfo> {
@@ -83,7 +85,7 @@ fn write(value: &Value, pad: usize, out: &mut Vec<u8>) {
         Value::Null | Value::Bool(false) => return,
         other => {
             out.extend_from_slice(
-                php_value::ops::to_string(other)
+                php2rs_compatibility_tools::value::ops::to_string(other)
                     .unwrap_or_default()
                     .as_bytes(),
             );

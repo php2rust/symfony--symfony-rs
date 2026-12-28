@@ -6,8 +6,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::SecurityBundle;
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
+    AuthenticatorFactoryInterface, Authenticators,
+};
+use php2rs_rustfony_security_bundle::dependency_injection::security::user_provider::UserProviderFactoryInterface;
+use php2rs_rustfony_security_bundle::dependency_injection::security_extension::SecurityExtension;
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_config::Error as ConfigError;
@@ -39,13 +46,6 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHand
 use symfony_http_kernel::event::{ControllerArgumentsEvent, ControllerEvent, ExpressionEvaluator};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
-use symfony_security_bundle::SecurityBundle;
-use symfony_security_bundle::dependency_injection::security::factory::{
-    AuthenticatorFactoryInterface, Authenticators,
-};
-use symfony_security_bundle::dependency_injection::security::user_provider::UserProviderFactoryInterface;
-use symfony_security_bundle::dependency_injection::security_extension::SecurityExtension;
-use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_core::authentication::token::NullToken;
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::authorization_checker::{
@@ -1976,8 +1976,9 @@ impl HttpKernelInterface for StubHttpKernel {
 fn controller_arguments_event() -> ControllerArgumentsEvent {
     let kernel: KernelRef = Arc::new(StubHttpKernel);
     let request = RequestHandle::new(Request::default());
-    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
-        .with_callable(php_value::object::Closure::object(|_| Value::Null));
+    let controller = Controller::new(|_| Ok(ControllerResult::Value(Value::Null))).with_callable(
+        php2rs_compatibility_tools::value::object::Closure::object(|_| Value::Null),
+    );
     let event = ControllerEvent::new(
         Arc::clone(&kernel),
         controller,

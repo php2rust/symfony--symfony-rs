@@ -6,33 +6,33 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::object::ArrayIterator;
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, Value};
-use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint_validator_factory::{
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactory, ConstraintValidatorRef,
 };
-use symfony_validator::constraint_violation_list::ConstraintViolationList;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-use symfony_validator::constraints::group_sequence::GroupSequence;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::context::execution_context::{ExecutionContext, object_id};
-use symfony_validator::context::execution_context_factory::ExecutionContextFactory;
-use symfony_validator::exception::Class;
-use symfony_validator::groups::Groups;
-use symfony_validator::mapping::MetadataRef;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::mapping::factory::MetadataFactoryInterface;
-use symfony_validator::object_initializer_interface::ObjectInitializerInterface;
-use symfony_validator::validator::recursive_contextual_validator::{
+use php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+use php2rs_rustfony_validator::constraints::group_sequence::GroupSequence;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::context::execution_context::{ExecutionContext, object_id};
+use php2rs_rustfony_validator::context::execution_context_factory::ExecutionContextFactory;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::groups::Groups;
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::MetadataFactoryInterface;
+use php2rs_rustfony_validator::object_initializer_interface::ObjectInitializerInterface;
+use php2rs_rustfony_validator::validator::recursive_contextual_validator::{
     GroupProviderLocator, ProvidedGroups,
 };
-use symfony_validator::validator::recursive_validator::RecursiveValidator;
-use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
-use symfony_validator::{ConstraintRef, Error};
+use php2rs_rustfony_validator::validator::recursive_validator::RecursiveValidator;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_rustfony_validator::violation::constraint_violation_builder::TranslationDomain;
+use php2rs_rustfony_validator::{ConstraintRef, Error};
+use symfony_translation_contracts::translator_trait::TranslatorTrait;
 
 mod context;
 mod groups;
@@ -406,11 +406,11 @@ pub fn assert_message(
     };
     assert_eq!(
         violation.get_message().to_php_string(),
-        php_value::PhpString::from("Message value")
+        php2rs_compatibility_tools::value::PhpString::from("Message value")
     );
     assert_eq!(
         violation.get_message_template(),
-        php_value::PhpString::from("Message %param%")
+        php2rs_compatibility_tools::value::PhpString::from("Message %param%")
     );
     let mut parameters = PhpArray::new();
     parameters.insert("%param%", Value::string("value"));

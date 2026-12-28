@@ -3,11 +3,11 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpString, Value};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_serializer::normalizer::{
     NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::{Context, Result, SerializerComponent, SerializerInterface};
+use php2rs_rustfony_serializer::{Context, Result, SerializerComponent, SerializerInterface};
 
 /// `createStub(SerializerInterface&NormalizerInterface)`.
 #[derive(Debug)]

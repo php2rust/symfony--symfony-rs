@@ -1,8 +1,8 @@
 //! Upstream: symfony/messenger Tests/Retry/MultiplierRetryStrategyTest.php
 
-use symfony_messenger::Envelope;
-use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
-use symfony_messenger::stamp::{RedeliveryStamp, stamp};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_messenger::stamp::{RedeliveryStamp, stamp};
 
 use crate::support::std_class;
 

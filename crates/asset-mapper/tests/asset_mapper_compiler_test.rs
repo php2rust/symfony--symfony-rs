@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset_mapper::compiler::AssetCompilerInterface;
-use symfony_asset_mapper::{
+use php2rs_rustfony_asset_mapper::compiler::AssetCompilerInterface;
+use php2rs_rustfony_asset_mapper::{
     AssetMapperCompiler, AssetMapperInterface, MappedAsset, MappedAssetArgs,
 };
 
@@ -28,7 +28,7 @@ impl AssetCompilerInterface for SuffixCompiler {
         content: &[u8],
         _asset: &MappedAsset,
         _asset_mapper: &dyn AssetMapperInterface,
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         Ok([content, self.suffix].concat())
     }
 }

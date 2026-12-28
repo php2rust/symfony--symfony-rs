@@ -1,0 +1,16 @@
+[package]
+name = "symfony-telnyx-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-telnyx-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-telnyx-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-telnyx-notifier = { path = "../../crates/telnyx-notifier" }
+
+[lints]
+workspace = true

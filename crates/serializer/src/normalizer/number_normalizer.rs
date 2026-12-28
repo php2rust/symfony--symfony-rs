@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/serializer Normalizer/NumberNormalizer.php
 
-use php_value::Value;
-use php_value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
@@ -66,7 +66,7 @@ impl NormalizerInterface for NumberNormalizer {
             )));
         }
 
-        php_value::ops::to_string(data)
+        php2rs_compatibility_tools::value::ops::to_string(data)
             .map(Value::String)
             .map_err(Error::php)
     }

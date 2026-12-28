@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_config::file_locator::{FileLocatorInterface, Located};
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
@@ -32,14 +32,16 @@ pub const CLASS: &str = "Symfony\\Component\\Routing\\Loader\\AttributeDirectory
 /// as its pathname and whether it is a directory, sorted by pathname.
 pub(crate) fn walk(dir: &[u8], self_first: bool) -> Vec<(Vec<u8>, bool)> {
     fn visit(dir: &[u8], self_first: bool, out: &mut Vec<(Vec<u8>, bool)>) {
-        let Some(path) = php_value::path::to_path(dir) else {
+        let Some(path) = php2rs_compatibility_tools::value::path::to_path(dir) else {
             return;
         };
         let Ok(entries) = std::fs::read_dir(path) else {
             return;
         };
         for entry in entries.flatten() {
-            let name = php_value::path::from_path(std::path::Path::new(&entry.file_name()));
+            let name = php2rs_compatibility_tools::value::path::from_path(std::path::Path::new(
+                &entry.file_name(),
+            ));
             if name.starts_with(b".") {
                 continue;
             }
@@ -116,7 +118,7 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeDirectoryLoader<S> {
             Located::Path(p) => p,
             Located::Paths(mut p) => p.remove(0),
         };
-        if !php_value::path::to_path(&dir).is_some_and(|p| p.is_dir()) {
+        if !php2rs_compatibility_tools::value::path::to_path(&dir).is_some_and(|p| p.is_dir()) {
             return if self.files.supports(path, r#type) {
                 self.files.load_file(path, r#type)
             } else {
@@ -126,7 +128,8 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeDirectoryLoader<S> {
 
         let mut collection = RouteCollection::new();
         for (file, _) in walk(&dir, false) {
-            let is_file = php_value::path::to_path(&file).is_some_and(|p| p.is_file());
+            let is_file = php2rs_compatibility_tools::value::path::to_path(&file)
+                .is_some_and(|p| p.is_file());
             if !is_file || !file.ends_with(b".php") {
                 continue;
             }
@@ -166,10 +169,12 @@ impl<S: AttributeClassLoaderSubclass + 'static> LoaderInterface for AttributeDir
             .get_locator()
             .locate(resource.as_bytes(), None, true)
         {
-            Ok(Located::Path(p)) => php_value::path::to_path(&p).is_some_and(|p| p.is_dir()),
+            Ok(Located::Path(p)) => {
+                php2rs_compatibility_tools::value::path::to_path(&p).is_some_and(|p| p.is_dir())
+            }
             Ok(Located::Paths(p)) => p
                 .first()
-                .and_then(|p| php_value::path::to_path(p))
+                .and_then(|p| php2rs_compatibility_tools::value::path::to_path(p))
                 .is_some_and(|p| p.is_dir()),
             Err(_) => false,
         }

@@ -1,0 +1,19 @@
+[package]
+name = "symfony-semaphore"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-semaphore; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-semaphore/dependency-injection"]
+lock = ["php2rs-rustfony-semaphore/lock"]
+redis = ["php2rs-rustfony-semaphore/redis"]
+serializer = ["php2rs-rustfony-semaphore/serializer"]
+
+[dependencies]
+php2rs-rustfony-semaphore = { path = "../../crates/semaphore" }
+
+[lints]
+workspace = true

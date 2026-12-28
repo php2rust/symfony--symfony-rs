@@ -1,0 +1,16 @@
+[package]
+name = "symfony-http-client-contracts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-http-client-contracts; use that crate instead"
+
+[features]
+test-server = ["php2rs-rustfony-http-client-contracts/test-server"]
+
+[dependencies]
+php2rs-rustfony-http-client-contracts = { path = "../../crates/http-client-contracts" }
+
+[lints]
+workspace = true

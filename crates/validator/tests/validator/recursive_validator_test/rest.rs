@@ -6,33 +6,33 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintBase};
+use php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface;
+use php2rs_rustfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
+use php2rs_rustfony_validator::constraints::all::All;
+use php2rs_rustfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use php2rs_rustfony_validator::constraints::existence::{Optional, Required};
+use php2rs_rustfony_validator::constraints::group_sequence::GroupSequence;
+use php2rs_rustfony_validator::constraints::is_false::IsFalse;
+use php2rs_rustfony_validator::constraints::is_null::IsNull;
+use php2rs_rustfony_validator::constraints::is_true::IsTrue;
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::constraints::{Common, composite};
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::context::execution_context_factory::ExecutionContextFactory;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::groups::Groups;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::validator::recursive_validator::RecursiveValidator;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_rustfony_validator::violation::constraint_violation_builder::TranslationDomain;
+use php2rs_rustfony_validator::{ConstraintRef, Error};
 use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint::{Constraint, ConstraintBase};
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
-use symfony_validator::constraint_validator_factory::ConstraintValidatorFactory;
-use symfony_validator::constraints::all::All;
-use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-use symfony_validator::constraints::existence::{Optional, Required};
-use symfony_validator::constraints::group_sequence::GroupSequence;
-use symfony_validator::constraints::is_false::IsFalse;
-use symfony_validator::constraints::is_null::IsNull;
-use symfony_validator::constraints::is_true::IsTrue;
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::constraints::{Common, composite};
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::context::execution_context_factory::ExecutionContextFactory;
-use symfony_validator::exception::Class;
-use symfony_validator::groups::Groups;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::validator::recursive_validator::RecursiveValidator;
-use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
-use symfony_validator::{ConstraintRef, Error};
 
 use super::{call, entity_class, new_entity, new_reference, set, set_up};
 use crate::class_def::{entity_parent, entity_with_grouped_constraint_on_methods, fixture};
@@ -72,7 +72,7 @@ fn not_null(groups: &[&str]) -> ConstraintRef {
 
 /// The class of the constraint of violation `index`.
 fn constraint_class(
-    violations: &symfony_validator::constraint_violation_list::ConstraintViolationList,
+    violations: &php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList,
     index: i64,
 ) -> Result<String, Error> {
     Ok(violations
@@ -259,7 +259,7 @@ impl TestConstraintHashesDoNotCollide {
     }
 }
 
-symfony_validator::constraint!(TestConstraintHashesDoNotCollide {});
+php2rs_rustfony_validator::constraint!(TestConstraintHashesDoNotCollide {});
 
 /// `TestConstraintHashesDoNotCollideValidator` (declared in the test
 /// file).
@@ -277,7 +277,11 @@ impl ConstraintValidatorInterface for TestConstraintHashesDoNotCollideValidator 
             .is_none_or(|object| object.class() != entity_class())
         {
             return Err(Error::new(
-                Class::Php(Box::new(php_value::Thrown::new("LogicException", "", 0))),
+                Class::Php(Box::new(php2rs_compatibility_tools::value::Thrown::new(
+                    "LogicException",
+                    "",
+                    0,
+                ))),
                 "",
             ));
         }
@@ -326,7 +330,7 @@ fn testValidatedConstraintsHashesDoNotCollide() -> TestResult {
     set(
         &entity,
         "data",
-        php_value::object::StdClass::object(PhpArray::new()),
+        php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
     );
 
     let violations = test.validator.validate(
@@ -345,7 +349,7 @@ fn testValidatedConstraintsHashesDoNotCollide() -> TestResult {
 fn testValidatedConstraintsHashesDoNotCollideWithSameConstraintValidatingDifferentProperties()
 -> TestResult {
     let test = set_up();
-    let value = php_value::object::StdClass::object(PhpArray::new());
+    let value = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
 
     let entity = new_entity();
     set(&entity, "firstName", value.clone());

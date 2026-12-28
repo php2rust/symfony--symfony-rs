@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::numeric::float_cast;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::float_cast;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::chunk::DataChunk;
 use crate::contracts::ChunkInterface;
@@ -179,19 +179,20 @@ impl ServerSentEvent {
             return Err(Exception::json(message, 0));
         }
 
-        let decoded = match php_value::json::decode_assoc(&self.data, 512, true) {
-            Ok(decoded) => decoded,
-            Err(e) => {
-                let message = [
-                    b"Decoding Server-Sent Event".as_slice(),
-                    &self.quoted_id(),
-                    b" failed: ",
-                    e.message().as_bytes(),
-                ]
-                .concat();
-                return Err(Exception::json(message, e.code()));
-            }
-        };
+        let decoded =
+            match php2rs_compatibility_tools::value::json::decode_assoc(&self.data, 512, true) {
+                Ok(decoded) => decoded,
+                Err(e) => {
+                    let message = [
+                        b"Decoding Server-Sent Event".as_slice(),
+                        &self.quoted_id(),
+                        b" failed: ",
+                        e.message().as_bytes(),
+                    ]
+                    .concat();
+                    return Err(Exception::json(message, e.code()));
+                }
+            };
 
         let Value::Array(decoded) = decoded else {
             let message = [

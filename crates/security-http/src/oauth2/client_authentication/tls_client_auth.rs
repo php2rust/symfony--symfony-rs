@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/TlsClientAuth.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_security_core::Error;
 
 use super::{ClientAuthenticationInterface, abstract_tls_client_auth};

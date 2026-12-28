@@ -45,7 +45,7 @@ impl DoctrineTransactionMiddleware {
     }
 }
 
-fn throwable(thrown: php_value::Thrown) -> Throwable {
+fn throwable(thrown: php2rs_compatibility_tools::value::Thrown) -> Throwable {
     Arc::new(thrown)
 }
 

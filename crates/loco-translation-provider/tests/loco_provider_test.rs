@@ -10,8 +10,9 @@ use std::fmt::Write as _;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_loco_translation_provider::LocoProvider;
 use psr_log::{LoggerInterface, NullLogger};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::FactoryFn;
@@ -19,7 +20,6 @@ use symfony_http_client::{
     FactoryItem, HttpClientInterface, MockHttpClient, MockResponse, Response, ResponseFactory,
     Returned,
 };
-use symfony_loco_translation_provider::LocoProvider;
 use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
 use symfony_translation::loader::{ArrayLoader, LoaderInterface, XliffFileLoader};
@@ -783,7 +783,9 @@ pub fn responses_for_read_with_last_modified() -> ManyRow {
 pub fn export_url(locale: &str, domain: &str) -> String {
     format!(
         "https://localise.biz/api/export/locale/{locale}.xlf?filter={}&status=translated%2Cblank-translation",
-        String::from_utf8_lossy(&php_value::url::rawurlencode(domain.as_bytes()))
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+            domain.as_bytes()
+        ))
     )
 }
 

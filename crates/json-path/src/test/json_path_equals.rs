@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path Test/JsonPathEquals.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{Constraint, find, list};
 use crate::json_path::JsonPath;
@@ -30,7 +30,8 @@ impl Constraint for JsonPathEquals {
     }
 
     fn matches(&self, other: &Value) -> bool {
-        find(&self.json_path, &self.json)
-            .is_some_and(|result| php_value::compare::loose_equals(&list(result), other))
+        find(&self.json_path, &self.json).is_some_and(|result| {
+            php2rs_compatibility_tools::value::compare::loose_equals(&list(result), other)
+        })
     }
 }

@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_client::HttpClientInterface;
 use symfony_http_client_contracts::exception::ExceptionInterface;
 
@@ -137,7 +137,7 @@ impl JsonManifestVersionStrategy {
                 ),
             )
         })?;
-        match php_value::json::decode_assoc(&content, 512, false) {
+        match php2rs_compatibility_tools::value::json::decode_assoc(&content, 512, false) {
             Ok(Value::Array(data)) => Ok(data),
             Ok(other) => Err(Error::new(
                 Class::PhpError,
@@ -259,11 +259,14 @@ fn find_alternatives(path: &[u8], manifest_data: &PhpArray) -> Vec<Vec<u8>> {
         };
         let lower_key = strtolower(&key);
         let key_contains_path = contains(&lower_key, &path);
-        let lev = php_value::string::levenshtein(&path, &lower_key);
+        let lev = php2rs_compatibility_tools::value::string::levenshtein(&path, &lower_key);
         if lev * 3 <= path.len() || key_contains_path {
             add(&key, lev);
         }
-        let lev = php_value::string::levenshtein(&path, &strtolower(&text_of(value)));
+        let lev = php2rs_compatibility_tools::value::string::levenshtein(
+            &path,
+            &strtolower(&text_of(value)),
+        );
         if lev * 3 <= path.len() || key_contains_path {
             add(&key, lev);
         }

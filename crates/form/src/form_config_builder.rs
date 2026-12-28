@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{EventSubscriber, ImmutableEventDispatcher, Listener};
 use symfony_property_access::PropertyPath;
 
@@ -572,19 +572,23 @@ macro_rules! extends_config_builder {
             fn get_error_bubbling(&self) -> bool {
                 self.$field.get_error_bubbling()
             }
-            fn get_empty_data(&self) -> php_value::Value {
+            fn get_empty_data(&self) -> php2rs_compatibility_tools::value::Value {
                 self.$field.get_empty_data()
             }
-            fn get_attributes(&self) -> php_value::PhpArray {
+            fn get_attributes(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 self.$field.get_attributes()
             }
             fn has_attribute(&self, name: &str) -> bool {
                 self.$field.has_attribute(name)
             }
-            fn get_attribute(&self, name: &str, default: php_value::Value) -> php_value::Value {
+            fn get_attribute(
+                &self,
+                name: &str,
+                default: php2rs_compatibility_tools::value::Value,
+            ) -> php2rs_compatibility_tools::value::Value {
                 self.$field.get_attribute(name, default)
             }
-            fn get_data(&self) -> php_value::Value {
+            fn get_data(&self) -> php2rs_compatibility_tools::value::Value {
                 self.$field.get_data()
             }
             fn get_data_class(&self) -> Option<String> {
@@ -616,13 +620,17 @@ macro_rules! extends_config_builder {
             fn get_auto_initialize(&self) -> bool {
                 self.$field.get_auto_initialize()
             }
-            fn get_options(&self) -> php_value::PhpArray {
+            fn get_options(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 self.$field.get_options()
             }
             fn has_option(&self, name: &str) -> bool {
                 self.$field.has_option(name)
             }
-            fn get_option(&self, name: &str, default: php_value::Value) -> php_value::Value {
+            fn get_option(
+                &self,
+                name: &str,
+                default: php2rs_compatibility_tools::value::Value,
+            ) -> php2rs_compatibility_tools::value::Value {
                 self.$field.get_option(name, default)
             }
             fn get_is_empty_callback(

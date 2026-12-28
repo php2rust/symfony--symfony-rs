@@ -2,7 +2,7 @@
 
 Port of [symfony/mailomat-mailer](https://github.com/symfony/mailomat-mailer)
 (pin in `parity/packages.tsv`): the Mailomat transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailomat+api://KEY@default

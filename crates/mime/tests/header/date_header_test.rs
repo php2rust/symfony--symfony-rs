@@ -1,12 +1,12 @@
 //! DateHeaderTest.php at symfony/mime v8.2.2. A mutable `\DateTime` is a
-//! `php_date::DateTime` here; the header takes its value (`get()`), as
+//! `php2rs_compatibility_tools::date::DateTime` here; the header takes its value (`get()`), as
 //! PHP's `DateTimeImmutable::createFromInterface()`.
 //!
 //! Upstream: symfony/mime Tests/Header/DateHeaderTest.php
 
-use php_date::DateTimeImmutable;
-use php_date::object::DateTime;
-use symfony_mime::header::{DateHeader, HeaderBody};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_rustfony_mime::header::{DateHeader, HeaderBody};
 
 use super::{text, to_string};
 

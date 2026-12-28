@@ -2,7 +2,10 @@
 //!
 //! Upstream: symfony/messenger Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_messenger::bundle::MessengerBundle;
+use php2rs_rustfony_messenger::dependency_injection::RemoveMissingDependenciesPass;
+use php2rs_rustfony_messenger::dependency_injection::services::register_classes;
 use rstest::rstest;
 use symfony_bundle_test::{configured, container, registry};
 use symfony_dependency_injection::compiler::{
@@ -11,9 +14,6 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::loader::{ConfigArguments, lock};
 use symfony_dependency_injection::{ContainerBuilder, Result};
-use symfony_messenger::bundle::MessengerBundle;
-use symfony_messenger::dependency_injection::RemoveMissingDependenciesPass;
-use symfony_messenger::dependency_injection::services::register_classes;
 
 use super::messenger_bundle_extension_test::{
     messenger, middleware_ids, register_bridges, register_optional_classes,

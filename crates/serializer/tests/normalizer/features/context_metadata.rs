@@ -4,14 +4,16 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::Component;
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter;
+use php2rs_rustfony_serializer::normalizer::{
+    DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+};
 use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::Component;
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter;
-use symfony_serializer::normalizer::{DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs};
 
 use super::class;
 use crate::declared::{self, assert_equals};
@@ -63,7 +65,7 @@ fn format(value: &Value, format: &str) -> String {
 pub fn test_context_metadata_normalize(context_metadata_dummy_class: &str) {
     let normalizer = normalizer(false);
     let dummy = declared::new(context_metadata_dummy_class, &[]);
-    php_value::reflection::engine::write_property(
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
         &dummy,
         "date",
         date("2011-07-28T08:44:00.123+00:00"),

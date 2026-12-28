@@ -1,0 +1,18 @@
+[package]
+name = "symfony-amp-sql-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-amp-sql-messenger; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-amp-sql-messenger/dependency-injection"]
+mysql = ["php2rs-rustfony-amp-sql-messenger/mysql"]
+postgres = ["php2rs-rustfony-amp-sql-messenger/postgres"]
+
+[dependencies]
+php2rs-rustfony-amp-sql-messenger = { path = "../../crates/amp-sql-messenger" }
+
+[lints]
+workspace = true

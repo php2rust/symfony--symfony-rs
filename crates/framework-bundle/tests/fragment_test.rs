@@ -10,7 +10,7 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/FragmentTest.php
 #![allow(non_snake_case)]
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 

@@ -5,12 +5,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::FilesystemAdapter;
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::value_wrapper::ValueWrapper;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
-use symfony_cache::FilesystemAdapter;
-use symfony_cache::exception::Exception;
-use symfony_cache::value_wrapper::ValueWrapper;
 use symfony_cache_contracts::{
     CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS,
 };
@@ -53,7 +53,12 @@ fn save_wrapped(pool: &FilesystemAdapter, value: &str, expiry: i64, tags: &[&str
 #[test]
 fn testGetReturnsHitWithItsMetadata() {
     let pool = create_pool("testGetReturnsHitWithItsMetadata");
-    save_wrapped(&pool, "cached", php_value::clock::time() + 1000, &["bar"]);
+    save_wrapped(
+        &pool,
+        "cached",
+        php2rs_compatibility_tools::value::clock::time() + 1000,
+        &["bar"],
+    );
     let expected = pool.get_item(b"foo").unwrap().get_metadata();
 
     let mut metadata = PhpArray::new();
@@ -98,7 +103,12 @@ fn testGetElectsHitForEarlyExpiration() {
     let logger = Arc::new(Logger::default());
     let pool = create_pool("testGetElectsHitForEarlyExpiration");
     pool.set_logger(logger.clone());
-    save_wrapped(&pool, "stale", php_value::clock::time() + 1000, &[]);
+    save_wrapped(
+        &pool,
+        "stale",
+        php2rs_compatibility_tools::value::clock::time() + 1000,
+        &[],
+    );
 
     let mut metadata = PhpArray::new();
     let got = pool

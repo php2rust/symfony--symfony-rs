@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/AlternativePartTest.php
 
-use symfony_mime::part::MultipartPart;
+use php2rs_rustfony_mime::part::MultipartPart;
 
 #[test]
 fn testConstructor() {

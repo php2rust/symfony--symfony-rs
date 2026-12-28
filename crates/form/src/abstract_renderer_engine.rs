@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Class, Error};
 use crate::form_view::FormViewRef;

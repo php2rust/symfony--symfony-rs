@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Constraints/NotNull.php Constraints/NotNullValidator.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::constraint::Constraint;
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

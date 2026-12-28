@@ -7,9 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::{
+    ArrayAdapter, ProxyAdapter, TagAwareAdapter, TagAwareAdapterInterface,
+};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::{ArrayAdapter, ProxyAdapter, TagAwareAdapter, TagAwareAdapterInterface};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::external_adapter::ExternalAdapter;

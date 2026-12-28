@@ -1,0 +1,23 @@
+[package]
+name = "symfony-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-mailer; use that crate instead"
+
+[features]
+clock = ["php2rs-rustfony-mailer/clock"]
+rate-limiter = ["php2rs-rustfony-mailer/rate-limiter"]
+pgp = ["php2rs-rustfony-mailer/pgp"]
+messenger = ["php2rs-rustfony-mailer/messenger"]
+dependency-injection = ["php2rs-rustfony-mailer/dependency-injection"]
+console = ["php2rs-rustfony-mailer/console"]
+http-client = ["php2rs-rustfony-mailer/http-client"]
+data-collector = ["php2rs-rustfony-mailer/data-collector"]
+
+[dependencies]
+php2rs-rustfony-mailer = { path = "../../crates/mailer" }
+
+[lints]
+workspace = true

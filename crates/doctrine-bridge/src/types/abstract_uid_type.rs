@@ -13,7 +13,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
 use php2rust_doctrine_dbal::exception::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{ConversionError, ConversionException, Type};

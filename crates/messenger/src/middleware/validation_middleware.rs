@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_validator::constraints::group_sequence::GroupSequence;
 use symfony_validator::groups::{Group, Groups};
 use symfony_validator::validator::ValidatorInterface;

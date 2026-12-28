@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::fmt;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
 use twig::TwigCallable;
 use twig::error::Error;

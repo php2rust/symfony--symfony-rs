@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Types/AbstractUidTypeTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::types::abstract_uid_type::UidClass;
+use php2rs_rustfony_doctrine_bridge::types::{AbstractUidType, UidDbalType};
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use php2rust_doctrine_dbal::types::{ConversionError, Type};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::types::abstract_uid_type::UidClass;
-use symfony_doctrine_bridge::types::{AbstractUidType, UidDbalType};
 
 /// An anonymous `extends AbstractUidType` without `getName()`.
 #[fixture]

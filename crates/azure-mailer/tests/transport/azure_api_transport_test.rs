@@ -4,9 +4,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_azure_mailer::transport::AzureApiTransport;
 use rstest::rstest;
-use symfony_azure_mailer::transport::AzureApiTransport;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
     at, callback_client, get, json_body, json_response, string_of, strings_of, tracked_email,
@@ -223,7 +223,7 @@ fn testItDoesNotAllowToAddResourceNameWithDot() {
 
 #[test]
 fn testRequestIsSignedWithTheCurrentDate() {
-    let _clock = php_value::clock::mock(1_234_567_890);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_234_567_890);
 
     let client = callback_client(|_, _, options| {
         let headers = at(options, "normalized_headers");

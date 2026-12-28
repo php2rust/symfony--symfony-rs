@@ -8,7 +8,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use php2rs_rustfony_console::exception::ConsoleError;
@@ -214,7 +213,9 @@ impl PhpObject for CountingAggregate {
         matches!(class, "IteratorAggregate" | "Traversable")
     }
 
-    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+    fn traverse(
+        &self,
+    ) -> Option<Result<Vec<(Value, Value)>, php2rs_compatibility_tools::value::Thrown>> {
         if let Ok(mut calls) = self.calls.lock() {
             *calls += 1;
         }
@@ -223,8 +224,8 @@ impl PhpObject for CountingAggregate {
             .iter()
             .map(|(k, v)| {
                 let key = match k {
-                    php_value::Key::Int(i) => Value::Int(*i),
-                    php_value::Key::Str(s) => Value::String(s.clone()),
+                    php2rs_compatibility_tools::value::Key::Int(i) => Value::Int(*i),
+                    php2rs_compatibility_tools::value::Key::Str(s) => Value::String(s.clone()),
                 };
                 (key, v.clone())
             })
@@ -417,7 +418,7 @@ fn testIsMultilineDefault() {
 
 fn assert_equals(expected: &Value, actual: &Value, message: &str) {
     assert!(
-        php_value::compare::loose_equals(expected, actual),
+        php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
         "{message}: {actual:?} != {expected:?}"
     );
 }

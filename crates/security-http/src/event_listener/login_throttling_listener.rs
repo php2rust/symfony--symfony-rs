@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
@@ -48,7 +48,9 @@ pub struct LoginThrottlingListener {
 /// `getRetryAfter()` is rounded up to the second and `time()` is rounded down,
 /// so one second of the difference is only rounding.
 fn too_many_login_attempts(limit: &RateLimit) -> Throwable {
-    let seconds = limit.get_retry_after().get_timestamp() - php_value::clock::time() - 1;
+    let seconds = limit.get_retry_after().get_timestamp()
+        - php2rs_compatibility_tools::value::clock::time()
+        - 1;
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_precision_loss,

@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::command::ImportMapAuditCommand;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::ImportMapAuditCommand;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapAuditor, ImportMapEntries, ImportMapEntry, ImportMapType,
 };
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};

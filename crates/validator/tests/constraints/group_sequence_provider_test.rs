@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/GroupSequenceProviderTest.php
 
-use symfony_validator::constraints::group_sequence_provider::GroupSequenceProvider;
+use php2rs_rustfony_validator::constraints::group_sequence_provider::GroupSequenceProvider;
 
 const DUMMY_GROUP_PROVIDER: &str =
     "Symfony\\Component\\Validator\\Tests\\Dummy\\DummyGroupProvider";

@@ -16,8 +16,8 @@
 //!
 //! Upstream: symfony/cache Traits/ValueWrapper.php
 
-use php_value::value::new_object;
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_cache_contracts::{METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS};
 use symfony_var_exporter::VarExporter;
 use symfony_var_exporter::deep_clone::{self, Restored, State};
@@ -31,7 +31,8 @@ const INT32_MAX: i64 = 2_147_483_647;
 
 /// A copy of `value` with objects of its own.
 pub fn fresh(value: &Value) -> Value {
-    php_value::deep_clone::deep_clone(value).unwrap_or_else(|_| value.clone())
+    php2rs_compatibility_tools::value::deep_clone::deep_clone(value)
+        .unwrap_or_else(|_| value.clone())
 }
 
 /// A value as a pool stores it: the value, or a wrapper with metadata.
@@ -90,7 +91,7 @@ impl ValueWrapper {
     /// exponent), with the high bit of byte 4 set when there are tags.
     pub fn serialize(&self) -> PhpArray {
         let ctime = match self.metadata.get(&Key::from(METADATA_CTIME)) {
-            Some(value) => php_value::ops::to_int(value),
+            Some(value) => php2rs_compatibility_tools::value::ops::to_int(value),
             None => 0,
         };
         // pack 31-bits ctime into 14bits
@@ -117,7 +118,7 @@ impl ValueWrapper {
                 {
                     (INT32_MAX + EXPIRY_OFFSET) as f64
                 },
-                php_value::ops::to_float,
+                php2rs_compatibility_tools::value::ops::to_float,
             );
         #[expect(
             clippy::cast_possible_truncation,

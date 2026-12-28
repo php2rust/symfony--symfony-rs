@@ -2,7 +2,7 @@
 
 Port of [symfony/sms-proxima-notifier](https://github.com/symfony/sms-proxima-notifier)
 (pin in `parity/packages.tsv`): the [SMS Proxima](https://sms-proxima.com)
-texter transport of `symfony-notifier`.
+texter transport of `php2rs-rustfony-notifier`.
 
 ```text
 sms-proxima://TOKEN@default?from=FROM

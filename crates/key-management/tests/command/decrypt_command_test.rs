@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, base64, php_array};
-use rstest::rstest;
-use symfony_console::command::command::{Command, FAILURE, INVALID, SUCCESS};
-use symfony_key_management::command::DecryptCommand;
-use symfony_key_management::exception::{key_not_found, runtime};
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, base64, php_array};
+use php2rs_rustfony_key_management::command::DecryptCommand;
+use php2rs_rustfony_key_management::exception::{key_not_found, runtime};
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::{
     Envelope, EnvelopeEncrypter, EnvelopeEncrypterInterface as _, StoredEnvelopeEncrypter,
 };
+use rstest::rstest;
+use symfony_console::command::command::{Command, FAILURE, INVALID, SUCCESS};
 
 use super::{run, run_apart, run_with_stream};
 use crate::fixtures::{Client, UnreachableKms, default_store, locator, open_ssl};

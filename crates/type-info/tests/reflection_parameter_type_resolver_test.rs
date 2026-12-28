@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::ClassInfo;
-use symfony_type_info::Type;
-use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_rustfony_type_info::Type;
+use php2rs_rustfony_type_info::reflection::{Function, Subject};
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_resolver::{
     ReflectionParameterTypeResolver, ReflectionTypeResolver, TypeResolverInterface,
 };
 

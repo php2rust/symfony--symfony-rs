@@ -2,14 +2,14 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Object, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::stamp::{
     ChainStamp, DelayStamp, DispatchOnFailureStamp, FailedMessageStamp, HandlerArgumentsStamp,
     Stamp, StampInterface,
 };
-use symfony_messenger::transport::serialization::MESSENGER_SERIALIZATION_CONTEXT;
-use symfony_messenger::transport::serialization::normalizer::MessageStampNormalizer;
+use php2rs_rustfony_messenger::transport::serialization::MESSENGER_SERIALIZATION_CONTEXT;
+use php2rs_rustfony_messenger::transport::serialization::normalizer::MessageStampNormalizer;
+use rstest::rstest;
 use symfony_serializer::exception::Class;
 use symfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface as _, NormalizerInterface as _, ObjectNormalizer,
@@ -206,7 +206,7 @@ fn testDenormalizingRestoresTheStamp(#[case] stamp: Value) {
         .unwrap();
 
     assert!(
-        php_value::compare::loose_equals(&stamp, &actual),
+        php2rs_compatibility_tools::value::compare::loose_equals(&stamp, &actual),
         "{stamp:?} != {actual:?}"
     );
 }

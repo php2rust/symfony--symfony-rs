@@ -9,7 +9,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use crate::form_interface::FormRef;
 
@@ -314,7 +314,7 @@ impl Error {
 #[derive(Debug, Clone)]
 pub struct ErrorObject(pub Error, String);
 
-impl php_value::PhpObject for ErrorObject {
+impl php2rs_compatibility_tools::value::PhpObject for ErrorObject {
     fn class(&self) -> &str {
         &self.1
     }

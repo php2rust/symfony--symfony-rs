@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/DefaultsConfigurator.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::service_configurator::Base;
 use super::traits::{Configurator, invalid_attribute};

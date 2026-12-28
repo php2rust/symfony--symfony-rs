@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_intl_format::{IntlCalendar, IntlDateFormatter};
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::intl_format::{IntlCalendar, IntlDateFormatter};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// An `\IntlDateFormatter` object, as the `formatter` attribute holds it.
 /// The form reads only its pattern after `buildForm()`, and the ICU

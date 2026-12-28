@@ -4,11 +4,11 @@
 //!
 //! Upstream: none
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::controller::controller_resolver;
+use php2rs_rustfony_framework_bundle::run_time_classes;
 use rstest::rstest;
 use symfony_dependency_injection::container::Container;
-use symfony_framework_bundle::controller::controller_resolver;
-use symfony_framework_bundle::run_time_classes;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -31,7 +31,7 @@ fn controller(class: &str, method: &str, arguments: &PhpArray) -> (Controller, R
         .unwrap();
     let container = Container::new(None);
     container.set(class, Some(service)).unwrap();
-    let container = Value::Object(container as php_value::Object);
+    let container = Value::Object(container as php2rs_compatibility_tools::value::Object);
     let resolver = controller_resolver::constructor(&php_array![container]).unwrap();
     let resolver = arc_of::<ControllerResolverObject>(&resolver).unwrap();
 

@@ -4,7 +4,7 @@
 
 use std::sync::Mutex;
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 /// `Map`: an `ArrayAccess` object.
 #[derive(Debug, Default)]

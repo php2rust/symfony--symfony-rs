@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/form Tests/ChoiceList/ArrayChoiceListTest.php Tests/ChoiceList/AbstractChoiceListTestCase.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::Callable;
-use symfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::choice_list::{ArrayChoiceList, ChoiceListInterface};
+use php2rs_rustfony_form::exception::Error;
 
 use crate::common::{assert_same, object, property};
 

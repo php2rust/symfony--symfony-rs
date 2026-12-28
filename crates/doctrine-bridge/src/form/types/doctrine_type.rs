@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::facade::ChoiceList;
@@ -266,7 +266,7 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
         options: &PhpArray,
     ) -> Result<(), Error> {
         let multiple = options
-            .get(&php_value::Key::from("multiple"))
+            .get(&php2rs_compatibility_tools::value::Key::from("multiple"))
             .is_some_and(Value::is_truthy);
         if multiple {
             builder.add_event_subscriber(Arc::new(MergeDoctrineCollectionListener))?;

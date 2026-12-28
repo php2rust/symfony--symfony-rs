@@ -1,8 +1,8 @@
 //! Upstream: symfony/simple-textin-notifier Tests/SimpleTextinTransportFactoryTest.php
 
+use php2rs_rustfony_simple_textin_notifier::SimpleTextinTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_simple_textin_notifier::SimpleTextinTransportFactory;
 
 #[fixture]
 fn factory() -> SimpleTextinTransportFactory {

@@ -38,12 +38,12 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::constants::Registry;
-use php_value::object::{EnumCase, GenericObject, StdClass};
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::stream::get_resource_type;
-use php_value::value::{Object, new_object};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject, StdClass};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::stream::get_resource_type;
+use php2rs_compatibility_tools::value::value::{Object, new_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 use crate::internal_classes;
 use crate::var_exporter::Error;

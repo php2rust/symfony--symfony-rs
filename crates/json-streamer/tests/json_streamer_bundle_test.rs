@@ -4,7 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_streamer::attribute::json_streamable;
+use php2rs_rustfony_json_streamer::bundle::JsonStreamerBundle;
+use php2rs_rustfony_json_streamer::dependency_injection::VALUE_OBJECT_TRANSFORMER_INTERFACE;
+use php2rs_rustfony_json_streamer::dependency_injection::services::{
+    self, JSON_STREAM_READER, JSON_STREAM_WRITER, JsonStreamerObject,
+};
+use php2rs_rustfony_json_streamer::json_stream_reader::Input;
+use php2rs_rustfony_json_streamer::transformer::ValueObjectTransformerInterface;
 use rstest::rstest;
 use symfony_bundle_test::{TestKernel, get, load, public_aliases, registry};
 use symfony_dependency_injection::ContainerBuilder;
@@ -12,14 +20,6 @@ use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
-use symfony_json_streamer::attribute::json_streamable;
-use symfony_json_streamer::bundle::JsonStreamerBundle;
-use symfony_json_streamer::dependency_injection::VALUE_OBJECT_TRANSFORMER_INTERFACE;
-use symfony_json_streamer::dependency_injection::services::{
-    self, JSON_STREAM_READER, JSON_STREAM_WRITER, JsonStreamerObject,
-};
-use symfony_json_streamer::json_stream_reader::Input;
-use symfony_json_streamer::transformer::ValueObjectTransformerInterface;
 use symfony_type_info::Type;
 use symfony_type_info::bundle::TypeInfoBundle;
 

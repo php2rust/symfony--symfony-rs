@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::logger_object::{self, NULL_LOGGER};
-use symfony_translation::Translator;
-use symfony_translation::data_collector_translator::TranslatorBag;
-use symfony_translation::dependency_injection::register_classes;
-use symfony_translation::dependency_injection::services::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::Translator;
+use php2rs_rustfony_translation::data_collector_translator::TranslatorBag;
+use php2rs_rustfony_translation::dependency_injection::register_classes;
+use php2rs_rustfony_translation::dependency_injection::services::{
     LOGGING_TRANSLATOR, translator_bag_of, translator_bag_value,
 };
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::logger_object::{self, NULL_LOGGER};
 
 fn construct(class: &str, arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let mut registry = ClassRegistry::new();

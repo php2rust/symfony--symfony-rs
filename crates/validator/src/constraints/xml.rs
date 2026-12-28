@@ -16,7 +16,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Xml.php Constraints/XmlValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::ConstraintValidatorInterface;
@@ -119,7 +119,7 @@ impl Xml {
         };
 
         if let Some(schema_path) = &constraint.schema_path
-            && php_value::path::to_path(schema_path.as_bytes())
+            && php2rs_compatibility_tools::value::path::to_path(schema_path.as_bytes())
                 .is_none_or(|path| std::fs::File::open(path).is_err())
         {
             return Err(Error::new(
@@ -208,8 +208,8 @@ impl ConstraintValidatorInterface for XmlValidator {
 mod dom {
     use std::borrow::Cow;
 
-    use php_dom::{LoadError, LoadOptions, SchemaError, load_xml};
-    use php_value::{PhpString, Value};
+    use php2rs_compatibility_tools::dom::{LoadError, LoadOptions, SchemaError, load_xml};
+    use php2rs_compatibility_tools::value::{PhpString, Value};
 
     use super::Xml;
     use crate::constraint_validator::{Format, format_value};
@@ -457,20 +457,22 @@ mod dom {
                 format!("The XSD schema file \"{schema_path}\" cannot be read: {reason}"),
             )
         };
-        let Some(path) = php_value::path::to_path(schema_path.as_bytes()) else {
+        let Some(path) = php2rs_compatibility_tools::value::path::to_path(schema_path.as_bytes())
+        else {
             return Err(unreadable(&"not a path"));
         };
-        let schema_path = php_value::path::realpath(schema_path.as_bytes()).map_or_else(
-            || schema_path.to_owned(),
-            |real| String::from_utf8_lossy(&real).into_owned(),
-        );
+        let schema_path = php2rs_compatibility_tools::value::path::realpath(schema_path.as_bytes())
+            .map_or_else(
+                || schema_path.to_owned(),
+                |real| String::from_utf8_lossy(&real).into_owned(),
+            );
         let source = std::fs::read(&path).map_err(|e| unreadable(&e))?;
         let directory = path.parent().map(std::path::Path::to_path_buf);
         let mut resolve = |location: &str| {
             let directory = directory.as_ref()?;
             std::fs::read(directory.join(location)).ok()
         };
-        let schema = match php_dom::Schema::parse(&source, &mut resolve) {
+        let schema = match php2rs_compatibility_tools::dom::Schema::parse(&source, &mut resolve) {
             Ok(schema) => schema,
             Err(SchemaError::Invalid(_)) => {
                 return Err(Error::new(

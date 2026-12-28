@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/lock Store/DatabaseTableTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;

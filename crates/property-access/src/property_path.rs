@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::exception::{Class, Error};
 

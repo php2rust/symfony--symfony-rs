@@ -13,7 +13,6 @@
 
 use std::path::{Path, PathBuf};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use php2rs_rustfony_var_dumper::HtmlDumper;
@@ -38,8 +37,11 @@ impl TempDir {
         let dir = std::env::temp_dir().join(format!("sf_var_dumper_{name}_{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // `/` on every system, as the ported code shows paths
-        let dir = php_value::path::realpath(&php_value::path::from_path(&dir)).unwrap();
-        Self(php_value::path::to_path(&dir).unwrap())
+        let dir = php2rs_compatibility_tools::value::path::realpath(
+            &php2rs_compatibility_tools::value::path::from_path(&dir),
+        )
+        .unwrap();
+        Self(php2rs_compatibility_tools::value::path::to_path(&dir).unwrap())
     }
 }
 
@@ -224,7 +226,7 @@ fn trace_frames(file: &Value, missing: &Value) -> Vec<PhpArray> {
                 list([
                     Value::Bool(true),
                     Value::Null,
-                    php_value::object::StdClass::object(PhpArray::new()),
+                    php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
                 ]),
             ),
         ]),
@@ -352,7 +354,9 @@ const TEST_CLASS: &str = "Symfony\\Component\\VarDumper\\Tests\\Caster\\Exceptio
 fn upstream_test_file(test: &str) -> Option<Vec<u8>> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Caster/ExceptionCasterTest.php");
-    let file = php_value::path::realpath(&php_value::path::from_path(&file));
+    let file = php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&file),
+    );
     if file.is_none() {
         eprintln!("upstream/ is not fetched: {test} skipped");
     }
@@ -511,7 +515,7 @@ fn testFrameWithArrayValue() {
 #[test]
 fn testFrameWithObjectValue() {
     assert_dump_with_extra_frame_value(
-        Value::new_object(php_value::object::StdClass::default()),
+        Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default()),
         "testFrameWithObjectValue",
     );
 }
@@ -926,7 +930,10 @@ const TWIG_TEMPLATE: &str = "__TwigTemplate_VarDumperFixture_u75a09";
 fn twig_fixture_file() -> Vec<u8> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Fixtures/Twig.php");
-    php_value::path::realpath(&php_value::path::from_path(&file)).unwrap_or_default()
+    php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&file),
+    )
+    .unwrap_or_default()
 }
 
 /// `new Twig\Source($code, $name, $path)`.
@@ -1017,7 +1024,7 @@ fn testFrameWithTwig() {
     };
     let twig = Value::String(PhpString::from(twig_fixture_file()));
     reflection::register_twig_template(TWIG_TEMPLATE, || {
-        php_value::value::new_object(FixtureTemplate { path: None })
+        php2rs_compatibility_tools::value::value::new_object(FixtureTemplate { path: None })
     });
 
     let f = Value::Array(PhpArray::list(vec![
@@ -1132,7 +1139,7 @@ fn testShouldReturnTraceForConcreteTwigWithError() {
         "trace",
         trace_stub::new(trace, TraceOptions::default()).to_value(),
     );
-    let wrapper = php_value::object::StdClass::object(properties);
+    let wrapper = php2rs_compatibility_tools::value::object::StdClass::object(properties);
 
     assert_dump_matches_format(
         r#"{
@@ -1217,7 +1224,7 @@ fn testTraceStubSrcContext() {
     %sExceptionCasterTest.php:%d
     %s:%d
 %A"#,
-        &php_value::object::StdClass::object(data),
+        &php2rs_compatibility_tools::value::object::StdClass::object(data),
         0,
     );
 }
@@ -1252,7 +1259,7 @@ fn testFrameWithTwigWithoutSrcContext() {
     };
     let twig = Value::String(PhpString::from(twig_fixture_file()));
     reflection::register_twig_template(TWIG_TEMPLATE, || {
-        php_value::value::new_object(FixtureTemplate { path: None })
+        php2rs_compatibility_tools::value::value::new_object(FixtureTemplate { path: None })
     });
     let stub = |entries: &[(&str, Value)]| {
         frame_stub::with_src_context(frame(entries), true, false, Some(-1)).to_value()
@@ -1507,7 +1514,7 @@ fn testCircularPreviousExceptions() {
     });
     e.previous = Value::Object(previous.clone());
     let shared_frames = e.trace.len();
-    let e: php_value::Object = std::sync::Arc::new(e);
+    let e: php2rs_compatibility_tools::value::Object = std::sync::Arc::new(e);
     previous
         .previous
         .set(std::sync::Arc::downgrade(&e))

@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveInstanceofConditionalsPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::check_type_declarations_pass::is_php_error;
 use super::compiler_pass_interface::CompilerPassInterface;

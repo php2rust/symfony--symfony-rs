@@ -16,10 +16,10 @@
 //!
 //! Upstream: symfony/dependency-injection ParameterBag/ParameterBag.php ParameterBag/FrozenParameterBag.php ParameterBag/ParameterBagInterface.php
 
-use php_value::array::Key;
-use php_value::numeric::is_numeric;
-use php_value::string::levenshtein;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::string::levenshtein;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::env_placeholder_parameter_bag::EnvPlaceholders;

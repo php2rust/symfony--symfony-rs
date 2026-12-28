@@ -26,7 +26,7 @@ impl AuthenticatorInterface for XOAuth2Authenticator {
         );
         let command = format!(
             "AUTH XOAUTH2 {}\r\n",
-            php_value::base64::encode(token.as_bytes())
+            php2rs_compatibility_tools::value::base64::encode(token.as_bytes())
         );
         client.execute_command(command.as_bytes(), &[235])?;
         Ok(())

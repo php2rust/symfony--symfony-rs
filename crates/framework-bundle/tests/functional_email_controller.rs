@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/Bundle/TestBundle/Controller/EmailController.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_http_kernel::controller::{ControllerResult, Parameter};

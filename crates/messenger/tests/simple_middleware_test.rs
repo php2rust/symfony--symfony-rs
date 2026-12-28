@@ -3,11 +3,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_messenger::Envelope;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::middleware::{
     Activated, ActivationMiddleware, AddBusNameStampMiddleware, MiddlewareInterface,
 };
-use symfony_messenger::stamp::BusNameStamp;
+use php2rs_rustfony_messenger::stamp::BusNameStamp;
 
 use crate::support::{CallbackMiddleware, dummy_message, envelopes_equal, get_stack_mock};
 

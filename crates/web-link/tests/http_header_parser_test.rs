@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_web_link::HttpHeaderParser;
 use rstest::rstest;
-use symfony_web_link::HttpHeaderParser;
 
 fn string(s: &str) -> Value {
     Value::String(PhpString::from(s))

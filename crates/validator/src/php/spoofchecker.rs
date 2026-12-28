@@ -48,7 +48,7 @@ use icu_normalizer::DecomposingNormalizerBorrowed;
 use icu_properties::props::{CanonicalCombiningClass, GeneralCategory, Script};
 use icu_properties::script::ScriptWithExtensions;
 use icu_properties::{CodePointMapData, PropertyParser};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use crate::exception::Error;
 

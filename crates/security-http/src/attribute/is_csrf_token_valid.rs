@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `IsCsrfTokenValid::class`.
 pub const IS_CSRF_TOKEN_VALID: &str =

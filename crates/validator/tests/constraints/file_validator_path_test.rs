@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
-use symfony_validator::constraints::file::{File, FileOptions, FileValidator};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_validator::constraints::file::{File, FileOptions, FileValidator};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::constraints::file_validator_test_case::{self as case, GetFile};
 

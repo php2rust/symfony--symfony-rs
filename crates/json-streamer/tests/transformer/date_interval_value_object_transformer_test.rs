@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Transformer/DateIntervalValueObjectTransformerTest.php
 
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_json_streamer::transformer::{
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::transformer::{
     DateIntervalValueObjectTransformer, ValueObjectTransformerInterface,
 };
+use rstest::rstest;
 
 use crate::support::{assert_invalid_argument, options, std_class};
 

@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/validator Constraints/DateTime.php Constraints/DateTimeValidator.php
 
-use php_date::{DateTimeImmutable, FormatError, LastErrors};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, FormatError, LastErrors};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

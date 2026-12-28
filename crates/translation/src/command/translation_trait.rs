@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/translation Command/TranslationTrait.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::Error;
 use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};

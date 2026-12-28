@@ -8,20 +8,22 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::serialize::{Classes, TryConstructor, serialize};
-use php_value::{Key, Object, PhpArray, PhpObject, Value, php_array};
-use symfony_security_core::authentication::authentication_method;
-use symfony_security_core::authentication::token::abstract_token::AbstractToken;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::token_interface::{
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, serialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_security_core::authentication::authentication_method;
+use php2rs_rustfony_security_core::authentication::token::abstract_token::AbstractToken;
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::authentication::token::token_interface::{
     register_token_class, token_of, token_value,
 };
-use symfony_security_core::authentication::token::{
+use php2rs_rustfony_security_core::authentication::token::{
     NullToken, PreAuthenticatedToken, RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
     UsernamePasswordToken,
 };
-use symfony_security_core::php::{parent_user, unserialize};
-use symfony_security_core::user::{UserInterface, UserRef};
+use php2rs_rustfony_security_core::php::{parent_user, unserialize};
+use php2rs_rustfony_security_core::user::{UserInterface, UserRef};
 
 use crate::common::{ConcreteToken, roles, same, user};
 
@@ -113,7 +115,7 @@ fn testItHoldsNoAuthenticationProof() {
 
 #[test]
 fn testAuthenticationProofsCannotBeRecordedOnIt() {
-    let proofs = php_array! { authentication_method::PASSWORD => php_value::clock::time() };
+    let proofs = php_array! { authentication_method::PASSWORD => php2rs_compatibility_tools::value::clock::time() };
     let e = NullToken
         .set_authentication_proofs(proofs)
         .unwrap()
@@ -289,7 +291,7 @@ fn switch_user_testUnserializeOldToken() {
         eprintln!("skipped: {} is not fetched", path.display());
         return;
     };
-    symfony_security_core::user::user_interface::register_user_class::<CustomUser>();
+    php2rs_rustfony_security_core::user::user_interface::register_user_class::<CustomUser>();
     let mut classes = Classes::new();
     let constructor: TryConstructor = Arc::new(|data: PhpArray| {
         let property = |name: &str| {
@@ -358,7 +360,7 @@ fn username_password_testToString() {
     .unwrap();
     assert_eq!(
         "UsernamePasswordToken(user=\"foo\", roles=\"A, B\")",
-        php_value::ops::to_string(&token_value(&token.into_ref()))
+        php2rs_compatibility_tools::value::ops::to_string(&token_value(&token.into_ref()))
             .unwrap()
             .to_string_lossy()
     );

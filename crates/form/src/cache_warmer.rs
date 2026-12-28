@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_cache::ArrayAdapter;
 use symfony_cache::cache_warmer::abstract_php_file_cache_warmer as php_file;
 use symfony_type_info::type_resolver::TypeResolverInterface;

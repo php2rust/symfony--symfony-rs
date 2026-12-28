@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::class_metadata::{ClassRegistry, current_class_registry};
 use symfony_dependency_injection::service_object::{ServiceObject, initialize_lazy_object};
@@ -216,7 +216,9 @@ impl PhpObject for ExpressionLanguageObject {
                 .map(Value::from),
             "evaluate" => self.language().evaluate(expression(), &array),
             "lint" => {
-                let flags = arguments.get(2).map_or(0, php_value::ops::to_int);
+                let flags = arguments
+                    .get(2)
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 self.language()
                     .lint(expression(), &array, u32::try_from(flags).unwrap_or(0))
                     .map(|()| Value::Null)

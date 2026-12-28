@@ -3,14 +3,16 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_date::{date_default_timezone_get, date_default_timezone_set};
-use php_value::{PhpArray, Value};
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::policy::no_limiter::NoLimiter;
-use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
-use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface};
+use php2rs_compatibility_tools::date::{date_default_timezone_get, date_default_timezone_set};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::no_limiter::NoLimiter;
+use php2rs_rustfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{
+    LimiterInterface, RateLimiterFactory, RateLimiterFactoryInterface,
+};
 
 use crate::support::{
     assert_error, default_timezone_lock, interval, shared, storage, with_clock_mock,

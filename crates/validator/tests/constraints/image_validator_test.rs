@@ -8,12 +8,12 @@
 
 use std::sync::Arc;
 
-use php_value::numeric::Number;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_validator::constraints::file::FileOptions;
-use symfony_validator::constraints::image::{Image, ImageOptions, ImageValidator};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::constraints::file::FileOptions;
+use php2rs_rustfony_validator::constraints::image::{Image, ImageOptions, ImageValidator};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::constraints::file_validator_test_case::{Setup, file_object, fixture};
 

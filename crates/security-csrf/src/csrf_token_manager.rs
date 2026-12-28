@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_http_foundation::php::with_globals;
 use symfony_http_foundation::request_stack::RequestStack;
 

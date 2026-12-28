@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;

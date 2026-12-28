@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveDecoratorStackPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::deep_clone::{deep_clone, deep_clone_definition};
@@ -39,7 +39,9 @@ fn int_attribute(tag: &PhpArray, name: &str, default: i64) -> i64 {
     match tag.get(&Key::from(name)) {
         Some(Value::Int(i)) => *i,
         Some(Value::Bool(b)) => i64::from(*b),
-        Some(Value::String(s)) => php_value::numeric::string_to_int(s.as_bytes()),
+        Some(Value::String(s)) => {
+            php2rs_compatibility_tools::value::numeric::string_to_int(s.as_bytes())
+        }
         #[expect(clippy::cast_possible_truncation, reason = "PHP's (int) of a float")]
         Some(Value::Float(f)) => *f as i64,
         _ => default,

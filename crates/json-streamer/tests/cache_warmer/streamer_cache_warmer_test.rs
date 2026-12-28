@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_json_streamer::cache_warmer::{Streamable, StreamerCacheWarmer};
-use symfony_json_streamer::mapping::PropertyMetadataLoader;
-use symfony_json_streamer::transformers::Transformers;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_json_streamer::cache_warmer::{Streamable, StreamerCacheWarmer};
+use php2rs_rustfony_json_streamer::mapping::PropertyMetadataLoader;
+use php2rs_rustfony_json_streamer::transformers::Transformers;
 use symfony_type_info::type_resolver::TypeResolver;
 
 use crate::declared::{declare, model};

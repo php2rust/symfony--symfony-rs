@@ -12,8 +12,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::Value;
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var,
+};
 use symfony_key_management::exception::{Result, invalid_argument, text, unsupported_scheme};
 use symfony_key_management::factory::KmsFactoryInterface;
 use symfony_key_management::local::{OpenSslKms, SealedBoxKms, SodiumKms};

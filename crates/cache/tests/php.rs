@@ -4,12 +4,12 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_cache::CacheItem;
+use php2rs_rustfony_cache::cache_item::interval_seconds;
+use php2rs_rustfony_cache::exception::Exception;
 use serde_json::Value as Json;
-use symfony_cache::CacheItem;
-use symfony_cache::cache_item::interval_seconds;
-use symfony_cache::exception::Exception;
 
 #[test]
 fn interval_seconds_match_php() {

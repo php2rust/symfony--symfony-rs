@@ -21,9 +21,9 @@ use std::net::Ipv6Addr;
 use std::sync::{Arc, LazyLock};
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_pcre::Pcre;
-use php_value::string::trim;
-use php_value::{PhpString, Value, base64};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{PhpString, Value, base64};
 use sha2::Sha256;
 use symfony_http_foundation::rate_limiter::{AbstractRequestRateLimiter, Error};
 use symfony_http_foundation::request::Request;

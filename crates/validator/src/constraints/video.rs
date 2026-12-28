@@ -17,9 +17,9 @@ use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use php_value::json::decode_assoc;
-use php_value::numeric::Number;
-use php_value::{PhpArray, PhpObject, PhpString, Value, path};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, path};
 use symfony_stopwatch::php::round;
 
 use super::image::{as_f64, definition, int_f64, multiply, number, number_value};
@@ -461,7 +461,7 @@ pub(super) fn lower(value: &Value) -> String {
 fn as_number(value: &Value) -> Number {
     match value {
         Value::Float(f) => Number::Float(*f),
-        other => Number::Int(php_value::ops::to_int(other)),
+        other => Number::Int(php2rs_compatibility_tools::value::ops::to_int(other)),
     }
 }
 
@@ -476,7 +476,7 @@ fn rotation(stream: &Value) -> i64 {
     };
     side_data
         .or_else(|| get(stream, "tags").and_then(|tags| get(tags, "rotate")))
-        .map_or(0, php_value::ops::to_int)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 /// `VideoValidator`.
@@ -822,6 +822,6 @@ impl ConstraintValidatorInterface for VideoValidator {
 pub(super) fn number_string(number: Number) -> String {
     match number {
         Number::Int(n) => n.to_string(),
-        Number::Float(f) => php_value::numeric::float_to_string(f),
+        Number::Float(f) => php2rs_compatibility_tools::value::numeric::float_to_string(f),
     }
 }

@@ -9,7 +9,7 @@
 use std::any::Any;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;

@@ -21,7 +21,7 @@
 #[cfg(feature = "http-client")]
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 #[cfg(feature = "http-client")]
 use symfony_http_client::contracts::HttpClientInterface;
 
@@ -161,7 +161,8 @@ fn is_listed(answer: &[u8], prefix: &str, hash: &str, threshold: i64) -> bool {
         let suffix = parts.next().unwrap_or_default();
         let count = parts.next().unwrap_or_default();
         format!("{prefix}{suffix}") == hash
-            && threshold <= php_value::numeric::string_to_int(count.as_bytes())
+            && threshold
+                <= php2rs_compatibility_tools::value::numeric::string_to_int(count.as_bytes())
     })
 }
 

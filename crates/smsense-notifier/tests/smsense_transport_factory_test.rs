@@ -1,8 +1,8 @@
 //! Upstream: symfony/smsense-notifier Tests/SmsenseTransportFactoryTest.php
 
+use php2rs_rustfony_smsense_notifier::SmsenseTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_smsense_notifier::SmsenseTransportFactory;
 
 #[fixture]
 fn factory() -> SmsenseTransportFactory {

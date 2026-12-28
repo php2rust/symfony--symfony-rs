@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::{Type, class_table};
 

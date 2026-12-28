@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use symfony_intl::Countries;
+use php2rs_rustfony_intl::Countries;
 
 use crate::resource_bundle_test_case::{
     assert_missing, constant, entries, for_each_locale, json, keys, list, locale_aliases, map,
@@ -104,13 +104,13 @@ fn testGetName() {
 #[test]
 fn testLocaleAliasesAreLoaded() {
     set_up();
-    php_intl::Locale::set_default("zh_TW");
+    php2rs_compatibility_tools::intl::Locale::set_default("zh_TW");
     let country_name_zh_tw = Countries::get_name("AD", None).expect("name");
 
-    php_intl::Locale::set_default("zh_Hant_TW");
+    php2rs_compatibility_tools::intl::Locale::set_default("zh_Hant_TW");
     let country_name_hant_zh_tw = Countries::get_name("AD", None).expect("name");
 
-    php_intl::Locale::set_default("zh");
+    php2rs_compatibility_tools::intl::Locale::set_default("zh");
     let country_name_zh = Countries::get_name("AD", None).expect("name");
 
     assert_eq!(

@@ -34,7 +34,7 @@ use std::net::TcpStream;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use psr_cache::Throwable;
 
 use crate::marshaller::PhpException;
@@ -289,7 +289,7 @@ const WORKAROUND_EXPIRY_CUTOFF_SECONDS: i64 = 50 * 365 * 24 * 60 * 60;
 #[must_use]
 pub fn expiry_time(seconds: i64) -> i64 {
     if (RELATIVE_EXPIRY_CUTOFF_SECONDS..=WORKAROUND_EXPIRY_CUTOFF_SECONDS).contains(&seconds) {
-        php_value::clock::time() + seconds
+        php2rs_compatibility_tools::value::clock::time() + seconds
     } else {
         seconds
     }
@@ -521,7 +521,9 @@ impl ClusterMap {
     /// that answered.
     fn parse(json: &[u8], this_host: &str) -> Option<Self> {
         let text = String::from_utf8_lossy(json).replace("$HOST", this_host);
-        let config = php_value::json::decode_assoc(text.as_bytes(), 512, false).ok()?;
+        let config =
+            php2rs_compatibility_tools::value::json::decode_assoc(text.as_bytes(), 512, false)
+                .ok()?;
         let Value::Array(config) = config else {
             return None;
         };
@@ -783,11 +785,14 @@ impl GetResult {
     pub fn content(&self) -> Result<Vec<u8>, Throwable> {
         match self.flags {
             FLAGS_STRING | FLAGS_RAW => Ok(self.bytes.clone()),
-            0 => match php_value::json::decode_assoc(&self.bytes, 512, false) {
-                Ok(Value::String(s)) => Ok(s.as_bytes().to_vec()),
-                Err(_) => Ok(self.bytes.clone()),
-                Ok(_) => Err(LcbError::SdkFeatureUnavailable.thrown()),
-            },
+            0 => {
+                match php2rs_compatibility_tools::value::json::decode_assoc(&self.bytes, 512, false)
+                {
+                    Ok(Value::String(s)) => Ok(s.as_bytes().to_vec()),
+                    Err(_) => Ok(self.bytes.clone()),
+                    Ok(_) => Err(LcbError::SdkFeatureUnavailable.thrown()),
+                }
+            }
             _ => Err(LcbError::SdkFeatureUnavailable.thrown()),
         }
     }

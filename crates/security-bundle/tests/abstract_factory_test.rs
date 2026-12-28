@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/Factory/AbstractFactoryTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
-use symfony_security_bundle::dependency_injection::security::factory::authenticator_factory_interface::Authenticators;
-use symfony_security_bundle::dependency_injection::security::factory::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::authenticator_factory_interface::Authenticators;
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
     AbstractFactory, AuthenticatorFactoryInterface,
 };
 

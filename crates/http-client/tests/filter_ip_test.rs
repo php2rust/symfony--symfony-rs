@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_http_client::internal::filter_ip::validate_ip;
 use serde_json::Value as Json;
-use symfony_http_client::internal::filter_ip::validate_ip;
 
 #[test]
 fn validate_ip_as_php() {

@@ -6,9 +6,9 @@
 
 use std::fs;
 
-use php2rust_dom_html::{Document, Kind, save_html};
+use php2rs_compatibility_tools::dom_html::{Document, Kind, save_html};
+use php2rs_rustfony_dom_crawler::html5;
 use serde_json::{Value as Json, json};
-use symfony_dom_crawler::html5;
 
 fn dump(doc: &Document, node: usize, out: &mut Vec<Json>) {
     for c in doc.children(node) {

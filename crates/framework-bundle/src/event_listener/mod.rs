@@ -10,7 +10,7 @@ pub mod suggest_missing_package_subscriber;
 use std::sync::Arc;
 
 pub use console_locale_listener::ConsoleLocaleListener;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use suggest_missing_package_subscriber::SuggestMissingPackageSubscriber;
 use symfony_dependency_injection::bundle_support::service;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};

@@ -3,11 +3,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use symfony_tui::event::FocusEvent;
-use symfony_tui::input::{Keybindings, key};
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::{InputWidget, WidgetRef, same_widget};
-use symfony_tui::{Tui, TuiOptions};
+use php2rs_rustfony_tui::event::FocusEvent;
+use php2rs_rustfony_tui::input::{Keybindings, key};
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::{InputWidget, WidgetRef, same_widget};
+use php2rs_rustfony_tui::{Tui, TuiOptions};
 
 use crate::key_sequence_parser::KeySequenceParser;
 

@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/console Tests/Messenger/RunCommandMessageHandlerTest.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_messenger::exception::{Throwable, ThrowableInterface, downcast};
+use php2rs_rustfony_messenger::run_command::{
+    RunCommandContext, RunCommandFailedException, RunCommandMessage, RunCommandMessageHandler,
+};
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::{Code, Command};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input_option::{Shortcut, VALUE_REQUIRED};
-use symfony_messenger::exception::{Throwable, ThrowableInterface, downcast};
-use symfony_messenger::run_command::{
-    RunCommandContext, RunCommandFailedException, RunCommandMessage, RunCommandMessageHandler,
-};
 
 type R = Result<(), ConsoleError>;
 
@@ -80,7 +80,9 @@ fn test_command() -> Result<SharedCommand, ConsoleError> {
         }
 
         // (int) $input->getOption('exit')
-        Ok(php_value::numeric::int_cast(&input.get_option("exit")?))
+        Ok(php2rs_compatibility_tools::value::numeric::int_cast(
+            &input.get_option("exit")?,
+        ))
     }));
     Ok(SharedCommand::new(command))
 }

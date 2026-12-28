@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/error-handler ErrorEnhancer/UndefinedMethodErrorEnhancer.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use super::{ErrorEnhancerInterface, candidates_tail};
 use crate::engine::{self, ClassKind};
@@ -56,8 +56,10 @@ impl ErrorEnhancerInterface for UndefinedMethodErrorEnhancer {
         let mut candidates: Vec<String> = methods
             .into_iter()
             .filter(|defined| {
-                let lev =
-                    php_value::string::levenshtein(method_name.as_bytes(), defined.as_bytes());
+                let lev = php2rs_compatibility_tools::value::string::levenshtein(
+                    method_name.as_bytes(),
+                    defined.as_bytes(),
+                );
                 #[expect(
                     clippy::cast_precision_loss,
                     reason = "PHP compares as floats: strlen() / 3"

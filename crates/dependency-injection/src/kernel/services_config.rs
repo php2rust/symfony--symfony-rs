@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/dependency-injection Kernel/Resources/config/services.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 
 use crate::exception::Result;
 use crate::loader::configurator::{

@@ -7,9 +7,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::json::decode_object;
-use php_value::object::StdClass;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::json::decode_object;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -286,7 +286,9 @@ impl AuthenticatorInterface for JsonLoginAuthenticator {
             user_badge,
             PasswordCredentials::new(credentials.password.as_str()),
             vec![
-                Arc::new(RememberMeBadge::new(php_value::object::to_array(&data))),
+                Arc::new(RememberMeBadge::new(
+                    php2rs_compatibility_tools::value::object::to_array(&data),
+                )),
                 Arc::new(AuthenticationMethodBadge::password()),
             ],
         );

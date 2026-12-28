@@ -11,8 +11,8 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_error_handler::FlattenException;
 use symfony_serializer::exception::Error;
 use symfony_serializer::normalizer::{
@@ -131,7 +131,7 @@ impl FlattenExceptionNormalizer {
         let code = get("code");
         let code = match &code {
             Value::String(s) if format == Some(XML) && is_int_string(s) => {
-                Value::Int(php_value::ops::to_int(&code))
+                Value::Int(php2rs_compatibility_tools::value::ops::to_int(&code))
             }
             _ => code,
         };
@@ -181,7 +181,8 @@ impl FlattenExceptionNormalizer {
         };
         object.set_raw_trace(frames);
         object.set_trace_as_string(
-            php_value::ops::to_string(&get("trace_as_string")).map_err(Error::php)?,
+            php2rs_compatibility_tools::value::ops::to_string(&get("trace_as_string"))
+                .map_err(Error::php)?,
         );
 
         Ok(object)
@@ -194,7 +195,7 @@ fn is_empty_string(value: &Value) -> bool {
 
 /// `(string) (int) $code === $code`.
 fn is_int_string(s: &PhpString) -> bool {
-    php_value::ops::to_int(&Value::String(s.clone()))
+    php2rs_compatibility_tools::value::ops::to_int(&Value::String(s.clone()))
         .to_string()
         .as_bytes()
         == s.as_bytes()
@@ -215,7 +216,7 @@ fn string_argument(setter: &str, parameter: &str, value: &Value) -> Result<PhpSt
     match value {
         Value::String(s) => Ok(s.clone()),
         Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
-            php_value::ops::to_string(value).map_err(Error::php)
+            php2rs_compatibility_tools::value::ops::to_string(value).map_err(Error::php)
         }
         _ => Err(type_error(setter, parameter, "string", value)),
     }
@@ -226,7 +227,9 @@ fn int_argument(setter: &str, parameter: &str, value: &Value) -> Result<i64> {
     match value {
         Value::Int(i) => Ok(*i),
         Value::Bool(b) => Ok(i64::from(*b)),
-        Value::String(s) if is_int_string(s) => Ok(php_value::ops::to_int(value)),
+        Value::String(s) if is_int_string(s) => {
+            Ok(php2rs_compatibility_tools::value::ops::to_int(value))
+        }
         _ => Err(type_error(setter, parameter, "int", value)),
     }
 }

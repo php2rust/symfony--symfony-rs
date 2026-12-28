@@ -13,7 +13,6 @@ use std::net::{Shutdown, TcpStream, ToSocketAddrs as _};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::cloner::data::Data;
@@ -90,8 +89,9 @@ impl Connection {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let payload = Value::Array(PhpArray::list([data.to_value(), Value::Array(context)]));
-        let serialized = php_value::serialize::serialize(&payload);
-        let mut encoded = php_value::base64::encode(serialized.as_bytes()).into_bytes();
+        let serialized = php2rs_compatibility_tools::value::serialize::serialize(&payload);
+        let mut encoded =
+            php2rs_compatibility_tools::value::base64::encode(serialized.as_bytes()).into_bytes();
         encoded.push(b'\n');
         encoded
     }
@@ -109,7 +109,10 @@ impl Connection {
         };
 
         let mut context = PhpArray::new();
-        context.insert("timestamp", Value::Float(php_value::clock::microtime()));
+        context.insert(
+            "timestamp",
+            Value::Float(php2rs_compatibility_tools::value::clock::microtime()),
+        );
         for (name, provider) in &self.context_providers {
             context.insert(
                 name.as_str(),

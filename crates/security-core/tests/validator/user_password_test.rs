@@ -2,10 +2,12 @@
 //!
 //! Upstream: symfony/security-core Tests/Validator/Constraints/UserPasswordTest.php
 
-use php_value::Value;
-use php_value::reflection::{ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_rustfony_security_core::validator::constraints::UserPassword;
 use rstest::rstest;
-use symfony_security_core::validator::constraints::UserPassword;
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::Constraint;
 use symfony_validator::constraints::Common;
@@ -60,7 +62,9 @@ fn declare_dummy() {
                     vec![attribute(vec![
                         named(
                             "groups",
-                            Value::Array(php_value::PhpArray::list([Value::from("my_group")])),
+                            Value::Array(php2rs_compatibility_tools::value::PhpArray::list([
+                                Value::from("my_group"),
+                            ])),
                         ),
                         named("payload", Value::from("some attached data")),
                     ])],

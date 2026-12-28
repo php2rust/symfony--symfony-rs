@@ -4,6 +4,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_semaphore::store::LockStore;
+use php2rs_rustfony_semaphore::{
+    Key, PersistingStoreInterface as _, Semaphore, SemaphoreInterface as _,
+};
 use rstest::{fixture, rstest};
 use symfony_lock::exception::{Exception as LockException, ExceptionClass as LockClass};
 use symfony_lock::store::{FlockStore, InMemoryStore};
@@ -11,8 +15,6 @@ use symfony_lock::{
     Key as LockKey, LockFactory, LockInterface as _,
     PersistingStoreInterface as LockPersistingStoreInterface,
 };
-use symfony_semaphore::store::LockStore;
-use symfony_semaphore::{Key, PersistingStoreInterface as _, Semaphore, SemaphoreInterface as _};
 
 use crate::store::abstract_store_test_case as base;
 use crate::support::method;
@@ -424,7 +426,7 @@ fn testPutOffExpirationReleasesRemainingLocksOnRefreshError() {
     );
 
     assert_eq!(0, inner_store.stored());
-    assert!(!key.has_state(symfony_semaphore::store::lock_store::CLASS));
+    assert!(!key.has_state(php2rs_rustfony_semaphore::store::lock_store::CLASS));
 }
 
 #[test]
@@ -451,7 +453,7 @@ fn testDeleteAggregatesLockReleasingExceptions() {
         inner_store.delete_calls.load(Ordering::SeqCst),
         "delete() must continue past the first failing release"
     );
-    assert!(!key.has_state(symfony_semaphore::store::lock_store::CLASS));
+    assert!(!key.has_state(php2rs_rustfony_semaphore::store::lock_store::CLASS));
 }
 
 #[test]
@@ -478,7 +480,7 @@ fn testSaveCapturesAcquireExceptionAndRollsBack() {
         inner_store.stored(),
         "partial slots must be rolled back on failure"
     );
-    assert!(!key.has_state(symfony_semaphore::store::lock_store::CLASS));
+    assert!(!key.has_state(php2rs_rustfony_semaphore::store::lock_store::CLASS));
 }
 
 #[test]
@@ -500,5 +502,5 @@ fn testSaveRollsBackWhenNotEnoughSlotsAvailable() {
     );
 
     assert_eq!(0, inner_store.stored());
-    assert!(!key.has_state(symfony_semaphore::store::lock_store::CLASS));
+    assert!(!key.has_state(php2rs_rustfony_semaphore::store::lock_store::CLASS));
 }

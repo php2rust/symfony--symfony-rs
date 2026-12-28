@@ -8,18 +8,20 @@
 use std::sync::atomic::AtomicI64;
 use std::sync::{Arc, Mutex};
 
-use php_value::object::{ArrayObject, StdClass};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag::FlashBag;
+use php2rs_rustfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::{
+    SessionBagInterface, same_bag,
+};
+use php2rs_rustfony_http_foundation::session::session_bag_proxy::SessionBagProxy;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use php2rs_rustfony_http_foundation::session::{Data, Session};
 use rstest::rstest;
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::flash::flash_bag::FlashBag;
-use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
-use symfony_http_foundation::session::session_bag_interface::{SessionBagInterface, same_bag};
-use symfony_http_foundation::session::session_bag_proxy::SessionBagProxy;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
-use symfony_http_foundation::session::{Data, Session};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -35,7 +37,7 @@ fn map(pairs: Vec<(&str, Value)>) -> PhpArray {
     array
 }
 
-fn set_up() -> Result<Session, symfony_http_foundation::exception::Error> {
+fn set_up() -> Result<Session, php2rs_rustfony_http_foundation::exception::Error> {
     let storage = Arc::new(MockArraySessionStorage::default());
     Session::new(
         storage,

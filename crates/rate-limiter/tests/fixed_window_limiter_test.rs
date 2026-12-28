@@ -4,19 +4,21 @@
 
 use std::sync::Arc;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::clock::{sleep, usleep};
-use php_value::date_interval::DateInterval;
-use php_value::serialize::serialize;
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_rate_limiter::policy::calendar_aligned_window::CalendarAlignedWindow;
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::policy::window::Window;
-use symfony_rate_limiter::state_classes::StateClasses;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::util::time_util;
-use symfony_rate_limiter::{LimiterInterface, LimiterStateInterface, RateLimit, State, php};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::clock::{sleep, usleep};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_rate_limiter::policy::calendar_aligned_window::CalendarAlignedWindow;
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::window::Window;
+use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::util::time_util;
+use php2rs_rustfony_rate_limiter::{
+    LimiterInterface, LimiterStateInterface, RateLimit, State, php,
+};
 
 use crate::support::{
     DummyWindow, assert_delta, assert_error, date, date_in, interval, seconds, shared, storage,

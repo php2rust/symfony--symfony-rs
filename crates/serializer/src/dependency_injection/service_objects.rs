@@ -13,7 +13,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -646,7 +646,7 @@ fn construct_class_metadata_factory(arguments: &PhpArray) -> Result<Value> {
 struct PoolMetadataCache(Arc<dyn symfony_cache::AdapterInterface>);
 
 fn pool_error(error: &psr_cache::Throwable) -> crate::Error {
-    crate::Error::php(php_value::Thrown::new(
+    crate::Error::php(php2rs_compatibility_tools::value::Thrown::new(
         "Psr\\Cache\\InvalidArgumentException",
         error.to_string(),
         0,

@@ -8,16 +8,18 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
-use php_value::object::EnumCase;
-use php_value::stream::{Resource, temp_stream};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::datetime::{
+    DateTimeImmutable, Fields, date_default_timezone_get,
+};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::stream::{Resource, temp_stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::middleware::debug::{DebugDataHolder, Middleware};
 use php2rust_doctrine_dbal::{
     Configuration, Connection, DriverManager, ParameterType, ParameterTypes,
 };
 use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
-use symfony_doctrine_bridge::middleware::debug::{DebugDataHolder, Middleware};
 use symfony_stopwatch::Stopwatch;
 
 /// Runs a DBAL future to the end now (the `SQLite` driver never suspends).
@@ -215,7 +217,7 @@ fn testWithValueBound(#[case] execute: Execute) {
                 stmt.execute_query().await.unwrap();
             }
         }
-        Ok::<(), php_value::Thrown>(())
+        Ok::<(), php2rs_compatibility_tools::value::Thrown>(())
     })
     .unwrap();
 
@@ -275,7 +277,7 @@ fn testWithParamBound(#[case] execute: Execute) {
                 stmt.execute_query().await.unwrap();
             }
         }
-        Ok::<(), php_value::Thrown>(())
+        Ok::<(), php2rs_compatibility_tools::value::Thrown>(())
     })
     .unwrap();
 
@@ -384,7 +386,7 @@ fn run_sql(method: SqlMethod, conn: &Connection, sql: &str) {
             run_now(async {
                 let mut stmt = conn.prepare(sql).await.unwrap();
                 stmt.execute_query().await.unwrap();
-                Ok::<(), php_value::Thrown>(())
+                Ok::<(), php2rs_compatibility_tools::value::Thrown>(())
             })
             .unwrap();
         }

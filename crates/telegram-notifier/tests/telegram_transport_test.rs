@@ -3,7 +3,10 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
+use php2rs_rustfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
+use php2rs_rustfony_telegram_notifier::{TelegramOptions, TelegramTransport};
 use rstest::rstest;
 use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::mock_http_client::ResponseFactory;
@@ -16,9 +19,6 @@ use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, get, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
-use symfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
-use symfony_telegram_notifier::{TelegramOptions, TelegramTransport};
 
 /// `Fixtures/image.png` (a 1x1 PNG), written to a temporary file because
 /// the repository holds no binary files.
@@ -64,7 +64,7 @@ fn create_transport(client: Option<SharedHttpClient>) -> TelegramTransport {
 
 /// A JSON value from a literal.
 fn json(literal: &str) -> Value {
-    php_value::json::decode_assoc(literal.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(literal.as_bytes(), 512, false).unwrap()
 }
 
 /// `json_decode($options['body'], true)`.
@@ -77,7 +77,7 @@ fn json_body(options: &PhpArray) -> Value {
 fn assert_equals_canonicalizing(expected: &Value, actual: &Value) {
     assert_eq!(
         std::cmp::Ordering::Equal,
-        php_value::ops::compare(expected, actual),
+        php2rs_compatibility_tools::value::ops::compare(expected, actual),
         "{expected:?} != {actual:?}"
     );
 }

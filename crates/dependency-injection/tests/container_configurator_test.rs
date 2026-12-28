@@ -11,18 +11,18 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::FileLocator;
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::argument::TaggedClassMapArgument;
-use symfony_dependency_injection::loader::configurator::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::argument::TaggedClassMapArgument;
+use php2rs_rustfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, tagged_class_map, tagged_iterator, tagged_iterator_with, tagged_locator,
     tagged_locator_with,
 };
-use symfony_dependency_injection::loader::{
+use php2rs_rustfony_dependency_injection::loader::{
     IgnoreErrors, PhpFile, PhpFileLoader, Returned, shared,
 };
+use symfony_config::FileLocator;
 
 /// `$configurator->import('services/*.php', null, 'not_found',
 /// ['services/excluded/*'])` from `/path/file.php`: the loader gets the

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/azure-mailer Tests/Webhook/AzureSecretRequestParserTest.php
 
-use symfony_azure_mailer::remote_event::AzurePayloadConverter;
-use symfony_azure_mailer::webhook::AzureRequestParser;
+use php2rs_rustfony_azure_mailer::remote_event::AzurePayloadConverter;
+use php2rs_rustfony_azure_mailer::webhook::AzureRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface as _};
 use symfony_webhook::test::recorded_fixture;
 use symfony_webhook::{Error, ExceptionClass, Result};

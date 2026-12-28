@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/smsbox-notifier SmsboxOptions.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_clock::{Clock, SharedClock};
 use symfony_intl::Countries;
 use symfony_notifier::message::MessageOptionsInterface;

@@ -1,10 +1,17 @@
 [package]
-name = "symfony-uid"
-version = "0.1.0"
+name = "php2rs-rustfony-uid"
+# This crate's own version, then the version of symfony/uid it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/uid component"
+description = "Unofficial Rust port of the symfony/uid component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "uid"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -21,8 +28,8 @@ console = ["dep:symfony-console"]
 
 [dependencies]
 # The bundle.
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # random_bytes() and random_int() of the generators.
 getrandom = "0.4.3"
 # Uuid::v3() (md5).
@@ -34,20 +41,16 @@ sha2 = "0.11.2"
 # Uuid47Transformer (sodium_crypto_shorthash = SipHash-2-4).
 siphasher = "1.0.4"
 # getDateTime() and the dates the generators take.
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # The commands.
 symfony-console = { workspace = true, optional = true }
-# The UUID patterns.
-php-pcre = { workspace = true }
-# microtime() and the mocked clock.
-php-value = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"
 # The bundle tests.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-uid = { path = ".", features = ["dependency-injection", "console"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-uid = { package = "php2rs-rustfony-uid", path = ".", features = ["dependency-injection", "console"] }
 
 [lints]
 workspace = true

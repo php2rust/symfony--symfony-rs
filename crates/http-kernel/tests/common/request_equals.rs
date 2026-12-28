@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 

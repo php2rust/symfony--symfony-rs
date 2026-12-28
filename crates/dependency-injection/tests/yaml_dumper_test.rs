@@ -24,14 +24,14 @@
 use std::sync::Arc;
 
 use containers::*;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::TaggedClassMapArgument;
+use php2rs_rustfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
+use php2rs_rustfony_dependency_injection::loader::{YamlFileLoader, shared};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::argument::TaggedClassMapArgument;
-use symfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
-use symfony_dependency_injection::loader::{YamlFileLoader, shared};
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
 use crate::containers;
 
@@ -330,7 +330,7 @@ fn testDumpLoadLazyProxyArgument() {
     );
 
     let reloaded = load("services_dump_load_lazy_proxy.yml");
-    let arguments = |container: &symfony_dependency_injection::loader::SharedContainer| {
+    let arguments = |container: &php2rs_rustfony_dependency_injection::loader::SharedContainer| {
         let bar_service = container.lock().unwrap().get_definition("bar_service");
         Value::Array(bar_service.unwrap().arguments())
     };

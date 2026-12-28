@@ -31,7 +31,7 @@ pub mod unary_node;
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 pub use self::array_node::ArrayNode;
 pub use self::binary_node::BinaryNode;

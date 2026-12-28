@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/dependency-injection ContainerInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::Result;
 

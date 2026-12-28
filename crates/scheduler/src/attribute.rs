@@ -12,9 +12,9 @@ mod as_schedule;
 pub use as_cron_task::AsCronTask;
 pub use as_periodic_task::AsPeriodicTask;
 pub use as_schedule::AsSchedule;
-use php_value::args::{self, Parameter};
-use php_value::reflection::types::{self, Scope, Type};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope, Type};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 /// A promoted constructor parameter: its name, its declared type and
 /// its default value (`None` when it is required).

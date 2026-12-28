@@ -6,8 +6,8 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpString, Value, clock, numeric};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpString, Value, clock, numeric};
 use psr_log::{LoggerInterface, context};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::request::Request;
@@ -190,7 +190,7 @@ impl Profiler {
         criteria: &Find<'_>,
         start: Option<&str>,
         end: Option<&str>,
-    ) -> Result<Vec<php_value::PhpArray>, Throwable> {
+    ) -> Result<Vec<php2rs_compatibility_tools::value::PhpArray>, Throwable> {
         let criteria = criteria.between(Self::get_timestamp(start), Self::get_timestamp(end));
         self.storage.find(&criteria)
     }

@@ -16,8 +16,10 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, Type as ReflectionType, engine};
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, Type as ReflectionType, engine,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_property_info::PropertyTypeExtractor;
 
 use super::abstract_normalizer::{

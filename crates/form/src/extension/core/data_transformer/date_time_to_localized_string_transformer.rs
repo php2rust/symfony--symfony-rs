@@ -9,10 +9,10 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeToLocalizedStringTransformer.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_intl::Locale;
-use php_intl_format::{Calendar, IntlCalendar, IntlDateFormatter};
-use php_value::Value;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::{Calendar, IntlCalendar, IntlDateFormatter};
+use php2rs_compatibility_tools::value::Value;
 
 use super::base_date_time_transformer::{
     BaseDateTimeTransformer, date_time_interface, date_time_object, transformation_failed,

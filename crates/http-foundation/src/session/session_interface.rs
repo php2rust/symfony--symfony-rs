@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
 use super::session_bag_interface::SessionBagInterface;

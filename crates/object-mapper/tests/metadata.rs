@@ -17,15 +17,15 @@ mod shared_property_name_collection_factory_test;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::Object;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::Object;
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
     ClassMetadata, ClassMetadataFactoryInterface, PropertyMetadata,
     PropertyMetadataFactoryInterface, PropertyNameCollectionFactoryInterface,
     ReflectionClassMetadataFactory, ReflectionObjectMapperMetadataFactory,
     ReflectionPropertyMetadataFactory, ReflectionPropertyNameCollectionFactory,
 };
-use symfony_object_mapper::php;
+use php2rs_rustfony_object_mapper::php;
 
 use crate::declared::{declare, fixture, new};
 

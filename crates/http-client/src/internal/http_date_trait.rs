@@ -7,8 +7,8 @@
 
 use std::sync::LazyLock;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::regex::Pcre;
 
 type Format = LazyLock<Option<Pcre>>;
 
@@ -54,11 +54,14 @@ pub fn parse_http_date(date: &[u8]) -> Option<i64> {
             (weekday, day, month, year.parse().ok()?, time)
         } else if let Some([weekday, day, month, year, time]) = groups(&RFC_850, date) {
             // RFC 9110: a two-digit year that is more than 50 years in the future is in the past century
-            let current_year: i64 =
-                DateTimeImmutable::from_parts(php_value::clock::time(), 0, DateTimeZone::utc())
-                    .format("Y")
-                    .parse()
-                    .ok()?;
+            let current_year: i64 = DateTimeImmutable::from_parts(
+                php2rs_compatibility_tools::value::clock::time(),
+                0,
+                DateTimeZone::utc(),
+            )
+            .format("Y")
+            .parse()
+            .ok()?;
             let year = year.parse::<i64>().ok()? + 100 * (current_year / 100);
             let year = if year > current_year + 50 {
                 year - 100

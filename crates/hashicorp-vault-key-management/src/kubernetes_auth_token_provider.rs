@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::path::to_path;
-use php_value::{PhpArray, PhpString, Value, clock, string};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, clock, string};
 use symfony_http_client::HttpClientInterface;
 use symfony_key_management::exception::{Result, runtime, text};
 use symfony_key_management::http::{

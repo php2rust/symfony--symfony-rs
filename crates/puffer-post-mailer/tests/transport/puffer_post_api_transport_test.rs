@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/puffer-post-mailer Tests/Transport/PufferPostApiTransportTest.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_puffer_post_mailer::transport::PufferPostApiTransport;
 use rstest::rstest;
 use symfony_mailer::test::api::{
     Exchange, array, envelope, exchange, has_key, mail, path, string_of, strings_of, template_email,
@@ -11,7 +12,6 @@ use symfony_mailer::transport::TransportInterface as _;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_puffer_post_mailer::transport::PufferPostApiTransport;
 
 const ACCEPTED: (&str, i64) = (
     r#"{"data":[{"index":0,"status":"accepted","id":"msg_1"}]}"#,

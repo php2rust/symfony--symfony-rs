@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::url::{rawurlencode, urlencode};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::url::{rawurlencode, urlencode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};

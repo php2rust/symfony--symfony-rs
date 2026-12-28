@@ -1,0 +1,13 @@
+[package]
+name = "symfony-tui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-tui; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-tui = { path = "../../crates/tui" }
+
+[lints]
+workspace = true

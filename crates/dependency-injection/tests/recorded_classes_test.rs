@@ -2,9 +2,9 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassKind, Visibility};
+use php2rs_rustfony_dependency_injection::recorded_classes;
 use serde_json::json;
-use symfony_dependency_injection::class_metadata::{ClassKind, Visibility};
-use symfony_dependency_injection::recorded_classes;
 
 #[test]
 fn recorded_classes_become_class_metadata() {

@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::file_locator::FileLocatorInterface;
 
@@ -84,7 +84,9 @@ impl PhpObject for FileLocatorObject {
             self.locator
                 .locate(
                     file.as_bytes(),
-                    current_path.as_ref().map(php_value::PhpString::as_bytes),
+                    current_path
+                        .as_ref()
+                        .map(php2rs_compatibility_tools::value::PhpString::as_bytes),
                     first,
                 )
                 .map(|located| located.to_value())

@@ -16,7 +16,7 @@ mod remove_missing_dependencies_pass;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::bundle_support::service::{Service, add_interfaces};
@@ -189,7 +189,7 @@ impl PhpObject for TransportObject {
         is_one_of(class, &[self.class, TRANSPORT_INTERFACE]) || is_one_of(class, self.interfaces)
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
         Some(self.transport.to_string().into())
     }
 }
@@ -1098,7 +1098,7 @@ fn register_listeners(registry: &mut ClassRegistry) {
 mod collector {
     use std::sync::Arc;
 
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use symfony_dependency_injection::class_metadata::ClassRegistry;
     use symfony_dependency_injection::exception::Result;
     use symfony_http_kernel::profiler::collector::collector;

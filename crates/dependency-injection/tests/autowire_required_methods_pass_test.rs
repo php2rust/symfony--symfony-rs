@@ -9,13 +9,13 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowireRequiredMethodsPass, CompilerPassInterface, ResolveClassPass,
 };
 
@@ -208,7 +208,7 @@ fn testExplicitMethodInjectionAttribute() {
     );
     let first = method_calls.values().next().unwrap().as_array().unwrap();
     assert!(
-        php_value::compare::loose_equals(
+        php2rs_compatibility_tools::value::compare::loose_equals(
             &Value::Array(PhpArray::new()),
             first.get(&Key::Int(1)).unwrap()
         ),

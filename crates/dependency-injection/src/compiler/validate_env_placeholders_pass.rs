@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ValidateEnvPlaceholdersPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_config::definition::{Processor, set_placeholder};
 
 use super::compiler_pass_interface::CompilerPassInterface;

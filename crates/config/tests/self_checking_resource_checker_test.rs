@@ -7,9 +7,11 @@
 use common::TestResult;
 use common::cache::checker_cache_lock;
 use common::fs::{TempDir, time, touch, unlink};
-use php_value::PhpArray;
-use symfony_config::resource::{GlobResource, ResourceInterface, SelfCheckingResourceChecker};
-use symfony_config::{Error, ResourceCheckerInterface};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_config::resource::{
+    GlobResource, ResourceInterface, SelfCheckingResourceChecker,
+};
+use php2rs_rustfony_config::{Error, ResourceCheckerInterface};
 
 use crate::common;
 

@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::{Class, Error};
 use crate::form_interface::{FormInterface, FormRef};
@@ -167,7 +167,7 @@ impl PartialEq for FormError {
             && self.message_template == other.message_template
             && self.message_parameters == other.message_parameters
             && self.message_pluralization == other.message_pluralization
-            && php_value::compare::loose_equals(&self.cause, &other.cause)
+            && php2rs_compatibility_tools::value::compare::loose_equals(&self.cause, &other.cause)
             && same_origin
     }
 }
@@ -193,7 +193,7 @@ impl FormErrorObject {
     }
 }
 
-impl php_value::PhpObject for FormErrorObject {
+impl php2rs_compatibility_tools::value::PhpObject for FormErrorObject {
     fn class(&self) -> &'static str {
         self.0.class
     }
@@ -215,7 +215,7 @@ impl php_value::PhpObject for FormErrorObject {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let method = ERROR_METHODS
             .iter()
             .find(|m| m.eq_ignore_ascii_case(name))?;

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/message-media-notifier MessageMediaOptions.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 symfony_notifier::array_options! {
     /// `final class MessageMediaOptions implements MessageOptionsInterface`.

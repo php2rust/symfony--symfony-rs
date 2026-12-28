@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::{HttpClient, HttpClientInterface, Response};

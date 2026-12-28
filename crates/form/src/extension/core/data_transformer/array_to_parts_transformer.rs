@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/ArrayToPartsTransformer.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;

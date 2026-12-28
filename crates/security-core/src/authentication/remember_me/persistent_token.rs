@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/security-core Authentication/RememberMe/PersistentToken.php
 
-use php_value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 
 use super::PersistentTokenInterface;
 use crate::exception::Error;

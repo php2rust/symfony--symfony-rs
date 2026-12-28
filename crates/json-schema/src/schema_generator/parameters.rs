@@ -6,8 +6,8 @@
 
 use std::collections::HashMap;
 
-use php_value::reflection::{ParameterInfo, ParameterKind};
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::reflection::{ParameterInfo, ParameterKind};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::php_doc::PhpDocTagValueNode;
 use phpdoc_parser::lexer::Lexer;

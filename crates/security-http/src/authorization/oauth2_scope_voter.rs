@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/security-http Authorization/OAuth2ScopeVoter.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authorization::voter::voter_interface::{

@@ -6,10 +6,10 @@
 //! Upstream: none
 
 use common::{TestResult, load, rows};
-use php_value::Value;
-use php_value::datetime::DateTimeImmutable;
-use php_value::vectors::{Outcome, outcome, phpunit_equals};
-use symfony_yaml::{Flags, Inline, References};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::vectors::{Outcome, outcome, phpunit_equals};
+use php2rs_rustfony_yaml::{Flags, Inline, References};
 
 use crate::common;
 

@@ -4,16 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authenticator::oidc::OidcSignatureVerifier;
+use php2rs_rustfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
+use php2rs_rustfony_security_http::oidc::oidc_logout_token::EVENT;
+use php2rs_rustfony_security_http::oidc::{
+    OidcBackChannelLogout, OidcEndedSessions, OidcLogoutToken,
+};
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_security_core::Error;
-use symfony_security_http::authenticator::oidc::OidcSignatureVerifier;
-use symfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
-use symfony_security_http::oidc::oidc_logout_token::EVENT;
-use symfony_security_http::oidc::{OidcBackChannelLogout, OidcEndedSessions, OidcLogoutToken};
 
 use crate::common::RecordingLogger;
 use crate::oidc_support::{

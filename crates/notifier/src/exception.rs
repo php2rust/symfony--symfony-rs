@@ -240,7 +240,9 @@ impl Error {
         response: &symfony_http_client::Response,
     ) -> Self {
         let debug = match response.get_info(Some("debug")) {
-            php_value::Value::String(debug) => debug.to_string_lossy().into_owned(),
+            php2rs_compatibility_tools::value::Value::String(debug) => {
+                debug.to_string_lossy().into_owned()
+            }
             _ => String::new(),
         };
         Self {

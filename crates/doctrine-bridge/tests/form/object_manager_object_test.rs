@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use php2rust_doctrine_persistence::ObjectManager;
-use symfony_doctrine_bridge::form::values::{
+use php2rs_rustfony_doctrine_bridge::form::values::{
     ENTITY_MANAGER, ENTITY_MANAGER_INTERFACE, OBJECT_MANAGER, ObjectManagerObject,
 };
+use php2rust_doctrine_persistence::ObjectManager;
 
 use crate::doctrine_test_helper::create_test_entity_manager;
 

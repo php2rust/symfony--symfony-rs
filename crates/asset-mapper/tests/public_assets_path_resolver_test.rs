@@ -2,7 +2,9 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Path/PublicAssetsPathResolverTest.php
 
-use symfony_asset_mapper::path::{PublicAssetsPathResolver, PublicAssetsPathResolverInterface};
+use php2rs_rustfony_asset_mapper::path::{
+    PublicAssetsPathResolver, PublicAssetsPathResolverInterface,
+};
 
 #[test]
 fn testResolvePublicPath() {

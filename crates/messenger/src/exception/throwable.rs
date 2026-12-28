@@ -1,7 +1,7 @@
 //! [`ThrowableInterface`]: a PHP `\Throwable` as messenger passes it on:
 //! what a handler throws, what a middleware or a transport throws, and
 //! messenger's own exceptions. `instanceof` is [`ThrowableInterface::is_a`].
-//! [`php_value::Thrown`] is one, with PHP's own exception classes as its
+//! [`php2rs_compatibility_tools::value::Thrown`] is one, with PHP's own exception classes as its
 //! parents.
 //!
 //! Upstream: none
@@ -10,7 +10,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
 
 /// A PHP `\Throwable`.
@@ -152,7 +152,7 @@ pub fn to_thrown(error: &Throwable) -> Thrown {
     let mut thrown = Thrown::new(
         error.class(),
         error.message(),
-        php_value::numeric::int_cast(&error.code()),
+        php2rs_compatibility_tools::value::numeric::int_cast(&error.code()),
     );
     thrown.previous = error
         .previous()

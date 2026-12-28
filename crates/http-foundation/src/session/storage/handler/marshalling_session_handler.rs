@@ -18,7 +18,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::clearable_session_handler_interface::clear_inner;
 use super::marshaller_interface::MarshallerInterface;
@@ -46,7 +46,7 @@ fn is_domain_exception(error: &Throwable) -> bool {
         return error.is_a("DomainException");
     }
     error
-        .downcast_ref::<php_value::Thrown>()
+        .downcast_ref::<php2rs_compatibility_tools::value::Thrown>()
         .is_some_and(|t| t.class == "DomainException")
 }
 

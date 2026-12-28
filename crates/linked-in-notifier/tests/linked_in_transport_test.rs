@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_linked_in_notifier::{LinkedInAuthorType, LinkedInTransport};
 use rstest::rstest;
-use symfony_linked_in_notifier::{LinkedInAuthorType, LinkedInTransport};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{

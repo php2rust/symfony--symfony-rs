@@ -2,15 +2,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, CausationStamp, CorrelationStamp, MessageIdStamp, Stamp,
 };
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::{
     IdentityStampHeaderMapper, StampHeaderMapperInterface as _,
 };
+use rstest::rstest;
 
 use crate::support::{DUMMY_MESSAGE, dummy_message, std_class, string_array};
 

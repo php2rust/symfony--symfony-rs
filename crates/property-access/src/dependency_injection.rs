@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_cache::array_adapter::ArrayAdapterObject;
 use symfony_cache::null_adapter::NullAdapterObject;
 use symfony_cache::php_files_adapter::PhpFilesAdapterObject;
@@ -107,7 +107,8 @@ fn cache_pool(value: Option<&Value>) -> Result<Option<Arc<dyn CachePool>>> {
 /// `ReflectionExtractor` services.
 pub fn construct(arguments: &PhpArray) -> Result<Value> {
     let int = |position: i64, name: &str, default: i64| {
-        argument(arguments, position, name).map_or(default, php_value::ops::to_int)
+        argument(arguments, position, name)
+            .map_or(default, php2rs_compatibility_tools::value::ops::to_int)
     };
     let extractor = |position: i64, name: &str| match argument(arguments, position, name) {
         None => Ok(None),
@@ -145,8 +146,8 @@ fn create_cache(arguments: &PhpArray) -> Result<Value> {
             .and_then(Value::to_php_string)
             .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
     };
-    let default_lifetime =
-        argument(arguments, 1, "defaultLifetime").map_or(0, php_value::ops::to_int);
+    let default_lifetime = argument(arguments, 1, "defaultLifetime")
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
     let _adapter = PropertyAccessor::create_cache(
         &string(0, "namespace"),
         default_lifetime,

@@ -15,11 +15,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use common::{TestResult, list, s};
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_routing::compiled_route::{CLASS, CompiledRoute};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_routing::compiled_route::{CLASS, CompiledRoute};
 
 use crate::common;
 

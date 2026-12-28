@@ -1,7 +1,7 @@
 //! Upstream: symfony/all-my-sms-notifier Tests/AllMySmsOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_all_my_sms_notifier::AllMySmsOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_all_my_sms_notifier::AllMySmsOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

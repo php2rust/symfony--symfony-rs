@@ -10,10 +10,10 @@
 //!
 //! Upstream: symfony/routing Tests/RequestContextTest.php
 
-use php_value::handle::Handle;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::handle::Handle;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::request_context::{RequestContext, RunWith, run_with};
 use symfony_http_foundation::request::Request;
-use symfony_routing::request_context::{RequestContext, RunWith, run_with};
 
 fn s(text: &str) -> PhpString {
     PhpString::from(text)

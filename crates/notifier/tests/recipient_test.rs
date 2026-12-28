@@ -1,7 +1,7 @@
 //! Upstream: symfony/notifier Tests/Recipient/RecipientTest.php
 
+use php2rs_rustfony_notifier::recipient::Recipient;
 use rstest::rstest;
-use symfony_notifier::recipient::Recipient;
 
 #[test]
 fn testCannotBeConstructedWithoutEmailAndWithoutPhone() {

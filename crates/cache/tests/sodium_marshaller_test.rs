@@ -11,12 +11,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::serialize::serialize;
-use php_value::{PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpString, Value, php_array};
+use php2rs_rustfony_cache::marshaller::{Marshalled, PhpException, to_array};
+use php2rs_rustfony_cache::sodium_marshaller::{SodiumMarshaller, keypair, seal_open};
+use php2rs_rustfony_cache::{DefaultMarshaller, MarshallerInterface};
 use psr_cache::Throwable;
-use symfony_cache::marshaller::{Marshalled, PhpException, to_array};
-use symfony_cache::sodium_marshaller::{SodiumMarshaller, keypair, seal_open};
-use symfony_cache::{DefaultMarshaller, MarshallerInterface};
 
 /// `setUp()`: `$this->decryptionKey`.
 fn decryption_key() -> Vec<u8> {
@@ -148,7 +148,8 @@ fn testUnmarshallDoesNotForwardUndecryptedValues() {
         SodiumMarshaller::new(vec![decryption_key()], Some(marshaller.clone())).unwrap();
 
     // serialize(new \ArrayObject(['a' => '123']))
-    let object = php_value::object::ArrayObject::new(php_array!["a" => "123"]);
+    let object =
+        php2rs_compatibility_tools::value::object::ArrayObject::new(php_array!["a" => "123"]);
     let serialized = serialize(&Value::new_object(object));
     let e = sodium_marshaller
         .unmarshall(serialized.as_bytes())

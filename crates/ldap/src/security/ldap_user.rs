@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_security_core::Error;
 use symfony_security_core::user::user_interface::{
     EQUATABLE_INTERFACE, EquatableInterface, PASSWORD_AUTHENTICATED_USER_INTERFACE,

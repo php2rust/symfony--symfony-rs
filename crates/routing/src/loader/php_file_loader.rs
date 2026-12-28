@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
@@ -217,7 +217,8 @@ impl PhpFileLoader {
             Located::Path(p) => p,
             Located::Paths(mut p) => p.remove(0),
         };
-        self.file.set_current_dir(&php_value::path::dirname(&path));
+        self.file
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname(&path));
 
         let php = self
             .files
@@ -313,7 +314,7 @@ impl LoaderInterface for PhpFileLoader {
     }
 
     fn supports(&self, resource: &Value, r#type: Option<&[u8]>) -> bool {
-        matches!(resource, Value::String(s) if php_value::path::pathinfo_extension(s.as_bytes()) == b"php")
+        matches!(resource, Value::String(s) if php2rs_compatibility_tools::value::path::pathinfo_extension(s.as_bytes()) == b"php")
             && (no_type(r#type) || r#type == Some(b"php"))
     }
 

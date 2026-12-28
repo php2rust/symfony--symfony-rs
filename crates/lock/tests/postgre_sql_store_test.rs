@@ -8,14 +8,14 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::Value;
-use symfony_lock::Key;
-use symfony_lock::pdo::{Pdo, PdoInterface as _};
-use symfony_lock::persisting_store_interface::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::pdo::{Pdo, PdoInterface as _};
+use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingSharedLockStoreInterface as _, BlockingStoreInterface as _,
     PersistingStoreInterface as _, SharedLockStoreInterface as _,
 };
-use symfony_lock::store::postgre_sql_store::{
+use php2rs_rustfony_lock::store::postgre_sql_store::{
     PostgreSqlConnOrDsn, PostgreSqlStore, PostgreSqlStoreOptions,
 };
 
@@ -70,7 +70,9 @@ fn pdo(host: &str) -> Arc<Pdo> {
 /// `new PostgreSqlStore($pdo)`.
 fn store_on(pdo: &Arc<Pdo>) -> PostgreSqlStore {
     PostgreSqlStore::new(
-        PostgreSqlConnOrDsn::Pdo(Arc::clone(pdo) as Arc<dyn symfony_lock::pdo::PdoInterface>),
+        PostgreSqlConnOrDsn::Pdo(
+            Arc::clone(pdo) as Arc<dyn php2rs_rustfony_lock::pdo::PdoInterface>
+        ),
         PostgreSqlStoreOptions::default(),
     )
     .unwrap()
@@ -241,7 +243,7 @@ fn testWaitAndSaveOnANewConnectionAfterTheOldOneIsFreed() {
 }
 
 /// `$waitSaveError instanceof \PDOException`.
-fn assert_pdo_exception(result: symfony_lock::exception::Result<()>, message: &str) {
+fn assert_pdo_exception(result: php2rs_rustfony_lock::exception::Result<()>, message: &str) {
     let e = result.expect_err(message);
     assert!(e.is_a("PDOException"), "{message}: {e:?}");
 }
@@ -414,7 +416,7 @@ fn testFailedDemotionKeepsTheWriteLock() {
             .unwrap()
             == Value::Int(0)
     {
-        symfony_lock::php::usleep(10_000);
+        php2rs_rustfony_lock::php::usleep(10_000);
     }
 
     let e = store.save_read(&key).expect_err(

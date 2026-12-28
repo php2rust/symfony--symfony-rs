@@ -7,26 +7,30 @@
 //! Upstream: symfony/mime Tests/AbstractMimeTypeGuesserTestCase.php
 #![allow(dead_code)]
 
-use php_pcre::Pcre;
-use symfony_mime::{Class, MimeTypeGuesser};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_rustfony_mime::{Class, MimeTypeGuesser};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 /// A test's `...ToStringGadget` object: a class with `__toString()`.
 /// Rust defines no such class, so `unserialize()` reads it as PHP reads
 /// an object of a class it does not know, and no PHP code ever runs.
-pub fn gadget(class: &str) -> php_value::Value {
-    php_value::object::StringableObject::object(class, "")
+pub fn gadget(class: &str) -> php2rs_compatibility_tools::value::Value {
+    php2rs_compatibility_tools::value::object::StringableObject::object(class, "")
 }
 
 /// `new \stdClass()`.
-pub fn std_class() -> php_value::Value {
-    php_value::object::StdClass::object(php_value::PhpArray::new())
+pub fn std_class() -> php2rs_compatibility_tools::value::Value {
+    php2rs_compatibility_tools::value::object::StdClass::object(
+        php2rs_compatibility_tools::value::PhpArray::new(),
+    )
 }
 
 /// `new Headers()` as `serialize()` writes it.
-pub fn new_headers() -> php_value::Value {
-    symfony_mime::serialization::headers_object(&symfony_mime::header::Headers::default())
+pub fn new_headers() -> php2rs_compatibility_tools::value::Value {
+    php2rs_rustfony_mime::serialization::headers_object(
+        &php2rs_rustfony_mime::header::Headers::default(),
+    )
 }
 
 /// `__DIR__.'/Fixtures'`.

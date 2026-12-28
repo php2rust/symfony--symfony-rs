@@ -1,7 +1,7 @@
 //! Upstream: symfony/bandwidth-notifier Tests/BandwidthTransportFactoryTest.php
 
+use php2rs_rustfony_bandwidth_notifier::BandwidthTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_bandwidth_notifier::BandwidthTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

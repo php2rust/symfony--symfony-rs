@@ -6,7 +6,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::bundle::MailerBundle;
+use php2rs_rustfony_mailer::dependency_injection::{
+    IN_MEMORY_PGP_PUBLIC_KEY_REPOSITORY, IN_MEMORY_SMIME_CERTIFICATE_REPOSITORY, mailer_of,
+    message_logger_listener_of, register_classes, transport_factory_value,
+};
+use php2rs_rustfony_mailer::header::TrackingHeader;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::transport_factory_interface::TransportFactoryInterface;
+use php2rs_rustfony_mailer::transport::{Dsn, SharedTransport};
 use rstest::rstest;
 use symfony_bundle_test::{
     TestKernel, VarDir, assert_equals, container, get, load as load_extension, public_aliases,
@@ -29,16 +39,6 @@ use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
-use symfony_mailer::SharedMessage;
-use symfony_mailer::bundle::MailerBundle;
-use symfony_mailer::dependency_injection::{
-    IN_MEMORY_PGP_PUBLIC_KEY_REPOSITORY, IN_MEMORY_SMIME_CERTIFICATE_REPOSITORY, mailer_of,
-    message_logger_listener_of, register_classes, transport_factory_value,
-};
-use symfony_mailer::header::TrackingHeader;
-use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::transport_factory_interface::TransportFactoryInterface;
-use symfony_mailer::transport::{Dsn, SharedTransport};
 use symfony_mime::Email;
 use symfony_mime::dependency_injection::mailer_objects::HeadersObject;
 use symfony_mime::header::Headers;
@@ -174,7 +174,7 @@ struct DummySmtpTransportFactory {
 }
 
 impl TransportFactoryInterface for DummySmtpTransportFactory {
-    fn create(&self, _dsn: &Dsn) -> symfony_mailer::Result<SharedTransport> {
+    fn create(&self, _dsn: &Dsn) -> php2rs_rustfony_mailer::Result<SharedTransport> {
         Ok(Arc::new(SmtpTransport::new(
             Some(self.stream.lock().unwrap().boxed()),
             None,
@@ -542,7 +542,8 @@ fn testTheJsonSchemaDescribesTheShapesOfHeaders(
     let dir = VarDir::new();
     std::fs::create_dir_all(dir.path()).unwrap();
     let schema_file = format!("{}/schema.json", dir.path());
-    let json = php_value::json::encode(&Value::Array(schema), 0, 512).expect("JSON");
+    let json = php2rs_compatibility_tools::value::json::encode(&Value::Array(schema), 0, 512)
+        .expect("JSON");
     std::fs::write(&schema_file, json.json.expect("JSON")).unwrap();
 
     let data = Value::Array(php_array!["headers" => headers.into()]);

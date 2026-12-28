@@ -11,10 +11,10 @@
 
 use std::thread;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
 use serde_json::Value as Json;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::not_null::NotNull;
 
 use super::recursive_validator_test::{new_entity, set, set_up, valid};
 use crate::common::shared;

@@ -8,15 +8,15 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::exception::{class_of, message_of};
+use php2rs_rustfony_http_kernel::uid_value_resolver::{Uid, UidValue, UidValueResolver};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{class_of, message_of};
-use symfony_http_kernel::uid_value_resolver::{Uid, UidValue, UidValueResolver};
 use symfony_uid::{AbstractUid, Ulid, UlidClass, Uuid, UuidClass, ulid, uuid};
 
 const TEST_CUSTOM_UID: &str =

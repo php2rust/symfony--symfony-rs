@@ -39,11 +39,13 @@ use async_aws_sqs::result::{
 use async_aws_sqs::value_object::{
     MessageAttributeValue, MessageSystemAttributeValue, SendMessageBatchRequestEntry,
 };
-use php_value::compare::loose_equals;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars,
+};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface, WrappedList,

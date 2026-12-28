@@ -12,7 +12,7 @@ mod workflow_debug_config;
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_config::resource::ClassExistenceResource;
@@ -142,7 +142,12 @@ impl AbstractBundleSubclass for WorkflowBundle {
         if event_aliases {
             let aliases = WorkflowEvents::ALIASES
                 .iter()
-                .map(|(class, event)| (php_value::Key::from(*class), Value::from(*event)))
+                .map(|(class, event)| {
+                    (
+                        php2rs_compatibility_tools::value::Key::from(*class),
+                        Value::from(*event),
+                    )
+                })
                 .collect();
             container.add_compiler_pass(
                 Pass::new(AddEventAliasesPass::new(

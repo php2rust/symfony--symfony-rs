@@ -12,20 +12,20 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::time::{Duration, Instant};
 
-use php_value::object::StdClass;
-use php_value::stream::{CustomStream, Resource, stream_get_contents};
-use php_value::{PhpArray, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_http_client::http_client_trait::BodyCallback;
-use symfony_http_client::response::{AsyncContext, AsyncResponse};
-use symfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
-use symfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInterface};
-use symfony_http_client::shared::ResponseValue;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::stream::{CustomStream, Resource, stream_get_contents};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_http_client::http_client_trait::BodyCallback;
+use php2rs_rustfony_http_client::response::{AsyncContext, AsyncResponse};
+use php2rs_rustfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
+use php2rs_rustfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_http_client::shared::ResponseValue;
+use php2rs_rustfony_http_client::{
     CurlHttpClient, Exception, FactoryItem, HttpClient, HttpClientInterface, MockHttpClient,
     MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, RetryableHttpClient,
     async_decorator_trait,
 };
+use rstest::rstest;
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{closure, expect_exception, options, request, set_up, text};
@@ -957,9 +957,9 @@ fn foo_posted() -> PhpArray {
 #[test]
 fn testRetrySendsTheStreamBodyAgainWithCurl() {
     let _guard = set_up();
-    let file = php_value::stream::tmpfile().unwrap();
-    php_value::stream::fwrite(&file, b"foo=0123456789").unwrap();
-    php_value::stream::rewind(&file).unwrap();
+    let file = php2rs_compatibility_tools::value::stream::tmpfile().unwrap();
+    php2rs_compatibility_tools::value::stream::fwrite(&file, b"foo=0123456789").unwrap();
+    php2rs_compatibility_tools::value::stream::rewind(&file).unwrap();
 
     for (body_type, body) in [
         ("file", file),

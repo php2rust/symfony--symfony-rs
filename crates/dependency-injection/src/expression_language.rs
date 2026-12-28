@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
+use php2rs_compatibility_tools::value::constants::Registry;
 use symfony_expression_language::constant_function_provider::ConstantFunctionProvider;
 use symfony_expression_language::{
     CacheItemPool, ExpressionFunctionProvider, ExpressionLanguage as BaseExpressionLanguage,

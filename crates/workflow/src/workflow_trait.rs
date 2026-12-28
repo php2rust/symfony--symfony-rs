@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Object, PhpArray, Thrown};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown};
 
 use crate::definition::Definition;
 use crate::exception::{Error, Result};

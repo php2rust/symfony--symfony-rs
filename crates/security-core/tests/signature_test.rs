@@ -5,19 +5,21 @@
 
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::datetime::{DateTimeImmutable, Fields, date_default_timezone_get};
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::datetime::{
+    DateTimeImmutable, Fields, date_default_timezone_get,
+};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::signature::signature_hasher::PropertyAccessorRef;
+use php2rs_rustfony_security_core::signature::{ExpiredSignatureStorage, SignatureHasher};
+use php2rs_rustfony_security_core::user::{UserInterface, UserRef};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use rstest::{fixture, rstest};
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_cache::cache_item::CacheItem;
 use symfony_clock::MockClock;
 use symfony_property_access::PropertyAccess;
-use symfony_security_core::exception::Error;
-use symfony_security_core::signature::signature_hasher::PropertyAccessorRef;
-use symfony_security_core::signature::{ExpiredSignatureStorage, SignatureHasher};
-use symfony_security_core::user::{UserInterface, UserRef};
 
 use crate::common::user;
 
@@ -159,7 +161,7 @@ fn hasher(property_accessor: PropertyAccessorRef, properties: &[&str]) -> Signat
 }
 
 fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 fn assert_is_a(result: Result<(), Error>, class: &str) {
@@ -751,7 +753,10 @@ impl CacheItemInterface for MockItem {
         self
     }
 
-    fn expires_at(&mut self, _expiration: Option<&php_date::DateTimeImmutable>) -> &mut Self {
+    fn expires_at(
+        &mut self,
+        _expiration: Option<&php2rs_compatibility_tools::date::DateTimeImmutable>,
+    ) -> &mut Self {
         self
     }
 
@@ -856,7 +861,7 @@ fn testVerifySignatureHashCountsUsagesUntilTheSignatureExpires(
     #[case] validity: i64,
     #[case] counter_lifetime: i64,
 ) {
-    let _clock = php_value::clock::mock(1_800_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_800_000_000);
     let user = test_signature_user("john", "pa$$word");
     let expires = time() + validity;
     let (item, pool) = mock_pool(Value::Null);

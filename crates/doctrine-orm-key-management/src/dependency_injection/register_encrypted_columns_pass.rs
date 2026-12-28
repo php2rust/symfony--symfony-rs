@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/doctrine-orm-key-management DependencyInjection/RegisterEncryptedColumnsPass.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use php2rust_doctrine_orm::mapping::attributes::{MappingAttribute, property_attributes};
 use php2rust_doctrine_orm::mapping::typed_field_mapper::{
     DefaultTypedFieldMapper, TypedFieldMapper as _,

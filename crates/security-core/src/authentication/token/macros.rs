@@ -6,20 +6,20 @@
 /// interfaces, the methods PHP code calls, and `__serialize()`.
 macro_rules! token_php_object {
     ($type:ty, $class:expr, [$($parent:expr),* $(,)?], $firewall:expr) => {
-        impl php_value::PhpObject for $type {
+        impl php2rs_compatibility_tools::value::PhpObject for $type {
             fn class(&self) -> &str {
                 $class
             }
 
-            fn properties(&self) -> php_value::PhpArray {
+            fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 $crate::authentication::token::TokenInterface::serialize_data(self)
             }
 
-            fn magic_serialize(&self) -> Option<php_value::PhpArray> {
+            fn magic_serialize(&self) -> Option<php2rs_compatibility_tools::value::PhpArray> {
                 Some($crate::authentication::token::TokenInterface::serialize_data(self))
             }
 
-            fn to_php_string(&self) -> Option<php_value::PhpString> {
+            fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
                 Some($crate::authentication::token::TokenInterface::to_string(self).into())
             }
 
@@ -41,8 +41,8 @@ macro_rules! token_php_object {
             fn call_method(
                 &self,
                 name: &str,
-                arguments: &[php_value::Value],
-            ) -> Option<Result<php_value::Value, php_value::Thrown>> {
+                arguments: &[php2rs_compatibility_tools::value::Value],
+            ) -> Option<Result<php2rs_compatibility_tools::value::Value, php2rs_compatibility_tools::value::Thrown>> {
                 $crate::authentication::token::abstract_token::call_token_method(self, name, arguments)
             }
         }

@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};

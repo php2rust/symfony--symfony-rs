@@ -1,10 +1,17 @@
 [package]
-name = "symfony-beanstalkd-messenger"
-version = "0.1.0"
+name = "php2rs-rustfony-beanstalkd-messenger"
+# This crate's own version, then the version of symfony/beanstalkd-messenger it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/beanstalkd-messenger: the Beanstalkd transport of symfony/messenger"
+description = "Unofficial Rust port of symfony/beanstalkd-messenger : the Beanstalkd transport of symfony/messenger. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "beanstalkd-messenger"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The tests build as one binary (tests/main.rs) instead of one per file:
 # one link and one set of build artifacts.
 autotests = false
@@ -14,11 +21,11 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-pheanstalk = { git = "https://github.com/php2rust/pheanstalk--pheanstalk-rs", branch = "main" }
-php-value = { workspace = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-error-handler = { path = "../error-handler" }
-symfony-messenger = { path = "../messenger" }
+pheanstalk = { package = "php2rs-pheanstalk-pheanstalk", version = "0.1.0", git = "https://github.com/php2rust/pheanstalk--pheanstalk-rs", branch = "main" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
 
 [features]
 # The constructor of the transport factory of `MessengerBundle`.
@@ -26,8 +33,8 @@ dependency-injection = ["dep:symfony-dependency-injection"]
 
 [dev-dependencies]
 rstest = "0.26.1"
-symfony-messenger = { path = "../messenger", features = ["serializer"] }
-symfony-serializer = { path = "../serializer" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", path = "../messenger", features = ["serializer"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
 
 [lints]
 workspace = true

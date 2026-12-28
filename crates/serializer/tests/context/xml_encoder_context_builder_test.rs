@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Encoder/XmlEncoderContextBuilderTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::encoder::XmlEncoderContextBuilder;
-use symfony_serializer::encoder::xml_encoder::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::encoder::XmlEncoderContextBuilder;
+use php2rs_rustfony_serializer::encoder::xml_encoder::{
     AS_COLLECTION, BOOLEAN_REPR, CDATA_WRAPPING, CDATA_WRAPPING_PATTERN,
     DECODER_IGNORED_NODE_TYPES, ENCODER_IGNORED_NODE_TYPES, ENCODING, FORCE_COLLECTION,
     FORMAT_OUTPUT, IGNORE_EMPTY_ATTRIBUTES, LOAD_OPTIONS, REMOVE_EMPTY_TAGS, ROOT_NODE_NAME,
     SAVE_OPTIONS, STANDALONE, TYPE_CAST_ATTRIBUTES, VERSION,
 };
+use rstest::rstest;
 
 /// `\XML_TEXT_NODE`.
 const XML_TEXT_NODE: i64 = 3;

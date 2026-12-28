@@ -3,14 +3,14 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_messenger::dependency_injection::services::transport_factory_of;
 
 #[test]
 fn the_container_makes_the_transport_factory() {
     let mut registry = ClassRegistry::new();
-    symfony_amqp_messenger::dependency_injection::register_classes(&mut registry);
+    php2rs_rustfony_amqp_messenger::dependency_injection::register_classes(&mut registry);
     let class = registry
         .class("Symfony\\Component\\Messenger\\Bridge\\Amqp\\Transport\\AmqpTransportFactory")
         .expect("the class");

@@ -9,9 +9,9 @@ use std::sync::LazyLock;
 use icu_properties::props::{CanonicalCombiningClass, GeneralCategory, Script};
 use icu_properties::script::ScriptWithExtensions;
 use icu_properties::{CodePointMapData, PropertyNamesShort};
-use php_value::vectors::base64;
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_validator::php::spoofchecker::{self, Spoofchecker};
 use serde_json::Value as Json;
-use symfony_validator::php::spoofchecker::{self, Spoofchecker};
 
 #[expect(clippy::expect_used, reason = "the recorded file is part of the test")]
 static RECORDED: LazyLock<Json> = LazyLock::new(|| {

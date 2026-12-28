@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::ExceptionClass;
-use symfony_messenger::stamp::{BusNameStamp, DelayStamp, stamp};
-use symfony_messenger::{Envelope, MessageBusInterface, RoutableMessageBus};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::ExceptionClass;
+use php2rs_rustfony_messenger::stamp::{BusNameStamp, DelayStamp, stamp};
+use php2rs_rustfony_messenger::{Envelope, MessageBusInterface, RoutableMessageBus};
 
 type BusMap = ServiceMap<dyn MessageBusInterface>;
 

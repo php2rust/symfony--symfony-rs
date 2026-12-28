@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use super::{Field, MessageInterface, SharedOptions, text};
 use crate::notification::{Notification, SharedNotification};
@@ -94,7 +94,10 @@ impl PhpObject for ChatMessage {
 
     fn properties(&self) -> PhpArray {
         let mut properties = PhpArray::new();
-        properties.insert("subject", php_value::Value::from(self.subject.get()));
+        properties.insert(
+            "subject",
+            php2rs_compatibility_tools::value::Value::from(self.subject.get()),
+        );
         properties.insert("transport", text(self.transport.get()));
         properties
     }

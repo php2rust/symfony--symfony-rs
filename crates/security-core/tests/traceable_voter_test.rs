@@ -4,14 +4,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
-use symfony_security_core::authentication::token::NullToken;
-use symfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::token::NullToken;
+use php2rs_rustfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_DENIED, CacheableVoterInterface, VoterInterface,
 };
-use symfony_security_core::event::VoteEvent;
+use php2rs_rustfony_security_core::event::VoteEvent;
+use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
 
 use crate::common::same;
 use crate::mocks::MockVoter;

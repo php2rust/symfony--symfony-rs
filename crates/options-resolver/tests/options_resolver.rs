@@ -23,12 +23,12 @@
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::object::{GenericObject, StdClass};
-use php_value::vectors::{decode, phpunit_equals};
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_options_resolver::php::{ClosureValue, Resource};
-use symfony_options_resolver::{
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::object::{GenericObject, StdClass};
+use php2rs_compatibility_tools::value::vectors::{decode, phpunit_equals};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_options_resolver::php::{ClosureValue, Resource};
+use php2rs_rustfony_options_resolver::{
     AllowedValue, AllowedValues, Class, DEFAULT_DEPRECATION_MESSAGE, DefaultValue,
     DeprecationMessage, Error, NestedClosure, OptionClosure, OptionsResolver,
     OptionsResolverIntrospector,
@@ -3353,7 +3353,9 @@ fn testNormalizeNestedOptionValue() -> TestResult {
                 let mut entries: Vec<_> = value
                     .as_array()
                     .map_or_default(|a| a.iter().map(|(k, v)| (k.clone(), v.clone())).collect());
-                entries.sort_by(|(a, _), (b, _)| symfony_options_resolver::php::compare_keys(a, b));
+                entries.sort_by(|(a, _), (b, _)| {
+                    php2rs_rustfony_options_resolver::php::compare_keys(a, b)
+                });
                 let mut sorted = PhpArray::new();
                 for (k, v) in entries {
                     sorted.insert(k, v);

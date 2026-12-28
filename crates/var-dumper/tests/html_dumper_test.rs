@@ -7,7 +7,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::reflection::{
@@ -41,7 +40,7 @@ impl OutputBuffer {
     }
 
     /// `ob_start(); $dumper->dump(...); ob_get_clean()`.
-    fn dump(&mut self, value: &Value) -> Result<String, php_value::Thrown> {
+    fn dump(&mut self, value: &Value) -> Result<String, php2rs_compatibility_tools::value::Thrown> {
         self.dumper.dump(&clone_var(value), false)?;
         let all = stream_get_contents(&self.stream, None, 0)
             .unwrap()
@@ -379,7 +378,10 @@ fn recorded_value() -> Value {
         list.push(item).unwrap();
     }
     value.insert("b", Value::Array(list));
-    value.insert("o", php_value::object::StdClass::object(object));
+    value.insert(
+        "o",
+        php2rs_compatibility_tools::value::object::StdClass::object(object),
+    );
     value.insert("\u{FEFF}", Value::from("\x01tab\t"));
     value.insert("long", Value::from("ééééé"));
     Value::Array(value)

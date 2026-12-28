@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use php_value::ops::to_int;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::ops::to_int;
 use symfony_clock::object::clock_of;
 use symfony_dependency_injection::bundle_support::service::argument;
 use symfony_dependency_injection::class_metadata::ClassRegistry;

@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request_stack::RequestHandle;

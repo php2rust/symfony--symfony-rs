@@ -14,9 +14,9 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::ops::compare;
-use php_value::path::dirname_str;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::ops::compare;
+use php2rs_compatibility_tools::value::path::dirname_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::definition::array_shape_generator::ArrayShapeGenerator;
 use symfony_config::resource::FileResource;
 

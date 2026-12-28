@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/remote-event Event/Mailer/AbstractMailerEvent.php Event/Mailer/MailerDeliveryEvent.php Event/Mailer/MailerEngagementEvent.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::remote_event::RemoteEvent;
 

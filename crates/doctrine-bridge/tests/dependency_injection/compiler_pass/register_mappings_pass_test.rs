@@ -7,11 +7,11 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/DependencyInjection/CompilerPass/RegisterMappingsPassTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterMappingsPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::ErrorKind;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
-use symfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterMappingsPass;
 
 /// `process($container, $managerParamNames)`.
 fn process(container: &mut ContainerBuilder, manager_param_names: &[&str]) -> Result<()> {

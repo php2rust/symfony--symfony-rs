@@ -8,8 +8,8 @@
 use std::fmt;
 use std::sync::{Arc, Once};
 
-use php_value::value::new_object;
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::ArrayAdapter;
 use symfony_cache::cache_warmer::abstract_php_file_cache_warmer::{
     self, ABSTRACT_PHP_FILE_CACHE_WARMER,

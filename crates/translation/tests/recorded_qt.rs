@@ -27,13 +27,13 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_dom::{
+use php2rs_compatibility_tools::dom::{
     Document, LoadOptions, NodeId, XPathError, libxml_use_internal_errors, load_xml, xpath,
 };
-use php_value::Key;
-use php_value::vectors::base64;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_translation::{Error, LoaderInterface, Previous, QtFileLoader};
 use serde_json::Value as Json;
-use symfony_translation::{Error, LoaderInterface, Previous, QtFileLoader};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -150,7 +150,7 @@ fn recorded_qt() -> Result<(), BoxError> {
     // PHP's realpath(), as FileResource computes it (no `\\?\` prefix,
     // `/` separators on Windows)
     let real_base = symfony_finder::fs::realpath(&base).ok_or("realpath")?;
-    let cwd = php2rust_test_support::CurrentDir::enter(&dir)?;
+    let cwd = php2rs_compatibility_tools::test_support::CurrentDir::enter(&dir)?;
 
     let mut failures = Vec::new();
     let mut count = 0;

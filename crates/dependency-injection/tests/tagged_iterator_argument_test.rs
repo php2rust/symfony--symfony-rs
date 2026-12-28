@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/TaggedIteratorArgumentTest.php
 
-use symfony_dependency_injection::argument::IteratorArgument;
+use php2rs_rustfony_dependency_injection::argument::IteratorArgument;
 use symfony_deprecation_contracts::collect;
 
 #[test]

@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::stream::fopen;
-use php_value::{Key, PhpArray, PhpString, Value, json};
+use php2rs_compatibility_tools::value::stream::fopen;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, json};
 use symfony_http_client::Response;
 use symfony_http_client::exception::Exception;
 use symfony_mime::header::{HeaderBody, Headers};
@@ -36,7 +36,8 @@ pub fn truthy(bytes: &[u8]) -> bool {
 /// `(string) $value`, lossy UTF-8 (`''` for a value with no string form).
 #[must_use]
 pub fn text(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_default(|s| s.to_string_lossy().into_owned())
+    php2rs_compatibility_tools::value::ops::to_string(value)
+        .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 /// `$array[$key]`, `null` when it is not set.
@@ -164,7 +165,9 @@ pub fn attachment_body(attachment: &DataPart) -> Result<Vec<u8>> {
 ///
 /// When the body cannot be read.
 pub fn attachment_base64(attachment: &DataPart) -> Result<Value> {
-    Ok(string(php_value::base64::encode(&attachment.get_body()?)))
+    Ok(string(php2rs_compatibility_tools::value::base64::encode(
+        &attachment.get_body()?,
+    )))
 }
 
 /// `'inline' === $attachment->getPreparedHeaders()

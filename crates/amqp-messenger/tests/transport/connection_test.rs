@@ -11,15 +11,15 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::clock::MockClock;
-use php_value::{Key, PhpArray, PhpString, Value};
-use rstest::rstest;
-use symfony_amqp_messenger::ext_amqp::{
+use php2rs_compatibility_tools::value::clock::MockClock;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{
     AMQP_EX_TYPE_DIRECT, AMQP_IMMEDIATE, AMQP_JUST_CONSUME, AMQP_NOPARAM, AmqpChannel,
     AmqpConnection, AmqpEnvelope, AmqpExceptionClass, AmqpExchange, AmqpQueue,
 };
-use symfony_amqp_messenger::lapin_client::LapinConnection;
-use symfony_amqp_messenger::transport::{AmqpStamp, BatchMessage, Connection};
+use php2rs_rustfony_amqp_messenger::lapin_client::LapinConnection;
+use php2rs_rustfony_amqp_messenger::transport::{AmqpStamp, BatchMessage, Connection};
+use rstest::rstest;
 use symfony_console::pcntl::{self, SignalDisposition};
 use symfony_messenger::exception::{Result, Throwable};
 
@@ -38,7 +38,7 @@ const SIGUSR1: i64 = 10;
 const NOW: i64 = 1_766_000_000;
 
 fn clock() -> MockClock {
-    php_value::clock::mock(NOW)
+    php2rs_compatibility_tools::value::clock::mock(NOW)
 }
 
 /// `new Connection($connectionOptions, $exchangeOptions, $queuesOptions)`.
@@ -713,7 +713,7 @@ fn testItReadsThePersistentOptionAsABoolean() {
     let get_calls = |connection: Connection| {
         lock(&calls).clear();
         connection.channel().unwrap();
-        connection.set_last_activity_time(php_value::clock::time() - 3);
+        connection.set_last_activity_time(php2rs_compatibility_tools::value::clock::time() - 3);
         connection.channel().unwrap();
         lock(&calls).clone()
     };
@@ -1327,10 +1327,10 @@ fn testItPublishesImmediatelyWithNegativeDelay() {
 }
 
 fn today() -> String {
-    php_value::datetime::DateTimeImmutable::from_timestamp(
-        php_value::clock::time(),
+    php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
+        php2rs_compatibility_tools::value::clock::time(),
         0,
-        php_value::datetime::date_default_timezone_get(),
+        php2rs_compatibility_tools::value::datetime::date_default_timezone_get(),
     )
     .format("Y-m-d")
 }
@@ -2370,7 +2370,7 @@ fn testItDoesNotReconnectWhileMessageIsInFlightWhenHeartbeatExpires() {
 
     let envelope = connection.get(DEFAULT_EXCHANGE_NAME).unwrap().unwrap();
 
-    connection.set_last_activity_time(php_value::clock::time() - 3);
+    connection.set_last_activity_time(php2rs_compatibility_tools::value::clock::time() - 3);
 
     publish(&connection, "body").unwrap();
     connection.ack(&envelope, DEFAULT_EXCHANGE_NAME).unwrap();
@@ -2418,7 +2418,7 @@ fn testItReconnectsWhenHeartbeatExpiresAfterGettingNoMessage() {
     assert!(connection.get(DEFAULT_EXCHANGE_NAME).unwrap().is_none());
     assert!(connection.get(DEFAULT_EXCHANGE_NAME).unwrap().is_none());
 
-    connection.set_last_activity_time(php_value::clock::time() - 3);
+    connection.set_last_activity_time(php2rs_compatibility_tools::value::clock::time() - 3);
 
     connection.get(DEFAULT_EXCHANGE_NAME).unwrap();
 }

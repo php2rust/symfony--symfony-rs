@@ -8,11 +8,11 @@ use common::builder::{
     custom_node_builder,
 };
 use common::{TestResult, expect_exception};
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::definition::base_node::BASE_NODE;
-use symfony_config::definition::builder::{Builtin, TreeBuilder};
-use symfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
-use symfony_config::{Class, Node};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::base_node::BASE_NODE;
+use php2rs_rustfony_config::definition::builder::{Builtin, TreeBuilder};
+use php2rs_rustfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
+use php2rs_rustfony_config::{Class, Node};
 
 use crate::common;
 
@@ -154,7 +154,7 @@ fn testDefinitionExampleGetsTransferredToNode() -> TestResult {
     Ok(())
 }
 
-fn propagation_tree() -> Result<TreeBuilder, symfony_config::Error> {
+fn propagation_tree() -> Result<TreeBuilder, php2rs_rustfony_config::Error> {
     let builder = TreeBuilder::new("propagation")?;
     builder
         .get_root_node()
@@ -219,7 +219,9 @@ fn testPathSeparatorIsPropagatedToChildren() -> TestResult {
 struct Seen(std::sync::Arc<()>);
 
 impl ConfigurationInterface for Seen {
-    fn get_config_tree_builder(&self) -> Result<TreeBuilder, symfony_config::definition::Error> {
+    fn get_config_tree_builder(
+        &self,
+    ) -> Result<TreeBuilder, php2rs_rustfony_config::definition::Error> {
         let builder = TreeBuilder::new("root")?;
         let seen = self.0.clone();
         builder
@@ -252,7 +254,7 @@ fn a_processed_tree_is_freed() -> TestResult {
 }
 
 /// The attribute `alias_of` of the child "alias".
-fn alias_of(tree: &Node) -> Result<Value, symfony_config::Error> {
+fn alias_of(tree: &Node) -> Result<Value, php2rs_rustfony_config::Error> {
     Ok(child(&tree.get_children()?, "alias").get_attribute(b"alias_of", Value::Null))
 }
 

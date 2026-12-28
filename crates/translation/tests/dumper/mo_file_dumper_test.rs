@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/MoFileDumperTest.php
 
-use php_value::PhpArray;
-use symfony_translation::dumper::MoFileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::dumper::MoFileDumper;
 
 use super::{catalogue_with, format};
 use crate::common::upstream_fixture;

@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::batch_handler::BatchHandlerInterface;
 use crate::exception::Result;
@@ -123,7 +123,8 @@ impl HandlerDescriptor {
         match self.get_option("alias") {
             Value::Null => self.name.clone(),
             alias => {
-                let alias = php_value::ops::to_string(&alias).unwrap_or_default();
+                let alias =
+                    php2rs_compatibility_tools::value::ops::to_string(&alias).unwrap_or_default();
                 format!(
                     "{}@{}",
                     self.name,

@@ -15,10 +15,24 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::serialize::serialize;
-use php_value::stream::fopen;
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::stream::fopen;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult};
+use php2rs_rustfony_http_kernel::data_collector::request_data_collector::{
+    ClosureSource, Source, SourceReflector,
+};
+use php2rs_rustfony_http_kernel::data_collector::{
+    DataCollectorInterface, LateDataCollectorInterface, RequestDataCollector,
+};
+use php2rs_rustfony_http_kernel::event::{ControllerEvent, ResponseEvent};
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use php2rs_rustfony_http_kernel::profiler::collector::collector;
+use php2rs_rustfony_http_kernel::profiler::{Find, ProfileRef, Profiler, ProfilerStorageInterface};
+use php2rs_rustfony_http_kernel::profiler_listener::ProfilerListener;
+use php2rs_rustfony_http_kernel::session_listener::SessionListener;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, Listener,
@@ -30,20 +44,6 @@ use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
-use symfony_http_kernel::controller::{Controller, ControllerResult};
-use symfony_http_kernel::data_collector::request_data_collector::{
-    ClosureSource, Source, SourceReflector,
-};
-use symfony_http_kernel::data_collector::{
-    DataCollectorInterface, LateDataCollectorInterface, RequestDataCollector,
-};
-use symfony_http_kernel::event::{ControllerEvent, ResponseEvent};
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_http_kernel::profiler::collector::collector;
-use symfony_http_kernel::profiler::{Find, ProfileRef, Profiler, ProfilerStorageInterface};
-use symfony_http_kernel::profiler_listener::ProfilerListener;
-use symfony_http_kernel::session_listener::SessionListener;
 use symfony_var_dumper::Data;
 
 use crate::event_fixtures::kernel;
@@ -254,15 +254,17 @@ fn response() -> Response {
         "bar",
         "foo",
         // new \DateTimeImmutable('@946684800')
-        Expire::DateTime(php_value::datetime::DateTimeImmutable::from_fields(
-            php_value::datetime::Fields {
-                year: 2000,
-                month: 1,
-                day: 1,
-                ..php_value::datetime::Fields::default()
-            },
-            php_value::datetime::TimeZone::identifier("UTC").unwrap(),
-        )),
+        Expire::DateTime(
+            php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_fields(
+                php2rs_compatibility_tools::value::datetime::Fields {
+                    year: 2000,
+                    month: 1,
+                    day: 1,
+                    ..php2rs_compatibility_tools::value::datetime::Fields::default()
+                },
+                php2rs_compatibility_tools::value::datetime::TimeZone::identifier("UTC").unwrap(),
+            ),
+        ),
         "/",
         None,
     ));
@@ -964,7 +966,7 @@ fn testCurlCommandIsComputedForTheRequestOfEachProfile(mut response: Response) {
 /// `serialize($c)`, without the class.
 fn serialized(c: &RequestDataCollector) -> String {
     String::from_utf8_lossy(&serialize(&Value::Array(
-        symfony_http_kernel::profiler::ProfiledCollector::serialize(c),
+        php2rs_rustfony_http_kernel::profiler::ProfiledCollector::serialize(c),
     )))
     .into_owned()
 }
@@ -974,7 +976,7 @@ fn restored(c: &RequestDataCollector) -> RequestDataCollector {
     let mut restored = RequestDataCollector::default();
     restored
         .base
-        .unserialize(&symfony_http_kernel::profiler::ProfiledCollector::serialize(c));
+        .unserialize(&php2rs_rustfony_http_kernel::profiler::ProfiledCollector::serialize(c));
     restored
 }
 

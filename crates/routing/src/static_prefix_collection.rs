@@ -18,7 +18,7 @@
 //!
 //! [`CompiledUrlMatcherDumper`]: crate::compiled_url_matcher_dumper::CompiledUrlMatcherDumper
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::route::Route;
 use crate::route_collection::RouteCollection;

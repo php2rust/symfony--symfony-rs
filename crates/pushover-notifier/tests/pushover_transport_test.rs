@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_pushover_notifier::PushoverTransport;
 use rstest::rstest;
 use symfony_notifier::message::{PushMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
@@ -13,7 +14,6 @@ use symfony_notifier::test::messages::{chat, dummy, push};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, http_build_query, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_pushover_notifier::PushoverTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> PushoverTransport {
     PushoverTransport::new(

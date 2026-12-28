@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CurrencyTest.php
 
-use symfony_validator::constraints::currency::Currency;
+use php2rs_rustfony_validator::constraints::currency::Currency;
 
 use crate::common::message_constraint_attributes;
 

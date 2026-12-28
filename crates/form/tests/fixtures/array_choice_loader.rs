@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::choice_list::loader::CallbackChoiceLoader;
-use symfony_form::choice_list::loader::callback_choice_loader::returning;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::choice_list::loader::CallbackChoiceLoader;
+use php2rs_rustfony_form::choice_list::loader::callback_choice_loader::returning;
 
 /// `new ArrayChoiceLoader($choices)`.
 pub fn array_choice_loader(choices: PhpArray) -> Arc<CallbackChoiceLoader> {

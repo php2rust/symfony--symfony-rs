@@ -1,7 +1,7 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/MicrosoftTeamsTransportFactoryTest.php
 
+use php2rs_rustfony_microsoft_teams_notifier::MicrosoftTeamsTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_microsoft_teams_notifier::MicrosoftTeamsTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

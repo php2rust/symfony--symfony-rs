@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/PackageUpdateInfoTest.php
 
-use symfony_asset_mapper::import_map::PackageUpdateInfo;
+use php2rs_rustfony_asset_mapper::import_map::PackageUpdateInfo;
 
 fn bytes(text: Option<&str>) -> Option<&[u8]> {
     text.map(str::as_bytes)

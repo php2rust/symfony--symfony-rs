@@ -1,0 +1,16 @@
+[package]
+name = "symfony-sendgrid-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-sendgrid-mailer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-sendgrid-mailer/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-sendgrid-mailer = { path = "../../crates/sendgrid-mailer" }
+
+[lints]
+workspace = true

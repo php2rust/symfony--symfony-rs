@@ -7,7 +7,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::compound_limiter::CompoundLimiter;
 use crate::limiter_interface::LimiterInterface;

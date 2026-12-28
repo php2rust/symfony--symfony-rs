@@ -493,7 +493,7 @@ impl CallResolver {
                 let mut finder = symfony_finder::Finder::new();
                 finder.files().name("*.php");
                 if finder
-                    .r#in(php_value::path::from_path(path).as_slice())
+                    .r#in(php2rs_compatibility_tools::value::path::from_path(path).as_slice())
                     .is_err()
                 {
                     continue;
@@ -501,11 +501,9 @@ impl CallResolver {
                 let Ok(found) = finder.get_iterator() else {
                     continue;
                 };
-                files.extend(
-                    found
-                        .filter_map(Result::ok)
-                        .filter_map(|file| php_value::path::to_path(file.get_pathname())),
-                );
+                files.extend(found.filter_map(Result::ok).filter_map(|file| {
+                    php2rs_compatibility_tools::value::path::to_path(file.get_pathname())
+                }));
             }
             let mut index: HashMap<Vec<u8>, Vec<PathBuf>> = HashMap::new();
             for file in files {

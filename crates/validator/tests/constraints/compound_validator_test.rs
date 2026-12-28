@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraints::compound::CompoundValidator;
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::compound::CompoundValidator;
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::fixtures::dummy_compound_constraint;
 

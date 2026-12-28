@@ -10,8 +10,8 @@
 
 use std::sync::{PoisonError, RwLock};
 
-use php_value::numeric::is_numeric;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_yaml::{Flags, Parser};
 
 use crate::constraints::group_sequence::GroupSequence;

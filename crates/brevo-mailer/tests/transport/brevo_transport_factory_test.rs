@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use psr_log::NullLogger;
-use rstest::rstest;
-use symfony_brevo_mailer::transport::{
+use php2rs_rustfony_brevo_mailer::transport::{
     BrevoApiTransport, BrevoSmtpTransport, BrevoTransportFactory,
 };
+use psr_log::NullLogger;
+use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,

@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Composite.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::ConstraintRef;
 use crate::constraint::ConstraintBase;
@@ -181,12 +181,12 @@ pub fn add_implicit_group_name(base: &ConstraintBase, nested: &[ConstraintRef], 
 
 /// A list of constraints as the PHP array a composite option holds.
 pub fn to_value(constraints: &[ConstraintRef]) -> Value {
-    Value::Array(php_value::PhpArray::list(constraints.iter().map(
-        |constraint| {
-            let object: php_value::Object = constraint.clone();
+    Value::Array(php2rs_compatibility_tools::value::PhpArray::list(
+        constraints.iter().map(|constraint| {
+            let object: php2rs_compatibility_tools::value::Object = constraint.clone();
             Value::Object(object)
-        },
-    )))
+        }),
+    ))
 }
 
 /// `'['.$key.']'`'s key: an array key as a string.

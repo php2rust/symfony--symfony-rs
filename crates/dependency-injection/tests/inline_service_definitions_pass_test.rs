@@ -11,15 +11,15 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use php2rs_rustfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CompilerPassInterface, InlineServiceDefinitionsPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
 

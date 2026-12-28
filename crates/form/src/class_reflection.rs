@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Type};
-use php_value::{Object, PhpArray};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Type};
+use php2rs_compatibility_tools::value::{Object, PhpArray};
 use symfony_type_info::class_table;
 
 /// A reflected class: its description, with what [`ClassInfo`] does not

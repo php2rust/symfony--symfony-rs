@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_security_bundle::event_listener::VoteListener;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_bundle::event_listener::VoteListener;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authorization::voter::voter_interface::{

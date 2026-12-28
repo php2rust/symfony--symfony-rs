@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_validator::Error;
 use symfony_validator::exception::Class;
 use symfony_validator::mapping::MetadataRef;

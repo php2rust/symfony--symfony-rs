@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Encoder/JsonDecodeTest.php
 
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, JsonDecode, JsonEncoder};
 use rstest::rstest;
-use symfony_serializer::encoder::{DecoderInterface, JsonDecode, JsonEncoder};
 
 use super::array;
 

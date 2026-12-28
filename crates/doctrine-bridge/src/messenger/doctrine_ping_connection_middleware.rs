@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_dbal::Exception as DbalException;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable};

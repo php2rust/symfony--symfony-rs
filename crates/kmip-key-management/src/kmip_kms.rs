@@ -7,8 +7,8 @@
 use std::str;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown};
 use symfony_key_management::crypto::random_bytes;
 use symfony_key_management::exception::{
     FRAME_TOO_LARGE, Result, decryption_failed, invalid_argument, key_not_found,

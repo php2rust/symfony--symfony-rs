@@ -18,7 +18,7 @@ symfony_notifier::array_builder! {
 }
 
 impl super::DiscordEmbedInterface for DiscordEmbed {
-    fn to_array(&self) -> php_value::PhpArray {
+    fn to_array(&self) -> php2rs_compatibility_tools::value::PhpArray {
         self.array()
     }
 }
@@ -26,35 +26,50 @@ impl super::DiscordEmbedInterface for DiscordEmbed {
 impl DiscordEmbed {
     /// `timestamp($timestamp)`: the date as `DateTimeInterface::ISO8601`.
     #[must_use]
-    pub fn timestamp(self, timestamp: &php_value::datetime::DateTimeImmutable) -> Self {
+    pub fn timestamp(
+        self,
+        timestamp: &php2rs_compatibility_tools::value::datetime::DateTimeImmutable,
+    ) -> Self {
         self.set(
             "timestamp",
-            php_value::Value::from(timestamp.format("Y-m-d\\TH:i:sO")),
+            php2rs_compatibility_tools::value::Value::from(timestamp.format("Y-m-d\\TH:i:sO")),
         )
     }
 
     /// `footer($footer)`.
     #[must_use]
     pub fn footer(self, footer: &super::DiscordFooterEmbedObject) -> Self {
-        self.set("footer", php_value::Value::Array(footer.array()))
+        self.set(
+            "footer",
+            php2rs_compatibility_tools::value::Value::Array(footer.array()),
+        )
     }
 
     /// `thumbnail($thumbnail)`.
     #[must_use]
     pub fn thumbnail(self, thumbnail: &super::DiscordMediaEmbedObject) -> Self {
-        self.set("thumbnail", php_value::Value::Array(thumbnail.array()))
+        self.set(
+            "thumbnail",
+            php2rs_compatibility_tools::value::Value::Array(thumbnail.array()),
+        )
     }
 
     /// `image($image)`.
     #[must_use]
     pub fn image(self, image: &super::DiscordMediaEmbedObject) -> Self {
-        self.set("image", php_value::Value::Array(image.array()))
+        self.set(
+            "image",
+            php2rs_compatibility_tools::value::Value::Array(image.array()),
+        )
     }
 
     /// `author($author)`.
     #[must_use]
     pub fn author(self, author: &super::DiscordAuthorEmbedObject) -> Self {
-        self.set("author", php_value::Value::Array(author.array()))
+        self.set(
+            "author",
+            php2rs_compatibility_tools::value::Value::Array(author.array()),
+        )
     }
 
     /// `addField($field)`.
@@ -63,20 +78,24 @@ impl DiscordEmbed {
         push(
             self.options_mut(),
             "fields",
-            php_value::Value::Array(field.array()),
+            php2rs_compatibility_tools::value::Value::Array(field.array()),
         );
         self
     }
 }
 
 /// `$options[$key][] = $value` (`$options[$key]` starts as `[]`).
-pub(crate) fn push(options: &mut php_value::PhpArray, key: &str, value: php_value::Value) {
-    let key = php_value::Key::from(key);
+pub(crate) fn push(
+    options: &mut php2rs_compatibility_tools::value::PhpArray,
+    key: &str,
+    value: php2rs_compatibility_tools::value::Value,
+) {
+    let key = php2rs_compatibility_tools::value::Key::from(key);
     let mut list = match options.get(&key) {
-        Some(php_value::Value::Array(list)) => list.clone(),
-        _ => php_value::PhpArray::new(),
+        Some(php2rs_compatibility_tools::value::Value::Array(list)) => list.clone(),
+        _ => php2rs_compatibility_tools::value::PhpArray::new(),
     };
     // Appending to a PHP array fails only past the last integer key.
     let _ = list.push(value);
-    options.insert(key, php_value::Value::Array(list));
+    options.insert(key, php2rs_compatibility_tools::value::Value::Array(list));
 }

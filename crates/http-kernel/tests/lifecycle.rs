@@ -13,7 +13,7 @@ use axum::body::{Body, to_bytes};
 use axum::extract::Request;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use symfony_http_kernel::{
+use php2rs_rustfony_http_kernel::{
     ControllerEvent, Exception, ExceptionEvent, Kernel, Listener, RequestEvent, ResponseEvent,
 };
 

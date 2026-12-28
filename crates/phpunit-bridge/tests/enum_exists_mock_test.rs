@@ -7,7 +7,9 @@
 
 use std::sync::Once;
 
-use symfony_phpunit_bridge::class_exists_mock::{class_exists, enum_exists, with_mocked_enums};
+use php2rs_rustfony_phpunit_bridge::class_exists_mock::{
+    class_exists, enum_exists, with_mocked_enums,
+};
 
 const EXISTING_ENUM: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\Fixtures\\ExistingEnum";
 const EXISTING_ENUM_REAL: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\Fixtures\\ExistingEnumReal";

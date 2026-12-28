@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier Block/SlackPlainTextInputBlock.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::Result;
 
 use super::{SlackBlockInterface, length_exception, options_to_array, typed};

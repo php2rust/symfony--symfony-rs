@@ -7,17 +7,17 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_di_emitter::build_support::watched_paths;
+use php2rs_rustfony_di_emitter::{
+    DumperParameters, Error, Graph, Location, RuntimeConfig, compile_container,
+};
 use symfony_config::resource::FileResource;
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
 use symfony_dependency_injection::container_builder::Resource;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_di_emitter::build_support::watched_paths;
-use symfony_di_emitter::{
-    DumperParameters, Error, Graph, Location, RuntimeConfig, compile_container,
-};
 
 /// A compiled container with public services `a` (class `A`) and `b`
 /// (class `B`), changed by `edit` after compilation.
@@ -42,7 +42,7 @@ fn a_lazy_service_tagged_proxy_without_an_interface_is_refused() {
         cb.get_definition("a")
             .unwrap()
             .set_lazy(true)
-            .add_tag("proxy", php_value::PhpArray::new());
+            .add_tag("proxy", php2rs_compatibility_tools::value::PhpArray::new());
     });
     assert_eq!(
         e.message,
@@ -57,7 +57,9 @@ fn an_env_parameter_inside_an_array_is_refused() {
     cb.register("a", Some("A")).unwrap().set_public(true);
     cb.set_parameter(
         "list",
-        Value::Array(php_value::PhpArray::list([Value::from("%env(FOO)%")])),
+        Value::Array(php2rs_compatibility_tools::value::PhpArray::list([
+            Value::from("%env(FOO)%"),
+        ])),
     )
     .unwrap();
     cb.compile(false).unwrap();
@@ -84,16 +86,18 @@ fn closures_iterators_locators_lazy_services_and_env_parameters_are_compiled() {
         .set_public(true)
         .add_argument(ServiceClosureArgument::new(Value::from(Reference::new("b"))).to_value())
         .add_argument(
-            IteratorArgument::new(php_value::PhpArray::list([Value::from(Reference::new(
-                "b",
-            ))]))
+            IteratorArgument::new(php2rs_compatibility_tools::value::PhpArray::list([
+                Value::from(Reference::new("b")),
+            ]))
             .to_value(),
         )
         .add_argument(
-            ServiceLocatorArgument::new(php_value::PhpArray::from_iter([(
-                php_value::Key::from("b"),
-                Value::from(Reference::new("b")),
-            )]))
+            ServiceLocatorArgument::new(php2rs_compatibility_tools::value::PhpArray::from_iter([
+                (
+                    php2rs_compatibility_tools::value::Key::from("b"),
+                    Value::from(Reference::new("b")),
+                ),
+            ]))
             .to_value(),
         );
     cb.set_parameter("name", Value::from("%env(NAME)%"))
@@ -114,9 +118,10 @@ fn closures_iterators_locators_lazy_services_and_env_parameters_are_compiled() {
 #[test]
 fn a_service_tracked_for_reset_is_refused() {
     let e = refusal(|cb| {
-        cb.get_definition("a")
-            .unwrap()
-            .add_tag("container.tracked_for_reset", php_value::PhpArray::new());
+        cb.get_definition("a").unwrap().add_tag(
+            "container.tracked_for_reset",
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        );
     });
     assert_eq!(
         e.message,

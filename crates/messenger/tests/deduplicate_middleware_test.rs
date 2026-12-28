@@ -6,25 +6,25 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{ExceptionClass, MessengerException, Throwable, thrown};
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::middleware::{
+    DeduplicateMiddleware, HandleMessageMiddleware, Middleware, MiddlewareInterface,
+    SendMessageMiddleware, StackInterface, StackMiddleware,
+};
+use php2rs_rustfony_messenger::stamp::{
+    DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 use rstest::rstest;
 use symfony_lock::exception::Result as LockResult;
 use symfony_lock::persisting_store_interface::PersistingStoreInterface;
 use symfony_lock::store::{FlockStore, InMemoryStore, SemaphoreStore};
 use symfony_lock::{Exception as LockException, Key, LockFactory, LockInterface as _, Store};
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable, thrown};
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::middleware::{
-    DeduplicateMiddleware, HandleMessageMiddleware, Middleware, MiddlewareInterface,
-    SendMessageMiddleware, StackInterface, StackMiddleware,
-};
-use symfony_messenger::stamp::{
-    DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::support::{CallbackMiddleware, DUMMY_MESSAGE, dummy_message, get_stack_mock};
 
@@ -164,9 +164,9 @@ fn testDeduplicateMiddlewareIgnoreIfMessageIsNotLockable() {
     let envelope = Envelope::new(message, vec![]);
 
     let store = Arc::new(MockStore::default());
-    let decorator = symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(
-        Arc::clone(&store) as Store,
-    ));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(Arc::clone(&store) as Store),
+    );
 
     handle(&decorator, envelope, true);
     assert_eq!(0, store.total());
@@ -177,8 +177,9 @@ fn testDeduplicateMiddlewareIfMessageHasKey() {
     let _serialized = serialized();
     let envelope = dedup_envelope();
 
-    let decorator =
-        symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(store()));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(store()),
+    );
 
     let envelope = handle(&decorator, envelope, true);
     assert!(envelope.last(DeduplicateStamp::CLASS).is_some());
@@ -197,8 +198,9 @@ fn testDeduplicateMiddlewareIfMessageHasKey() {
 #[test]
 fn testDeduplicateMiddlewareIfTheSameEnvelopeIsDispatchedTwice() {
     let _serialized = serialized();
-    let decorator =
-        symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(store()));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(store()),
+    );
     let envelope = dedup_envelope();
 
     let sent = handle(&decorator, envelope.clone(), true);
@@ -210,8 +212,9 @@ fn testDeduplicateMiddlewareIfTheSameEnvelopeIsDispatchedTwice() {
 #[test]
 fn testLockIsNotReleasedWhenHandlerThrows() {
     let _serialized = serialized();
-    let decorator =
-        symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(store()));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(store()),
+    );
 
     // Enqueue step: acquires the lock.
     let enqueue = dedup_envelope();
@@ -243,8 +246,9 @@ fn testLockIsNotReleasedWhenHandlerThrows() {
 #[test]
 fn testLockIsReleasedWhenTheMessageCannotBeSent() {
     let _serialized = serialized();
-    let decorator =
-        symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(store()));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(store()),
+    );
 
     let failed = dedup_envelope();
 
@@ -269,9 +273,9 @@ fn testSendExceptionIsKeptWhenTheLockCannotBeReleased() {
         MockStore::default().on("exists", || Err(LockException::runtime("Store is down."))),
     );
 
-    let decorator = symfony_messenger::middleware::DeduplicateMiddleware::new(LockFactory::new(
-        Arc::clone(&store) as Store,
-    ));
+    let decorator = php2rs_rustfony_messenger::middleware::DeduplicateMiddleware::new(
+        LockFactory::new(Arc::clone(&store) as Store),
+    );
     let envelope = dedup_envelope();
 
     let exception: Throwable =

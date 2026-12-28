@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Render/PositionTrackerTest.php
 
-use symfony_tui::render::{PositionTracker, WidgetRect};
-use symfony_tui::widget::{ContainerWidget, TextWidget, WidgetRef};
+use php2rs_rustfony_tui::render::{PositionTracker, WidgetRect};
+use php2rs_rustfony_tui::widget::{ContainerWidget, TextWidget, WidgetRef};
 
 // ---------------------------------------------------------------
 // Widget position tracking

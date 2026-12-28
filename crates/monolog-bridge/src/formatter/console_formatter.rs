@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use monolog::formatter::FormatterInterface;
 use monolog::{Level, LogRecord};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_var_dumper::{
     CliDumper, ClonerInterface, Data, DataDumperInterface, Output, VarCloner, caster,

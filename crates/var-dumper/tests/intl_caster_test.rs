@@ -10,7 +10,6 @@
 
 use std::fmt::Write as _;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Object, Value};
 use php2rs_rustfony_var_dumper::intl_objects::{
     IntlCalendarObject, IntlDateFormatterObject, IntlTimeZoneObject, MessageFormatterObject,
@@ -28,7 +27,7 @@ fn get_dump(value: &Value) -> String {
     String::from_utf8_lossy(&dump).into_owned()
 }
 
-fn object(value: impl php_value::PhpObject) -> Value {
+fn object(value: impl php2rs_compatibility_tools::value::PhpObject) -> Value {
     Value::Object(std::sync::Arc::new(value))
 }
 
@@ -43,7 +42,8 @@ fn call(c: &Value, method: &str, arguments: &[Value]) -> Value {
 
 /// `"$value"`: PHP's string interpolation.
 fn s(value: &Value) -> String {
-    String::from_utf8_lossy(&php_value::ops::to_string(value).unwrap()).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::ops::to_string(value).unwrap())
+        .into_owned()
 }
 
 /// `$c->$method()` interpolated.
@@ -75,7 +75,10 @@ fn testCastNumberFormatter() {
     let text_attribute = |n: i64| s(&call(&var, "getTextAttribute", &[Value::Int(n)]));
     let symbol = |n: i64| s(&call(&var, "getSymbol", &[Value::Int(n)]));
     // number_format($var->getAttribute(\NumberFormatter::ROUNDING_INCREMENT), 1)
-    let rounding_increment = format!("{:.1}", php_value::ops::to_float(&attribute(12)));
+    let rounding_increment = format!(
+        "{:.1}",
+        php2rs_compatibility_tools::value::ops::to_float(&attribute(12))
+    );
     let attributes = [
         ("PARSE_INT_ONLY", s(&attribute(0))),
         ("GROUPING_USED", s(&attribute(1))),

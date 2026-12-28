@@ -15,10 +15,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
+use php2rs_rustfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
+use php2rs_rustfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 use symfony_dependency_injection::argument::lazy_closure::LazyClosure;
 use symfony_dependency_injection::argument::{RewindableGenerator, ServiceClosureArgument};
 use symfony_dependency_injection::attribute::autowire;
@@ -34,9 +37,6 @@ use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
-use symfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
-use symfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
-use symfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 
 const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\";
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";

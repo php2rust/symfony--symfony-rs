@@ -12,8 +12,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::Object;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, Result};
 
@@ -314,7 +314,9 @@ fn new_apcu_adapter(arguments: &PhpArray) -> Result<Value> {
     let adapter = ApcuAdapter::create(
         &string_argument(arguments, 0, "namespace", b""),
         int_argument(arguments, 1, "defaultLifetime"),
-        version.as_ref().map(php_value::PhpString::as_bytes),
+        version
+            .as_ref()
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes),
         marshaller(arguments, 3),
     )
     .map_err(|e| error(&e))?;
@@ -479,7 +481,7 @@ mod mongodb {
         };
         let text = |name: &str| {
             given
-                .get(&php_value::Key::from(name))
+                .get(&php2rs_compatibility_tools::value::Key::from(name))
                 .filter(|value| !value.is_null())
                 .and_then(Value::to_php_string)
                 .map(|value| value.to_string_lossy().into_owned())

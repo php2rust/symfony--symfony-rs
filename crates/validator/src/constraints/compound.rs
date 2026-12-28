@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Compound.php Constraints/CompoundValidator.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase, DEFAULT_GROUP, constraints_eq};
@@ -125,7 +125,7 @@ impl ClassName for Compound {
     const NAME: &'static str = Self::CLASS;
 }
 
-impl php_value::PhpObject for Compound {
+impl php2rs_compatibility_tools::value::PhpObject for Compound {
     fn class(&self) -> &str {
         &self.class
     }

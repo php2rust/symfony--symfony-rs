@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 use symfony_error_handler::error_renderer::ErrorRendererInterface;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_error_handler::{Error, FlattenException, Throwable};

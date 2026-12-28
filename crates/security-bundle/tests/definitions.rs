@@ -3,12 +3,12 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
 
 /// `InvalidConfigurationException::class`.
 pub(crate) const INVALID_CONFIGURATION_EXCEPTION: &str =

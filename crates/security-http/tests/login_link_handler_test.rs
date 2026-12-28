@@ -7,10 +7,18 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::clock::time;
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::url::{http_build_query, rawurlencode};
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::url::{http_build_query, rawurlencode};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_security_http::login_link::exception::{
+    EXPIRED_LOGIN_LINK_EXCEPTION, INVALID_LOGIN_LINK_EXCEPTION,
+};
+use php2rs_rustfony_security_http::login_link::{
+    LoginLinkHandler, LoginLinkHandlerInterface, LoginLinkOptions, LoginLinkUrlGenerator,
+};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use rstest::{fixture, rstest};
 use symfony_cache::array_adapter::ArrayAdapter;
@@ -27,12 +35,6 @@ use symfony_security_core::exception::Class;
 use symfony_security_core::signature::{ExpiredSignatureStorage, SignatureHasher};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{UserInterface, UserRef};
-use symfony_security_http::login_link::exception::{
-    EXPIRED_LOGIN_LINK_EXCEPTION, INVALID_LOGIN_LINK_EXCEPTION,
-};
-use symfony_security_http::login_link::{
-    LoginLinkHandler, LoginLinkHandlerInterface, LoginLinkOptions, LoginLinkUrlGenerator,
-};
 
 const TEST_USER: &str =
     "Symfony\\Component\\Security\\Http\\Tests\\LoginLink\\TestLoginLinkHandlerUser";
@@ -338,7 +340,11 @@ fn assert_generated(router: &MockRouter, lifetime: i64, extra_fields: &[(&str, &
     let generated = router.generated.lock().unwrap();
     assert_eq!(generated.len(), 1, "generate() must be called once");
     let (name, parameters, reference_type) = &generated[0];
-    let get = |key: &str| parameters.get(&php_value::Key::from(key)).cloned();
+    let get = |key: &str| {
+        parameters
+            .get(&php2rs_compatibility_tools::value::Key::from(key))
+            .cloned()
+    };
     let expires = match get("expires") {
         Some(Value::Int(expires)) => expires,
         other => panic!("no expires: {other:?}"),
@@ -895,7 +901,7 @@ fn testCreateLoginLinkRejectsReservedAndMalformedParameterNames(
 fn testCreateLoginLinkRejectsAnUnstringableParameterValue(case: Case) {
     assert_not_created(
         &case,
-        &php_array!["ref" => php_value::object::StdClass::object(PhpArray::new())],
+        &php_array!["ref" => php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())],
         "Login link parameter \"ref\" must be a scalar or a stringable object, \"stdClass\" given.",
     );
 }

@@ -19,7 +19,6 @@
 //!
 //! Upstream: symfony/filesystem Path.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::path::is_separator;
 
 use crate::{Class, Error, php};
@@ -345,7 +344,7 @@ impl Path {
         if path.is_empty() {
             return Vec::new();
         }
-        let name = php_value::path::basename(path);
+        let name = php2rs_compatibility_tools::value::path::basename(path);
         if let Some(extension) = extension {
             // an extension without its dot follows a dot
             let name = match name.strip_suffix(extension) {
@@ -373,7 +372,7 @@ impl Path {
         if path.is_empty() {
             return Vec::new();
         }
-        let extension = php_value::path::pathinfo_extension(path);
+        let extension = php2rs_compatibility_tools::value::path::pathinfo_extension(path);
         if force_lower_case {
             to_lower(extension)
         } else {
@@ -482,7 +481,7 @@ impl Path {
                 if with_slash.starts_with(&prefix) {
                     break;
                 }
-                base_path = php_value::path::dirname(&base_path);
+                base_path = php2rs_compatibility_tools::value::path::dirname(&base_path);
             }
         }
         let mut out = bp_root;

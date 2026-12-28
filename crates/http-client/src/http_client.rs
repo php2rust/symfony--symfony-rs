@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/http-client HttpClient.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::exception::Result;
 use crate::native_http_client::NativeHttpClient;

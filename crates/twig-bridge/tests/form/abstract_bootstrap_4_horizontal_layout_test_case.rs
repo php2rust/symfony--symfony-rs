@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap4HorizontalLayoutTestCase.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::form_error::FormError;
 use symfony_translation::translatable_message::TranslatableMessage;
 

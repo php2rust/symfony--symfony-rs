@@ -30,8 +30,8 @@
 
 use std::{fs, io};
 
-use php_value::path::{dirname, realpath, to_path};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::path::{dirname, realpath, to_path};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::{Exception, deep_clone, legacy_hydrate};
 
@@ -432,7 +432,7 @@ impl<'a> Parser<'a> {
                     self.pos = start;
                     return Err(self.error("`.` joins string literals only"));
                 };
-                value = Value::from(php_value::PhpString::from(
+                value = Value::from(php2rs_compatibility_tools::value::PhpString::from(
                     [a.as_bytes(), b.as_bytes()].concat(),
                 ));
                 continue;
@@ -581,7 +581,11 @@ impl<'a> Parser<'a> {
         while let Some(c) = self.peek() {
             self.pos += 1;
             match c {
-                b'\'' => return Ok(Value::from(php_value::PhpString::from(out))),
+                b'\'' => {
+                    return Ok(Value::from(
+                        php2rs_compatibility_tools::value::PhpString::from(out),
+                    ));
+                }
                 b'\\' if matches!(self.peek(), Some(b'\'' | b'\\')) => {
                     out.push(self.src[self.pos]);
                     self.pos += 1;
@@ -604,7 +608,9 @@ impl<'a> Parser<'a> {
             match c {
                 b'"' => {
                     self.pos += 1;
-                    return Ok(Value::from(php_value::PhpString::from(out)));
+                    return Ok(Value::from(
+                        php2rs_compatibility_tools::value::PhpString::from(out),
+                    ));
                 }
                 b'$' if self.src.get(self.pos + 1).is_some_and(|&n| {
                     n == b'{' || n.is_ascii_alphabetic() || n == b'_' || n >= 0x80

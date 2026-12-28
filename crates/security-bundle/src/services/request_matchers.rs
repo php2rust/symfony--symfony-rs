@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request_matcher::attributes_request_matcher::AttributesRequestMatcher;
@@ -166,9 +166,9 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             )))
         }),
         ("PortRequestMatcher", |a| {
-            Arc::new(PortRequestMatcher::new(php_value::ops::to_int(&first(
-                a, "port",
-            ))))
+            Arc::new(PortRequestMatcher::new(
+                php2rs_compatibility_tools::value::ops::to_int(&first(a, "port")),
+            ))
         }),
         ("SchemeRequestMatcher", |a| {
             Arc::new(SchemeRequestMatcher::new(strings(&first(a, "scheme"))))

@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{Throwable, class_of};

@@ -14,10 +14,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::url::rawurlencode;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::compiler::Compiler;
 use crate::constant_function_provider::{self, not_an_enum_case};
@@ -204,7 +204,11 @@ impl ExpressionLanguage {
         expression: impl Into<ExpressionInput>,
         values: &PhpArray,
     ) -> Result<Value, Error> {
-        let names = PhpArray::list(values.keys().map(php_value::Key::to_value));
+        let names = PhpArray::list(
+            values
+                .keys()
+                .map(php2rs_compatibility_tools::value::Key::to_value),
+        );
         self.parse(expression, &names, 0)?
             .nodes()
             .evaluate(&self.functions, values)
@@ -222,7 +226,7 @@ impl ExpressionLanguage {
             ExpressionInput::Source(source) => source,
         };
 
-        let mut sorted: Vec<(php_value::Key, Value)> =
+        let mut sorted: Vec<(php2rs_compatibility_tools::value::Key, Value)> =
             names.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         // asort(): by value, stable
         let mut failure = None;
@@ -241,8 +245,10 @@ impl ExpressionLanguage {
         for (key, name) in &sorted {
             let name_text = php::to_string(name)?;
             items.push(match key {
-                php_value::Key::Int(_) => name_text.as_bytes().to_vec(),
-                php_value::Key::Str(k) => [k.as_bytes(), b":", name_text.as_bytes()].concat(),
+                php2rs_compatibility_tools::value::Key::Int(_) => name_text.as_bytes().to_vec(),
+                php2rs_compatibility_tools::value::Key::Str(k) => {
+                    [k.as_bytes(), b":", name_text.as_bytes()].concat()
+                }
             });
             sorted_names.insert(key.clone(), name.clone());
         }

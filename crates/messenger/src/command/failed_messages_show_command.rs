@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::numeric::int_cast;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

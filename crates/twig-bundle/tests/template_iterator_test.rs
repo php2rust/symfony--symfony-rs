@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
-use symfony_twig_bundle::TemplateIterator;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_twig_bundle::TemplateIterator;
 
 /// `__DIR__`: upstream's `Tests`, `None` when `upstream/` is not fetched.
 fn dir() -> Option<String> {
@@ -93,7 +93,7 @@ fn create_kernel_mock(dir: &str) -> Value {
 }
 
 fn foo_paths(dir: &str) -> PhpArray {
-    php_value::php_array![format!("{dir}/Fixtures/templates/Foo") => "Foo"]
+    php2rs_compatibility_tools::value::php_array![format!("{dir}/Fixtures/templates/Foo") => "Foo"]
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn form_themes(dir: &str, with_path: bool) -> TemplateIterator {
     let path = format!("{dir}/Fixtures/templates/FormThemes/Form");
     TemplateIterator::new(
         kernel(Vec::new()),
-        php_value::php_array![path.as_str() => Value::Null],
+        php2rs_compatibility_tools::value::php_array![path.as_str() => Value::Null],
         Some(format!("{dir}/Fixtures/templates/FormThemes/templates")),
         Vec::new(),
         with_path.then_some(path),
@@ -243,26 +243,28 @@ fn testGetIteratorListsAllFormThemesWithoutFormThemesPath() {
 fn the_registry_constructs_it_and_php_calls_get_iterator() {
     let Some(dir) = dir() else { return };
     let mut registry = symfony_dependency_injection::class_metadata::ClassRegistry::new();
-    symfony_twig_bundle::register_classes(&mut registry);
+    php2rs_rustfony_twig_bundle::register_classes(&mut registry);
     let class = registry
-        .class(symfony_twig_bundle::TEMPLATE_ITERATOR)
+        .class(php2rs_rustfony_twig_bundle::TEMPLATE_ITERATOR)
         .unwrap();
     let iterator = class
         .constructor
         .as_ref()
         .unwrap()
-        .call(&php_value::php_array![
+        .call(&php2rs_compatibility_tools::value::php_array![
             create_kernel_mock(&dir),
             Value::Array(foo_paths(&dir)),
             Value::Null,
-            php_value::php_array!["*.js"],
+            php2rs_compatibility_tools::value::php_array!["*.js"],
         ])
         .unwrap();
     let Value::Object(object) = iterator else {
         panic!("not an object")
     };
     assert_eq!(
-        Value::Array(php_value::php_array!["@Foo/not-twig.js"]),
+        Value::Array(php2rs_compatibility_tools::value::php_array![
+            "@Foo/not-twig.js"
+        ]),
         object.call_method("getIterator", &[]).unwrap().unwrap()
     );
 }

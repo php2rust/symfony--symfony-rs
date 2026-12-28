@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Constraints/CountryValidator.php Constraints/LanguageValidator.php Constraints/CurrencyValidator.php
 
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 use crate::constraint_validator::{Format, format_value};
 use crate::context::execution_context::ExecutionContext;

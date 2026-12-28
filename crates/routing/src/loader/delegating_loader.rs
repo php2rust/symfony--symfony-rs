@@ -9,7 +9,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::exception::loader_load_exception;
 use symfony_config::loader::{LoaderInterface, LoaderResolverInterface};
 use symfony_config::{Class, Error};

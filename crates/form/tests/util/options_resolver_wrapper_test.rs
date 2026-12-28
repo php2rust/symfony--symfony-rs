@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Util/OptionsResolverWrapperTest.php
 
-use php_value::{Key, Value};
-use symfony_form::util::options_resolver_wrapper::OptionsResolverWrapper;
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_form::util::options_resolver_wrapper::OptionsResolverWrapper;
 use symfony_options_resolver::exception::Error;
 use symfony_options_resolver::{DEFAULT_DEPRECATION_MESSAGE, OptionClosure};
 

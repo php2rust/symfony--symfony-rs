@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/routing Tests/DependencyInjection/RoutingResolverPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::dependency_injection::RoutingResolverPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_routing::dependency_injection::RoutingResolverPass;
 
 const LOADER_RESOLVER: &str = "Symfony\\Component\\Config\\Loader\\LoaderResolver";
 

@@ -8,7 +8,7 @@
 //! Upstream: none
 
 use common::{assert_outcome, data, decode, show};
-use symfony_css_selector::CssSelectorConverter;
+use php2rs_rustfony_css_selector::CssSelectorConverter;
 
 use crate::common;
 

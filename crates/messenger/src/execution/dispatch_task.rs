@@ -13,7 +13,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
 use symfony_dependency_injection::services_resetter::ServicesResetterInterface;
 
 use super::message::{

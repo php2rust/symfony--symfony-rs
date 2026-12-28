@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/json-schema Attribute/JsonSchemaConstraint.php
 
-use php_value::reflection::PropertyInfo;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::PropertyInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_type_info::class_table;
 
 /// The types of the attribute's arguments, with PHP's names for them.

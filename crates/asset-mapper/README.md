@@ -9,7 +9,7 @@ copyright Fabien Potencier. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
 ```rust
-use symfony_asset_mapper::AssetMapperRepository;
+use php2rs_rustfony_asset_mapper::AssetMapperRepository;
 
 let repository = AssetMapperRepository::new(
     vec![(b"assets".to_vec(), Vec::new())],

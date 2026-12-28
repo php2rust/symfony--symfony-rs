@@ -20,8 +20,8 @@
 use std::ops::Deref;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::path::basename;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::path::basename;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::resource::ResourceInterface;
 use symfony_config::resource::composer_resource::ComposerResource;
 use symfony_config::resource::directory_resource::DirectoryResource;
@@ -69,8 +69,11 @@ struct Overrides {
 
 /// `realpath($path)`, or `None` for `false`.
 fn realpath(path: &[u8]) -> Option<Vec<u8>> {
-    let resolved = std::fs::canonicalize(php_value::path::to_path(path)?).ok()?;
-    Some(php_value::path::from_path(&resolved))
+    let resolved =
+        std::fs::canonicalize(php2rs_compatibility_tools::value::path::to_path(path)?).ok()?;
+    Some(php2rs_compatibility_tools::value::path::from_path(
+        &resolved,
+    ))
 }
 
 fn thrown(error: &Error) -> Thrown {
@@ -201,7 +204,8 @@ impl TranslatorSubclass for Overrides {
     fn after_do_load_catalogue(&self, catalogue: &MessageCatalogue) -> Result<(), Thrown> {
         let mut resources: Vec<Arc<dyn ResourceInterface>> = Vec::new();
         for directory in &self.scanned_directories {
-            let exists = php_value::path::to_path(directory).is_some_and(|p| p.exists());
+            let exists = php2rs_compatibility_tools::value::path::to_path(directory)
+                .is_some_and(|p| p.exists());
             let resource: Arc<dyn ResourceInterface> = if let Some(vendor) =
                 self.find_vendor(directory)
             {

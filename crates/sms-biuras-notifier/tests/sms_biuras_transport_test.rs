@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sms_biuras_notifier::SmsBiurasTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
@@ -14,7 +15,6 @@ use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::at;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_sms_biuras_notifier::SmsBiurasTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmsBiurasTransport {
     SmsBiurasTransport::new(

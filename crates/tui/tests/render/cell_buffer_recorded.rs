@@ -5,8 +5,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_tui::render::{CellBuffer, CursorPosition};
 use serde_json::Value;
-use symfony_tui::render::{CellBuffer, CursorPosition};
 
 use crate::support::{recorded as bytes, show};
 

@@ -7,7 +7,9 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface;
+use php2rs_rustfony_security_http::access_token::oidc::OidcUserInfoTokenHandler;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
@@ -23,8 +25,6 @@ use symfony_http_client::response::json_mock_response::JsonMockResponse;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
 use symfony_security_core::user::OidcUser;
-use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::oidc::OidcUserInfoTokenHandler;
 
 /// `$this->createMock(ResponseInterface::class)`: `toArray()` gives the
 /// claims, `getInfo()` gives `info`.
@@ -73,7 +73,7 @@ impl ResponseInterface for StubResponse {
 
 /// `json_encode($array)`.
 fn json(array: &PhpArray) -> String {
-    php_value::json::encode(&Value::Array(array.clone()), 0, 512)
+    php2rs_compatibility_tools::value::json::encode(&Value::Array(array.clone()), 0, 512)
         .unwrap()
         .json
         .unwrap()

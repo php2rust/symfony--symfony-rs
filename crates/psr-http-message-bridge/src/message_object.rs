@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 use psr_http_message::{
     MESSAGE_INTERFACE, REQUEST_INTERFACE, RESPONSE_INTERFACE, ResponseInterface,
     SERVER_REQUEST_INTERFACE, ServerRequestInterface,

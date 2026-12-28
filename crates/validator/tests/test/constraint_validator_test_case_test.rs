@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraint::{Constraint, ConstraintRef};
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::date_time::DateTime;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validator::Constraints;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintRef};
+use php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::date_time::DateTime;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validator::Constraints;
 
 /// `TestCustomValidator`: validates the value with `NotNull` at `k1`.
 struct TestCustomValidator;
@@ -23,7 +23,7 @@ impl ConstraintValidatorInterface for TestCustomValidator {
         value: &Value,
         _constraint: &dyn Constraint,
         context: &mut ExecutionContext,
-    ) -> Result<(), symfony_validator::Error> {
+    ) -> Result<(), php2rs_rustfony_validator::Error> {
         let validator = context.get_validator();
         let mut validator = validator.in_context(context);
 
@@ -49,7 +49,7 @@ fn testSetGroupAllowsNull() {
 
 #[test]
 fn testAssertingContextualValidatorRemainingExpectationsThrow()
--> Result<(), symfony_validator::Error> {
+-> Result<(), php2rs_rustfony_validator::Error> {
     let mut test = test_case();
     let not_null: ConstraintRef = Arc::new(NotNull::new(None, Common::default()));
     let date_time = || -> ConstraintRef { Arc::new(DateTime::default()) };

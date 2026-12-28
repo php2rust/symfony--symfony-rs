@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/http-foundation TargetedCacheControl.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::header_bag::ResponseHeaderBag;

@@ -15,7 +15,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::bundle::{
+    AbstractBundle, Bundle, BundleInterface as _, BundleSubclass,
+};
+use php2rs_rustfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 use symfony_config::definition::configurator::DefinitionConfigurator;
 use symfony_config::definition::{ConfigurableInterface, Error as ConfigError};
 use symfony_config::loader::LoaderInterface;
@@ -34,8 +38,6 @@ use symfony_dependency_injection::kernel::{
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dotenv::Globals;
-use symfony_http_kernel::bundle::{AbstractBundle, Bundle, BundleInterface as _, BundleSubclass};
-use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 const FIXTURES: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\";
 

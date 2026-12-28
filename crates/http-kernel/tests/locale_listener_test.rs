@@ -11,17 +11,17 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use php2rs_rustfony_http_kernel::locale_listener::LocaleListener;
+use php2rs_rustfony_http_kernel::router_listener::RequestContextAwareInterface;
 use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_http_kernel::locale_listener::LocaleListener;
-use symfony_http_kernel::router_listener::RequestContextAwareInterface;
 use symfony_routing::request_context::RequestContext;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
@@ -145,7 +145,7 @@ fn testRegisteredEvent() {
                     SubscribedMethod {
                         method: "onKernelRequest",
                         priority: Some(16),
-                        after: vec![symfony_http_kernel::router_listener::CLASS],
+                        after: vec![php2rs_rustfony_http_kernel::router_listener::CLASS],
                         ..SubscribedMethod::default()
                     },
                 ])

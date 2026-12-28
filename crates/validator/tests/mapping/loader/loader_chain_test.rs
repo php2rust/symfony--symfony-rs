@@ -6,11 +6,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_validator::Error;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::loader_chain::MappedClasses;
-use symfony_validator::mapping::loader::{LoaderChain, LoaderInterface};
+use php2rs_rustfony_validator::Error;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::loader_chain::MappedClasses;
+use php2rs_rustfony_validator::mapping::loader::{LoaderChain, LoaderInterface};
 
 use crate::common::TestResult;
 

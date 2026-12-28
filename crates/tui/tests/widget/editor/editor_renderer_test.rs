@@ -1,9 +1,9 @@
 //! Upstream: symfony/tui Tests/Widget/Editor/EditorRendererTest.php
 
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::style::{CursorShape, Style};
-use symfony_tui::widget::editor::editor_renderer::EditorRenderer;
-use symfony_tui::widget::editor::editor_viewport::Viewport;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::style::{CursorShape, Style};
+use php2rs_rustfony_tui::widget::editor::editor_renderer::EditorRenderer;
+use php2rs_rustfony_tui::widget::editor::editor_viewport::Viewport;
 
 use crate::support::assert_contains;
 

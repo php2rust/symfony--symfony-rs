@@ -7,10 +7,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::router_cache_warmer::RouterCacheWarmer;
 use symfony_dependency_injection::container::Container;
-use symfony_routing::router_cache_warmer::RouterCacheWarmer;
 
 const ROUTER_INTERFACE: &str = "Symfony\\Component\\Routing\\RouterInterface";
 const WARMABLE_INTERFACE: &str = "Symfony\\Component\\HttpKernel\\CacheWarmer\\WarmableInterface";

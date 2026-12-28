@@ -2,8 +2,10 @@
 //!
 //! Upstream: symfony/security-csrf Tests/TokenGenerator/UriSafeTokenGeneratorTest.php
 
-use symfony_security_csrf::Error;
-use symfony_security_csrf::token_generator::{TokenGeneratorInterface, UriSafeTokenGenerator};
+use php2rs_rustfony_security_csrf::Error;
+use php2rs_rustfony_security_csrf::token_generator::{
+    TokenGeneratorInterface, UriSafeTokenGenerator,
+};
 
 const ENTROPY: i64 = 1000;
 

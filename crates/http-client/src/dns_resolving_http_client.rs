@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::async_decorator_trait;
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
@@ -83,7 +83,7 @@ fn is_ip(host: &[u8]) -> bool {
         .iter()
         .rposition(|b| !b"[]".contains(b))
         .map_or(start, |i| i + 1);
-    php_value::net::validate_ip(&host[start..end], true, true)
+    php2rs_compatibility_tools::value::net::validate_ip(&host[start..end], true, true)
 }
 
 impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpClient<C> {

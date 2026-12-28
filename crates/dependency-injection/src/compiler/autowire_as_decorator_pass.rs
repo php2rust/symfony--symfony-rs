@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AutowireAsDecoratorPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autowire_required_properties_pass::attributes_of;
 use super::before_after_sorter::targets;

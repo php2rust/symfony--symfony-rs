@@ -1,6 +1,6 @@
 //! PHP's `random_bytes()`, `random_int()` and `microtime(false)` for the
 //! generators: the OS CSPRNG (`getrandom`) and the system clock (or the
-//! clock a test mocks with `php_value::clock`).
+//! clock a test mocks with `php2rs_compatibility_tools::value::clock`).
 //!
 //! Upstream: none
 
@@ -38,8 +38,8 @@ pub fn int(min: u32, max: u32) -> u32 {
 
 /// `microtime(false)` as (seconds, microseconds).
 pub fn microtime() -> (i64, u32) {
-    if php_value::clock::is_mocked() {
-        let now = php_value::clock::microtime();
+    if php2rs_compatibility_tools::value::clock::is_mocked() {
+        let now = php2rs_compatibility_tools::value::clock::microtime();
         #[expect(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,

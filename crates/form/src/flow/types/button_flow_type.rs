@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
 use crate::callable::Callable;

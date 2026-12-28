@@ -2,10 +2,10 @@
 //!
 //! Upstream: none
 
-use php_date::object::date_of;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpArray, Value};
-use symfony_json_streamer::Error;
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::Error;
 
 /// `Symfony\Component\JsonStreamer\Exception\InvalidArgumentException`.
 pub const INVALID_ARGUMENT: &str =
@@ -46,7 +46,7 @@ pub fn options(entries: &[(&str, Value)]) -> PhpArray {
 
 /// `new \stdClass()`.
 pub fn std_class() -> Value {
-    php_value::object::StdClass::object(PhpArray::new())
+    php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())
 }
 
 /// An internal `\Traversable` (`\ArrayObject`, `\ArrayIterator`, a
@@ -64,8 +64,8 @@ impl Traversable {
             .iter()
             .map(|(key, value)| {
                 let key = match key {
-                    php_value::Key::Int(i) => Value::Int(*i),
-                    php_value::Key::Str(s) => Value::String(s.clone()),
+                    php2rs_compatibility_tools::value::Key::Int(i) => Value::Int(*i),
+                    php2rs_compatibility_tools::value::Key::Str(s) => Value::String(s.clone()),
                 };
                 (key, value.clone())
             })
@@ -79,7 +79,7 @@ impl Traversable {
     }
 }
 
-impl php_value::PhpObject for Traversable {
+impl php2rs_compatibility_tools::value::PhpObject for Traversable {
     fn class(&self) -> &str {
         self.class
     }
@@ -109,7 +109,9 @@ impl php_value::PhpObject for Traversable {
             || interfaces.iter().any(|i| i.eq_ignore_ascii_case(class))
     }
 
-    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+    fn traverse(
+        &self,
+    ) -> Option<Result<Vec<(Value, Value)>, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(self.entries.clone()))
     }
 }

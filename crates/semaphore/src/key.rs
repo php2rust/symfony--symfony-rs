@@ -12,9 +12,11 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, TryConstructor};
-use php_value::{Key as ArrayKey, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor};
+use php2rs_compatibility_tools::value::{
+    Key as ArrayKey, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::php;
@@ -205,7 +207,9 @@ impl Key {
     /// What [`Key::serialize_data`] throws.
     pub fn serialize(&self) -> Result<PhpString> {
         self.serialize_data()?;
-        Ok(php_value::serialize::serialize(&self.to_value()))
+        Ok(php2rs_compatibility_tools::value::serialize::serialize(
+            &self.to_value(),
+        ))
     }
 
     /// A key made by `__unserialize($data)` on an instance created
@@ -256,11 +260,12 @@ impl Key {
             Some(Value::Int(time)) => Some(php_float(*time)),
             // A numeric string, as the XML encoder decodes a float.
             Some(Value::String(text))
-                if let Some(number) = php_value::numeric::numeric_value(text.as_bytes()) =>
+                if let Some(number) =
+                    php2rs_compatibility_tools::value::numeric::numeric_value(text.as_bytes()) =>
             {
                 Some(match number {
-                    php_value::Number::Int(time) => php_float(time),
-                    php_value::Number::Float(time) => time,
+                    php2rs_compatibility_tools::value::Number::Int(time) => php_float(time),
+                    php2rs_compatibility_tools::value::Number::Float(time) => time,
                 })
             }
             other => return Err(property_error("expiringTime", "?float", other)),
@@ -323,7 +328,8 @@ impl Key {
         let mut classes = classes.clone();
         Self::allow(&mut classes);
         let constants = Registry::default();
-        php_value::serialize::Unserializer::new(&classes, &constants).unserialize(data)
+        php2rs_compatibility_tools::value::serialize::Unserializer::new(&classes, &constants)
+            .unserialize(data)
     }
 }
 
@@ -347,16 +353,20 @@ fn int_argument(value: Option<&Value>) -> Option<i64> {
     match value? {
         Value::Int(value) => Some(*value),
         Value::Bool(value) => Some(i64::from(*value)),
-        Value::Float(value) if value.fract() == 0.0 && value.is_finite() => {
-            Some(php_value::ops::to_int(&Value::Float(*value)))
-        }
-        Value::String(text) => match php_value::numeric::numeric_value(text.as_bytes())? {
-            php_value::Number::Int(value) => Some(value),
-            php_value::Number::Float(value) if value.fract() == 0.0 => {
-                Some(php_value::ops::to_int(&Value::Float(value)))
+        Value::Float(value) if value.fract() == 0.0 && value.is_finite() => Some(
+            php2rs_compatibility_tools::value::ops::to_int(&Value::Float(*value)),
+        ),
+        Value::String(text) => {
+            match php2rs_compatibility_tools::value::numeric::numeric_value(text.as_bytes())? {
+                php2rs_compatibility_tools::value::Number::Int(value) => Some(value),
+                php2rs_compatibility_tools::value::Number::Float(value) if value.fract() == 0.0 => {
+                    Some(php2rs_compatibility_tools::value::ops::to_int(
+                        &Value::Float(value),
+                    ))
+                }
+                php2rs_compatibility_tools::value::Number::Float(_) => None,
             }
-            php_value::Number::Float(_) => None,
-        },
+        }
         _ => None,
     }
 }

@@ -13,7 +13,18 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::exception::Result;
+use php2rs_rustfony_dependency_injection::extension::{
+    AbstractExtension, ConfigurableExtensionInterface, ExtensionInterface,
+    PrependExtensionInterface,
+};
+use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use php2rs_rustfony_dependency_injection::loader::{
+    ConfigCallable, IgnoreErrors, PhpFile, SharedContainer,
+};
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::{ArrayNodeDefinition, TreeBuilder};
 use symfony_config::definition::configurator::definition_configurator::CLASS as CONFIGURATOR;
@@ -21,17 +32,6 @@ use symfony_config::definition::loader::{DefinitionCallable, DefinitionFile};
 use symfony_config::definition::{
     ConfigurableInterface, Configuration, ConfigurationInterface, DefinitionConfigurator, Processor,
 };
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::{
-    AbstractExtension, ConfigurableExtensionInterface, ExtensionInterface,
-    PrependExtensionInterface,
-};
-use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
-use symfony_dependency_injection::loader::{
-    ConfigCallable, IgnoreErrors, PhpFile, SharedContainer,
-};
-use symfony_dependency_injection::parameter_bag::ParameterBag;
 
 use crate::loader_support;
 

@@ -4,7 +4,9 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::property_info::DoctrineExtractor;
+use php2rs_rustfony_doctrine_bridge::test::recorded_classes;
 use php2rust_doctrine_dbal::DriverManager;
 use php2rust_doctrine_dbal::types::{TypeArgument, add_type, has_type};
 use php2rust_doctrine_event_manager::EventManager;
@@ -13,8 +15,6 @@ use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
-use symfony_doctrine_bridge::property_info::DoctrineExtractor;
-use symfony_doctrine_bridge::test::recorded_classes;
 use symfony_property_info::{
     Context, PropertyAccessExtractor, PropertyListExtractor, PropertyTypeExtractor,
 };

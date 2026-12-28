@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::Envelope;
-use symfony_messenger::container::{ContainerInterface, ServiceMap};
-use symfony_messenger::event::{WorkerMessageFailedEvent, WorkerMessageSkipEvent};
-use symfony_messenger::event_listener::SendFailedMessageToFailureTransportListener;
-use symfony_messenger::exception::thrown;
-use symfony_messenger::stamp::{SentToFailureTransportStamp, Stamp};
-use symfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::{ContainerInterface, ServiceMap};
+use php2rs_rustfony_messenger::event::{WorkerMessageFailedEvent, WorkerMessageSkipEvent};
+use php2rs_rustfony_messenger::event_listener::SendFailedMessageToFailureTransportListener;
+use php2rs_rustfony_messenger::exception::thrown;
+use php2rs_rustfony_messenger::stamp::{SentToFailureTransportStamp, Stamp};
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
 
 use crate::support::{MockSender, std_class};
 

@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, path, url};
+use php2rs_compatibility_tools::value::{PhpArray, Value, path, url};
 use psr_log::LoggerInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -317,11 +317,11 @@ impl MailgunApiTransport {
         if let Some(text) = email
             .get_text_body()
             .and_then(AbstractApiTransport::body_string)
-            .filter(|t| php_value::string::truthy(t))
+            .filter(|t| php2rs_compatibility_tools::value::string::truthy(t))
         {
             set(&mut payload, "text", FormValue::String(text));
         }
-        if let Some(html) = html.filter(|h| php_value::string::truthy(h)) {
+        if let Some(html) = html.filter(|h| php2rs_compatibility_tools::value::string::truthy(h)) {
             set(&mut payload, "html", FormValue::String(html));
         }
 
@@ -435,7 +435,9 @@ impl MailgunApiTransport {
         let mut attachments = Vec::new();
         let mut inlines = Vec::new();
         let mut replacements = Vec::new();
-        let has_html = html.as_deref().is_some_and(php_value::string::truthy);
+        let has_html = html
+            .as_deref()
+            .is_some_and(php2rs_compatibility_tools::value::string::truthy);
         for mut attachment in email.get_attachments() {
             let headers = attachment.get_prepared_headers()?;
             let inline = matches!(

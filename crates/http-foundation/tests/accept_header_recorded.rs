@@ -9,10 +9,10 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::{self, Error, base64};
+use php2rs_compatibility_tools::value::vectors::{self, Error, base64};
+use php2rs_rustfony_http_foundation::accept_header::{AcceptHeader, AcceptHeaderItem};
+use php2rs_rustfony_http_foundation::exception::Error as HttpError;
 use serde_json::Value as Json;
-use symfony_http_foundation::accept_header::{AcceptHeader, AcceptHeaderItem};
-use symfony_http_foundation::exception::Error as HttpError;
 
 fn data() -> Result<Json, Error> {
     Ok(serde_json::from_str(include_str!(
@@ -26,7 +26,8 @@ fn bytes(json: &Json) -> Result<Vec<u8>, Error> {
 
 /// The recorder's `item_answer()` for an item.
 fn answer(item: &AcceptHeaderItem) -> Result<Json, Error> {
-    let encode = |b: &[u8]| -> Json { Json::String(php_value::base64::encode(b)) };
+    let encode =
+        |b: &[u8]| -> Json { Json::String(php2rs_compatibility_tools::value::base64::encode(b)) };
     Ok(Json::Array(vec![
         encode(item.value()),
         Json::String(format!("{:016x}", item.quality().to_bits())),
@@ -44,7 +45,7 @@ fn same_item(expected: &Json, got: &AcceptHeaderItem) -> Result<bool, Error> {
         && expected[1] == mine[1]
         && expected[2] == mine[2]
         && expected[4] == mine[4]
-        && attributes == php_value::Value::Array(got.attributes().clone()))
+        && attributes == php2rs_compatibility_tools::value::Value::Array(got.attributes().clone()))
 }
 
 /// Whether `got` is PHP's `["throw", class, message]`.
@@ -130,8 +131,10 @@ fn filter_matches_php() -> Result<(), Error> {
                     .iter()
                     .map(|(key, _)| {
                         Json::String(match key {
-                            php_value::Key::Int(i) => i.to_string(),
-                            php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                            php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+                            php2rs_compatibility_tools::value::Key::Str(s) => {
+                                s.to_string_lossy().into_owned()
+                            }
                         })
                     })
                     .collect(),

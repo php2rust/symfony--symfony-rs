@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::serialize::Classes;
-use php_value::{Value, error_handler};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::{Value, error_handler};
+use php2rs_rustfony_validator::constraints::yaml::{Yaml, YamlOptions, YamlValidator};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 use rstest::rstest;
-use symfony_validator::constraints::yaml::{Yaml, YamlOptions, YamlValidator};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
 use symfony_yaml::{Environment, Flags};
 
 fn test_case() -> ConstraintValidatorTestCase {

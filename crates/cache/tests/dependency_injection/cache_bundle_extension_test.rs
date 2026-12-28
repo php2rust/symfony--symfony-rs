@@ -7,11 +7,11 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::bundle::CacheBundle;
+use php2rs_rustfony_cache::dependency_injection::register_classes;
 use rstest::rstest;
 use symfony_bundle_test::{Passes, container, container_from, reference_id, registry};
-use symfony_cache::bundle::CacheBundle;
-use symfony_cache::dependency_injection::register_classes;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::loader::{ConfigArguments, lock};
 use symfony_dependency_injection::{

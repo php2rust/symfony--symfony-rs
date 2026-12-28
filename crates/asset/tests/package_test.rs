@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use symfony_asset::version_strategy::{
+use php2rs_rustfony_asset::version_strategy::{
     EmptyVersionStrategy, StaticVersionStrategy, VersionStrategyInterface,
 };
-use symfony_asset::{Package, PackageInterface};
+use php2rs_rustfony_asset::{Package, PackageInterface};
 
 use crate::common::{TestResult, s};
 

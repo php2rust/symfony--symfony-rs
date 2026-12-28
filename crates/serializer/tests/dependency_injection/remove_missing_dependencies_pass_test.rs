@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/serializer Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_serializer::dependency_injection::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
-use symfony_serializer::dependency_injection::RemoveMissingDependenciesPass;
 
 /// `createContainer()`.
 fn create_container() -> ContainerBuilder {

@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::services::token_storage_of;
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_kernel::program;
-use symfony_security_bundle::services::token_storage_of;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::UserRef;
@@ -46,7 +46,8 @@ fn log_in(client: &SharedClient, context: &str, sid: Option<&str>) {
     token
         .set_attribute("oidc_sid", Value::from(sid))
         .expect("setAttribute");
-    let token = php_value::serialize::try_serialize(&token_value(&token)).expect("serialize");
+    let token = php2rs_compatibility_tools::value::serialize::try_serialize(&token_value(&token))
+        .expect("serialize");
     let session = client
         .with_mut(KernelBrowserMethods::get_session)
         .expect("getSession")

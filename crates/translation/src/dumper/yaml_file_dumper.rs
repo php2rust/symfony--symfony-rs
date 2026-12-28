@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/translation Dumper/YamlFileDumper.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_yaml::Flags;
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper, option};
@@ -57,7 +57,7 @@ impl FileDumper for YamlFileDumper {
         }
 
         let inline = option(options, "inline")
-            .map(php_value::ops::to_int)
+            .map(php2rs_compatibility_tools::value::ops::to_int)
             .filter(|inline| *inline > 0)
             .unwrap_or(2);
         symfony_yaml::dump(&Value::Array(data), inline, 4, Flags(0))

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Flow/FormFlowCursorTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::callable::Callable;
-use symfony_form::exception::Error;
-use symfony_form::flow::form_flow_cursor::FormFlowCursor;
-use symfony_form::flow::step_flow_builder::StepRef;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::flow::form_flow_cursor::FormFlowCursor;
+use php2rs_rustfony_form::flow::step_flow_builder::StepRef;
 
 use super::steps::{add, builder, config};
 use crate::common::assert_exception;
@@ -499,7 +499,9 @@ fn testBackwardNavigationIsSkipAwareWhenDataIsGiven() -> Result {
     personal.set_skip(Some(Callable::new(|arguments| {
         Ok(match arguments.first() {
             Some(Value::Array(data)) => data
-                .get(&php_value::Key::from("skipPersonal"))
+                .get(&php2rs_compatibility_tools::value::Key::from(
+                    "skipPersonal",
+                ))
                 .cloned()
                 .unwrap_or_default(),
             _ => Value::Null,

@@ -1,9 +1,9 @@
 //! Upstream: symfony/intl Tests/Data/Bundle/Reader/PhpBundleReaderTest.php
 #![allow(clippy::expect_used)]
 
-use php_value::{Key, Value};
-use symfony_intl::Error;
-use symfony_intl::data::bundle::reader::{BundleReader, PhpBundleReader};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_intl::Error;
+use php2rs_rustfony_intl::data::bundle::reader::{BundleReader, PhpBundleReader};
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/bundle_reader");
 

@@ -16,7 +16,7 @@ mod parameters;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array, serialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array, serialize};
 use symfony_php_call_stack::with_room;
 use symfony_property_info::extractor::{PhpStanExtractor, ReflectionExtractor};
 use symfony_property_info::{

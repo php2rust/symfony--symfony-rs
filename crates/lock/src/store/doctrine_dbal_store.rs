@@ -12,7 +12,7 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use php_value::{Key as PhpKey, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key as PhpKey, PhpArray, Value};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;

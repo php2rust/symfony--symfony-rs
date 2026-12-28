@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CidrTest.php
 
-use symfony_validator::constraints::cidr::{Cidr, CidrOptions};
-use symfony_validator::constraints::ip::Ip;
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::cidr::{Cidr, CidrOptions};
+use php2rs_rustfony_validator::constraints::ip::Ip;
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn options(version: &str, netmask_min: i64, netmask_max: i64) -> CidrOptions {
     CidrOptions {

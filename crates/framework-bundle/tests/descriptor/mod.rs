@@ -17,8 +17,12 @@ mod xml_descriptor;
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
+    CONTAINER_INTERFACE, Describable, DescribeOptions, Descriptor, DescriptorOutput, RouteSubclass,
+    describe,
+};
 use symfony_console::exception::Result;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
@@ -37,10 +41,6 @@ use symfony_dependency_injection::{Alias, ContainerBuilder, Definition};
 use symfony_event_dispatcher::{
     Callable, EventDispatcher, EventDispatcherInterface, EventObject, Listener, Throwable,
     UndefinedMethod,
-};
-use symfony_framework_bundle::console::descriptor::descriptor::{
-    CONTAINER_INTERFACE, Describable, DescribeOptions, Descriptor, DescriptorOutput, RouteSubclass,
-    describe,
 };
 use symfony_http_kernel::controller::{Controller, ControllerResult};
 use symfony_http_kernel::controller_resolver::ClosureObject;
@@ -1026,7 +1026,7 @@ pub fn get_class_description() {
     for (class, expected) in class_descriptions() {
         assert_eq!(
             expected,
-            symfony_framework_bundle::console::descriptor::descriptor::get_class_description(
+            php2rs_rustfony_framework_bundle::console::descriptor::descriptor::get_class_description(
                 &class,
                 Some(&classes),
             ),
@@ -1057,7 +1057,7 @@ const CALLABLE_CLASS: &str =
 #[derive(Debug)]
 struct CallableClass;
 
-impl php_value::value::PhpObject for CallableClass {
+impl php2rs_compatibility_tools::value::value::PhpObject for CallableClass {
     fn class(&self) -> &str {
         CALLABLE_CLASS
     }

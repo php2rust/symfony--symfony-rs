@@ -4,11 +4,11 @@
 //! Upstream: symfony/http-foundation Tests/Test/Constraint/ResponseFormatSameTest.php
 #![allow(clippy::unwrap_used, reason = "test code; a panic is a test failure")]
 
-use php_value::PhpString;
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::test::constraint::{Constraint, Error, ResponseFormatSame};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_http_foundation::header_bag::ResponseHeaderBag;
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::test::constraint::{Constraint, Error, ResponseFormatSame};
 
 fn response() -> Response {
     Response::new(None::<PhpString>, 200, ResponseHeaderBag::empty()).unwrap()

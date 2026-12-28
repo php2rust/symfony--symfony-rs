@@ -8,7 +8,7 @@
 /// Writes an options class whose setters set one key of a PHP array.
 ///
 /// ```ignore
-/// symfony_notifier::array_options! {
+/// php2rs_rustfony_notifier::array_options! {
 ///     /// `final class FooOptions implements MessageOptionsInterface`.
 ///     pub struct FooOptions = "Symfony\\Component\\Notifier\\Bridge\\Foo\\FooOptions";
 ///     recipient_id: |_options| None;
@@ -37,7 +37,7 @@ macro_rules! array_options {
         }
 
         impl $crate::message::MessageOptionsInterface for $name {
-            fn to_array(&self) -> ::php_value::PhpArray {
+            fn to_array(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
                 self.options.clone()
             }
 
@@ -69,7 +69,7 @@ macro_rules! array_builder {
         $(#[$meta])*
         #[derive(Debug, Clone, Default)]
         pub struct $name {
-            options: ::php_value::PhpArray,
+            options: ::php2rs_compatibility_tools::value::PhpArray,
         }
 
         impl $name {
@@ -78,31 +78,31 @@ macro_rules! array_builder {
 
             /// `new Class($options)`.
             #[must_use]
-            pub fn new(options: ::php_value::PhpArray) -> Self {
+            pub fn new(options: ::php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self { options }
             }
 
             /// `$this->options[$key] = $value`.
             #[must_use]
-            pub fn set(mut self, key: &str, value: ::php_value::Value) -> Self {
+            pub fn set(mut self, key: &str, value: ::php2rs_compatibility_tools::value::Value) -> Self {
                 self.options.insert(key, value);
                 self
             }
 
             /// `$this->options` (read).
             #[must_use]
-            pub fn options(&self) -> &::php_value::PhpArray {
+            pub fn options(&self) -> &::php2rs_compatibility_tools::value::PhpArray {
                 &self.options
             }
 
             /// `$this->options` (write).
-            pub fn options_mut(&mut self) -> &mut ::php_value::PhpArray {
+            pub fn options_mut(&mut self) -> &mut ::php2rs_compatibility_tools::value::PhpArray {
                 &mut self.options
             }
 
             /// `toArray()`.
             #[must_use]
-            pub fn array(&self) -> ::php_value::PhpArray {
+            pub fn array(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
                 self.options.clone()
             }
 
@@ -110,7 +110,7 @@ macro_rules! array_builder {
                 $(#[$setter_meta])*
                 #[must_use]
                 pub fn $setter(self, value: $ty) -> Self {
-                    self.set($key, ::php_value::Value::from(value))
+                    self.set($key, ::php2rs_compatibility_tools::value::Value::from(value))
                 }
             )*
         }

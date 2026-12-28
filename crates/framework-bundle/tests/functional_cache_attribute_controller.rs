@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;

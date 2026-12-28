@@ -7,14 +7,14 @@
 
 use common::configuration::ExampleConfiguration;
 use common::{TestResult, case, enums, expect_exception, fixture};
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
-use symfony_config::definition::dumper::JsonSchemaDumper;
-use symfony_config::definition::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
+use php2rs_rustfony_config::definition::dumper::JsonSchemaDumper;
+use php2rs_rustfony_config::definition::{
     ArrayNode, BooleanNode, ConfigurationInterface, EnumNode, FloatNode, IntegerNode,
     PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
 };
-use symfony_config::{Class, Error, Node};
+use php2rs_rustfony_config::{Class, Error, Node};
 
 use crate::common;
 
@@ -22,7 +22,7 @@ type Nodes = Result<Vec<(&'static str, Node)>, Error>;
 
 /// `json_encode($schema)`, decoded for `assertJsonStringEqualsJsonString()`.
 fn json(schema: PhpArray) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
-    let encoded = php_value::json::encode(&Value::Array(schema), 0, 512)
+    let encoded = php2rs_compatibility_tools::value::json::encode(&Value::Array(schema), 0, 512)
         .map_err(|e| format!("json_encode() fails: {e:?}"))?;
     Ok(serde_json::from_str(&encoded.json.ok_or("no JSON")?)?)
 }
@@ -110,7 +110,7 @@ fn provide_nodes() -> Nodes {
 }
 
 fn provide_simple_nodes() -> Nodes {
-    use php_value::Number::{Float, Int};
+    use php2rs_compatibility_tools::value::Number::{Float, Int};
 
     let registry = enums();
     let test_enum = fixture("TestEnum");
@@ -542,7 +542,7 @@ fn provide_nodes_with_attributes() -> Nodes {
 }
 
 fn provide_nodes_with_params() -> Nodes {
-    use php_value::Number::Int;
+    use php2rs_compatibility_tools::value::Number::Int;
 
     // When normalizedTypes are set on an EnumNode that already has anyOf from parameterSchemas,
     // the result must be a flat anyOf (no nesting).

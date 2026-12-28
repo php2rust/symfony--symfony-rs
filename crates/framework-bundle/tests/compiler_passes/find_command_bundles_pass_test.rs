@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::FindCommandBundlesPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_framework_bundle::dependency_injection::compiler::FindCommandBundlesPass;
 
 const NS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\DependencyInjection\\Compiler\\";
 const BUNDLE: &str = "Symfony\\Component\\HttpKernel\\Bundle\\Bundle";

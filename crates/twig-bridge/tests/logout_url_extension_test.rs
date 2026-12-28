@@ -11,7 +11,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error};

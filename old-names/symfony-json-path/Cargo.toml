@@ -1,0 +1,16 @@
+[package]
+name = "symfony-json-path"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-json-path; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-json-path/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-json-path = { path = "../../crates/json-path" }
+
+[lints]
+workspace = true

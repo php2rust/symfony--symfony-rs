@@ -4,7 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
+use php2rs_rustfony_security_http::event::LogoutEvent;
+use php2rs_rustfony_security_http::event_listener::{
+    ClearSiteDataLogoutListener, DefaultLogoutListener, OidcEndSessionListener,
+};
+use php2rs_rustfony_security_http::oidc::OidcDiscovery;
 use rstest::rstest;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface,
@@ -13,12 +19,6 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::authenticator::token::PostAuthenticationToken;
-use symfony_security_http::event::LogoutEvent;
-use symfony_security_http::event_listener::{
-    ClearSiteDataLogoutListener, DefaultLogoutListener, OidcEndSessionListener,
-};
-use symfony_security_http::oidc::OidcDiscovery;
 
 use crate::common::{create_request, http_utils};
 use crate::oidc_support::{never_queried_discovery, provider_discovery};

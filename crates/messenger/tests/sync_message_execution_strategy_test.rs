@@ -2,13 +2,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Object;
-use symfony_messenger::exception::Result;
-use symfony_messenger::execution::{
+use php2rs_compatibility_tools::value::Object;
+use php2rs_rustfony_messenger::exception::Result;
+use php2rs_rustfony_messenger::execution::{
     MessageExecutionStrategyInterface, OnHandled, SyncMessageExecutionStrategy,
 };
-use symfony_messenger::stamp::{AckStamp, Stamp};
-use symfony_messenger::{Envelope, MessageBusInterface};
+use php2rs_rustfony_messenger::stamp::{AckStamp, Stamp};
+use php2rs_rustfony_messenger::{Envelope, MessageBusInterface};
 
 use crate::support::dummy_message;
 

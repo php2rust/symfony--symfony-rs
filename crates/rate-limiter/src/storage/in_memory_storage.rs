@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::serialize::serialize;
-use php_value::{Object, PhpString, Value};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Object, PhpString, Value};
 
 use crate::exception::Error;
 use crate::limiter_interface::State;

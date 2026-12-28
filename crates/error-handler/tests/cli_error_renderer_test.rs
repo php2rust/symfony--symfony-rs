@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/error-handler Tests/ErrorRenderer/CliErrorRendererTest.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_error_handler::error_renderer::cli_error_renderer::CliErrorRenderer;
 use rstest::rstest;
 use symfony_console::env::set_server;
-use symfony_error_handler::error_renderer::cli_error_renderer::CliErrorRenderer;
 
 const BINARY_NAME: &str = "SYMFONY_CLI_BINARY_NAME";
 

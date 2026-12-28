@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::Value;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request::Request;
 use symfony_security_core::Error;
@@ -118,7 +118,10 @@ impl X509Authenticator {
                 )
             } else {
                 (
-                    php_pcre::preg_quote(self.credential_user_identifier.as_bytes(), Some(b'#')),
+                    php2rs_compatibility_tools::regex::preg_quote(
+                        self.credential_user_identifier.as_bytes(),
+                        Some(b'#'),
+                    ),
                     b"[^,/]++",
                 )
             };
@@ -150,7 +153,10 @@ impl X509Authenticator {
                 && let Some((start, end)) = groups.get(1).copied().flatten()
             {
                 return Ok(Some(
-                    String::from_utf8_lossy(php_value::string::trim(&rdn[start..end])).into_owned(),
+                    String::from_utf8_lossy(php2rs_compatibility_tools::value::string::trim(
+                        &rdn[start..end],
+                    ))
+                    .into_owned(),
                 ));
             }
         }

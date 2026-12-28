@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/UrlMatcherTest.php Tests/Matcher/RedirectableUrlMatcherTest.php
 
-use symfony_routing::{
+use php2rs_rustfony_routing::{
     Definition, Match, Parameters, Requirement, RouteCollection, Segment, Target,
 };
 

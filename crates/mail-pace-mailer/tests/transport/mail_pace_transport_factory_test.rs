@@ -5,11 +5,11 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use psr_log::NullLogger;
-use rstest::rstest;
-use symfony_mail_pace_mailer::transport::{
+use php2rs_rustfony_mail_pace_mailer::transport::{
     MailPaceApiTransport, MailPaceSmtpTransport, MailPaceTransportFactory,
 };
+use psr_log::NullLogger;
+use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, USER, dsn};
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};

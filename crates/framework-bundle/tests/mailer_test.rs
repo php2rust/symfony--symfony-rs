@@ -13,14 +13,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, php_array};
-use serde_json::Value as Json;
-use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::logger_object::logger_of;
-use symfony_event_dispatcher::dependency_injection::dispatcher_of;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
-use symfony_framework_bundle::test::mailer_assertions::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
+use php2rs_rustfony_framework_bundle::test::mailer_assertions::{
     assert_email_address_contains, assert_email_address_not_contains,
     assert_email_attachment_count, assert_email_has_header, assert_email_header_not_same,
     assert_email_header_same, assert_email_html_body_contains, assert_email_html_body_not_contains,
@@ -28,8 +23,13 @@ use symfony_framework_bundle::test::mailer_assertions::{
     assert_email_subject_not_contains, assert_email_text_body_contains,
     assert_email_text_body_not_contains,
 };
-use symfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
-use symfony_framework_bundle::test::web_test_case::SharedClient;
+use php2rs_rustfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
+use serde_json::Value as Json;
+use symfony_browser_kit::abstract_browser::RequestOptions;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_dependency_injection::logger_object::logger_of;
+use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 use symfony_mailer::transport::abstract_transport::AbstractTransport;
 use symfony_mailer::transport::transport_interface::TransportInterface;
 use symfony_mailer::{EnvelopeRef, Mailer, MailerInterface, SentMessage, SharedMessage};

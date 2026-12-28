@@ -7,15 +7,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::reflection::ClassInfo;
-use symfony_cache::ArrayAdapter;
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::factory::{
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::{
     CacheClassMetadataFactory, ClassMetadataFactory, ClassMetadataFactoryInterface,
 };
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::php::attribute::ClassAttributes;
-use symfony_serializer::{ClassOrObject, Result};
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::php::attribute::ClassAttributes;
+use php2rs_rustfony_serializer::{ClassOrObject, Result};
+use symfony_cache::ArrayAdapter;
 
 use crate::declared;
 
@@ -111,7 +111,7 @@ fn testInvalidClassThrowsException() {
 #[test]
 fn testAnonymousClass() {
     let name = declared::anonymous(FILE, 72);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         declared::define(ClassInfo::new(&name), &[], ClassAttributes::default());
     }
     let anonymous_object = declared::new(&name, &[]);

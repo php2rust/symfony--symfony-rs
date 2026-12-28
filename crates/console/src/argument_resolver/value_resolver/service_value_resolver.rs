@@ -13,7 +13,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 use psr_container::{CONTAINER_INTERFACE, ContainerInterface};
 
@@ -172,10 +171,9 @@ impl ValueResolverInterface for ServiceValueResolver {
         }
 
         // A `\ReflectionNamedType` that is not built in.
-        let Some(type_name) = member
-            .get_type_name()
-            .filter(|t| !php_value::reflection::Type::named(t).is_builtin())
-        else {
+        let Some(type_name) = member.get_type_name().filter(|t| {
+            !php2rs_compatibility_tools::value::reflection::Type::named(t).is_builtin()
+        }) else {
             return Ok(Vec::new());
         };
 

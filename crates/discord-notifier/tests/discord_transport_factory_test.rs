@@ -1,7 +1,7 @@
 //! Upstream: symfony/discord-notifier Tests/DiscordTransportFactoryTest.php
 
+use php2rs_rustfony_discord_notifier::DiscordTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_discord_notifier::DiscordTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

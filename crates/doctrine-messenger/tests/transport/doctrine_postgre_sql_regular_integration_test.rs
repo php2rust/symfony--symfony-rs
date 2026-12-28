@@ -7,8 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_doctrine_messenger::transport::{Connection, ConnectionInterface, DbalConnection};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_doctrine_messenger::transport::{
+    Connection, ConnectionInterface, DbalConnection,
+};
 
 use crate::support::{drop_queue_table, map, postgre_sql_driver_connection, send_and_get, serial};
 

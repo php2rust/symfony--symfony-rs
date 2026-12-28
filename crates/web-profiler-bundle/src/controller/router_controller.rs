@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Content, Parameters, Request};
 use symfony_http_foundation::response::Response;

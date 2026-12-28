@@ -10,12 +10,12 @@
 )]
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::builder::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::{
     ArrayNodeDefinition, ExprBuilder, NodeBuilder, TreeBuilder, VariableNodeDefinition,
 };
-use symfony_config::{Class, Error};
+use php2rs_rustfony_config::{Class, Error};
 
 use crate::common;
 

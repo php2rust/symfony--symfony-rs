@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
 use php2rs_async_aws_core::Configuration;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_aws_key_management::{AwsKms, AwsKmsFactory};
 use rstest::rstest;
-use symfony_aws_key_management::{AwsKms, AwsKmsFactory};
 use symfony_http_client::HttpClientInterface as _;
 use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::retryable_http_client::RetryableHttpClient;

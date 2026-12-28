@@ -28,11 +28,11 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     self, JSON_PARTIAL_OUTPUT_ON_ERROR, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES,
     JSON_UNESCAPED_UNICODE,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_console::env;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
@@ -478,7 +478,7 @@ impl HtmlErrorRenderer {
     /// `fileExcerpt($file, $line, $srcContext)`: the lines of a file
     /// around `line` (`-1`: all lines), with their syntax highlighted.
     pub(crate) fn file_excerpt(file: &[u8], line: i64, src_context: i64) -> Vec<u8> {
-        let Some(contents) = php_value::path::to_path(file)
+        let Some(contents) = php2rs_compatibility_tools::value::path::to_path(file)
             .filter(|path| path.is_file())
             .and_then(|path| std::fs::read(path).ok())
         else {
@@ -536,7 +536,7 @@ impl HtmlErrorRenderer {
         let json = self.escape(json.as_bytes());
         // Strings and keys first, so that a number or a keyword in a
         // string is not highlighted again.
-        let Ok(tokens) = php_pcre::Pcre::new(
+        let Ok(tokens) = php2rs_compatibility_tools::regex::Pcre::new(
             br"/(&quot;(?:\\.|[^&\\]|&(?!quot;))*&quot;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/",
         ) else {
             return json;
@@ -582,7 +582,7 @@ impl HtmlErrorRenderer {
                 Key::Str(key) => placeholder.extend_from_slice(key.as_bytes()),
             }
             placeholder.push(b'}');
-            let value = php_value::ops::to_string(value)
+            let value = php2rs_compatibility_tools::value::ops::to_string(value)
                 .map_or_else(|_| Vec::new(), |v| v.as_bytes().to_vec());
             replacements.push((placeholder, value));
         }
@@ -631,7 +631,8 @@ impl HtmlErrorRenderer {
             text.extend_from_slice(b" at line ");
             text.extend_from_slice(line.to_string().as_bytes());
         }
-        if !php_value::path::to_path(file).is_some_and(|path| path.exists()) {
+        if !php2rs_compatibility_tools::value::path::to_path(file).is_some_and(|path| path.exists())
+        {
             return text;
         }
         let href = self.escape(&self.file_link(file, line));
@@ -654,9 +655,9 @@ impl HtmlErrorRenderer {
 
     /// `formatFileFromText($text)`.
     pub(crate) fn format_file_from_text(&self, text: &[u8]) -> Vec<u8> {
-        let Ok(pattern) =
-            php_pcre::Pcre::new(br#"/in ("|&quot;)?(.+?)\1(?: +(?:on|at))? +line (\d+)/s"#)
-        else {
+        let Ok(pattern) = php2rs_compatibility_tools::regex::Pcre::new(
+            br#"/in ("|&quot;)?(.+?)\1(?: +(?:on|at))? +line (\d+)/s"#,
+        ) else {
             return text.to_vec();
         };
         pattern
@@ -678,7 +679,7 @@ impl HtmlErrorRenderer {
 
     /// `addElementToGhost()`.
     pub fn add_element_to_ghost() -> String {
-        let today = php_date::DateTimeImmutable::now().format("m-d");
+        let today = php2rs_compatibility_tools::date::DateTimeImmutable::now().format("m-d");
         GHOST_ADDONS
             .iter()
             .find(|(day, _)| *day == today)
@@ -704,10 +705,11 @@ impl ErrorRendererInterface for HtmlErrorRenderer {
             headers.insert(
                 "X-Debug-Exception",
                 Value::String(PhpString::from(
-                    php_value::url::rawurlencode(message).as_slice(),
+                    php2rs_compatibility_tools::value::url::rawurlencode(message).as_slice(),
                 )),
             );
-            let mut file = php_value::url::rawurlencode(exception.file().as_bytes());
+            let mut file =
+                php2rs_compatibility_tools::value::url::rawurlencode(exception.file().as_bytes());
             file.push(b':');
             file.extend_from_slice(exception.line().to_string().as_bytes());
             headers.insert(
@@ -754,7 +756,7 @@ fn resolve_nonce(nonce: &Nonce) -> Result<Option<String>, Error> {
         Nonce::Static(nonce) => Ok(Some(nonce.clone())),
         Nonce::Closure(nonce) => match nonce() {
             Value::Null => Ok(None),
-            value => php_value::ops::to_string(&value)
+            value => php2rs_compatibility_tools::value::ops::to_string(&value)
                 .map(|nonce| Some(nonce.to_string_lossy().into_owned()))
                 .map_err(|error| Box::new(error) as Error),
         },
@@ -934,7 +936,9 @@ fn string_of(value: &Value) -> Vec<u8> {
         Value::Null | Value::Bool(false) | Value::Object(_) | Value::Resource(_) => Vec::new(),
         Value::Bool(true) => b"1".to_vec(),
         Value::Int(i) => i.to_string().into_bytes(),
-        Value::Float(f) => php_value::numeric::float_to_string(*f).into_bytes(),
+        Value::Float(f) => {
+            php2rs_compatibility_tools::value::numeric::float_to_string(*f).into_bytes()
+        }
         Value::String(s) => s.as_bytes().to_vec(),
         Value::Array(_) => b"Array".to_vec(),
     }

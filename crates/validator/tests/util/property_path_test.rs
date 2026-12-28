@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Util/PropertyPathTest.php
 
-use symfony_validator::util::property_path;
+use php2rs_rustfony_validator::util::property_path;
 
 #[test]
 fn testAppend() {

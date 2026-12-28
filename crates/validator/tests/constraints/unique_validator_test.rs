@@ -5,18 +5,20 @@
 
 use std::sync::Arc;
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::{ArrayObject, GenericObject, StdClass};
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, Value};
-use symfony_clock::DatePoint;
-use symfony_type_info::class_table::{self, ClassKind};
-use symfony_validator::constraints::unique::{
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::{ArrayObject, GenericObject, StdClass};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::unique::{
     Unique, UniqueOptions, UniqueValidator, ValueNormalizer,
 };
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use symfony_clock::DatePoint;
+use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::class_def::{ClassDef, getter};
 
@@ -522,7 +524,11 @@ fn testExpectsInvalidNonStrictComparison() -> Result<(), Error> {
 
 #[test]
 fn testExpectsValidNonStrictComparison() -> Result<(), Error> {
-    let callback = ValueNormalizer::new(|item| Ok(Value::Int(php_value::ops::to_int(item))));
+    let callback = ValueNormalizer::new(|item| {
+        Ok(Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+            item,
+        )))
+    });
     let mut test = test_case();
     test.validate(
         &list([

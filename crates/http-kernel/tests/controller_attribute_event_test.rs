@@ -5,17 +5,17 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Handle, PhpArray, Value, php_array};
-use symfony_expression_language::expression::Expression;
-use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{as_request, request_value};
-use symfony_http_kernel::controller_attribute_event::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{as_request, request_value};
+use php2rs_rustfony_http_kernel::controller_attribute_event::{
     AttributeKernelEvent, ControllerAttributeEvent,
 };
-use symfony_http_kernel::event::{
+use php2rs_rustfony_http_kernel::event::{
     ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ResponseEvent,
 };
+use symfony_expression_language::expression::Expression;
+use symfony_http_foundation::response::Response;
 
 use crate::event_fixtures::{
     MAIN_REQUEST, MockExpressionLanguage, action, attribute_controller, called_once_with,

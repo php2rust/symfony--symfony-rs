@@ -5,12 +5,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{form_type, text_type};
-use symfony_form::form_builder_interface::BuilderChild;
-use symfony_form::form_view::{FormViewRef, view_object, view_of};
-use symfony_form::forms;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{form_type, text_type};
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::form_view::{FormViewRef, view_object, view_of};
+use php2rs_rustfony_form::forms;
 
 /// `$factory->createBuilder(FormType::class)->add('name', TextType::class)
 /// ->getForm()->createView()`.

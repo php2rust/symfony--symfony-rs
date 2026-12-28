@@ -5,16 +5,18 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
-use symfony_serializer::name_converter::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
+use php2rs_rustfony_serializer::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
 };
-use symfony_serializer::normalizer::constraint_violation_list_normalizer::PAYLOAD_FIELDS;
-use symfony_serializer::normalizer::{ConstraintViolationListNormalizer, NormalizerInterface};
+use php2rs_rustfony_serializer::normalizer::constraint_violation_list_normalizer::PAYLOAD_FIELDS;
+use php2rs_rustfony_serializer::normalizer::{
+    ConstraintViolationListNormalizer, NormalizerInterface,
+};
 use symfony_validator::constraint_violation_list::ListObject;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::not_null::NotNull;
@@ -339,7 +341,7 @@ fn testNormalizePayloadFields() {
 /// `assertEquals()` on arrays: keys in any order.
 fn assert_equals(expected: &Value, actual: &Value) {
     assert!(
-        php_value::compare::loose_equals(expected, actual),
+        php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
         "expected {expected:?}, got {actual:?}"
     );
 }

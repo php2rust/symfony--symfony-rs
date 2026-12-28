@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{ConversionError, Type, TypeClass, TypeConstructor};

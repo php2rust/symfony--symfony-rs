@@ -15,8 +15,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::file_locator_object::FileLocatorObject;
 use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolver, LoaderResolverObject};
@@ -64,7 +64,9 @@ fn string(arguments: &PhpArray, position: i64, name: &str) -> Option<String> {
 }
 
 fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
-    argument(arguments, position, name).map_or(default, |v| php_value::ops::to_int(&v))
+    argument(arguments, position, name).map_or(default, |v| {
+        php2rs_compatibility_tools::value::ops::to_int(&v)
+    })
 }
 
 fn type_error(class: &str, position: i64, name: &str, expected: &str, given: &Value) -> Error {
@@ -289,10 +291,10 @@ fn psr_container(value: &Value) -> Option<Arc<dyn psr_container::ContainerInterf
 }
 
 /// An object's `get()` and `has()` as a PSR-11 container.
-struct ObjectContainer(php_value::value::Object);
+struct ObjectContainer(php2rs_compatibility_tools::value::value::Object);
 
 #[derive(Debug)]
-struct ObjectError(php_value::value::Thrown);
+struct ObjectError(php2rs_compatibility_tools::value::value::Thrown);
 
 impl std::fmt::Display for ObjectError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -307,7 +309,7 @@ impl psr_container::ContainerInterface for ObjectContainer {
         self.0
             .call_method("get", &[Value::string(id.to_vec())])
             .unwrap_or_else(|| {
-                Err(php_value::value::Thrown::new(
+                Err(php2rs_compatibility_tools::value::value::Thrown::new(
                     "Error",
                     format!("Call to undefined method {}::get()", self.0.class()),
                     0,

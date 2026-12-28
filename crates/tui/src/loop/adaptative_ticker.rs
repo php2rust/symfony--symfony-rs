@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use revolt_event_loop::EventLoop;
 
 use super::TickRuntimeInterface;

@@ -4,7 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::RemoteUserAuthenticator;
 use rstest::rstest;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -13,8 +15,6 @@ use symfony_security_core::authentication::token::storage::{TokenStorage, TokenS
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::{EquatableInterface, UserRef};
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::RemoteUserAuthenticator;
 
 use crate::common::{collect_unsupported_reasons, mock_session};
 
@@ -128,7 +128,7 @@ fn testAuthenticate(#[case] key: Option<&str>, #[case] parameter_name: &str) {
     user_provider.create_user(&user).unwrap();
 
     let mut passport = authenticator.authenticate(&request).unwrap();
-    let user = (&*user as &dyn php_value::PhpObject)
+    let user = (&*user as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<InMemoryUser>()
         .unwrap();
     assert!(user.is_equal_to(&*passport.get_user().unwrap()));

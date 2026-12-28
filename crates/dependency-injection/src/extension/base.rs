@@ -19,7 +19,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::definition::{ConfigurationInterface, Processor};
 
 use crate::container::Container;

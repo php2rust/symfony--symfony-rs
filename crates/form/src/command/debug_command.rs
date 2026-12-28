@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, ops};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -87,7 +87,10 @@ fn sort_strings(list: &mut [String]) {
 fn find_alternatives(name: &str, collection: &[String]) -> Vec<String> {
     let mut alternatives: Vec<(String, f64)> = Vec::new();
     for item in collection {
-        let lev = php_value::string::levenshtein(name.as_bytes(), item.as_bytes());
+        let lev = php2rs_compatibility_tools::value::string::levenshtein(
+            name.as_bytes(),
+            item.as_bytes(),
+        );
         #[expect(
             clippy::cast_precision_loss,
             reason = "PHP compares the distance with strlen($name) / 3 as floats"
@@ -104,8 +107,9 @@ fn find_alternatives(name: &str, collection: &[String]) -> Vec<String> {
     let threshold = 1e3;
     alternatives.retain(|(_, lev)| *lev < 2.0 * threshold);
     // ksort($alternatives, \SORT_NATURAL | \SORT_FLAG_CASE)
-    alternatives
-        .sort_by(|(a, _), (b, _)| php_value::string::strnatcasecmp(a.as_bytes(), b.as_bytes()));
+    alternatives.sort_by(|(a, _), (b, _)| {
+        php2rs_compatibility_tools::value::string::strnatcasecmp(a.as_bytes(), b.as_bytes())
+    });
 
     alternatives.into_iter().map(|(item, _)| item).collect()
 }

@@ -7,7 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::SortFirewallListenersPass;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
@@ -16,7 +17,6 @@ use symfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, ResolveReferencesToAliasesPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_security_bundle::dependency_injection::compiler::SortFirewallListenersPass;
 
 use crate::definitions::{id, values};
 

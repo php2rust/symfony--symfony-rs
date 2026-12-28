@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::exception::Error;
@@ -47,7 +47,9 @@ impl FormTypeExtensionInterface for TransformationFailureExtension {
         options: &PhpArray,
     ) -> Result<(), Error> {
         let constraints = options.get(&Key::from("constraints"));
-        if constraints.is_none_or(|value| matches!(value, php_value::Value::Null)) {
+        if constraints
+            .is_none_or(|value| matches!(value, php2rs_compatibility_tools::value::Value::Null))
+        {
             builder.add_event_subscriber(Arc::new(TransformationFailureListener::new(
                 self.translator.clone(),
             )))?;

@@ -2,7 +2,7 @@
 
 Port of [symfony/mailgun-mailer](https://github.com/symfony/mailgun-mailer)
 (pin in `parity/packages.tsv`): the Mailgun transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailgun+api://KEY:DOMAIN@default[?region=eu]

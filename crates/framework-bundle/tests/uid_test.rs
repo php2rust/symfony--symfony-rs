@@ -9,11 +9,11 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/UidTest.php
 #![allow(non_snake_case)]
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
-use symfony_framework_bundle::test::web_test_case::SharedClient;
 
 use super::functional_app::{Case, data, with_test_case};
 use super::functional_uid_controller::uid_controller_program;

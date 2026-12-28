@@ -12,17 +12,17 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::container::Container;
-use symfony_validator::constraint::{Constraint, ConstraintBase};
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
-use symfony_validator::constraint_validator_factory::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintBase};
+use php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface;
+use php2rs_rustfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactoryInterface, ConstraintValidatorRef,
 };
-use symfony_validator::constraints::blank::Blank;
-use symfony_validator::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::dependency_injection::ConstraintValidatorObject;
+use php2rs_rustfony_validator::constraints::blank::Blank;
+use php2rs_rustfony_validator::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::dependency_injection::ConstraintValidatorObject;
+use symfony_dependency_injection::container::Container;
 
 const DUMMY_CONSTRAINT_VALIDATOR: &str =
     "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraintValidator";
@@ -49,7 +49,7 @@ impl DummyConstraint {
     }
 }
 
-symfony_validator::constraint!(DummyConstraint {
+php2rs_rustfony_validator::constraint!(DummyConstraint {
     fn validated_by(&self) -> String {
         DUMMY_CONSTRAINT_VALIDATOR.to_owned()
     }
@@ -64,7 +64,7 @@ impl ConstraintValidatorInterface for DummyConstraintValidator {
         _value: &Value,
         _constraint: &dyn Constraint,
         _context: &mut ExecutionContext,
-    ) -> Result<(), symfony_validator::Error> {
+    ) -> Result<(), php2rs_rustfony_validator::Error> {
         Ok(())
     }
 }
@@ -97,7 +97,7 @@ impl MockConstraint {
 /// How many times `MockConstraint::validatedBy()` ran.
 static VALIDATED_BY_CALLS: AtomicUsize = AtomicUsize::new(0);
 
-symfony_validator::constraint!(MockConstraint {
+php2rs_rustfony_validator::constraint!(MockConstraint {
     fn validated_by(&self) -> String {
         VALIDATED_BY_CALLS.fetch_add(1, Ordering::SeqCst);
         "Fully\\Qualified\\ConstraintValidator\\Class\\Name".to_owned()
@@ -111,7 +111,7 @@ fn factory(container: Arc<Container>) -> ContainerConstraintValidatorFactory {
 
 #[test]
 fn testGetInstanceCreatesValidator() {
-    symfony_validator::constraints::register_validator(
+    php2rs_rustfony_validator::constraints::register_validator(
         DUMMY_CONSTRAINT_VALIDATOR,
         new_dummy_validator,
     );

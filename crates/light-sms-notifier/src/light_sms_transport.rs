@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use md5::Digest as _;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{array, at, get, request, text};
@@ -138,7 +138,10 @@ impl LightSmsTransport {
             ("phone", Value::from(phone.as_str())),
             ("sender", Value::from(sender.as_str())),
             ("text", Value::from(sms.subject())),
-            ("timestamp", Value::Int(php_value::clock::time())),
+            (
+                "timestamp",
+                Value::Int(php2rs_compatibility_tools::value::clock::time()),
+            ),
         ]);
         let signature = self.generate_signature(&data);
         data.insert("signature", Value::from(signature));
@@ -185,7 +188,7 @@ impl LightSmsTransport {
         ]
         .into_iter()
         .find(|value| !matches!(value, Value::Null))
-        .map_or(-1, php_value::ops::to_int);
+        .map_or(-1, php2rs_compatibility_tools::value::ops::to_int);
         if 0 != error_code {
             if -1 == error_code {
                 return Err(Error::http_transport("Unable to send the SMS.", &response));
@@ -212,7 +215,8 @@ impl LightSmsTransport {
         let mut input: String = data.values().map(text).collect();
         input.push_str(&self.password);
         let digest = md5::Md5::digest(input.as_bytes());
-        String::from_utf8_lossy(&php_value::url::bin2hex(&digest)).into_owned()
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::bin2hex(&digest))
+            .into_owned()
     }
 }
 

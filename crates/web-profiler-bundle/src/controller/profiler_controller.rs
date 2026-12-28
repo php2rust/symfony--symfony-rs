@@ -19,7 +19,7 @@ use std::fs::File;
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;
@@ -178,14 +178,14 @@ fn limit_of(value: &Value) -> Result<Option<i64>, Throwable> {
             .parse::<i64>()
             .map(Some)
             .map_err(|_| -> Throwable {
-                Arc::new(php_value::Thrown::new(
+                Arc::new(php2rs_compatibility_tools::value::Thrown::new(
                     "TypeError",
                     "Symfony\\Component\\HttpKernel\\Profiler\\Profiler::find(): Argument #3 ($limit) must be of type ?int, string given",
                     0,
                 ))
             }),
         Value::Bool(b) => Ok(Some(i64::from(*b))),
-        other => Err(Arc::new(php_value::Thrown::new(
+        other => Err(Arc::new(php2rs_compatibility_tools::value::Thrown::new(
             "TypeError",
             format!(
                 "Symfony\\Component\\HttpKernel\\Profiler\\Profiler::find(): Argument #3 ($limit) must be of type ?int, {} given",
@@ -218,7 +218,9 @@ fn stateful_session(
 fn type_filter(profile_type: &Value) -> impl Fn(&PhpArray) -> bool + '_ {
     move |profile| {
         profile
-            .get(&php_value::Key::from("virtual_type"))
+            .get(&php2rs_compatibility_tools::value::Key::from(
+                "virtual_type",
+            ))
             .is_some_and(|v| v.identical(profile_type))
     }
 }
@@ -298,7 +300,7 @@ impl ProfilerController {
             };
             if let Some(latest) = profiler.find(&criteria, None, None)?.first()
                 && let Some(latest_token) = latest
-                    .get(&php_value::Key::from("token"))
+                    .get(&php2rs_compatibility_tools::value::Key::from("token"))
                     .and_then(Value::to_php_string)
             {
                 token = latest_token.to_string_lossy().into_owned();
@@ -664,7 +666,10 @@ impl ProfilerController {
 
         let first = tokens
             .first()
-            .and_then(|t| t.get(&php_value::Key::from("token")).cloned())
+            .and_then(|t| {
+                t.get(&php2rs_compatibility_tools::value::Key::from("token"))
+                    .cloned()
+            })
             .unwrap_or_else(|| Value::from("empty"));
         let mut parameters = PhpArray::new();
         parameters.insert("token", first);
@@ -869,7 +874,7 @@ impl ProfilerCollectors for NoProfiler {
 /// stored dumps are rendered with the nonces of this response.
 fn set_dump_nonces(variables: &PhpArray, nonces: &Nonces) -> Result<(), Throwable> {
     let Some(profile) = variables
-        .get(&php_value::Key::from("profile"))
+        .get(&php2rs_compatibility_tools::value::Key::from("profile"))
         .and_then(Value::as_object)
         .and_then(|object| object.downcast_ref::<ProfileObject>())
     else {
@@ -931,7 +936,7 @@ impl PhpObject for FileInfo {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let metadata = || std::fs::metadata(&self.pathname).ok();
         match name.to_ascii_lowercase().as_str() {
             "getpathname" => Some(Ok(Value::from(self.pathname.as_str()))),

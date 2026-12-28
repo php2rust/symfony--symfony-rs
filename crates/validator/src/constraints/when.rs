@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::object::Closure;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_expression_language::ExpressionLanguage;
 
 use crate::ConstraintRef;

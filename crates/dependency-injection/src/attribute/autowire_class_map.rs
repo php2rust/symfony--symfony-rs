@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireClassMap.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::autowire::with_value;
 use super::autowire_iterator::exclude_list;

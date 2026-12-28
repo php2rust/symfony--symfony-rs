@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor.php.
 //! The read and write info (`getReadInfo()`, `getWriteInfo()`) take the
-//! class as a [`ClassInfo`] (see [`php_value::reflection`]), as
+//! class as a [`ClassInfo`] (see [`php2rs_compatibility_tools::value::reflection`]), as
 //! symfony/property-access has it from the object. The property lists,
 //! types and access checks take a class name, as PHP does, and find the
 //! class in [`symfony_type_info::class_table`] (PHP's loaded classes); see
@@ -20,7 +20,9 @@ mod extraction;
 
 use std::fmt;
 
-use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, Type, Visibility};
+use php2rs_compatibility_tools::value::reflection::{
+    Binding, ClassInfo, MethodInfo, PropertyInfo, Type, Visibility,
+};
 use symfony_string::{EnglishInflector, Inflector};
 use symfony_type_info::type_resolver::TypeResolver;
 use symfony_type_info::{Exception, class_table};

@@ -10,14 +10,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::GenericObject;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::loader::{ObjectLoader, ObjectLoaderSubclass};
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::LoaderInterface;
-use symfony_routing::loader::{ObjectLoader, ObjectLoaderSubclass};
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
 #[derive(Default)]
 struct TestObjectLoader {

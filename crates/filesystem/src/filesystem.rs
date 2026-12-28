@@ -19,7 +19,6 @@
 //!
 //! Upstream: symfony/filesystem Filesystem.php
 
-use php2rs_compatibility_tools::value as php_value;
 use symfony_finder::fs;
 
 use crate::path::Path;
@@ -767,5 +766,5 @@ fn random_hex() -> Vec<u8> {
 
 /// PHP's `basename($path)` (no suffix), with `/` as the separator.
 pub fn basename(path: &[u8]) -> Vec<u8> {
-    php_value::path::basename(path).to_vec()
+    php2rs_compatibility_tools::value::path::basename(path).to_vec()
 }

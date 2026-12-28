@@ -11,9 +11,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_http_client::chunk::{DataChunk, ErrorChunk, ServerSentEvent};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::chunk::{DataChunk, ErrorChunk, ServerSentEvent};
+use php2rs_rustfony_http_client::{
     Chunk, EventSourceHttpClient, Exception, FactoryItem, HttpClientInterface, MockBody,
     MockHttpClient, MockResponse, Response, ResponseFactory, ResponseStream, Returned,
 };

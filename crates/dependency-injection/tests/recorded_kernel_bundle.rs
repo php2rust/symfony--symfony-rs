@@ -15,22 +15,24 @@
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::exception::{Error, Result};
+use php2rs_rustfony_dependency_injection::extension::{
+    AbstractExtension, ConfigurableExtensionInterface,
+};
+use php2rs_rustfony_dependency_injection::kernel::{
+    AbstractBundle, AbstractBundleSubclass, BundleInterface, FileLocator, KernelInterface,
+};
+use php2rs_rustfony_dependency_injection::loader::SharedContainer;
+use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use serde_json::{Value as Json, json};
 use symfony_config::definition::configurator::definition_configurator::CLASS as CONFIGURATOR;
 use symfony_config::definition::loader::{DefinitionCallable, DefinitionFile};
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::{Error as ConfigError, Error as LocatorError, Located};
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::exception::{Error, Result};
-use symfony_dependency_injection::extension::{AbstractExtension, ConfigurableExtensionInterface};
-use symfony_dependency_injection::kernel::{
-    AbstractBundle, AbstractBundleSubclass, BundleInterface, FileLocator, KernelInterface,
-};
-use symfony_dependency_injection::loader::SharedContainer;
-use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 
 use crate::abstract_extension_test::{TestSubject, import, scalar};
 use crate::recorded_abstract_extension::{configs, container, list, recorded};

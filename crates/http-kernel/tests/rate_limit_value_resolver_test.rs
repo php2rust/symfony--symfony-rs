@@ -4,22 +4,28 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value, php_array};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
-use symfony_expression_language::expression::Expression;
-use symfony_http_kernel::applied_rate_limit::AppliedRateLimit;
-use symfony_http_kernel::argument_resolver::{ArgumentResolver, ValueResolverInterface as _};
-use symfony_http_kernel::controller::{Controller, Parameter, ResponseHandle};
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::event::ControllerArgumentsEvent;
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
-use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface as _, KernelEvents};
-use symfony_http_kernel::rate_limit_attribute_listener::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::applied_rate_limit::AppliedRateLimit;
+use php2rs_rustfony_http_kernel::argument_resolver::{
+    ArgumentResolver, ValueResolverInterface as _,
+};
+use php2rs_rustfony_http_kernel::controller::{Controller, Parameter, ResponseHandle};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::event::ControllerArgumentsEvent;
+use php2rs_rustfony_http_kernel::exception::{
+    PhpClass, PhpException, Throwable, instance_of, message_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface as _, KernelEvents,
+};
+use php2rs_rustfony_http_kernel::rate_limit_attribute_listener::{
     RATE_LIMIT_ATTRIBUTE, RateLimit as RateLimitAttribute, RateLimitAttributeListener, RateLimiters,
 };
-use symfony_http_kernel::rate_limit_value_resolver::RateLimitValueResolver;
+use php2rs_rustfony_http_kernel::rate_limit_value_resolver::RateLimitValueResolver;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
+use symfony_expression_language::expression::Expression;
 use symfony_rate_limiter::rate_limit::RateLimit;
 use symfony_rate_limiter::rate_limiter_factory::RateLimiterFactory;
 use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface;
@@ -150,7 +156,7 @@ fn testVariadicRateLimitsAreLeftToOtherResolvers() {
     let controller =
         null_controller().with_parameters([Parameter::new("limits").typed(RATE_LIMIT).variadic()]);
     let mut resolvers: Vec<
-        Arc<dyn symfony_http_kernel::argument_resolver::ValueResolverInterface>,
+        Arc<dyn php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface>,
     > = vec![Arc::new(RateLimitValueResolver::new())];
     resolvers.extend(ArgumentResolver::get_default_argument_value_resolvers());
     let resolver = ArgumentResolver::new(
@@ -317,7 +323,7 @@ fn create_kernel(on_arguments: Option<Listener>) -> Arc<HttpKernel> {
     }
 
     let mut resolvers: Vec<
-        Arc<dyn symfony_http_kernel::argument_resolver::ValueResolverInterface>,
+        Arc<dyn php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface>,
     > = vec![resolver];
     resolvers.extend(ArgumentResolver::get_default_argument_value_resolvers());
     make_http_kernel(dispatcher, None, resolvers)

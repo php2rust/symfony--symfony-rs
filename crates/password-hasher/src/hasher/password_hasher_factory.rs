@@ -22,8 +22,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Value, numeric};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, numeric};
 
 use crate::exception::{Class, Error};
 use crate::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
@@ -453,7 +453,10 @@ impl PasswordHasherFactoryInterface for PasswordHasherFactory {
         let Some(hasher_key) = hasher_key else {
             let account = match user {
                 HasherSubject::Object(object) => {
-                    php_value::value::debug_class_name(object.php_class().name).to_owned()
+                    php2rs_compatibility_tools::value::value::debug_class_name(
+                        object.php_class().name,
+                    )
+                    .to_owned()
                 }
                 HasherSubject::Class(name) => name.name.to_owned(),
             };
@@ -481,7 +484,7 @@ impl PasswordHasherFactoryInterface for PasswordHasherFactory {
 
 /// `json_encode($config)`, or `''` (`false` as a string) when it fails.
 fn json_encode(array: &PhpArray) -> String {
-    php_value::json::encode(&Value::Array(array.clone()), 0, 512)
+    php2rs_compatibility_tools::value::json::encode(&Value::Array(array.clone()), 0, 512)
         .ok()
         .and_then(|e| e.json)
         .unwrap_or_default()
@@ -529,10 +532,10 @@ fn float_to_int(f: f64) -> i64 {
     }
 }
 
-fn number_to_int(n: php_value::Number) -> i64 {
+fn number_to_int(n: php2rs_compatibility_tools::value::Number) -> i64 {
     match n {
-        php_value::Number::Int(i) => i,
-        php_value::Number::Float(f) => float_to_int(f),
+        php2rs_compatibility_tools::value::Number::Int(i) => i,
+        php2rs_compatibility_tools::value::Number::Float(f) => float_to_int(f),
     }
 }
 

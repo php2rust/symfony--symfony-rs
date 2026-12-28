@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_cache::adapter::AdapterInterface;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::bundle_support::{Service, config};

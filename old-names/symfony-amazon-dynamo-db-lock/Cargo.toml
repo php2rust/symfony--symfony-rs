@@ -1,0 +1,13 @@
+[package]
+name = "symfony-amazon-dynamo-db-lock"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-amazon-dynamo-db-lock; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-amazon-dynamo-db-lock = { path = "../../crates/amazon-dynamo-db-lock" }
+
+[lints]
+workspace = true

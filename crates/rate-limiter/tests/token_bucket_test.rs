@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::serialize::serialize;
-use symfony_rate_limiter::policy::rate::Rate;
-use symfony_rate_limiter::policy::token_bucket::TokenBucket;
-use symfony_rate_limiter::state_classes::StateClasses;
-use symfony_rate_limiter::{State, php};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_rustfony_rate_limiter::policy::rate::Rate;
+use php2rs_rustfony_rate_limiter::policy::token_bucket::TokenBucket;
+use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
+use php2rs_rustfony_rate_limiter::{State, php};
 
 use crate::support::{assert_rejected, gadget_payload};
 
@@ -30,7 +30,7 @@ fn testCappedBurstSizeRoundTripsThroughSerialization() {
 
     let data = serialize(&Value::Object(Arc::new(bucket) as State as _));
     let restored = StateClasses::new().unserialize(data.as_bytes()).unwrap();
-    let object: &dyn php_value::PhpObject = &*restored;
+    let object: &dyn php2rs_compatibility_tools::value::PhpObject = &*restored;
     let mut restored = object.downcast_ref::<TokenBucket>().unwrap().clone();
     let timer = restored.get_timer();
 

@@ -10,7 +10,7 @@
 use std::net::IpAddr;
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 

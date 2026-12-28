@@ -7,9 +7,9 @@
 //! `\ArrayAccess` is `offset_exists`, `offset_get`, `offset_set` and
 //! `offset_unset`.
 
-use php_value::url::{http_build_query, parse_url};
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::url::{http_build_query, parse_url};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::abstract_uri_element::{UriElement, UriElementState};
 use crate::crawler::{Crawler, root_node};

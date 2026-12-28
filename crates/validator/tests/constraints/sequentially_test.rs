@@ -4,16 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraint::{Constraint, ConstraintRef};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::composite::{Nested, list};
-use symfony_validator::constraints::sequentially::Sequentially;
-use symfony_validator::constraints::type_constraint::Type;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::serialization::{serialize_constraint, unserialize_constraint};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintRef};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::composite::{Nested, list};
+use php2rs_rustfony_validator::constraints::sequentially::Sequentially;
+use php2rs_rustfony_validator::constraints::type_constraint::Type;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::serialization::{
+    serialize_constraint, unserialize_constraint,
+};
 
 fn assert_error(result: Result<Sequentially, Error>, class: fn(&Class) -> bool, message: &str) {
     let Err(error) = result else {

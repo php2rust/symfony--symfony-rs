@@ -16,13 +16,13 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_dom::libxml_use_internal_errors;
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_config::resource::{FileResource, ResourceInterface};
-use symfony_translation::{
+use php2rs_compatibility_tools::dom::libxml_use_internal_errors;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::{
     Class, INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader,
 };
+use rstest::rstest;
+use symfony_config::resource::{FileResource, ResourceInterface};
 
 use crate::common::messages;
 
@@ -37,7 +37,7 @@ fn load(resource: &[u8], locale: &str, domain: &str) -> MessageCatalogue {
     }
 }
 
-fn load_err(resource: &[u8], domain: &str) -> symfony_translation::Error {
+fn load_err(resource: &[u8], domain: &str) -> php2rs_rustfony_translation::Error {
     match XliffFileLoader::default().load(resource, b"en", domain.as_bytes()) {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
@@ -831,7 +831,7 @@ fn testLoadVersion22WithPgsNotes() {
 fn load_skipping(
     dirs: &[&str],
     name: &str,
-) -> Result<MessageCatalogue, symfony_translation::Error> {
+) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
     let dirs = dirs
         .iter()
         .map(|dir| format!("{}/tests/{dir}", env!("CARGO_MANIFEST_DIR")).into_bytes())

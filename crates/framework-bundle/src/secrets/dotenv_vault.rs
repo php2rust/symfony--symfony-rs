@@ -8,9 +8,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::path::to_path;
-use php_value::value::Thrown;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_dotenv::Globals;
 
 use super::{ABSTRACT_VAULT, AbstractVault, get_pretty_path, validate_name};
@@ -242,7 +242,7 @@ impl AbstractVault for DotenvVault {
             return Ok(None);
         }
 
-        Ok(Some(php_value::ops::to_string(&v)?))
+        Ok(Some(php2rs_compatibility_tools::value::ops::to_string(&v)?))
     }
 
     fn remove(&self, name: &str) -> Result<bool, Thrown> {

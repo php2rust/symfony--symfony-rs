@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/PredisSessionHandlerTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_trait::RedisConnection;
+use php2rs_rustfony_cache::session::redis_session_handler;
+use php2rs_rustfony_cache::session::session_handler_factory::{Connection, create_handler};
 use rstest::rstest;
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_cache::session::redis_session_handler;
-use symfony_cache::session::session_handler_factory::{Connection, create_handler};
 use symfony_http_foundation::session::storage::handler::session_handler_factory as hf_factory;
 
 use crate::abstract_redis_session_handler_test_case as base;
@@ -144,7 +144,9 @@ fn testNoDuplicatePrefixWhenUsingDsn() {
     let host = redis_host();
     let dsn = format!(
         "redis://{host}?prefix=my_session_prefix_&class={}",
-        String::from_utf8_lossy(&php_value::url::urlencode(b"Predis\\Client"))
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+            b"Predis\\Client"
+        ))
     );
 
     let handler = create_handler(
@@ -177,7 +179,9 @@ fn testReadFailure() {
     let dsn = format!(
         "redis://{host}?prefix={}&class={}",
         base::PREFIX,
-        String::from_utf8_lossy(&php_value::url::urlencode(b"Predis\\Client"))
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+            b"Predis\\Client"
+        ))
     );
     let handler = create_handler(
         Connection::Other(hf_factory::Connection::Dsn(dsn)),

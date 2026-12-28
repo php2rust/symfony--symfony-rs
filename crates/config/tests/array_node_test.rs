@@ -6,11 +6,13 @@
 //! Upstream: symfony/config Tests/Definition/ArrayNodeTest.php
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::Class;
-use symfony_config::definition::base_node::{reset_placeholders, set_placeholder_unique_prefix};
-use symfony_config::definition::{ArrayNode, ScalarNode};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::base_node::{
+    reset_placeholders, set_placeholder_unique_prefix,
+};
+use php2rs_rustfony_config::definition::{ArrayNode, ScalarNode};
 use symfony_deprecation_contracts::collect;
 
 use crate::common;
@@ -255,7 +257,7 @@ fn get_data_with_included_extra_keys() -> Vec<((PhpArray, PhpArray), PhpArray)> 
     )]
 }
 
-fn foo_bar_root() -> Result<symfony_config::Node, symfony_config::Error> {
+fn foo_bar_root() -> Result<php2rs_rustfony_config::Node, php2rs_rustfony_config::Error> {
     let node = ArrayNode::new("root", None)?;
     node.add_child(&ScalarNode::new("foo", None)?)?;
     node.add_child(&ScalarNode::new("bar", None)?)?;

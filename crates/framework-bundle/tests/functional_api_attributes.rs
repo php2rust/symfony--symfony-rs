@@ -14,13 +14,15 @@
 use std::fmt;
 use std::sync::{Arc, Once};
 
-use php_date::DateTimeImmutable;
-use php_value::constants::Registry;
-use php_value::iteration::Generator;
-use php_value::reflection::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::iteration::Generator;
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
 };
-use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_http_foundation::file_bag::uploaded_file;

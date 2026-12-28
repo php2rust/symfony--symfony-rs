@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireCallableTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::Reference;
-use symfony_dependency_injection::attribute::autowire_callable::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::Reference;
+use php2rs_rustfony_dependency_injection::attribute::autowire_callable::{
     Arguments, build_definition, new,
 };
-use symfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::attribute::property;
 
 const LOGIC: &str = "Symfony\\Component\\DependencyInjection\\Exception\\LogicException";
 const FOO: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Attribute\\Foo";

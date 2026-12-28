@@ -4,13 +4,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_ldap::security::ldap_badge::CLASS as LDAP_BADGE;
+use php2rs_rustfony_ldap::security::{LdapAuthenticator, LdapBadge};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
-use symfony_ldap::security::ldap_badge::CLASS as LDAP_BADGE;
-use symfony_ldap::security::{LdapAuthenticator, LdapBadge};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;

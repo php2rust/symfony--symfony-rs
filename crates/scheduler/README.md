@@ -5,21 +5,21 @@ Private workspace crate: a port of `symfony/scheduler` v8.2.2
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
-Messages are PHP objects (`php_value::Object`); dates are
-`php_date::DateTimeImmutable`. A schedule, a recurring message, a trigger
+Messages are PHP objects (`php2rs_compatibility_tools::value::Object`); dates are
+`php2rs_compatibility_tools::date::DateTimeImmutable`. A schedule, a recurring message, a trigger
 and a checkpoint are shared objects (`Arc`), as PHP shares them.
 
 ```rust
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use symfony_scheduler::{RecurringMessage, Schedule};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_rustfony_scheduler::{RecurringMessage, Schedule};
 
 let schedule = Schedule::new(None);
-let message = RecurringMessage::every("1 hour", Arc::new(StdClass::default()) as php_value::Object, None, None)?;
+let message = RecurringMessage::every("1 hour", Arc::new(StdClass::default()) as php2rs_compatibility_tools::value::Object, None, None)?;
 schedule.add([message])?;
 assert_eq!(schedule.get_recurring_messages().len(), 1);
-# Ok::<(), symfony_scheduler::Error>(())
+# Ok::<(), php2rs_rustfony_scheduler::Error>(())
 ```
 
 | Contract | Source | Evidence |
@@ -40,7 +40,7 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 | Feature `console`: `debug:scheduler` (`DebugCommand`: `--date`, `--all`, `--sort`, the checkpoint of a stateful schedule, the time until the next run) | `Command/DebugCommand.php` | DebugCommandTest |
 | The attributes `AsSchedule`, `AsCronTask`, `AsPeriodicTask` as PHP objects (their promoted parameters), and `ServiceCallMessageHandler` (positional and named arguments, `__call()` when the method is not declared) | `Attribute/*.php`, `Messenger/ServiceCallMessageHandler.php` | FrameworkBundle SchedulerTest |
 | Feature `dependency-injection`, `services`: the container constructors of `Schedule`, `RecurringMessage::every()`/`cron()` (`withJitter()`, `getId()`), `ServiceCallMessage`, `SchedulerTransportFactory`, `ServiceCallMessageHandler`, `AddScheduleMessengerPass` and the attributes | `Resources/config/scheduler.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
-| `SchedulerBundle` and its `Resources/config/scheduler.php` (feature `dependency-injection`) | `SchedulerBundle.php` | SchedulerBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `SchedulerBundle` and its `Resources/config/scheduler.php` (feature `dependency-injection`) | `SchedulerBundle.php` | SchedulerBundleTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 | The exceptions as one error with a class | `Exception/*.php` | the tests above |
 
 Differences:

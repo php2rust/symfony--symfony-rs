@@ -17,8 +17,8 @@ use std::sync::Arc;
 
 use common::cache::this_file;
 use common::fs::{TempDir, time, touch, unlink};
-use symfony_config::resource::class_index::{ClassIndex, ClassState, with_class_index};
-use symfony_config::resource::{
+use php2rs_rustfony_config::resource::class_index::{ClassIndex, ClassState, with_class_index};
+use php2rs_rustfony_config::resource::{
     ReflectedClass, ReflectionClassResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 

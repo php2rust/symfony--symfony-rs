@@ -2,23 +2,25 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::reflection::Visibility;
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, Value, base64};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{BatchSendFailedException, Result, Throwable, downcast};
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::reflection::Visibility;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{BatchSendFailedException, Result, Throwable, downcast};
+use php2rs_rustfony_messenger::stamp::{
     DelayStamp, ErrorDetailsStamp, OutboxStamp, RedeliveryStamp, SENDER_STAMP_INTERFACE,
     STAMP_INTERFACE, SentToFailureTransportStamp, Stamp, TransportMessageIdStamp, stamp,
 };
-use symfony_messenger::transport::outbox_sender::OutboxSender;
-use symfony_messenger::transport::receiver::ReceiverInterface as _;
-use symfony_messenger::transport::sender::{
+use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
+use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface as _;
+use php2rs_rustfony_messenger::transport::sender::{
     BatchSenderInterface as _, KeyedEnvelopes, Sender, SenderInterface,
 };
-use symfony_messenger::transport::serialization::class_model::ClassModel;
-use symfony_messenger::transport::serialization::{PhpSerializer, Serializer, SerializerInterface};
+use php2rs_rustfony_messenger::transport::serialization::class_model::ClassModel;
+use php2rs_rustfony_messenger::transport::serialization::{
+    PhpSerializer, Serializer, SerializerInterface,
+};
+use rstest::rstest;
 
 use crate::harness::{
     DUMMY_SENDER_STAMP, RecordingBatchSender, ValueStamp, in_memory, keys, message_text, received,

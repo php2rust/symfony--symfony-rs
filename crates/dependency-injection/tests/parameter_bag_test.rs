@@ -11,8 +11,8 @@
     clippy::too_many_lines
 )]
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::{ErrorKind, ParameterBag};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::{ErrorKind, ParameterBag};
 use symfony_deprecation_contracts::collect;
 
 fn bag(parameters: PhpArray) -> ParameterBag {

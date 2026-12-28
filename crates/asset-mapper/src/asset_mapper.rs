@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::asset_mapper_interface::{AssetMapperInterface, Assets};
 use crate::asset_mapper_repository::AssetMapperRepository;
@@ -61,7 +61,7 @@ impl AssetMapper {
         let data = if self.compiled_config_reader.config_exists(file) {
             self.compiled_config_reader.load_config(file)?
         } else {
-            Value::Array(php_value::PhpArray::new())
+            Value::Array(php2rs_compatibility_tools::value::PhpArray::new())
         };
         Ok(self.manifest_data.get_or_init(|| data))
     }
@@ -106,7 +106,9 @@ impl AssetMapperInterface for AssetMapper {
     fn get_public_path(&self, logical_path: &[u8]) -> Result<Option<Vec<u8>>> {
         let manifest = self.load_manifest()?;
         if let Value::Array(data) = manifest
-            && let Some(value) = data.get(&php_value::Key::from_bytes(logical_path))
+            && let Some(value) = data.get(&php2rs_compatibility_tools::value::Key::from_bytes(
+                logical_path,
+            ))
             && !matches!(value, Value::Null)
             && let Some(path) = value.to_php_string()
         {

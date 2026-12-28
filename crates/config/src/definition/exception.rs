@@ -17,7 +17,7 @@
 
 use std::fmt;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]

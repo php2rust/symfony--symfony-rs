@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/WhenTest.php
 
-use symfony_validator::constraints::composite::Nested;
-use symfony_validator::constraints::when::{When, WhenOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::composite::Nested;
+use php2rs_rustfony_validator::constraints::when::{When, WhenOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn error(result: Result<When, Error>) -> Option<Error> {
     result.err()
@@ -30,7 +30,9 @@ fn testMissingConstraints() {
 fn testNonConstraintsAreRejected() {
     let error = error(When::new(
         "true",
-        Some(vec![Nested::Value(php_value::Value::from("foo"))]),
+        Some(vec![Nested::Value(
+            php2rs_compatibility_tools::value::Value::from("foo"),
+        )]),
         WhenOptions::default(),
     ));
     assert!(matches!(
@@ -44,18 +46,18 @@ fn testNonConstraintsAreRejected() {
 
 #[test]
 fn testAttributes() -> Result<(), Box<dyn std::error::Error>> {
-    use symfony_validator::ConstraintRef;
-    use symfony_validator::constraint::constraints_eq;
-    use symfony_validator::constraints::Common;
-    use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-    use symfony_validator::constraints::expression::ExpressionSource;
-    use symfony_validator::constraints::length::{Length, LengthOptions};
-    use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-    use symfony_validator::constraints::not_null::NotNull;
-    use symfony_validator::constraints::when::WhenExpression;
-    use symfony_validator::mapping::MetadataInterface;
-    use symfony_validator::mapping::class_metadata::ClassMetadata;
-    use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
+    use php2rs_rustfony_validator::ConstraintRef;
+    use php2rs_rustfony_validator::constraint::constraints_eq;
+    use php2rs_rustfony_validator::constraints::Common;
+    use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+    use php2rs_rustfony_validator::constraints::expression::ExpressionSource;
+    use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+    use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+    use php2rs_rustfony_validator::constraints::not_null::NotNull;
+    use php2rs_rustfony_validator::constraints::when::WhenExpression;
+    use php2rs_rustfony_validator::mapping::MetadataInterface;
+    use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+    use php2rs_rustfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
 
     use crate::common::{first_constraint, shared};
 

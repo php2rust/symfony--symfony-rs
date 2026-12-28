@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Handler/NullSessionHandler.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::{

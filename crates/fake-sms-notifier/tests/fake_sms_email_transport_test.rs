@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_fake_sms_notifier::FakeSmsEmailTransport;
+use php2rs_rustfony_fake_sms_notifier::mailer::DummyMailer;
 use rstest::rstest;
-use symfony_fake_sms_notifier::FakeSmsEmailTransport;
-use symfony_fake_sms_notifier::mailer::DummyMailer;
 use symfony_mime::email::Email;
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::message::AnyMessage;

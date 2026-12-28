@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::json::decode_assoc;
-use php_value::{Key, PhpArray, Value};
-use rstest::{fixture, rstest};
-use symfony_security_http::access_token::oidc::jose::{
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
     Es256, Es384, Es512, Hs256, Hs384, Hs512, Jwk, Ps256, Ps384, Ps512, Rs256, Rs384, Rs512,
     SignatureAlgorithm, base64url_decode, base64url_encode,
 };
+use rstest::{fixture, rstest};
 
 const DATA: &str = include_str!("data/jws.json");
 

@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_validator::constraints::no_suspicious_characters::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::constraints::no_suspicious_characters::{
     NoSuspiciousCharacters as Nsc, NoSuspiciousCharactersOptions, NoSuspiciousCharactersValidator,
 };
-use symfony_validator::exception::Error;
-use symfony_validator::php::spoofchecker;
-use symfony_validator::test::{ConstraintValidatorTestCase, ConstraintViolationAssertion};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::php::spoofchecker;
+use php2rs_rustfony_validator::test::{ConstraintValidatorTestCase, ConstraintViolationAssertion};
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(NoSuspiciousCharactersValidator::default()))

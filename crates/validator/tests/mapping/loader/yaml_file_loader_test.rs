@@ -9,11 +9,11 @@
 
 use opis_json_schema::error_formatter::Multiple;
 use opis_json_schema::{ErrorFormatter, StopAt, Validator};
-use php_value::object::{EnumCase, StdClass};
-use php_value::{PhpArray, Value, json};
-use symfony_validator::constraints::range::RangeOptions;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::{LoaderInterface, YamlFileLoader};
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
+use php2rs_rustfony_validator::constraints::range::RangeOptions;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::{LoaderInterface, YamlFileLoader};
 use symfony_yaml::{Flags, TaggedValue};
 
 use super::file_loader_common::{

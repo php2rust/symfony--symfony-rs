@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::{Context, ContextValue, LoggerInterface};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 

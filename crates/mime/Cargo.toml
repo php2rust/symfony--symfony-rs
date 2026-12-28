@@ -1,10 +1,17 @@
 [package]
-name = "symfony-mime"
-version = "0.1.0"
+name = "php2rs-rustfony-mime"
+# This crate's own version, then the version of symfony/mime it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/mime component (MIME types, CharacterStream and encoders so far)"
+description = "Unofficial Rust port of the symfony/mime component (MIME types, CharacterStream and encoders so far). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "mime"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -31,33 +38,30 @@ clock = ["dep:php2rs-rustfony-clock"]
 
 [dependencies]
 # The bundle.
-symfony-config = { path = "../config", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 # PHP's view of the filesystem (is_file(), is_readable()).
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # FileinfoMimeTypeGuesser: libmagic in safe Rust and its rule database,
 # both used under their BSD-2-Clause option (PLAN.md decision 18).
 pure-magic = "=0.5.2"
 magic-db = "=0.7.2"
 # PHP strings and functions (base64_encode(), rawurlencode()) and PCRE.
-php-value = { workspace = true }
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # idn_to_ascii() for IdnAddressEncoder (UTS #46), as symfony-http-client.
 idna = "1.1.0"
 # Address's addr-spec check (egulias/email-validator, upstream's
 # requirement for the class).
-egulias-email-validator = { workspace = true }
-# DateHeader's DateTimeImmutable.
-php-date = { workspace = true }
+email-validator = { workspace = true }
 # random_bytes() for content ids, boundaries and message ids.
 getrandom = { version = "0.4", features = ["sys_rng"] }
 # DefaultHtmlToTextConverter: HTML 5's named references for
 # html_entity_decode(), and mb_convert_encoding().
 entities = "1.0.1"
 encoding_rs = "0.8.44"
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 php2rust-html-to-markdown = { workspace = true, optional = true }
-php2rs-rustfony-clock = { path = "../clock", optional = true }
-php2rs-rustfony-process = { path = "../process", optional = true }
+php2rs-rustfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
+php2rs-rustfony-process = { package = "php2rs-rustfony-process", version = "0.1.0", path = "../process", optional = true }
 # The Crypto namespace (PLAN.md row "Mime crypto"): RSA keys (PKCS #8,
 # encrypted PKCS #8, PKCS #1) and PKCS #1 v1.5 signatures and encryption
 # for openssl_sign(), openssl_pkcs7_sign() and openssl_pkcs7_encrypt();
@@ -72,7 +76,7 @@ cbc = { version = "0.2.1", features = ["alloc"] }
 [dev-dependencies]
 rstest = "0.26.1"
 # The bundle tests.
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 encoding_rs = "0.8.44"
 # The S/MIME tests verify and decrypt as openssl_pkcs7_verify() and
 # openssl_pkcs7_decrypt() do; the DKIM tests hash bodies.
@@ -83,16 +87,16 @@ cbc = { version = "0.2.1", features = ["alloc"] }
 # Reads the recorded finfo answers (tests/data/fileinfo.json).
 serde_json = "1.0.154"
 # The DependencyInjection tests.
-php-value = { workspace = true }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-mime = { path = ".", features = [
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-mime = {package = "php2rs-rustfony-mime", path = ".", features = [
     "clock",
     "dependency-injection",
     "html-to-markdown",
     "pgp",
-] }
-php2rs-rustfony-clock = { path = "../clock" }
-php2rs-rustfony-process = { path = "../process" }
+]}
+php2rs-rustfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+php2rs-rustfony-process = { package = "php2rs-rustfony-process", path = "../process" }
 
 [lints]
 workspace = true

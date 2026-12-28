@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use symfony_tui::widget::figlet::{FigletFont, FigletRenderer};
+use php2rs_rustfony_tui::widget::figlet::{FigletFont, FigletRenderer};
 
 use crate::support::{assert_contains, contains};
 

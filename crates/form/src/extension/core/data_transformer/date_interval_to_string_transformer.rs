@@ -6,8 +6,8 @@
 
 use std::fmt::Write as _;
 
-use php_pcre::Pcre;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;

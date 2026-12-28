@@ -8,7 +8,16 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_security_http::Firewall;
+use php2rs_rustfony_security_http::entry_point::AuthenticationEntryPointInterface;
+use php2rs_rustfony_security_http::firewall::{
+    ExceptionListener, ExceptionListenerOptions, FirewallListenerInterface,
+};
+use php2rs_rustfony_security_http::firewall_map::{
+    FirewallExceptionListener, FirewallListeners, FirewallMap, FirewallMapInterface,
+};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface,
     ListenerIntrospectionInterface,
@@ -26,15 +35,6 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::exception::Class;
-use symfony_security_http::Firewall;
-use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
-use symfony_security_http::firewall::{
-    ExceptionListener, ExceptionListenerOptions, FirewallListenerInterface,
-};
-use symfony_security_http::firewall_map::{
-    FirewallExceptionListener, FirewallListeners, FirewallMap, FirewallMapInterface,
-};
-use symfony_security_http::http_utils::HttpUtils;
 
 use crate::common::{collect_deprecations, kernel, request};
 

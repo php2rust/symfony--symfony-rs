@@ -12,15 +12,15 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use php2rs_rustfony_framework_bundle::test::{SharedClient, WebTestCase};
 use rstest::rstest;
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
-use symfony_framework_bundle::test::{SharedClient, WebTestCase};
 use symfony_http_kernel::program;
 use symfony_security_core::user::InMemoryUser;
 

@@ -7,10 +7,10 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/ConsoleLocaleTest.php
 #![allow(non_snake_case)]
 
-use php_intl::Locale;
-use php_value::php_array;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::console::Application;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
-use symfony_framework_bundle::console::Application;
 
 use super::functional_app::with_test_case;
 

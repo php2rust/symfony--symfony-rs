@@ -30,9 +30,9 @@ use async_aws_sqs::result::{
     CreateQueueResult, GetQueueAttributesResult, GetQueueUrlResult, QueueExistsWaiter,
     ReceiveMessageResult, SendMessageBatchResult, SendMessageResult,
 };
-use php_value::compare::loose_equals;
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
-use symfony_amazon_sqs_messenger::transport::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_amazon_sqs_messenger::transport::{
     AsyncAwsThrowable, ConnectionInterface, SqsApi, SqsEnvelope, SqsMessage, StsApi,
 };
 use symfony_messenger::Envelope;
@@ -641,7 +641,7 @@ impl ConnectionInterface for MockConnection {
     fn get_message_count(&self) -> Result<i64> {
         self.mock
             .call("getMessageCount", &[])
-            .map(|value| php_value::ops::to_int(&value))
+            .map(|value| php2rs_compatibility_tools::value::ops::to_int(&value))
     }
 
     fn send(&self, message: &SqsMessage) -> Result<()> {
@@ -669,7 +669,7 @@ impl ConnectionInterface for MockConnection {
 pub static DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
     let dummy = ClassModel::new(DUMMY_MESSAGE)
         .promoted(
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
             "string",
             "message",
         )

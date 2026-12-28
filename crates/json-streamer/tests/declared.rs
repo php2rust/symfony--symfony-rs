@@ -15,12 +15,12 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::object::EnumCase;
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Object, PhpArray, Thrown, Value, vectors};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, vectors};
 use serde_json::Value as Json;
 use symfony_php_classes::{self as php, Attribute, Attributes, Body, Expr, Stmt, UserClass};
 use symfony_type_info::TypeIdentifier;

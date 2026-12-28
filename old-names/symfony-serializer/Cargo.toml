@@ -1,0 +1,25 @@
+[package]
+name = "symfony-serializer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-serializer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-serializer/dependency-injection"]
+jsonlint = ["php2rs-rustfony-serializer/jsonlint"]
+yaml = ["php2rs-rustfony-serializer/yaml"]
+xml-mapping = ["php2rs-rustfony-serializer/xml-mapping"]
+data-collector = ["php2rs-rustfony-serializer/data-collector"]
+http-kernel = ["php2rs-rustfony-serializer/http-kernel"]
+mime = ["php2rs-rustfony-serializer/mime"]
+http-foundation = ["php2rs-rustfony-serializer/http-foundation"]
+console = ["php2rs-rustfony-serializer/console"]
+uid = ["php2rs-rustfony-serializer/uid"]
+
+[dependencies]
+php2rs-rustfony-serializer = { path = "../../crates/serializer" }
+
+[lints]
+workspace = true

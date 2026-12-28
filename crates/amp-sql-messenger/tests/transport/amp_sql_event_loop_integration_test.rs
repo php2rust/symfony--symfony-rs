@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use symfony_amp_sql_messenger::sql::SqlConnection;
-use symfony_amp_sql_messenger::transport::backend::SqliteBackend;
-use symfony_amp_sql_messenger::transport::connection::Configuration;
-use symfony_amp_sql_messenger::transport::{AmpSqlTransport, Connection};
+use php2rs_rustfony_amp_sql_messenger::sql::SqlConnection;
+use php2rs_rustfony_amp_sql_messenger::transport::backend::SqliteBackend;
+use php2rs_rustfony_amp_sql_messenger::transport::connection::Configuration;
+use php2rs_rustfony_amp_sql_messenger::transport::{AmpSqlTransport, Connection};
 use symfony_messenger::transport::receiver::MessageCountAwareInterface;
 use symfony_messenger::transport::sender::SenderInterface;
 use symfony_messenger::transport::{CloseableTransportInterface, SetupableTransportInterface};

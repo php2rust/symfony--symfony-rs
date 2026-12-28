@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/Base64EncoderTest.php
 
-use symfony_mime::encoder::{Base64Encoder, EncoderInterface};
+use php2rs_rustfony_mime::encoder::{Base64Encoder, EncoderInterface};
 
 fn encode(input: &[u8]) -> String {
     String::from_utf8(

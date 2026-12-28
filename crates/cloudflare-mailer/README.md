@@ -2,7 +2,7 @@
 
 Port of [symfony/cloudflare-mailer](https://github.com/symfony/cloudflare-mailer)
 (pin in `parity/packages.tsv`): the Cloudflare Email Sending transports
-of `symfony-mailer`.
+of `php2rs-rustfony-mailer`.
 
 ```text
 cloudflare+api://ACCOUNT_ID:API_TOKEN@default

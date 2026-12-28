@@ -1,7 +1,7 @@
 //! Upstream: symfony/bandwidth-notifier Tests/BandwidthOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_bandwidth_notifier::BandwidthOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_bandwidth_notifier::BandwidthOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

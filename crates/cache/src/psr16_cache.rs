@@ -23,7 +23,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_simple_cache::{CacheInterface, Throwable, Ttl};
 use symfony_cache_contracts::METADATA_CTIME;

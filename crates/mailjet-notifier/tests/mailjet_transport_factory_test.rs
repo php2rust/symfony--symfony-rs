@@ -1,7 +1,7 @@
 //! Upstream: symfony/mailjet-notifier Tests/MailjetTransportFactoryTest.php
 
+use php2rs_rustfony_mailjet_notifier::MailjetTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_mailjet_notifier::MailjetTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

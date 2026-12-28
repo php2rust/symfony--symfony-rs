@@ -16,8 +16,8 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::before_after_sorter::{

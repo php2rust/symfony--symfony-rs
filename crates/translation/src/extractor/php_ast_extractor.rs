@@ -9,7 +9,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use super::php_ast::File;
 use super::visitor::call_resolver::{CallResolver, ClassFinder};
@@ -98,7 +98,7 @@ impl PhpAstExtractor {
             return Ok(());
         };
         let nodes = Arc::new(nodes);
-        let file_name = php_value::path::from_path(file);
+        let file_name = php2rs_compatibility_tools::value::path::from_path(file);
         let prefix = self.prefix();
         let target = Target {
             catalogue,
@@ -128,7 +128,11 @@ impl ExtractorInterface for PhpAstExtractor {
         };
         let extracted_paths = paths
             .iter()
-            .filter_map(|path| php_value::path::to_path(path)?.canonicalize().ok())
+            .filter_map(|path| {
+                php2rs_compatibility_tools::value::path::to_path(path)?
+                    .canonicalize()
+                    .ok()
+            })
             .collect();
         let calls = CallResolver::new(self.class_finder.clone(), extracted_paths);
         for file in self.extract_files(resource)? {
@@ -144,7 +148,7 @@ impl ExtractorInterface for PhpAstExtractor {
 
 impl AbstractFileExtractor for PhpAstExtractor {
     fn can_be_extracted(&self, file: &[u8]) -> Result<bool, Error> {
-        let path = php_value::path::to_path(file).unwrap_or_default();
+        let path = php2rs_compatibility_tools::value::path::to_path(file).unwrap_or_default();
         if path.extension().is_none_or(|e| e != "php") || !self.is_file(file)? {
             return Ok(false);
         }
@@ -172,7 +176,10 @@ impl AbstractFileExtractor for PhpAstExtractor {
             .map_err(|e| Error::new(Class::InvalidArgument, e.to_string()))?
         {
             let file = file.map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
-            files.push(php_value::path::to_path(file.get_pathname()).unwrap_or_default());
+            files.push(
+                php2rs_compatibility_tools::value::path::to_path(file.get_pathname())
+                    .unwrap_or_default(),
+            );
         }
         Ok(files)
     }

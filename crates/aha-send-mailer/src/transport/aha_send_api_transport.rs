@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
@@ -236,7 +236,7 @@ impl AhaSendApiTransport {
             return Err(Self::unable_to_send(response, status_code));
         }
 
-        if php_value::ops::to_int(at(&result, "fail_count")) > 0
+        if php2rs_compatibility_tools::value::ops::to_int(at(&result, "fail_count")) > 0
             && let Value::Array(errors) = at(&result, "errors")
         {
             for error in errors.values() {

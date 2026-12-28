@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_process_dependency_injection::{ProcessBundle, services};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 use symfony_process::messenger::{RunProcessContext, RunProcessMessage, RunProcessMessageHandler};
-use symfony_process_dependency_injection::{ProcessBundle, services};
 
 const HANDLER: &str = "test.process.messenger.process_message_handler";
 

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AutowiringTypesTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 
 use super::app::{Case, data, with_test_case};

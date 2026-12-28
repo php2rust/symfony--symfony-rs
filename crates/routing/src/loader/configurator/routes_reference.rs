@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/routing Loader/Configurator/RoutesReference.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `class RoutesReference`.
 #[derive(Debug, Clone, Copy, Default)]

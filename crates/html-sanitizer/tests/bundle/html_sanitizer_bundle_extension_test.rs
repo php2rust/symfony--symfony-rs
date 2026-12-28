@@ -7,15 +7,15 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_html_sanitizer::bundle::HtmlSanitizerBundle;
+use php2rs_rustfony_html_sanitizer::bundle::services::{
+    HTML_SANITIZER, HTML_SANITIZER_CONFIG, HTML_SANITIZER_INTERFACE, register_classes,
+};
 use symfony_bundle_test::{Passes, container, container_from, plain, process, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::bundle_support::config::array;
 use symfony_dependency_injection::loader::lock;
-use symfony_html_sanitizer::bundle::HtmlSanitizerBundle;
-use symfony_html_sanitizer::bundle::services::{
-    HTML_SANITIZER, HTML_SANITIZER_CONFIG, HTML_SANITIZER_INTERFACE, register_classes,
-};
 
 /// `$container->loadFromExtension('html_sanitizer', $config)`, compiled
 /// without passes.

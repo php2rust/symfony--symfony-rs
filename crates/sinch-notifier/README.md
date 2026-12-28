@@ -2,7 +2,7 @@
 
 Port of [symfony/sinch-notifier](https://github.com/symfony/sinch-notifier)
 (pin in `parity/packages.tsv`): the [Sinch](https://www.sinch.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 sinch://ACCOUNT_ID:AUTH_TOKEN@default?from=FROM

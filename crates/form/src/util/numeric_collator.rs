@@ -14,9 +14,9 @@ use icu_collator::options::CollatorOptions;
 use icu_collator::preferences::CollationNumericOrdering;
 use icu_collator::{CollatorBorrowed, CollatorPreferences};
 use icu_locale_core::Locale;
-use php_intl::{locale_parse, zend_sort};
-use php_value::numeric::numeric_value;
-use php_value::{PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::intl::{locale_parse, zend_sort};
+use php2rs_compatibility_tools::value::numeric::numeric_value;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value, ops};
 
 use crate::exception::Error;
 

@@ -10,7 +10,7 @@
 use std::any::Any;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_cache::CacheItem;
 use symfony_cache::dependency_injection::{TagAwarePool, tag_aware_pool_of};
@@ -131,7 +131,7 @@ fn new_caching_http_client(arguments: &PhpArray) -> Result<Value> {
     let max_ttl = if arguments.len() > 4 {
         match argument(arguments, 4, "maxTtl") {
             Value::Null => None,
-            max_ttl => Some(php_value::ops::to_int(&max_ttl)),
+            max_ttl => Some(php2rs_compatibility_tools::value::ops::to_int(&max_ttl)),
         }
     } else {
         Some(86400)

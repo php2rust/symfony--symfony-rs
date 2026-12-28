@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 
 use crate::exception::{ExceptionClass, MessengerException, Result};
 use crate::message_bus::MessageBusInterface;

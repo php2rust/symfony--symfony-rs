@@ -14,9 +14,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::args::Parameter;
-use php_value::path::basename;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::args::Parameter;
+use php2rs_compatibility_tools::value::path::basename;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_mime::part::{Body, DataPart, File};
 use symfony_mime::{Address, Email};
 
@@ -233,7 +233,9 @@ impl WrappedTemplatedEmail {
             }
             "getbcc" => Ok(Self::addresses(self.message().get_bcc())),
             "setpriority" => {
-                let priority = arguments.first().map_or(0, php_value::ops::to_int);
+                let priority = arguments
+                    .first()
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 self.message()
                     .priority(priority)
                     .map(|_| this())

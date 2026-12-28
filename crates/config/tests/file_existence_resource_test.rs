@@ -7,7 +7,7 @@
 
 use common::TestResult;
 use common::fs::{TempDir, text, time, touch, unlink};
-use symfony_config::resource::{
+use php2rs_rustfony_config::resource::{
     FileExistenceResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 

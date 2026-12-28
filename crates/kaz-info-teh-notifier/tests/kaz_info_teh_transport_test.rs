@@ -1,9 +1,9 @@
 //! Upstream: symfony/kaz-info-teh-notifier Tests/KazInfoTehTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_kaz_info_teh_notifier::KazInfoTehTransport;
 use rstest::rstest;
 use symfony_http_client::{MockBody, MockResponse, Response};
-use symfony_kaz_info_teh_notifier::KazInfoTehTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, mock_client, responses_client};
 use symfony_notifier::test::messages::{dummy, sms};

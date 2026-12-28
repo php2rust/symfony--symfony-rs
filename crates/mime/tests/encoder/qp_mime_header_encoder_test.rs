@@ -2,7 +2,9 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/QpMimeHeaderEncoderTest.php
 
-use symfony_mime::encoder::{EncoderInterface, MimeHeaderEncoderInterface, QpMimeHeaderEncoder};
+use php2rs_rustfony_mime::encoder::{
+    EncoderInterface, MimeHeaderEncoderInterface, QpMimeHeaderEncoder,
+};
 
 fn encode(input: &[u8], charset: &str) -> Vec<u8> {
     QpMimeHeaderEncoder

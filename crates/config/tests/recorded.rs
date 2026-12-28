@@ -9,16 +9,16 @@
 //!
 //! Upstream: none
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::vectors::{Outcome, decode, outcome, phpunit_equals};
-use php_value::{Key, Number, PhpArray, Value};
-use serde_json::Value as Json;
-use symfony_config::definition::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome, phpunit_equals};
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, Value};
+use php2rs_rustfony_config::definition::{
     ArrayNode, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode, PrototypedArrayNode,
     ScalarNode, StringNode, VariableNode,
 };
-use symfony_config::{Error, Node, Processor, php};
+use php2rs_rustfony_config::{Error, Node, Processor, php};
+use serde_json::Value as Json;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

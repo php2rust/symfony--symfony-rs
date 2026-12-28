@@ -2,7 +2,7 @@
 
 Port of [symfony/aha-send-mailer](https://github.com/symfony/aha-send-mailer)
 (pin in `parity/packages.tsv`): the AhaSend transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 ahasend+api://API_KEY@default

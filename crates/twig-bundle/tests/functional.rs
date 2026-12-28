@@ -28,7 +28,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::{Key, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, php_array};
+use php2rs_rustfony_twig_bundle::TwigBundle;
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -45,7 +46,6 @@ use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 use symfony_twig_bridge::service::register_templates;
-use symfony_twig_bundle::TwigBundle;
 use twig::loader::CompiledEntry;
 use twig::runtime::{Call, R};
 
@@ -180,10 +180,10 @@ fn classes(root: &str, instances: &Arc<AtomicUsize>) -> ClassRegistry {
     registry.adopt_implementations(&run_time_classes);
     symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
     let mut twig_bundle = ClassRegistry::new();
-    symfony_twig_bundle::register_classes(&mut twig_bundle);
-    symfony_twig_bundle::services::register_classes(&mut twig_bundle);
-    symfony_twig_bundle::bridge_services::register_classes(&mut twig_bundle);
-    symfony_twig_bundle::form_services::register_classes(&mut twig_bundle);
+    php2rs_rustfony_twig_bundle::register_classes(&mut twig_bundle);
+    php2rs_rustfony_twig_bundle::services::register_classes(&mut twig_bundle);
+    php2rs_rustfony_twig_bundle::bridge_services::register_classes(&mut twig_bundle);
+    php2rs_rustfony_twig_bundle::form_services::register_classes(&mut twig_bundle);
     registry.adopt_implementations(&twig_bundle);
     // Twig makes its escaper runtime at the first render, after PHP's
     // recording of the declared classes.

@@ -8,14 +8,14 @@
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Value, php_array};
-use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
-use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::choice_list::id_reader::id_reader_value;
-use symfony_doctrine_bridge::form::choice_list::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::id_reader::id_reader_value;
+use php2rs_rustfony_doctrine_bridge::form::choice_list::{
     DoctrineChoiceLoader, EntityLoaderRef, IdReaderRef,
 };
+use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
+use rstest::{fixture, rstest};
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::array_choice_list::ArrayChoiceList;
 use symfony_form::choice_list::choice_list_interface::ChoiceListInterface;

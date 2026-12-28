@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/http-client Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::bundle::HttpClientBundle;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
 use symfony_config::Error;
 use symfony_dependency_injection::bundle_support::config;
-use symfony_http_client::bundle::HttpClientBundle;
 
 fn try_process(configs: Vec<PhpArray>) -> Result<PhpArray, Error> {
     process_configs(

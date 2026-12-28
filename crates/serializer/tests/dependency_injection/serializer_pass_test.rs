@@ -9,16 +9,16 @@
 //!
 //! Upstream: symfony/serializer Tests/DependencyInjection/SerializerPassTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::dependency_injection::{
+    NamedSerializerNestedNormalizersPass, SerializerPass,
+};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveChildDefinitionsPass};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_serializer::dependency_injection::{
-    NamedSerializerNestedNormalizersPass, SerializerPass,
-};
 
 const OBJECT_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\ObjectNormalizer";
 const TRACEABLE_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableNormalizer";
@@ -1765,18 +1765,18 @@ fn testCircularParentDefinitionsAreLeftToResolveChildDefinitionsPass() {
 
 /// `testNamedSerializerMimeMessageNormalizersDoNotShareState($namedSerializerFirst)`:
 /// the e-mail is a value of the Rust Mime component, given to the
-/// serializers as a PHP object (`symfony_serializer::mime`).
+/// serializers as a PHP object (`php2rs_rustfony_serializer::mime`).
 #[rstest::rstest]
 #[case::default_first(false)]
 #[case::named_first(true)]
 fn testNamedSerializerMimeMessageNormalizersDoNotShareState(#[case] named_serializer_first: bool) {
     use std::sync::Arc;
 
+    use php2rs_rustfony_serializer::dependency_injection::service_objects::ComponentObject;
+    use php2rs_rustfony_serializer::mime;
     use symfony_dependency_injection::InvalidBehavior;
     use symfony_dependency_injection::compiler::{Pass, PassType};
     use symfony_mime::{AnyMessage, Email};
-    use symfony_serializer::dependency_injection::service_objects::ComponentObject;
-    use symfony_serializer::mime;
 
     let registry = compiled_classes(&[]);
     let mut container = container(false);
@@ -1902,7 +1902,13 @@ fn testNamedSerializerMimeMessageNormalizersDoNotShareState(#[case] named_serial
     let mut email = Email::default();
     email.text(Some("Body".into()), "utf-8").unwrap();
     email
-        .date(php_date::DateTimeImmutable::new("2020-01-02 03:04:05 +00:00", None).unwrap())
+        .date(
+            php2rs_compatibility_tools::date::DateTimeImmutable::new(
+                "2020-01-02 03:04:05 +00:00",
+                None,
+            )
+            .unwrap(),
+        )
         .unwrap();
     let email = mime::message_to_value(&AnyMessage::from(email)).unwrap();
     let normalize = |service: &Value| {
@@ -2043,7 +2049,7 @@ fn compiled_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
         registry.add_class(fixture.clone());
     }
     property_access_dependency_injection::register_classes(&mut registry);
-    symfony_serializer::dependency_injection::register_classes(&mut registry);
+    php2rs_rustfony_serializer::dependency_injection::register_classes(&mut registry);
     registry
 }
 
@@ -2053,7 +2059,7 @@ fn compiled_classes(fixtures: &[ClassMetadata]) -> ClassRegistry {
 #[derive(Debug)]
 struct DeepObjectPopulateChildNormalizer {
     class: &'static str,
-    normalizer: symfony_serializer::Component,
+    normalizer: php2rs_rustfony_serializer::Component,
 }
 
 const DEEP_OBJECT_POPULATE_CHILD_NORMALIZER: &str =
@@ -2065,22 +2071,26 @@ fn deep_object_populate_child_dummy() -> String {
     crate::declared::fixture("DeepObjectPopulateChildDummy")
 }
 
-impl symfony_serializer::normalizer::SupportedTypesInterface for DeepObjectPopulateChildNormalizer {
+impl php2rs_rustfony_serializer::normalizer::SupportedTypesInterface
+    for DeepObjectPopulateChildNormalizer
+{
     fn get_supported_types(
         &self,
         _: Option<&str>,
-    ) -> symfony_serializer::normalizer::SupportedTypes {
+    ) -> php2rs_rustfony_serializer::normalizer::SupportedTypes {
         vec![(deep_object_populate_child_dummy(), Some(true))]
     }
 }
 
-impl symfony_serializer::normalizer::NormalizerInterface for DeepObjectPopulateChildNormalizer {
+impl php2rs_rustfony_serializer::normalizer::NormalizerInterface
+    for DeepObjectPopulateChildNormalizer
+{
     fn normalize(
         &self,
         data: &Value,
         format: Option<&str>,
         context: &PhpArray,
-    ) -> symfony_serializer::Result<Value> {
+    ) -> php2rs_rustfony_serializer::Result<Value> {
         let Some(normalizer) = self.normalizer.as_normalizer() else {
             unreachable!("the constructor takes a normalizer")
         };
@@ -2092,19 +2102,21 @@ impl symfony_serializer::normalizer::NormalizerInterface for DeepObjectPopulateC
         data: &Value,
         _: Option<&str>,
         _: &PhpArray,
-    ) -> symfony_serializer::Result<bool> {
+    ) -> php2rs_rustfony_serializer::Result<bool> {
         Ok(data
             .as_object()
             .is_some_and(|object| object.instance_of(&deep_object_populate_child_dummy())))
     }
 }
 
-impl symfony_serializer::SerializerComponent for DeepObjectPopulateChildNormalizer {
+impl php2rs_rustfony_serializer::SerializerComponent for DeepObjectPopulateChildNormalizer {
     fn debug_type(&self) -> String {
         self.class.to_owned()
     }
 
-    fn as_normalizer(&self) -> Option<&dyn symfony_serializer::normalizer::NormalizerInterface> {
+    fn as_normalizer(
+        &self,
+    ) -> Option<&dyn php2rs_rustfony_serializer::normalizer::NormalizerInterface> {
         Some(self)
     }
 }
@@ -2115,7 +2127,7 @@ fn deep_object_populate_child_normalizer_class(
     class: &'static str,
     normalizer: ParameterMetadata,
 ) -> ClassMetadata {
-    use symfony_serializer::dependency_injection::service_objects::ComponentObject;
+    use php2rs_rustfony_serializer::dependency_injection::service_objects::ComponentObject;
 
     ClassMetadata::class(class)
         .with_interfaces(&[NORMALIZER_INTERFACE])
@@ -2124,9 +2136,9 @@ fn deep_object_populate_child_normalizer_class(
             let normalizer = arguments
                 .get(&Key::Int(0))
                 .or_else(|| arguments.get(&Key::from("$normalizer")))
-                .and_then(symfony_serializer::dependency_injection::component_of)
+                .and_then(php2rs_rustfony_serializer::dependency_injection::component_of)
                 .expect("a normalizer");
-            let component: symfony_serializer::Component =
+            let component: php2rs_rustfony_serializer::Component =
                 std::sync::Arc::new(DeepObjectPopulateChildNormalizer { class, normalizer });
             Ok(ComponentObject::value(component))
         })
@@ -2281,11 +2293,15 @@ fn assert_each_serializer_normalizes_with_its_own_context(
         .set_shared(std::sync::Arc::downgrade(&container));
 
     let child = crate::declared::new(&deep_object_populate_child_dummy(), &[]);
-    php_value::reflection::engine::write_property(
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
         &child,
         "foo",
         Value::new_object(
-            php_date::DateTimeImmutable::new("2020-01-02 03:04:05 +00:00", None).unwrap(),
+            php2rs_compatibility_tools::date::DateTimeImmutable::new(
+                "2020-01-02 03:04:05 +00:00",
+                None,
+            )
+            .unwrap(),
         ),
     )
     .unwrap();
@@ -2311,7 +2327,7 @@ fn assert_each_serializer_normalizes_with_its_own_context(
     }
     for id in serializer_ids {
         let service = get(id);
-        let normalized = symfony_serializer::dependency_injection::component_of(&service)
+        let normalized = php2rs_rustfony_serializer::dependency_injection::component_of(&service)
             .unwrap()
             .as_normalizer()
             .unwrap()

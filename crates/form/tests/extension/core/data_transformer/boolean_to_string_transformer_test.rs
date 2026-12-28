@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/BooleanToStringTransformerTest.php
 
-use php_value::Value;
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::BooleanToStringTransformer;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::BooleanToStringTransformer;
 
 use crate::common::assert_exception;
 

@@ -3,7 +3,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ovh_cloud_notifier::OvhCloudTransport;
 use rstest::rstest;
 use sha1::{Digest, Sha1};
 use symfony_notifier::message::SharedMessage;
@@ -14,7 +15,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_ovh_cloud_notifier::OvhCloudTransport;
 
 fn create_transport(
     client: Option<SharedHttpClient>,
@@ -109,8 +109,8 @@ fn sent_data() -> String {
 #[case::without_a_slash("hello")]
 #[case::including_a_slash("hel/lo")]
 fn testValidSignature(#[case] message: &str) {
-    let time = php_value::clock::time();
-    let _clock = php_value::clock::mock(time);
+    let time = php2rs_compatibility_tools::value::clock::time();
+    let _clock = php2rs_compatibility_tools::value::clock::mock(time);
     let sms_message = sms("0611223344", message);
 
     let data = sent_data();
@@ -138,8 +138,10 @@ fn testValidSignature(#[case] message: &str) {
 
     let endpoint = "https://eu.api.ovh.com/1.0/sms/serviceName/jobs";
     let to_sign = format!("applicationSecret+consumerKey+POST+{endpoint}+{body}+{time}");
-    let sha1 = String::from_utf8_lossy(&php_value::url::bin2hex(&Sha1::digest(to_sign.as_bytes())))
-        .into_owned();
+    let sha1 = String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::bin2hex(
+        &Sha1::digest(to_sign.as_bytes()),
+    ))
+    .into_owned();
     assert_eq!(format!("$1${sha1}"), signature);
 }
 
@@ -157,7 +159,10 @@ fn testInvalidReceiver() {
         ("validReceivers", Value::Array(PhpArray::new())),
     ])));
     let responses = vec![
-        mock_response(&php_value::clock::time().to_string(), 200),
+        mock_response(
+            &php2rs_compatibility_tools::value::clock::time().to_string(),
+            200,
+        ),
         mock_response(&data, 200),
     ];
 
@@ -177,7 +182,10 @@ fn testSentMessageInfo() {
     let sms_message = sms("0611223344", "lorem ipsum");
 
     let responses = vec![
-        mock_response(&php_value::clock::time().to_string(), 200),
+        mock_response(
+            &php2rs_compatibility_tools::value::clock::time().to_string(),
+            200,
+        ),
         mock_response(&sent_data(), 200),
     ];
 

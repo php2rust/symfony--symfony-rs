@@ -22,15 +22,15 @@ use std::sync::Arc;
 
 use common::fs::TempDir;
 use common::loaders::TestFileLoader;
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value, base64};
-use serde_json::Value as Json;
-use symfony_config::exception::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_config::exception::{
     file_loader_import_circular_reference_exception, loader_load_exception,
 };
-use symfony_config::file_locator::parse_url_scheme;
-use symfony_config::resource::{DirectoryResource, GlobResource, ResourceInterface};
-use symfony_config::{Error, FileLocator, FileLocatorInterface, Located};
+use php2rs_rustfony_config::file_locator::parse_url_scheme;
+use php2rs_rustfony_config::resource::{DirectoryResource, GlobResource, ResourceInterface};
+use php2rs_rustfony_config::{Error, FileLocator, FileLocatorInterface, Located};
+use serde_json::Value as Json;
 use symfony_filesystem::php::{UrlScheme, parse_url_scheme_value};
 
 use crate::common;
@@ -73,7 +73,7 @@ impl Root {
                 a.iter()
                     .map(|(k, v)| {
                         (
-                            self.rel(&symfony_config::php::key_bytes(k)),
+                            self.rel(&php2rs_rustfony_config::php::key_bytes(k)),
                             self.rel_value(v),
                         )
                     })
@@ -89,7 +89,7 @@ impl Root {
         let mut m = serde_json::Map::new();
         m.insert("class".into(), Json::String(e.class().name().to_owned()));
         m.insert("message".into(), Json::String(self.rel(e.get_message())));
-        if *e.class() == symfony_config::Class::FileLocatorFileNotFound {
+        if *e.class() == php2rs_rustfony_config::Class::FileLocatorFileNotFound {
             m.insert(
                 "paths".into(),
                 Json::Array(
@@ -210,7 +210,7 @@ fn loader_load_exception_messages() {
                 3,
                 previous.as_ref().map(|p| {
                     Error::new(
-                        symfony_config::Class::Other {
+                        php2rs_rustfony_config::Class::Other {
                             class: "Exception".into(),
                             exception: true,
                         },

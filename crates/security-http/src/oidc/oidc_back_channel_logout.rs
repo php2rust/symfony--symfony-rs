@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_security_core::Error;
 
@@ -100,7 +100,7 @@ impl OidcBackChannelLogout {
 }
 
 /// `$configuration['issuer'] ?? ''`.
-pub(crate) fn issuer_of(configuration: &php_value::PhpArray) -> String {
+pub(crate) fn issuer_of(configuration: &php2rs_compatibility_tools::value::PhpArray) -> String {
     match configuration.get(&Key::from("issuer")) {
         Some(Value::String(issuer)) => issuer.to_string_lossy().into_owned(),
         _ => String::new(),

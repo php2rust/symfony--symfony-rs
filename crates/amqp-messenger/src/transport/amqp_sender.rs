@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     BatchSendFailedException, ExceptionClass, MessengerException, Result, Throwable,

@@ -13,26 +13,26 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraint::ConstraintRef;
+use php2rs_rustfony_validator::constraints::Names;
+use php2rs_rustfony_validator::constraints::all::All;
+use php2rs_rustfony_validator::constraints::iban::Iban;
+use php2rs_rustfony_validator::constraints::not_blank::NotBlank;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::type_constraint::Type as TypeConstraint;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::MetadataFactoryInterface as _;
+use php2rs_rustfony_validator::mapping::generic_metadata::AutoMappingStrategy;
+use php2rs_rustfony_validator::mapping::loader::{LoaderInterface, PropertyInfoLoader};
+use php2rs_rustfony_validator::mapping::{MetadataInterface as _, MetadataRef};
+use php2rs_rustfony_validator::validation::create_validator_builder;
+use php2rs_rustfony_validator::validator::ValidatorInterface as _;
 use symfony_property_info::{
     Context, PropertyAccessExtractor, PropertyListExtractor, PropertyTypeExtractor,
 };
 use symfony_type_info::{Exception, IsList, Type};
-use symfony_validator::constraint::ConstraintRef;
-use symfony_validator::constraints::Names;
-use symfony_validator::constraints::all::All;
-use symfony_validator::constraints::iban::Iban;
-use symfony_validator::constraints::not_blank::NotBlank;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::type_constraint::Type as TypeConstraint;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::mapping::factory::MetadataFactoryInterface as _;
-use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
-use symfony_validator::mapping::loader::{LoaderInterface, PropertyInfoLoader};
-use symfony_validator::mapping::{MetadataInterface as _, MetadataRef};
-use symfony_validator::validation::create_validator_builder;
-use symfony_validator::validator::ValidatorInterface as _;
 
 use crate::class_def::{ClassDef, declare_fixtures, fixture};
 
@@ -146,7 +146,7 @@ impl PropertyAccessExtractor for Writable {
 #[expect(clippy::expect_used, reason = "a failure fails the test")]
 fn metadata_for(loader: PropertyInfoLoader, class: &str) -> MetadataRef {
     declare_fixtures();
-    let mut builder = symfony_validator::validation::create_validator_builder();
+    let mut builder = php2rs_rustfony_validator::validation::create_validator_builder();
     builder
         .enable_attribute_mapping()
         .expect("enableAttributeMapping")
@@ -199,7 +199,7 @@ fn all_of(constraint: &ConstraintRef) -> Vec<ConstraintRef> {
         .clone()
 }
 
-fn is<T: symfony_validator::Constraint>(constraint: &ConstraintRef) -> bool {
+fn is<T: php2rs_rustfony_validator::Constraint>(constraint: &ConstraintRef) -> bool {
     constraint.downcast_ref::<T>().is_some()
 }
 
@@ -411,8 +411,13 @@ fn testInheritedAutoMappingStrategy() {
 
 /// `regexpProvider()`.
 fn regexp_provider() -> Vec<(bool, Option<String>)> {
-    let quote =
-        |s: &str| String::from_utf8_lossy(&php_pcre::preg_quote(s.as_bytes(), None)).into_owned();
+    let quote = |s: &str| {
+        String::from_utf8_lossy(&php2rs_compatibility_tools::regex::preg_quote(
+            s.as_bytes(),
+            None,
+        ))
+        .into_owned()
+    };
     let entity = fixture("PropertyInfoLoaderEntity");
     vec![
         (false, None),
@@ -526,8 +531,11 @@ fn testTypeExtractorFailureDoesNotBreakLoadingWithoutAutoMapping() {
 fn testSkipWriteOnlyVirtualProperties() {
     declare_fixtures();
     let class = fixture("WriteOnlyVirtualPropertyEntity");
-    let quoted =
-        String::from_utf8_lossy(&php_pcre::preg_quote(class.as_bytes(), None)).into_owned();
+    let quoted = String::from_utf8_lossy(&php2rs_compatibility_tools::regex::preg_quote(
+        class.as_bytes(),
+        None,
+    ))
+    .into_owned();
     let property_info_loader = PropertyInfoLoader::new(
         Arc::new(Properties(vec![
             "name",

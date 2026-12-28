@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_messenger::exception::ExceptionClass;
-use symfony_messenger::stamp::{HandledStamp, stamp};
-use symfony_messenger::{Envelope, HandleTrait, MessageBusInterface};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_messenger::exception::ExceptionClass;
+use php2rs_rustfony_messenger::stamp::{HandledStamp, stamp};
+use php2rs_rustfony_messenger::{Envelope, HandleTrait, MessageBusInterface};
 
 use crate::support::{MockBus, an_envelope_stamp, dummy_message, same_stamp};
 
@@ -19,7 +19,7 @@ fn query_bus(bus: Option<Arc<MockBus>>) -> HandleTrait {
     )
 }
 
-fn handled(result: &str, handler: &str) -> symfony_messenger::stamp::Stamp {
+fn handled(result: &str, handler: &str) -> php2rs_rustfony_messenger::stamp::Stamp {
     stamp(HandledStamp::new(Value::from(result), handler))
 }
 

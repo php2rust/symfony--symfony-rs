@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/JavaScriptImportTest.php
 
-use symfony_asset_mapper::import_map::JavaScriptImport;
+use php2rs_rustfony_asset_mapper::import_map::JavaScriptImport;
 
 #[test]
 fn testBasicConstruction() {

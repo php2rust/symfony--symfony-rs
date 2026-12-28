@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_json_streamer::mapping::write::AttributePropertyMetadataLoader;
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::mapping::write::AttributePropertyMetadataLoader;
+use php2rs_rustfony_json_streamer::mapping::{
     PropertyMetadata, PropertyMetadataLoader, PropertyMetadataLoaderInterface, ValueTransformerRef,
 };
-use symfony_json_streamer::transformer::DateTimeValueObjectTransformer;
-use symfony_json_streamer::transformers::{Transformer, TransformerMap};
+use php2rs_rustfony_json_streamer::transformer::DateTimeValueObjectTransformer;
+use php2rs_rustfony_json_streamer::transformers::{Transformer, TransformerMap};
 use symfony_type_info::Type;
 
 use crate::declared::{declare, model};
@@ -40,7 +40,7 @@ fn loader(transformers: Arc<TransformerMap>) -> AttributePropertyMetadataLoader 
 fn load(
     loader: &AttributePropertyMetadataLoader,
     class: &str,
-) -> symfony_json_streamer::Result<symfony_json_streamer::mapping::Metadata> {
+) -> php2rs_rustfony_json_streamer::Result<php2rs_rustfony_json_streamer::mapping::Metadata> {
     loader.load(class, &no_options(), &context(Type::object_of(class)))
 }
 

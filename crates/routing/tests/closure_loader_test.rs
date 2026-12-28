@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/routing Tests/Loader/ClosureLoaderTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::{ClosureLoader, RouteClosure};
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_config::loader::LoaderInterface;
-use symfony_routing::loader::{ClosureLoader, RouteClosure};
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
 #[test]
 fn testSupports() {

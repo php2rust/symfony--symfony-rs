@@ -29,7 +29,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::engine::{
     self, Autoloader, ClassEntry, ClassFinder, ClassKind, E_COMPILE_ERROR, E_CORE_ERROR, E_ERROR,
@@ -1216,7 +1216,7 @@ impl DebugClassLoader {
         let lookup_key = if class.contains("@anonymous\0") {
             engine::class(class)
                 .and_then(|c| c.file)
-                .and_then(|file| php_value::path::to_path(file.as_bytes()))
+                .and_then(|file| php2rs_compatibility_tools::value::path::to_path(file.as_bytes()))
                 .and_then(|path| std::fs::read(path).ok())
                 .and_then(|source| declared_namespace(&String::from_utf8_lossy(&source)))
                 .unwrap_or_default()

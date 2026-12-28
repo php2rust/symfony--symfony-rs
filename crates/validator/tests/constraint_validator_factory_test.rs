@@ -7,13 +7,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
-use symfony_validator::constraint::{Constraint, ConstraintBase};
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
-use symfony_validator::constraint_validator_factory::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintBase};
+use php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface;
+use php2rs_rustfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactory, ConstraintValidatorFactoryInterface, ConstraintValidatorRef,
 };
-use symfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
 
 const DUMMY_CONSTRAINT_VALIDATOR: &str =
     "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyConstraintValidator";
@@ -40,7 +40,7 @@ impl DummyConstraint {
     }
 }
 
-symfony_validator::constraint!(DummyConstraint {
+php2rs_rustfony_validator::constraint!(DummyConstraint {
     fn validated_by(&self) -> String {
         DUMMY_CONSTRAINT_VALIDATOR.to_owned()
     }
@@ -55,7 +55,7 @@ impl ConstraintValidatorInterface for DummyConstraintValidator {
         _value: &Value,
         _constraint: &dyn Constraint,
         _context: &mut ExecutionContext,
-    ) -> Result<(), symfony_validator::Error> {
+    ) -> Result<(), php2rs_rustfony_validator::Error> {
         Ok(())
     }
 }
@@ -69,8 +69,8 @@ fn new_dummy_validator() -> ConstraintValidatorRef {
 }
 
 #[test]
-fn testGetInstance() -> Result<(), symfony_validator::Error> {
-    symfony_validator::constraints::register_validator(
+fn testGetInstance() -> Result<(), php2rs_rustfony_validator::Error> {
+    php2rs_rustfony_validator::constraints::register_validator(
         DUMMY_CONSTRAINT_VALIDATOR,
         new_dummy_validator,
     );
@@ -82,7 +82,7 @@ fn testGetInstance() -> Result<(), symfony_validator::Error> {
 }
 
 #[test]
-fn testPredefinedGetInstance() -> Result<(), symfony_validator::Error> {
+fn testPredefinedGetInstance() -> Result<(), php2rs_rustfony_validator::Error> {
     let validator: ConstraintValidatorRef = Arc::new(DummyConstraintValidator);
     let factory = ConstraintValidatorFactory::new([(
         DUMMY_CONSTRAINT_VALIDATOR.to_owned(),

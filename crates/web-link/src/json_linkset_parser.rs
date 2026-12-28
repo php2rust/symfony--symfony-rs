@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, json, ops, url};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, json, ops, url};
 
 use crate::exception::{invalid_argument, invalid_argument_after};
 use crate::generic_link_provider::GenericLinkProvider;

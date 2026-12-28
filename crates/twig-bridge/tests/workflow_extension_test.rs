@@ -5,10 +5,10 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_twig_bridge::extension::WorkflowExtension;
 use symfony_twig_bridge::extension::workflow_extension::MetadataSubjectArg;

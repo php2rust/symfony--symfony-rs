@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/QtFileDumperTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::MessageCatalogue;
+use php2rs_rustfony_translation::dumper::QtFileDumper;
 use rstest::rstest;
-use symfony_translation::MessageCatalogue;
-use symfony_translation::dumper::QtFileDumper;
 
 use super::{assert_equals_fixture, format};
 use crate::common::{catalogue, messages};

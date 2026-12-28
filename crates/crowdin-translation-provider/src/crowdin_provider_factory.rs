@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_http_client::retry::GenericRetryStrategy;
 use symfony_http_client::shared::DynClient;

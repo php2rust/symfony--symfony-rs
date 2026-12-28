@@ -30,22 +30,26 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
-use symfony_config::Error as ConfigError;
-use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
-use symfony_dependency_injection::class_metadata::ClassMetadata;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::{ConfigurableExtensionInterface, ExtensionInterface};
-use symfony_dependency_injection::kernel::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::ClassMetadata;
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::exception::Result;
+use php2rs_rustfony_dependency_injection::extension::{
+    ConfigurableExtensionInterface, ExtensionInterface,
+};
+use php2rs_rustfony_dependency_injection::kernel::{
     AbstractBundle, AbstractBundleSubclass, AbstractKernel, BundleClasses, BundleInterface,
     KernelSubclass, RequiredBundle,
 };
-use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
-use symfony_dependency_injection::loader::{PhpFile, PhpFileLoader, Returned, SharedContainer};
-use symfony_dependency_injection::{InvalidBehavior, Reference, ServiceObject};
+use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use php2rs_rustfony_dependency_injection::loader::{
+    PhpFile, PhpFileLoader, Returned, SharedContainer,
+};
+use php2rs_rustfony_dependency_injection::{InvalidBehavior, Reference, ServiceObject};
+use symfony_config::Error as ConfigError;
+use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dotenv::Globals;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\";
@@ -359,8 +363,10 @@ impl KernelSubclass for TestKernel {
         for bundle in test_bundles {
             let name = bundle.get_name();
             if bundles.iter().any(|(n, _)| *n == name) {
-                return Err(symfony_dependency_injection::Error::new(
-                    symfony_dependency_injection::ErrorKind::Other("LogicException".to_owned()),
+                return Err(php2rs_rustfony_dependency_injection::Error::new(
+                    php2rs_rustfony_dependency_injection::ErrorKind::Other(
+                        "LogicException".to_owned(),
+                    ),
                     format!("Trying to register two bundles with the same name \"{name}\"."),
                 ));
             }
@@ -422,7 +428,10 @@ impl KernelSubclass for TestKernel {
     fn register_php_files(&self, loader: &PhpFileLoader) {
         let path = PathBuf::from(&self.dir).join("config/services.php");
         if path.is_file() {
-            let path = php_value::path::realpath(path.to_string_lossy().as_bytes()).unwrap();
+            let path = php2rs_compatibility_tools::value::path::realpath(
+                path.to_string_lossy().as_bytes(),
+            )
+            .unwrap();
             loader.register(
                 &String::from_utf8_lossy(&path),
                 PhpFile::new(|scope| {
@@ -563,7 +572,7 @@ fn parameter(kernel: &Kernel, name: &str) -> Value {
     kernel.container().unwrap().get_parameter(name).unwrap()
 }
 
-fn is_class(e: &symfony_dependency_injection::Error, class: &str) -> bool {
+fn is_class(e: &php2rs_rustfony_dependency_injection::Error, class: &str) -> bool {
     e.instance_of(class)
 }
 
@@ -1155,7 +1164,9 @@ fn testOverriddenBuildContainerCallingParentTracksTheBundlesFileOfTheKernel() {
     let kernel = kernel_of(Variant::ParentBuildContainer, "test", true, &var_dir.path()).unwrap();
     let container = kernel.build_container().unwrap();
 
-    let expected = php_value::path::realpath(bundles.to_string_lossy().as_bytes()).unwrap();
+    let expected =
+        php2rs_compatibility_tools::value::path::realpath(bundles.to_string_lossy().as_bytes())
+            .unwrap();
     assert!(
         container
             .lock()

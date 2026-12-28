@@ -5,17 +5,17 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, ops};
+use php2rs_rustfony_webhook::client::{Parsed, RequestParser, RequestParserInterface};
+use php2rs_rustfony_webhook::server::{
+    HeaderSignatureConfigurator, HeadersConfigurator, JsonBodyConfigurator,
+    NativeJsonPayloadSerializer, RequestConfiguratorInterface, SignatureFormat,
+};
+use php2rs_rustfony_webhook::{ExceptionClass, Result};
 use rstest::rstest;
 use symfony_http_client::http_options::HttpOptions;
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_remote_event::{Event, RemoteEvent};
-use symfony_webhook::client::{Parsed, RequestParser, RequestParserInterface};
-use symfony_webhook::server::{
-    HeaderSignatureConfigurator, HeadersConfigurator, JsonBodyConfigurator,
-    NativeJsonPayloadSerializer, RequestConfiguratorInterface, SignatureFormat,
-};
-use symfony_webhook::{ExceptionClass, Result};
 
 use crate::signatures::clock;
 
@@ -99,7 +99,9 @@ fn assert_rejected(result: Result<RemoteEvent>, message: &str) {
     let error = result.expect_err("a RejectWebhookException");
     assert_eq!(
         Some(ExceptionClass::RejectWebhook),
-        error.as_webhook().map(symfony_webhook::Exception::class)
+        error
+            .as_webhook()
+            .map(php2rs_rustfony_webhook::Exception::class)
     );
     assert_eq!(message, error.message());
 }

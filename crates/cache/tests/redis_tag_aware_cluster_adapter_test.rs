@@ -7,11 +7,11 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/RedisTagAwareClusterAdapterTest.php Tests/Adapter/RedisClusterAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::php_redis_cluster::REDIS_CLUSTER_PROXY_CLASS;
+use php2rs_rustfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use php2rs_rustfony_cache::{TagAwareAdapterInterface, php_redis, redis_trait};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::php_redis_cluster::REDIS_CLUSTER_PROXY_CLASS;
-use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
-use symfony_cache::{TagAwareAdapterInterface, php_redis, redis_trait};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::redis_adapter_test::{delete_items_when_key_holds_another_type, namespace, options};

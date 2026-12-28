@@ -1,10 +1,17 @@
 [package]
-name = "symfony-dependency-injection"
-version = "0.1.0"
+name = "php2rs-rustfony-dependency-injection"
+# This crate's own version, then the version of symfony/dependency-injection it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/dependency-injection component, for a build-time container compiler"
+description = "Unofficial Rust port of the symfony/dependency-injection component, for a build-time container compiler. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "dependency-injection"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,56 +21,52 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # hash('xxh64') of the flock store's path (src/bundle_support/php_functions.rs).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash64"] }
 symfony-deprecation-contracts = { workspace = true }
 # sprintf() for the parameter deprecation messages; the loaders, resources
 # and configuration processing of later slices use the rest.
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # realpath(), is_file() and file_exists() for the kernel.
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # The contract interfaces' names and the Required and SubscribedService
 # attributes.
-symfony-service-contracts = { package = "php2rs-rustfony-service-contracts", path = "../service-contracts" }
+symfony-service-contracts = { package = "php2rs-rustfony-service-contracts", version = "0.1.0", path = "../service-contracts" }
 # PSR-11 for ServiceLocator, ContainerBag and ReverseContainer.
 psr-container = { workspace = true }
 # A PSR-3 logger as a PHP value (logger_object.rs).
 psr-log = { workspace = true }
 # Globals: $_ENV, $_SERVER and getenv() for EnvVarProcessor.
-symfony-dotenv = { path = "../dotenv" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", version = "0.1.0", path = "../dotenv" }
 # YamlDumper writes through symfony/yaml's Dumper and reads inline
 # services back with its Parser; YamlFileLoader parses with it (and
 # its TaggedValue).
-symfony-yaml = { path = "../yaml" }
-# preg_quote() as the callback of an `array_map()` factory.
-php-pcre = { workspace = true }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml" }
 # `LazyString::fromCallable()` as a service's factory.
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
 # `Expression` values (`#[Autowire(expression: ...)]`, `@=`).
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # `recorded_classes` (feature `vectors`): class metadata recorded from PHP.
 serde_json = { version = "1.0.154", optional = true }
 
 [features]
 # `recorded_classes`: reading class metadata recorded from PHP, for tests.
-vectors = ["php-value/vectors", "dep:serde_json"]
+vectors = ["php2rs-compatibility-tools/vectors", "dep:serde_json"]
 
 [dev-dependencies]
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
 # The same test, through symfony/yaml's `SchemaValidator`.
-symfony-yaml = { path = "../yaml", features = ["json-schema"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # Tests of `recorded_classes`.
-symfony-dependency-injection = { path = ".", features = ["vectors"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = ".", features = ["vectors"] }
 # Replaying the vectors recorded from PHP (tests/data/*.json).
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value", "vectors"] }
 serde_json = "1.0.154"
 # Data-provider tests (`#[case]`).
 rstest = "0.26.1"
-# `date_create_immutable()` as a factory in CheckTypeDeclarationsPassTest.
-php-date = { workspace = true }
 
 [lints]
 workspace = true

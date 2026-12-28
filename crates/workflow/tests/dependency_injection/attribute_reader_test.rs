@@ -5,20 +5,20 @@
 //!
 //! Upstream: symfony/workflow Tests/DependencyInjection/AttributeReaderTest.php
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::WorkflowType;
+use php2rs_rustfony_workflow::attribute::{AsWorkflow, Place, Transition};
+use php2rs_rustfony_workflow::dependency_injection::AttributeReader;
+use php2rs_rustfony_workflow::dependency_injection::attribute_reader::{
+    as_workflow_of, place_value, transition_value,
+};
+use php2rs_rustfony_workflow::dependency_injection::services::{ArcObject, register_classes};
 use rstest::rstest;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry,
 };
-use symfony_workflow::WorkflowType;
-use symfony_workflow::attribute::{AsWorkflow, Place, Transition};
-use symfony_workflow::dependency_injection::AttributeReader;
-use symfony_workflow::dependency_injection::attribute_reader::{
-    as_workflow_of, place_value, transition_value,
-};
-use symfony_workflow::dependency_injection::services::{ArcObject, register_classes};
 
 const NS: &str = "Symfony\\Component\\Workflow\\Tests\\DependencyInjection\\";
 
@@ -242,7 +242,9 @@ fn enums() -> Vec<ClassMetadata> {
 fn workflows() -> Vec<ClassMetadata> {
     let article_step = case("ArticleStep", &[("Published", "published")], "Published");
     let extended_step = case("ExtendedStep", &[("Reviewed", "reviewed")], "Reviewed");
-    let arc = Value::new_object(ArcObject(symfony_workflow::Arc::new("done", 2).unwrap()));
+    let arc = Value::new_object(ArcObject(
+        php2rs_rustfony_workflow::Arc::new("done", 2).unwrap(),
+    ));
     let async_transition = class_name("AsyncTransition");
     vec![
         workflow("TaskWorkflow")

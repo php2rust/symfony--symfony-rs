@@ -7,8 +7,8 @@
 symfony_notifier::array_options! {
     /// `final class MatrixOptions implements MessageOptionsInterface`.
     pub struct MatrixOptions = "Symfony\\Component\\Notifier\\Bridge\\Matrix\\MatrixOptions";
-    recipient_id: |options| match options.get(&::php_value::Key::from("recipient_id")) {
-        None | Some(::php_value::Value::Null) => None,
+    recipient_id: |options| match options.get(&::php2rs_compatibility_tools::value::Key::from("recipient_id")) {
+        None | Some(::php2rs_compatibility_tools::value::Value::Null) => None,
         Some(id) => Some(symfony_notifier::transport::http_support::text(id)),
     };
 }

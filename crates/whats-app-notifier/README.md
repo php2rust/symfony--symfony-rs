@@ -2,7 +2,7 @@
 
 Port of [symfony/whats-app-notifier](https://github.com/symfony/whats-app-notifier)
 (pin in `parity/packages.tsv`): the [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 whatsapp://TOKEN@default?phone_number_id=PHONE_NUMBER_ID&api_version=v26.0

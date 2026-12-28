@@ -7,13 +7,13 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToLocalizedStringTransformerTest.php
 
-use php_date::object::date_of;
-use php_intl::Locale;
-use php_intl_format::{Calendar, IntlCalendar, IntlDateFormatter};
-use php_value::Value;
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::DateTimeToLocalizedStringTransformer;
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::{Calendar, IntlCalendar, IntlDateFormatter};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::DateTimeToLocalizedStringTransformer;
 
 use super::date_time_test_case::{
     self as base, TRANSFORMATION_FAILED, assert_date_time_equals, assert_failure, date_time,
@@ -342,8 +342,8 @@ fn testTransformWithDifferentTimezones() {
 #[test]
 fn testReverseTransformWithNoConstructorParameters() {
     set_up();
-    let tz = php_date::date_default_timezone_get().get_name();
-    php_date::date_default_timezone_set("Europe/Rome");
+    let tz = php2rs_compatibility_tools::date::date_default_timezone_get().get_name();
+    php2rs_compatibility_tools::date::date_default_timezone_set("Europe/Rome");
 
     let transformer = create(None, None, None, None, None);
 
@@ -360,7 +360,7 @@ fn testReverseTransformWithNoConstructorParameters() {
         .format("c")
     );
 
-    php_date::date_default_timezone_set(&tz);
+    php2rs_compatibility_tools::date::date_default_timezone_set(&tz);
 }
 
 #[test]
@@ -769,7 +769,7 @@ fn testReverseTransformDateTimeWithCustomCalendar() {
 #[test]
 fn testDefaultCalendarIsGregorian() {
     set_up();
-    let now = Value::new_object(php_date::DateTimeImmutable::now());
+    let now = Value::new_object(php2rs_compatibility_tools::date::DateTimeImmutable::now());
 
     let gregorian = Calendar::Type(IntlDateFormatter::GREGORIAN);
     assert_eq!(

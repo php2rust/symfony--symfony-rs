@@ -6,7 +6,27 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::authentication::{
+    AuthenticationSuccessHandlerInterface, AuthenticatorInterface,
+};
+use php2rs_rustfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
+use php2rs_rustfony_security_http::authenticator::oidc::{
+    OidcClientInterface, OidcIdToken, OidcSignatureVerifier,
+};
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    UserBadge, remember_me_badge, user_badge,
+};
+use php2rs_rustfony_security_http::authenticator::{
+    OidcLoginAuthenticator, OidcLoginAuthenticatorArguments,
+};
+use php2rs_rustfony_security_http::entry_point::{
+    AuthenticationEntryPointInterface, ReAuthenticationEntryPointInterface,
+};
+use php2rs_rustfony_security_http::event::OidcAuthorizationRequestEvent;
+use php2rs_rustfony_security_http::oauth2::dpop::DpopProofFactory;
 use rstest::rstest;
 use sha2::Digest;
 use symfony_cache::ArrayAdapter;
@@ -27,26 +47,6 @@ use symfony_security_core::user::user_provider_interface::{
     AttributesBasedUserProviderInterface, UserProviderInterface,
 };
 use symfony_security_core::user::{InMemoryUser, OidcUserProvider, UserRef};
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::authentication::{
-    AuthenticationSuccessHandlerInterface, AuthenticatorInterface,
-};
-use symfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
-use symfony_security_http::authenticator::oidc::{
-    OidcClientInterface, OidcIdToken, OidcSignatureVerifier,
-};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    UserBadge, remember_me_badge, user_badge,
-};
-use symfony_security_http::authenticator::{
-    OidcLoginAuthenticator, OidcLoginAuthenticatorArguments,
-};
-use symfony_security_http::entry_point::{
-    AuthenticationEntryPointInterface, ReAuthenticationEntryPointInterface,
-};
-use symfony_security_http::event::OidcAuthorizationRequestEvent;
-use symfony_security_http::oauth2::dpop::DpopProofFactory;
 
 use crate::common::{
     StubFailureHandler, collect_unsupported_reasons, create_request, http_utils, mock_session,
@@ -300,7 +300,7 @@ fn user_42() -> PhpArray {
 }
 
 fn build_id_token_claims(extra_claims: &PhpArray) -> PhpArray {
-    let now = php_value::clock::time();
+    let now = php2rs_compatibility_tools::value::clock::time();
     merge(
         &php_array![
             "iss" => ISSUER,
@@ -447,7 +447,7 @@ fn authorization_params(response: &Response) -> PhpArray {
     let query = location
         .strip_prefix("https://provider.example.com/authorize?")
         .expect("the authorization endpoint");
-    php_value::vars::parse_str(query.as_bytes())
+    php2rs_compatibility_tools::value::vars::parse_str(query.as_bytes())
 }
 
 fn has(params: &PhpArray, name: &str) -> bool {
@@ -1522,8 +1522,10 @@ fn testStartSendsTheConfiguredMaxAge() {
 
 /// The user authenticated this many seconds ago, and `max_age` is 300.
 fn authenticated_ago(seconds: i64) -> Arguments {
-    Arguments::logging_in(&php_array!["auth_time" => php_value::clock::time() - seconds])
-        .options(php_array!["max_age" => 300])
+    Arguments::logging_in(
+        &php_array!["auth_time" => php2rs_compatibility_tools::value::clock::time() - seconds],
+    )
+    .options(php_array!["max_age" => 300])
 }
 
 #[rstest]
@@ -1657,8 +1659,8 @@ fn testCreateTokenReadsTheTimeWithoutAClock() {
     let authenticator = Arguments::answering(tokens, Some(user_42())).create();
     let mut passport = authenticator.authenticate(&callback_request()).unwrap();
 
-    let later = php_value::clock::time() + 60;
-    let _clock = php_value::clock::mock(later);
+    let later = php2rs_compatibility_tools::value::clock::time() + 60;
+    let _clock = php2rs_compatibility_tools::value::clock::mock(later);
     let token = authenticator.create_token(&mut passport, "main").unwrap();
 
     assert_attribute(later + 300, &token, "oauth2_access_token_expires_at");

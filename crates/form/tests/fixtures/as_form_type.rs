@@ -7,14 +7,16 @@
 
 use std::sync::LazyLock;
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::attribute::{AsFormType, FormField};
+use php2rs_rustfony_form::extension::core::types::{choice_type, integer_type, textarea_type};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, PropertyMetadata,
 };
 use symfony_dependency_injection::{Reference, class_metadata};
-use symfony_form::attribute::{AsFormType, FormField};
-use symfony_form::extension::core::types::{choice_type, integer_type, textarea_type};
 use symfony_php_classes::{Attribute, Attributes, Body, UserClass};
 
 use super::classes;

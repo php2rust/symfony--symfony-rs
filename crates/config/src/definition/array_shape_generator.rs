@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/config Definition/ArrayShapeGenerator.php
 
-use php_value::json::JsonFlags;
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::json::JsonFlags;
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use crate::definition::base_node::{BASE_NODE, Node};
 use crate::definition::exception::{Class, Error};

@@ -13,14 +13,14 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::BoundArgument;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::BoundArgument;
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveChildDefinitionsPass, ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference,
 };
 

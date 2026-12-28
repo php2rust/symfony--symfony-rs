@@ -4,9 +4,9 @@
 //! Upstream: symfony/expression-language Tests/Node/FunctionNodeTest.php
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_values};
-use php_value::{PhpString, Value};
-use symfony_expression_language::node::{FunctionNode, Node};
-use symfony_expression_language::{ExpressionFunction, Functions};
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_expression_language::node::{FunctionNode, Node};
+use php2rs_rustfony_expression_language::{ExpressionFunction, Functions};
 
 use crate::common;
 

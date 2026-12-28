@@ -4,10 +4,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_aha_send_mailer::event::AhaSendDeliveryEvent;
+use php2rs_rustfony_aha_send_mailer::transport::AhaSendApiTransport;
 use rstest::rstest;
-use symfony_aha_send_mailer::event::AhaSendDeliveryEvent;
-use symfony_aha_send_mailer::transport::AhaSendApiTransport;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{TagHeader, TrackingHeader};
@@ -742,7 +742,9 @@ fn testAttachmentsV2() {
     );
     assert_eq!(&Value::Bool(true), path(&payload, "attachments.1.base64"));
     assert_eq!(
-        &Value::from(php_value::base64::encode(b"image-contents")),
+        &Value::from(php2rs_compatibility_tools::value::base64::encode(
+            b"image-contents"
+        )),
         path(&payload, "attachments.1.data")
     );
 }

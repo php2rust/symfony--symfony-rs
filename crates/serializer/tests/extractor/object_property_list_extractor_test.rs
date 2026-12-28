@@ -9,13 +9,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_property_info::{Context, PropertyListExtractor};
-use symfony_serializer::extractor::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::extractor::{
     ObjectPropertyListExtractor, ObjectPropertyListExtractorInterface,
 };
-use symfony_serializer::php::Callback;
+use php2rs_rustfony_serializer::php::Callback;
+use symfony_property_info::{Context, PropertyListExtractor};
 use symfony_type_info::Exception;
 
 /// `createMock(PropertyListExtractorInterface::class)` expecting one

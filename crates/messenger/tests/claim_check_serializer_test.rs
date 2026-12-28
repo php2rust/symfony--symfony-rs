@@ -3,11 +3,11 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value, json, php_array};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, Throwable, ThrowableInterface as _};
-use symfony_messenger::stamp::{BusNameStamp, DelayStamp, RedeliveryStamp, TrustStamp};
-use symfony_messenger::transport::serialization::{
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, json, php_array};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Result, Throwable, ThrowableInterface as _};
+use php2rs_rustfony_messenger::stamp::{BusNameStamp, DelayStamp, RedeliveryStamp, TrustStamp};
+use php2rs_rustfony_messenger::transport::serialization::{
     ClaimCheckPool, ClaimCheckSerializer, MessageTypeAwareSerializerInterface as _, PhpSerializer,
     Serializer, SerializerInterface, SigningSerializer,
 };
@@ -126,11 +126,11 @@ fn claim_check(
 }
 
 /// `new DummyMessage(str_repeat('a', 1000))`.
-fn large() -> php_value::Object {
+fn large() -> php2rs_compatibility_tools::value::Object {
     dummy_message("a".repeat(1000))
 }
 
-fn command_bus() -> Vec<symfony_messenger::stamp::Stamp> {
+fn command_bus() -> Vec<php2rs_rustfony_messenger::stamp::Stamp> {
     vec![Arc::new(BusNameStamp::new("command.bus"))]
 }
 

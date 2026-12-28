@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/scheduler Trigger/StatefulTriggerInterface.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 /// `StatefulTriggerInterface`.
 pub trait StatefulTriggerInterface {

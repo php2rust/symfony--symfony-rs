@@ -7,15 +7,15 @@
 
 use std::sync::{Arc, LazyLock, Once};
 
-use php_value::object::{Closure, GenericObject};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject};
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, Type as ReflectionType, Visibility,
 };
-use php_value::string::trim;
-use php_value::{Key, PhpArray, PhpString, Value, php_array, vectors};
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array, vectors};
+use php2rs_rustfony_json_schema::attribute::JsonSchemaConstraint;
 use serde_json::Value as Json;
-use symfony_json_schema::attribute::JsonSchemaConstraint;
 use symfony_serializer::php::attribute as serializer_attribute;
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, AttributeSource, ClassKind, ClassSource};

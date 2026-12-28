@@ -13,10 +13,10 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_date::{DateError, DateTimeImmutable, RelativeInterval};
-use php_value::date_interval::DateInterval;
-use php_value::numeric::float_to_string;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, RelativeInterval};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_clock::DatePoint;
 
 use super::stateful_trigger_interface::StatefulTriggerInterface;
@@ -122,7 +122,7 @@ fn schedule_bounds(
         return Ok(String::new());
     }
     let bounds = PhpArray::list([from.map_or_default(bound), until.map_or_default(bound)]);
-    let serialized = php_value::serialize::serialize(&Value::Array(bounds));
+    let serialized = php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(bounds));
     Ok(String::from_utf8_lossy(serialized.as_bytes()).into_owned())
 }
 
@@ -341,11 +341,11 @@ impl PeriodicalTrigger {
         };
         let from = match get("from")? {
             Value::Null => None,
-            from => Some(php_date::object::date_of(from)?),
+            from => Some(php2rs_compatibility_tools::date::object::date_of(from)?),
         };
         Some(Self {
             from: Mutex::new(from),
-            until: php_date::object::date_of(get("until")?)?,
+            until: php2rs_compatibility_tools::date::object::date_of(get("until")?)?,
             interval_in_seconds,
             interval: None,
             description: text("description")?,

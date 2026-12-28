@@ -10,10 +10,10 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{Handle, PhpString};
-use symfony_http_foundation::exception::Class;
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_http_foundation::exception::Class;
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())
@@ -106,6 +106,6 @@ fn testResetRequestFormats() {
 
     assert_eq!(
         Request::get_mime_types(b"foo"),
-        [] as [php_value::PhpString; 0]
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
     );
 }

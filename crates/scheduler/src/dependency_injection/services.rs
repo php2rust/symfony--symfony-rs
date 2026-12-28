@@ -16,7 +16,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::dependency_injection::pool_of;
 use symfony_clock::PsrClockInterface;
 use symfony_console::application::SharedCommand;
@@ -355,7 +355,7 @@ fn date(
         Some(Value::String(text)) => {
             Ok(Some(DateInput::String(text.to_string_lossy().into_owned())))
         }
-        Some(value) => php_date::object::date_of(&value).map_or_else(
+        Some(value) => php2rs_compatibility_tools::date::object::date_of(&value).map_or_else(
             || {
                 Err(type_error(
                     method,
@@ -415,7 +415,7 @@ fn cron(arguments: &PhpArray) -> DiResult<Value> {
         None => None,
         Some(Value::String(name)) => Some(TimeZone::Name(name.to_string_lossy().into_owned())),
         Some(value) => Some(TimeZone::Zone(
-            php_date::object::zone_of(&value).ok_or_else(|| {
+            php2rs_compatibility_tools::date::object::zone_of(&value).ok_or_else(|| {
                 type_error(METHOD, 3, "timezone", "DateTimeZone|string|null", &value)
             })?,
         )),

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CardSchemeTest.php
 
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::card_scheme::CardScheme;
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::card_scheme::CardScheme;
+use php2rs_rustfony_validator::exception::Class;
 
 #[test]
 fn testMissingSchemes() {

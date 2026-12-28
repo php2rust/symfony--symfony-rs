@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/validator Tests/ValidationTest.php
 
-use php_value::Value;
-use symfony_validator::ConstraintViolationList;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::blank::Blank;
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::exception::Class;
-use symfony_validator::validation::{self, ConstraintOrValidator};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::ConstraintViolationList;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::blank::Blank;
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::validation::{self, ConstraintOrValidator};
 
 use crate::common::{TestResult, shared};
 

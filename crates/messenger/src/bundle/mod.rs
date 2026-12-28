@@ -9,7 +9,7 @@ mod extension;
 mod messenger;
 mod messenger_debug;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 #[cfg(not(feature = "console"))]
 use symfony_config::Class;
 use symfony_config::Error as ConfigError;

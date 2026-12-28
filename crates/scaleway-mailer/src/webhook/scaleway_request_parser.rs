@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::SystemTime;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_cache_contracts::{CacheInterface, Throwable};
 use symfony_http_client::{HttpClient, HttpClientInterface};
 use symfony_http_foundation::request::Request;
@@ -253,7 +253,7 @@ impl ScalewayRequestParser {
             }
         };
 
-        let signature = php_value::base64::decode_strict(text("Signature"))
+        let signature = php2rs_compatibility_tools::value::base64::decode_strict(text("Signature"))
             .ok_or_else(|| reject("Signature is invalid."))?;
 
         let mut signed = Vec::new();
@@ -360,7 +360,7 @@ impl ScalewayRequestParser {
 
     /// `confirmSubscription($url)`.
     fn confirm_subscription(&self, url: &[u8]) -> Result<()> {
-        let https = php_value::url::parse_url(url)
+        let https = php2rs_compatibility_tools::value::url::parse_url(url)
             .and_then(|url| url.scheme)
             .is_some_and(|scheme| scheme.eq_ignore_ascii_case(b"https"));
         if !https {
@@ -452,7 +452,11 @@ impl AbstractRequestParser for ScalewayRequestParser {
             _ => {}
         }
 
-        let message = match php_value::json::decode_assoc(text("Message"), 512, false) {
+        let message = match php2rs_compatibility_tools::value::json::decode_assoc(
+            text("Message"),
+            512,
+            false,
+        ) {
             Ok(Value::Array(message)) if !at(&message, "type").is_null() => message,
             _ => return Err(reject("Payload is malformed.")),
         };

@@ -28,9 +28,9 @@ use std::io::Read;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::url::rawurlencode;
-use php_value::{PhpString, Value, clock};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpString, Value, clock};
 
 use crate::exception::{Class, Error, Result};
 use crate::file::{File, FileLike};

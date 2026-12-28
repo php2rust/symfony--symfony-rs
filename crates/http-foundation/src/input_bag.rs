@@ -11,13 +11,13 @@
 //!
 //! Upstream: symfony/http-foundation InputBag.php
 
-use php_value::constants::Registry;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_REQUIRE_ARRAY, FILTER_VALIDATE_BOOL,
     FILTER_VALIDATE_INT,
 };
-use php_value::object::Closure;
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::parameter_bag::{

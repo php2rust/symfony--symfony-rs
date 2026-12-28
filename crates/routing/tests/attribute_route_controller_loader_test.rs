@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_routing::loader::AttributeRouteControllerLoader;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
-use symfony_routing::loader::AttributeRouteControllerLoader;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -67,7 +67,7 @@ fn classes() -> Arc<ClassRegistry> {
 
 /// `$route->getDefault('_controller')`.
 fn controller(
-    collection: &symfony_routing::route_collection::RouteCollection,
+    collection: &php2rs_rustfony_routing::route_collection::RouteCollection,
     name: &str,
 ) -> Result<Value, Box<dyn std::error::Error>> {
     let route = collection

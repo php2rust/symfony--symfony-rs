@@ -14,8 +14,8 @@
 use std::sync::Arc;
 
 use common::fs::time;
-use symfony_config::resource::class_index::{ClassIndex, ClassState, with_class_index};
-use symfony_config::resource::{
+use php2rs_rustfony_config::resource::class_index::{ClassIndex, ClassState, with_class_index};
+use php2rs_rustfony_config::resource::{
     ClassExistenceResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 

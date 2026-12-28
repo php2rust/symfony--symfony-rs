@@ -12,7 +12,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_form::exception::{Class, Error};
 use symfony_twig_bridge::extension::HtmlSanitizerExtension;
 use symfony_twig_bridge::extension::html_sanitizer_extension::{

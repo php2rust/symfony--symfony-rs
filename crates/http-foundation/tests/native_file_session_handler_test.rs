@@ -9,12 +9,12 @@
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use php_value::path::from_path;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::php_session::ini_get;
-use symfony_http_foundation::session::storage::handler::ClearableSessionHandlerInterface;
-use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::php_session::ini_get;
+use php2rs_rustfony_http_foundation::session::storage::handler::ClearableSessionHandlerInterface;
+use php2rs_rustfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler,
 };
 

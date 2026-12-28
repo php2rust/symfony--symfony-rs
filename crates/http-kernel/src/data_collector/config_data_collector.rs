@@ -17,8 +17,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_var_dumper::caster::class_stub;
@@ -243,7 +243,7 @@ impl ConfigDataCollector {
 
     /// `getPhpArchitecture()`.
     pub fn get_php_architecture(&self) -> i64 {
-        php_value::numeric::int_cast(&self.data("php_architecture"))
+        php2rs_compatibility_tools::value::numeric::int_cast(&self.data("php_architecture"))
     }
 
     /// `getPhpIntlLocale()`.
@@ -471,7 +471,7 @@ impl DataCollectorInterface for ConfigDataCollector {
         );
         data.insert(
             "php_timezone",
-            Value::from(php_date::date_default_timezone_get().get_name()),
+            Value::from(php2rs_compatibility_tools::date::date_default_timezone_get().get_name()),
         );
         self.base.data = Value::Array(data);
     }

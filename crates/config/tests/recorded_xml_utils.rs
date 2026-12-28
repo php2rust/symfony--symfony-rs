@@ -15,14 +15,14 @@
 
 use std::path::{Path, PathBuf};
 
-use php_dom::{
+use php2rs_compatibility_tools::dom::{
     Document, LibxmlError, libxml_use_internal_errors, load_xml, schema_validate_source,
 };
-use php_value::Value;
-use php_value::vectors::{base64, decode};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::{base64, decode};
+use php2rs_rustfony_config::util::Validation;
+use php2rs_rustfony_config::{Class, Error, XmlUtils};
 use serde_json::Value as Json;
-use symfony_config::util::Validation;
-use symfony_config::{Class, Error, XmlUtils};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 type TestResult = Result<(), BoxError>;
@@ -157,9 +157,11 @@ fn callable(
             "zero" => Ok(Value::Int(0)),
             "zero-string" => Ok(Value::string("0")),
             "one" => Ok(Value::Int(1)),
-            "empty-array" => Ok(Value::Array(php_value::PhpArray::default())),
+            "empty-array" => Ok(Value::Array(
+                php2rs_compatibility_tools::value::PhpArray::default(),
+            )),
             "array" => {
-                let mut a = php_value::PhpArray::new();
+                let mut a = php2rs_compatibility_tools::value::PhpArray::new();
                 a.insert(0, Value::Int(0));
                 Ok(Value::Array(a))
             }
@@ -228,9 +230,12 @@ fn recorded_xml_utils() -> TestResult {
     for case in data["convert"].as_array().ok_or("convert")? {
         let source = base64(str_of(&case[0])?)?;
         let check_prefix = case[1].as_bool().ok_or("check")?;
-        let dom = load_xml(&source, php_dom::LoadOptions::default())?
-            .document
-            .ok_or("loadXML() failed")?;
+        let dom = load_xml(
+            &source,
+            php2rs_compatibility_tools::dom::LoadOptions::default(),
+        )?
+        .document
+        .ok_or("loadXML() failed")?;
         let element = dom.document_element().ok_or("no document element")?;
         let actual = XmlUtils::convert_dom_element_to_array(&dom, element, check_prefix);
         let shown = String::from_utf8_lossy(&source).into_owned();

@@ -14,8 +14,8 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
-use php_value::value::Thrown;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::value::Thrown;
 use symfony_config::loader::{Loader, LoaderInterface, LoaderObject, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
@@ -190,7 +190,8 @@ impl<S: ObjectLoaderSubclass + 'static> ObjectLoader<S> {
         collection: &RouteCollectionObject,
     ) -> Result<(), ConfigError> {
         for file in self.subclass.class_files(object) {
-            if php_value::path::to_path(&file).is_some_and(|p| p.is_file()) {
+            if php2rs_compatibility_tools::value::path::to_path(&file).is_some_and(|p| p.is_file())
+            {
                 collection
                     .lock()
                     .add_resource(Arc::new(FileResource::new(&file)?));

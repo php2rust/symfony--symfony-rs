@@ -14,7 +14,7 @@
 //!
 //! Upstream: symfony/config Definition/PrototypedArrayNode.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::definition::array_node::{ArrayData, expect_array, remap_xml};
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};

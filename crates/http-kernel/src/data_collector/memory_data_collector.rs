@@ -10,7 +10,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 
@@ -113,7 +113,7 @@ impl MemoryDataCollector {
 
     /// `getMemory()`.
     pub fn get_memory(&self) -> i64 {
-        php_value::numeric::int_cast(&self.data("memory"))
+        php2rs_compatibility_tools::value::numeric::int_cast(&self.data("memory"))
     }
 
     /// `getMemoryLimit()`: an `int`, or a `float` past `PHP_INT_MAX`.
@@ -140,7 +140,7 @@ impl MemoryDataCollector {
         } else if max.starts_with('0') {
             intval(max, 8)
         } else {
-            php_value::numeric::string_to_int(max.as_bytes())
+            php2rs_compatibility_tools::value::numeric::string_to_int(max.as_bytes())
         };
 
         let shifts = match memory_limit.as_bytes().last() {
@@ -154,7 +154,12 @@ impl MemoryDataCollector {
         for _ in 0..shifts {
             bytes = match bytes {
                 Value::Int(i) => i.checked_mul(1024).map_or_else(
-                    || Value::Float(php_value::numeric::float_cast(&Value::Int(i)) * 1024.0),
+                    || {
+                        Value::Float(
+                            php2rs_compatibility_tools::value::numeric::float_cast(&Value::Int(i))
+                                * 1024.0,
+                        )
+                    },
                     Value::Int,
                 ),
                 Value::Float(f) => Value::Float(f * 1024.0),

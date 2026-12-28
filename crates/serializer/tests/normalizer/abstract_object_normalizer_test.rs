@@ -6,32 +6,32 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::object::{ArrayObject, StdClass};
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, Visibility, engine};
-use php_value::{Key, Object, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_deprecation_contracts::collect;
-use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor, ReflectionExtractor};
-use symfony_property_info::{PropertyInfoExtractor, PropertyTypeExtractor};
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::mapping::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, Visibility, engine,
+};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::mapping::{
     AttributeMetadata, ClassDiscriminatorFromClassMetadata, ClassDiscriminatorMapping,
     ClassDiscriminatorResolverInterface, ClassMetadata,
 };
-use symfony_serializer::name_converter::{
+use php2rs_rustfony_serializer::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
 };
-use symfony_serializer::normalizer::abstract_normalizer::{
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::{
     self, AllowedAttributes, CALLBACKS, FILTER_BOOL, NormalizerBehavior, OBJECT_TO_POPULATE,
 };
-use symfony_serializer::normalizer::abstract_object_normalizer::{
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::{
     self as object_fns, DEEP_OBJECT_TO_POPULATE, DISABLE_TYPE_ENFORCEMENT, ENABLE_MAX_DEPTH,
     ENABLE_TYPE_CONVERSION, EXCLUDE_FROM_CACHE_KEY,
 };
-use symfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY as DATETIME_FORMAT;
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY as DATETIME_FORMAT;
+use php2rs_rustfony_serializer::normalizer::{
     AbstractNormalizer, AbstractObjectNormalizer, ArrayDenormalizer, BackedEnumNormalizer,
     COLLECT_DENORMALIZATION_ERRORS, CustomNormalizer, DateTimeNormalizer,
     DenormalizerAwareInterface, DenormalizerInterface, GetSetMethodNormalizer,
@@ -39,12 +39,16 @@ use symfony_serializer::normalizer::{
     ObjectNormalizerBehavior, PropertyNormalizer, PropertyNormalizerArgs, SupportedTypes,
     SupportedTypesInterface,
 };
-use symfony_serializer::php::ArrayExt;
-use symfony_serializer::php::attribute::{Attribute, ClassAttributes};
-use symfony_serializer::{
+use php2rs_rustfony_serializer::php::ArrayExt;
+use php2rs_rustfony_serializer::php::attribute::{Attribute, ClassAttributes};
+use php2rs_rustfony_serializer::{
     ClassOrObject, Component, Context, Error, Link, LinkSlot, Result, SerializerAwareInterface,
     SerializerComponent,
 };
+use rstest::rstest;
+use symfony_deprecation_contracts::collect;
+use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor, ReflectionExtractor};
+use symfony_property_info::{PropertyInfoExtractor, PropertyTypeExtractor};
 use symfony_type_info::Type;
 
 /// `TraceableSerializer::DEBUG_TRACE_ID`.
@@ -715,7 +719,7 @@ fn object(value: &Value) -> &Object {
 fn assert_instance_of(class: &str, value: &Value) {
     let object = object(value);
     assert!(
-        symfony_serializer::php::instance_of(object, class),
+        php2rs_rustfony_serializer::php::instance_of(object, class),
         "{} is not a {class}",
         object.class()
     );
@@ -767,7 +771,7 @@ fn testInstantiateObjectDenormalizer() {
     let class = local("Dummy");
     let mut context = ctx();
     let normalizer = dummy();
-    let reflection = symfony_serializer::php::class_info(&class).unwrap();
+    let reflection = php2rs_rustfony_serializer::php::class_info(&class).unwrap();
     let object = normalizer
         .instantiate_object(
             &mut data,
@@ -778,7 +782,9 @@ fn testInstantiateObjectDenormalizer() {
             None,
         )
         .unwrap();
-    assert!(symfony_serializer::php::instance_of(&object, &class));
+    assert!(php2rs_rustfony_serializer::php::instance_of(
+        &object, &class
+    ));
 }
 
 #[test]
@@ -1447,7 +1453,7 @@ fn discriminator_dummy(
 /// `new class { public function __toString() { return 'first'; } }`.
 fn to_string_object() -> Value {
     let name = declared::anonymous(FILE, 631);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name).method(declared::signature(&name, "__toString()"));
         declared::define(
             info,
@@ -1950,7 +1956,7 @@ fn testDefaultExcludeFromCacheKey() {
                     .cloned()
                     .unwrap_or(Value::Null);
                 assert!(
-                    symfony_serializer::php::in_array("foo", &excluded),
+                    php2rs_rustfony_serializer::php::in_array("foo", &excluded),
                     "{excluded:?}"
                 );
                 engine::write_property(self::object(data), "bar", "called".into()).unwrap();
@@ -1971,7 +1977,7 @@ fn testDefaultExcludeFromCacheKey() {
 /// `EnumX::$case`.
 fn enum_case(class: &str, case: &str) -> Value {
     declared::declare();
-    let cases = symfony_serializer::php::enum_cases(&local(class)).expect("an enum");
+    let cases = php2rs_rustfony_serializer::php::enum_cases(&local(class)).expect("an enum");
     let case = cases
         .into_iter()
         .find(|c| engine::read_property(c, "name").ok() == Some(Value::from(case)))
@@ -2185,7 +2191,9 @@ impl DenormalizerInterface for EntityDenormalizer {
     fn denormalize(&self, data: Value, _: &str, _: Option<&str>, _: &Context) -> Result<Value> {
         Ok(declared::value(
             &local("DummyEntity"),
-            &[Value::Int(php_value::ops::to_int(&data))],
+            &[Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+                &data,
+            ))],
         ))
     }
 
@@ -2249,7 +2257,7 @@ fn info_object_normalizer() -> Component {
 /// `array_map(static fn (DummyDtoItem $i) => $i->value,
 /// iterator_to_array($items))`, each item checked to be a `DummyDtoItem`.
 fn dto_values(items: &Value) -> Vec<Value> {
-    symfony_serializer::php::iterate(items)
+    php2rs_rustfony_serializer::php::iterate(items)
         .unwrap()
         .iter()
         .map(|(_, item)| {
@@ -2297,7 +2305,7 @@ fn testDenormalizeArrayObjectConstructorParameterDenormalizesItems() {
 /// `new Serializer([...$before, new ArrayDenormalizer(), new
 /// ObjectNormalizer(null, null, null, new PropertyInfoExtractor([], [new
 /// PhpDocExtractor(), new ReflectionExtractor()]))])`.
-fn info_serializer(mut before: Vec<Component>) -> Arc<symfony_serializer::Serializer> {
+fn info_serializer(mut before: Vec<Component>) -> Arc<php2rs_rustfony_serializer::Serializer> {
     before.push(Arc::new(ArrayDenormalizer::default()));
     before.push(info_object_normalizer());
     serializer(before)
@@ -2317,7 +2325,7 @@ fn foo_and_bar() -> Vec<Value> {
 }
 
 /// The `$items` of `$class` denormalized from [`dto_items`].
-fn dto_items_of(serializer: &symfony_serializer::Serializer, class: &str) -> Value {
+fn dto_items_of(serializer: &php2rs_rustfony_serializer::Serializer, class: &str) -> Value {
     let class = local(class);
     let result = serializer
         .denormalize(dto_items(), &class, None, &ctx())
@@ -2385,7 +2393,7 @@ impl DenormalizerInterface for DummyCollectionDenormalizer {
         _: Option<&str>,
         _: &Context,
     ) -> Result<bool> {
-        Ok(symfony_serializer::php::is_a(
+        Ok(php2rs_rustfony_serializer::php::is_a(
             ty,
             &local("DummyDtoCollectionInterface"),
         ))
@@ -2412,7 +2420,7 @@ impl SerializerComponent for DummyCollectionDenormalizer {
     }
 }
 
-fn delegating_serializer() -> Arc<symfony_serializer::Serializer> {
+fn delegating_serializer() -> Arc<php2rs_rustfony_serializer::Serializer> {
     declared::declare();
     info_serializer(vec![Arc::new(DummyCollectionDenormalizer::default())])
 }
@@ -2618,7 +2626,7 @@ fn testDenormalizeCollectionOfScalarsIntoAnInterfaceThroughADenormalizer() {
 /// attributes)`.
 fn anon_class(line: u32, properties: &[(&str, Option<&str>, Vec<Attribute>)]) -> String {
     let name = declared::anonymous(FILE, line);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let mut info = ClassInfo::new(&name);
         let mut attributes = ClassAttributes::default();
         for (property, ty, property_attributes) in properties {
@@ -3072,7 +3080,7 @@ fn testDenormalizeArrayIntoListOfObjects() {
 }
 
 /// `getDenormalizerForUnionsWithObjectType()`.
-fn unions_with_object_type_denormalizer() -> Arc<symfony_serializer::Serializer> {
+fn unions_with_object_type_denormalizer() -> Arc<php2rs_rustfony_serializer::Serializer> {
     declared::declare();
     let factory = attribute_factory();
     serializer(vec![
@@ -3141,8 +3149,8 @@ fn xml_scalar_5() -> Value {
 
 fn integer_backed_success() -> Value {
     declared::declare();
-    let cases =
-        symfony_serializer::php::enum_cases(&fixture("IntegerBackedEnumDummy")).expect("an enum");
+    let cases = php2rs_rustfony_serializer::php::enum_cases(&fixture("IntegerBackedEnumDummy"))
+        .expect("an enum");
     Value::Object(
         cases
             .into_iter()
@@ -3212,7 +3220,9 @@ fn testDebugTraceIdDoesNotChangeContextCacheKey() {
         Hooks {
             class: Some(declared::anonymous(FILE, 1676)),
             extract_attributes: Some(Box::new(|this, object, format, context| {
-                let calls = php_value::ops::to_int(&this.state("extractAttributesCalls"));
+                let calls = php2rs_compatibility_tools::value::ops::to_int(
+                    &this.state("extractAttributesCalls"),
+                );
                 this.set_state("extractAttributesCalls", Value::Int(calls + 1));
                 array_keys(this, object, format, context)
             })),
@@ -3276,7 +3286,9 @@ fn testResetClearsTheAttributesCache() {
         Hooks {
             class: Some(declared::anonymous(FILE, 2085)),
             extract_attributes: Some(Box::new(|this, object, format, context| {
-                let calls = php_value::ops::to_int(&this.state("extractAttributesCalls"));
+                let calls = php2rs_compatibility_tools::value::ops::to_int(
+                    &this.state("extractAttributesCalls"),
+                );
                 this.set_state("extractAttributesCalls", Value::Int(calls + 1));
                 array_keys(this, object, format, context)
             })),
@@ -3518,7 +3530,7 @@ fn testAttributesCacheSizeLimit() {
 #[test]
 fn testTypesCacheSizeLimit() {
     let name = declared::anonymous(FILE, 1888);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name).method(declared::signature(
             &name,
             "__set(string name, value): void",
@@ -4363,7 +4375,7 @@ fn testDenormalizeTemplateType() {
 }
 
 /// `createGenericTypeSerializer()`.
-fn generic_type_serializer() -> Arc<symfony_serializer::Serializer> {
+fn generic_type_serializer() -> Arc<php2rs_rustfony_serializer::Serializer> {
     declared::declare();
     serializer(vec![
         Arc::new(ArrayDenormalizer::default()),
@@ -4708,7 +4720,7 @@ Some(&format!("Failed to create object because the class \"{}\" is not instantia
 
 /// `new Serializer([new ObjectNormalizer(propertyAccessor:
 /// PropertyAccess::createPropertyAccessor())])`.
-fn property_access_serializer() -> Arc<symfony_serializer::Serializer> {
+fn property_access_serializer() -> Arc<php2rs_rustfony_serializer::Serializer> {
     declared::declare();
     serializer(vec![Arc::new(
         ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap(),
@@ -4738,7 +4750,7 @@ fn testNotNormalizableValueExceptionCurrentTypeUsesAttributeValue() {
 #[test]
 fn testNotNormalizableValueExceptionCurrentTypeUsesSetterValueAfterCallbacks() {
     let serializer = property_access_serializer();
-    let callback = symfony_serializer::php::Callback::object(|_| Ok(Value::Null));
+    let callback = php2rs_rustfony_serializer::php::Callback::object(|_| Ok(Value::Null));
     let error = expect_error(
         serializer.denormalize(
             php_array!["field" => "123"].into(),
@@ -5047,7 +5059,7 @@ enum Provided {
 
 /// `$objectClassResolver` of `provideNormalizersWithObjectClassResolver()`.
 fn object_class_resolver() -> Value {
-    symfony_serializer::php::Callback::object(|args| {
+    php2rs_rustfony_serializer::php::Callback::object(|args| {
         let object = args[0].as_object().expect("an object");
         Ok(Value::from(
             if object.instance_of(&local("RestrictedDiscriminatorChildWithWritableRole")) {
@@ -5332,7 +5344,7 @@ fn testDenormalizeDeepObjectToPopulateRespectsIgnoreOnItsClass(
 fn proxy_is_initialized(
     this: &declared::This<'_>,
     _: &[Value],
-) -> std::result::Result<Value, php_value::Thrown> {
+) -> std::result::Result<Value, php2rs_compatibility_tools::value::Thrown> {
     this.get("__isInitialized__")
 }
 
@@ -5340,9 +5352,10 @@ fn proxy_is_initialized(
 /// line 916.
 fn restricted_child_proxy() -> String {
     let name = declared::anonymous(FILE, 916);
-    if !symfony_serializer::php::class_exists(&name) {
-        let parent = symfony_serializer::php::class_info(&local("RestrictedDiscriminatorChild"))
-            .expect("RestrictedDiscriminatorChild");
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
+        let parent =
+            php2rs_rustfony_serializer::php::class_info(&local("RestrictedDiscriminatorChild"))
+                .expect("RestrictedDiscriminatorChild");
         let public = |property: &str, default: Value| {
             declared::declared_property(&name, property, Visibility::Public, None)
                 .default_value(default)
@@ -5916,7 +5929,7 @@ fn testCallbacksApplyToOtherSpellingsOfTheAttribute(
         }
         _ => Arc::new(ObjectNormalizer::new(ObjectNormalizerArgs::default()).unwrap()),
     };
-    let lower = symfony_serializer::php::Callback::object(|args| {
+    let lower = php2rs_rustfony_serializer::php::Callback::object(|args| {
         let name = args[0].to_php_string().unwrap_or_default();
         Ok(Value::from(name.to_string_lossy().to_ascii_lowercase()))
     });

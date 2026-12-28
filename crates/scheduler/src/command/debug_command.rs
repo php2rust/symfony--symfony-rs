@@ -6,8 +6,8 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_date::{DateDiff, DateError, DateTimeImmutable};
-use php_value::Value;
+use php2rs_compatibility_tools::date::{DateDiff, DateError, DateTimeImmutable};
+use php2rs_compatibility_tools::value::Value;
 use symfony_clock::{DatePoint, PsrClockInterface};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
@@ -152,7 +152,7 @@ fn format_date_interval(diff: &DateDiff) -> String {
         reason = "PHP's int to float conversion of small numbers"
     )]
     let seconds = interval.s as f64 + interval.microsecond as f64 / 1e6;
-    let seconds = php_value::numeric::round(seconds, 3);
+    let seconds = php2rs_compatibility_tools::value::numeric::round(seconds, 3);
     if 0.0 < seconds {
         let text = format!("{seconds:.3}");
         parts.push(format!(
@@ -315,8 +315,10 @@ impl CommandHandler for DebugCommand {
 
         let reference = match &self.clock {
             Some(clock) => clock.now(),
-            None => DateTimeImmutable::create_from_timestamp(php_value::clock::microtime())
-                .map_err(|e| date_error(&e))?,
+            None => DateTimeImmutable::create_from_timestamp(
+                php2rs_compatibility_tools::value::clock::microtime(),
+            )
+            .map_err(|e| date_error(&e))?,
         };
         let date = DatePoint::new(&date_option, Some(&default_timezone()), Some(&reference))
             .map_err(|e| ConsoleError::Other {

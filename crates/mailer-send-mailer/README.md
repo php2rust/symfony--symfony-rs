@@ -2,7 +2,7 @@
 
 Port of [symfony/mailer-send-mailer](https://github.com/symfony/mailer-send-mailer)
 (pin in `parity/packages.tsv`): the MailerSend transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailersend+api://KEY@default

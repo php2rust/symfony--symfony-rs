@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/SMimeEncrypterTest.php
 
-use symfony_mime::Message;
-use symfony_mime::crypto::{MessageRef, SMimeEncrypter, SMimeSigner};
+use php2rs_rustfony_mime::Message;
+use php2rs_rustfony_mime::crypto::{MessageRef, SMimeEncrypter, SMimeSigner};
 
 use super::smime_test_case::{
     add_message_id, assert_message_headers, pkcs7_decrypt, sample, testing_email, without_cr,

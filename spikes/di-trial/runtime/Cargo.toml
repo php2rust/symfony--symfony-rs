@@ -7,7 +7,7 @@ publish = false
 description = "Trial DI runtime for code emitted by symfony-di-emitter; not the M3 port"
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [lints]
 workspace = true

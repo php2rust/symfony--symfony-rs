@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 use crate::exception::Error;
 use crate::streamed_response::Throwable;
@@ -98,7 +98,7 @@ impl Ttl {
 pub fn max_lifetime(ttl: Option<&Ttl>) -> i64 {
     ttl.map_or_else(
         || {
-            php_value::numeric::int_cast(&Value::String(
+            php2rs_compatibility_tools::value::numeric::int_cast(&Value::String(
                 crate::php_session::ini_get("gc_maxlifetime").unwrap_or_default(),
             ))
         },

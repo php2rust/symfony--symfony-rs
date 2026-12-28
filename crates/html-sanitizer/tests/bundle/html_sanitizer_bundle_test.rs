@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
-use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
-use symfony_html_sanitizer::bundle::HtmlSanitizerBundle;
-use symfony_html_sanitizer::bundle::services::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_html_sanitizer::bundle::HtmlSanitizerBundle;
+use php2rs_rustfony_html_sanitizer::bundle::services::{
     HTML_SANITIZER, HtmlSanitizerObject, register_classes,
 };
+use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 
 #[test]
 fn testSanitizersAreRegistered() {

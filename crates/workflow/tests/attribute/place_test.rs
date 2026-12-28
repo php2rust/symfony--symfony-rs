@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/workflow Tests/Attribute/PlaceTest.php
 
-use php_value::php_array;
-use symfony_workflow::attribute::Place;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_workflow::attribute::Place;
 
 #[test]
 fn testDescriptionIsStoredInTheMetadata() {

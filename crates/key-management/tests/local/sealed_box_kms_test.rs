@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_key_management::exception::{
+use php2rs_rustfony_key_management::exception::{
     DECRYPTION_FAILED, INVALID_ARGUMENT, KEY_NOT_FOUND, UNSUPPORTED_OPERATION,
 };
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::SealedBoxKms;
-use symfony_key_management::{
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::SealedBoxKms;
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKeyGeneratorInterface as _, DecrypterInterface as _, EncrypterInterface as _,
 };
+use rstest::rstest;
 
 use super::{keypair, public_key};
 use crate::support::{assert_throws, assert_throws_message, hex, plaintext, tampered};

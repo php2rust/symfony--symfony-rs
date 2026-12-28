@@ -12,15 +12,15 @@ use std::net::{IpAddr, TcpListener};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_http_client::native_http_client::with_mocked_hosts;
-use symfony_http_client::uri_template_http_client::Expander;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
+use php2rs_rustfony_http_client::uri_template_http_client::Expander;
+use php2rs_rustfony_http_client::{
     CurlHttpClient, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
     MockResponse, NativeHttpClient, NoPrivateNetworkHttpClient, ResponseFactory, Returned,
     ScopingHttpClient, TraceableHttpClient, UriTemplateHttpClient,
 };
+use rstest::rstest;
 
 use crate::http_client_test_case::{closure, expect_exception, options, request, set_up, text};
 use crate::php::{assoc, at, php_temp, s, strings};

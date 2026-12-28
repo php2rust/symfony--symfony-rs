@@ -18,7 +18,7 @@
 //! Upstream: symfony/cache Adapter/AbstractTagAwareAdapter.php
 
 use indexmap::IndexMap;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 use symfony_cache_contracts::{METADATA_CTIME, METADATA_EXPIRY, METADATA_TAGS};
 
@@ -215,7 +215,7 @@ impl<B: Backend> AbstractAdapter<B> {
                 // using magic numbers as separators
                 let expiry = metadata
                     .get(&Key::from(METADATA_EXPIRY))
-                    .map_or(0.0, php_value::ops::to_float);
+                    .map_or(0.0, php2rs_compatibility_tools::value::ops::to_float);
                 #[expect(
                     clippy::cast_possible_truncation,
                     clippy::cast_precision_loss,
@@ -224,7 +224,7 @@ impl<B: Backend> AbstractAdapter<B> {
                 let expiry = (0.1 + expiry - METADATA_EXPIRY_OFFSET as f64) as i64;
                 let ctime = metadata
                     .get(&Key::from(METADATA_CTIME))
-                    .map_or(0, php_value::ops::to_int);
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 value.insert(
                     "meta",
                     Value::String(PhpString::from(pack_meta(expiry, ctime))),

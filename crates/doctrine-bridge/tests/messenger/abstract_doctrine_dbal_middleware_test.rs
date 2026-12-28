@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_doctrine_bridge::messenger::{
+use php2rs_rustfony_doctrine_bridge::messenger::{
     AbstractDoctrineDbalMiddleware, DbalConnections, MessengerConnection,
 };
+use rstest::rstest;
 use symfony_messenger::exception::Result;
 
 use super::messenger_mocks::{MockConnection, MockConnections};

@@ -36,7 +36,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, Weak};
 use std::thread::ThreadId;
 use std::time::Duration;
 
-use php_value::{PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpObject, Value};
 
 use crate::ordered_map::OrderedMap;
 

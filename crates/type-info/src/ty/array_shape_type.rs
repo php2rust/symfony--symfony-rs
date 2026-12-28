@@ -6,8 +6,8 @@
 
 use std::fmt;
 
-use php_value::array::compare_keys;
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::array::compare_keys;
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 
 use crate::ty::{CollectionType, IsList, ShapeItem, unique};
 use crate::{Exception, Type, TypeIdentifier};

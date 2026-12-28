@@ -2,16 +2,16 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, Visibility};
-use php_value::{Key, Object, PhpArray, Value};
-use symfony_object_mapper::attribute::map;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
+use php2rs_rustfony_object_mapper::attribute::map;
+use php2rs_rustfony_object_mapper::metadata::{
     EnumMappingMetadataFactory, ReflectionObjectMapperMetadataFactory,
     ReverseClassObjectMapperMetadataFactory,
 };
-use symfony_object_mapper::object_mapper::Config;
-use symfony_object_mapper::php::{self, Attribute, Attributes, UserClass};
-use symfony_object_mapper::{ObjectMapper, Target};
+use php2rs_rustfony_object_mapper::object_mapper::Config;
+use php2rs_rustfony_object_mapper::php::{self, Attribute, Attributes, UserClass};
+use php2rs_rustfony_object_mapper::{ObjectMapper, Target};
 
 use crate::declared::{anonymous_in, call, case, define, fixture, new, property_info, set};
 use crate::object_mapper_test::{

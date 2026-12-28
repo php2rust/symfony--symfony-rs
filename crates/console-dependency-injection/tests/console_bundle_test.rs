@@ -21,7 +21,9 @@
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::application_container::SymfonyContainer;
+use php2rs_rustfony_console_dependency_injection::{CONSOLE_BUNDLE, ConsoleBundle};
 use rstest::rstest;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;
@@ -34,8 +36,6 @@ use symfony_console::exception::ConsoleError;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::OutputInterface;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
-use symfony_console_dependency_injection::application_container::SymfonyContainer;
-use symfony_console_dependency_injection::{CONSOLE_BUNDLE, ConsoleBundle};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
@@ -221,7 +221,7 @@ fn registry() -> Arc<ClassRegistry> {
     REGISTRY
         .get_or_init(|| {
             let mut r = ClassRegistry::new();
-            symfony_console_dependency_injection::register_classes(&mut r);
+            php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
             symfony_event_dispatcher::dependency_injection::register_classes(&mut r);
             symfony_dependency_injection::service_locator::register_classes(&mut r);
             symfony_dependency_injection::closure::register_classes(&mut r);

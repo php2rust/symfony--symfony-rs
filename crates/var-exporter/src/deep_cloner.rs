@@ -9,7 +9,7 @@
 
 use std::sync::{PoisonError, RwLock};
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 
 use crate::deep_clone::{self, Options};
 use crate::exception::Exception;

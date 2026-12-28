@@ -13,8 +13,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_routing::dependency_injection::router::{Router, RouterContainer};
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use php2rs_rustfony_routing::router::RouterError;
+use php2rs_rustfony_routing::url_generator::ReferenceType;
 use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolverInterface};
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
 use symfony_dependency_injection::ParameterBag;
@@ -22,11 +27,6 @@ use symfony_dependency_injection::config::ContainerParametersResource;
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::parameter_bag::ContainerBag;
-use symfony_routing::dependency_injection::router::{Router, RouterContainer};
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
-use symfony_routing::router::RouterError;
-use symfony_routing::url_generator::ReferenceType;
 
 const DI_RUNTIME_EXCEPTION: &str =
     "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException";

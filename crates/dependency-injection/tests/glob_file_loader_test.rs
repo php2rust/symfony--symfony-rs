@@ -11,12 +11,12 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::loader::{GlobFileLoader, shared};
 use symfony_config::loader::{Loader, LoaderInterface, LoaderResolver, LoaderResolverInterface};
 use symfony_config::resource::GlobResource;
 use symfony_config::{Error, FileLocator};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::loader::{GlobFileLoader, shared};
 
 use crate::loader_support;
 

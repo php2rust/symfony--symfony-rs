@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Render/CompositorTest.php
 
-use symfony_tui::ansi::ansi_utils;
-use symfony_tui::render::{Layer, compositor};
+use php2rs_rustfony_tui::ansi::ansi_utils;
+use php2rs_rustfony_tui::render::{Layer, compositor};
 
 fn lines(lines: &[&str]) -> Vec<Vec<u8>> {
     lines.iter().map(|line| line.as_bytes().to_vec()).collect()

@@ -4,10 +4,10 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::vectors::{base64, decode};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::{base64, decode};
+use php2rs_rustfony_dotenv::{Dotenv, Globals};
 use serde_json::Value as Json;
-use symfony_dotenv::{Dotenv, Globals};
 
 type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 

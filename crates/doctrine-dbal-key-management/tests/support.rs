@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crypto_box::SecretKey;
 use crypto_box::aead::OsRng;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_key_management::crypto::random_bytes;
 use symfony_key_management::exception::{Result, is_a};
 use symfony_key_management::key_loader::InMemoryKeyLoader;

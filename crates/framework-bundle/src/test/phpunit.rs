@@ -13,7 +13,7 @@
 use std::fmt;
 use std::fmt::Write as _;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_browser_kit::test::constraint::{Browser, Constraint as BrowserKitConstraintTrait};
 use symfony_dom_crawler::crawler::Crawler;
 use symfony_dom_crawler::test::constraint::Constraint as DomCrawlerConstraintTrait;
@@ -506,7 +506,7 @@ pub fn assert_array_has_key(
     array: &PhpArray,
     message: &str,
 ) -> Result<(), AssertionError> {
-    if array.contains_key(&php_value::Key::from(key)) {
+    if array.contains_key(&php2rs_compatibility_tools::value::Key::from(key)) {
         return Ok(());
     }
     Err(AssertionError::expectation_failed(prefixed(
@@ -528,7 +528,7 @@ pub fn assert_array_not_has_key(
     array: &PhpArray,
     message: &str,
 ) -> Result<(), AssertionError> {
-    if !array.contains_key(&php_value::Key::from(key)) {
+    if !array.contains_key(&php2rs_compatibility_tools::value::Key::from(key)) {
         return Ok(());
     }
     Err(AssertionError::expectation_failed(prefixed(

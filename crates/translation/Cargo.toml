@@ -1,10 +1,17 @@
 [package]
-name = "symfony-translation"
-version = "0.1.0"
+name = "php2rs-rustfony-translation"
+# This crate's own version, then the version of symfony/translation it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/translation component (subset)"
+description = "Unofficial Rust port of the symfony/translation component (subset). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "translation"]
+include = ["/src", "/resources", "/Resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -32,30 +39,21 @@ data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep
 php-ast = ["dep:mago-syntax", "dep:mago-allocator", "dep:mago-database", "dep:mago-span", "dep:symfony-finder"]
 
 [dependencies]
-php-dom = { workspace = true }
-# IntlFormatter: PHP's \MessageFormatter.
-php-intl-format = { workspace = true }
-php-value = { workspace = true }
-# PseudoLocalizationTranslator's `parse_html` (DOMDocument::loadHTML()).
-php2rust-dom-html = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["dom", "dom-html", "intl", "intl-format", "regex", "value"] }
 # LoggingTranslator's logger.
 psr-log = { workspace = true }
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # TranslatableMessage implements TranslatableInterface.
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 symfony-console = { workspace = true, optional = true }
 # YamlFileLoader.
-symfony-yaml = { path = "../yaml" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml" }
 # PhpFileLoader and the translator's cached catalogues: PHP files read as
 # data.
-symfony-var-exporter = { path = "../var-exporter" }
+symfony-var-exporter = { package = "php2rs-rustfony-var-exporter", version = "0.1.0", path = "../var-exporter" }
 # JsonFileLoader (json_decode()).
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
-# LocaleFallbackProvider (locale_parse(), locale_compose()).
-php-intl = { workspace = true }
-# The plural rules of PoFileDumper (upstream's patterns).
-php-pcre = { workspace = true }
 # hash('xxh128') of the translator's cache file names.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 
@@ -65,30 +63,29 @@ mago-syntax = { version = "1.65.1", optional = true }
 mago-allocator = { version = "1.65.1", optional = true }
 mago-database = { version = "1.65.1", optional = true }
 mago-span = { version = "1.65.1", optional = true }
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder", optional = true }
-symfony-http-foundation = { path = "../http-foundation", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder", optional = true }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 
 [dev-dependencies]
-symfony-translation = { path = ".", features = ["dependency-injection", "console", "data-collector", "php-ast"] }
+symfony-translation = { package = "php2rs-rustfony-translation", path = ".", features = ["dependency-injection", "console", "data-collector", "php-ast"] }
 symfony-console = { workspace = true }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-cache = { path = "../cache", features = ["dependency-injection"] }
-symfony-http-client = { path = "../http-client", features = ["data-collector", "dependency-injection"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache", features = ["dependency-injection"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = "../http-client", features = ["data-collector", "dependency-injection"] }
 # The provider factories of the bridges.
-symfony-crowdin-translation-provider = { path = "../crowdin-translation-provider", features = ["dependency-injection"] }
-symfony-loco-translation-provider = { path = "../loco-translation-provider", features = ["dependency-injection"] }
-symfony-lokalise-translation-provider = { path = "../lokalise-translation-provider", features = ["dependency-injection"] }
-symfony-phrase-translation-provider = { path = "../phrase-translation-provider", features = ["dependency-injection"] }
-symfony-po-editor-translation-provider = { path = "../po-editor-translation-provider", features = ["dependency-injection"] }
-php2rust-test-support = { workspace = true }
+symfony-crowdin-translation-provider = { package = "php2rs-rustfony-crowdin-translation-provider", path = "../crowdin-translation-provider", features = ["dependency-injection"] }
+symfony-loco-translation-provider = { package = "php2rs-rustfony-loco-translation-provider", path = "../loco-translation-provider", features = ["dependency-injection"] }
+symfony-lokalise-translation-provider = { package = "php2rs-rustfony-lokalise-translation-provider", path = "../lokalise-translation-provider", features = ["dependency-injection"] }
+symfony-phrase-translation-provider = { package = "php2rs-rustfony-phrase-translation-provider", path = "../phrase-translation-provider", features = ["dependency-injection"] }
+symfony-po-editor-translation-provider = { package = "php2rs-rustfony-po-editor-translation-provider", path = "../po-editor-translation-provider", features = ["dependency-injection"] }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support", "value", "vectors"] }
 # Parameterized tests (ArrayConverterTest's provider).
 rstest = "0.26.1"
-php-value = { workspace = true, features = ["vectors"] }
 # LocaleSwitcherTest: the request context.
-symfony-routing = { path = "../routing" }
+symfony-routing = { package = "php2rs-rustfony-routing", path = "../routing" }
 
 [lints]
 workspace = true

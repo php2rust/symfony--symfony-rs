@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::numeric::is_numeric;
-use php_value::{PhpArray, Value, base64, json};
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, json};
 use rsa::PrivateKey;
 use rsa::pkcs1::DecodeRsaPrivateKey as _;
 use rsa::pkcs8::DecodePrivateKey as _;

@@ -1,0 +1,13 @@
+[package]
+name = "symfony-dom-crawler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-dom-crawler; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-dom-crawler = { path = "../../crates/dom-crawler" }
+
+[lints]
+workspace = true

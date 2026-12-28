@@ -9,11 +9,11 @@
 
 use std::sync::Weak;
 
-use php_value::Value;
-use php_value::clock::sleep;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_rustfony_cache::pdo_adapter::{ConnOrDsn, Options, PdoAdapter, PdoConnection};
+use php2rs_rustfony_cache::{AdapterInterface, PruneableInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::pdo_adapter::{ConnOrDsn, Options, PdoAdapter, PdoConnection};
-use symfony_cache::{AdapterInterface, PruneableInterface};
 
 use crate::abstract_pdo_adapter_test_case::{self as pdo_cases, PdoCase, RecordingPdo, dsn};
 use crate::adapter_test_case::{self as cases, time_sensitive};

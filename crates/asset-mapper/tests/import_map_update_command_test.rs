@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use rstest::rstest;
-use symfony_asset_mapper::command::ImportMapUpdateCommand;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_asset_mapper::command::ImportMapUpdateCommand;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapPackageManager, PackageRequireOptions,
     PackageVersionProblem, VersionChecker,
 };
+use rstest::rstest;
 use symfony_console::env::set_server;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
@@ -25,7 +25,7 @@ impl ImportMapPackageManager for StubManager {
     fn require(
         &self,
         _packages: Vec<PackageRequireOptions>,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(Vec::new())
     }
 
@@ -33,11 +33,14 @@ impl ImportMapPackageManager for StubManager {
         &self,
         _packages_to_require: Vec<PackageRequireOptions>,
         _import_map_entries: &mut ImportMapEntries,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(Vec::new())
     }
 
-    fn update(&self, _packages: &[&[u8]]) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    fn update(
+        &self,
+        _packages: &[&[u8]],
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(Vec::new())
     }
 }
@@ -46,7 +49,7 @@ impl ImportMapPackageManager for StubManager {
 struct MissingDependency;
 
 impl VersionChecker for MissingDependency {
-    fn check_versions(&self) -> symfony_asset_mapper::Result<Vec<PackageVersionProblem>> {
+    fn check_versions(&self) -> php2rs_rustfony_asset_mapper::Result<Vec<PackageVersionProblem>> {
         Ok(vec![PackageVersionProblem {
             package_name: b"bootstrap".to_vec(),
             dependency_package_name: b"@popperjs/core".to_vec(),

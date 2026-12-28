@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key as ArrayKey, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key as ArrayKey, PhpArray, Value};
 use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
 use php2rust_doctrine_dbal::tools::DsnParser;
 use php2rust_doctrine_dbal::{
@@ -216,7 +216,8 @@ impl PersistingStoreInterface for DoctrineDbalMysqlStore {
     fn exists(&self, key: &Key) -> Result<bool> {
         let sql = "SELECT IS_USED_LOCK(:key) = CONNECTION_ID()";
         let result = self.fetch_one(sql, &key_params(key), &ParameterTypes::new())?;
-        if result.is_some_and(|result| php_value::ops::to_int(&result) == 1) {
+        if result.is_some_and(|result| php2rs_compatibility_tools::value::ops::to_int(&result) == 1)
+        {
             return self.internal_store().exists(key);
         }
 

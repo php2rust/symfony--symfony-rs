@@ -1,7 +1,7 @@
 //! Upstream: symfony/linked-in-notifier Tests/LinkedInTransportFactoryTest.php
 
+use php2rs_rustfony_linked_in_notifier::LinkedInTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_linked_in_notifier::LinkedInTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::Dsn;
 

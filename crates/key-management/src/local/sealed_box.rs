@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crypto_box::aead::OsRng;
 use crypto_box::{PublicKey, SecretKey};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use super::{data_keys_by_encryption, mask_unknown_key};
 use crate::ciphertext::Ciphertext;

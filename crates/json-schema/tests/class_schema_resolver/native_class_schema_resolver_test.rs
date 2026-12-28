@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/json-schema Tests/ClassSchemaResolver/NativeClassSchemaResolverTest.php
 
-use php_value::{PhpArray, php_array};
-use rstest::rstest;
-use symfony_json_schema::class_schema_resolver::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_json_schema::class_schema_resolver::{
     ClassSchemaResolverInterface, NativeClassSchemaResolver,
 };
-use symfony_json_schema::{Configuration, SchemaDocument};
+use php2rs_rustfony_json_schema::{Configuration, SchemaDocument};
+use rstest::rstest;
 
 use crate::support::{assert_same, ty};
 

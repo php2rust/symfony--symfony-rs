@@ -7,14 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_semaphore::store::store_factory::Connection;
+use php2rs_rustfony_semaphore::store::{StoreFactory, lock_store, redis_store};
 use rstest::rstest;
 use symfony_cache::php_redis::Redis;
 use symfony_cache::redis_trait::RedisConnection;
 use symfony_lock::LockFactory;
 use symfony_lock::store::FlockStore;
-use symfony_semaphore::store::store_factory::Connection;
-use symfony_semaphore::store::{StoreFactory, lock_store, redis_store};
 
 fn lock_factory() -> Connection<'static> {
     Connection::LockFactory(LockFactory::new(Arc::new(FlockStore::new(None).unwrap())))

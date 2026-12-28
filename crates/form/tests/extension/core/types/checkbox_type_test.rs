@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::CallbackTransformer;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{checkbox_type, form_type};
-use symfony_form::form_interface::{Child, FormRef};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::CallbackTransformer;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{checkbox_type, form_type};
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::assert_exception;
@@ -138,10 +138,12 @@ fn testCustomModelTransformer() -> Result<(), Error> {
         // present a binary status field as a checkbox
         let transformer = CallbackTransformer::new(
             |value| {
-                Ok(Value::Bool(php_value::compare::loose_equals(
-                    value,
-                    &Value::from("checked"),
-                )))
+                Ok(Value::Bool(
+                    php2rs_compatibility_tools::value::compare::loose_equals(
+                        value,
+                        &Value::from("checked"),
+                    ),
+                ))
             },
             |value| {
                 Ok(Value::from(if value.is_truthy() {
@@ -162,7 +164,7 @@ fn testCustomModelTransformer() -> Result<(), Error> {
 
         assert_identical(&Value::from(data), &form.get_data()?);
         assert_identical(&Value::Bool(checked), &form.get_norm_data()?);
-        assert!(php_value::compare::loose_equals(
+        assert!(php2rs_compatibility_tools::value::compare::loose_equals(
             &view.var("checked"),
             &Value::Bool(checked)
         ));

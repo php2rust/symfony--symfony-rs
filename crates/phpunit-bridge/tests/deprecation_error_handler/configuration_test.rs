@@ -8,14 +8,18 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, process};
 
-use php_pcre::Pcre;
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
-use php_value::url::urlencode;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
+use php2rs_compatibility_tools::value::url::urlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::configuration::{
+    Configuration, Error,
+};
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::deprecation::{
+    Arg, Deprecation, Frame,
+};
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::deprecation_group::DeprecationGroup;
 use rstest::rstest;
-use symfony_phpunit_bridge::deprecation_error_handler::configuration::{Configuration, Error};
-use symfony_phpunit_bridge::deprecation_error_handler::deprecation::{Arg, Deprecation, Frame};
-use symfony_phpunit_bridge::deprecation_error_handler::deprecation_group::DeprecationGroup;
 
 /// `self::class`.
 const SELF_CLASS: &str =

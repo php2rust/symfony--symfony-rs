@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/AbstractLoginFormAuthenticatorTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_http::authenticator::abstract_login_form_authenticator;
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
-use symfony_security_http::authenticator::abstract_login_form_authenticator;
 
 use crate::common::{collect_unsupported_reasons, create_request};
 

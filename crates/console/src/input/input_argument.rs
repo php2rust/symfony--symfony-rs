@@ -4,7 +4,6 @@
 //!
 //! Upstream: symfony/console Input/InputArgument.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -97,7 +96,7 @@ impl InputArgument {
         }
         let default = if self.is_array() {
             match default {
-                Value::Null => Value::Array(php_value::PhpArray::default()),
+                Value::Null => Value::Array(php2rs_compatibility_tools::value::PhpArray::default()),
                 Value::Array(a) => Value::Array(a),
                 _ => {
                     return Err(ConsoleError::Logic(

@@ -13,7 +13,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_clock::{Clock, SharedClock};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 

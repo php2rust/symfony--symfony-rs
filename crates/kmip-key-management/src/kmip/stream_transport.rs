@@ -20,13 +20,15 @@ use std::net::{SocketAddr, TcpStream, ToSocketAddrs as _};
 use std::sync::Arc;
 use std::time::Duration;
 
-use php_value::path::to_path;
-use php_value::stream::{
+use php2rs_compatibility_tools::http_stream::{TlsStream, enable_crypto};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::stream::{
     CustomStream, Resource, StreamError, fclose, fread, fwrite, stream_context_create,
     stream_get_meta_data, stream_set_timeout,
 };
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, clock, error_handler};
-use php2rs_compatibility_tools::http_stream::{TlsStream, enable_crypto};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, clock, error_handler,
+};
 use symfony_key_management::exception::{Result, invalid_argument, runtime, text};
 use symfony_key_management::key_material::KeyMaterial;
 

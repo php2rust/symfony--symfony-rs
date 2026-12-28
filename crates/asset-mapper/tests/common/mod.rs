@@ -6,14 +6,14 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use php_value::Value;
-use php_value::vectors::decode;
-use php2rust_test_support::vectors;
+use php2rs_compatibility_tools::test_support::vectors;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::decode;
 use serde_json::Value as Json;
 use symfony_finder::fs;
 
 fn providers_json() -> &'static Json {
-    php2rust_test_support::vectors!("providers.json")
+    php2rs_compatibility_tools::test_support::vectors!("providers.json")
         .unwrap_or_else(|e| panic!("providers.json: {e}"))
 }
 
@@ -105,8 +105,8 @@ impl ScratchDir {
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let dir = php_value::path::from_path(&dir);
-        Self(php_value::path::realpath(&dir).unwrap_or(dir))
+        let dir = php2rs_compatibility_tools::value::path::from_path(&dir);
+        Self(php2rs_compatibility_tools::value::path::realpath(&dir).unwrap_or(dir))
     }
 
     /// `$writableRoot.$suffix`.
@@ -123,12 +123,13 @@ impl Drop for ScratchDir {
 
 /// A PHP path for a system call.
 pub fn os(path: &[u8]) -> std::path::PathBuf {
-    php_value::path::to_path(path).unwrap_or_else(|| panic!("not a path: {}", s(path)))
+    php2rs_compatibility_tools::value::path::to_path(path)
+        .unwrap_or_else(|| panic!("not a path: {}", s(path)))
 }
 
 /// `sys_get_temp_dir()`.
 pub fn temp_dir() -> Vec<u8> {
-    php_value::path::from_path(&std::env::temp_dir())
+    php2rs_compatibility_tools::value::path::from_path(&std::env::temp_dir())
 }
 
 /// `file_exists()`.
@@ -144,11 +145,11 @@ pub fn touch(path: &[u8]) {
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use symfony_asset_mapper::factory::MappedAssetFactoryInterface;
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::factory::MappedAssetFactoryInterface;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfig, ImportMapEntries, ImportMapEntry, ImportMapType,
 };
-use symfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset};
+use php2rs_rustfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset};
 
 type CreateFn = dyn Fn(&[u8], &[u8]) -> Option<Arc<MappedAsset>> + Send + Sync;
 
@@ -184,7 +185,7 @@ impl MappedAssetFactoryInterface for MockFactory {
         &self,
         logical_path: &[u8],
         source_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         if let Ok(mut calls) = self.calls.lock() {
             calls.push((logical_path.to_vec(), source_path.to_vec()));
         }
@@ -192,7 +193,8 @@ impl MappedAssetFactoryInterface for MockFactory {
     }
 }
 
-type Lookup = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> + Send + Sync;
+type Lookup =
+    dyn Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> + Send + Sync;
 type PublicPathLookup = dyn Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync;
 
 /// A `createStub(AssetMapperInterface::class)`: `getAsset()` and
@@ -215,7 +217,7 @@ impl FnAssetMapper {
     #[must_use]
     pub fn on_get_asset(
         mut self,
-        callback: impl Fn(&[u8]) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>>
+        callback: impl Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>>
         + Send
         + Sync
         + 'static,
@@ -228,7 +230,7 @@ impl FnAssetMapper {
     #[must_use]
     pub fn on_source_path(
         mut self,
-        callback: impl Fn(&[u8]) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>>
+        callback: impl Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>>
         + Send
         + Sync
         + 'static,
@@ -252,7 +254,7 @@ impl AssetMapperInterface for FnAssetMapper {
     fn get_asset(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         self.get_asset
             .as_ref()
             .map_or(Ok(None), |f| f(logical_path))
@@ -265,7 +267,7 @@ impl AssetMapperInterface for FnAssetMapper {
     fn get_asset_from_source_path(
         &self,
         source_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         self.get_asset_from_source_path
             .as_ref()
             .map_or(Ok(None), |f| f(source_path))
@@ -274,13 +276,13 @@ impl AssetMapperInterface for FnAssetMapper {
     fn get_public_path(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Vec<u8>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Vec<u8>>> {
         Ok(self.get_public_path.as_ref().and_then(|f| f(logical_path)))
     }
 }
 
 type FindEntry = dyn Fn(&[u8]) -> Option<ImportMapEntry> + Send + Sync;
-type ConvertPath = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
+type ConvertPath = dyn Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
 
 /// A `createStub(ImportMapConfigReader::class)`: the given entries (none
 /// when unset);
@@ -313,7 +315,10 @@ impl FnImportMapConfig {
     #[must_use]
     pub fn on_convert_path(
         mut self,
-        callback: impl Fn(&[u8]) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync + 'static,
+        callback: impl Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>>
+        + Send
+        + Sync
+        + 'static,
     ) -> Self {
         self.convert_path_to_filesystem_path = Some(Box::new(callback));
         self
@@ -321,18 +326,21 @@ impl FnImportMapConfig {
 }
 
 impl ImportMapConfig for FnImportMapConfig {
-    fn get_entries(&self) -> symfony_asset_mapper::Result<ImportMapEntries> {
+    fn get_entries(&self) -> php2rs_rustfony_asset_mapper::Result<ImportMapEntries> {
         Ok(self.entries.clone())
     }
 
-    fn write_entries(&self, _entries: ImportMapEntries) -> symfony_asset_mapper::Result<()> {
+    fn write_entries(
+        &self,
+        _entries: ImportMapEntries,
+    ) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 
     fn find_root_import_map_entry(
         &self,
         module_name: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<ImportMapEntry>> {
         Ok(self
             .find_root_import_map_entry
             .as_ref()
@@ -362,7 +370,7 @@ impl ImportMapConfig for FnImportMapConfig {
     fn convert_path_to_filesystem_path(
         &self,
         path: &[u8],
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         self.convert_path_to_filesystem_path
             .as_ref()
             .map_or_else(|| Ok(Vec::new()), |f| f(path))
@@ -380,12 +388,12 @@ impl ImportMapConfig for FnImportMapConfig {
 #[derive(Default)]
 pub struct StubPackageStorage;
 
-impl symfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage {
+impl php2rs_rustfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage {
     fn get_storage_dir(&self) -> Vec<u8> {
         Vec::new()
     }
 
-    fn is_downloaded(&self, _entry: &ImportMapEntry) -> symfony_asset_mapper::Result<bool> {
+    fn is_downloaded(&self, _entry: &ImportMapEntry) -> php2rs_rustfony_asset_mapper::Result<bool> {
         Ok(false)
     }
 
@@ -393,11 +401,15 @@ impl symfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage
         &self,
         _entry: &ImportMapEntry,
         _extra_filename: &[u8],
-    ) -> symfony_asset_mapper::Result<bool> {
+    ) -> php2rs_rustfony_asset_mapper::Result<bool> {
         Ok(false)
     }
 
-    fn save(&self, _entry: &ImportMapEntry, _contents: &[u8]) -> symfony_asset_mapper::Result<()> {
+    fn save(
+        &self,
+        _entry: &ImportMapEntry,
+        _contents: &[u8],
+    ) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 
@@ -406,7 +418,7 @@ impl symfony_asset_mapper::import_map::RemotePackageStore for StubPackageStorage
         _entry: &ImportMapEntry,
         _extra_filename: &[u8],
         _contents: &[u8],
-    ) -> symfony_asset_mapper::Result<()> {
+    ) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 
@@ -455,7 +467,9 @@ pub fn prop(object: &Value, name: &str) -> Value {
     };
     object
         .properties()
-        .get(&php_value::Key::from_bytes(name.as_bytes()))
+        .get(&php2rs_compatibility_tools::value::Key::from_bytes(
+            name.as_bytes(),
+        ))
         .cloned()
         .unwrap_or(Value::Null)
 }

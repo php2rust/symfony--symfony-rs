@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/json-streamer DataModel/Write/DataModelNodeInterface.php DataModel/Write/BackedEnumNode.php DataModel/Write/CollectionNode.php DataModel/Write/CompositeNode.php DataModel/Write/ObjectNode.php DataModel/Write/ScalarNode.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_type_info::Type;
 
 use crate::{Error, Result};

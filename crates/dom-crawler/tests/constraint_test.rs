@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/dom-crawler Tests/Test/Constraint/CrawlerAnySelectorTextContainsTest.php Tests/Test/Constraint/CrawlerAnySelectorTextSameTest.php Tests/Test/Constraint/CrawlerSelectorAttributeValueSameTest.php Tests/Test/Constraint/CrawlerSelectorExistsTest.php Tests/Test/Constraint/CrawlerSelectorTextContainsTest.php Tests/Test/Constraint/CrawlerSelectorTextSameTest.php
 
-use symfony_dom_crawler::test::constraint::{
+use php2rs_rustfony_dom_crawler::test::constraint::{
     Constraint, CrawlerAnySelectorTextContains, CrawlerAnySelectorTextSame,
     CrawlerSelectorAttributeValueSame, CrawlerSelectorExists, CrawlerSelectorTextContains,
     CrawlerSelectorTextSame,
 };
-use symfony_dom_crawler::{Crawler, CrawlerInput, Error};
+use php2rs_rustfony_dom_crawler::{Crawler, CrawlerInput, Error};
 
 fn crawler(html: &str) -> Crawler {
     Crawler::new(Some(CrawlerInput::from(html)), None, None).unwrap()

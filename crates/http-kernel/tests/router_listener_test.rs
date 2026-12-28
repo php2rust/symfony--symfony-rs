@@ -14,7 +14,23 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::error_listener::ErrorListener;
+use php2rs_rustfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpException, Throwable, class_of, instance_of, message_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelRef, Options as KernelOptions,
+};
+use php2rs_rustfony_http_kernel::router_listener::{
+    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
+};
+use php2rs_rustfony_http_kernel::validate_request_listener::ValidateRequestListener;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
@@ -22,20 +38,6 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{
-    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-    Parameter, ResponseHandle,
-};
-use symfony_http_kernel::error_listener::ErrorListener;
-use symfony_http_kernel::event::{FinishRequestEvent, RequestEvent};
-use symfony_http_kernel::exception::{HttpException, Throwable, class_of, instance_of, message_of};
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, KernelRef, Options as KernelOptions,
-};
-use symfony_http_kernel::router_listener::{
-    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
-};
-use symfony_http_kernel::validate_request_listener::ValidateRequestListener;
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 
@@ -752,7 +754,7 @@ fn constructor_requires_a_context() {
 /// The welcome page is upstream's, filled in.
 #[test]
 fn welcome_page_is_filled() {
-    let page = symfony_http_kernel::router_listener::welcome_page(42, b"/app/");
+    let page = php2rs_rustfony_http_kernel::router_listener::welcome_page(42, b"/app/");
     let page = String::from_utf8(page).unwrap();
     assert!(page.contains("--hue: 42;"));
     assert!(

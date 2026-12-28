@@ -6,8 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::{Classes, TryConstructor};
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_security_http::firewall::context_listener::crc32c_hex;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::abstract_token::{ABSTRACT_TOKEN, AbstractToken};
 use symfony_security_core::authentication::token::token_interface::{
@@ -23,7 +24,6 @@ use symfony_security_core::user::user_interface::{
     register_user_class,
 };
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
-use symfony_security_http::firewall::context_listener::crc32c_hex;
 
 /// `CustomUser::class`.
 pub const CUSTOM_USER: &str = "Symfony\\Component\\Security\\Http\\Tests\\Fixtures\\CustomUser";
@@ -244,7 +244,8 @@ pub struct DummyAuthenticator;
 
 impl DummyAuthenticator {
     /// `new DummyAuthenticator()`, shared.
-    pub fn shared() -> Arc<dyn symfony_security_http::authentication::AuthenticatorInterface> {
+    pub fn shared() -> Arc<dyn php2rs_rustfony_security_http::authentication::AuthenticatorInterface>
+    {
         Arc::new(Self)
     }
 
@@ -257,7 +258,7 @@ impl DummyAuthenticator {
     }
 }
 
-impl symfony_security_http::authentication::AuthenticatorInterface for DummyAuthenticator {
+impl php2rs_rustfony_security_http::authentication::AuthenticatorInterface for DummyAuthenticator {
     fn class(&self) -> &str {
         DUMMY_AUTHENTICATOR
     }
@@ -273,7 +274,7 @@ impl symfony_security_http::authentication::AuthenticatorInterface for DummyAuth
         &self,
         _request: &symfony_http_foundation::request_stack::RequestHandle,
     ) -> Result<
-        symfony_security_http::authenticator::passport::Passport,
+        php2rs_rustfony_security_http::authenticator::passport::Passport,
         symfony_http_kernel::exception::Throwable,
     > {
         Err(Self::no_return("authenticate", "Passport"))
@@ -281,7 +282,7 @@ impl symfony_security_http::authentication::AuthenticatorInterface for DummyAuth
 
     fn create_token(
         &self,
-        _passport: &mut symfony_security_http::authenticator::passport::Passport,
+        _passport: &mut php2rs_rustfony_security_http::authenticator::passport::Passport,
         _firewall_name: &str,
     ) -> Result<
         symfony_security_core::authentication::token::TokenRef,
@@ -333,13 +334,14 @@ impl InMemoryAccessTokenHandler {
     }
 }
 
-impl symfony_security_http::access_token::AccessTokenHandlerInterface
+impl php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface
     for InMemoryAccessTokenHandler
 {
     fn get_user_badge_from(
         &self,
         access_token: &str,
-    ) -> Result<symfony_security_http::authenticator::passport::badge::UserBadge, Error> {
+    ) -> Result<php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge, Error>
+    {
         let Some(user_identifier) = self
             .access_tokens
             .lock()
@@ -353,7 +355,7 @@ impl symfony_security_http::access_token::AccessTokenHandlerInterface
             ));
         };
 
-        symfony_security_http::authenticator::passport::badge::UserBadge::new(
+        php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge::new(
             &user_identifier,
             None,
             None,

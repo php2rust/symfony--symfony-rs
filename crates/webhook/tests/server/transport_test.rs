@@ -4,13 +4,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_webhook::Subscriber;
+use php2rs_rustfony_webhook::server::{
+    RequestConfiguratorInterface, Transport, TransportInterface,
+};
 use symfony_http_client::http_options::HttpOptions;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory, Returned};
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_remote_event::RemoteEvent;
-use symfony_webhook::Subscriber;
-use symfony_webhook::server::{RequestConfiguratorInterface, Transport, TransportInterface};
 
 /// `$this->createStub(RequestConfiguratorInterface::class)`.
 struct StubConfigurator;
@@ -21,7 +23,7 @@ impl RequestConfiguratorInterface for StubConfigurator {
         _event: &RemoteEvent,
         _secret: &str,
         _options: &mut HttpOptions,
-    ) -> symfony_webhook::Result<()> {
+    ) -> php2rs_rustfony_webhook::Result<()> {
         Ok(())
     }
 }

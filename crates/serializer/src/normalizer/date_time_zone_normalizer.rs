@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/serializer Normalizer/DateTimeZoneNormalizer.php
 
-use php_date::DateTimeZone;
-use php_date::object::{thrown, zone_of};
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::date::object::{thrown, zone_of};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;

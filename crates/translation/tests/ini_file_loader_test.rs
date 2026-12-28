@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/IniFileLoaderTest.php
 
+use php2rs_rustfony_translation::{Class, IniFileLoader, LoaderInterface};
 use rstest::rstest;
-use symfony_translation::{Class, IniFileLoader, LoaderInterface};
 
 use crate::common::{assert_file_resource, assert_unable_to_load, fixture, load_error, messages};
 

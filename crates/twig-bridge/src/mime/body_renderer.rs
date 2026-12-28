@@ -22,7 +22,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_mime::html_to_text_converter::HtmlToTextConverterInterface;
 use symfony_mime::part::Body;
 use symfony_mime::{AnyMessage, BodyRendererInterface, Class, Email, Error, Result};

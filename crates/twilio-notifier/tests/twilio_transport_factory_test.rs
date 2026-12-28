@@ -1,8 +1,8 @@
 //! Upstream: symfony/twilio-notifier Tests/TwilioTransportFactoryTest.php
 
+use php2rs_rustfony_twilio_notifier::TwilioTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_twilio_notifier::TwilioTransportFactory;
 
 #[fixture]
 fn factory() -> TwilioTransportFactory {

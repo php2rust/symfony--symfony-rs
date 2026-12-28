@@ -6,14 +6,16 @@
 
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use php_value::Value;
-use php_value::reflection::{Binding, ClassInfo, MethodInfo, ParameterInfo};
-use symfony_type_info::class_table::{self, ClassKind};
-use symfony_validator::mapping::MetadataInterface;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{
+    Binding, ClassInfo, MethodInfo, ParameterInfo,
+};
+use php2rs_rustfony_validator::mapping::MetadataInterface;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::{
     LoaderInterface, StaticMethodLoader, static_method_loader,
 };
+use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::common::{TestResult, shared};
 use crate::fixtures::ConstraintA;

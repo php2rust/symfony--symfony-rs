@@ -4,13 +4,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, php_array};
-use rstest::rstest;
-use symfony_json_schema::definition_processor::DefinitionProcessorInterface;
-use symfony_json_schema::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_json_schema::definition_processor::DefinitionProcessorInterface;
+use php2rs_rustfony_json_schema::{
     Configuration, DefinitionParent, GeneratorOptions, Options, Result, SchemaDocument,
     SchemaGeneratorInterface,
 };
+use rstest::rstest;
 use symfony_type_info::Type;
 
 use crate::extensions::{

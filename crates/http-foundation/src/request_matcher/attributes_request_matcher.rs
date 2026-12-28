@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/http-foundation RequestMatcher/AttributesRequestMatcher.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::Pattern;
 use crate::request::Request;

@@ -4,11 +4,11 @@
 
 use std::sync::{Arc, LazyLock};
 
-use psr_log::{LoggerInterface, NullLogger};
-use rstest::rstest;
-use symfony_amazon_mailer::transport::{
+use php2rs_rustfony_amazon_mailer::transport::{
     SesApiAsyncAwsTransport, SesHttpAsyncAwsTransport, SesSmtpTransport, SesTransportFactory,
 };
+use psr_log::{LoggerInterface, NullLogger};
+use rstest::rstest;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::test::api::{at, callback_client, string_of};
 use symfony_mailer::test::{

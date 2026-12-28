@@ -1,0 +1,13 @@
+[package]
+name = "symfony-debug-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-debug-bundle; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-debug-bundle = { path = "../../crates/debug-bundle" }
+
+[lints]
+workspace = true

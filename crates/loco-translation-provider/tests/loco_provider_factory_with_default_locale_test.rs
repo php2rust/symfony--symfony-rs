@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_loco_translation_provider::LocoProviderFactory;
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_http_client::{FactoryItem, MockHttpClient, ResponseFactory};
-use symfony_loco_translation_provider::LocoProviderFactory;
 use symfony_translation::dumper::FileDumper;
 use symfony_translation::exception::Error;
 use symfony_translation::loader::ArrayLoader;

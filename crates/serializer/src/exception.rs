@@ -13,7 +13,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 /// The namespace of the component's exceptions.
 pub const NAMESPACE: &str = "Symfony\\Component\\Serializer\\Exception\\";
@@ -552,7 +552,7 @@ impl ErrorObject {
     }
 }
 
-impl php_value::PhpObject for ErrorObject {
+impl php2rs_compatibility_tools::value::PhpObject for ErrorObject {
     fn class(&self) -> &str {
         &self.class
     }

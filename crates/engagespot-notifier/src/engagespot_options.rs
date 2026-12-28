@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/engagespot-notifier EngagespotOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::transport::http_support::{at, text};
 
 symfony_notifier::array_options! {

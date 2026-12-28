@@ -24,7 +24,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Security/AccessToken/OAuth2TokenHandlerFactory.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Result};

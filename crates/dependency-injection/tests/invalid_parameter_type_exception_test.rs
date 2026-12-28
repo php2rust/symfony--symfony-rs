@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Exception/InvalidParameterTypeExceptionTest.php
 
+use php2rs_rustfony_dependency_injection::Error;
 use rstest::rstest;
-use symfony_dependency_injection::Error;
 
 #[rstest]
 #[case::static_method(

@@ -4,7 +4,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `gettype($value)`.
 pub fn gettype(value: &Value) -> &'static str {
@@ -36,7 +36,10 @@ pub fn print_r_keys(array: &PhpArray) -> String {
 
 /// `rawurlencode($string)`.
 pub fn rawurlencode(string: &str) -> String {
-    String::from_utf8_lossy(&php_value::url::rawurlencode(string.as_bytes())).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+        string.as_bytes(),
+    ))
+    .into_owned()
 }
 
 /// A PHP throwable's class with its parents and interfaces, for

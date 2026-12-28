@@ -14,8 +14,8 @@ use std::fmt;
 use std::sync::{Arc, LazyLock};
 
 use composer_semver::Semver;
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 
@@ -65,7 +65,10 @@ pub(super) fn split_pre_release(version: &[u8]) -> (&[u8], Option<&[u8]>) {
 
 /// `$a <=> $b` on two strings (numeric strings compare as numbers).
 pub(super) fn compare_strings(a: &[u8], b: &[u8]) -> Ordering {
-    php_value::ops::compare(&Value::string(a.to_vec()), &Value::string(b.to_vec()))
+    php2rs_compatibility_tools::value::ops::compare(
+        &Value::string(a.to_vec()),
+        &Value::string(b.to_vec()),
+    )
 }
 
 const PACKAGE_METADATA_PATTERN: &str = "https://registry.npmjs.org/%package%/%version%";
@@ -107,7 +110,7 @@ fn pattern(regex: &'static LazyLock<Result<Pcre>>) -> Result<&'static Pcre> {
 fn preg_match(
     regex: &'static LazyLock<Result<Pcre>>,
     subject: &[u8],
-) -> Result<Option<php_pcre::Groups>> {
+) -> Result<Option<php2rs_compatibility_tools::regex::Groups>> {
     pattern(regex)?
         .captures_from(subject, 0)
         .map_err(|e| Error::new(Class::PhpRuntime, e.0))
@@ -360,8 +363,12 @@ impl VersionChecker for ImportMapVersionChecker {
             }
 
             let content = response.get_content(true)?;
-            let data = php_value::json::decode_assoc(content.as_bytes(), 512, false)
-                .unwrap_or(Value::Null);
+            let data = php2rs_compatibility_tools::value::json::decode_assoc(
+                content.as_bytes(),
+                512,
+                false,
+            )
+            .unwrap_or(Value::Null);
             // dependencies seem to be found in both places
             let package_dependencies = package_dependencies(&data)?;
 

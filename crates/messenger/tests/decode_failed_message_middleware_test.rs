@@ -5,23 +5,25 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::container::{ContainerInterface, ServiceMap};
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable, thrown};
-use symfony_messenger::message::register_default_stamps_provider;
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::{ContainerInterface, ServiceMap};
+use php2rs_rustfony_messenger::exception::{
+    ExceptionClass, MessengerException, Result, Throwable, thrown,
+};
+use php2rs_rustfony_messenger::message::register_default_stamps_provider;
+use php2rs_rustfony_messenger::middleware::{
     DecodeFailedMessageMiddleware, Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     AckStamp, BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp,
     SentToFailureTransportStamp, SerializedMessageStamp, Stamp, TransportMessageIdStamp,
     TrustStamp, stamp_as,
 };
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::{
     PhpSerializer, Serializer, SerializerInterface, SigningSerializer,
 };
+use rstest::rstest;
 
 use crate::add_default_stamps_middleware_test::{
     CLASS as DEFAULT_STAMPS_PROVIDER_DUMMY_MESSAGE, DefaultStampsProviderDummyMessage,
@@ -137,7 +139,7 @@ fn wrap(encoded: PhpArray, message: &str, previous: Option<Throwable>) -> Envelo
     Envelope::new(Arc::new(exception), vec![])
 }
 
-fn stamp(stamp: impl symfony_messenger::stamp::StampInterface) -> Stamp {
+fn stamp(stamp: impl php2rs_rustfony_messenger::stamp::StampInterface) -> Stamp {
     Arc::new(stamp)
 }
 
@@ -310,7 +312,7 @@ fn testItDoesNotDuplicateTheStampsKeptByTheFailedEnvelope() {
     let retry_counts: Vec<i64> = envelope
         .all_of(RedeliveryStamp::CLASS)
         .iter()
-        .filter_map(|s| symfony_messenger::stamp::stamp_as::<RedeliveryStamp>(s))
+        .filter_map(|s| php2rs_rustfony_messenger::stamp::stamp_as::<RedeliveryStamp>(s))
         .map(RedeliveryStamp::get_retry_count)
         .collect();
     assert_eq!(vec![1, 0], retry_counts);
@@ -607,7 +609,7 @@ fn testItAddsTheDefaultStampsOfTheDecodedMessageThatTheEnvelopeDoesNotCarry() {
         let delays: Vec<i64> = envelope
             .all_of(DelayStamp::CLASS)
             .iter()
-            .filter_map(|s| symfony_messenger::stamp::stamp_as::<DelayStamp>(s))
+            .filter_map(|s| php2rs_rustfony_messenger::stamp::stamp_as::<DelayStamp>(s))
             .map(DelayStamp::get_delay)
             .collect();
         assert_eq!(vec![expected_delay], delays, "{name}");
@@ -742,7 +744,7 @@ fn testItThrowsTheDecodingFailureWhenDecodingStillFails() {
         .get_message()
         .downcast_ref::<MessengerException>()
         .unwrap();
-    let thrown = symfony_messenger::exception::downcast::<MessengerException>(&e).unwrap();
+    let thrown = php2rs_rustfony_messenger::exception::downcast::<MessengerException>(&e).unwrap();
     assert!(e.is_a("Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException"));
     assert_eq!(failure.message, thrown.message);
     assert_eq!(failure.encoded_envelope(), thrown.encoded_envelope());

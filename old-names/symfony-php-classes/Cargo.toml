@@ -1,0 +1,13 @@
+[package]
+name = "symfony-php-classes"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-class-runtime; use that crate instead"
+
+[dependencies]
+php2rs-class-runtime = { path = "../../crates/php-classes" }
+
+[lints]
+workspace = true

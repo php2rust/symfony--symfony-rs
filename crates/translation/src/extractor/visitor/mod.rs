@@ -20,7 +20,7 @@ use std::sync::Arc;
 
 use call_resolver::{CallResolver, ConstantValue};
 pub use constraint_visitor::ConstraintVisitor;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use trans_method_visitor::TransMethodVisitor;
 pub use translatable_message_visitor::TranslatableMessageVisitor;
 

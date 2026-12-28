@@ -99,7 +99,7 @@ impl MappedAsset {
         let public_extension = args
             .public_path_without_digest
             .as_deref()
-            .map(|p| php_value::path::pathinfo_extension(p).to_vec());
+            .map(|p| php2rs_compatibility_tools::value::path::pathinfo_extension(p).to_vec());
         Self {
             logical_path: logical_path.into(),
             source_path: args.source_path,

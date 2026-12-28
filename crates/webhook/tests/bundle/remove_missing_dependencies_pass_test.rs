@@ -2,15 +2,15 @@
 //!
 //! Upstream: symfony/webhook Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_webhook::bundle::WebhookBundle;
+use php2rs_rustfony_webhook::dependency_injection::RemoveMissingDependenciesPass;
 use symfony_bundle_test::{load, reference_id};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface as _,
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_webhook::bundle::WebhookBundle;
-use symfony_webhook::dependency_injection::RemoveMissingDependenciesPass;
 
 use super::webhook_bundle_test::registry;
 

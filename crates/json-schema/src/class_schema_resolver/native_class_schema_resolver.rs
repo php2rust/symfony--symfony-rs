@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 #[cfg(feature = "serializer")]
 use symfony_serializer::{ClassOrObject, mapping::factory::ClassMetadataFactoryInterface};
 use symfony_type_info::class_table::{self, ClassKind};

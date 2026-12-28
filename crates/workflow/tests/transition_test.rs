@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/workflow Tests/TransitionTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_workflow::{Arc, ArcArg, Transition};
 use rstest::rstest;
-use symfony_workflow::{Arc, ArcArg, Transition};
 
 fn place(name: &str) -> Vec<ArcArg> {
     vec![ArcArg::from(name)]

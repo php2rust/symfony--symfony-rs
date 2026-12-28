@@ -20,8 +20,8 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::abstract_recursive_pass::{
@@ -259,7 +259,9 @@ fn ksort_natural(arguments: &PhpArray) -> PhpArray {
         .iter()
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
-    entries.sort_by(|(a, _), (b, _)| php_value::string::strnatcmp(&a.bytes(), &b.bytes()));
+    entries.sort_by(|(a, _), (b, _)| {
+        php2rs_compatibility_tools::value::string::strnatcmp(&a.bytes(), &b.bytes())
+    });
     let mut out = PhpArray::new();
     for (k, v) in entries {
         out.insert(k, v);

@@ -6,14 +6,14 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/SubRequestHandlerTest.php
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_cache::sub_request_handler;
+use php2rs_rustfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_foundation::request::{Create, Duplicate, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_cache::sub_request_handler;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 const SUB_REQUEST: i64 = <dyn HttpKernelInterface>::SUB_REQUEST;

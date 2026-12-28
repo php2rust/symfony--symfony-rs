@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::url::parse_url;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;

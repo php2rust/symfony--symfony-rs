@@ -1,0 +1,21 @@
+[package]
+name = "symfony-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-messenger; use that crate instead"
+
+[features]
+validator = ["php2rs-rustfony-messenger/validator"]
+serializer = ["php2rs-rustfony-messenger/serializer"]
+lock = ["php2rs-rustfony-messenger/lock"]
+data-collector = ["php2rs-rustfony-messenger/data-collector"]
+routing = ["php2rs-rustfony-messenger/routing"]
+console = ["php2rs-rustfony-messenger/console"]
+
+[dependencies]
+php2rs-rustfony-messenger = { path = "../../crates/messenger" }
+
+[lints]
+workspace = true

@@ -7,12 +7,12 @@
 use std::sync::Arc;
 
 use monolog::processor::ProcessorInterface;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_monolog_bridge::processor::WebProcessor;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_monolog_bridge::processor::WebProcessor;
 
 use crate::record_factory::create;
 use crate::stub_kernel::StubKernel;

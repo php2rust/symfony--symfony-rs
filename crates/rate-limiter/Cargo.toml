@@ -1,10 +1,17 @@
 [package]
-name = "symfony-rate-limiter"
-version = "0.1.0"
+name = "php2rs-rustfony-rate-limiter"
+# This crate's own version, then the version of symfony/rate-limiter it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/rate-limiter component"
+description = "Unofficial Rust port of the symfony/rate-limiter component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "rate-limiter"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,17 +21,16 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-date = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 # CacheStorage stores the limiter states in a PSR-6 pool.
 psr-cache = { workspace = true }
 sha1 = "0.11.0"
 # RateLimitExceededEvent, which http-kernel's listener dispatches.
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
-symfony-options-resolver = { path = "../options-resolver" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", version = "0.1.0", path = "../options-resolver" }
 
 [dev-dependencies]
-symfony-lock = { path = "../lock", features = ["rate-limiter"] }
+symfony-lock = { package = "php2rs-rustfony-lock", path = "../lock", features = ["rate-limiter"] }
 
 [lints]
 workspace = true

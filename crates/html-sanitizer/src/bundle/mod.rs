@@ -7,8 +7,8 @@
 mod html_sanitizer_config;
 pub mod services;
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};

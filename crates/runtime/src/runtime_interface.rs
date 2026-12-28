@@ -18,7 +18,7 @@ use std::fmt;
 use std::panic::Location;
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Thrown, Value};
 use symfony_console::input::input::Input;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/intl Scripts.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::Error;
 use crate::intl::Intl;

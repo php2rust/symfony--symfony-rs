@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/web-link Tests/JsonLinksetSerializerTest.php
 
-use php_value::json::{JSON_THROW_ON_ERROR, JSON_UNESCAPED_SLASHES};
-use php_value::{PhpArray, PhpString, Thrown, Value, json};
-use symfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
-use symfony_web_link::{JsonLinksetSerializer, Link};
+use php2rs_compatibility_tools::value::json::{JSON_THROW_ON_ERROR, JSON_UNESCAPED_SLASHES};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, json};
+use php2rs_rustfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
+use php2rs_rustfony_web_link::{JsonLinksetSerializer, Link};
 
 fn next() -> Link {
     Link::new(Some("next"), "https://example.com/foo")

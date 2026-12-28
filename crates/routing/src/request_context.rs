@@ -18,8 +18,8 @@
 //!
 //! Upstream: symfony/routing RequestContext.php RequestContextAwareInterface.php
 
-use php_value::url::parse_url;
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 

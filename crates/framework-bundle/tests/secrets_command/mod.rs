@@ -15,11 +15,11 @@ mod secrets_set_command_test;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_framework_bundle::command::Vault;
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, DotenvVault, SodiumVault};
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::command::Vault;
-use symfony_framework_bundle::secrets::{AbstractVault, DotenvVault, SodiumVault};
 
 /// A vault directory, per test (the tests run in parallel), removed on
 /// drop; its last component is `name`.

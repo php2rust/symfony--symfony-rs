@@ -4,12 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::{StdClass, StringableObject};
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::Names;
-use symfony_validator::constraints::css_color::{CssColor, CssColorOptions, CssColorValidator};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::object::{StdClass, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::Names;
+use php2rs_rustfony_validator::constraints::css_color::{
+    CssColor, CssColorOptions, CssColorValidator,
+};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 const STRINGABLE_VALUE: &str =
     "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue";

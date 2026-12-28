@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/validator Validator/RecursiveContextualValidator.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::Error;
 use crate::constraints::group_sequence::GroupSequence;
@@ -90,7 +90,7 @@ impl Groups {
                 .map(|group| Some(Self::One(group)))
                 .ok_or_else(|| {
                     Error::new(
-                        Class::Php(Box::new(php_value::Thrown::new(
+                        Class::Php(Box::new(php2rs_compatibility_tools::value::Thrown::new(
                             "TypeError",
                             format!(
                                 "Symfony\\Component\\Validator\\Validator\\RecursiveContextualValidator::validate(): Argument #3 ($groups) must be of type Symfony\\Component\\Validator\\Constraints\\GroupSequence|array|string|null, {} given",

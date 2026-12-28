@@ -1,8 +1,8 @@
 //! Upstream: symfony/mailer Tests/EventListener/MessengerTransportListenerTest.php
 
-use symfony_mailer::SharedMessage;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::MessengerTransportListener;
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::MessengerTransportListener;
 use symfony_messenger::stamp::{TransportNamesStamp, stamp_as};
 use symfony_mime::Message;
 use symfony_mime::header::Headers;

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, ops};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::ConstraintValidatorInterface;

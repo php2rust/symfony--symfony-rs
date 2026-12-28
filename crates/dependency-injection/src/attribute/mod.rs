@@ -36,9 +36,9 @@ pub mod when_not;
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::class_metadata::{AttributeMetadata, ClassRegistry};
 use crate::container_interface::InvalidBehavior;

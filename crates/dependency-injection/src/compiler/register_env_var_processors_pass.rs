@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterEnvVarProcessorsPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use super::service_locator_tag_pass::ServiceLocatorTagPass;

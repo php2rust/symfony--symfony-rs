@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Security/AccessToken/OidcTokenHandlerFactory.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::definition::builder::ExprType;
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Result};

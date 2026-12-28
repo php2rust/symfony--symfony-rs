@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use symfony_intl::Languages;
+use php2rs_rustfony_intl::Languages;
 
 use crate::resource_bundle_test_case::{
     assert_missing, diff, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up,
@@ -60,7 +60,7 @@ fn testGetNames() {
 #[test]
 fn testGetNamesDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     assert_eq!(
         json(&Languages::get_names(Some("de_AT")).expect("names")),
         json(&Languages::get_names(None).expect("names"))
@@ -118,7 +118,7 @@ fn testLocalizedGetName() {
 #[test]
 fn testGetNameDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     let names = Languages::get_names(Some("de_AT")).expect("names");
     for (language, name) in keys(&names).into_iter().zip(values(&names)) {
         assert_eq!(name, Languages::get_name(&language, None).expect("name"));

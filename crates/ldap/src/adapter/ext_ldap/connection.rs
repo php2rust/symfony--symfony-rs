@@ -7,7 +7,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, NestedClosure, OptionsResolver};
 
 use super::connection_options::{self, CONSTANTS};

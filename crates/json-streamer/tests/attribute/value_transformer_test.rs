@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Attribute/ValueTransformerTest.php
 
-use symfony_json_streamer::attribute::ValueTransformer;
+use php2rs_rustfony_json_streamer::attribute::ValueTransformer;
 
 #[test]
 fn testCannotCreateWithoutAnything() {

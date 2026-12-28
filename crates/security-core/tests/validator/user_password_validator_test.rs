@@ -12,16 +12,18 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_core::authentication::token::UsernamePasswordToken;
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::user::{InMemoryUser, OAuth2User, UserRef};
+use php2rs_rustfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use rstest::rstest;
 use symfony_password_hasher::hasher::password_hasher_factory_interface::HasherSubject;
 use symfony_password_hasher::{
     Error as HasherError, PasswordHasherFactoryInterface, PasswordHasherInterface,
 };
-use symfony_security_core::authentication::token::UsernamePasswordToken;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::user::{InMemoryUser, OAuth2User, UserRef};
-use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;
 use symfony_validator::constraints::Common;
 use symfony_validator::exception::Class;

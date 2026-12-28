@@ -1,9 +1,9 @@
 //! Upstream: symfony/slack-notifier Tests/Block/SlackSectionBlockTest.php
 
-use symfony_notifier::test::assert_same_array;
-use symfony_slack_notifier::block::{
+use php2rs_rustfony_slack_notifier::block::{
     SlackBlockInterface, SlackImageBlockElement, SlackSectionBlock,
 };
+use symfony_notifier::test::assert_same_array;
 
 use super::{arr, assert_php_logic_exception};
 

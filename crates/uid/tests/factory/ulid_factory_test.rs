@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/uid Tests/Factory/UlidFactoryTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_uid::factory::UlidFactory;
-use symfony_uid::{AbstractUid, Ulid};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::factory::UlidFactory;
+use php2rs_rustfony_uid::{AbstractUid, Ulid};
 
 fn at(time: &str) -> DateTimeImmutable {
     DateTimeImmutable::new(time, None).unwrap_or_else(|e| panic!("{e:?}"))

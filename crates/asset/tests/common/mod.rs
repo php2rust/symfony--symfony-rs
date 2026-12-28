@@ -4,9 +4,9 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use symfony_asset::Result;
-use symfony_asset::context::ContextInterface;
-use symfony_asset::version_strategy::VersionStrategyInterface;
+use php2rs_rustfony_asset::Result;
+use php2rs_rustfony_asset::context::ContextInterface;
+use php2rs_rustfony_asset::version_strategy::VersionStrategyInterface;
 
 /// The result of a test that may throw.
 pub type TestResult = std::result::Result<(), Box<dyn std::error::Error + Send + Sync>>;

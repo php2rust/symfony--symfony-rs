@@ -1,8 +1,8 @@
 //! Upstream: symfony/plivo-notifier Tests/PlivoTransportFactoryTest.php
 
+use php2rs_rustfony_plivo_notifier::PlivoTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_plivo_notifier::PlivoTransportFactory;
 
 #[fixture]
 fn factory() -> PlivoTransportFactory {

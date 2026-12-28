@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
 use symfony_serializer::encoder::xml_encoder;
 use symfony_serializer::exception::Error;
 use symfony_serializer::normalizer::{
@@ -252,7 +252,7 @@ impl NormalizerInterface for MessageStampNormalizer {
                     "messages" => Value::Array(PhpArray::list(messages)),
                 }))
             }
-            None => Err(Error::php(php_value::Thrown::new(
+            None => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "Error",
                 format!(
                     "Call to undefined method {}::getMessage()",

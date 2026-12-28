@@ -16,7 +16,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_client::contracts::{HttpClientInterface, Response, ResponseInterface};
 use symfony_http_client_contracts::exception::ExceptionInterface;
 

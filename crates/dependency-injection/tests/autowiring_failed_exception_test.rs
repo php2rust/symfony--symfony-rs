@@ -9,8 +9,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_dependency_injection::exception::LazyMessage;
-use symfony_dependency_injection::{Error, ErrorKind};
+use php2rs_rustfony_dependency_injection::exception::LazyMessage;
+use php2rs_rustfony_dependency_injection::{Error, ErrorKind};
 
 #[test]
 fn testGetMessageCallbackWhenMessageIsNotANotClosure() {

@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AutoAliasServicePassTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::compiler::{AutoAliasServicePass, CompilerPassInterface};
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_dependency_injection::compiler::{AutoAliasServicePass, CompilerPassInterface};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 

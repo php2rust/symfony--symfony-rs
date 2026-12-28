@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_foundation::exception::Result;
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;

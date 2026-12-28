@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/twig-bridge Extension/PostFormRenderer.php
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use symfony_security_http::util::UrlForm;
 use twig::Environment;
 use twig::error::Error;

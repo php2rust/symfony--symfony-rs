@@ -11,19 +11,21 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     BoundArgument, DEFAULTS_BINDING, IteratorArgument, ServiceLocatorArgument,
 };
-use symfony_dependency_injection::attribute::property;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
-use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
-use symfony_dependency_injection::service_object::call_method;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, ServiceLocatorTagPass,
+};
+use php2rs_rustfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
+use php2rs_rustfony_dependency_injection::service_object::call_method;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, ServiceObject,
 };
 

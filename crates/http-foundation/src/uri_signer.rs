@@ -16,10 +16,10 @@ use std::fmt;
 use std::sync::Arc;
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_value::date_interval::DateInterval;
-use php_value::url::{Url, http_build_query, parse_url};
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, PhpString, Value, base64, clock, ops};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::url::{Url, http_build_query, parse_url};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64, clock, ops};
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
 use symfony_clock::PsrClockInterface;

@@ -2,7 +2,7 @@
 
 Port of [symfony/sevenio-notifier](https://github.com/symfony/sevenio-notifier)
 (pin in `parity/packages.tsv`): the [seven.io](https://www.seven.io) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 sevenio://API_KEY@default?from=FROM

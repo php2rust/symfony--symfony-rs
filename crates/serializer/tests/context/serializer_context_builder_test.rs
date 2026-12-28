@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/SerializerContextBuilderTest.php
 
-use php_value::{Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::{ContextBuilderInterface, SerializerContextBuilder};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::{ContextBuilderInterface, SerializerContextBuilder};
+use php2rs_rustfony_serializer::normalizer::{
     COLLECT_DENORMALIZATION_ERRORS, COLLECT_EXTRA_ATTRIBUTES_ERRORS,
 };
-use symfony_serializer::serializer::EMPTY_ARRAY_AS_OBJECT;
+use php2rs_rustfony_serializer::serializer::EMPTY_ARRAY_AS_OBJECT;
+use rstest::rstest;
 
 /// `withersDataProvider()`: `With values` and `With null values`.
 #[rstest]

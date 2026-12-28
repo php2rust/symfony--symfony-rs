@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/serializer DependencyInjection/SerializerPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, find_and_sort_tagged_services,
@@ -575,7 +575,9 @@ fn resolve_arguments(container: &ContainerBuilder, id: &str) -> Result<PhpArray>
                     let name = name.to_string_lossy();
                     match name.strip_prefix("index_") {
                         Some(position) => {
-                            let position = php_value::ops::to_int(&Value::from(position));
+                            let position = php2rs_compatibility_tools::value::ops::to_int(
+                                &Value::from(position),
+                            );
                             arguments.insert(Key::Int(position), argument.clone());
                         }
                         None => arguments.insert(index.clone(), argument.clone()),

@@ -254,16 +254,16 @@ pub(crate) fn min(a: f64, b: f64) -> f64 {
 
 /// `(int) floor($value)`: out of the int range, PHP wraps modulo 2^64.
 pub(crate) fn int_floor(value: f64) -> i64 {
-    php_value::numeric::float_to_int(value.floor())
+    php2rs_compatibility_tools::value::numeric::float_to_int(value.floor())
 }
 
 /// `hrtime(true) / 1e9`: seconds on a monotonic clock, counted from the
-/// first reading. Under a mocked clock (`php_value::clock`), the mocked
+/// first reading. Under a mocked clock (`php2rs_compatibility_tools::value::clock`), the mocked
 /// seconds, as symfony/phpunit-bridge's `ClockMock::hrtime()` gives them.
 pub(crate) fn hrtime() -> f64 {
     static ORIGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
-    if php_value::clock::is_mocked() {
-        return php_value::clock::microtime();
+    if php2rs_compatibility_tools::value::clock::is_mocked() {
+        return php2rs_compatibility_tools::value::clock::microtime();
     }
     ORIGIN.elapsed().as_secs_f64()
 }

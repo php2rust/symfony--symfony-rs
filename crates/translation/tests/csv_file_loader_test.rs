@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/CsvFileLoaderTest.php
 
-use symfony_translation::{Class, CsvFileLoader, LoaderInterface};
+use php2rs_rustfony_translation::{Class, CsvFileLoader, LoaderInterface};
 
 use crate::common::{assert_file_resource, fixture, load_error, messages};
 

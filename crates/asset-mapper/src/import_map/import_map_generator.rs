@@ -19,8 +19,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
 use php2rs_compatibility_tools::hash::{Output, hash};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_log::LoggerInterface;
 use symfony_filesystem::Filesystem;
 
@@ -349,7 +349,7 @@ impl ImportMapGenerator {
             .map(|algorithm| {
                 let hash = hash(algorithm.as_bytes(), content, Output::Binary)
                     .map_err(|e| Error::new(Class::PhpError, e.message.as_bytes().to_vec()))?;
-                let encoded = php_value::base64::encode(hash.as_bytes());
+                let encoded = php2rs_compatibility_tools::value::base64::encode(hash.as_bytes());
                 Ok(format!("{algorithm}-{encoded}"))
             })
             .collect::<Result<Vec<_>>>()?;

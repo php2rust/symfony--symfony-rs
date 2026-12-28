@@ -6,14 +6,14 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mime::bundle::MimeBundle;
+use php2rs_rustfony_mime::dependency_injection::mime_types_object::{MIME_TYPES, MimeTypesObject};
+use php2rs_rustfony_mime::mime_types::{MimeTypeGuesser as _, MimeTypes};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 use symfony_dependency_injection::bundle_support::service::Service;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::kernel::AbstractKernel;
-use symfony_mime::bundle::MimeBundle;
-use symfony_mime::dependency_injection::mime_types_object::{MIME_TYPES, MimeTypesObject};
-use symfony_mime::mime_types::{MimeTypeGuesser as _, MimeTypes};
 
 const MIME_TYPES_INTERFACE: &str = "Symfony\\Component\\Mime\\MimeTypesInterface";
 const MIME_TYPE_GUESSER_INTERFACE: &str = "Symfony\\Component\\Mime\\MimeTypeGuesserInterface";
@@ -79,7 +79,7 @@ fn register_guesser(
 /// A booted `TestMimeKernel`.
 fn boot() -> Arc<AbstractKernel<TestKernel>> {
     let registry = registry(|registry| {
-        symfony_mime::dependency_injection::register_classes(registry);
+        php2rs_rustfony_mime::dependency_injection::register_classes(registry);
         register_guesser(registry, TAGGED, ".tagged", TAGGED_MIME_TYPE);
         register_guesser(
             registry,

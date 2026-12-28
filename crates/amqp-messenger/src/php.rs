@@ -2,10 +2,10 @@
 //!
 //! Upstream: none
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// `$array[$key] ?? null`.
 pub fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
@@ -29,7 +29,7 @@ pub fn get_array<'a>(array: &'a PhpArray, key: &str) -> Option<&'a PhpArray> {
 
 /// `(string) $value`.
 pub fn string_of(value: &Value) -> PhpString {
-    php_value::ops::to_string(value).unwrap_or_default()
+    php2rs_compatibility_tools::value::ops::to_string(value).unwrap_or_default()
 }
 
 /// `(string) $value` as UTF-8 text.
@@ -79,13 +79,15 @@ pub fn validate_float(value: &Value) -> Option<f64> {
         )]
         Value::Int(i) => Some(*i as f64),
         Value::Bool(true) => Some(1.0),
-        Value::String(s) => match php_value::numeric::numeric_value(s.as_bytes().trim_ascii())? {
+        Value::String(s) => match php2rs_compatibility_tools::value::numeric::numeric_value(
+            s.as_bytes().trim_ascii(),
+        )? {
             #[expect(
                 clippy::cast_precision_loss,
                 reason = "PHP widens int to float the same way"
             )]
-            php_value::Number::Int(i) => Some(i as f64),
-            php_value::Number::Float(f) => Some(f),
+            php2rs_compatibility_tools::value::Number::Int(i) => Some(i as f64),
+            php2rs_compatibility_tools::value::Number::Float(f) => Some(f),
         },
         _ => None,
     }
@@ -95,7 +97,7 @@ pub fn validate_float(value: &Value) -> Option<f64> {
 pub fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()),
         _ => false,
     }
 }
@@ -141,15 +143,15 @@ pub fn key_text(key: &Key) -> String {
 
 /// `time()`: php-value's clock, which a `time-sensitive` test mocks.
 pub fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 /// `date('Y-m-d')` in the default time zone.
 pub fn today() -> String {
-    php_value::datetime::DateTimeImmutable::from_timestamp(
+    php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
         time(),
         0,
-        php_value::datetime::date_default_timezone_get(),
+        php2rs_compatibility_tools::value::datetime::date_default_timezone_get(),
     )
     .format("Y-m-d")
 }

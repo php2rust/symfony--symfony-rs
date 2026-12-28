@@ -6,7 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::event::ResponseEvent;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_cache::Esi;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use php2rs_rustfony_http_kernel::surrogate_listener::SurrogateListener;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
     Listener,
@@ -15,12 +21,6 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::event::ResponseEvent;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_cache::Esi;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_http_kernel::surrogate_listener::SurrogateListener;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;

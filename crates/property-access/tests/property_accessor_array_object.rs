@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyAccessorArrayObjectTest.php
 
-use php_value::object::ArrayObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 const CONTAINER: Container = Container {
     make: |array| Value::new_object(ArrayObject::new(array)),

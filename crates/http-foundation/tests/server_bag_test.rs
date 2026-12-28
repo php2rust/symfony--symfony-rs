@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/http-foundation Tests/ServerBagTest.php
 
-use php_value::{Key, PhpArray, Value, base64};
-use symfony_http_foundation::server_bag::ServerBag;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_http_foundation::server_bag::ServerBag;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

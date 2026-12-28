@@ -5,8 +5,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_scheduler::event::{FailureEvent, PostRunEvent, PreRunEvent};
+use php2rs_rustfony_scheduler::event_listener::DispatchSchedulerEventListener;
+use php2rs_rustfony_scheduler::generator::MessageContext;
+use php2rs_rustfony_scheduler::messenger::{ScheduleProviders, ScheduledStamp};
+use php2rs_rustfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_messenger::Envelope;
@@ -18,11 +23,6 @@ use symfony_messenger::exception::{Result as MessengerResult, thrown};
 use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
 use symfony_messenger::stamp::{HandledStamp, Stamp};
 use symfony_messenger::transport::receiver::ReceiverInterface;
-use symfony_scheduler::event::{FailureEvent, PostRunEvent, PreRunEvent};
-use symfony_scheduler::event_listener::DispatchSchedulerEventListener;
-use symfony_scheduler::generator::MessageContext;
-use symfony_scheduler::messenger::{ScheduleProviders, ScheduledStamp};
-use symfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 
 use crate::support::{SomeScheduleProvider, StubTrigger, object, std_class};
 

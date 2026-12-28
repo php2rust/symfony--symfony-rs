@@ -14,9 +14,9 @@ mod sodium_vault;
 use std::sync::Arc;
 
 pub use dotenv_vault::DotenvVault;
-use php_value::array::Key;
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 pub use sodium_vault::SodiumVault;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, current_globals};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -114,7 +114,8 @@ pub fn get_pretty_path(path: &str) -> String {
     let Ok(cwd) = std::env::current_dir() else {
         return path.to_owned();
     };
-    let cwd = String::from_utf8_lossy(&php_value::path::from_path(&cwd)).into_owned();
+    let cwd = String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&cwd))
+        .into_owned();
     path.replace(&format!("{cwd}{}", std::path::MAIN_SEPARATOR), "")
 }
 

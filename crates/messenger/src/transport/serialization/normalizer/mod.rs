@@ -7,7 +7,7 @@ mod message_stamp_normalizer;
 
 pub use flatten_exception_normalizer::FlattenExceptionNormalizer;
 pub use message_stamp_normalizer::MessageStampNormalizer;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_serializer::Context;
 
 /// `$context[Serializer::MESSENGER_SERIALIZATION_CONTEXT] ?? false`.

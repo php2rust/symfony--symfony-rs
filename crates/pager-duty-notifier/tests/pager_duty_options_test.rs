@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_pager_duty_notifier::PagerDutyOptions;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_clock::{MockClock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 use symfony_notifier::transport::http_support::{at, get};
-use symfony_pager_duty_notifier::PagerDutyOptions;
 
 fn ping_time() -> Value {
     Value::Array(PhpArray::from_iter([("ping time", Value::from("1500ms"))]))

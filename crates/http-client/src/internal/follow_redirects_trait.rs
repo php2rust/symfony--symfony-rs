@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::{Key, PhpArray, Value, numeric, php_array, stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, numeric, php_array, stream};
 
 use crate::callback::Callback;
 use crate::contracts::{Chunk, HttpClientInterface};
@@ -240,8 +240,8 @@ pub(crate) fn escape_braces(url: &[u8]) -> Vec<u8> {
 }
 
 /// `parse_url($url)`, or an empty URL when PHP's gives `false`.
-fn parse(url: &[u8]) -> php_value::url::Url {
-    php_value::url::parse_url(url).unwrap_or_default()
+fn parse(url: &[u8]) -> php2rs_compatibility_tools::value::url::Url {
+    php2rs_compatibility_tools::value::url::parse_url(url).unwrap_or_default()
 }
 
 /// `followRedirects($method, $url, $host, $options, $onRedirect,

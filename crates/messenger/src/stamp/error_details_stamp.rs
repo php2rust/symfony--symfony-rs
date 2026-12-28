@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::json::{self, JSON_INVALID_UTF8_SUBSTITUTE};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::json::{self, JSON_INVALID_UTF8_SUBSTITUTE};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_error_handler::FlattenException;
 
 use super::{StampInterface, private_properties, stamp_instance_of};
@@ -217,9 +217,8 @@ fn code_string(code: &Value) -> Vec<u8> {
     match code {
         Value::String(s) => s.as_bytes().to_vec(),
         Value::Int(i) => i.to_string().into_bytes(),
-        other => {
-            php_value::ops::to_string(other).map_or_else(|_| Vec::new(), |s| s.as_bytes().to_vec())
-        }
+        other => php2rs_compatibility_tools::value::ops::to_string(other)
+            .map_or_else(|_| Vec::new(), |s| s.as_bytes().to_vec()),
     }
 }
 

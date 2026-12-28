@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/monolog-bridge Tests/Formatter/ConsoleFormatterTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_monolog_bridge::formatter::{ConsoleFormatter, ConsoleFormatterOptions};
 use rstest::rstest;
 use symfony_console::formatter::output_formatter::OutputFormatter;
-use symfony_monolog_bridge::formatter::{ConsoleFormatter, ConsoleFormatterOptions};
 use symfony_var_dumper::{ClonerInterface, VarCloner};
 
 use crate::record_factory::RecordFactory;

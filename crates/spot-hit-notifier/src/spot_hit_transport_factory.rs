@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;

@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatorInterface, TranslatorTrait};
 

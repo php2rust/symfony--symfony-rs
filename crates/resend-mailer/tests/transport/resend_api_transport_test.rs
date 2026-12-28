@@ -4,7 +4,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_resend_mailer::transport::ResendApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
@@ -17,7 +18,6 @@ use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_resend_mailer::transport::ResendApiTransport;
 
 fn transport(client: Option<SharedHttpClient>) -> ResendApiTransport {
     ResendApiTransport::new("ACCESS_KEY", client, None, None).expect("transport")

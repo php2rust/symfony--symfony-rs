@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_security_http::oidc::OidcEndedSessions;
 use psr_cache::Ttl;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
-use symfony_security_http::oidc::OidcEndedSessions;
 
 use crate::login_link_handler_test::SharedPool;
 use crate::oidc_support::StubPool;

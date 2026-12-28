@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit Tests/HistoryTest.php
 
-use symfony_browser_kit::{Error, History, Request};
+use php2rs_rustfony_browser_kit::{Error, History, Request};
 
 fn get(uri: &str) -> Request {
     Request::get(uri, "get")

@@ -11,8 +11,8 @@
 
 use std::sync::Once;
 
-use php_value::Value;
-use php_value::constants::Registry;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
 use symfony_expression_language::application_constants;
 use symfony_http_foundation::request::{CLASS as REQUEST, Request};
 

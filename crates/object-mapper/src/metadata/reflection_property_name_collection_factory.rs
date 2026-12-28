@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use crate::class_hierarchy::get_all_properties;
 use crate::exception::Result;

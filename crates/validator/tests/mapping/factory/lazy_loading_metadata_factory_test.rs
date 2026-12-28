@@ -5,27 +5,27 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
-use psr_cache::CacheItemPoolInterface;
-use symfony_cache::ArrayAdapter;
-use symfony_validator::constraint::constraints_eq;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::auto_mapping::{DisableAutoMapping, EnableAutoMapping};
-use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::traverse::Traverse;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::factory::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraint::constraints_eq;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::auto_mapping::{DisableAutoMapping, EnableAutoMapping};
+use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::traverse::Traverse;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::factory::{
     LazyLoadingMetadataFactory, MetadataCache, MetadataFactoryInterface,
 };
-use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
-use symfony_validator::mapping::loader::{
+use php2rs_rustfony_validator::mapping::generic_metadata::AutoMappingStrategy;
+use php2rs_rustfony_validator::mapping::loader::{
     LoaderInterface, StaticMethodLoader, static_method_loader,
 };
-use symfony_validator::mapping::{MetadataInterface, TraversalStrategy};
-use symfony_validator::{ConstraintRef, Error};
+use php2rs_rustfony_validator::mapping::{MetadataInterface, TraversalStrategy};
+use php2rs_rustfony_validator::{ConstraintRef, Error};
+use psr_cache::CacheItemPoolInterface;
+use symfony_cache::ArrayAdapter;
 
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::{TestResult, shared};

@@ -1,8 +1,8 @@
 //! Upstream: symfony/pager-duty-notifier Tests/PagerDutyTransportFactoryTest.php
 
+use php2rs_rustfony_pager_duty_notifier::PagerDutyTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_pager_duty_notifier::PagerDutyTransportFactory;
 
 #[fixture]
 fn factory() -> PagerDutyTransportFactory {

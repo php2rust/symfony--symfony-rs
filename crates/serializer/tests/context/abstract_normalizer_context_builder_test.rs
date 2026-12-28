@@ -2,17 +2,17 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/AbstractNormalizerContextBuilderTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::normalizer::AbstractNormalizerContextBuilder;
-use symfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
-use symfony_serializer::normalizer::abstract_normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::context::normalizer::AbstractNormalizerContextBuilder;
+use php2rs_rustfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::{
     ALLOW_EXTRA_ATTRIBUTES, ATTRIBUTES, CALLBACKS, CIRCULAR_REFERENCE_HANDLER,
     CIRCULAR_REFERENCE_LIMIT, DEFAULT_CONSTRUCTOR_ARGUMENTS, ENABLE_DEFAULT_GROUPS, GROUPS,
     IGNORED_ATTRIBUTES, IGNORED_GROUPS, OBJECT_TO_POPULATE, REQUIRE_ALL_PROPERTIES,
 };
-use symfony_serializer::php::Callback;
+use php2rs_rustfony_serializer::php::Callback;
+use rstest::rstest;
 
 use crate::normalizer::support::expect_error;
 

@@ -13,7 +13,7 @@
 
 use std::collections::BTreeSet;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use twig::TwigCallable;
 use twig::error::Error;
 use twig::runtime::{Call, R};

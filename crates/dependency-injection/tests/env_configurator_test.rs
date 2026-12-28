@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/EnvConfiguratorTest.php
 
-use symfony_dependency_injection::loader::configurator::EnvConfigurator;
+use php2rs_rustfony_dependency_injection::loader::configurator::EnvConfigurator;
 
 const STRING_BACKED_ENUM: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\StringBackedEnum";

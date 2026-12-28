@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mail-kite-mailer Tests/Transport/MailKiteApiTransportTest.php
 
+use php2rs_rustfony_mail_kite_mailer::transport::MailKiteApiTransport;
 use rstest::rstest;
-use symfony_mail_kite_mailer::transport::MailKiteApiTransport;
 use symfony_mailer::test::api::{
     Exchange, envelope, exchange, has_key, mail, path, string_of, strings_of,
 };

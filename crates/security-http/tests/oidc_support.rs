@@ -5,8 +5,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    AlgorithmManager, Es256, Jwk, JwsBuilder, SignatureAlgorithm, base64url_decode,
+    base64url_encode,
+};
+use php2rs_rustfony_security_http::access_token::oidc::oidc_token_handler::{
+    DiscoveryCache, DiscoveryResult, ExpiringItem,
+};
+use php2rs_rustfony_security_http::oidc::{OidcDiscovery, OidcDiscoveryOptions};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache::ArrayAdapter;
 use symfony_clock::{MockClock, PsrClockInterface};
@@ -15,14 +23,6 @@ use symfony_http_client::mock_http_client::{FactoryItem, MockHttpClient, Respons
 use symfony_http_client::response::json_mock_response::JsonMockResponse;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::jose::{
-    AlgorithmManager, Es256, Jwk, JwsBuilder, SignatureAlgorithm, base64url_decode,
-    base64url_encode,
-};
-use symfony_security_http::access_token::oidc::oidc_token_handler::{
-    DiscoveryCache, DiscoveryResult, ExpiringItem,
-};
-use symfony_security_http::oidc::{OidcDiscovery, OidcDiscoveryOptions};
 
 /// `new AlgorithmManager([new ES256()])`.
 pub fn es256() -> AlgorithmManager {
@@ -86,7 +86,7 @@ pub fn at(array: &PhpArray, key: &str) -> Value {
 
 /// `json_encode($value)`.
 pub fn json(value: &PhpArray) -> String {
-    php_value::json::encode(&Value::Array(value.clone()), 0, 512)
+    php2rs_compatibility_tools::value::json::encode(&Value::Array(value.clone()), 0, 512)
         .unwrap()
         .json
         .unwrap()
@@ -160,7 +160,7 @@ impl Recorded {
     /// `parse_str($options['body'], $body)`.
     pub fn body(&self) -> PhpArray {
         let body = at(&self.options, "body");
-        php_value::vars::parse_str(body.to_php_string().unwrap().as_bytes())
+        php2rs_compatibility_tools::value::vars::parse_str(body.to_php_string().unwrap().as_bytes())
     }
 }
 
@@ -232,7 +232,7 @@ pub fn foreign_ec_jwk() -> Jwk {
 /// `$part` of a compact JWS, decoded: `0` is the header, `1` the payload.
 fn jws_part(jws: &str, part: usize) -> PhpArray {
     let json = base64url_decode(jws.split('.').nth(part).unwrap().as_bytes()).unwrap();
-    match php_value::json::decode_assoc(&json, 512, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(&json, 512, false) {
         Ok(Value::Array(values)) => values,
         other => panic!("a JSON object, got {other:?}"),
     }

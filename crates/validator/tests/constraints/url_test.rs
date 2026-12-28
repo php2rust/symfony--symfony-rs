@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/UrlTest.php
 
-use symfony_validator::constraints::url::{Url, UrlOptions};
-use symfony_validator::constraints::{Names, Normalizer};
+use php2rs_rustfony_validator::constraints::url::{Url, UrlOptions};
+use php2rs_rustfony_validator::constraints::{Names, Normalizer};
 
 #[test]
 fn testNormalizerCanBeSet() {

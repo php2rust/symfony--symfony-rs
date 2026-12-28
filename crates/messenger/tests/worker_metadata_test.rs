@@ -1,6 +1,6 @@
 //! Upstream: symfony/messenger Tests/WorkerMetadataTest.php
 
-use symfony_messenger::WorkerMetadata;
+use php2rs_rustfony_messenger::WorkerMetadata;
 
 fn names(names: &[&str]) -> Vec<String> {
     names.iter().map(|&n| n.to_owned()).collect()

@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/validator Constraints/AtLeastOneOf.php Constraints/AtLeastOneOfValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase, constraints_eq};

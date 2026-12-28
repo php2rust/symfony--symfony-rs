@@ -1,7 +1,7 @@
 //! Upstream: symfony/clickatell-notifier Tests/ClickatellTransportFactoryTest.php
 
+use php2rs_rustfony_clickatell_notifier::ClickatellTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_clickatell_notifier::ClickatellTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

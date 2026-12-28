@@ -13,15 +13,15 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_doctrine_bridge::container_aware_event_manager::{
+    ContainerAwareEventManager, InitialListener, ListenerLocator, ListenerRef,
+};
 use php2rust_doctrine_event_manager::{
     EventArgs, EventListener, EventManagerInterface, EventSubscriber, ListenerError, ListenerId,
     Listeners, undefined_method,
 };
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::container_aware_event_manager::{
-    ContainerAwareEventManager, InitialListener, ListenerLocator, ListenerRef,
-};
 
 /// `class MyListener`.
 #[derive(Debug, Default)]
@@ -176,7 +176,9 @@ fn testUsingDoctrineSubscribersThrows(set_up: Fixture) {
     let Err(error) = evm.try_get_listeners("foo") else {
         panic!("no exception");
     };
-    let thrown = error.downcast_ref::<php_value::Thrown>().unwrap();
+    let thrown = error
+        .downcast_ref::<php2rs_compatibility_tools::value::Thrown>()
+        .unwrap();
     assert_eq!("InvalidArgumentException", thrown.class);
     assert_eq!(
         "Using Doctrine subscriber \"Symfony\\Bridge\\Doctrine\\Tests\\MySubscriber\" is not allowed. Register it as a listener instead, using e.g. the #[AsDoctrineListener] or #[AsDocumentListener] attribute.",

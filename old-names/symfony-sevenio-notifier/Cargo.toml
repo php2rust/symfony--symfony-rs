@@ -1,0 +1,16 @@
+[package]
+name = "symfony-sevenio-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-sevenio-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-sevenio-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-sevenio-notifier = { path = "../../crates/sevenio-notifier" }
+
+[lints]
+workspace = true

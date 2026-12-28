@@ -6,14 +6,14 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_scaleway_mailer::remote_event::ScalewayPayloadConverter;
+use php2rs_rustfony_scaleway_mailer::webhook::ScalewayRequestParser;
 use rcgen::{
     BasicConstraints, CertificateParams, CustomExtension, DnType, IsCa, Issuer, KeyPair,
     KeyUsagePurpose, date_time_ymd,
 };
 use rstest::rstest;
-use symfony_scaleway_mailer::remote_event::ScalewayPayloadConverter;
-use symfony_scaleway_mailer::webhook::ScalewayRequestParser;
 use symfony_webhook::client::RequestParserInterface as _;
 
 use super::support::{

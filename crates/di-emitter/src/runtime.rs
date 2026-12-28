@@ -23,7 +23,7 @@
 
 use std::collections::HashSet;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use proc_macro2::{Ident, Literal, Span, TokenStream};
 use quote::quote;
 use symfony_dependency_injection::Container;
@@ -1482,7 +1482,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
         use std::sync::Arc;
 
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
-        use php_value::{Key, PhpArray, PhpString, Value};
+        use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::service_creator::{
             Factory, trigger_deprecation,

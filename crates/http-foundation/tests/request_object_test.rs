@@ -12,13 +12,13 @@
 use std::iter;
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString, Value};
-use symfony_http_foundation::request::{Create, Request};
-use symfony_http_foundation::request_object::{self, RequestObject};
-use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_foundation::session::Session;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_http_foundation::session_object::SessionObject;
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
+use php2rs_rustfony_http_foundation::request::{Create, Request};
+use php2rs_rustfony_http_foundation::request_object::{self, RequestObject};
+use php2rs_rustfony_http_foundation::request_stack::RequestHandle;
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::session_object::SessionObject;
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())

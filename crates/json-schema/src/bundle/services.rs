@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::bundle_support::Service;
@@ -178,7 +178,7 @@ mod serializer {
 
     use std::sync::Arc;
 
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use symfony_dependency_injection::Result;
     use symfony_serializer::dependency_injection::service_objects::Shared;
     use symfony_serializer::mapping::ClassDiscriminatorResolverInterface;

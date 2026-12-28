@@ -9,7 +9,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 
 use super::{
     AckEntry, Acked, Batch, Combine, Force, MessageExecutionStrategyInterface, OnAcknowledgeFn,

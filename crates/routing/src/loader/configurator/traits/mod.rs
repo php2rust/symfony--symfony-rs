@@ -15,7 +15,7 @@ pub use add_trait::AddTrait;
 pub use glob_resource_trait::track_glob_resource;
 pub use host_trait::add_host;
 pub use localized_route_trait::{Links, create_localized_route};
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 pub use prefix_trait::add_prefix;
 pub use route_trait::RouteTrait;
 

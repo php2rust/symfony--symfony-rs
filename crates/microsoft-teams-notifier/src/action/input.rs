@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Action/Input/InputInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 pub mod abstract_input;
 pub mod date_input;

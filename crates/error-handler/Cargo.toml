@@ -1,10 +1,17 @@
 [package]
-name = "symfony-error-handler"
-version = "0.1.0"
+name = "php2rs-rustfony-error-handler"
+# This crate's own version, then the version of symfony/error-handler it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/error-handler component"
+description = "Unofficial Rust port of the symfony/error-handler component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "error-handler"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -13,29 +20,25 @@ path = "tests/main.rs"
 
 [dependencies]
 # Values, arrays and exceptions (`Thrown`).
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # `Response::$statusTexts`, `RequestStack` (`FileLinkFormatter`, `isDebug()`).
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # `$_ENV` and `$_SERVER` (`SYMFONY_IDE`).
-symfony-console = { package = "php2rs-rustfony-console", path = "../console" }
-# `formatFileFromText()`'s pattern (a back reference).
-php-pcre = { workspace = true }
-# `date('m-d')` for the ghost; `error_log()`'s date.
-php-date = { workspace = true }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "../console" }
 # `error:dump` writes the pages.
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
 # PSR-3 loggers (`ErrorHandler`, `BufferingLogger`).
 psr-log = { workspace = true }
 # `CliErrorRenderer`: the CLI dump of the exception; var-dumper's
 # `CliDumper` takes `FileLinkFormatter` once installed.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 
 # The tokens of PHP source (`php_tokens`), for the code of the error page.
-symfony-routing = { path = "../routing" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing" }
 
 [dev-dependencies]
 rstest = "0.26.1"
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 # DebugClassLoaderTest declares the classes of upstream's fixture files
 # (PHP source) when it includes them: the parser translation's PhpAstExtractor uses.

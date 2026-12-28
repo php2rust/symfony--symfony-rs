@@ -8,12 +8,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapVersionChecker, PackageDownloader,
     PackageVersionProblem, VersionChecker, compare_versions,
 };
-use symfony_asset_mapper::{Class, Error};
+use php2rs_rustfony_asset_mapper::{Class, Error};
 use symfony_http_client::{FactoryItem, MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::common::{
@@ -34,13 +34,16 @@ impl PackageDownloader for MockDownloader {
     fn download_packages(
         &self,
         _progress_callback: Option<
-            symfony_asset_mapper::import_map::resolver::ProgressCallback<'_>,
+            php2rs_rustfony_asset_mapper::import_map::resolver::ProgressCallback<'_>,
         >,
-    ) -> symfony_asset_mapper::Result<Vec<Vec<u8>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<Vec<u8>>> {
         Ok(Vec::new())
     }
 
-    fn get_dependencies(&self, import_name: &[u8]) -> symfony_asset_mapper::Result<Vec<Vec<u8>>> {
+    fn get_dependencies(
+        &self,
+        import_name: &[u8],
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<Vec<u8>>> {
         *self.calls.lock().unwrap_or_else(PoisonError::into_inner) += 1;
         assert!(
             self.import_names
@@ -121,10 +124,14 @@ fn testCheckVersions() -> TestResult {
         let mut responses = Vec::new();
         for expected_request in array_values(expected_requests) {
             let url = bytes(&get(&expected_request, "url"));
-            let body = php_value::json::encode(&get(&expected_request, "response"), 0, 512)
-                .ok()
-                .and_then(|encoded| encoded.json)
-                .unwrap_or_default();
+            let body = php2rs_compatibility_tools::value::json::encode(
+                &get(&expected_request, "response"),
+                0,
+                512,
+            )
+            .ok()
+            .and_then(|encoded| encoded.json)
+            .unwrap_or_default();
             let row_name = name.clone();
             responses.push(FactoryItem::Callback(Arc::new(
                 move |_method: &str, request_url: &[u8], _: &PhpArray| {

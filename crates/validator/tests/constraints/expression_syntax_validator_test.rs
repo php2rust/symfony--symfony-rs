@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::object::StringableObject;
-use symfony_expression_language::ExpressionLanguage;
-use symfony_validator::constraints::expression_syntax::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_rustfony_validator::constraints::expression_syntax::{
     ExpressionSyntax, ExpressionSyntaxOptions, ExpressionSyntaxValidator,
 };
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use symfony_expression_language::ExpressionLanguage;
 
 const STRINGABLE_VALUE: &str =
     "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue";

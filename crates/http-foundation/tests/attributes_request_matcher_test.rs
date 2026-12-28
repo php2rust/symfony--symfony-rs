@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/AttributesRequestMatcherTest.php
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::request::{Content, Create, Request};
-use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::request::{Content, Create, Request};
+use php2rs_rustfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 use crate::common::assert_bad_request;
 
@@ -44,8 +44,8 @@ fn matches(
         .map_err(|e| -> Box<dyn std::error::Error> { e.to_string().into() })
 }
 
-use php_value::object::Closure;
-use symfony_http_foundation::request_matcher::attributes_request_matcher::AttributesRequestMatcher;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_rustfony_http_foundation::request_matcher::attributes_request_matcher::AttributesRequestMatcher;
 
 #[test]
 fn test() -> TestResult {

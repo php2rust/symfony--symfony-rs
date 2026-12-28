@@ -1,8 +1,8 @@
 //! Upstream: symfony/lox24-notifier Tests/Lox24OptionsTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, Value};
-use symfony_lox24_notifier::{Lox24Options, Type, VoiceLanguage};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_lox24_notifier::{Lox24Options, Type, VoiceLanguage};
 use symfony_notifier::message::MessageOptionsInterface;
 
 /// `$options->toArray()[$key]`.

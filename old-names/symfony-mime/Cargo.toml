@@ -1,0 +1,19 @@
+[package]
+name = "symfony-mime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-mime; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-mime/dependency-injection"]
+html-to-markdown = ["php2rs-rustfony-mime/html-to-markdown"]
+pgp = ["php2rs-rustfony-mime/pgp"]
+clock = ["php2rs-rustfony-mime/clock"]
+
+[dependencies]
+php2rs-rustfony-mime = { path = "../../crates/mime" }
+
+[lints]
+workspace = true

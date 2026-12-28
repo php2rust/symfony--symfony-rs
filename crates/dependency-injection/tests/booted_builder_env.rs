@@ -10,13 +10,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
-use symfony_dependency_injection::{ContainerBuilder, Reference};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::container_interface::{
+    ContainerInterface, InvalidBehavior,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference};
 
 /// An env var loader whose variables are fixed.
 #[derive(Debug)]
@@ -44,8 +46,8 @@ impl PhpObject for Secrets {
 /// the parameter `secret` = `%env(SYMFONY_RS_LOADED_SECRET)%`.
 fn booted() -> Arc<Mutex<ContainerBuilder>> {
     let mut registry = ClassRegistry::new();
-    symfony_dependency_injection::service_locator::register_classes(&mut registry);
-    symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
+    php2rs_rustfony_dependency_injection::service_locator::register_classes(&mut registry);
+    php2rs_rustfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     registry.add_class(
         ClassMetadata::class("Secrets").with_constructor(|_| Ok(Value::new_object(Secrets))),
     );

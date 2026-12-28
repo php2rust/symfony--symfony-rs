@@ -16,11 +16,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_client::internal::generator::Generator;
-use symfony_http_client::native_http_client::with_mocked_hosts;
-use symfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_client::internal::generator::Generator;
+use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
+use php2rs_rustfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
+use php2rs_rustfony_http_client::{
     Chunk, CurlHttpClient, Exception, HttpClientInterface, NativeHttpClient, Response,
     ResponseStream, RetryableHttpClient, async_decorator_trait,
 };
@@ -598,7 +598,9 @@ fn testInfoPassToDecorator() {
     );
     assert!(
         last_info
-            .get(&php_value::Key::from("previous_info"))
+            .get(&php2rs_compatibility_tools::value::Key::from(
+                "previous_info"
+            ))
             .is_some()
     );
 }

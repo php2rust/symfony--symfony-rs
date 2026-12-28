@@ -1,12 +1,12 @@
 //! MessagePartTest.php at symfony/mime v8.2.2. testSerialize uses
-//! `symfony_mime::serialization`.
+//! `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/MessagePartTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_mime::Email;
-use symfony_mime::part::{MessagePart, Part};
-use symfony_mime::serialization::{serialize_part, unserialize_part};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_mime::Email;
+use php2rs_rustfony_mime::part::{MessagePart, Part};
+use php2rs_rustfony_mime::serialization::{serialize_part, unserialize_part};
 
 use super::{headers, join, parameterized, unstructured};
 

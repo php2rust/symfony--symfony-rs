@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/CollectionTypeTest.php
 
-use php_value::Value;
-use php_value::iteration::Generator;
-use php_value::object::{ArrayIterator, ArrayObject};
-use symfony_type_info::ty::{CollectionType, GenericType};
-use symfony_type_info::{IsList, Type, TypeIdentifier};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::iteration::Generator;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_rustfony_type_info::ty::{CollectionType, GenericType};
+use php2rs_rustfony_type_info::{IsList, Type, TypeIdentifier};
 
 use crate::common::{Entries, TestResult, arr, i, k, s, types_with_the_same_string};
 

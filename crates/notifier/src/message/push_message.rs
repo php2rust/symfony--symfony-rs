@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use super::{Field, MessageInterface, SharedOptions, text};
 use crate::notification::SharedNotification;
@@ -111,8 +111,14 @@ impl PhpObject for PushMessage {
 
     fn properties(&self) -> PhpArray {
         let mut properties = PhpArray::new();
-        properties.insert("subject", php_value::Value::from(self.subject.get()));
-        properties.insert("content", php_value::Value::from(self.content.get()));
+        properties.insert(
+            "subject",
+            php2rs_compatibility_tools::value::Value::from(self.subject.get()),
+        );
+        properties.insert(
+            "content",
+            php2rs_compatibility_tools::value::Value::from(self.content.get()),
+        );
         properties.insert("transport", text(self.transport.get()));
         properties
     }

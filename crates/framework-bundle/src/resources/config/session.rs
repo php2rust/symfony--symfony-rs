@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/framework-bundle Resources/config/session.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, inline_service, param, service, service_closure,
     service_locator,

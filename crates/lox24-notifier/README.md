@@ -2,7 +2,7 @@
 
 Port of [symfony/lox24-notifier](https://github.com/symfony/lox24-notifier)
 (pin in `parity/packages.tsv`): the [LOX24](https://www.lox24.eu) SMS
-transport of `symfony-notifier` and its webhook request parser.
+transport of `php2rs-rustfony-notifier` and its webhook request parser.
 
 ```text
 lox24://USER:TOKEN@default?from=FROM

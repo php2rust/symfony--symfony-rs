@@ -32,33 +32,37 @@ use std::sync::Arc;
 
 use loader_support::{assert_error, di, f, message};
 use opis_json_schema::Validator;
-use php_value::object::{EnumCase, StdClass};
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, json, php_array};
-use symfony_config::loader::{LoaderInterface, LoaderResolver};
-use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
-use symfony_config::{Error as ConfigError, FileLocator};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Value, json, php_array,
+};
+use php2rs_rustfony_dependency_injection::argument::{
     BoundArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
     ServiceLocatorArgument, TaggedClassMapArgument,
 };
-use symfony_dependency_injection::attribute::property;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, ResolveBindingsPass, TagDecoratorPass,
 };
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, lazy_proxy};
-use symfony_dependency_injection::loader::{
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::loader::configurator::{
+    ContainerConfigurator, lazy_proxy,
+};
+use php2rs_rustfony_dependency_injection::loader::{
     ConfigCallable, IniFileLoader, PhpFile, PhpFileLoader, Returned, SharedContainer,
     YamlFileLoader, shared,
 };
-use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::service_object::ServiceObject;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
+use symfony_config::loader::{LoaderInterface, LoaderResolver};
+use symfony_config::resource::{FileResource, GlobResource, ResourceInterface};
+use symfony_config::{Error as ConfigError, FileLocator};
 use symfony_expression_language::Expression;
 use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface};
 use symfony_yaml::{Environment, Flags, TaggedValue};
@@ -2645,7 +2649,10 @@ fn get(container: &SharedContainer, id: &str) -> Value {
     container
         .lock()
         .unwrap()
-        .get(id, symfony_dependency_injection::InvalidBehavior::Exception)
+        .get(
+            id,
+            php2rs_rustfony_dependency_injection::InvalidBehavior::Exception,
+        )
         .unwrap()
         .unwrap_or_default()
 }

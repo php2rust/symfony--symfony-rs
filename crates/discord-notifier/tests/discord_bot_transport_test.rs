@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_discord_notifier::{DiscordBotTransport, DiscordOptions};
 use rstest::rstest;
-use symfony_discord_notifier::{DiscordBotTransport, DiscordOptions};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, json_response, mock_client, responses_client,

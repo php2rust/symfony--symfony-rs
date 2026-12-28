@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeToArrayTransformer.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::base_date_time_transformer::{
     BaseDateTimeTransformer, checkdate, date_time_interface, date_time_object,

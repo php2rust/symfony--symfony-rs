@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
-use symfony_beanstalkd_messenger::transport::{
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_beanstalkd_messenger::transport::{
     BeanstalkdEnvelope, BeanstalkdReceivedStamp, BeanstalkdTransport,
 };
 use symfony_messenger::Envelope;

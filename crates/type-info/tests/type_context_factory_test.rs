@@ -8,11 +8,11 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_type_info::reflection::{Function, Subject};
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_resolver::StringTypeResolver;
+use php2rs_rustfony_type_info::{Exception, Type};
 use rstest::rstest;
-use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::StringTypeResolver;
-use symfony_type_info::{Exception, Type};
 
 use crate::common::{
     ABSTRACT_DUMMY, DUMMY, DUMMY_WITH_USES, DUMMY_WITH_USES_WINDOWS_LINE_ENDINGS, NAMESPACE,
@@ -556,8 +556,14 @@ fn testCollectTypeAliasesOfClassFromReflection() -> TestResult {
     let factory = type_context_factory();
     let quoted_keys = Type::array_shape(
         vec![
-            (php_value::Key::from("it's"), Type::int().into()),
-            (php_value::Key::from("quoted key"), Type::int().into()),
+            (
+                php2rs_compatibility_tools::value::Key::from("it's"),
+                Type::int().into(),
+            ),
+            (
+                php2rs_compatibility_tools::value::Key::from("quoted key"),
+                Type::int().into(),
+            ),
         ],
         true,
         None,
@@ -602,7 +608,12 @@ fn shape(types: Vec<Type>) -> Type {
         types
             .into_iter()
             .enumerate()
-            .map(|(i, t)| (php_value::Key::Int(i64::try_from(i).unwrap()), t.into()))
+            .map(|(i, t)| {
+                (
+                    php2rs_compatibility_tools::value::Key::Int(i64::try_from(i).unwrap()),
+                    t.into(),
+                )
+            })
             .collect(),
         true,
         None,

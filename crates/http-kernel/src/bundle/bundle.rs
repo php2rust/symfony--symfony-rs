@@ -28,9 +28,9 @@ use std::fmt;
 use std::result::Result as StdResult;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::Value;
-use php_value::compare::loose_equals;
-use php_value::value::Thrown;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::value::Thrown;
 use symfony_console::application::Application;
 use symfony_console::exception::{ConsoleError, Result as ConsoleResult};
 use symfony_dependency_injection::container::Container;
@@ -297,7 +297,9 @@ impl<B: BundleSubclass> BaseBundleInterface for Bundle<B> {
     /// `getPath()`: `$path`, by default the directory of the class file.
     fn get_path(&self) -> String {
         self.path
-            .get_or_init(|| php_value::path::dirname_str(&self.subject.file_name()))
+            .get_or_init(|| {
+                php2rs_compatibility_tools::value::path::dirname_str(&self.subject.file_name())
+            })
             .clone()
     }
 

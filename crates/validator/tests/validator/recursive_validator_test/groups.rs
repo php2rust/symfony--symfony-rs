@@ -6,22 +6,22 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Object, PhpArray, Value};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::callback::CallbackTarget;
-use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::Class;
-use symfony_validator::groups::{Group, Groups};
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::validation::create_validator_builder;
-use symfony_validator::validator::recursive_contextual_validator::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::callback::CallbackTarget;
+use php2rs_rustfony_validator::constraints::group_sequence::{GroupSequence, Step};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::groups::{Group, Groups};
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::validation::create_validator_builder;
+use php2rs_rustfony_validator::validator::recursive_contextual_validator::{
     GroupProviderLocator, ProvidedGroups,
 };
-use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::{ConstraintRef, Error};
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_rustfony_validator::{ConstraintRef, Error};
 
 use super::{
     DUMMY_GROUP_PROVIDER, Node, adds, as_metadata, assert_message, asserting, call, callback,
@@ -231,7 +231,7 @@ fn testValidateInvalidGroup() {
         (Value::Null, "null"),
         (Value::Int(123), "int"),
         (
-            php_value::object::StdClass::object(PhpArray::new()),
+            php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
             "stdClass",
         ),
     ];
@@ -258,10 +258,12 @@ fn testValidateWithStringableGroup() -> TestResult {
     let entity = new_entity();
     test.metadata()
         .add_constraint(callback_in(adds("Message"), &["Group 1"]))?;
-    let stringable_group = Value::new_object(php_value::object::StringableObject::new(
-        "class@anonymous",
-        "Group 1",
-    ));
+    let stringable_group = Value::new_object(
+        php2rs_compatibility_tools::value::object::StringableObject::new(
+            "class@anonymous",
+            "Group 1",
+        ),
+    );
 
     let groups = Groups::from_value(&Value::Array(PhpArray::list([stringable_group])))?;
     let violations = test.validate(&entity, None, groups)?;
@@ -422,7 +424,7 @@ fn replace_default_group(sequence: Value, assert_violations: &[&str]) -> TestRes
 }
 
 /// `new NotBlank(groups: ['foo'])`.
-fn not_blank_in_foo() -> symfony_validator::ConstraintRef {
+fn not_blank_in_foo() -> php2rs_rustfony_validator::ConstraintRef {
     shared(NotBlank::new(NotBlankOptions {
         common: Common {
             groups: Some(vec!["foo".to_owned()]),

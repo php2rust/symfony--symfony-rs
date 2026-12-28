@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ArgumentResolver/UploadedFileDenormalizer.php
 
-use php_value::Value;
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Visibility,
 };
 use symfony_http_kernel::uploaded_file_reference::UploadedFileReference;

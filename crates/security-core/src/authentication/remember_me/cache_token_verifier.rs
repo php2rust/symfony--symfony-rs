@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/security-core Authentication/RememberMe/CacheTokenVerifier.php
 
-use php_value::Value;
-use php_value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 
 use super::{PersistentTokenInterface, TokenVerifierInterface};
@@ -50,7 +50,9 @@ impl<P: CacheItemPoolInterface> CacheTokenVerifier<P> {
 
     fn get_cache_key(&self, token: &dyn PersistentTokenInterface) -> Vec<u8> {
         let mut key = self.cache_key_prefix.as_bytes().to_vec();
-        key.extend(php_value::url::rawurlencode(token.get_series().as_bytes()));
+        key.extend(php2rs_compatibility_tools::value::url::rawurlencode(
+            token.get_series().as_bytes(),
+        ));
         key
     }
 }

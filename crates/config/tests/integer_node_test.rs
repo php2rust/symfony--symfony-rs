@@ -5,11 +5,11 @@
 //! Upstream: symfony/config Tests/Definition/IntegerNodeTest.php
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::object::StdClass;
-use php_value::{Number, PhpArray, Value, php_array};
-use symfony_config::Class;
-use symfony_config::definition::builder::IntegerNodeDefinition;
-use symfony_config::definition::{IntegerNode, reset_placeholders, set_placeholder};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Number, PhpArray, Value, php_array};
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::builder::IntegerNodeDefinition;
+use php2rs_rustfony_config::definition::{IntegerNode, reset_placeholders, set_placeholder};
 
 use crate::common;
 

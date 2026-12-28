@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/uid Ulid.php NilUlid.php MaxUlid.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use crate::abstract_uid::{
     AbstractUid, base_convert, bin2hex, from_crockford, hex_to_base32, hex2bin, substr, zero_pad,

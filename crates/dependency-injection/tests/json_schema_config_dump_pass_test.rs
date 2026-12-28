@@ -10,17 +10,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value, json, php_array};
-use symfony_config::definition::ConfigurationInterface;
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, json, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ExtensionConfigTrees, JsonSchemaConfigDumpPass,
 };
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
-use symfony_dependency_injection::{ContainerBuilder, Result};
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Result};
+use symfony_config::definition::ConfigurationInterface;
+use symfony_config::definition::builder::TreeBuilder;
 use symfony_yaml::Flags;
 use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface};
 
@@ -328,7 +328,7 @@ fn testProcessGeneratesSchemaFile() {
         .iter()
         .map(|r| String::from_utf8_lossy(&r.to_string()).into_owned())
         .collect();
-    let real = php_value::path::realpath(file.as_bytes()).unwrap();
+    let real = php2rs_compatibility_tools::value::path::realpath(file.as_bytes()).unwrap();
     assert_eq!([String::from_utf8_lossy(&real)], resources.as_slice());
 }
 

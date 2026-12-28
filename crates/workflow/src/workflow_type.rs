@@ -6,8 +6,8 @@
 
 use std::sync::LazyLock;
 
-use php_value::object::EnumCase;
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, Value};
 
 /// `enum WorkflowType: string`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -65,7 +65,9 @@ impl WorkflowType {
     #[must_use]
     pub fn of(value: &Value) -> Option<Self> {
         let case = value.as_object()?.downcast_ref::<EnumCase>()?;
-        if !php_value::PhpObject::class(case).eq_ignore_ascii_case(Self::CLASS) {
+        if !php2rs_compatibility_tools::value::PhpObject::class(case)
+            .eq_ignore_ascii_case(Self::CLASS)
+        {
             return None;
         }
         [Self::StateMachine, Self::Workflow]

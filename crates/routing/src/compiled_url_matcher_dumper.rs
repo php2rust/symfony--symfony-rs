@@ -30,8 +30,8 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::{Pcre, PcreError};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::compiled_url_matcher::{CheckCondition, CompiledRoutes, RouteEntry, Vars};
 use crate::exception::{Class, Error};

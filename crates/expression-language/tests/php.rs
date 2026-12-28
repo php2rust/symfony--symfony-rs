@@ -15,10 +15,10 @@
 )]
 
 use common::vectors::{b64, check, check_text, data, decode, language, text};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_expression_language::node::{BinaryNode, ConstantNode, Node, UnaryNode};
+use php2rs_rustfony_expression_language::{Functions, Lexer};
 use serde_json::Value as Json;
-use symfony_expression_language::node::{BinaryNode, ConstantNode, Node, UnaryNode};
-use symfony_expression_language::{Functions, Lexer};
 
 use crate::common;
 
@@ -109,7 +109,7 @@ fn unary_operators_match_php() {
 /// its texts are not PCRE2's.
 fn same_pattern_error(
     expected: &Json,
-    actual: &Result<Value, symfony_expression_language::Error>,
+    actual: &Result<Value, php2rs_rustfony_expression_language::Error>,
 ) -> bool {
     let (Some("throws"), Err(e)) = (expected[0].as_str(), actual) else {
         return false;

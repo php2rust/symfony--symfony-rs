@@ -14,8 +14,8 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
 use psr_cache::CacheItemPoolInterface;
 use symfony_cache::data_collector::CacheDataCollector;
 use symfony_cache::{ArrayAdapter, TraceableAdapter};

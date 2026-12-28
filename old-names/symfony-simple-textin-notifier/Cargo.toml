@@ -1,0 +1,16 @@
+[package]
+name = "symfony-simple-textin-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-simple-textin-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-simple-textin-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-simple-textin-notifier = { path = "../../crates/simple-textin-notifier" }
+
+[lints]
+workspace = true

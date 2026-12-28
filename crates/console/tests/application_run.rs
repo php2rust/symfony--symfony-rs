@@ -18,7 +18,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::application::{Application, SharedCommand};
@@ -216,8 +215,9 @@ fn foo_opt() -> Command {
         option: true,
         execute: |input, output| {
             output.writeln("called")?;
-            let option = php_value::ops::to_string(&input.get_option("fooopt")?)
-                .map_err(ConsoleError::Thrown)?;
+            let option =
+                php2rs_compatibility_tools::value::ops::to_string(&input.get_option("fooopt")?)
+                    .map_err(ConsoleError::Thrown)?;
             output.writeln(&option.to_string_lossy())?;
             Ok(0)
         },

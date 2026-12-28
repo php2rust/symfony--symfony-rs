@@ -2,7 +2,7 @@
 
 Port of [symfony/brevo-mailer](https://github.com/symfony/brevo-mailer)
 (pin in `parity/packages.tsv`): the Brevo transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 brevo+api://KEY@default

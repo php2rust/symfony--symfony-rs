@@ -3,27 +3,29 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_event_dispatcher_contracts::{
-    EventDispatcherInterface, EventObject, Throwable as DispatcherError,
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::event::{
+    HandlerFailureEvent, HandlerStartingEvent, HandlerSuccessEvent,
 };
-use symfony_messenger::event::{HandlerFailureEvent, HandlerStartingEvent, HandlerSuccessEvent};
-use symfony_messenger::exception::{
+use php2rs_rustfony_messenger::exception::{
     ExceptionClass, HandlerFailedException, Result, Throwable, WrappedExceptions, downcast, thrown,
 };
-use symfony_messenger::handler::{
+use php2rs_rustfony_messenger::handler::{
     BatchHandler, BatchHandlerInterface, HandlerDescriptor, HandlersLocator, Job, StampParameter,
 };
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::middleware::{
     DispatchAfterCurrentBusMiddleware, HandleMessageMiddleware, MiddlewareInterface,
     StackMiddleware,
 };
-use symfony_messenger::retry::RetryDecider;
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::retry::RetryDecider;
+use php2rs_rustfony_messenger::stamp::{
     AckStamp, DispatchAfterCurrentBusStamp, FlushBatchHandlersStamp, HandledStamp,
     HandlerArgumentsStamp, NoAutoAckStamp, ReceivedStamp, Stamp, TrustStamp, stamp, stamp_as,
 };
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use symfony_event_dispatcher_contracts::{
+    EventDispatcherInterface, EventObject, Throwable as DispatcherError,
+};
 
 use crate::support::{
     DUMMY_MESSAGE, RecordingHandler, SECOND_MESSAGE, an_envelope_stamp, dummy_message,

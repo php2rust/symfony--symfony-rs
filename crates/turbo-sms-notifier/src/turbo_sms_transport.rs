@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::exception::Class;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
@@ -80,7 +80,7 @@ fn reply_error(result: &Value, response: &symfony_http_client::Response) -> Erro
     Error::http_transport(
         format!(
             "Unable to send SMS with TurboSMS: Error code {} with message \"{}\".",
-            php_value::ops::to_int(get(result, "response_code")),
+            php2rs_compatibility_tools::value::ops::to_int(get(result, "response_code")),
             text(get(result, "response_status"))
         ),
         response,
@@ -122,7 +122,9 @@ impl TurboSmsTransport {
         format!(
             "turbosms://{}?from={}",
             self.get_endpoint(),
-            String::from_utf8_lossy(&php_value::url::urlencode(self.from.as_bytes()))
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+                self.from.as_bytes()
+            ))
         )
     }
 

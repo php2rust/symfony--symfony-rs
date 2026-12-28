@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/options-resolver OptionConfigurator.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 
 use crate::exception::Error;
 use crate::options_resolver::{

@@ -4,13 +4,13 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::object::StringableObject;
-use symfony_validator::constraints::password_strength::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_rustfony_validator::constraints::password_strength::{
     PasswordStrength, PasswordStrengthOptions,
 };
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 /// A provider value: a string, or `new StringableValue($string)`.
 #[derive(Clone, Copy)]
@@ -92,7 +92,7 @@ pub fn the_password_is_weak(
         let mut test = test_case();
         test.validate(&Value::from(password), &constraint)?;
 
-        let mut parameters = php_value::PhpArray::new();
+        let mut parameters = php2rs_compatibility_tools::value::PhpArray::new();
         parameters.insert("{{ strength }}", Value::from(strength));
         test.build_violation(expected_message)
             .set_code(PasswordStrength::PASSWORD_STRENGTH_ERROR)

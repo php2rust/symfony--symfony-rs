@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/cache Tests/DependencyInjection/CachePoolClearerPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_cache::dependency_injection::{CachePoolClearerPass, CachePoolPass};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_cache::dependency_injection::{CachePoolClearerPass, CachePoolPass};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, RemoveUnusedDefinitionsPass};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 

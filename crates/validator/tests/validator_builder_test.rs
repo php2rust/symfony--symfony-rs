@@ -4,20 +4,22 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
-use symfony_cache::ArrayAdapter;
-use symfony_translation_contracts::TranslatorTrait;
-use symfony_validator::ValidatorBuilder;
-use symfony_validator::constraint::Constraint;
-use symfony_validator::constraint_validator_factory::{
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_validator::ValidatorBuilder;
+use php2rs_rustfony_validator::constraint::Constraint;
+use php2rs_rustfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactoryInterface, ConstraintValidatorRef,
 };
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::mapping::MetadataRef;
-use symfony_validator::mapping::factory::{BlackHoleMetadataFactory, MetadataFactoryInterface};
-use symfony_validator::object_initializer_interface::ObjectInitializerInterface;
-use symfony_validator::validator::ValidatorInterface;
-use symfony_validator::validator::recursive_validator::RecursiveValidator;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::factory::{
+    BlackHoleMetadataFactory, MetadataFactoryInterface,
+};
+use php2rs_rustfony_validator::object_initializer_interface::ObjectInitializerInterface;
+use php2rs_rustfony_validator::validator::ValidatorInterface;
+use php2rs_rustfony_validator::validator::recursive_validator::RecursiveValidator;
+use symfony_cache::ArrayAdapter;
+use symfony_translation_contracts::TranslatorTrait;
 
 use crate::common::TestResult;
 

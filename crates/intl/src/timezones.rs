@@ -4,8 +4,8 @@
 
 use std::fmt::Write;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::PhpArray;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::Error;
 use crate::countries::Countries;

@@ -4,9 +4,9 @@
 
 use std::sync::{Arc, OnceLock, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_amqp_messenger::ext_amqp::AmqpEnvelope;
-use symfony_amqp_messenger::transport::{AmqpReceivedStamp, AmqpTransport, BatchMessage};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::AmqpEnvelope;
+use php2rs_rustfony_amqp_messenger::transport::{AmqpReceivedStamp, AmqpTransport, BatchMessage};
 use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use symfony_messenger::middleware::HandleMessageMiddleware;
 use symfony_messenger::stamp::stamp;

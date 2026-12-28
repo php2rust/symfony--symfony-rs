@@ -7,8 +7,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::url::http_build_query;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::url::http_build_query;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpString, Value, base64, clock, php_array,
+};
+use php2rs_rustfony_security_bundle::Security;
+use php2rs_rustfony_security_bundle::data_collector::SecurityDataCollector;
+use php2rs_rustfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
+use php2rs_rustfony_security_bundle::services::{access_decision_manager_of, token_storage_of};
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
@@ -27,11 +34,6 @@ use symfony_http_foundation::session_object::SessionObject;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{PhpClass, PhpException};
 use symfony_http_kernel::profiler::services::ProfileObject;
-use symfony_security_bundle::Security;
-use symfony_security_bundle::data_collector::SecurityDataCollector;
-use symfony_security_bundle::login_link::firewall_aware_login_link_handler::login_link_handler_of;
-use symfony_security_bundle::services::object::ServiceObject;
-use symfony_security_bundle::services::{access_decision_manager_of, token_storage_of};
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::authorization::access_decision::AccessDecision;
@@ -772,7 +774,7 @@ fn jar_step(client: &SharedClient, step: &Step, saved_cookie: &mut Option<Cookie
             let cookie = Cookie::with(
                 name,
                 Some(value),
-                Some(Expires::Int(php_value::clock::time() + seconds)),
+                Some(Expires::Int(clock::time() + seconds)),
                 path,
                 domain,
                 false,
@@ -817,7 +819,7 @@ fn jar_step(client: &SharedClient, step: &Step, saved_cookie: &mut Option<Cookie
             let [_, user, expires, hash] = value.splitn(4, ':').collect::<Vec<_>>()[..] else {
                 panic!("a remember-me cookie: {value}");
             };
-            let user = php_value::base64::decode(user.as_bytes());
+            let user = base64::decode(user.as_bytes());
             let query = php_array![
                 "user" => Value::string(user),
                 "expires" => expires,
@@ -1189,7 +1191,7 @@ fn link_as_cookie(client: &SharedClient, url: &str, name: &str) {
             .to_string_lossy()
             .into_owned()
     };
-    let user = php_value::base64::encode(part("user").as_bytes());
+    let user = base64::encode(part("user").as_bytes());
     let value = format!(":{user}:{}:{}", part("expires"), part("hash"));
     client.with_mut(|browser| {
         browser

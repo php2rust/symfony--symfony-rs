@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/RegexTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn pattern(pattern: &str) -> RegexOptions {
     RegexOptions {

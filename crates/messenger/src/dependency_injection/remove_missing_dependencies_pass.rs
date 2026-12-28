@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/messenger DependencyInjection/RemoveMissingDependenciesPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};

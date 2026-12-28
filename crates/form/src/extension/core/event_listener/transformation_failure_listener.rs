@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
@@ -107,7 +107,7 @@ impl TransformationFailureListener {
             Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
                 php::string_cast(&view_data)?
             }
-            other => php_value::PhpString::from(other.debug_type()),
+            other => php2rs_compatibility_tools::value::PhpString::from(other.debug_type()),
         };
         let config = form.get_config();
         let message_template = php::string_cast(&config.get_option(
@@ -135,9 +135,10 @@ impl TransformationFailureListener {
                     None,
                 )
                 .map_err(Error::php)?,
-            None => {
-                php_value::PhpString::from(strtr(message_template.as_bytes(), &message_parameters)?)
-            }
+            None => php2rs_compatibility_tools::value::PhpString::from(strtr(
+                message_template.as_bytes(),
+                &message_parameters,
+            )?),
         };
 
         Ok(FormError::new(

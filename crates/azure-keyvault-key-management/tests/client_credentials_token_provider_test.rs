@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, vars};
-use symfony_azure_keyvault_key_management::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, vars};
+use php2rs_rustfony_azure_keyvault_key_management::{
     ClientCredentialsTokenProvider, TokenProviderInterface as _,
 };
 use symfony_http_client::{HttpClientInterface as _, MockHttpClient, MockResponse};

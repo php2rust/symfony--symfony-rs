@@ -10,13 +10,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_asset_mapper::import_map::php_file::{self, Returned};
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_asset_mapper::import_map::php_file::{self, Returned};
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfig, ImportMapConfigReader, ImportMapEntries, ImportMapEntry, ImportMapType,
     RemotePackageStorage,
 };
+use rstest::rstest;
 use symfony_filesystem::Filesystem;
 
 use crate::common::{
@@ -36,7 +36,7 @@ fn returned_data(path: &[u8]) -> Result<String, Box<dyn std::error::Error + Send
 
 fn entries(
     reader: &ImportMapConfigReader,
-) -> Result<Vec<ImportMapEntry>, symfony_asset_mapper::Error> {
+) -> Result<Vec<ImportMapEntry>, php2rs_rustfony_asset_mapper::Error> {
     Ok(reader.get_entries()?.iter().cloned().collect())
 }
 
@@ -275,7 +275,7 @@ fn importmap_code_is_refused_with_location() -> TestResult {
         .get_entries()
         .err()
         .unwrap_or_else(|| panic!("no exception"));
-    assert_eq!(e.class(), symfony_asset_mapper::Class::Unsupported);
+    assert_eq!(e.class(), php2rs_rustfony_asset_mapper::Class::Unsupported);
     assert!(
         e.message_lossy()
             .starts_with(&format!("{}:2:", s(&config_path))),

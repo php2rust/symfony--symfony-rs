@@ -6,14 +6,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_ldap::Entry;
-use symfony_ldap::adapter::ext_ldap::Adapter;
-use symfony_ldap::adapter::query_interface::{SCOPE_BASE, SCOPE_ONE};
-use symfony_ldap::adapter::{AdapterInterface, CollectionInterface, EntryManagerInterface};
-use symfony_ldap::exception::Class;
-use symfony_ldap::ldap_interface::ESCAPE_DN;
-use symfony_ldap::php_ldap::{Link, SaslBind};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_ldap::Entry;
+use php2rs_rustfony_ldap::adapter::ext_ldap::Adapter;
+use php2rs_rustfony_ldap::adapter::query_interface::{SCOPE_BASE, SCOPE_ONE};
+use php2rs_rustfony_ldap::adapter::{AdapterInterface, CollectionInterface, EntryManagerInterface};
+use php2rs_rustfony_ldap::exception::Class;
+use php2rs_rustfony_ldap::ldap_interface::ESCAPE_DN;
+use php2rs_rustfony_ldap::php_ldap::{Link, SaslBind};
 
 use crate::support::{array, ldap_config, server_lock};
 
@@ -241,7 +241,7 @@ fn testLdapQueryScopeOneLevel() {
 fn users_query(
     ldap: &Adapter,
     options: &[(&str, Value)],
-) -> Arc<symfony_ldap::adapter::ext_ldap::Query> {
+) -> Arc<php2rs_rustfony_ldap::adapter::ext_ldap::Query> {
     let mut all = vec![("scope", Value::from(SCOPE_ONE))];
     all.extend(options.iter().cloned());
     ldap.query(
@@ -265,7 +265,7 @@ fn testLdapPagination() {
     let fully_paged_query = users_query(&ldap, &[("pageSize", Value::Int(25))]);
     let paged_query = users_query(&ldap, &[("pageSize", Value::Int(5))]);
 
-    let checked = (|| -> Result<(), symfony_ldap::Error> {
+    let checked = (|| -> Result<(), php2rs_rustfony_ldap::Error> {
         // All four of the above queries should result in the 25 'users'
         // being returned
         assert_eq!(25, unpaged_query.execute_collection()?.count()?);
@@ -336,7 +336,7 @@ fn testLdapPaginationLimits() {
         &[("pageSize", Value::Int(10)), ("maxItems", Value::Int(13))],
     );
 
-    let checked = (|| -> Result<(), symfony_ldap::Error> {
+    let checked = (|| -> Result<(), php2rs_rustfony_ldap::Error> {
         assert_eq!(5, low_max_query.execute_collection()?.count()?);
         assert_eq!(13, high_max_query.execute_collection()?.count()?);
 

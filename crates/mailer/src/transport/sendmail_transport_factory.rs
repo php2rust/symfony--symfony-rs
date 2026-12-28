@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Error, Result};
 use crate::transport::abstract_transport_factory::AbstractTransportFactory;

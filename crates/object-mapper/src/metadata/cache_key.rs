@@ -9,5 +9,8 @@
 /// `encodeClass($class)`.
 pub(crate) fn encode_class(class: &str) -> String {
     let class = class.replace('\\', "_");
-    String::from_utf8_lossy(&php_value::url::rawurlencode(class.as_bytes())).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+        class.as_bytes(),
+    ))
+    .into_owned()
 }

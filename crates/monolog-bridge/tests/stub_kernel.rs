@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;

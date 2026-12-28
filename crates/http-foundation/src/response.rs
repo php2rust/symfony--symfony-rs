@@ -23,12 +23,12 @@
 //!
 //! Upstream: symfony/http-foundation Response.php
 
-use php_pcre::Pcre;
-use php_value::clock::time;
-use php_value::compare::loose_equals;
-use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
-use php_value::numeric::{int_argument, string_to_int};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php2rs_compatibility_tools::value::numeric::{int_argument, string_to_int};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::binary_file_response::BinaryFile;
 use crate::exception::{Class, Error, Result};

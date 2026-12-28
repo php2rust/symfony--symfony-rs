@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/property-info PropertyReadInfo.php
 
-use php_value::reflection::{Binding, Visibility};
+use php2rs_compatibility_tools::value::reflection::{Binding, Visibility};
 
 /// `PropertyReadInfo::TYPE_*`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

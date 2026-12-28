@@ -17,7 +17,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::{Configuration, Connection};
 use php2rust_doctrine_orm::run_now::run_now;
@@ -73,7 +73,7 @@ fn names(names: Vec<(String, String)>) -> PhpArray {
 }
 
 /// `$o->getError()->getMessage()`.
-fn error_message(error: &php_value::Object) -> Value {
+fn error_message(error: &php2rs_compatibility_tools::value::Object) -> Value {
     error
         .call_method("getMessage", &[])
         .and_then(Result::ok)
@@ -186,7 +186,7 @@ impl DoctrineDataCollector {
                 if let Value::Array(query) = query
                     && let Some(execution) = query.get(&Key::from("executionMS"))
                 {
-                    time += php_value::ops::to_float(execution);
+                    time += php2rs_compatibility_tools::value::ops::to_float(execution);
                 }
             }
         }
@@ -352,7 +352,7 @@ fn sanitize_param(var: &Value) -> (Value, bool, bool) {
             Value::string(
                 format!(
                     "/* Resource({}) */",
-                    php_value::stream::get_resource_type(resource)
+                    php2rs_compatibility_tools::value::stream::get_resource_type(resource)
                 )
                 .as_str(),
             ),

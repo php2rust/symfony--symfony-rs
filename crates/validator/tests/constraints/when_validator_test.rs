@@ -4,22 +4,24 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, PhpString, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint_violation::ConstraintViolation;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
-use symfony_validator::constraints::blank::Blank;
-use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-use symfony_validator::constraints::comparisons::{NegativeOrZero, PositiveOrZero};
-use symfony_validator::constraints::composite::{Nested, list};
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::when::{When, WhenExpression, WhenOptions, WhenValidator};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint_violation::ConstraintViolation;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
+use php2rs_rustfony_validator::constraints::blank::Blank;
+use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+use php2rs_rustfony_validator::constraints::comparisons::{NegativeOrZero, PositiveOrZero};
+use php2rs_rustfony_validator::constraints::composite::{Nested, list};
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::when::{
+    When, WhenExpression, WhenOptions, WhenValidator,
+};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(WhenValidator::default()))

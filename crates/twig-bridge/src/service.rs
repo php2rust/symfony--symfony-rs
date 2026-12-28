@@ -42,7 +42,7 @@ pub use filesystem_loader_object::{
     construct as new_filesystem_loader, register_templates,
 };
 pub use lexer_object::LexerObject;
-use php_value::{Object, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpString, Thrown, Value};
 pub use runtime_object::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, RuntimeLoaderObject, RuntimeObject,
     extension_of,

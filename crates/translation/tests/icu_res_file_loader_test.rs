@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/IcuResFileLoaderTest.php
 
+use php2rs_rustfony_translation::{Class, IcuResFileLoader, LoaderInterface};
 use symfony_config::resource::{DirectoryResource, ResourceInterface, directory_resource};
-use symfony_translation::{Class, IcuResFileLoader, LoaderInterface};
 
 use crate::common::{DefaultLocale, fixture, load_error, messages};
 

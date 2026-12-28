@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 
 /// `class LoginLinkDetails`: the URL of a login link and when it expires.
 #[derive(Debug, Clone)]

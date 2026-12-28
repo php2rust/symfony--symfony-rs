@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::abstract_normalizer::AbstractNormalizer;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
@@ -47,7 +47,9 @@ impl JsonSerializableNormalizer {
 }
 
 /// `$data->jsonSerialize()`.
-fn json_serialize(object: &php_value::Object) -> std::result::Result<Value, Thrown> {
+fn json_serialize(
+    object: &php2rs_compatibility_tools::value::Object,
+) -> std::result::Result<Value, Thrown> {
     object
         .json_serialize()
         .or_else(|| object.call_method("jsonSerialize", &[]))

@@ -20,11 +20,11 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_http_client::internal::client_state::Multi;
-use symfony_http_client::native_http_client::with_mocked_hosts;
-use symfony_http_client::response::transport;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::internal::client_state::Multi;
+use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
+use php2rs_rustfony_http_client::response::transport;
+use php2rs_rustfony_http_client::{
     Exception, HttpClientInterface, NativeHttpClient, NativeResponse, Response,
 };
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
@@ -165,7 +165,7 @@ fn testIPv6Resolve() {
     )]));
 
     let client = NativeHttpClient::default_client();
-    let response = symfony_http_client::HttpClientInterface::request(
+    let response = php2rs_rustfony_http_client::HttpClientInterface::request(
         &client,
         "GET",
         b"http://symfony.com:8087/",

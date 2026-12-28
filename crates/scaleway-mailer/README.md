@@ -2,7 +2,7 @@
 
 Port of [symfony/scaleway-mailer](https://github.com/symfony/scaleway-mailer)
 (pin in `parity/packages.tsv`): the Scaleway Transactional Email
-transports and webhook of `symfony-mailer`.
+transports and webhook of `php2rs-rustfony-mailer`.
 
 ```text
 scaleway+api://PROJECT_ID:TOKEN@default[?region=fr-par]

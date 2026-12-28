@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Attribute/ValueTransformer.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_php_classes::Attribute;
 
 use crate::mapping::ValueTransformerRef;
@@ -34,7 +34,7 @@ fn transformer(value: Option<&Value>) -> Result<Option<ValueTransformerRef>> {
         Value::String(id) => Ok(Some(ValueTransformerRef::Service(
             id.to_string_lossy().into_owned(),
         ))),
-        other => Err(Error::php(php_value::Thrown::new(
+        other => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
             "TypeError",
             format!(
                 "{CLASS}::__construct(): Argument must be of type callable|string|null, {} given",

@@ -1,0 +1,22 @@
+[package]
+name = "symfony-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-notifier; use that crate instead"
+
+[features]
+clock = ["php2rs-rustfony-notifier/clock"]
+http-client = ["php2rs-rustfony-notifier/http-client"]
+messenger = ["php2rs-rustfony-notifier/messenger"]
+http-foundation = ["php2rs-rustfony-notifier/http-foundation"]
+mailer = ["php2rs-rustfony-notifier/mailer"]
+dependency-injection = ["php2rs-rustfony-notifier/dependency-injection"]
+data-collector = ["php2rs-rustfony-notifier/data-collector"]
+
+[dependencies]
+php2rs-rustfony-notifier = { path = "../../crates/notifier" }
+
+[lints]
+workspace = true

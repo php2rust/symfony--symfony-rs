@@ -1,8 +1,8 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/OpenUriActionTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::{ActionInterface, OpenUriAction};
 use rstest::rstest;
-use symfony_microsoft_teams_notifier::action::{ActionInterface, OpenUriAction};
 
 use crate::{assert_same, entry, json};
 

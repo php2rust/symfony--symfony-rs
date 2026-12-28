@@ -19,11 +19,11 @@
 use std::path::PathBuf;
 
 use files::{TestResult, fixture};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::file_bag::{FileBag, uploaded_file};
+use php2rs_rustfony_http_foundation::php::UPLOAD_ERR_NO_FILE;
+use php2rs_rustfony_http_foundation::uploaded_file::UploadedFile;
 use rstest::rstest;
-use symfony_http_foundation::file_bag::{FileBag, uploaded_file};
-use symfony_http_foundation::php::UPLOAD_ERR_NO_FILE;
-use symfony_http_foundation::uploaded_file::UploadedFile;
 
 use crate::files;
 
@@ -67,7 +67,9 @@ fn list(values: Vec<Value>) -> Value {
     Value::Array(PhpArray::list(values))
 }
 
-fn bag(pairs: Vec<(&str, Value)>) -> Result<FileBag, symfony_http_foundation::exception::Error> {
+fn bag(
+    pairs: Vec<(&str, Value)>,
+) -> Result<FileBag, php2rs_rustfony_http_foundation::exception::Error> {
     let Value::Array(parameters) = array(pairs) else {
         unreachable!()
     };

@@ -11,18 +11,20 @@
 
 use std::sync::{Arc, LazyLock, Once};
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::compare::loose_equals;
-use php_value::constants::Registry;
-use php_value::object::{ArrayIterator, ArrayObject, EnumCase, GenericObject, StdClass};
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::spl::SplObjectStorage;
-use php_value::value::{Object, new_object, same_object};
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{
+    ArrayIterator, ArrayObject, EnumCase, GenericObject, StdClass,
+};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::spl::SplObjectStorage;
+use php2rs_compatibility_tools::value::value::{Object, new_object, same_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_var_exporter::throwable::Throwable;
+use php2rs_rustfony_var_exporter::{DeepCloner, Exception};
 use rstest::rstest;
-use symfony_var_exporter::throwable::Throwable;
-use symfony_var_exporter::{DeepCloner, Exception};
 
 use crate::user_class::{UserClass, UserObject, Visibility};
 

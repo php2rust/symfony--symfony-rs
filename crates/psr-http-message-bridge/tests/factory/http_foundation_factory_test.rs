@@ -11,8 +11,11 @@ use std::sync::Arc;
 use std::{env, fs};
 
 use nyholm_psr7::Psr17Factory;
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_psr_http_message_bridge::{
+    HttpFoundationFactory, HttpFoundationFactoryInterface,
+};
 use psr_http_factory::{
     ServerRequestFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriArg,
 };
@@ -27,7 +30,6 @@ use symfony_http_foundation::php::{
     UPLOAD_ERR_PARTIAL, set_globals, with_output,
 };
 use symfony_http_foundation::request::{ContentValue, Request};
-use symfony_psr_http_message_bridge::{HttpFoundationFactory, HttpFoundationFactoryInterface};
 
 use crate::fixtures::{Response, ServerRequest, Stream, UploadedFile, Uri};
 use crate::support::{TempFile, at, nested, strings};

@@ -24,7 +24,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
@@ -1360,7 +1360,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 mod collector {
     use std::sync::Arc;
 
-    use php_value::{Thrown, Value};
+    use php2rs_compatibility_tools::value::{Thrown, Value};
     use symfony_dependency_injection::class_metadata::ClassRegistry;
     use symfony_http_kernel::profiler::collector::collector;
     use symfony_http_kernel::profiler::services::{

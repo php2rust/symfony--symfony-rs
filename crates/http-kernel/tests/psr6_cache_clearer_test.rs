@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/http-kernel Tests/CacheClearer/Psr6CacheClearerTest.php
 
-use php_value::{Value, php_array};
-use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_http_kernel::cache_clearer::Psr6CacheClearer;
 
 use crate::method_mock::{MethodMock, once};
 

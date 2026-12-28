@@ -61,8 +61,8 @@ pub(crate) fn hashed_key(key: &crate::key::Key) -> i64 {
 }
 
 /// `$value > 0` for the `count(*)` the database gives.
-pub(crate) fn greater_than_zero(value: &php_value::Value) -> bool {
-    use php_value::Value;
+pub(crate) fn greater_than_zero(value: &php2rs_compatibility_tools::value::Value) -> bool {
+    use php2rs_compatibility_tools::value::Value;
     match value {
         Value::Int(i) => *i > 0,
         Value::Float(f) => *f > 0.0,
@@ -97,12 +97,12 @@ pub(crate) fn finish(acquired: Result<bool>, cleanup: impl FnOnce() -> Result<()
 ///
 /// `LockConflictedException` for 0, `LockAcquiringException` for `null`
 /// and any other result.
-pub(crate) fn mysql_lock_result(result: &php_value::Value) -> Result<()> {
+pub(crate) fn mysql_lock_result(result: &php2rs_compatibility_tools::value::Value) -> Result<()> {
     use crate::exception::{Exception, ExceptionClass};
-    let result = if matches!(result, php_value::Value::Null) {
+    let result = if matches!(result, php2rs_compatibility_tools::value::Value::Null) {
         None
     } else {
-        Some(php_value::ops::to_int(result))
+        Some(php2rs_compatibility_tools::value::ops::to_int(result))
     };
     match result {
         Some(1 | -1) => Ok(()),

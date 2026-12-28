@@ -11,11 +11,13 @@
 
 use std::fmt::Write as _;
 
-use php_value::net;
-use php_value::vectors::{Error, base64};
+use php2rs_compatibility_tools::value::net;
+use php2rs_compatibility_tools::value::vectors::{Error, base64};
+use php2rs_rustfony_http_foundation::exception::Error as PhpError;
+use php2rs_rustfony_http_foundation::ip_utils::{
+    anonymize, check_ip, check_ip4, check_ip6, is_private_ip,
+};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::exception::Error as PhpError;
-use symfony_http_foundation::ip_utils::{anonymize, check_ip, check_ip4, check_ip6, is_private_ip};
 
 fn data() -> Result<Json, Error> {
     Ok(serde_json::from_str(include_str!("data/ip_utils.json"))?)

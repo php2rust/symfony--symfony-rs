@@ -12,10 +12,12 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock, Weak};
 
-use php_value::Value;
-use symfony_config::file_locator::{FileLocatorInterface, Located};
-use symfony_config::loader::{FileLoader, Loader, LoaderInterface, LoaderResolverInterface};
-use symfony_config::{Class, Error};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_config::file_locator::{FileLocatorInterface, Located};
+use php2rs_rustfony_config::loader::{
+    FileLoader, Loader, LoaderInterface, LoaderResolverInterface,
+};
+use php2rs_rustfony_config::{Class, Error};
 
 type Call = (Value, Option<Vec<u8>>);
 

@@ -11,9 +11,9 @@
 //!
 //! Upstream: symfony/http-kernel Fragment/FragmentUriGenerator.php Fragment/FragmentUriGeneratorInterface.php
 
-use php_value::date_interval::DateInterval;
-use php_value::url::http_build_query;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::url::http_build_query;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_clock::Clock;
 use symfony_clock::php::DateTimeImmutable;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -278,7 +278,7 @@ impl FragmentUriGeneratorObject {
     }
 }
 
-impl php_value::PhpObject for FragmentUriGeneratorObject {
+impl php2rs_compatibility_tools::value::PhpObject for FragmentUriGeneratorObject {
     fn class(&self) -> &str {
         FRAGMENT_URI_GENERATOR
     }
@@ -303,7 +303,7 @@ impl php_value::PhpObject for FragmentUriGeneratorObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         if !name.eq_ignore_ascii_case("generate") {
             return None;
         }

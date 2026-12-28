@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireLocator.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autowire::with_value;
 use super::autowire_iterator::{legacy_signature, tagged, tagged_legacy};

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/options-resolver Tests/Debug/OptionsResolverIntrospectorTest.php
 
-use php_value::Value;
-use symfony_options_resolver::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_options_resolver::{
     AllowedValue, Class, DefaultValue, DeprecationMessage, Error, NestedClosure, OptionClosure,
     OptionsResolver, OptionsResolverIntrospector,
 };
@@ -164,7 +164,7 @@ fn testGetAllowedTypesThrowsOnNotDefinedOption() {
 fn testGetAllowedValues() -> TestResult {
     let resolver = OptionsResolver::new();
     resolver.set_defined("foo")?;
-    let allowed_values = php_value::php_array!["bar", "baz"];
+    let allowed_values = php2rs_compatibility_tools::value::php_array!["bar", "baz"];
     resolver.set_allowed_values("foo", allowed_values.clone())?;
 
     let debug = OptionsResolverIntrospector::new(&resolver);

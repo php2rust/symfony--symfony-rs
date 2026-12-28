@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::Result;
-use symfony_messenger::transport::receiver::ReceiverInterface;
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::serialization::SerializerInterface;
-use symfony_messenger::transport::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::Result;
+use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::serialization::SerializerInterface;
+use php2rs_rustfony_messenger::transport::{
     Transport, TransportFactory, TransportFactoryInterface, TransportInterface,
 };
 

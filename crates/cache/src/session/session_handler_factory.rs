@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 use symfony_http_foundation::session::storage::handler::{
     SessionHandlerInterface, Ttl, session_handler_factory as base,
@@ -87,10 +87,12 @@ fn prefix_and_ttl(options: &PhpArray) -> PhpArray {
 /// `$options` after `parse_str()` of the DSN's query: the query's keys
 /// win.
 fn options_with_query(dsn: &str, options: &PhpArray) -> PhpArray {
-    let Some(url) = php_value::url::parse_url(dsn.as_bytes()) else {
+    let Some(url) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
         return options.clone();
     };
-    let mut merged = php_value::vars::parse_str(url.query.as_deref().unwrap_or_default());
+    let mut merged = php2rs_compatibility_tools::value::vars::parse_str(
+        url.query.as_deref().unwrap_or_default(),
+    );
     for (key, value) in options.iter() {
         if !merged.contains_key(key) {
             merged.insert(key.clone(), value.clone());

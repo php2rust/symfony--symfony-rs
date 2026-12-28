@@ -5,12 +5,12 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::manager_registry::{ManagerContainer, ManagerRegistry};
+use php2rs_rustfony_doctrine_bridge::validator::DoctrineInitializer;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_persistence::{ManagerRegistryState, Service};
-use symfony_doctrine_bridge::manager_registry::{ManagerContainer, ManagerRegistry};
-use symfony_doctrine_bridge::validator::DoctrineInitializer;
 use symfony_type_info::class_table;
 use symfony_validator::Error;
 use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};

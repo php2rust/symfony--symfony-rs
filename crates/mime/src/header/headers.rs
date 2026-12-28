@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mime Header/Headers.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use super::{
     DateHeader, Header, HeaderBody, IdentificationHeader, MailboxHeader, MailboxListHeader,

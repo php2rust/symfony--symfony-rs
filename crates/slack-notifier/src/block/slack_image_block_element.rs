@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier Block/SlackImageBlockElement.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::{SlackBlockElementInterface, image_object, options_to_array};
 

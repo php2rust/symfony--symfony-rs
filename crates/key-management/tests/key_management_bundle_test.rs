@@ -10,7 +10,18 @@ use std::sync::Arc;
 
 use crypto_box::aead::OsRng;
 use crypto_box::{PublicKey, SecretKey};
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_key_management::bundle::KeyManagementBundle;
+use php2rs_rustfony_key_management::container::KmsLocator;
+use php2rs_rustfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
+use php2rs_rustfony_key_management::dependency_injection::KeyManagementPass;
+use php2rs_rustfony_key_management::dependency_injection::services::{
+    ENCRYPTER_INTERFACE, ENVELOPE_ENCRYPTER_INTERFACE, envelope_encrypter_of, kms_of,
+    store_source_of,
+};
+use php2rs_rustfony_key_management::envelope_encrypter::EnvelopeCrypter;
+use php2rs_rustfony_key_management::exception::{INVALID_ARGUMENT, LOGIC};
+use php2rs_rustfony_key_management::{DataKeyStoreInterface as _, KmsInterface, StoredDataKey};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::{
     Connection, Exception, ParameterType, ParameterTypes, WrapperParameterType,
@@ -32,17 +43,6 @@ use symfony_doctrine_orm_key_management::dependency_injection::{
 use symfony_flysystem_key_management::dependency_injection::RegisterFlysystemStoragesPass;
 use symfony_http_kernel::data_collector::LateDataCollectorInterface as _;
 use symfony_http_kernel::profiler::services::collector_of;
-use symfony_key_management::bundle::KeyManagementBundle;
-use symfony_key_management::container::KmsLocator;
-use symfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
-use symfony_key_management::dependency_injection::KeyManagementPass;
-use symfony_key_management::dependency_injection::services::{
-    ENCRYPTER_INTERFACE, ENVELOPE_ENCRYPTER_INTERFACE, envelope_encrypter_of, kms_of,
-    store_source_of,
-};
-use symfony_key_management::envelope_encrypter::EnvelopeCrypter;
-use symfony_key_management::exception::{INVALID_ARGUMENT, LOGIC};
-use symfony_key_management::{DataKeyStoreInterface as _, KmsInterface, StoredDataKey};
 
 use crate::services::{CONNECTION, DRIVER_MANAGER, connection_of, encoded, item, key, registry};
 
@@ -132,7 +132,7 @@ fn configure(container: &ContainerConfigurator, env: &str, debug: bool) -> Resul
     }
     if ["service", "env_service"].contains(&env) {
         // `str_replace('%', '%%', random_bytes(32))`
-        let secret = symfony_key_management::crypto::random_bytes(32).unwrap();
+        let secret = php2rs_rustfony_key_management::crypto::random_bytes(32).unwrap();
         let secret: Vec<u8> = secret
             .into_iter()
             .flat_map(|byte| std::iter::repeat_n(byte, if byte == b'%' { 2 } else { 1 }))
@@ -424,7 +424,10 @@ fn testAnUnrelatedClientCannotSupplyAStoredDataKey(#[case] operation: &str) {
         _ => store.current(b"user.email"),
     };
     let e = refused.map(drop).unwrap_err();
-    assert!(symfony_key_management::exception::is_a(&e, LOGIC), "{e:?}");
+    assert!(
+        php2rs_rustfony_key_management::exception::is_a(&e, LOGIC),
+        "{e:?}"
+    );
 }
 
 #[test]

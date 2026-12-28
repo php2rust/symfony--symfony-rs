@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ChoiceTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::choice::Choice;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::choice::Choice;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

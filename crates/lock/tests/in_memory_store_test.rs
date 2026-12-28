@@ -1,6 +1,6 @@
 //! Upstream: symfony/lock Tests/Store/InMemoryStoreTest.php
 
-use symfony_lock::store::InMemoryStore;
+use php2rs_rustfony_lock::store::InMemoryStore;
 
 use crate::{
     abstract_store_test_case as base, fresh_key_test_trait as fresh,

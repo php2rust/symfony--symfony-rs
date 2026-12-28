@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/ldap Tests/EntryTest.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_ldap::Entry;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_ldap::Entry;
 
 #[test]
 fn testCaseSensitiveAttributeAccessors() {

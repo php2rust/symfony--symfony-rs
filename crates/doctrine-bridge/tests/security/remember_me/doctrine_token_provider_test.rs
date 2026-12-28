@@ -13,12 +13,12 @@ use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::security::remember_me::DoctrineTokenProvider;
 use php2rust_doctrine_dbal::{DriverManager, ParameterTypes};
 use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
-use symfony_doctrine_bridge::security::remember_me::DoctrineTokenProvider;
 use symfony_security_core::authentication::remember_me::{
     PersistentToken, PersistentTokenInterface, TokenProviderInterface, TokenVerifierInterface,
 };
@@ -54,7 +54,7 @@ fn date(text: &str) -> DateTimeImmutable {
             now.timezone(),
         );
     }
-    php_value::date_create::date_create(text.as_bytes(), None)
+    php2rs_compatibility_tools::value::date_create::date_create(text.as_bytes(), None)
         .unwrap()
         .unwrap()
 }
@@ -72,7 +72,7 @@ fn random_bytes(length: usize) -> Vec<u8> {
 }
 
 fn base64_encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
 }
 
 /// `strtr(base64_encode(random_bytes(33)), '+/=', '-_~')`: the series

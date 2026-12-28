@@ -24,11 +24,11 @@
 //! `scripts/linux-test.sh -p symfony-translation`.
 #![cfg(unix)]
 
-use php_dom::{LoadOptions, libxml_use_internal_errors, load_xml};
-use php_value::vectors::{base64, decode};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::dom::{LoadOptions, libxml_use_internal_errors, load_xml};
+use php2rs_compatibility_tools::value::vectors::{base64, decode};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::{Error, LoaderInterface, Previous, XliffFileLoader, XliffUtils};
 use serde_json::Value as Json;
-use symfony_translation::{Error, LoaderInterface, Previous, XliffFileLoader, XliffUtils};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -127,7 +127,7 @@ fn recorded_xliff() -> Result<(), BoxError> {
     // PHP's realpath(), as FileResource computes it (no `\\?\` prefix,
     // `/` separators on Windows)
     let real_base = symfony_finder::fs::realpath(&base).ok_or("realpath")?;
-    let cwd = php2rust_test_support::CurrentDir::enter(&dir)?;
+    let cwd = php2rs_compatibility_tools::test_support::CurrentDir::enter(&dir)?;
 
     let mut failures = Vec::new();
     let mut known = 0;

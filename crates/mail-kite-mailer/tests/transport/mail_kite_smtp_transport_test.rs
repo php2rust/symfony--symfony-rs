@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mail-kite-mailer Tests/Transport/MailKiteSmtpTransportTest.php
 
+use php2rs_rustfony_mail_kite_mailer::transport::MailKiteSmtpTransport;
 use rstest::rstest;
-use symfony_mail_kite_mailer::transport::MailKiteSmtpTransport;
 
 #[rstest]
 #[case::starttls(

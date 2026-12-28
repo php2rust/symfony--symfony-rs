@@ -13,9 +13,11 @@ use common::cache::{
 };
 use common::fs::{filemtime, os, text, time, touch, unlink};
 use common::{TestResult, expect_exception};
-use php_value::clock;
-use symfony_config::resource::{FileResource, ResourceInterface, SelfCheckingResourceChecker};
-use symfony_config::{
+use php2rs_compatibility_tools::value::clock;
+use php2rs_rustfony_config::resource::{
+    FileResource, ResourceInterface, SelfCheckingResourceChecker,
+};
+use php2rs_rustfony_config::{
     Class, ConfigCacheInterface, Error, ResourceCheckerConfigCache, ResourceCheckerInterface,
 };
 
@@ -180,7 +182,10 @@ fn testCacheWithCustomMetaFile() -> TestResult {
     json_file.extend_from_slice(b".json");
     assert_eq!(
         text(&read(&json_file)),
-        expected_json(symfony_config::resource::file_resource::CLASS, &file)
+        expected_json(
+            php2rs_rustfony_config::resource::file_resource::CLASS,
+            &file
+        )
     );
     Ok(())
 }

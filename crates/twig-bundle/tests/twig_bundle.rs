@@ -3,14 +3,14 @@
 //!
 //! Upstream: none
 
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::kernel::BundleInterface;
-use symfony_twig_bundle::TwigBundle;
-use symfony_twig_bundle::dependency_injection::compiler::{
+use php2rs_rustfony_twig_bundle::TwigBundle;
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::{
     AttributeExtensionPass, ExtensionPass, LazyExtensionPass, RuntimeLoaderPass, SafeClassPass,
     TwigEnvironmentPass, TwigLoaderPass,
 };
-use symfony_twig_bundle::dependency_injection::twig_extension;
+use php2rs_rustfony_twig_bundle::dependency_injection::twig_extension;
+use symfony_dependency_injection::ContainerBuilder;
+use symfony_dependency_injection::kernel::BundleInterface;
 
 fn classes(passes: &[symfony_dependency_injection::compiler::Pass]) -> Vec<String> {
     passes

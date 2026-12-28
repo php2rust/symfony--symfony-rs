@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/security-core Tests/Dumper/MermaidDumperTest.php
 
+use php2rs_rustfony_security_core::dumper::{MermaidDirection, MermaidDumper};
+use php2rs_rustfony_security_core::role::RoleHierarchy;
 use rstest::rstest;
-use symfony_security_core::dumper::{MermaidDirection, MermaidDumper};
-use symfony_security_core::role::RoleHierarchy;
 
 /// `new RoleHierarchy($hierarchy)`.
 fn hierarchy(roles: &[(&str, &[&str])]) -> RoleHierarchy {

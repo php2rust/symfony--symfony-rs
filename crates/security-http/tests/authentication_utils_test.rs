@@ -4,7 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, Value, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticationUtils;
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::session::Session;
@@ -13,8 +15,6 @@ use symfony_http_foundation::session::storage::mock_array_session_storage::MockA
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 use symfony_security_core::exception_object::ExceptionObject;
-use symfony_security_http::authentication::AuthenticationUtils;
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 use crate::common::mock_session;
 

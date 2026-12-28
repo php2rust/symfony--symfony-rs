@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use rstest::{fixture, rstest};
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_notifier::transport::{
+use php2rs_rustfony_notifier::transport::{
     Dsn, NullTransport, NullTransportFactory, TransportFactoryInterface,
 };
+use rstest::{fixture, rstest};
+use symfony_event_dispatcher::EventDispatcher;
 
 #[fixture]
 fn null_transport_factory() -> NullTransportFactory {

@@ -53,7 +53,7 @@ impl RefreshedUserCheckerListener {
         let token = event.get_token();
         // when impersonating, mirror SwitchUserListener, which only runs the
         // post-auth checks
-        let is_impersonating = (&**token as &dyn php_value::PhpObject)
+        let is_impersonating = (&**token as &dyn php2rs_compatibility_tools::value::PhpObject)
             .downcast_ref::<SwitchUserToken>()
             .is_some();
         if !is_impersonating {

@@ -6,8 +6,6 @@
 //!
 //! Upstream: symfony/console Terminal/Image/ITerm2Protocol.php
 
-use php2rs_compatibility_tools::value as php_value;
-
 use super::image_protocol_interface::{Decoded, ImageProtocolInterface, detect_image_format, find};
 
 /// `ITerm2Protocol`.
@@ -47,7 +45,8 @@ impl ImageProtocolInterface for ITerm2Protocol {
 
         let payload = &content[colon_pos + 1..];
 
-        let Some(decoded_data) = php_value::base64::decode_strict(payload) else {
+        let Some(decoded_data) = php2rs_compatibility_tools::value::base64::decode_strict(payload)
+        else {
             return Decoded::default();
         };
 
@@ -68,7 +67,7 @@ impl ImageProtocolInterface for ITerm2Protocol {
 
         arguments.push("preserveAspectRatio=1".to_owned());
         let argument_string = arguments.join(";");
-        let payload = php_value::base64::encode(image_data);
+        let payload = php2rs_compatibility_tools::value::base64::encode(image_data);
 
         let mut result = Self::OSC_START.to_vec();
         result.extend_from_slice(argument_string.as_bytes());

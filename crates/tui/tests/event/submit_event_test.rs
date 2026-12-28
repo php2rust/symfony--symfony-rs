@@ -1,8 +1,8 @@
 //! Upstream: symfony/tui Tests/Event/SubmitEventTest.php
 
+use php2rs_rustfony_tui::event::SubmitEvent;
+use php2rs_rustfony_tui::widget::TextWidget;
 use rstest::rstest;
-use symfony_tui::event::SubmitEvent;
-use symfony_tui::widget::TextWidget;
 
 #[rstest]
 #[case::empty_string(b"", true)]

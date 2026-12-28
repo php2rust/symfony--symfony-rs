@@ -13,8 +13,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::exception::{Error, Result};
 use crate::php;

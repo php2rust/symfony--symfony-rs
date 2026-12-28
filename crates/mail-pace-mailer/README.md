@@ -2,7 +2,7 @@
 
 Port of [symfony/mail-pace-mailer](https://github.com/symfony/mail-pace-mailer)
 (pin in `parity/packages.tsv`): the MailPace transports of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailpace+api://KEY@default

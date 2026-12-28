@@ -22,8 +22,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use blake2::Blake2bMac;
 use blake2::digest::consts::U32;
 use blake2::digest::{KeyInit as _, Mac as _};
-use php_value::PhpString;
-use php_value::url::bin2hex;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::url::bin2hex;
 use zeroize::Zeroizing;
 
 pub use self::projection::{Email, EmailDomain, Verbatim};

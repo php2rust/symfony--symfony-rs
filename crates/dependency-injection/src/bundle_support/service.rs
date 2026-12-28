@@ -4,8 +4,8 @@
 
 use std::fmt;
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::class_metadata::{ClassMetadata, ClassRegistry};
 use crate::exception::{Error, ErrorKind, Result};
@@ -85,11 +85,12 @@ impl<T: Send + Sync + 'static> PhpObject for Service<T> {
     fn deep_clone(
         &self,
         _: &mut DeepCloner,
-    ) -> std::result::Result<php_value::value::Object, NotInstantiable> {
+    ) -> std::result::Result<php2rs_compatibility_tools::value::value::Object, NotInstantiable>
+    {
         let Some(clone) = self.clone else {
             return Err(NotInstantiable::of_type(&self.class));
         };
-        Ok(php_value::value::new_object(Self {
+        Ok(php2rs_compatibility_tools::value::value::new_object(Self {
             class: self.class.clone(),
             interfaces: self.interfaces,
             methods: self.methods,

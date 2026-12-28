@@ -10,8 +10,8 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::object::EnumCase;
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::mapping::factory::ClassMetadataFactoryInterface;
 use crate::normalizer::property_normalizer::{get_value, reflection_class, stored_value};

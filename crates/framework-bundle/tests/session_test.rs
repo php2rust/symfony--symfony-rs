@@ -12,15 +12,15 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use php2rs_rustfony_framework_bundle::test::SharedClient;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_dom_crawler::crawler::Crawler;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
-use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::php_session::{self, Status};
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::program;

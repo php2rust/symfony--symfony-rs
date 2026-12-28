@@ -8,8 +8,8 @@ recorded behaviour, on `php-value` and `php-pcre`. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php_value::{PhpArray, Value};
-use symfony_expression_language::ExpressionLanguage;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_expression_language::ExpressionLanguage;
 
 let language = ExpressionLanguage::new();
 let mut values = PhpArray::new();
@@ -70,7 +70,7 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
   `PhpObject::methods()`. Array access works on `ArrayObject` and on
   objects with `PhpObject::offset_get()` (`\ArrayAccess`).
   Other objects have properties only.
-- `constant()` and `enum()` read a `php_value::constants::Registry`.
+- `constant()` and `enum()` read a `php2rs_compatibility_tools::value::constants::Registry`.
   `ExpressionLanguage::new()` has PHP's core constants. `PHP_VERSION` is
   not one of them; `with_constants()` takes a registry with the
   application's constants and enums. A class constant of a class that is

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/UnwrappingDenormalizer.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
 
 use super::object_normalizer::{SharedPropertyAccessor, default_property_accessor};
@@ -71,7 +71,8 @@ impl DenormalizerInterface for UnwrappingDenormalizer {
 
         let mut data = data;
         if property_path.is_truthy() {
-            let path = php_value::ops::to_string(&property_path).map_err(Error::php)?;
+            let path = php2rs_compatibility_tools::value::ops::to_string(&property_path)
+                .map_err(Error::php)?;
             let path = path.to_string_lossy();
             if !self
                 .property_accessor

@@ -13,12 +13,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::definition::Definition;
+use php2rs_rustfony_dependency_injection::exception::ErrorKind;
+use php2rs_rustfony_dependency_injection::lazy_proxy::{
+    DumperInterface, LazyServiceDumper, ProxyKind,
+};
 use rstest::{fixture, rstest};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::definition::Definition;
-use symfony_dependency_injection::exception::ErrorKind;
-use symfony_dependency_injection::lazy_proxy::{DumperInterface, LazyServiceDumper, ProxyKind};
 
 const CONTAINER_INTERFACE: &str = "Psr\\Container\\ContainerInterface";
 const TEST_CONTAINER: &str =

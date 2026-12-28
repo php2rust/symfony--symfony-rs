@@ -2,7 +2,7 @@
 
 Port of [symfony/mailchimp-mailer](https://github.com/symfony/mailchimp-mailer)
 (pin in `parity/packages.tsv`): the Mandrill (Mailchimp Transactional)
-transports and webhook of `symfony-mailer`.
+transports and webhook of `php2rs-rustfony-mailer`.
 
 ```text
 mandrill+api://KEY@default

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/DateIntervalNormalizerTest.php
 
-use php_value::date_interval::DateInterval;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::normalizer::date_interval_normalizer::FORMAT_KEY;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::date_interval_normalizer::FORMAT_KEY;
+use php2rs_rustfony_serializer::normalizer::{
     DateIntervalNormalizer, DenormalizerInterface, NormalizerInterface,
 };
 
@@ -231,7 +231,7 @@ fn testDenormalizeIntervalWithBothWeeksAndDays() {
     );
 }
 
-fn denormalize_error(data: Value, context: &PhpArray) -> symfony_serializer::Error {
+fn denormalize_error(data: Value, context: &PhpArray) -> php2rs_rustfony_serializer::Error {
     DateIntervalNormalizer::default()
         .denormalize(data, "DateInterval", None, context)
         .unwrap_err()

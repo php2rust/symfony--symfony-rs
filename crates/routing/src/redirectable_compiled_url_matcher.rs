@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/routing Matcher/RedirectableCompiledUrlMatcher.php
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::request::Request;
 
 use crate::compiled_url_matcher::{CompiledRoutes, CompiledUrlMatcher};

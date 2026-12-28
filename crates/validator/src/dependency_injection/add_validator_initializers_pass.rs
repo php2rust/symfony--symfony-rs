@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator DependencyInjection/AddValidatorInitializersPass.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 

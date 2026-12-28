@@ -2,7 +2,7 @@
 
 Port of [symfony/yunpian-notifier](https://github.com/symfony/yunpian-notifier)
 (pin in `parity/packages.tsv`): the [Yunpian](https://www.yunpian.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 yunpian://APIKEY@default

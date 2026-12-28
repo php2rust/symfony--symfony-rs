@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/key-management Tests/Base64UrlSafeTest.php
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_key_management::base64_url_safe::{decode, encode};
 use rstest::rstest;
-use symfony_key_management::base64_url_safe::{decode, encode};
 
 use crate::support::random;
 

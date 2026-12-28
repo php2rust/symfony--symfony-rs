@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_type_info::Type;
 
 #[cfg(feature = "config")]
@@ -138,12 +138,12 @@ impl StreamerDumper {
             }
             return result.map(drop).map_err(|e| config_error(&e));
         }
-        let dir = php_value::path::to_path(&self.cache_dir)
+        let dir = php2rs_compatibility_tools::value::path::to_path(&self.cache_dir)
             .ok_or_else(|| io_error(&self.cache_dir, &std::io::Error::other("invalid path")))?;
         if !dir.exists() {
             std::fs::create_dir_all(&dir).map_err(|e| io_error(&self.cache_dir, &e))?;
         }
-        let file = php_value::path::to_path(path)
+        let file = php2rs_compatibility_tools::value::path::to_path(path)
             .ok_or_else(|| io_error(path, &std::io::Error::other("invalid path")))?;
         if !file.exists() {
             let content = generate_content()?;
@@ -207,7 +207,7 @@ impl StreamerDumper {
             class_names.push(class_name.to_owned());
             let properties = self.property_metadata_loader.load(
                 class_name,
-                &php_value::PhpArray::new(),
+                &php2rs_compatibility_tools::value::PhpArray::new(),
                 context,
             )?;
             for (_, property) in properties.iter() {
@@ -271,9 +271,13 @@ fn reflected_class(
 pub(crate) fn default_dir(name: &str) -> Vec<u8> {
     let installation = std::env::current_exe()
         .ok()
-        .and_then(|program| program.parent().map(php_value::path::from_path))
+        .and_then(|program| {
+            program
+                .parent()
+                .map(php2rs_compatibility_tools::value::path::from_path)
+        })
         .unwrap_or_else(|| env!("CARGO_MANIFEST_DIR").as_bytes().to_vec());
-    let mut dir = php_value::path::from_path(&std::env::temp_dir());
+    let mut dir = php2rs_compatibility_tools::value::path::from_path(&std::env::temp_dir());
     dir.extend_from_slice(b"/json_streamer_");
     dir.extend_from_slice(crate::write::stream_writer_generator::xxh128(&installation).as_bytes());
     dir.push(b'/');

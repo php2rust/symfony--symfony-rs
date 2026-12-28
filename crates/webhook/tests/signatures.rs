@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use php2rs_rustfony_webhook::hash::{hash_hmac, hash_hmac_binary};
 use symfony_clock::{MockClock, SharedClock};
-use symfony_webhook::hash::{hash_hmac, hash_hmac_binary};
 
 /// `new MockClock('@'.$now)`.
 #[expect(

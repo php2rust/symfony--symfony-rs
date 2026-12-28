@@ -4,15 +4,15 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveInvalidReferencesPassTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, ResolveInvalidReferencesPass, ResolveLazyProxyPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
 fn process(container: &mut ContainerBuilder) {
     let mut pass = ResolveInvalidReferencesPass::new();

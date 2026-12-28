@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use php_value::url::rawurldecode;
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

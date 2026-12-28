@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/workflow Transition.php
 
-use php_value::Value;
-use php_value::object::is_instance;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::is_instance;
 
 use crate::arc::Arc;
 use crate::exception::{Class, Error, Result};

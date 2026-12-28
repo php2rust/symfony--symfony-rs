@@ -2,7 +2,7 @@
 
 Port of [symfony/termii-notifier](https://github.com/symfony/termii-notifier)
 (pin in `parity/packages.tsv`): the [Termii](https://termii.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 termii://API_KEY@default?from=FROM&channel=CHANNEL

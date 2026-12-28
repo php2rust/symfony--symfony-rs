@@ -1,0 +1,25 @@
+[package]
+name = "symfony-doctrine-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-doctrine-bridge; use that crate instead"
+
+[features]
+cache = ["php2rs-rustfony-doctrine-bridge/cache"]
+lock = ["php2rs-rustfony-doctrine-bridge/lock"]
+session = ["php2rs-rustfony-doctrine-bridge/session"]
+console = ["php2rs-rustfony-doctrine-bridge/console"]
+messenger = ["php2rs-rustfony-doctrine-bridge/messenger"]
+doctrine-messenger = ["php2rs-rustfony-doctrine-bridge/doctrine-messenger"]
+object-mapper = ["php2rs-rustfony-doctrine-bridge/object-mapper"]
+serializer = ["php2rs-rustfony-doctrine-bridge/serializer"]
+security = ["php2rs-rustfony-doctrine-bridge/security"]
+security-bundle = ["php2rs-rustfony-doctrine-bridge/security-bundle"]
+
+[dependencies]
+php2rs-rustfony-doctrine-bridge = { path = "../../crates/doctrine-bridge" }
+
+[lints]
+workspace = true

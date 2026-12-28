@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Attribute/FormField.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::{options_argument, string_argument};
 

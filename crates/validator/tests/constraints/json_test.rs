@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/JsonTest.php
 
-use symfony_validator::constraints::json::Json;
+use php2rs_rustfony_validator::constraints::json::Json;
 
 use crate::common::message_constraint_attributes;
 

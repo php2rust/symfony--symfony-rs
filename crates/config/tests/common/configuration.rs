@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_config::definition::CustomNode as CustomNodeClass;
-use symfony_config::definition::builder::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_config::definition::CustomNode as CustomNodeClass;
+use php2rs_rustfony_config::definition::builder::{
     CustomDefinition, NodeClass, NodeDefinition, TreeBuilder,
 };
-use symfony_config::{ConfigurationInterface, Error, Node};
+use php2rs_rustfony_config::{ConfigurationInterface, Error, Node};
 
 use super::{case, enums, fixture};
 
@@ -44,22 +44,22 @@ impl CustomNodeClass for CustomNode {
     fn merge_values(&self, _node: &Node, left: Value, right: Value) -> Result<Value, Error> {
         let (Value::Array(left), Value::Array(right)) = (left, right) else {
             return Err(Error::new(
-                symfony_config::Class::TypeError,
+                php2rs_rustfony_config::Class::TypeError,
                 "array_merge(): Argument must be of type array",
             ));
         };
         let mut merged = PhpArray::new();
         for (k, v) in left.iter().chain(right.iter()) {
             match k {
-                php_value::Key::Int(_) => {
+                php2rs_compatibility_tools::value::Key::Int(_) => {
                     if merged.push(v.clone()).is_err() {
                         return Err(Error::new(
-                            symfony_config::Class::Error,
+                            php2rs_rustfony_config::Class::Error,
                             "Cannot add element to the array as the next element is already occupied",
                         ));
                     }
                 }
-                k @ php_value::Key::Str(_) => {
+                k @ php2rs_compatibility_tools::value::Key::Str(_) => {
                     merged.insert(k.clone(), v.clone());
                 }
             }
@@ -161,7 +161,7 @@ impl ConfigurationInterface for ExampleConfiguration {
             .set_deprecated(
                 "vendor/package",
                 "1.1",
-                symfony_config::definition::DEFAULT_DEPRECATION_MESSAGE,
+                php2rs_rustfony_config::definition::DEFAULT_DEPRECATION_MESSAGE,
             )
             .end()
             .scalar_node("scalar_deprecated_with_message")?

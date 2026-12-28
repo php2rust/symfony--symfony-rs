@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use common::{TestResult, fixture};
-use symfony_mime::{Error, MimeTypeGuesser, MimeTypes, Result};
+use php2rs_rustfony_mime::{Error, MimeTypeGuesser, MimeTypes, Result};
 
 use crate::common;
 
@@ -74,7 +74,7 @@ impl MimeTypeGuesser for Unsupported {
 
     fn guess_mime_type(&self, _path: &[u8]) -> Result<Option<String>> {
         Err(Error::new(
-            symfony_mime::Class::Runtime,
+            php2rs_rustfony_mime::Class::Runtime,
             "Should never be called.",
         ))
     }

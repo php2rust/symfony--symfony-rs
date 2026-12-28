@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterDatePointTypePass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterDatePointTypePass;
 
 const DATE_POINT: &str = "Symfony\\Component\\Clock\\DatePoint";
 const DEFAULT_TYPED_FIELD_MAPPER: &str = "Doctrine\\ORM\\Mapping\\DefaultTypedFieldMapper";

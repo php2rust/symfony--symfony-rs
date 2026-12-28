@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/mime Tests/MessageConverterTest.php
 
-use symfony_mime::part::{Body, DataPart};
-use symfony_mime::{Email, Message, MessageConverter};
+use php2rs_rustfony_mime::part::{Body, DataPart};
+use php2rs_rustfony_mime::{Email, Message, MessageConverter};
 
 use crate::common::{assert_matches_format, fixture};
 

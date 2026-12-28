@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/amazon-sns-notifier Tests/AmazonSnsOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_amazon_sns_notifier::AmazonSnsOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_amazon_sns_notifier::AmazonSnsOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint::Constraint;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint::Constraint;
 
 /// A constraint as a shared reference.
 pub fn shared(constraint: impl Constraint) -> ConstraintRef {
@@ -21,8 +21,10 @@ pub fn std_class() -> Value {
 
 /// `new \DateTimeImmutable()`.
 pub fn now() -> Value {
-    php_value::datetime::DateTimeImmutable::now(php_value::datetime::date_default_timezone_get())
-        .object()
+    php2rs_compatibility_tools::value::datetime::DateTimeImmutable::now(
+        php2rs_compatibility_tools::value::datetime::date_default_timezone_get(),
+    )
+    .object()
 }
 
 /// `[]`.
@@ -43,13 +45,15 @@ pub const CONSTRAINTS_TESTS: &str = "Symfony\\Component\\Validator\\Tests\\Const
     clippy::expect_used,
     reason = "a load that fails or loads nothing fails the test"
 )]
-pub fn load_attributes(class: &str) -> symfony_validator::mapping::class_metadata::ClassMetadata {
-    use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
+pub fn load_attributes(
+    class: &str,
+) -> php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata {
+    use php2rs_rustfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
 
     crate::class_def::declare_fixtures();
-    let mut metadata = symfony_validator::mapping::class_metadata::ClassMetadata::new(&format!(
-        "{CONSTRAINTS_TESTS}{class}"
-    ));
+    let mut metadata = php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata::new(
+        &format!("{CONSTRAINTS_TESTS}{class}"),
+    );
     assert!(
         AttributeLoader::default()
             .load_class_metadata(&mut metadata)
@@ -65,10 +69,10 @@ pub fn load_attributes(class: &str) -> symfony_validator::mapping::class_metadat
     reason = "a missing or other constraint fails the test"
 )]
 pub fn property_constraint<T: Constraint + Clone>(
-    metadata: &symfony_validator::mapping::class_metadata::ClassMetadata,
+    metadata: &php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata,
     property: &str,
 ) -> T {
-    use symfony_validator::mapping::MetadataInterface;
+    use php2rs_rustfony_validator::mapping::MetadataInterface;
 
     let members = metadata.get_property_metadata(property);
     let member = members.first().expect("the property's metadata");
@@ -83,10 +87,10 @@ pub fn property_constraint<T: Constraint + Clone>(
 /// `[$constraint] = $metadata->getPropertyMetadata($property)[0]->getConstraints();`
 #[expect(clippy::expect_used, reason = "a missing constraint fails the test")]
 pub fn first_constraint(
-    metadata: &symfony_validator::mapping::class_metadata::ClassMetadata,
+    metadata: &php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata,
     property: &str,
 ) -> ConstraintRef {
-    use symfony_validator::mapping::MetadataInterface;
+    use php2rs_rustfony_validator::mapping::MetadataInterface;
 
     let members = metadata.get_property_metadata(property);
     let constraints = members

@@ -17,7 +17,7 @@ use php_dumper_fixture::scenarios::{
     lazy_closure_never_return_type, lazy_closure_static_in_nullable_or_union,
     lazy_closure_static_method,
 };
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{Container, ContainerBuilder, Error, InvalidBehavior, Result};

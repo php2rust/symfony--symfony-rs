@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/http-client HttpClientBundle.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::definition::DefinitionConfigurator;
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, NodeBuilder};
 use symfony_config::{Class, Error};
@@ -114,9 +114,9 @@ fn strtoupper(v: &Value) -> Result<Value, Error> {
         }
         other => text(other),
     };
-    Ok(Value::from(php_value::PhpString::from(
-        bytes.to_ascii_uppercase(),
-    )))
+    Ok(Value::from(
+        php2rs_compatibility_tools::value::PhpString::from(bytes.to_ascii_uppercase()),
+    ))
 }
 
 /// `http_codes`: a list of `{code, methods}`.
@@ -129,7 +129,9 @@ fn normalize_http_codes(v: Value) -> Result<Value, Error> {
     for (key, val) in codes.iter() {
         let numeric = match val {
             Value::Int(_) | Value::Float(_) => true,
-            Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+            Value::String(s) => {
+                php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes())
+            }
             _ => false,
         };
         if numeric {

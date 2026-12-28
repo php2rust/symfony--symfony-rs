@@ -8,7 +8,7 @@ mod cache_config;
 mod console_config;
 mod pools;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use pools::{normalize_adapters, register_pools};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;

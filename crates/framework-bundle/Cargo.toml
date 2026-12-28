@@ -1,10 +1,17 @@
 [package]
-name = "symfony-framework-bundle"
-version = "0.1.0"
+name = "php2rs-rustfony-framework-bundle"
+# This crate's own version, then the version of symfony/framework-bundle it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/framework-bundle (its compiler passes, configuration tree, service files and extension)"
+description = "Unofficial Rust port of symfony/framework-bundle (its compiler passes, configuration tree, service files and extension). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "framework-bundle"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -25,71 +32,70 @@ pdo = ["symfony-http-foundation/pdo"]
 
 [dependencies]
 # TestBrowserToken and KernelBrowser::loginUser().
-symfony-security-core = { path = "../security-core" }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core" }
 # Declares TestBrowserToken to SecurityTokenValueResolver.
-symfony-security-http = { path = "../security-http" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", version = "0.1.0", path = "../security-http" }
 # The `clock` service (clock_services.rs).
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # Console\Application and the console event listeners.
-symfony-console = { package = "php2rs-rustfony-console", path = "../console", features = ["var-dumper"] }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "../console", features = ["var-dumper"] }
 # The command loader that Console\Application takes from the container;
 # also ConsoleBundle, which FrameworkBundle requires (MicroKernelTraitTest).
-symfony-console-dependency-injection = { path = "../console-dependency-injection" }
+symfony-console-dependency-injection = { package = "php2rs-rustfony-console-dependency-injection", version = "0.1.0", path = "../console-dependency-injection" }
 # `redis`: the Redis pools of CachePoolsTest's redis configs (RedisAdapter and
 # its createConnection() factory).
-symfony-cache = { path = "../cache", features = ["data-collector", "dependency-injection", "messenger", "redis", "session"] }
-symfony-cache-contracts = { path = "../cache-contracts" }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["data-collector", "dependency-injection", "messenger", "redis", "session"] }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts" }
 # YamlReferenceDumper (config:dump-reference).
-symfony-config = { path = "../config", features = ["yaml"] }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", features = ["yaml"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection"] }
 # The expression language of ExpressionValidator and WhenValidator.
-symfony-expression-language = { path = "../expression-language" }
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # assets:install reads composer.json's "extra.public-dir".
 serde_json = "1.0.154"
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # The asset services (assets.php) as PHP objects.
-symfony-asset = { path = "../asset", features = ["dependency-injection"] }
+symfony-asset = { package = "php2rs-rustfony-asset", version = "0.1.0", path = "../asset", features = ["dependency-injection"] }
 # The asset mapper services (asset_mapper.php) as PHP objects.
-symfony-asset-mapper = { path = "../asset-mapper", features = ["dependency-injection"] }
+symfony-asset-mapper = { package = "php2rs-rustfony-asset-mapper", version = "0.1.0", path = "../asset-mapper", features = ["dependency-injection"] }
 # The run-time rate limiter services.
-symfony-rate-limiter = { path = "../rate-limiter" }
-symfony-rate-limiter-dependency-injection = { path = "../rate-limiter-dependency-injection" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
+symfony-rate-limiter-dependency-injection = { package = "php2rs-rustfony-rate-limiter-dependency-injection", version = "0.1.0", path = "../rate-limiter-dependency-injection" }
 # The html_sanitizer services (html_sanitizer.php) as PHP objects.
-symfony-html-sanitizer = { path = "../html-sanitizer", features = ["dependency-injection"] }
+symfony-html-sanitizer = { package = "php2rs-rustfony-html-sanitizer", version = "0.1.0", path = "../html-sanitizer", features = ["dependency-injection"] }
 # KernelBrowser.
-symfony-browser-kit = { path = "../browser-kit" }
+symfony-browser-kit = { package = "php2rs-rustfony-browser-kit", version = "0.1.0", path = "../browser-kit" }
 # WebTestCase's DomCrawler assertions.
-symfony-dom-crawler = { path = "../dom-crawler" }
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-dom-crawler = { package = "php2rs-rustfony-dom-crawler", version = "0.1.0", path = "../dom-crawler" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The FileLinkFormatter of the text descriptor (debug:router).
-symfony-error-handler = { path = "../error-handler" }
-symfony-routing = { path = "../routing", features = ["attribute", "console", "dependency-injection", "yaml"] }
-symfony-dotenv = { path = "../dotenv" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing", features = ["attribute", "console", "dependency-injection", "yaml"] }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", version = "0.1.0", path = "../dotenv" }
 # FormPass and the constructors of the form services.
-symfony-form = { path = "../form", features = ["dependency-injection", "data-collector"] }
+symfony-form = { package = "php2rs-rustfony-form", version = "0.1.0", path = "../form", features = ["dependency-injection", "data-collector"] }
 # The validator's compiler passes and the constructors of its services.
-symfony-validator = { path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector", "http-kernel"] }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", features = ["dependency-injection", "property-info", "console", "data-collector", "http-kernel"] }
 # The property-info compiler passes and the constructors of its services.
-symfony-property-info = { path = "../property-info", features = ["dependency-injection"] }
+symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info", features = ["dependency-injection"] }
 # The serializer services, and for a debug kernel the data collector and
 # traceable services of serializer_debug.php.
-symfony-serializer = { path = "../serializer", features = ["data-collector", "dependency-injection", "yaml", "http-kernel"] }
-symfony-yaml = { path = "../yaml", features = ["console"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", features = ["data-collector", "dependency-injection", "yaml", "http-kernel"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml", features = ["console"] }
 # The cache warmers' ArrayAdapter pool (Psr\Cache errors).
 psr-cache = { workspace = true }
 # Whether a mapped class exists (AbstractPhpFileCacheWarmer::ignoreAutoloadException()).
-symfony-type-info = { path = "../type-info", features = ["dependency-injection"] }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info", features = ["dependency-injection"] }
 # The mime_types service and AddMimeTypeGuesserPass (FrameworkBundle::boot()
 # gets mime_types when symfony/mime is installed).
-symfony-mime = { path = "../mime", features = ["clock", "dependency-injection"] }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime", features = ["clock", "dependency-injection"] }
 # The constructors of the property-access services (`property_accessor`).
-symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
-php-pcre = { workspace = true }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access", features = ["dependency-injection"] }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 symfony-deprecation-contracts = { workspace = true }
-php-value = { workspace = true }
 psr-container = { workspace = true }
 psr-log = { workspace = true }
 # SodiumVault's derived secret env var: hash('sha256').
@@ -101,93 +107,89 @@ crypto_box = { version = "0.9.1", default-features = false, features = ["alloc",
 # in tests/functional_app.rs).
 md-5 = "0.11.0"
 # SodiumVault's files: `include` of what it wrote, VarExporter::export() of the list.
-symfony-var-exporter = { path = "../var-exporter" }
+symfony-var-exporter = { package = "php2rs-rustfony-var-exporter", version = "0.1.0", path = "../var-exporter" }
 # The CSRF token manager of AbstractController::isCsrfTokenValid().
-symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", version = "0.1.0", path = "../security-csrf" }
 # AbstractController::addLink() and sendEarlyHints().
-symfony-web-link = { path = "../web-link", features = ["dependency-injection"] }
+symfony-web-link = { package = "php2rs-rustfony-web-link", version = "0.1.0", path = "../web-link", features = ["dependency-injection"] }
 # LazyString, the secrets' env var values.
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
 # ConsoleProfilerListener and the TraceableCommand of `--profile`.
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # Translation\Translator (src/translation/translator.rs) and TranslatorPass.
-symfony-translation = { path = "../translation", features = ["dependency-injection", "console", "php-ast", "data-collector"] }
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation = { package = "php2rs-rustfony-translation", version = "0.1.0", path = "../translation", features = ["dependency-injection", "console", "php-ast", "data-collector"] }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # The http-client services (HttpClientPass, the clients and the
 # data_collector.http_client collector) of http_client.php.
-symfony-http-client = { path = "../http-client", features = ["cache", "dependency-injection", "data-collector"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", features = ["cache", "dependency-injection", "data-collector"] }
 # The mailer and messenger services (mailer.php, messenger.php) and
 # MailerAssertionsTrait.
-symfony-mailer = { path = "../mailer", features = ["clock", "dependency-injection", "data-collector"] }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer", features = ["clock", "dependency-injection", "data-collector"] }
 # The workflow compiler passes and the classes of a workflow definition
 # (WorkflowValidatorPass builds the definitions).
-symfony-workflow = { path = "../workflow", features = ["dependency-injection", "data-collector"] }
+symfony-workflow = { package = "php2rs-rustfony-workflow", version = "0.1.0", path = "../workflow", features = ["dependency-injection", "data-collector"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
-symfony-object-mapper = { path = "../object-mapper", features = ["dependency-injection", "http-kernel"] }
-symfony-messenger = { path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
+symfony-object-mapper = { package = "php2rs-rustfony-object-mapper", version = "0.1.0", path = "../object-mapper", features = ["dependency-injection", "http-kernel"] }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
-symfony-lock = { path = "../lock", features = ["dependency-injection", "http-kernel", "rate-limiter"] }
+symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock", features = ["dependency-injection", "http-kernel", "rate-limiter"] }
 # The scheduler services (scheduler.php), AddScheduleMessengerPass and
 # what it defines for each schedule.
-symfony-scheduler = { path = "../scheduler", features = ["dependency-injection"] }
+symfony-scheduler = { package = "php2rs-rustfony-scheduler", version = "0.1.0", path = "../scheduler", features = ["dependency-injection"] }
 # The json-streamer services (json_streamer.php), StreamablePass and
 # TransformerPass.
-symfony-json-streamer = { path = "../json-streamer", features = ["dependency-injection"] }
+symfony-json-streamer = { package = "php2rs-rustfony-json-streamer", version = "0.1.0", path = "../json-streamer", features = ["dependency-injection"] }
 # The notifier services (notifier.php, notifier_transports.php), the
 # notifier data collector and NotificationAssertionsTrait.
-symfony-notifier = { path = "../notifier", features = ["clock", "dependency-injection", "data-collector"] }
+symfony-notifier = { package = "php2rs-rustfony-notifier", version = "0.1.0", path = "../notifier", features = ["clock", "dependency-injection", "data-collector"] }
 # The traces of HttpClientAssertionsTrait (src/test/http_client_assertions.rs)
 # are var-dumper Data; also PHPUnit's assertStringMatchesFormat() in
 # tests/container_debug_command_test.rs.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 
 # The bundles of the other components, which FrameworkBundle requires.
-symfony-json-path = { path = "../json-path", features = ["dependency-injection"] }
-symfony-json-schema = { path = "../json-schema", features = ["dependency-injection", "serializer", "validator"] }
-symfony-key-management = { path = "../key-management", features = ["dependency-injection", "console", "data-collector"] }
-symfony-process-dependency-injection = { path = "../process-dependency-injection" }
-symfony-remote-event = { path = "../remote-event", features = ["dependency-injection"] }
-symfony-semaphore = { path = "../semaphore", features = ["dependency-injection", "lock"] }
-symfony-uid = { path = "../uid", features = ["console", "dependency-injection"] }
+symfony-json-path = { package = "php2rs-rustfony-json-path", version = "0.1.0", path = "../json-path", features = ["dependency-injection"] }
+symfony-json-schema = { package = "php2rs-rustfony-json-schema", version = "0.1.0", path = "../json-schema", features = ["dependency-injection", "serializer", "validator"] }
+symfony-key-management = { package = "php2rs-rustfony-key-management", version = "0.1.0", path = "../key-management", features = ["dependency-injection", "console", "data-collector"] }
+symfony-process-dependency-injection = { package = "php2rs-rustfony-process-dependency-injection", version = "0.1.0", path = "../process-dependency-injection" }
+symfony-remote-event = { package = "php2rs-rustfony-remote-event", version = "0.1.0", path = "../remote-event", features = ["dependency-injection"] }
+symfony-semaphore = { package = "php2rs-rustfony-semaphore", version = "0.1.0", path = "../semaphore", features = ["dependency-injection", "lock"] }
+symfony-uid = { package = "php2rs-rustfony-uid", version = "0.1.0", path = "../uid", features = ["console", "dependency-injection"] }
 # Also WebhookController::handle() (src/controller/services.rs).
-symfony-webhook = { path = "../webhook", features = ["dependency-injection"] }
+symfony-webhook = { package = "php2rs-rustfony-webhook", version = "0.1.0", path = "../webhook", features = ["dependency-injection"] }
 
 [build-dependencies]
 # Compiles the templates of TemplateControllerTest (tests/fixtures/template_controller).
 twig = { workspace = true }
 # HttpKernelExtension (render(), controller()) for FragmentTest's template.
-symfony-twig-bridge = { path = "../twig-bridge" }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", version = "0.1.0", path = "../twig-bridge" }
 
 [dev-dependencies]
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # `\Locale::setDefault()` of ConsoleLocaleTest and ConsoleLocaleListenerTest.
-php-intl = { workspace = true }
-symfony-http-foundation = { path = "../http-foundation", features = ["intl"] }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "intl", "value", "vectors"] }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", path = "../http-foundation", features = ["intl"] }
 # XmlFileLoader for SerializerCacheWarmerTest.
-symfony-serializer = { path = "../serializer", features = ["xml-mapping"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer", features = ["xml-mapping"] }
 # TwigBundle in the functional kernel of BundlePathsTest.
-symfony-twig-bundle = { path = "../twig-bundle" }
+symfony-twig-bundle = { package = "php2rs-rustfony-twig-bundle", path = "../twig-bundle" }
 # BundlePathsTest: the compiled bundle templates of the `twig` service.
-symfony-twig-bridge = { path = "../twig-bridge" }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", path = "../twig-bridge" }
 # The XML and YAML mappings of ValidatorCacheWarmerTest.
-symfony-validator = { path = "../validator", features = ["xml", "yaml"] }
-# The `\DateTimeImmutable` ApiAttributesTest's controller returns.
-php-date = { workspace = true }
+symfony-validator = { package = "php2rs-rustfony-validator", path = "../validator", features = ["xml", "yaml"] }
 # The Expression that the controller events evaluate (FrameworkExtensionTestCase).
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", path = "../expression-language" }
 # The JSON Schema validation of lint:yaml (YamlLintCommandTest).
-symfony-yaml = { path = "../yaml", features = ["json-schema"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # A real `Twig\Environment` for the bundle templates.
 twig = { workspace = true }
 # Parameterized tests (each controller test runs for AbstractController and ControllerHelper).
 rstest = "0.26.1"
 # The class metadata recorded from PHP (tests/kernel_recorded.rs).
-symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection", features = ["vectors"] }
 # $_SERVER for the kernels of MicroKernelTraitTest.
-symfony-dotenv = { path = "../dotenv" }
-# PHPUnit's assertEquals() for the pass tests.
-php-value = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
 # Reading the oracle's vectors (tests/data/passes.json).
 serde_json = "1.0.154"
 # A cache pool's getItem() and save() in the functional
@@ -195,9 +197,9 @@ serde_json = "1.0.154"
 psr-cache = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 # The security kernel (tests/security_recorded.rs): SecurityBundle.
-symfony-security-bundle = { path = "../security-bundle" }
+symfony-security-bundle = { package = "php2rs-rustfony-security-bundle", path = "../security-bundle" }
 # The classes of JsonStreamerTest's app (tests/json_streamer_test.rs).
-symfony-php-classes = { path = "../php-classes" }
+symfony-php-classes = { package = "php2rs-class-runtime", path = "../php-classes" }
 
 [lints]
 workspace = true

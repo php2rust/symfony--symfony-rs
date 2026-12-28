@@ -17,8 +17,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::closure::Closure as DiClosure;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_expression_language::php::var_export;
@@ -64,11 +64,9 @@ impl ExpressionLanguageProvider {
                     .first()
                     .and_then(Value::to_php_string)
                     .map_or_default(|s| s.to_string_lossy().into_owned());
-                Some(
-                    functions
-                        .get(&function)
-                        .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), 0)),
-                )
+                Some(functions.get(&function).map_err(|e| {
+                    php2rs_compatibility_tools::value::value::Thrown::new(e.class(), e.message(), 0)
+                }))
             }),
         )
     }

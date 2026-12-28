@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/scaleway-mailer RemoteEvent/ScalewayPayloadConverter.php
 
-use php_date::DateTimeImmutable;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_mailer::transport::api_support::{at, text};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};

@@ -43,8 +43,8 @@ pub use intersection_type::IntersectionType;
 pub use nullable_type::NullableType;
 pub use object_shape_type::ObjectShapeType;
 pub use object_type::ObjectType;
-use php_value::object::EnumCase;
-use php_value::{Key, Thrown, Value, stream};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, Thrown, Value, stream};
 pub use template_type::TemplateType;
 pub use union_type::UnionType;
 

@@ -10,10 +10,10 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PredisTagAwareAdapterTest.php Tests/Adapter/PredisAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use php2rs_rustfony_cache::redis_trait::{PREDIS_CLIENT_CLASS, RedisConnection};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
-use symfony_cache::redis_trait::{PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
 use crate::predis_adapter_test::{self as predis_cases, shared_predis};

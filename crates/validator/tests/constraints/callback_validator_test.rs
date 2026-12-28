@@ -4,18 +4,18 @@
 
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo};
-use php_value::{PhpArray, Value};
-use symfony_type_info::class_table::{self, ClassKind};
-use symfony_validator::constraint::{Target, Targets};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::callback::{
+use php2rs_compatibility_tools::value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraint::{Target, Targets};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::callback::{
     Callback, CallbackResult, CallbackTarget, CallbackValidator, register_method,
 };
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::MetadataRef;
-use symfony_validator::mapping::member_metadata::MemberMetadata;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::member_metadata::MemberMetadata;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::class_def::ClassDef;
 use crate::common::std_class;
@@ -212,7 +212,7 @@ fn testConstraintGetTargets() {
     let targets = Targets::List(vec![Target::Class, Target::Property]);
 
     assert_eq!(
-        symfony_validator::Constraint::get_targets(&constraint),
+        php2rs_rustfony_validator::Constraint::get_targets(&constraint),
         targets
     );
 }
@@ -223,7 +223,7 @@ fn testNoConstructorArguments() {
     let constraint = callback(CallbackTarget::None);
 
     assert_eq!(
-        symfony_validator::Constraint::get_targets(&constraint),
+        php2rs_rustfony_validator::Constraint::get_targets(&constraint),
         Targets::List(vec![Target::Class, Target::Property])
     );
 }
@@ -369,14 +369,15 @@ fn testNotSatisfiedClosureWithCustomMessage() {
 fn testClosureCanUseTheObjectOfTheContext() {
     let mut properties = PhpArray::new();
     properties.insert("min", Value::Int(10));
-    let object: php_value::Object = Arc::new(php_value::object::StdClass::from_array(properties));
+    let object: php2rs_compatibility_tools::value::Object =
+        Arc::new(php2rs_compatibility_tools::value::object::StdClass::from_array(properties));
     // $value >= $context->getObject()->min
     let constraint = callback(CallbackTarget::closure(|value, context, _| {
         let min = context
             .get_object()
             .and_then(|object| object.property(b"min"))
             .unwrap_or_default();
-        Ok(php_value::ops::compare(value, &min).is_ge())
+        Ok(php2rs_compatibility_tools::value::ops::compare(value, &min).is_ge())
     }))
     .with_message(Some("This value is not valid.".to_owned()));
 

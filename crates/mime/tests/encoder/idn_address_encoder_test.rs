@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/IdnAddressEncoderTest.php
 
+use php2rs_rustfony_mime::encoder::{AddressEncoderInterface, IdnAddressEncoder};
 use rstest::rstest;
-use symfony_mime::encoder::{AddressEncoderInterface, IdnAddressEncoder};
 
 #[test]
 fn testEncodeString() {

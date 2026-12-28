@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/security-core User/OidcUser.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::claims::{self, Parameter, Type};
 use super::user_interface::{UserInterface, UserRef};

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator DependencyInjection/AddAutoMappingConfigurationPass.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
@@ -104,7 +104,10 @@ fn get_regexp(patterns: &[String]) -> Option<String> {
     let mut regexps = Vec::new();
     for pattern in patterns {
         // Escape namespace
-        let quoted = php_pcre::preg_quote(pattern.trim_start_matches('\\').as_bytes(), None);
+        let quoted = php2rs_compatibility_tools::regex::preg_quote(
+            pattern.trim_start_matches('\\').as_bytes(),
+            None,
+        );
         let quoted = String::from_utf8_lossy(&quoted).into_owned();
 
         // Wildcards * and **

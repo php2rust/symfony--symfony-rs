@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::argument_resolver::argument_resolver::register_uid_value_resolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
@@ -89,7 +89,11 @@ impl UidClass {
             }
         };
         uid.map(UidValue::value).map_err(|e| {
-            ConsoleError::Thrown(php_value::Thrown::new(e.class().name(), e.message(), 0))
+            ConsoleError::Thrown(php2rs_compatibility_tools::value::Thrown::new(
+                e.class().name(),
+                e.message(),
+                0,
+            ))
         })
     }
 }

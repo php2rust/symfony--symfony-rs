@@ -13,14 +13,14 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_type_info::reflection::{Function, Subject};
+use php2rs_rustfony_type_info::ty::{ArrayShapeType, BuiltinType};
+use php2rs_rustfony_type_info::type_context::TypeContext;
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_resolver::{StringTypeResolver, TypeResolverInterface};
+use php2rs_rustfony_type_info::{Exception, IsList, ShapeItem, Type, TypeIdentifier};
 use rstest::rstest;
-use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::ty::{ArrayShapeType, BuiltinType};
-use symfony_type_info::type_context::TypeContext;
-use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::{StringTypeResolver, TypeResolverInterface};
-use symfony_type_info::{Exception, IsList, ShapeItem, Type, TypeIdentifier};
 
 use crate::common::{
     ABSTRACT_DUMMY, DUMMY, DUMMY_BACKED_ENUM, DUMMY_BACKED_ENUM_INTERFACE, DUMMY_ENUM,
@@ -891,8 +891,10 @@ fn testResolveStringable() {
     let resolver = resolver();
     let mut failures = Vec::new();
     for (expected_type, string, type_context) in resolve_data_provider() {
-        let stringable =
-            php_value::object::StringableObject::object("class@anonymous", string.as_str());
+        let stringable = php2rs_compatibility_tools::value::object::StringableObject::object(
+            "class@anonymous",
+            string.as_str(),
+        );
         match resolver.resolve(&Subject::Value(&stringable), type_context.as_ref()) {
             Ok(actual) if actual == expected_type => {}
             other => failures.push(format!("{string}: expected {expected_type}, got {other:?}")),
@@ -1046,7 +1048,10 @@ fn testThrowWhenResolvingRecursiveExtraTypeAlias() {
 fn testCannotResolveNonStringType() {
     assert_throws(
         UNSUPPORTED,
-        resolver().resolve(&Subject::Value(&php_value::Value::Int(123)), None),
+        resolver().resolve(
+            &Subject::Value(&php2rs_compatibility_tools::value::Value::Int(123)),
+            None,
+        ),
     );
 }
 

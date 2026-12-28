@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mime Encoder/Rfc2231Encoder.php
 
-use php_value::url::rawurlencode;
+use php2rs_compatibility_tools::value::url::rawurlencode;
 
 use super::EncoderInterface;
 use crate::character_stream::CharacterStream;

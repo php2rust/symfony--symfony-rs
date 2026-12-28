@@ -98,7 +98,7 @@ fn get_ssl_urls(urls: &[&[u8]]) -> Result<Vec<Vec<u8>>> {
 
 /// `parse_url($url, PHP_URL_SCHEME)` is truthy.
 fn has_scheme(url: &[u8]) -> bool {
-    php_value::url::parse_url(url)
+    php2rs_compatibility_tools::value::url::parse_url(url)
         .and_then(|parts| parts.scheme)
         .is_some_and(|scheme| !scheme.is_empty() && scheme != b"0")
 }

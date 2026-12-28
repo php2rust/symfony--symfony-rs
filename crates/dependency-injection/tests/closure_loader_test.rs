@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/ClosureLoaderTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::loader::closure_loader::LoaderClosure;
+use php2rs_rustfony_dependency_injection::loader::{ClosureLoader, shared};
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::loader::closure_loader::LoaderClosure;
-use symfony_dependency_injection::loader::{ClosureLoader, shared};
 
 #[test]
 fn testSupports() {

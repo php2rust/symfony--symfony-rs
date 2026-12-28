@@ -7,8 +7,12 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{ClassInfo as Reflection, MethodInfo, PropertyInfo, Visibility};
-use php_value::{Key, Value, vectors};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo as Reflection, MethodInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{Key, Value, vectors};
+use php2rs_rustfony_doctrine_bridge::validator::DoctrineLoader;
+use php2rs_rustfony_doctrine_bridge::validator::constraints::UniqueEntity;
 use php2rust_doctrine_orm::configuration::Configuration;
 use php2rust_doctrine_orm::mapping::driver::XmlDriver;
 use php2rust_doctrine_persistence::mapping::driver::{
@@ -16,8 +20,6 @@ use php2rust_doctrine_persistence::mapping::driver::{
 };
 use rstest::rstest;
 use serde_json::Value as Json;
-use symfony_doctrine_bridge::validator::DoctrineLoader;
-use symfony_doctrine_bridge::validator::constraints::UniqueEntity;
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::ConstraintRef;
 use symfony_validator::constraints::length::Length;
@@ -311,9 +313,11 @@ fn testLoadClassMetadata() {
         (
             "class",
             vec![
-                unique_fields(Value::Array(php_value::PhpArray::list([Value::from(
-                    "alreadyMappedUnique",
-                )]))),
+                unique_fields(Value::Array(
+                    php2rs_compatibility_tools::value::PhpArray::list([Value::from(
+                        "alreadyMappedUnique",
+                    )]),
+                )),
                 unique_fields(Value::from("unique")),
             ],
         ),

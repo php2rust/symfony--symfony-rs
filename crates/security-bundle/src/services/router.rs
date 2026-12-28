@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};

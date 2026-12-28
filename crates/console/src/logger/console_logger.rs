@@ -12,7 +12,6 @@
 use std::sync::PoisonError;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php2rs_compatibility_tools::date as php_date;
 use php2rs_compatibility_tools::value::Value;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 
@@ -201,7 +200,7 @@ fn replacement(value: &ContextValue) -> String {
             {
                 return string.to_string_lossy().into_owned();
             }
-            if let Some(date) = php_date::object::date_of(value) {
+            if let Some(date) = php2rs_compatibility_tools::date::object::date_of(value) {
                 return date.format(RFC3339);
             }
             match value {

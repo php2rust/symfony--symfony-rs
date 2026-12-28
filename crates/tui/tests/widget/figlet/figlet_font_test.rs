@@ -3,9 +3,9 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::widget::figlet::FigletFont;
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::widget::figlet::FigletFont;
 
 use crate::support::assert_not_contains;
 

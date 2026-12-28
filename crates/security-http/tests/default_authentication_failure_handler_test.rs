@@ -7,7 +7,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authentication::{
+    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+    DefaultAuthenticationFailureHandler, DefaultAuthenticationSuccessHandler,
+};
+use php2rs_rustfony_security_http::exception_object::ExceptionObject;
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use psr_log::{Context, LogLevel, LoggerInterface, context};
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::Request;
@@ -21,13 +28,6 @@ use symfony_security_core::Error;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::authentication::{
-    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
-    DefaultAuthenticationFailureHandler, DefaultAuthenticationSuccessHandler,
-};
-use symfony_security_http::exception_object::ExceptionObject;
-use symfony_security_http::http_utils::HttpUtils;
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 use crate::common::{create_request, http_utils, kernel, mock_session};
 

@@ -2,7 +2,7 @@
 
 Port of [symfony/free-mobile-notifier](https://github.com/symfony/free-mobile-notifier)
 (pin in `parity/packages.tsv`): the [Free Mobile](https://mobile.free.fr)
-SMS transport of `symfony-notifier`. It sends SMS messages to the account's
+SMS transport of `php2rs-rustfony-notifier`. It sends SMS messages to the account's
 own phone number only.
 
 ```text

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/facebook-page-notifier FacebookPageOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 
 /// `final class FacebookPageOptions implements MessageOptionsInterface`:

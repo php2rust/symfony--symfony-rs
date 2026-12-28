@@ -17,7 +17,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_yaml::command::lint_command::LintCommand;
+use php2rs_rustfony_yaml::schema::{SchemaResolverInterface, SchemaValidatorInterface, Violation};
+use php2rs_rustfony_yaml::{Environment, SchemaError};
 use regex::Regex;
 use serde_json::{Value as Json, json};
 use symfony_console::ConsoleError;
@@ -29,9 +32,6 @@ use symfony_console::env::{getenv, putenv};
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_yaml::command::lint_command::LintCommand;
-use symfony_yaml::schema::{SchemaResolverInterface, SchemaValidatorInterface, Violation};
-use symfony_yaml::{Environment, SchemaError};
 
 type R = Result<(), ConsoleError>;
 
@@ -405,8 +405,8 @@ fn testLintFileWithInvalidUtf8NameWithJsonFormat() -> R {
     let files = Files::new();
     let directory = files.dir();
     let filename = [directory.as_bytes(), b"/\xFF.yaml"].concat();
-    let written =
-        php_value::path::to_path(&filename).filter(|path| std::fs::write(path, "foo: bar").is_ok());
+    let written = php2rs_compatibility_tools::value::path::to_path(&filename)
+        .filter(|path| std::fs::write(path, "foo: bar").is_ok());
     let Some(path) = written else {
         eprintln!("skipped: The filesystem does not support non-UTF-8 file names.");
         return Ok(());

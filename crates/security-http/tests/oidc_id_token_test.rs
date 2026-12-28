@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/Oidc/OidcIdTokenTest.php
 
-use php_value::clock::time;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::authenticator::oidc::OidcIdToken;
 use rstest::rstest;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::authenticator::oidc::OidcIdToken;
 
 use crate::oidc_support::{ec_jwk, es256, json, merge, mock_clock, sign, string_at, without};
 

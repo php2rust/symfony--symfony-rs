@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/FormErrorNormalizerTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use symfony_serializer::normalizer::{FormErrorNormalizer, NormalizerInterface};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::{FormErrorNormalizer, NormalizerInterface};
 
 /// `new FormError($message, ..., $cause)`.
 #[derive(Debug, Clone)]
@@ -190,7 +190,7 @@ fn testNormalizeWithChildren() {
 /// `assertEquals()` on arrays: keys in any order.
 fn assert_equals(expected: &Value, actual: &Value) {
     assert!(
-        php_value::compare::loose_equals(expected, actual),
+        php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
         "expected {expected:?}, got {actual:?}"
     );
 }

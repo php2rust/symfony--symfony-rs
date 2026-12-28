@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/cache CacheWarmer/CachePoolClearerCacheWarmer.php
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::bundle_support::service::argument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};

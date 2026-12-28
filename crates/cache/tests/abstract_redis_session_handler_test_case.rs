@@ -9,9 +9,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_cache::session::redis_session_handler::RedisSessionHandler;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_trait::RedisConnection;
+use php2rs_rustfony_cache::session::redis_session_handler::RedisSessionHandler;
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::php_session::ini_get;
 use symfony_http_foundation::session::storage::handler::{
@@ -75,13 +75,13 @@ impl Case {
 
     /// `$this->redisClient->ttl(self::PREFIX.$id)`.
     fn ttl(&self, id: &str) -> i64 {
-        php_value::numeric::int_cast(&self.redis("TTL", id, &[]))
+        php2rs_compatibility_tools::value::numeric::int_cast(&self.redis("TTL", id, &[]))
     }
 }
 
 /// `(int) \ini_get('session.gc_maxlifetime')`.
 fn gc_maxlifetime() -> i64 {
-    php_value::numeric::int_cast(&Value::String(
+    php2rs_compatibility_tools::value::numeric::int_cast(&Value::String(
         ini_get("gc_maxlifetime").unwrap_or_default(),
     ))
 }

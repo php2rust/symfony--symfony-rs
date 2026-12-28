@@ -27,9 +27,9 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::url::parse_url;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::header_bag::ClearCookie;
 use symfony_http_foundation::request::Request;
@@ -391,7 +391,7 @@ impl SecurityDataCollector {
         let mut inherited_roles: Vec<String> = Vec::new();
         let assigned_roles = token.get_role_names();
 
-        let impersonator_user = (&*token as &dyn php_value::PhpObject)
+        let impersonator_user = (&*token as &dyn php2rs_compatibility_tools::value::PhpObject)
             .downcast_ref::<SwitchUserToken>()
             .map(|token| token.get_original_token().get_user_identifier());
 
@@ -624,7 +624,7 @@ impl SecurityDataCollector {
         }
         let name = firewall
             .get(&Key::from("name"))
-            .and_then(|v| php_value::ops::to_string(v).ok())
+            .and_then(|v| php2rs_compatibility_tools::value::ops::to_string(v).ok())
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
@@ -775,7 +775,7 @@ impl SecurityDataCollector {
     fn optional_string(&self, name: &str) -> Option<String> {
         match self.field(name) {
             Value::Null => None,
-            value => php_value::ops::to_string(&value)
+            value => php2rs_compatibility_tools::value::ops::to_string(&value)
                 .ok()
                 .map(|s| s.to_string_lossy().into_owned()),
         }

@@ -4,7 +4,6 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::reflection::{
@@ -394,7 +393,9 @@ const CLI_DUMPER_TEST: &str = "Symfony\\Component\\VarDumper\\Tests\\Dumper\\Cli
 fn testDumpWithCommaFlagsAndExceptionCodeExcerpt() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Dumper/CliDumperTest.php");
-    let Some(file) = php_value::path::realpath(&php_value::path::from_path(&path)) else {
+    let Some(file) = php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&path),
+    ) else {
         eprintln!(
             "upstream/ is not fetched: testDumpWithCommaFlagsAndExceptionCodeExcerpt skipped"
         );

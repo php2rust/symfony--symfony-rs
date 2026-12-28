@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Form/DataTransformer/CollectionToArrayTransformerTest.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransformer;
+use php2rs_rustfony_doctrine_bridge::form::data_transformer::collection_to_array_transformer::READABLE_COLLECTION;
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransformer;
-use symfony_doctrine_bridge::form::data_transformer::collection_to_array_transformer::READABLE_COLLECTION;
 use symfony_form::data_transformer_interface::DataTransformerInterface;
 
 #[fixture]

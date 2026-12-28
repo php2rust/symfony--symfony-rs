@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::Object;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::ExceptionClass;
-use symfony_messenger::stamp::{ChainStamp, DelayStamp, ReceivedStamp, Stamp};
+use php2rs_compatibility_tools::value::Object;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::ExceptionClass;
+use php2rs_rustfony_messenger::stamp::{ChainStamp, DelayStamp, ReceivedStamp, Stamp};
 
 use crate::support::{
     assert_unserializable, dummy_message, enveloped, same_stamp, second_message, std_class,
@@ -126,7 +126,7 @@ fn testEnvelopeKeepsTheStampsOfTheFirstEnvelope() {
         .all_of(ChainStamp::CLASS)
         .iter()
         .map(|stamp| {
-            (&**stamp as &dyn php_value::PhpObject)
+            (&**stamp as &dyn php2rs_compatibility_tools::value::PhpObject)
                 .downcast_ref()
                 .unwrap()
         })

@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
-use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
+use php2rs_rustfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

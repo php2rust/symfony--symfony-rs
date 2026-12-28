@@ -23,7 +23,7 @@ impl AuthenticatorInterface for PlainAuthenticator {
         let credentials = format!("{username}\0{username}\0{}", client.get_password());
         let command = format!(
             "AUTH PLAIN {}\r\n",
-            php_value::base64::encode(credentials.as_bytes())
+            php2rs_compatibility_tools::value::base64::encode(credentials.as_bytes())
         );
         client.execute_command(command.as_bytes(), &[235])?;
         Ok(())

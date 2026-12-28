@@ -3,22 +3,24 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::{
+    MessageSentToTransportsEvent, SendMessageToTransportsEvent,
+};
+use php2rs_rustfony_messenger::exception::ExceptionClass;
+use php2rs_rustfony_messenger::middleware::{MiddlewareInterface, SendMessageMiddleware};
+use php2rs_rustfony_messenger::stamp::{
+    OutboxStamp, ReceivedStamp, RedispatchStamp, SentStamp, SentToFailureTransportStamp, Stamp,
+    TransportNamesStamp, TrustStamp, stamp,
+};
+use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
+use php2rs_rustfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
 use rstest::rstest;
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface, EventObject, Throwable as DispatcherError,
 };
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::{MessageSentToTransportsEvent, SendMessageToTransportsEvent};
-use symfony_messenger::exception::ExceptionClass;
-use symfony_messenger::middleware::{MiddlewareInterface, SendMessageMiddleware};
-use symfony_messenger::stamp::{
-    OutboxStamp, ReceivedStamp, RedispatchStamp, SentStamp, SentToFailureTransportStamp, Stamp,
-    TransportNamesStamp, TrustStamp, stamp,
-};
-use symfony_messenger::transport::outbox_sender::OutboxSender;
-use symfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
 
 use crate::support::{
     DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, MockSender, child_dummy_message, dummy_message,
@@ -150,7 +152,10 @@ fn testItSendsTheMessageToMultipleSenders() {
 
 /// The three tests where the locator matches by a parent class, an
 /// interface or a wildcard.
-fn assert_sent_once(message: php_value::Object, senders_map: &[(&str, &[&str])]) {
+fn assert_sent_once(
+    message: php2rs_compatibility_tools::value::Object,
+    senders_map: &[(&str, &[&str])],
+) {
     let envelope = Envelope::new(message, vec![]);
     let sender = Arc::new(MockSender::default());
     let senders_locator =
@@ -242,7 +247,7 @@ impl ReturningSender {
 }
 
 impl SenderInterface for ReturningSender {
-    fn send(&self, _envelope: Envelope) -> symfony_messenger::exception::Result<Envelope> {
+    fn send(&self, _envelope: Envelope) -> php2rs_rustfony_messenger::exception::Result<Envelope> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(self.envelope.clone())
     }

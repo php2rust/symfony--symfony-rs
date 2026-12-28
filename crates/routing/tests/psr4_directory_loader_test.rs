@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
-use symfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
-use symfony_routing::route_collection::RouteCollection;
 
 use crate::attribute_fixtures::{ControllerLoader, classes};
 use crate::common::{list, loaded, routing_fixtures};

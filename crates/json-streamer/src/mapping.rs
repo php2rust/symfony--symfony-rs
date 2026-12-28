@@ -15,8 +15,8 @@ pub mod read;
 pub mod write;
 
 pub use generic_type_property_metadata_loader::GenericTypePropertyMetadataLoader;
-use php_value::Thrown;
-use php_value::reflection::PropertyInfo;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::reflection::PropertyInfo;
 pub use property_metadata::{PropertyMetadata, ValueTransformerRef};
 pub use property_metadata_loader::PropertyMetadataLoader;
 pub use property_metadata_loader_interface::{Context, Metadata, PropertyMetadataLoaderInterface};

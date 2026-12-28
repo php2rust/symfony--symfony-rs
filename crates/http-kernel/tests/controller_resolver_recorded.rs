@@ -32,22 +32,24 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use base64::Engine;
-use php_value::object::StdClass;
-use php_value::value::debug_class_name;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::value::debug_class_name;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_kernel::container_controller_resolver::{
+    ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
+};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::controller_resolver::{
+    Class, ClassKind, ClassRegistry, ClosureObject, ControllerResolver, Function, Method,
+    Visibility,
+};
+use php2rs_rustfony_http_kernel::exception::{
+    PhpClass, PhpException, Throwable, class_of, message_of,
+};
 use psr_container::{ContainerInterface, Throwable as ContainerThrowable};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use serde_json::{Value as Json, json};
 use symfony_http_foundation::request::Request;
-use symfony_http_kernel::container_controller_resolver::{
-    ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
-};
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_resolver::{
-    Class, ClassKind, ClassRegistry, ClosureObject, ControllerResolver, Function, Method,
-    Visibility,
-};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, class_of, message_of};
 
 const DATA: &str = include_str!("data/controller_resolver.json");
 const CONTAINER_DATA: &str = include_str!("data/container_controller_resolver.json");

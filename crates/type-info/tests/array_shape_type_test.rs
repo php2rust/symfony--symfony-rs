@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/ArrayShapeTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_type_info::ty::ArrayShapeType;
-use symfony_type_info::{Exception, IsList, Type};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_type_info::ty::ArrayShapeType;
+use php2rs_rustfony_type_info::{Exception, IsList, Type};
 
 use crate::common::{TestResult, arr, i, item, k, list, s};
 

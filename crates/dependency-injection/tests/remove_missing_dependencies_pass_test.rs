@@ -7,12 +7,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, RemoveMissingDependenciesPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Result};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind, Result};
 
 const SELF: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\RemoveMissingDependenciesPassTest";

@@ -12,7 +12,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::event_listener::SuggestMissingPackageSubscriber;
 use rstest::rstest;
 use symfony_console::application::{Application as BaseApplication, SharedCommand};
 use symfony_console::command::command::Command;
@@ -35,8 +37,6 @@ use symfony_event_dispatcher::dependency_injection::EventDispatcherObject;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as EventDispatcherInterface, EventObject, Throwable,
 };
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::event_listener::SuggestMissingPackageSubscriber;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};

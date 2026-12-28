@@ -5,15 +5,15 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_key_management::container::KmsLocator;
-use symfony_key_management::exception::{Result, decryption_failed, runtime};
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::test::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_key_management::container::KmsLocator;
+use php2rs_rustfony_key_management::exception::{Result, decryption_failed, runtime};
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::test::{
     InMemoryDataKeyStore, InMemoryDataKeyStoreOptions, InMemoryKms,
 };
-use symfony_key_management::{
+use php2rs_rustfony_key_management::{
     Ciphertext, CompositeKms, DataKey, DataKeyGeneratorInterface, DataKeyHandle, DataKeyKms,
     DataKeyStoreInterface, DecrypterInterface, EncrypterInterface, KmsInterface,
     RewrappableDataKeyStoreInterface as _, StoredDataKey,

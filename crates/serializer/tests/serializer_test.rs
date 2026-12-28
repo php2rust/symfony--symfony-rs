@@ -5,31 +5,31 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::DateTimeImmutable;
-use php_value::object::{ArrayIterator, ArrayObject, StdClass};
-use php_value::reflection::{ClassInfo, Visibility, engine};
-use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_property_access::PropertyAccessor;
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
-use symfony_serializer::encoder::xml_encoder::XmlEncoder;
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::mapping::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility, engine};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
+use php2rs_rustfony_serializer::encoder::xml_encoder::XmlEncoder;
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::mapping::{
     ClassDiscriminatorFromClassMetadata, ClassDiscriminatorMapping,
     ClassDiscriminatorResolverInterface, ClassMetadata,
 };
-use symfony_serializer::name_converter::{MetadataAwareNameConverter, NameConverterInterface};
-use symfony_serializer::normalizer::abstract_normalizer::ALLOW_EXTRA_ATTRIBUTES;
-use symfony_serializer::normalizer::abstract_object_normalizer::{
+use php2rs_rustfony_serializer::name_converter::{
+    MetadataAwareNameConverter, NameConverterInterface,
+};
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::ALLOW_EXTRA_ATTRIBUTES;
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::{
     EXCLUDE_FROM_CACHE_KEY, PRESERVE_EMPTY_OBJECTS,
 };
-use symfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY;
-use symfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY;
+use php2rs_rustfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, COLLECT_DENORMALIZATION_ERRORS,
     COLLECT_EXTRA_ATTRIBUTES_ERRORS, CustomNormalizer, DataUriNormalizer, DateTimeNormalizer,
     DateTimeZoneNormalizer, DenormalizerAwareInterface, DenormalizerInterface,
@@ -38,12 +38,16 @@ use symfony_serializer::normalizer::{
     PropertyNormalizerArgs, SupportedTypes, SupportedTypesInterface, UidNormalizer,
     UnwrappingDenormalizer,
 };
-use symfony_serializer::php::attribute::ClassAttributes;
-use symfony_serializer::serializer::EMPTY_ARRAY_AS_OBJECT;
-use symfony_serializer::{
+use php2rs_rustfony_serializer::php::attribute::ClassAttributes;
+use php2rs_rustfony_serializer::serializer::EMPTY_ARRAY_AS_OBJECT;
+use php2rs_rustfony_serializer::{
     ClassOrObject, Component, Context, Error, Link, Result, Serializer, SerializerComponent,
     SerializerInterface,
 };
+use rstest::rstest;
+use symfony_property_access::PropertyAccessor;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared::bodies::{CONSTRUCTED, NESTED_UNION_INSTANCES};
 use crate::declared::{self, assert_equals};
@@ -89,7 +93,7 @@ fn ctx() -> Context {
 
 fn json_encode(value: &Value) -> Value {
     Value::from(
-        php_value::json::encode(value, 0, 512)
+        php2rs_compatibility_tools::value::json::encode(value, 0, 512)
             .unwrap()
             .json
             .unwrap_or_default(),
@@ -826,7 +830,9 @@ fn testDecode() {
     let encoded = json_encode(&data);
     let result = serializer
         .decode(
-            php_value::ops::to_string(&encoded).unwrap().as_bytes(),
+            php2rs_compatibility_tools::value::ops::to_string(&encoded)
+                .unwrap()
+                .as_bytes(),
             "json",
             &ctx(),
         )
@@ -1158,7 +1164,7 @@ fn testPreserveEmptyObjectsAsDefaultContext() {
 #[test]
 fn testNotNormalizableValueExceptionMessageForAResource() {
     let serializer = new_serializer(Vec::new(), Vec::new());
-    let resource = php_value::stream::tmpfile().unwrap();
+    let resource = php2rs_compatibility_tools::value::stream::tmpfile().unwrap();
     expect_error(
         serializer.normalize(&Value::Resource(resource), None, &ctx()),
         "NotNormalizableValueException",
@@ -1500,7 +1506,7 @@ const FILE: &str = "/work/upstream/symfony/serializer/Tests/SerializerTest.php";
 /// `new class { public $map = ...; }` at `line`.
 fn map_class(line: u32, map: PhpArray) -> Value {
     let name = declared::anonymous(FILE, line);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name).property(
             declared::declared_property(&name, "map", Visibility::Public, None)
                 .default_value(map.into()),
@@ -1520,7 +1526,7 @@ fn set_map(this: &declared::This<'_>, args: &[Value]) -> std::result::Result<Val
 /// at `line`.
 fn map_constructor_class(line: u32, map: Value) -> Value {
     let name = declared::anonymous(FILE, line);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name)
             .property(declared::declared_property(
                 &name,
@@ -1652,8 +1658,8 @@ impl DenormalizerInterface for FooInterfaceDummyDenormalizer {
         let Some(class_name) = ty.strip_suffix("[]") else {
             return Ok(false);
         };
-        Ok(symfony_serializer::php::class_exists(class_name)
-            && symfony_serializer::php::is_a(class_name, &fixture("FooDummyInterface")))
+        Ok(php2rs_rustfony_serializer::php::class_exists(class_name)
+            && php2rs_rustfony_serializer::php::is_a(class_name, &fixture("FooDummyInterface")))
     }
 }
 
@@ -3147,7 +3153,7 @@ impl DenormalizerInterface for ClassStringDenormalizer {
     ) -> Result<bool> {
         Ok(data
             .as_string()
-            .is_some_and(|s| symfony_serializer::php::class_exists(&s.to_string_lossy())))
+            .is_some_and(|s| php2rs_rustfony_serializer::php::class_exists(&s.to_string_lossy())))
     }
 }
 

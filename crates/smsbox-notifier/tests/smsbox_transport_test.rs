@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_smsbox_notifier::enums::{Day, Encoding, Mode, Strategy};
+use php2rs_rustfony_smsbox_notifier::{SmsboxOptions, SmsboxTransport};
 use rstest::rstest;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_notifier::message::SharedMessage;
@@ -12,8 +14,6 @@ use symfony_notifier::test::messages::{chat, dummy, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_smsbox_notifier::enums::{Day, Encoding, Mode, Strategy};
-use symfony_smsbox_notifier::{SmsboxOptions, SmsboxTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmsboxTransport {
     SmsboxTransport::new(

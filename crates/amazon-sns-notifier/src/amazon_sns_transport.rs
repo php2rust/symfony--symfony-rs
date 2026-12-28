@@ -13,7 +13,7 @@ use async_aws_sns::SnsClient;
 use async_aws_sns::input::PublishInput;
 use async_aws_sns::result::PublishResponse;
 use async_aws_sns::value_object::MessageAttributeValue;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{
     ChatMessage, MessageInterface, SentMessage, SharedMessage, SmsMessage,

@@ -12,7 +12,7 @@
 //! Upstream: symfony/dependency-injection Loader/Configurator/Traits/ParentTrait.php Loader/Configurator/Traits/PropertyTrait.php Loader/Configurator/Traits/PublicTrait.php
 //! Upstream: symfony/dependency-injection Loader/Configurator/Traits/ShareTrait.php Loader/Configurator/Traits/SyntheticTrait.php Loader/Configurator/Traits/TagTrait.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::{ServicesConfigurator, invalid, is_a, process_value};
 use crate::argument::BoundArgument;
@@ -219,14 +219,14 @@ macro_rules! argument_trait {
     ($($t:ty),*) => {$(
         impl $t {
             /// `args($arguments)`.
-            pub fn args(self, arguments: ::php_value::PhpArray) -> $crate::exception::Result<Self> {
+            pub fn args(self, arguments: ::php2rs_compatibility_tools::value::PhpArray) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
                 let arguments = match $crate::loader::configurator::process_value(
-                    ::php_value::Value::Array(arguments),
+                    ::php2rs_compatibility_tools::value::Value::Array(arguments),
                     true,
                 )? {
-                    ::php_value::Value::Array(a) => a,
-                    _ => ::php_value::PhpArray::new(),
+                    ::php2rs_compatibility_tools::value::Value::Array(a) => a,
+                    _ => ::php2rs_compatibility_tools::value::PhpArray::new(),
                 };
                 self.definition("setArguments")?.set_arguments(arguments);
                 Ok(self)
@@ -236,7 +236,7 @@ macro_rules! argument_trait {
             pub fn arg(
                 self,
                 key: impl Into<$crate::definition::Index>,
-                value: impl Into<::php_value::Value>,
+                value: impl Into<::php2rs_compatibility_tools::value::Value>,
             ) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
                 let value = $crate::loader::configurator::process_value(value.into(), true)?;
@@ -283,7 +283,7 @@ macro_rules! bind_trait {
             pub fn bind(
                 self,
                 name_or_fqcn: &str,
-                value_or_ref: impl Into<::php_value::Value>,
+                value_or_ref: impl Into<::php2rs_compatibility_tools::value::Value>,
             ) -> $crate::exception::Result<Self> {
                 $crate::loader::configurator::traits::bind(&self, name_or_fqcn, value_or_ref.into())?;
                 Ok(self)
@@ -300,16 +300,16 @@ macro_rules! call_trait {
             pub fn call(
                 self,
                 method: &str,
-                arguments: ::php_value::PhpArray,
+                arguments: ::php2rs_compatibility_tools::value::PhpArray,
                 returns_clone: bool,
             ) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
                 let arguments = match $crate::loader::configurator::process_value(
-                    ::php_value::Value::Array(arguments),
+                    ::php2rs_compatibility_tools::value::Value::Array(arguments),
                     true,
                 )? {
-                    ::php_value::Value::Array(a) => a,
-                    _ => ::php_value::PhpArray::new(),
+                    ::php2rs_compatibility_tools::value::Value::Array(a) => a,
+                    _ => ::php2rs_compatibility_tools::value::PhpArray::new(),
                 };
                 self.definition("addMethodCall")?
                     .add_method_call(method, arguments, returns_clone)?;
@@ -341,7 +341,7 @@ macro_rules! configurator_trait {
             /// array, a named closure or a `service()`.
             pub fn configurator(
                 self,
-                configurator: impl Into<::php_value::Value>,
+                configurator: impl Into<::php2rs_compatibility_tools::value::Value>,
             ) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
                 let configurator =
@@ -360,10 +360,10 @@ macro_rules! constructor_trait {
             /// `constructor($constructor)`: `setFactory([null, $constructor])`.
             pub fn constructor(self, constructor: &str) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
-                self.definition("setFactory")?.set_factory(::php_value::Value::Array(
-                    ::php_value::PhpArray::list([
-                        ::php_value::Value::Null,
-                        ::php_value::Value::from(constructor),
+                self.definition("setFactory")?.set_factory(::php2rs_compatibility_tools::value::Value::Array(
+                    ::php2rs_compatibility_tools::value::PhpArray::list([
+                        ::php2rs_compatibility_tools::value::Value::Null,
+                        ::php2rs_compatibility_tools::value::Value::from(constructor),
                     ]),
                 ));
                 Ok(self)
@@ -399,11 +399,11 @@ macro_rules! decorate_trait {
                 invalid_behavior: $crate::container_interface::InvalidBehavior,
             ) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
-                let mut attributes = ::php_value::PhpArray::new();
-                attributes.insert("decorates_tag", ::php_value::Value::from(tag));
-                attributes.insert("priority", ::php_value::Value::Int(priority));
+                let mut attributes = ::php2rs_compatibility_tools::value::PhpArray::new();
+                attributes.insert("decorates_tag", ::php2rs_compatibility_tools::value::Value::from(tag));
+                attributes.insert("priority", ::php2rs_compatibility_tools::value::Value::Int(priority));
                 if invalid_behavior != $crate::container_interface::InvalidBehavior::Exception {
-                    attributes.insert("on_invalid", ::php_value::Value::Int(invalid_behavior.as_int()));
+                    attributes.insert("on_invalid", ::php2rs_compatibility_tools::value::Value::Int(invalid_behavior.as_int()));
                 }
                 self.definition("addResourceTag")?
                     .add_resource_tag("container.tag_decorator", attributes);
@@ -441,7 +441,7 @@ macro_rules! factory_trait {
             /// named closure, a `service()` or an `expr()`.
             pub fn factory(
                 self,
-                factory: impl Into<::php_value::Value>,
+                factory: impl Into<::php2rs_compatibility_tools::value::Value>,
             ) -> $crate::exception::Result<Self> {
                 $crate::loader::configurator::traits::factory(&self, factory.into())?;
                 Ok(self)
@@ -482,8 +482,8 @@ macro_rules! lazy_trait {
                     $crate::loader::configurator::Lazy::Interface(interface) => {
                         // (bool) $lazy: "" and "0" are false.
                         definition.set_lazy(!interface.is_empty() && interface != "0");
-                        let mut attributes = ::php_value::PhpArray::new();
-                        attributes.insert("interface", ::php_value::Value::from(interface.as_str()));
+                        let mut attributes = ::php2rs_compatibility_tools::value::PhpArray::new();
+                        attributes.insert("interface", ::php2rs_compatibility_tools::value::Value::from(interface.as_str()));
                         definition.add_tag("proxy", attributes);
                     }
                 }
@@ -514,7 +514,7 @@ macro_rules! property_trait {
             pub fn property(
                 self,
                 name: &str,
-                value: impl Into<::php_value::Value>,
+                value: impl Into<::php2rs_compatibility_tools::value::Value>,
             ) -> $crate::exception::Result<Self> {
                 use $crate::loader::configurator::traits::Configurator as _;
                 let value = $crate::loader::configurator::process_value(value.into(), true)?;
@@ -582,7 +582,7 @@ macro_rules! tag_trait {
             pub fn tag(
                 self,
                 name: &str,
-                attributes: ::php_value::PhpArray,
+                attributes: ::php2rs_compatibility_tools::value::PhpArray,
             ) -> $crate::exception::Result<Self> {
                 $crate::loader::configurator::traits::tag(&self, name, attributes, false)?;
                 Ok(self)
@@ -592,7 +592,7 @@ macro_rules! tag_trait {
             pub fn resource_tag(
                 self,
                 name: &str,
-                attributes: ::php_value::PhpArray,
+                attributes: ::php2rs_compatibility_tools::value::PhpArray,
             ) -> $crate::exception::Result<Self> {
                 $crate::loader::configurator::traits::tag(&self, name, attributes, true)?;
                 Ok(self)
@@ -662,7 +662,7 @@ macro_rules! service_configurator_methods {
             pub fn stack(
                 &mut self,
                 id: &str,
-                services: &::php_value::PhpArray,
+                services: &::php2rs_compatibility_tools::value::PhpArray,
             ) -> $crate::exception::Result<$crate::loader::configurator::StackConfigurator> {
                 self.end()?.stack(id, services)
             }

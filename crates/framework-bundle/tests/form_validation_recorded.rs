@@ -13,7 +13,9 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -27,8 +29,6 @@ use symfony_form::dependency_injection::services::form_factory_of;
 use symfony_form::extension::core::types::{form_type, text_type};
 use symfony_form::form_builder_interface::BuilderChild;
 use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_http_kernel::kernel::Kernel;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraint_violation::ViolationObject;
@@ -63,7 +63,7 @@ const PHP_PROJECT_DIR: &str = "/tmp/project";
 pub(crate) fn classes() -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
     validator_files();
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    registry.adopt_implementations(&php2rs_rustfony_framework_bundle::run_time_classes());
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry
@@ -359,7 +359,7 @@ fn the_event_aliases_hold_the_form_events() {
     for (class, name) in symfony_form::form_events::ALIASES {
         assert_eq!(
             Some(&Value::from(name)),
-            aliases.get(&php_value::Key::from(class)),
+            aliases.get(&php2rs_compatibility_tools::value::Key::from(class)),
             "{class}"
         );
     }

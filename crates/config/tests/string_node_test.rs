@@ -4,9 +4,9 @@
 //! Upstream: symfony/config Tests/Definition/StringNodeTest.php
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::StringNode;
-use symfony_config::{Class, Error, Node};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::StringNode;
+use php2rs_rustfony_config::{Class, Error, Node};
 
 use crate::common;
 

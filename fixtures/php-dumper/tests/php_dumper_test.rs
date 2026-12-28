@@ -36,9 +36,9 @@ use php_dumper_fixture::classes::{
 };
 use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
@@ -1100,7 +1100,7 @@ fn testCloningProxyWithDependency() {
 /// The class and case name of an enum case (`assertSame()` on enum
 /// cases, which are singletons).
 fn enum_case(value: &Value) -> Option<(String, String)> {
-    let case = downcast::<php_value::object::EnumCase>(value)?;
+    let case = downcast::<php2rs_compatibility_tools::value::object::EnumCase>(value)?;
     Some((
         value.as_object()?.class().to_owned(),
         case.name().to_owned(),

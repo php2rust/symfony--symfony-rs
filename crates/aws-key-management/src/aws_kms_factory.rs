@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
 use php2rs_async_aws_core::exception::Error as AwsError;
 use php2rs_async_aws_core::http_client::create_retryable_client;
 use php2rs_async_aws_core::{Configuration, SharedHttpClient};
 use php2rs_async_aws_kms::KmsClient;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_http_client::Exception;
 use symfony_http_client::shared::ConfigurableClient;
 use symfony_key_management::exception::{Result, invalid_argument, text, unsupported_scheme};

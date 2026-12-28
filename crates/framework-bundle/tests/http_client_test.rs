@@ -13,16 +13,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use php2rs_rustfony_framework_bundle::test::TestContainer;
+use php2rs_rustfony_framework_bundle::test::http_client_assertions::{
+    assert_http_client_request, assert_http_client_request_count, assert_not_http_client_request,
+};
+use php2rs_rustfony_framework_bundle::test::phpunit::AssertionError;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
-use symfony_framework_bundle::test::TestContainer;
-use symfony_framework_bundle::test::http_client_assertions::{
-    assert_http_client_request, assert_http_client_request_count, assert_not_http_client_request,
-};
-use symfony_framework_bundle::test::phpunit::AssertionError;
 use symfony_http_client::contracts::{HttpClientInterface as _, ResponseInterface};
 use symfony_http_client::data_collector::http_client_data_collector::HttpClientDataCollector;
 use symfony_http_client::dependency_injection::services::{

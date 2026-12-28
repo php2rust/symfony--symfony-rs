@@ -6,8 +6,8 @@
 
 use common::TestResult;
 use common::configuration::ExampleConfiguration;
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_config::definition::dumper::XmlReferenceDumper;
+use php2rs_rustfony_config::definition::builder::TreeBuilder;
+use php2rs_rustfony_config::definition::dumper::XmlReferenceDumper;
 
 use crate::common;
 

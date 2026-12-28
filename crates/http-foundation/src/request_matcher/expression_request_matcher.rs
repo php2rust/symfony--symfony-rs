@@ -27,8 +27,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::url::rawurldecode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_expression_language::{
     Class as ExpressionClass, Error as ExpressionError, Expression, ExpressionInput,
     ExpressionLanguage, MethodObject,

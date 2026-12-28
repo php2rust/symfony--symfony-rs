@@ -13,8 +13,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::url::rawurlencode;
-use php_value::{PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64};
 use symfony_http_client::HttpClientInterface;
 use symfony_key_management::exception::{Result, decryption_failed, key_not_found, runtime};
 use symfony_key_management::http::{at, read, request_failed, send, string_at};

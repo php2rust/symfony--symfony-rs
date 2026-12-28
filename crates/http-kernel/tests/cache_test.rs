@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Attribute/CacheTest.php
 
+use php2rs_rustfony_http_kernel::cache_attribute::{CLASS, Cache};
 use rstest::rstest;
-use symfony_http_kernel::cache_attribute::{CLASS, Cache};
 
 /// The message of the `\InvalidArgumentException` for `$target`.
 fn error(cache: Cache, target: &[&str]) -> String {

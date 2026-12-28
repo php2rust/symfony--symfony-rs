@@ -8,8 +8,9 @@
 use std::sync::Arc;
 
 use nyholm_psr7::Psr17Factory;
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_psr_http_message_bridge::{HttpMessageFactoryInterface, PsrHttpFactory};
 use psr_http_message::{
     MessageInterface, RequestInterface, ResponseInterface, ServerRequestInterface,
     UploadedFileEntry, UploadedFiles,
@@ -23,7 +24,6 @@ use symfony_http_foundation::request::{Content, Parameters, Request};
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_psr_http_message_bridge::{HttpMessageFactoryInterface, PsrHttpFactory};
 
 use crate::support::{TempFile, array, at, nested, strings, text};
 
@@ -161,7 +161,9 @@ fn test_create_request(#[case] factory: PsrHttpFactory) {
     let cookies = psr_request.get_cookie_params();
     let uploaded_files = psr_request.get_uploaded_files();
     let server_params = psr_request.get_server_params();
-    let target = php_value::url::urldecode(psr_request.get_request_target().as_bytes());
+    let target = php2rs_compatibility_tools::value::url::urldecode(
+        psr_request.get_request_target().as_bytes(),
+    );
     let same_std_class = match (at(&attributes, "a1"), &std_class) {
         (Some(Value::Object(a)), Value::Object(b)) => Arc::ptr_eq(a, b),
         _ => false,

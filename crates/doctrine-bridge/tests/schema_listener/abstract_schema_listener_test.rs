@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/SchemaListener/AbstractSchemaListenerTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_doctrine_bridge::schema_listener::IsSameDatabaseChecker;
 use php2rust_doctrine_dbal::ParameterTypes;
 use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::IsSameDatabaseChecker;
 
 use super::connection;
 

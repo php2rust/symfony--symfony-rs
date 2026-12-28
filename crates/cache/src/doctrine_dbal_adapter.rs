@@ -17,7 +17,7 @@ use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
@@ -496,7 +496,7 @@ impl Dbal {
         );
         let (sql, platform_name) = self.upsert_sql(&insert_sql, &platform_name);
 
-        let now = php_value::clock::time();
+        let now = php2rs_compatibility_tools::value::clock::time();
         let lifetime = if lifetime == 0 {
             Value::Null
         } else {
@@ -612,7 +612,9 @@ impl Backend for Dbal {
             return Ok(None);
         }
         if key.contains(&0) || key.contains(&b'%') || std::str::from_utf8(key).is_err() {
-            return Ok(Some(php_value::url::rawurlencode(key)));
+            return Ok(Some(php2rs_compatibility_tools::value::url::rawurlencode(
+                key,
+            )));
         }
         Ok(None)
     }
@@ -625,7 +627,7 @@ impl Backend for Dbal {
             lifetime_col,
             ..
         } = &self.options;
-        let now = php_value::clock::time();
+        let now = php2rs_compatibility_tools::value::clock::time();
         let mut expired = Vec::new();
 
         let sql = format!(
@@ -694,7 +696,10 @@ impl Backend for Dbal {
         );
         let mut result = run(self.conn.execute_query(
             &sql,
-            &list([id_value(id), Value::Int(php_value::clock::time())]),
+            &list([
+                id_value(id),
+                Value::Int(php2rs_compatibility_tools::value::clock::time()),
+            ]),
             &types(&[ParameterType::String.into(), ParameterType::Integer.into()]),
         ))?;
         Ok(result
@@ -820,7 +825,7 @@ impl PruneableInterface for Dbal {
             return true;
         };
         let mut delete_sql = format!("DELETE FROM {table} WHERE {expired}");
-        let mut params = vec![Value::Int(php_value::clock::time())];
+        let mut params = vec![Value::Int(php2rs_compatibility_tools::value::clock::time())];
         let mut param_types: Vec<WrapperParameterType> = vec![ParameterType::Integer.into()];
         if !self.namespace.is_empty() {
             delete_sql.push_str(" AND ");
@@ -859,7 +864,7 @@ const DOCTRINE_DBAL_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct DoctrineDbalAdapterObject(pub Arc<DoctrineDbalAdapter>);
 
-impl php_value::PhpObject for DoctrineDbalAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for DoctrineDbalAdapterObject {
     fn class(&self) -> &str {
         CLASS
     }
@@ -883,7 +888,7 @@ impl php_value::PhpObject for DoctrineDbalAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -168,7 +168,9 @@ impl FormLoginAuthenticator {
 
     fn option(&self, key: &str) -> Value {
         self.options
-            .get(&php_value::Key::from_bytes(key.as_bytes()))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(
+                key.as_bytes(),
+            ))
             .cloned()
             .unwrap_or(Value::Null)
     }

@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Handler/CommentHandlerTest.php Tests/Parser/Handler/AbstractHandlerTestCase.php
 #[allow(unused_imports)]
-use symfony_css_selector::parser::handler::*;
+use php2rs_rustfony_css_selector::parser::handler::*;
 
 #[allow(unused_imports)]
 use super::{common::provider, escaping, patterns};

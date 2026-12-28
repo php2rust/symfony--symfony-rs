@@ -13,15 +13,15 @@
 
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::Value;
-use symfony_cache::php_redis::{Command, ConnectParams, Redis};
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_lock::persisting_store_interface::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::persisting_store_interface::{
     PersistingStoreInterface as _, SharedLockStoreInterface as _,
 };
-use symfony_lock::store::RedisStore;
-use symfony_lock::store::redis_store::CLASS as REDIS_STORE;
-use symfony_lock::{Key, php};
+use php2rs_rustfony_lock::store::RedisStore;
+use php2rs_rustfony_lock::store::redis_store::CLASS as REDIS_STORE;
+use php2rs_rustfony_lock::{Key, php};
+use symfony_cache::php_redis::{Command, ConnectParams, Redis};
+use symfony_cache::redis_trait::RedisConnection;
 
 /// `getClockDelay()`.
 pub const CLOCK_DELAY: i32 = 250_000;
@@ -79,9 +79,15 @@ pub fn phpredis() -> Option<Redis> {
 /// `['host' => ..., 'port' => ...]` of `REDIS_HOST`.
 fn host_parameters() -> Value {
     let (host, port) = host_and_port();
-    let mut array = php_value::PhpArray::new();
-    array.insert(php_value::Key::from("host"), Value::from(host));
-    array.insert(php_value::Key::from("port"), Value::from(port.to_string()));
+    let mut array = php2rs_compatibility_tools::value::PhpArray::new();
+    array.insert(
+        php2rs_compatibility_tools::value::Key::from("host"),
+        Value::from(host),
+    );
+    array.insert(
+        php2rs_compatibility_tools::value::Key::from("port"),
+        Value::from(port.to_string()),
+    );
     Value::Array(array)
 }
 
@@ -89,9 +95,12 @@ fn host_parameters() -> Value {
 /// connected; `exceptions` is the `exceptions` option (`None` keeps
 /// Predis' default).
 pub fn predis(exceptions: Option<bool>) -> predis::Client {
-    let mut options = php_value::PhpArray::new();
+    let mut options = php2rs_compatibility_tools::value::PhpArray::new();
     if let Some(exceptions) = exceptions {
-        options.insert(php_value::Key::from("exceptions"), Value::Bool(exceptions));
+        options.insert(
+            php2rs_compatibility_tools::value::Key::from("exceptions"),
+            Value::Bool(exceptions),
+        );
     }
     let client = predis::Client::new(&host_parameters(), &Value::Array(options)).unwrap();
     client.connect().unwrap();

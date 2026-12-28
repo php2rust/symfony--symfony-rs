@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_config::Error as ConfigError;
 
 use super::traits::{RouteTrait, add_host, add_prefix};

@@ -8,8 +8,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{LoaderObject, LoaderResolver, LoaderResolverInterface};
 
@@ -109,7 +109,9 @@ impl PhpObject for LoaderResolverObject {
                     .resolver
                     .resolve(
                         &resource,
-                        r#type.as_ref().map(php_value::PhpString::as_bytes),
+                        r#type
+                            .as_ref()
+                            .map(php2rs_compatibility_tools::value::PhpString::as_bytes),
                     )
                     .map_or(Value::Bool(false), LoaderObject::value))
             }

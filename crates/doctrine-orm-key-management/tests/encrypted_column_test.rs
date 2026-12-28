@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use php2rust_doctrine_dbal::schema::AbstractSchemaManager as _;
 use php2rust_doctrine_dbal::types::{StringType, Type, TypeRegistry};
 use php2rust_doctrine_dbal::{Configuration as DbalConfiguration, Connection};

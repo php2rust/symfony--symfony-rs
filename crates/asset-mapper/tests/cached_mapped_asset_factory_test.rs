@@ -11,13 +11,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
-use rstest::rstest;
-use symfony_asset_mapper::factory::serialized_asset::{
+use php2rs_rustfony_asset_mapper::factory::serialized_asset::{
     serialize_asset, serialize_cache, unserialize_asset, unserialize_cache,
 };
-use symfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactoryInterface};
-use symfony_asset_mapper::import_map::JavaScriptImport;
-use symfony_asset_mapper::{MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::factory::{
+    CachedMappedAssetFactory, MappedAssetFactoryInterface,
+};
+use php2rs_rustfony_asset_mapper::import_map::JavaScriptImport;
+use php2rs_rustfony_asset_mapper::{MappedAsset, MappedAssetArgs};
+use rstest::rstest;
 use symfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, ResourceInterface,
 };
@@ -348,7 +350,7 @@ impl MappedAssetFactoryInterface for CountingFactory {
         &self,
         _logical_path: &[u8],
         _source_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(None)
     }
 
@@ -382,7 +384,7 @@ impl MappedAssetFactoryInterface for PlainFactory {
         &self,
         _logical_path: &[u8],
         _source_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(None)
     }
 }
@@ -397,14 +399,15 @@ fn testResetAcceptsAnInnerFactoryWithoutResetMethod() {
 
 /// The recorded `serialize()` text of each case.
 fn recorded(name: &str) -> Vec<u8> {
-    let json: &serde_json::Value = php2rust_test_support::vectors!("serialized_assets.json")
-        .unwrap_or_else(|e| panic!("serialized_assets.json: {e}"));
+    let json: &serde_json::Value =
+        php2rs_compatibility_tools::test_support::vectors!("serialized_assets.json")
+            .unwrap_or_else(|e| panic!("serialized_assets.json: {e}"));
     let encoded = json
         .get(name)
         .and_then(|row| row.get("base64"))
         .and_then(serde_json::Value::as_str)
         .unwrap_or_else(|| panic!("serialized_assets.json has no {name}"));
-    php_value::base64::decode(encoded.as_bytes())
+    php2rs_compatibility_tools::value::base64::decode(encoded.as_bytes())
 }
 
 fn full(logical_path: &str, args: MappedAssetArgs) -> Arc<MappedAsset> {

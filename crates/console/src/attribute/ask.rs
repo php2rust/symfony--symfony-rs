@@ -15,7 +15,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::argument_resolver::value_resolver::backed_enum_value_resolver::invalid_argument_enum;
@@ -402,12 +401,14 @@ impl Ask {
                     .to_php_string()
                     .map_or_default(|s| s.as_bytes().to_vec());
                 if question.is_trimmable() {
-                    answer = php_value::string::trim(&answer).to_vec();
+                    answer = php2rs_compatibility_tools::value::string::trim(&answer).to_vec();
                 }
                 if answer == b"\x04" || answer == b"\n" || answer.is_empty() {
                     break;
                 }
-                values.push(Value::String(php_value::PhpString::from(answer)));
+                values.push(Value::String(
+                    php2rs_compatibility_tools::value::PhpString::from(answer),
+                ));
             }
             Value::Array(PhpArray::list(values))
         } else {
@@ -434,14 +435,16 @@ fn enum_normalizer(type_name: &str, name: &str) -> Callback {
         }
 
         if !matches!(value, Value::String(_) | Value::Int(_)) {
-            return Err(ConsoleError::Thrown(php_value::Thrown::new(
-                "TypeError",
-                format!(
-                    "{{closure}}(): Argument #1 ($value) must be of type string|int|null, {} given",
-                    value.debug_type()
+            return Err(ConsoleError::Thrown(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{{closure}}(): Argument #1 ($value) must be of type string|int|null, {} given",
+                        value.debug_type()
+                    ),
+                    0,
                 ),
-                0,
-            )));
+            ));
         }
         Argument::resolve_backed_enum(&type_name, &value).ok_or_else(|| {
             let text = value

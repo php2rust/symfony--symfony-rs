@@ -2,21 +2,21 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value, php_array};
-use symfony_messenger::command::FailureTransports;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
-use symfony_messenger::failure::{FailedMessageFilter, FailedMessageRepository};
-use symfony_messenger::middleware::{DecodeFailedMessageMiddleware, Middleware};
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_messenger::command::FailureTransports;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
+use php2rs_rustfony_messenger::failure::{FailedMessageFilter, FailedMessageRepository};
+use php2rs_rustfony_messenger::middleware::{DecodeFailedMessageMiddleware, Middleware};
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, ReceivedStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
     TransportMessageIdStamp, TrustStamp,
 };
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::serialization::{
     PhpSerializer, SerializerInterface, SigningSerializer,
 };
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::failed_messages_retry_command_test::sending_to;
 use crate::failed_messages_show_command_test::{MockReceiver, listed, locator};

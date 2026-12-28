@@ -1,9 +1,9 @@
 //! Upstream: symfony/ring-central-notifier Tests/RingCentralOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ring_central_notifier::RingCentralOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_ring_central_notifier::RingCentralOptions;
 
 #[test]
 fn testRingCentralOptions() {

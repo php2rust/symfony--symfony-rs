@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/twig-bundle DependencyInjection/Configuration.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{Class, ConfigurationInterface, Error};
 

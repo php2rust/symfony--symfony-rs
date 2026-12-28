@@ -12,8 +12,8 @@ use std::sync::{Mutex, PoisonError};
 
 use common::TestResult;
 use common::fs::{TempDir, mkdir, touch};
-use symfony_config::composer::set_autoloader_vendors;
-use symfony_config::resource::{
+use php2rs_rustfony_config::composer::set_autoloader_vendors;
+use php2rs_rustfony_config::resource::{
     ComposerResource, ResourceInterface, SelfCheckingResourceInterface,
 };
 

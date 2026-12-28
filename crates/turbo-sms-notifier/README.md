@@ -2,7 +2,7 @@
 
 Port of [symfony/turbo-sms-notifier](https://github.com/symfony/turbo-sms-notifier)
 (pin in `parity/packages.tsv`): the [TurboSMS](https://turbosms.ua) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 turbosms://AUTH_TOKEN@default?from=FROM

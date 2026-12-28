@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/http-kernel CacheClearer/Psr6CacheClearer.php
 
-use php_value::array::Key;
-use php_value::reflection::engine::call;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::reflection::engine::call;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::CACHE_CLEARER_INTERFACE;
 

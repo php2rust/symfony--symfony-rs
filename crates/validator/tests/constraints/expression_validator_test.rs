@@ -5,22 +5,22 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint_violation::ConstraintViolation;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::expression::{
+    Expression, ExpressionLanguageProvider, ExpressionOptions, ExpressionValidator,
+};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validator::ConstraintObject;
 use symfony_expression_language::{
     CacheItemPool, ExpressionLanguage, ParsedExpression, application_constants,
 };
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint_violation::ConstraintViolation;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::expression::{
-    Expression, ExpressionLanguageProvider, ExpressionOptions, ExpressionValidator,
-};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validator::ConstraintObject;
 
 use crate::class_def::{ClassDef, fixture, returns};
 

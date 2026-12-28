@@ -12,20 +12,22 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::compare::loose_equals;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowirePass, CompilerPassInterface, ResolveAutowireInlineAttributesPass,
     ResolveChildDefinitionsPass, ResolveNamedArgumentsPass, new_autowire_attribute,
 };
-use symfony_dependency_injection::definition::Definition;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference, ServiceObject};
+use php2rs_rustfony_dependency_injection::definition::Definition;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, InvalidBehavior, Reference, ServiceObject,
+};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 const AUTOWIRE_INLINE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AutowireInline";

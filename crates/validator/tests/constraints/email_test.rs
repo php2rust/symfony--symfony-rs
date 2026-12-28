@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/EmailTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::email::{Email, EmailOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::email::{Email, EmailOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn mode(mode: &str) -> EmailOptions {
     EmailOptions {

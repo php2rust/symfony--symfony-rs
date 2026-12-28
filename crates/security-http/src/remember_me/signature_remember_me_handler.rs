@@ -90,7 +90,9 @@ impl RememberMeHandlerInterface for SignatureRememberMeHandler {
         let now = self
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
         let expires = now + self.parent.options().lifetime;
         let value = self
             .signature_hasher

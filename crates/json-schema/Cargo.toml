@@ -1,10 +1,17 @@
 [package]
-name = "symfony-json-schema"
-version = "0.1.0"
+name = "php2rs-rustfony-json-schema"
+# This crate's own version, then the version of symfony/json-schema it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/json-schema component"
+description = "Unofficial Rust port of the symfony/json-schema component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "json-schema"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -34,35 +41,35 @@ dependency-injection = [
 
 [dependencies]
 # Values and `json_encode()` as PHP has them.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # The @param descriptions of a function's parameters.
-phpstan-phpdoc-parser = { workspace = true }
+phpdoc-parser = { workspace = true }
 # `hash('sha256', ...)` of generic definition names (PLAN.md stack table).
 sha2 = { version = "0.11.2", default-features = false }
 # The cases of the application's enums.
-symfony-php-classes = { path = "../php-classes" }
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-php-classes = { package = "php2rs-class-runtime", version = "0.1.0", path = "../php-classes" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # Recursion as deep as the data, as PHP's call stack permits.
-symfony-php-call-stack = { path = "../php-call-stack" }
+symfony-php-call-stack = { package = "php2rs-call-stack", version = "0.1.0", path = "../php-call-stack" }
 # The paths of #[SerializedPath].
-symfony-property-access = { path = "../property-access", optional = true }
-symfony-property-info = { path = "../property-info" }
-symfony-serializer = { path = "../serializer", optional = true }
-symfony-type-info = { path = "../type-info" }
-symfony-validator = { path = "../validator", optional = true }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access", optional = true }
+symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", optional = true }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", optional = true }
 
 [dev-dependencies]
 # JsonSchemaBundleTest's kernels.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-config = { path = "../config" }
-symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 rstest = "0.26.1"
 # The recorded fixture classes (tests/data/fixtures.json).
 serde_json = "1.0.154"
-symfony-property-info = { path = "../property-info" }
+symfony-property-info = { package = "php2rs-rustfony-property-info", path = "../property-info" }
 
 [lints]
 workspace = true

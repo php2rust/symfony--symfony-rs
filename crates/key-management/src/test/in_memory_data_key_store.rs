@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 use symfony_clock::PsrClockInterface;
 use symfony_uid::AbstractUid as _;
 use symfony_uid::uuid::{Static, Uuid, UuidClass};
@@ -200,7 +200,9 @@ impl InMemoryDataKeyStore {
             .options
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
         Ok((now - created).max(0) >= max_age)
     }
 

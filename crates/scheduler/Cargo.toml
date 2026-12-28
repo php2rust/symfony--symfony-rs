@@ -1,10 +1,17 @@
 [package]
-name = "symfony-scheduler"
-version = "0.1.0"
+name = "php2rs-rustfony-scheduler"
+# This crate's own version, then the version of symfony/scheduler it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/scheduler component"
+description = "Unofficial Rust port of the symfony/scheduler component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "scheduler"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,21 +22,20 @@ path = "tests/main.rs"
 
 [dependencies]
 # Messages are PHP objects; dates are PHP dates.
-php-value = { workspace = true }
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 # The clock of MessageGenerator and Scheduler.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # Schedule::lock() and the checkpoint's lock.
-symfony-lock = { path = "../lock" }
+symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock" }
 # Schedule::stateful(): the checkpoint state in a cache pool.
-symfony-cache = { path = "../cache" }
-symfony-cache-contracts = { path = "../cache-contracts" }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache" }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts" }
 psr-cache = { workspace = true }
 # Schedule::with() and the messages without "scheduler.use_messenger_routing".
 symfony-deprecation-contracts = { workspace = true }
 # The PreRun, PostRun and Failure events.
-symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # Cron expressions (dragonmantank/cron-expression upstream; PLAN.md row
 # "Scheduler cron expressions").
 croner = { version = "5.0.2", default-features = false, features = ["std", "jiff"] }
@@ -44,19 +50,19 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 rand = "0.8.8"
 # Envelope messages, SchedulerTransport and the worker listener (feature
 # `messenger`; upstream requires symfony/messenger in require-dev).
-symfony-messenger = { path = "../messenger", optional = true }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", optional = true }
 # A scheduler error as a messenger `\Throwable` (feature `messenger`).
-symfony-error-handler = { path = "../error-handler", optional = true }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler", optional = true }
 # SchedulerTriggerNormalizer (feature `serializer`; upstream requires
 # symfony/serializer in require-dev).
-symfony-serializer = { path = "../serializer", optional = true }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", optional = true }
 # AddScheduleMessengerPass and the debug:scheduler command (feature
 # `dependency-injection`; upstream requires both in require-dev).
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 symfony-console = { workspace = true, optional = true }
-symfony-console-dependency-injection = { path = "../console-dependency-injection", optional = true }
+symfony-console-dependency-injection = { package = "php2rs-rustfony-console-dependency-injection", version = "0.1.0", path = "../console-dependency-injection", optional = true }
 # SchedulerBundle's configuration tree.
-symfony-config = { path = "../config", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 
 [features]
 default = ["messenger"]
@@ -80,11 +86,11 @@ rstest = "0.26.1"
 # Reads the vectors recorded from PHP (tests/data).
 serde_json = "1.0.154"
 # DebugCommandTest's assertMatchesRegularExpression().
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex"] }
 # SchedulerBundleTest's kernels.
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # The tests of the optional features.
-symfony-scheduler = { path = ".", features = ["console", "dependency-injection", "serializer"] }
+symfony-scheduler = { package = "php2rs-rustfony-scheduler", path = ".", features = ["console", "dependency-injection", "serializer"] }
 
 [lints]
 workspace = true

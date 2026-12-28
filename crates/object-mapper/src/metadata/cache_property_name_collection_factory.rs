@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 
 use crate::exception::Result;
 use crate::metadata::PropertyNameCollectionFactoryInterface;

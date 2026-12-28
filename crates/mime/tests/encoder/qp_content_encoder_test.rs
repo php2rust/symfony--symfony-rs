@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/QpContentEncoderTest.php
 
+use php2rs_rustfony_mime::encoder::{EncoderInterface, QpContentEncoder};
 use rstest::rstest;
-use symfony_mime::encoder::{EncoderInterface, QpContentEncoder};
 
 #[test]
 fn testReplaceLastChar() {

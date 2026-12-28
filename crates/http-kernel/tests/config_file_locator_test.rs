@@ -7,12 +7,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php2rs_rustfony_http_kernel::config::FileLocator;
 use symfony_config::Located;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::{Error, Result};
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface};
-use symfony_http_kernel::config::FileLocator;
 
 /// `$this->createMock(KernelInterface::class)` with `locateResource()`
 /// stubbed.

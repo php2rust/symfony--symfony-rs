@@ -7,15 +7,17 @@
 //!
 //! Upstream: symfony/validator Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_validator::bundle::ValidationBundle;
+use php2rs_rustfony_validator::dependency_injection::{
+    RemoveMissingDependenciesPass, register_classes,
+};
 use symfony_bundle_test::{container, load, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface as _,
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
-use symfony_validator::bundle::ValidationBundle;
-use symfony_validator::dependency_injection::{RemoveMissingDependenciesPass, register_classes};
 
 const LOADER: &str = "validator.property_info_loader";
 

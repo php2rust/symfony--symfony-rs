@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::message_catalogue::MessageCatalogue;
@@ -110,7 +110,9 @@ impl fmt::Debug for DataCollectorTranslator {
 fn trans_choice_number(parameters: &PhpArray) -> Value {
     match parameters.get(&"%count%".into()) {
         Some(count @ (Value::Int(_) | Value::Float(_))) => count.clone(),
-        Some(count @ Value::String(s)) if php_value::numeric::is_numeric(s.as_bytes()) => {
+        Some(count @ Value::String(s))
+            if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
+        {
             count.clone()
         }
         _ => Value::Null,

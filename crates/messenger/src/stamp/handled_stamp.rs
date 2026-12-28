@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/messenger Stamp/HandledStamp.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::simple::assign;
 use super::{StampInterface, private_properties, stamp_instance_of};

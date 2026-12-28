@@ -21,23 +21,30 @@ const NS: &str = "Symfony\\Component\\Notifier\\Bridge\\Smsbox\\Enum\\";
 
 /// `Enum::from($value)`'s `ValueError` for a string-backed enum.
 fn not_a_backing_string(value: &str, name: &str) -> symfony_notifier::Error {
-    symfony_notifier::Error::from_throwable(Box::new(php_value::Thrown::new(
-        "ValueError",
-        format!("\"{value}\" is not a valid backing value for enum {NS}{name}"),
-        0,
-    )))
+    symfony_notifier::Error::from_throwable(Box::new(
+        php2rs_compatibility_tools::value::Thrown::new(
+            "ValueError",
+            format!("\"{value}\" is not a valid backing value for enum {NS}{name}"),
+            0,
+        ),
+    ))
 }
 
 /// `Enum::from($value)` for an int-backed enum: the `ValueError` for an
 /// unknown int, the `TypeError` for a string that is not an int.
-fn not_a_backing_int(value: &php_value::Value, name: &str) -> symfony_notifier::Error {
+fn not_a_backing_int(
+    value: &php2rs_compatibility_tools::value::Value,
+    name: &str,
+) -> symfony_notifier::Error {
     let thrown = match value {
-        php_value::Value::Int(int) => php_value::Thrown::new(
-            "ValueError",
-            format!("{int} is not a valid backing value for enum {NS}{name}"),
-            0,
-        ),
-        other => php_value::Thrown::new(
+        php2rs_compatibility_tools::value::Value::Int(int) => {
+            php2rs_compatibility_tools::value::Thrown::new(
+                "ValueError",
+                format!("{int} is not a valid backing value for enum {NS}{name}"),
+                0,
+            )
+        }
+        other => php2rs_compatibility_tools::value::Thrown::new(
             "TypeError",
             format!(
                 "{NS}{name}::from(): Argument #1 ($value) must be of type int, {} given",
@@ -51,10 +58,12 @@ fn not_a_backing_int(value: &php_value::Value, name: &str) -> symfony_notifier::
 
 /// `(int)` of a numeric string, as PHP's coercive mode passes it to an
 /// `int` parameter; `None` when it is not numeric.
-fn int_arg(value: &php_value::Value) -> Option<i64> {
+fn int_arg(value: &php2rs_compatibility_tools::value::Value) -> Option<i64> {
     match value {
-        php_value::Value::Int(int) => Some(*int),
-        php_value::Value::String(string) => string.to_string_lossy().trim().parse().ok(),
+        php2rs_compatibility_tools::value::Value::Int(int) => Some(*int),
+        php2rs_compatibility_tools::value::Value::String(string) => {
+            string.to_string_lossy().trim().parse().ok()
+        }
         _ => None,
     }
 }

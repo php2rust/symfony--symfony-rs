@@ -15,8 +15,8 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Fixtures/Console/TestService.php Tests/Fixtures/Console/AdvancedCommand.php Tests/Fixtures/Console/CustomType.php Tests/Fixtures/Console/TestEnum.php Tests/Fixtures/Console/CustomTypeCommand.php Tests/Fixtures/Console/ResolverTestCommand.php Tests/Fixtures/Console/CustomTypeValueResolver.php Tests/Fixtures/Console/CustomOptionValueResolver.php Tests/Fixtures/Console/AutoTaggedValueResolver.php Tests/Fixtures/Console/TargetedCustomValueResolver.php Tests/Fixtures/Console/ValidatedInput.php Tests/Fixtures/Console/ValidatedInputCommand.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::map_input::{MapInput, register_input_class};

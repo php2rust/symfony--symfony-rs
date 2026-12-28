@@ -13,16 +13,18 @@
 use std::sync::Arc;
 use std::thread;
 
-use php_value::reflection::engine;
-use php_value::{Key, Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::encoder::csv_encoder::CsvEncoder;
+use php2rs_rustfony_serializer::encoder::xml_encoder::XmlEncoder;
+use php2rs_rustfony_serializer::normalizer::{
+    ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+};
+use php2rs_rustfony_serializer::{Error, Serializer, SerializerInterface};
 use serde_json::Value as Json;
 use symfony_property_info::PropertyInfoExtractor;
 use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::encoder::csv_encoder::CsvEncoder;
-use symfony_serializer::encoder::xml_encoder::XmlEncoder;
-use symfony_serializer::normalizer::{ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs};
-use symfony_serializer::{Error, Serializer, SerializerInterface};
 
 use crate::declared;
 

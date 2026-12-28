@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/json-schema Tests/DialectKeywordsTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_schema::DialectKeywords;
 use rstest::rstest;
-use symfony_json_schema::DialectKeywords;
 
 use crate::support::{assert_same, at};
 

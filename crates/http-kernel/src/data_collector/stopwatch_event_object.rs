@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-use php_value::ops::{to_float, to_int};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_stopwatch::php::Number;
 use symfony_stopwatch::{StopwatchEvent, StopwatchPeriod};
 

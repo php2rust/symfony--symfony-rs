@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AliasDeprecatedPublicServicesPassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::compiler::{
     AliasDeprecatedPublicServicesPass, CompilerPassInterface,
 };
-use symfony_dependency_injection::{ContainerBuilder, Deprecation, ErrorKind};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Deprecation, ErrorKind};
 
 fn attributes(entries: &[(&str, &str)]) -> PhpArray {
     let mut array = PhpArray::new();

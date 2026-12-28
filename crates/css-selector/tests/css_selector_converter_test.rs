@@ -8,7 +8,7 @@
 #![allow(non_snake_case)]
 
 use common::{provider, show};
-use symfony_css_selector::CssSelectorConverter;
+use php2rs_rustfony_css_selector::CssSelectorConverter;
 
 use crate::common;
 

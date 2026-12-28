@@ -6,15 +6,15 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_asset_mapper::Class;
+use php2rs_rustfony_asset_mapper::import_map::ImportMapVersionChecker;
 use serde_json::Value as Json;
-use symfony_asset_mapper::Class;
-use symfony_asset_mapper::import_map::ImportMapVersionChecker;
 
 use crate::common::TestResult;
 
 #[test]
 fn convert_npm_constraint_matches_php() -> TestResult {
-    let json: &Json = php2rust_test_support::vectors!("npm_constraints.json")?;
+    let json: &Json = php2rs_compatibility_tools::test_support::vectors!("npm_constraints.json")?;
     let rows = json.as_array().ok_or("not a list")?;
     assert_ne!(0, rows.len());
     for row in rows {

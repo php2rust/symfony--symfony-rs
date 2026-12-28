@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/firebase-notifier Notification/IOSNotification.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::firebase_options::firebase_notification;
 

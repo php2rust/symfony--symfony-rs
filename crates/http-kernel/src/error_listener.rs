@@ -20,7 +20,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use symfony_error_handler::FlattenException;
 use symfony_event_dispatcher::{
@@ -411,7 +411,10 @@ fn without_anonymous_names(e: &ErrorView<'_>) -> FlattenException {
 
 /// `basename($path)`.
 pub(crate) fn basename(path: &PhpString) -> String {
-    String::from_utf8_lossy(php_value::path::basename(path.as_bytes())).into_owned()
+    String::from_utf8_lossy(php2rs_compatibility_tools::value::path::basename(
+        path.as_bytes(),
+    ))
+    .into_owned()
 }
 
 /// Which attribute `getInheritedAttribute()` looks for.

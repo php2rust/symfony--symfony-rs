@@ -12,13 +12,13 @@
 )]
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::definition::builder::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::{
     ArrayNodeDefinition, Builtin, ExprType, NodeDefinition, ScalarNodeDefinition, class,
 };
-use symfony_config::definition::prototyped_array_node;
-use symfony_config::{Class, Error, Processor};
+use php2rs_rustfony_config::definition::prototyped_array_node;
+use php2rs_rustfony_config::{Class, Error, Processor};
 
 use crate::common;
 
@@ -405,7 +405,7 @@ fn testUnsetChild() -> TestResult {
     node.children()
         .scalar_node("value")?
         .before_normalization()
-        .if_true_with(|value| !symfony_config::php::truthy(value))
+        .if_true_with(|value| !php2rs_rustfony_config::php::truthy(value))
         .then_unset()
         .end()?
         .end()

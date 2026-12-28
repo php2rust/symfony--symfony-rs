@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, Result};
 
@@ -36,7 +36,7 @@ const REDIS_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug)]
 pub struct RedisConnectionObject(pub RedisConnection);
 
-impl php_value::PhpObject for RedisConnectionObject {
+impl php2rs_compatibility_tools::value::PhpObject for RedisConnectionObject {
     fn class(&self) -> &str {
         self.0.class()
     }
@@ -56,7 +56,7 @@ impl php_value::PhpObject for RedisConnectionObject {
 #[derive(Debug)]
 pub struct RedisAdapterObject(pub Arc<RedisAdapter>);
 
-impl php_value::PhpObject for RedisAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for RedisAdapterObject {
     fn class(&self) -> &str {
         redis_adapter::CLASS
     }
@@ -80,7 +80,7 @@ impl php_value::PhpObject for RedisAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         crate::abstract_adapter::call_unpruneable_object_method(&self.0, name, arguments)
     }
 }
@@ -129,7 +129,7 @@ fn new_redis_adapter(arguments: &PhpArray) -> Result<Value> {
 
 /// The pool of a [`RedisAdapterObject`].
 pub(super) fn redis_pool_of(
-    object: &php_value::value::Object,
+    object: &php2rs_compatibility_tools::value::value::Object,
 ) -> Option<Arc<dyn crate::adapter::AdapterInterface>> {
     object
         .downcast_ref::<RedisAdapterObject>()

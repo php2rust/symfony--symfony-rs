@@ -10,16 +10,16 @@ use std::error::Error;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, Once, PoisonError};
 
-use php_value::object::{EnumCase, GenericObject, StdClass};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject, StdClass};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Type as ReflectionType,
     Visibility,
 };
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
-use symfony_type_info::class_table::{ClassKind, ClassSource};
-use symfony_type_info::ty::CollectionType;
-use symfony_type_info::type_context_factory::collect_uses;
-use symfony_type_info::{IsList, ShapeItem, Type, TypeIdentifier, class_table};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_type_info::class_table::{ClassKind, ClassSource};
+use php2rs_rustfony_type_info::ty::CollectionType;
+use php2rs_rustfony_type_info::type_context_factory::collect_uses;
+use php2rs_rustfony_type_info::{IsList, ShapeItem, Type, TypeIdentifier, class_table};
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
@@ -579,7 +579,8 @@ fn declare_recorded_fixtures() {
             .map(|c| {
                 (
                     c[0].as_str().expect("a constant name").to_owned(),
-                    php_value::vectors::decode(&c[1]).expect("a recorded value"),
+                    php2rs_compatibility_tools::value::vectors::decode(&c[1])
+                        .expect("a recorded value"),
                 )
             })
             .collect();

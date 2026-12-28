@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

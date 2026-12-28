@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
 use psr_container::ContainerInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::json_response::JsonResponse;

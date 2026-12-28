@@ -14,7 +14,7 @@ use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex, Weak};
 
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::{
     CallListeners, Callable, Closure, ContractsEventDispatcherInterface, Event, EventDispatcher,
     EventDispatcherInterface, EventObject, EventSubscriber, Factory, Listener,
     ListenerIntrospectionInterface, Object, ScopedEventDispatcher, SubscribedMethod, Subscription,

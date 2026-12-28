@@ -15,7 +15,7 @@
 use std::any::Any;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::{Object, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, PhpObject, Value};
 
 /// `UserInterface::class`.
 pub const USER_INTERFACE: &str = "Symfony\\Component\\Security\\Core\\User\\UserInterface";

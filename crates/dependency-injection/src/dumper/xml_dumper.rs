@@ -12,10 +12,10 @@
 
 use std::fmt::Write as _;
 
-use php_value::array::Key;
-use php_value::numeric::is_numeric;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::{Dumper, DumperInterface, expression_text, to_php_string};
 use crate::alias::Alias;
@@ -614,7 +614,9 @@ impl<'a> XmlDumper<'a> {
                 && !is_xml_text(s.as_bytes())
             {
                 xml_attr.push_str(" type=\"binary\"");
-                value = Value::from(php_value::base64::encode(s.as_bytes()));
+                value = Value::from(php2rs_compatibility_tools::value::base64::encode(
+                    s.as_bytes(),
+                ));
             } else if downcast::<EnumCase>(&value).is_some() {
                 xml_attr.push_str(" type=\"constant\"");
             } else if let Some(argument) = AbstractArgument::from_value(&value) {

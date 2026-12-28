@@ -4,16 +4,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use rstest::rstest;
-use symfony_key_management::envelope_format::EnvelopeFormat;
-use symfony_key_management::exception::{DECRYPTION_FAILED, LOGIC, Result};
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::{OpenSslKms, SealedBoxKms};
-use symfony_key_management::test::InMemoryKms;
-use symfony_key_management::{
+use php2rs_rustfony_key_management::envelope_format::EnvelopeFormat;
+use php2rs_rustfony_key_management::exception::{DECRYPTION_FAILED, LOGIC, Result};
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::{OpenSslKms, SealedBoxKms};
+use php2rs_rustfony_key_management::test::InMemoryKms;
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKey, DataKeyGeneratorInterface, EncrypterInterface as _, Envelope,
     EnvelopeDecrypterInterface as _, EnvelopeEncrypter, EnvelopeEncrypterInterface as _,
 };
+use rstest::rstest;
 
 use crate::fixtures::{WrongLengthDataKeyKms, in_memory, open_ssl};
 use crate::support::{assert_throws, assert_throws_message, plaintext, random, tampered};
@@ -22,7 +22,7 @@ fn encrypter() -> EnvelopeEncrypter {
     EnvelopeEncrypter::new(in_memory())
 }
 
-fn bytes(value: Option<&php_value::PhpString>) -> &[u8] {
+fn bytes(value: Option<&php2rs_compatibility_tools::value::PhpString>) -> &[u8] {
     value.unwrap().as_bytes()
 }
 

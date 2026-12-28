@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/SerializedPathTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::attribute::SerializedPath;
+use php2rs_rustfony_serializer::exception::Class;
 use symfony_property_access::PropertyPath;
-use symfony_serializer::attribute::SerializedPath;
-use symfony_serializer::exception::Class;
 
 #[test]
 fn testEmptyStringSerializedPathParameter() {

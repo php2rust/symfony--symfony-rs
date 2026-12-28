@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Security/AccessToken/ServiceTokenHandlerFactory.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 

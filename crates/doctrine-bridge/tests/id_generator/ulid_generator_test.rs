@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::id_generator::{UlidFactoryInterface, UlidGenerator};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::id_generator::{UlidFactoryInterface, UlidGenerator};
 use symfony_uid::ulid::FORMAT_BASE_32;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{AbstractUid, Result, Ulid};

@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/validator Tests/Validator/RecursiveValidatorTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
 
 use super::{
     Node, array, array_iterator, as_metadata, assert_message, asserting, call, callback,

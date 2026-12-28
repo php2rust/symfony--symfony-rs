@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::constants::Registry;
+use php2rs_compatibility_tools::value::constants::Registry;
 
 use crate::constant_function_provider::ConstantFunctionProvider;
 use crate::syntax_error::Error;

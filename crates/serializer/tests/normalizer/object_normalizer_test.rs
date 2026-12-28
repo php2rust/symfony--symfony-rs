@@ -4,20 +4,20 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::name_converter::MetadataAwareNameConverter;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::name_converter::MetadataAwareNameConverter;
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
     ObjectNormalizerArgs, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::php::Callback;
-use symfony_serializer::{Component, Context, Result, Serializer, SerializerComponent};
+use php2rs_rustfony_serializer::php::Callback;
+use php2rs_rustfony_serializer::{Component, Context, Result, Serializer, SerializerComponent};
+use rstest::rstest;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared::{self, assert_equals};
 use crate::normalizer::features::{
@@ -85,7 +85,7 @@ fn normalizer() -> (Arc<ObjectNormalizer>, Arc<Serializer>) {
     create_normalizer(ObjectNormalizerArgs::default())
 }
 
-fn new_object_dummy() -> php_value::Object {
+fn new_object_dummy() -> php2rs_compatibility_tools::value::Object {
     declared::new(&features("ObjectDummy"), &[])
 }
 
@@ -95,7 +95,12 @@ fn testNormalize() {
     let obj = new_object_dummy();
     let object = StdClass::object(PhpArray::new());
     declared::call(&obj, "setFoo", &["foo".into()]);
-    php_value::reflection::engine::write_property(&obj, "bar", "bar".into()).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        &obj,
+        "bar",
+        "bar".into(),
+    )
+    .unwrap();
     declared::call(&obj, "setBaz", &[true.into()]);
     declared::call(&obj, "setCamelCase", &["camelcase".into()]);
     declared::call(&obj, "setObject", &[object]);
@@ -204,7 +209,7 @@ fn get_object_collection_with_expected_array() -> (Vec<Value>, Vec<PhpArray>) {
     let typed = features("TypedPropertiesObject");
     let with_getters = features("TypedPropertiesObjectWithGetters");
     let typed_props_object = declared::new(&typed, &[]);
-    php_value::reflection::engine::write_property(
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
         &typed_props_object,
         "unInitialized",
         "value2".into(),
@@ -679,12 +684,21 @@ fn local(name: &str) -> String {
     declared::class(&format!("Normalizer\\{name}"))
 }
 
-fn write(object: &php_value::Object, name: &str, value: impl Into<Value>) {
-    php_value::reflection::engine::write_property(object, name, value.into()).unwrap();
+fn write(object: &php2rs_compatibility_tools::value::Object, name: &str, value: impl Into<Value>) {
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        object,
+        name,
+        value.into(),
+    )
+    .unwrap();
 }
 
 fn read(object: &Value, name: &str) -> Value {
-    php_value::reflection::engine::read_property(object.as_object().unwrap(), name).unwrap()
+    php2rs_compatibility_tools::value::reflection::engine::read_property(
+        object.as_object().unwrap(),
+        name,
+    )
+    .unwrap()
 }
 
 fn call(object: &Value, method: &str) -> Value {
@@ -706,7 +720,7 @@ fn denorm(
     ty: &str,
     format: Option<&str>,
     context: &PhpArray,
-) -> symfony_serializer::Result<Value> {
+) -> php2rs_rustfony_serializer::Result<Value> {
     normalizer.denormalize(data.into(), ty, format, context)
 }
 
@@ -949,9 +963,9 @@ fn testConstructorWithObjectDenormalizeUsingPropertyInfoExtractor() {
         .unwrap(),
     );
     let stub: Component = Arc::new(stubs::NullSerializer);
-    symfony_serializer::SerializerAwareInterface::set_serializer(
+    php2rs_rustfony_serializer::SerializerAwareInterface::set_serializer(
         &*normalizer,
-        symfony_serializer::Link::Strong(stub),
+        php2rs_rustfony_serializer::Link::Strong(stub),
     );
     let data = StdClass::object(
         php_array!["foo" => "foo", "bar" => "bar", "baz" => true, "fooBar" => "foobar"],
@@ -1033,7 +1047,7 @@ impl symfony_property_info::PropertyAccessExtractor for ConversionExtractor {
     }
 }
 
-impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+impl php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
     for ConversionExtractor
 {
 }
@@ -1260,7 +1274,8 @@ fn testTypeMismatchOnTypedPropertyIsCollectedAsDenormalizationError() {
     let partial = error.partial().expect("a PartialDenormalizationException");
     assert_eq!(1, partial.not_normalizable_errors.len());
     let error = &partial.not_normalizable_errors[0];
-    let symfony_serializer::exception::Class::NotNormalizableValue(details) = &error.class else {
+    let php2rs_rustfony_serializer::exception::Class::NotNormalizableValue(details) = &error.class
+    else {
         panic!("a NotNormalizableValueException: {error:?}");
     };
     assert_eq!(Some("name"), details.path.as_deref());
@@ -1343,7 +1358,7 @@ fn testSiblingReference() {
 }
 
 fn with_name_converter(
-    name_converter: Arc<dyn symfony_serializer::name_converter::NameConverterInterface>,
+    name_converter: Arc<dyn php2rs_rustfony_serializer::name_converter::NameConverterInterface>,
     factory: Arc<ClassMetadataFactory>,
 ) -> (Arc<ObjectNormalizer>, Arc<Serializer>) {
     create_normalizer(ObjectNormalizerArgs {
@@ -1357,7 +1372,9 @@ fn with_name_converter(
 fn testGroupsNormalizeWithNameConverter() {
     let (normalizer, _serializer) = with_name_converter(
         Arc::new(
-            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+            php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(
+                None, true,
+            ),
         ),
         class_metadata_factory(),
     );
@@ -1380,7 +1397,9 @@ fn testGroupsNormalizeWithNameConverter() {
 fn testGroupsDenormalizeWithNameConverter() {
     let (normalizer, _serializer) = with_name_converter(
         Arc::new(
-            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+            php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(
+                None, true,
+            ),
         ),
         class_metadata_factory(),
     );
@@ -1451,7 +1470,7 @@ fn testDenormalizeSerializedNameOfGroupedAttributeWithoutContextGroups() {
 
 #[test]
 fn testUnableToNormalizeObjectAttribute() {
-    use symfony_serializer::{Link, SerializerAwareInterface};
+    use php2rs_rustfony_serializer::{Link, SerializerAwareInterface};
     let (normalizer, _serializer) = normalizer();
     normalizer.set_serializer(Link::Strong(Arc::new(stubs::SerializerOnly)));
     let obj = new_object_dummy();
@@ -1496,11 +1515,15 @@ fn testDenormalizeMagicSet() {
     let params = params.as_array().unwrap();
     assert_eq!(
         Some(&Value::from("test")),
-        params.get(&php_value::array::Key::from("param1"))
+        params.get(&php2rs_compatibility_tools::value::array::Key::from(
+            "param1"
+        ))
     );
     assert_eq!(
         Some(&Value::from(42)),
-        params.get(&php_value::array::Key::from("param2"))
+        params.get(&php2rs_compatibility_tools::value::array::Key::from(
+            "param2"
+        ))
     );
 }
 
@@ -1571,13 +1594,13 @@ fn testDenormalizeDoesNotLookUpUnknownAttributes() {
 
 /// `new class { public $foo; public $values = []; public function
 /// __set(string $name, $value): void { $this->values[$name] = $value; } }`
-fn magic_set_object() -> php_value::Object {
-    use php_value::reflection::{ClassInfo, Visibility};
+fn magic_set_object() -> php2rs_compatibility_tools::value::Object {
+    use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility};
     let name = declared::anonymous(
         "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
         981,
     );
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name)
             .property(declared_property_default(&name, "foo", Value::Null))
             .property(declared_property_default(
@@ -1595,13 +1618,14 @@ fn magic_set_object() -> php_value::Object {
             &[("__set", |this, args| {
                 let mut values = this.get("values")?.as_array().cloned().unwrap_or_default();
                 values.insert(
-                    php_value::array::Key::from_value(&args[0]).expect("a key"),
+                    php2rs_compatibility_tools::value::array::Key::from_value(&args[0])
+                        .expect("a key"),
                     args[1].clone(),
                 );
                 this.set("values", Value::Array(values))?;
                 Ok(Value::Null)
             })],
-            symfony_serializer::php::attribute::ClassAttributes::default(),
+            php2rs_rustfony_serializer::php::attribute::ClassAttributes::default(),
         );
     }
     declared::new(&name, &[])
@@ -1611,9 +1635,14 @@ fn declared_property_default(
     class: &str,
     name: &str,
     default: Value,
-) -> php_value::reflection::PropertyInfo {
-    declared::declared_property(class, name, php_value::reflection::Visibility::Public, None)
-        .default_value(default)
+) -> php2rs_compatibility_tools::value::reflection::PropertyInfo {
+    declared::declared_property(
+        class,
+        name,
+        php2rs_compatibility_tools::value::reflection::Visibility::Public,
+        None,
+    )
+    .default_value(default)
 }
 
 #[test]
@@ -1677,7 +1706,9 @@ fn testDenormalizeLooksUpCaseVariantsByTheirDeclaredName() {
 #[test]
 fn testNoTraversableSupport() {
     let (normalizer, _serializer) = normalizer();
-    let array_object = Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()));
+    let array_object = Value::new_object(
+        php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+    );
     assert!(
         !normalizer
             .supports_normalization(&array_object, None, &PhpArray::new())
@@ -1742,7 +1773,7 @@ fn testNormalizeNotSerializableContext() {
         "bar" => Value::Null,
         "go" => Value::Null,
     ];
-    let context = php_array!["not_serializable" => symfony_serializer::php::Callback::object(|_| Ok(Value::Null))];
+    let context = php_array!["not_serializable" => php2rs_rustfony_serializer::php::Callback::object(|_| Ok(Value::Null))];
     assert_equals(
         expected,
         &norm(
@@ -1808,9 +1839,7 @@ fn php_doc_serializer() -> Arc<Serializer> {
     });
     serializer(vec![
         Arc::new(ArrayDenormalizer::default()),
-        Arc::new(symfony_serializer::normalizer::DateTimeNormalizer::new(
-            &PhpArray::new(),
-        )),
+        Arc::new(php2rs_rustfony_serializer::normalizer::DateTimeNormalizer::new(&PhpArray::new())),
         normalizer,
     ])
 }
@@ -1940,7 +1969,7 @@ fn testDenormalizeFalsePseudoType() {
 #[derive(Debug)]
 struct FormatNameConverter;
 
-impl symfony_serializer::name_converter::NameConverterInterface for FormatNameConverter {
+impl php2rs_rustfony_serializer::name_converter::NameConverterInterface for FormatNameConverter {
     fn normalize(
         &self,
         property_name: &str,
@@ -1948,10 +1977,12 @@ impl symfony_serializer::name_converter::NameConverterInterface for FormatNameCo
         format: Option<&str>,
         context: &Context,
     ) -> Result<String> {
-        let context_foo = context.get(&php_value::array::Key::from("foo")).map(|v| {
-            v.to_php_string()
-                .map_or_default(|s| s.to_string_lossy().into_owned())
-        });
+        let context_foo = context
+            .get(&php2rs_compatibility_tools::value::array::Key::from("foo"))
+            .map(|v| {
+                v.to_php_string()
+                    .map_or_default(|s| s.to_string_lossy().into_owned())
+            });
         Ok(format!(
             "{property_name}-{}-{}-{}",
             class.unwrap_or_default(),
@@ -1985,13 +2016,14 @@ fn testNameConverterProperties() {
         Some("json"),
         &php_array!["foo" => "bar"],
     );
-    assert!(result
-        .as_array()
-        .unwrap()
-        .contains_key(&php_value::array::Key::from("foo-Symfony\\Component\\Serializer\\Tests\\Normalizer\\Features\\ObjectDummy-json-bar")));
+    assert!(result.as_array().unwrap().contains_key(
+        &php2rs_compatibility_tools::value::array::Key::from(
+            "foo-Symfony\\Component\\Serializer\\Tests\\Normalizer\\Features\\ObjectDummy-json-bar"
+        )
+    ));
 }
 
-fn filled_object_dummy(class: &str) -> php_value::Object {
+fn filled_object_dummy(class: &str) -> php2rs_compatibility_tools::value::Object {
     let obj = declared::new(class, &[]);
     declared::call(&obj, "setFoo", &["foo".into()]);
     write(&obj, "bar", "bar");
@@ -2031,9 +2063,9 @@ fn testObjectClassResolver() {
     declared::declare();
     let class = features("ObjectDummy");
     let normalizer = ObjectNormalizer::new(ObjectNormalizerArgs {
-        object_class_resolver: Some(symfony_serializer::php::Callback::object(move |_| {
-            Ok(Value::from(class.as_str()))
-        })),
+        object_class_resolver: Some(php2rs_rustfony_serializer::php::Callback::object(
+            move |_| Ok(Value::from(class.as_str())),
+        )),
         ..ObjectNormalizerArgs::default()
     })
     .unwrap();
@@ -2088,7 +2120,8 @@ fn testNotNormalizableValueInvalidType() {
             "Expected argument of type \"string\", \"array\" given at property path \"initialized\"",
         ),
     );
-    let symfony_serializer::exception::Class::NotNormalizableValue(details) = &error.class else {
+    let php2rs_rustfony_serializer::exception::Class::NotNormalizableValue(details) = &error.class
+    else {
         panic!("a NotNormalizableValueException: {error:?}");
     };
     assert_eq!(Some(vec!["string".to_owned()]), details.expected_types);
@@ -2180,24 +2213,24 @@ fn plain() -> ObjectNormalizer {
 
 #[test]
 fn testObjectNormalizerWithAttributeLoaderAndObjectHasStaticProperty() {
-    use php_value::reflection::{ClassInfo, PropertyKind};
+    use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyKind};
     let normalizer = attribute_normalizer();
     let name = declared::anonymous(
         "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
         1449,
     );
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let mut foo = declared::declared_property(
             &name,
             "foo",
-            php_value::reflection::Visibility::Public,
+            php2rs_compatibility_tools::value::reflection::Visibility::Public,
             Some("string"),
         );
         foo.kind = PropertyKind::Static;
         declared::define(
             ClassInfo::new(&name).property(foo),
             &[],
-            symfony_serializer::php::attribute::ClassAttributes::default(),
+            php2rs_rustfony_serializer::php::attribute::ClassAttributes::default(),
         );
     }
     assert_eq!(
@@ -2329,7 +2362,7 @@ impl symfony_property_info::PropertyListExtractor for WithoutPropertyNames {
     }
 }
 
-impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+impl php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
     for WithoutPropertyNames
 {
 }
@@ -2590,15 +2623,15 @@ fn testPrecedenceOfAccessorMethods() {
 /// attribute of the component, and the method of the same name that
 /// returns it.
 fn accessor_named_class(line: u32, properties: &[(&str, bool, &str, &str)]) -> Value {
-    use php_value::reflection::{ClassInfo, Visibility};
-    use symfony_serializer::php::attribute::{Attribute, ClassAttributes};
+    use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility};
+    use php2rs_rustfony_serializer::php::attribute::{Attribute, ClassAttributes};
 
     declared::declare();
     let name = declared::anonymous(
         "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
         line,
     );
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let mut info = ClassInfo::new(&name);
         let mut attributes = ClassAttributes::default();
         let mut bodies: Vec<(&str, declared::RustBody)> = Vec::new();
@@ -2836,13 +2869,17 @@ fn testIsserWithPrivatePropertyNoMethodNamedProperty() {
 }
 
 fn discriminator_normalizer(
-    name_converter: Option<Arc<dyn symfony_serializer::name_converter::NameConverterInterface>>,
+    name_converter: Option<
+        Arc<dyn php2rs_rustfony_serializer::name_converter::NameConverterInterface>,
+    >,
     factory: Arc<ClassMetadataFactory>,
 ) -> ObjectNormalizer {
     declared::declare();
     ObjectNormalizer::new(ObjectNormalizerArgs {
         class_discriminator_resolver: Some(Arc::new(
-            symfony_serializer::mapping::ClassDiscriminatorFromClassMetadata::new(factory.clone()),
+            php2rs_rustfony_serializer::mapping::ClassDiscriminatorFromClassMetadata::new(
+                factory.clone(),
+            ),
         )),
         class_metadata_factory: Some(factory),
         name_converter,
@@ -2872,7 +2909,9 @@ fn testDiscriminatorWithAllowExtraAttributesFalse() {
 fn testDiscriminatorTypePropertyRenamedByNameConverter() {
     let normalizer = discriminator_normalizer(
         Some(Arc::new(
-            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+            php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(
+                None, true,
+            ),
         )),
         class_metadata_factory(),
     );
@@ -2925,7 +2964,9 @@ fn expect_deprecation<T>(message: &str, f: impl FnOnce() -> T) -> T {
 fn testDiscriminatorTypePropertyFromItsPhpName() {
     let normalizer = discriminator_normalizer(
         Some(Arc::new(
-            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+            php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(
+                None, true,
+            ),
         )),
         class_metadata_factory(),
     );
@@ -2985,7 +3026,9 @@ fn snake_case_normalizer() -> ObjectNormalizer {
     ObjectNormalizer::new(ObjectNormalizerArgs {
         class_metadata_factory: Some(class_metadata_factory()),
         name_converter: Some(Arc::new(
-            symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(None, true),
+            php2rs_rustfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter::new(
+                None, true,
+            ),
         )),
         ..ObjectNormalizerArgs::default()
     })
@@ -3113,7 +3156,7 @@ fn testNormalizeObjectWithGroupsAndIsPrefixedProperty() {
         without_groups
             .as_array()
             .unwrap()
-            .contains_key(&php_value::Key::from("something"))
+            .contains_key(&php2rs_compatibility_tools::value::Key::from("something"))
     );
     let with_groups = crate::normalizer::support::normalize(
         &normalizer,
@@ -3126,7 +3169,7 @@ fn testNormalizeObjectWithGroupsAndIsPrefixedProperty() {
         with_groups
             .as_array()
             .unwrap()
-            .contains_key(&php_value::Key::from("something"))
+            .contains_key(&php2rs_compatibility_tools::value::Key::from("something"))
     );
 }
 
@@ -3145,8 +3188,8 @@ fn testNormalizeObjectWithGroupsAndIsPrefixedPropertyWithCollision() {
     )
     .unwrap();
     let with_groups = with_groups.as_array().unwrap();
-    assert!(with_groups.contains_key(&php_value::Key::from("isPublished")));
-    assert!(!with_groups.contains_key(&php_value::Key::from("published")));
+    assert!(with_groups.contains_key(&php2rs_compatibility_tools::value::Key::from("isPublished")));
+    assert!(!with_groups.contains_key(&php2rs_compatibility_tools::value::Key::from("published")));
 }
 
 #[test]
@@ -3159,12 +3202,27 @@ fn testSkipVoidNeverReturnTypeAccessors() {
         &PhpArray::new(),
     );
     let data = data.as_array().unwrap();
-    assert!(data.contains_key(&php_value::Key::from("normalProperty")));
-    assert!(!data.contains_key(&php_value::Key::from("voidProperty")));
-    assert!(!data.contains_key(&php_value::Key::from("neverProperty")));
+    assert!(
+        data.contains_key(&php2rs_compatibility_tools::value::Key::from(
+            "normalProperty"
+        ))
+    );
+    assert!(
+        !data.contains_key(&php2rs_compatibility_tools::value::Key::from(
+            "voidProperty"
+        ))
+    );
+    assert!(
+        !data.contains_key(&php2rs_compatibility_tools::value::Key::from(
+            "neverProperty"
+        ))
+    );
     assert_equals(
         "value",
-        data.get(&php_value::Key::from("normalProperty")).unwrap(),
+        data.get(&php2rs_compatibility_tools::value::Key::from(
+            "normalProperty",
+        ))
+        .unwrap(),
     );
 }
 
@@ -3172,10 +3230,10 @@ fn testSkipVoidNeverReturnTypeAccessors() {
 fn anon_property(
     class: &str,
     name: &str,
-    visibility: php_value::reflection::Visibility,
+    visibility: php2rs_compatibility_tools::value::reflection::Visibility,
     ty: Option<&str>,
     default: Option<Value>,
-) -> php_value::reflection::PropertyInfo {
+) -> php2rs_compatibility_tools::value::reflection::PropertyInfo {
     let info = declared::declared_property(class, name, visibility, ty);
     match default {
         Some(default) => info.default_value(default),
@@ -3188,15 +3246,15 @@ fn anon_property(
 /// properties (class name given) and methods (signature, body).
 fn anon(
     line: u32,
-    properties: impl Fn(&str) -> Vec<php_value::reflection::PropertyInfo>,
+    properties: impl Fn(&str) -> Vec<php2rs_compatibility_tools::value::reflection::PropertyInfo>,
     methods: &[(&str, declared::RustBody)],
 ) -> String {
     let name = declared::anonymous(
         "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php",
         line,
     );
-    if !symfony_serializer::php::class_exists(&name) {
-        let mut info = php_value::reflection::ClassInfo::new(&name);
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
+        let mut info = php2rs_compatibility_tools::value::reflection::ClassInfo::new(&name);
         for property in properties(&name) {
             info = info.property(property);
         }
@@ -3211,7 +3269,7 @@ fn anon(
         declared::define(
             info,
             &bodies,
-            symfony_serializer::php::attribute::ClassAttributes::default(),
+            php2rs_rustfony_serializer::php::attribute::ClassAttributes::default(),
         );
     }
     name
@@ -3222,7 +3280,7 @@ fn append(
     this: &declared::This<'_>,
     property: &str,
     value: Value,
-) -> std::result::Result<(), php_value::Thrown> {
+) -> std::result::Result<(), php2rs_compatibility_tools::value::Thrown> {
     let mut list = this.get(property)?.as_array().cloned().unwrap_or_default();
     list.push(value).expect("a next index");
     this.set(property, Value::Array(list))
@@ -3234,13 +3292,16 @@ fn set_entry(
     property: &str,
     name: &Value,
     value: Value,
-) -> std::result::Result<(), php_value::Thrown> {
+) -> std::result::Result<(), php2rs_compatibility_tools::value::Thrown> {
     let mut list = this.get(property)?.as_array().cloned().unwrap_or_default();
-    list.insert(php_value::Key::from_value(name).expect("a key"), value);
+    list.insert(
+        php2rs_compatibility_tools::value::Key::from_value(name).expect("a key"),
+        value,
+    );
     this.set(property, Value::Array(list))
 }
 
-fn populate(object: &php_value::Object, data: PhpArray, extra: &PhpArray) {
+fn populate(object: &php2rs_compatibility_tools::value::Object, data: PhpArray, extra: &PhpArray) {
     let mut context = php_array!["object_to_populate" => Value::Object(object.clone())];
     for (key, value) in extra.iter() {
         context.insert(key.clone(), value.clone());
@@ -3248,7 +3309,11 @@ fn populate(object: &php_value::Object, data: PhpArray, extra: &PhpArray) {
     denorm(&plain(), data, object.class(), Some("json"), &context).unwrap();
 }
 
-fn populate_without_format(object: &php_value::Object, data: PhpArray, extra: &PhpArray) {
+fn populate_without_format(
+    object: &php2rs_compatibility_tools::value::Object,
+    data: PhpArray,
+    extra: &PhpArray,
+) {
     let mut context = php_array!["object_to_populate" => Value::Object(object.clone())];
     for (key, value) in extra.iter() {
         context.insert(key.clone(), value.clone());
@@ -3256,7 +3321,9 @@ fn populate_without_format(object: &php_value::Object, data: PhpArray, extra: &P
     denorm(&plain(), data, object.class(), None, &context).unwrap();
 }
 
-use php_value::reflection::Visibility::{Private as PRIVATE, Public as PUBLIC};
+use php2rs_compatibility_tools::value::reflection::Visibility::{
+    Private as PRIVATE, Public as PUBLIC,
+};
 
 #[test]
 fn testIgnoredAttributesCannotBeWrittenThroughSetterAliases() {
@@ -3457,7 +3524,7 @@ fn testDenormalizeWithAlreadyInstantiatedObject() {
         obj.as_object().unwrap().class()
     );
     let actual = read(&obj, "nested");
-    assert!(php_value::value::same_object(
+    assert!(php2rs_compatibility_tools::value::value::same_object(
         nested.as_object().unwrap(),
         actual.as_object().unwrap()
     ));
@@ -3706,8 +3773,8 @@ fn testDenormalizeWritesMagicPropertyRatherThanMethodOfSameName() {
 fn increment_calls(
     this: &declared::This<'_>,
     _: &[Value],
-) -> std::result::Result<Value, php_value::Thrown> {
-    let calls = php_value::ops::to_int(&this.get("calls")?);
+) -> std::result::Result<Value, php2rs_compatibility_tools::value::Thrown> {
+    let calls = php2rs_compatibility_tools::value::ops::to_int(&this.get("calls")?);
     this.set("calls", Value::Int(calls + 1))?;
     Ok(Value::Null)
 }
@@ -3846,7 +3913,7 @@ impl symfony_property_info::PropertyListExtractor for IsReadableExtractorMock {
     }
 }
 
-impl symfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
+impl php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectInfoExtractor
     for IsReadableExtractorMock
 {
 }
@@ -4015,7 +4082,7 @@ fn testDeepObjectToPopulateReadsThroughMethodNamedAfterTypedAttribute() {
     )
     .unwrap();
     let actual = declared::call(&object, "inner", &[]);
-    assert!(php_value::value::same_object(
+    assert!(php2rs_compatibility_tools::value::value::same_object(
         &inner,
         actual.as_object().unwrap()
     ));
@@ -4075,16 +4142,14 @@ fn testDoesntHaveIssuesWithUnionConstTypes() {
     });
     let serializer = serializer(vec![
         Arc::new(ArrayDenormalizer::default()),
-        Arc::new(symfony_serializer::normalizer::DateTimeNormalizer::new(
-            &PhpArray::new(),
-        )),
+        Arc::new(php2rs_rustfony_serializer::normalizer::DateTimeNormalizer::new(&PhpArray::new())),
         normalizer,
     ]);
     // `new class { public const TEST = 'me'; /** @var self::*|null */ public $foo; }`
     let file = "/work/upstream/symfony/serializer/Tests/Normalizer/ObjectNormalizerTest.php";
     let class = declared::anonymous(file, 1126);
-    if !symfony_serializer::php::class_exists(&class) {
-        let info = php_value::reflection::ClassInfo::new(&class)
+    if !php2rs_rustfony_serializer::php::class_exists(&class) {
+        let info = php2rs_compatibility_tools::value::reflection::ClassInfo::new(&class)
             .property(anon_property(&class, "foo", PUBLIC, None, None));
         let source = symfony_type_info::class_table::ClassSource {
             file_name: Some(file.to_owned()),
@@ -4095,7 +4160,7 @@ fn testDoesntHaveIssuesWithUnionConstTypes() {
         declared::define_with_source(
             info,
             &[],
-            symfony_serializer::php::attribute::ClassAttributes::default(),
+            php2rs_rustfony_serializer::php::attribute::ClassAttributes::default(),
             source,
         );
     }
@@ -4114,8 +4179,10 @@ fn testDoesntHaveIssuesWithUnionConstTypes() {
 fn yaml_factory(file: &str) -> Arc<ClassMetadataFactory> {
     let path = declared::upstream_tests().join("Fixtures").join(file);
     Arc::new(ClassMetadataFactory::new(Arc::new(
-        symfony_serializer::mapping::loader::YamlFileLoader::new(path.display().to_string())
-            .unwrap(),
+        php2rs_rustfony_serializer::mapping::loader::YamlFileLoader::new(
+            path.display().to_string(),
+        )
+        .unwrap(),
     )))
 }
 
@@ -4148,7 +4215,7 @@ fn property_path_normalizer_without_name_converter(file: &str) -> ObjectNormaliz
 const PROPERTY_PATH_MAPPING: &str = "property-path-mapping.yaml";
 const PROPERTY_PATH_MAPPING_WITHOUT_GROUPS: &str = "property-path-mapping-without-groups.yaml";
 
-fn outer_with_inner(inner_foo: Option<&str>) -> php_value::Object {
+fn outer_with_inner(inner_foo: Option<&str>) -> php2rs_compatibility_tools::value::Object {
     let inner = declared::new(&local("ObjectInner"), &[]);
     if let Some(value) = inner_foo {
         write(&inner, "foo", value);

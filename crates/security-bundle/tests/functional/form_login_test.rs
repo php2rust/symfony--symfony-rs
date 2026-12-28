@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/FormLoginTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_kernel::program;
@@ -263,7 +263,7 @@ fn testAuthenticationTimeIsRecordedAndSurvivesTheSession() {
             .expect("the proofs");
         let password = proofs
             .get(&Key::from(authentication_method::PASSWORD))
-            .map_or(0, php_value::ops::to_int);
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
         let recently = || {
             let checker = private_service(client, "security.authorization_checker");
             authorization_checker_of(&checker)

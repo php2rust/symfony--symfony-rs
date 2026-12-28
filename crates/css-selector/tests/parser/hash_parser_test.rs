@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Shortcut/HashParserTest.php
 
-use symfony_css_selector::parser::shortcut::HashParser;
+use php2rs_rustfony_css_selector::parser::shortcut::HashParser;
 
 use super::common::provider;
 

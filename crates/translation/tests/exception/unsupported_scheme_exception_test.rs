@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/translation Tests/Exception/UnsupportedSchemeExceptionTest.php
 
+use php2rs_rustfony_translation::provider::{Dsn, unsupported_scheme_exception};
 use rstest::rstest;
-use symfony_translation::provider::{Dsn, unsupported_scheme_exception};
 
 #[rstest]
 #[case::data_set_0("crowdin", "symfony/crowdin-translation-provider")]

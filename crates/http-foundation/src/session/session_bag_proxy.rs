@@ -16,7 +16,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::session_bag_interface::SessionBagInterface;
 use super::{Data, UsageReporter};

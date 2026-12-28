@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Transport/MandrillApiTransportTest.php
 
-use php_value::{Key, PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
+use php2rs_rustfony_mailchimp_mailer::transport::MandrillApiTransport;
 use rstest::rstest;
-use symfony_mailchimp_mailer::transport::MandrillApiTransport;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
     array, at, callback_client, get, json_body, path, template_email, tracked_email,

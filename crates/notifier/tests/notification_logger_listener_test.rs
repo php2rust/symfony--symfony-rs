@@ -3,9 +3,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use symfony_notifier::event::MessageEvent;
-use symfony_notifier::event_listener::NotificationLoggerListener;
-use symfony_notifier::message::SmsMessage;
+use php2rs_rustfony_notifier::event::MessageEvent;
+use php2rs_rustfony_notifier::event_listener::NotificationLoggerListener;
+use php2rs_rustfony_notifier::message::SmsMessage;
 
 fn create_event() -> MessageEvent {
     MessageEvent::new(

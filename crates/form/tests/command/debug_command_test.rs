@@ -7,23 +7,23 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::command::DebugCommand;
+use php2rs_rustfony_form::command::debug_command::get_core_types;
+use php2rs_rustfony_form::data_class_type::DataClassType;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{form_type, text_type};
+use php2rs_rustfony_form::form_extension_interface::{FormExtensionInterface, FormExtensionRef};
+use php2rs_rustfony_form::form_registry::{FormRegistry, register_type};
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionRef;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserRef;
+use php2rs_rustfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use php2rs_rustfony_form::php::{OPTIONS, closure_declaration};
+use php2rs_rustfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_console::application::Application;
 use symfony_console::exception::ConsoleError;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_form::command::DebugCommand;
-use symfony_form::command::debug_command::get_core_types;
-use symfony_form::data_class_type::DataClassType;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{form_type, text_type};
-use symfony_form::form_extension_interface::{FormExtensionInterface, FormExtensionRef};
-use symfony_form::form_registry::{FormRegistry, register_type};
-use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
-use symfony_form::form_type_guesser_interface::FormTypeGuesserRef;
-use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
-use symfony_form::php::{OPTIONS, closure_declaration};
-use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 use symfony_options_resolver::{
     DEFAULT_DEPRECATION_MESSAGE, DefaultValue, OptionClosure, OptionsResolver,
 };
@@ -38,7 +38,7 @@ const FILE: &str = "Tests/Command/DebugCommandTest.php";
 
 /// An options resolver error, as a form error.
 fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,
@@ -68,18 +68,20 @@ impl FormTypeInterface for FooType {
                 DefaultValue::lazy(|options| {
                     let foo_value = options.offset_get("foo")?;
 
-                    Ok(symfony_form::callable::Callable::new(move |arguments| {
-                        let compound = arguments
-                            .first()
-                            .and_then(symfony_form::form_interface::form_of)
-                            .is_some_and(|form| form.get_config().get_compound());
-                        Ok(if compound {
-                            Value::Array(PhpArray::list([foo_value.clone()]))
-                        } else {
-                            foo_value.clone()
+                    Ok(
+                        php2rs_rustfony_form::callable::Callable::new(move |arguments| {
+                            let compound = arguments
+                                .first()
+                                .and_then(php2rs_rustfony_form::form_interface::form_of)
+                                .is_some_and(|form| form.get_config().get_compound());
+                            Ok(if compound {
+                                Value::Array(PhpArray::list([foo_value.clone()]))
+                            } else {
+                                foo_value.clone()
+                            })
                         })
-                    })
-                    .to_value())
+                        .to_value(),
+                    )
                 })
                 .declared(closure_declaration(
                     Self::CLASS,
@@ -96,7 +98,7 @@ impl FormTypeInterface for FooType {
             resolver.set_normalizer(
                 "foo",
                 OptionClosure::new(|_options, value| {
-                    php_value::ops::to_string(&value)
+                    php2rs_compatibility_tools::value::ops::to_string(&value)
                         .map(Value::String)
                         .map_err(|thrown| {
                             symfony_options_resolver::exception::Error::other(

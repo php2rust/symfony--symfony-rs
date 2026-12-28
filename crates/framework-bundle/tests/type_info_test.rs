@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
-use php_value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_type_info::Type;
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};

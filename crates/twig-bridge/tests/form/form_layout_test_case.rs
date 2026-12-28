@@ -14,7 +14,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dom_crawler::{DomDocument, XPathValue};
 use symfony_form::exception::Error;
 use symfony_form::extension::csrf::csrf_extension;
@@ -149,7 +149,7 @@ impl Case {
     /// [`Case::new`] with `$environment->setCharset($charset)` (the
     /// `testMoneyWidgetInIso()` tests).
     pub fn with_charset(layout: &Layout, charset: Option<&[u8]>) -> Self {
-        php_intl::Locale::set_default("en");
+        php2rs_compatibility_tools::intl::Locale::set_default("en");
         AlternatingRowType::register();
 
         let csrf_stub = Arc::new(StubCsrfTokenManager::default());
@@ -366,7 +366,7 @@ impl Case {
 
 /// `date('Y')`: the current year.
 pub fn this_year() -> String {
-    php_date::DateTimeImmutable::now().format("Y")
+    php2rs_compatibility_tools::date::DateTimeImmutable::now().format("Y")
 }
 
 /// `$view[$name]`.

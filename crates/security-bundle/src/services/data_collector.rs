@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_kernel::profiler::ProfiledCollector;

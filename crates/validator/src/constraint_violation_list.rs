@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::constraint_violation::ConstraintViolation;
 use crate::exception::{Class, Error};
@@ -210,7 +210,7 @@ impl ListObject {
     }
 }
 
-impl php_value::PhpObject for ListObject {
+impl php2rs_compatibility_tools::value::PhpObject for ListObject {
     fn class(&self) -> &str {
         CLASS
     }
@@ -242,11 +242,13 @@ impl php_value::PhpObject for ListObject {
         true
     }
 
-    fn php_count(&self) -> Option<Result<i64, php_value::Thrown>> {
+    fn php_count(&self) -> Option<Result<i64, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(i64::try_from(self.0.count()).unwrap_or(i64::MAX)))
     }
 
-    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+    fn traverse(
+        &self,
+    ) -> Option<Result<Vec<(Value, Value)>, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(self
             .0
             .entries()

@@ -11,8 +11,10 @@
 //!
 //! Upstream: symfony/validator Mapping/MemberMetadata.php Mapping/PropertyMetadata.php Mapping/GetterMetadata.php Mapping/PropertyMetadataInterface.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_type_info::class_table;
 
 use crate::constraint::{Constraint, ConstraintRef, Target};
@@ -319,7 +321,10 @@ impl MemberMetadata {
     }
 
     /// `ReflectionProperty::getValue($object)`.
-    fn reflection_value(&self, object: &php_value::Object) -> Result<Value, Error> {
+    fn reflection_value(
+        &self,
+        object: &php2rs_compatibility_tools::value::Object,
+    ) -> Result<Value, Error> {
         let property = self.reflection_member_property(object.class())?;
         let has_get_hook = property.hooks.has_get();
         let initialized = object
@@ -335,7 +340,9 @@ impl MemberMetadata {
                 .unwrap_or(Value::Null));
         }
         // An unset() property reads through `__get()`.
-        if let Some(result) = php_value::reflection::engine::get_unset(object, &self.name) {
+        if let Some(result) =
+            php2rs_compatibility_tools::value::reflection::engine::get_unset(object, &self.name)
+        {
             return result.map_err(Error::php);
         }
         match object.property_store() {
@@ -345,7 +352,9 @@ impl MemberMetadata {
                         "Error",
                         format!(
                             "Typed property {}::${} must not be accessed before initialization",
-                            php_value::reflection::display_class_name(&property.class),
+                            php2rs_compatibility_tools::value::reflection::display_class_name(
+                                &property.class
+                            ),
                             self.name
                         ),
                         0,
@@ -366,7 +375,7 @@ fn check_constraint(constraint: &dyn Constraint) -> Result<(), Error> {
             Class::ConstraintDefinition,
             format!(
                 "The constraint \"{}\" cannot be put on properties or getters.",
-                php_value::value::debug_class_name(constraint.class())
+                php2rs_compatibility_tools::value::value::debug_class_name(constraint.class())
             ),
         ));
     }

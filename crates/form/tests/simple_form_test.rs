@@ -6,23 +6,25 @@ use std::any::Any;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
-use symfony_event_dispatcher::{EventDispatcher, Listener};
-use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface, FormBuilderRef};
-use symfony_form::form_config_interface::FormConfigBuilderInterface;
-use symfony_form::form_event::{FormEvent, listener};
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::{Child, FormRef, form_of};
-use symfony_form::request_handler_interface::{RequestHandlerInterface, RequestHandlerRef};
-use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
-use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
-use symfony_form::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::form_builder_interface::{
+    BuilderChild, FormBuilderInterface, FormBuilderRef,
+};
+use php2rs_rustfony_form::form_config_interface::FormConfigBuilderInterface;
+use php2rs_rustfony_form::form_event::{FormEvent, listener};
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::{Child, FormRef, form_of};
+use php2rs_rustfony_form::request_handler_interface::{RequestHandlerInterface, RequestHandlerRef};
+use php2rs_rustfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
+use php2rs_rustfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
+use php2rs_rustfony_form::{
     Callable, Form, FormBuilder, FormConfigBuilder, FormError, FormFactory, FormRegistry, FormView,
     FormViewRef, form_events, php,
 };
+use symfony_event_dispatcher::{EventDispatcher, Listener};
 use symfony_property_access::PropertyPath;
 
 use crate::common::{assert_array_is_rejected, assert_exception};
@@ -511,7 +513,7 @@ fn testSetDataThrowsExceptionIfAlreadySubmitted() -> Result<(), Error> {
 
 #[test]
 fn testSetDataClonesObjectIfNotByReference() -> Result<(), Error> {
-    let data = php_value::object::StdClass::object(PhpArray::new());
+    let data = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let builder = builder_with(Some("name"), Some("stdClass"))?;
     builder.set_by_reference(false)?;
     let form = builder.get_form()?;
@@ -524,7 +526,7 @@ fn testSetDataClonesObjectIfNotByReference() -> Result<(), Error> {
 
 #[test]
 fn testSetDataDoesNotCloneObjectIfByReference() -> Result<(), Error> {
-    let data = php_value::object::StdClass::object(PhpArray::new());
+    let data = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let builder = builder_with(Some("name"), Some("stdClass"))?;
     builder.set_by_reference(true)?;
     let form = builder.get_form()?;
@@ -1029,7 +1031,7 @@ fn form_with_view(data_class: Option<&str>, view: &Value) -> Result<FormRef, Err
 
 #[test]
 fn testViewDataMayBeObjectIfDataClassIsNull() -> Result<(), Error> {
-    let object = php_value::object::StdClass::object(PhpArray::new());
+    let object = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let form = form_with_view(None, &object)?;
 
     form.set_data(Value::from("foo"))?;

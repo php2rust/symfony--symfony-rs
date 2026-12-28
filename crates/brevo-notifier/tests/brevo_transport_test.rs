@@ -1,8 +1,8 @@
 //! Upstream: symfony/brevo-notifier Tests/BrevoTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_brevo_notifier::BrevoTransport;
 use rstest::rstest;
-use symfony_brevo_notifier::BrevoTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, json_body, json_encode, mock_client, mock_response,

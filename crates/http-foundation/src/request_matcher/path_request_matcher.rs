@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::url::rawurldecode;
+use php2rs_compatibility_tools::value::url::rawurldecode;
 
 use super::Pattern;
 use crate::request::Request;

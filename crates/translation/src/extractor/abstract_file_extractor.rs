@@ -21,7 +21,9 @@ pub trait AbstractFileExtractor {
 
     /// `extractFiles($resource)`.
     fn extract_files(&self, resource: &Resource) -> Result<Vec<PathBuf>, Error> {
-        let to_path = |file: &[u8]| php_value::path::to_path(file).unwrap_or_default();
+        let to_path = |file: &[u8]| {
+            php2rs_compatibility_tools::value::path::to_path(file).unwrap_or_default()
+        };
         match resource {
             Resource::Paths(files) => {
                 let mut out = Vec::new();
@@ -45,7 +47,7 @@ pub trait AbstractFileExtractor {
 
     /// `isFile($file)`.
     fn is_file(&self, file: &[u8]) -> Result<bool, Error> {
-        if !php_value::path::to_path(file).is_some_and(|p| p.is_file()) {
+        if !php2rs_compatibility_tools::value::path::to_path(file).is_some_and(|p| p.is_file()) {
             return Err(Error::new(
                 Class::InvalidArgument,
                 format!(

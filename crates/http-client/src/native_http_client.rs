@@ -19,7 +19,7 @@ use std::net::{IpAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, clock, stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, clock, stream};
 
 use crate::callback::{self, Callback};
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
@@ -508,7 +508,8 @@ impl OnProgress {
             .unwrap_or_else(PoisonError::into_inner)
             .info
             .clone();
-        let total_time = php_value::numeric::float_cast(&info_get(&info, "total_time"));
+        let total_time =
+            php2rs_compatibility_tools::value::numeric::float_cast(&info_get(&info, "total_time"));
         if total_time >= self.max_duration {
             return Err(Exception::transport(
                 [
@@ -565,18 +566,27 @@ pub fn notification(
     let progress = {
         let mut core = core.lock().unwrap_or_else(PoisonError::into_inner);
         let info = &mut core.info;
-        let total_time =
-            clock::microtime() - php_value::numeric::float_cast(&info_get(info, "start_time"));
+        let total_time = clock::microtime()
+            - php2rs_compatibility_tools::value::numeric::float_cast(&info_get(info, "start_time"));
         info.insert("total_time", Value::Float(total_time));
 
         match event {
             Notification::Progress { dl_now, dl_size } => {
-                if php_value::numeric::float_cast(&info_get(info, "starttransfer_time")) == 0.0 {
+                if php2rs_compatibility_tools::value::numeric::float_cast(&info_get(
+                    info,
+                    "starttransfer_time",
+                )) == 0.0
+                {
                     info.insert("starttransfer_time", Value::Float(total_time));
                 }
-                let size_body = php_value::numeric::int_cast(&info_get(info, "size_body"));
-                let upload = php_value::numeric::int_cast(&info_get(info, "size_upload"))
-                    + if dl_now == 0 { size_body } else { 0 };
+                let size_body = php2rs_compatibility_tools::value::numeric::int_cast(&info_get(
+                    info,
+                    "size_body",
+                ));
+                let upload = php2rs_compatibility_tools::value::numeric::int_cast(&info_get(
+                    info,
+                    "size_upload",
+                )) + if dl_now == 0 { size_body } else { 0 };
                 info.insert("size_upload", Value::Int(upload));
                 info.insert("size_download", Value::Int(dl_now));
                 Progress::Values(dl_now, dl_size)
@@ -795,7 +805,8 @@ impl RedirectResolver {
             let mut core = lock();
             core.info
                 .insert("redirect_url", Value::String(url.implode().into()));
-            let count = php_value::numeric::int_cast(&core.info("redirect_count"));
+            let count =
+                php2rs_compatibility_tools::value::numeric::int_cast(&core.info("redirect_count"));
             if count >= self.max_redirects
                 || (url.scheme.as_deref() == Some(b"http:")
                     && base.scheme.as_deref() == Some(b"https:"))
@@ -804,7 +815,8 @@ impl RedirectResolver {
             }
             core.info.insert("url", Value::Array(url.to_array()));
             core.info.insert("redirect_count", Value::Int(count + 1));
-            let start = php_value::numeric::float_cast(&core.info("start_time"));
+            let start =
+                php2rs_compatibility_tools::value::numeric::float_cast(&core.info("start_time"));
             core.info
                 .insert("redirect_time", Value::Float(clock::microtime() - start));
 
@@ -875,7 +887,9 @@ impl RedirectResolver {
 /// `parseHostPort($url, $info)`: the host, and `:port` or nothing; sets
 /// `primary_port`.
 fn parse_host_port(url: &UrlParts, core: &Mutex<Core>) -> (String, String) {
-    let parsed = php_value::url::parse_url(url.authority.as_deref().unwrap_or_default());
+    let parsed = php2rs_compatibility_tools::value::url::parse_url(
+        url.authority.as_deref().unwrap_or_default(),
+    );
     let port = parsed.as_ref().and_then(|p| p.port).filter(|p| *p != 0);
     let default_port = if url.scheme.as_deref() == Some(b"http:") {
         80
@@ -986,7 +1000,8 @@ fn dns_resolve(
     };
     {
         let mut core = core.lock().unwrap_or_else(PoisonError::into_inner);
-        let start = php_value::numeric::float_cast(&core.info("start_time"));
+        let start =
+            php2rs_compatibility_tools::value::numeric::float_cast(&core.info("start_time"));
         let start = if start == 0.0 { now } else { start };
         core.info
             .insert("namelookup_time", Value::Float(clock::microtime() - start));
@@ -1114,13 +1129,13 @@ fn array_option(options: &PhpArray, name: &str) -> PhpArray {
 fn float_option(options: &PhpArray, name: &str) -> f64 {
     options
         .get(&Key::from(name))
-        .map_or(0.0, php_value::numeric::float_cast)
+        .map_or(0.0, php2rs_compatibility_tools::value::numeric::float_cast)
 }
 
 fn int_option(options: &PhpArray, name: &str) -> i64 {
     options
         .get(&Key::from(name))
-        .map_or(0, php_value::numeric::int_cast)
+        .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast)
 }
 
 fn bool_option(options: &PhpArray, name: &str) -> bool {
@@ -1145,7 +1160,7 @@ fn first_header(normalized: &PhpArray, name: &str) -> Option<Vec<u8>> {
 
 /// `parse_url($url, PHP_URL_HOST)`.
 pub(crate) fn url_host(url: &[u8]) -> Option<String> {
-    php_value::url::parse_url(url)
+    php2rs_compatibility_tools::value::url::parse_url(url)
         .and_then(|p| p.host)
         .map(|h| String::from_utf8_lossy(&h).into_owned())
 }

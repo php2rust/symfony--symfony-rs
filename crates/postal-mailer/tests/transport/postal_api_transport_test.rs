@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_postal_mailer::transport::PostalApiTransport;
 use rstest::rstest;
 use symfony_http_client::MockHttpClient;
 use symfony_http_client::mock_http_client::ResponseFactory;
@@ -16,7 +17,6 @@ use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_postal_mailer::transport::PostalApiTransport;
 
 fn transport(client: Option<SharedHttpClient>) -> PostalApiTransport {
     PostalApiTransport::new("TOKEN", "postal.localhost", client, None, None).expect("transport")

@@ -1,0 +1,16 @@
+[package]
+name = "symfony-kaz-info-teh-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-kaz-info-teh-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-kaz-info-teh-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-kaz-info-teh-notifier = { path = "../../crates/kaz-info-teh-notifier" }
+
+[lints]
+workspace = true

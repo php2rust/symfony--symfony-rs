@@ -3,17 +3,17 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Value, clock};
-use psr_log::{ContextValue, LogLevel};
-use rstest::rstest;
-use symfony_clock::MockClock;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, thrown};
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{Value, clock};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::middleware::{
     LoggingMiddleware, MemoryResolver, Middleware, MiddlewareInterface as _, SendMessageMiddleware,
     StackInterface, StackMiddleware,
 };
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocatorInterface};
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocatorInterface};
+use psr_log::{ContextValue, LogLevel};
+use rstest::rstest;
+use symfony_clock::MockClock;
 
 use crate::support::{
     CallbackMiddleware, DUMMY_MESSAGE, MockSender, RecordingLogger, dummy_message,

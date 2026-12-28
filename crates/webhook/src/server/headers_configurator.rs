@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/webhook Server/HeadersConfigurator.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_clock::SharedClock;
 use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;

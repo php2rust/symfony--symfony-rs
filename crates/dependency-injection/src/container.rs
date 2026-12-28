@@ -45,7 +45,7 @@ use std::fmt;
 use std::mem::take;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container_interface::{ContainerInterface, ContainerProtected, InvalidBehavior};
 use crate::container_link::{ContainerHandle, Services, Shared, creating};
@@ -133,7 +133,7 @@ impl fmt::Debug for EnvProcessorObject {
     }
 }
 
-impl php_value::value::PhpObject for EnvProcessorObject {
+impl php2rs_compatibility_tools::value::value::PhpObject for EnvProcessorObject {
     fn class(&self) -> &str {
         &self.class
     }
@@ -159,7 +159,7 @@ impl php_value::value::PhpObject for EnvProcessorObject {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let reset = self
             .reset
             .as_ref()
@@ -253,7 +253,7 @@ impl fmt::Debug for Container {
     }
 }
 
-impl php_value::value::PhpObject for Container {
+impl php2rs_compatibility_tools::value::value::PhpObject for Container {
     fn class(&self) -> &str {
         &self.class
     }
@@ -273,7 +273,7 @@ impl php_value::value::PhpObject for Container {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let text = |i: usize| {
             arguments
                 .get(i)
@@ -651,7 +651,10 @@ impl Container {
                 if known_id.is_empty() || known_id.starts_with('.') {
                     continue;
                 }
-                let lev = php_value::string::levenshtein(id.as_bytes(), known_id.as_bytes());
+                let lev = php2rs_compatibility_tools::value::string::levenshtein(
+                    id.as_bytes(),
+                    known_id.as_bytes(),
+                );
                 #[expect(clippy::cast_precision_loss, reason = "PHP's float division")]
                 let close = lev as f64 <= id.len() as f64 / 3.0;
                 if close || known_id.contains(id) {
@@ -877,7 +880,10 @@ impl Container {
             values.insert("args", ServiceLocator::new(entries).into_value());
         }
         language
-            .evaluate(php_value::PhpString::from(expression), &values)
+            .evaluate(
+                php2rs_compatibility_tools::value::PhpString::from(expression),
+                &values,
+            )
             .map_err(|e| crate::expression_language_provider::from_expression_error(&e))
     }
 
@@ -1315,15 +1321,15 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
     );
     registry.add_class(class.with_constructor(|arguments| {
         let bag = arguments
-            .get(&php_value::Key::Int(0))
-            .or_else(|| arguments.get(&php_value::Key::from("parameterBag")))
+            .get(&php2rs_compatibility_tools::value::Key::Int(0))
+            .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("parameterBag")))
             .unwrap_or(&Value::Null);
         if !bag.is_null() {
             return Err(Error::logic(format!(
                 "Creating an instance of \"{CONTAINER_CLASS}\" with a parameter bag is not supported; the bag must be null."
             )));
         }
-        let container: Arc<dyn php_value::value::PhpObject> = Container::new(None);
+        let container: Arc<dyn php2rs_compatibility_tools::value::value::PhpObject> = Container::new(None);
         Ok(Value::Object(container))
     }));
 }

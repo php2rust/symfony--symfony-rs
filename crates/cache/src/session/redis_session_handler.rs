@@ -10,7 +10,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
     self, AbstractSessionHandler, Backend,
 };
@@ -64,7 +64,8 @@ impl RedisSessionHandler {
                         .to_vec()
                 },
             ),
-            ttl: option(options, "ttl").map(|ttl| Ttl::Seconds(php_value::numeric::int_cast(ttl))),
+            ttl: option(options, "ttl")
+                .map(|ttl| Ttl::Seconds(php2rs_compatibility_tools::value::numeric::int_cast(ttl))),
             existing_session: ExistingSession::default(),
         })
     }

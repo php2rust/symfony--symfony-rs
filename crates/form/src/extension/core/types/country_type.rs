@@ -9,7 +9,7 @@
 
 use std::any::Any;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_intl::Countries;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 

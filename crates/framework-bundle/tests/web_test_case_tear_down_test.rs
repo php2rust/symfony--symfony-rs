@@ -7,7 +7,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
+use php2rs_rustfony_framework_bundle::test::{
+    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
+};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -16,9 +19,6 @@ use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::test::{
-    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
-};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;

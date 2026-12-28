@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use symfony_mailer::transport::AbstractTransport;
-use symfony_mailer::{Mailer, MailerInterface, SharedMessage};
+use php2rs_rustfony_mailer::transport::AbstractTransport;
+use php2rs_rustfony_mailer::{Mailer, MailerInterface, SharedMessage};
 use symfony_mime::raw_message::RawMessage;
 
 use crate::support::{FakeTransport, envelope, rejecting_dispatcher};
@@ -37,12 +37,12 @@ impl std::fmt::Display for DummyTransport {
 }
 
 #[cfg(feature = "messenger")]
-impl symfony_mailer::transport::TransportInterface for DummyTransport {
+impl php2rs_rustfony_mailer::transport::TransportInterface for DummyTransport {
     fn send(
         &self,
         _: &SharedMessage,
-        _: Option<&symfony_mailer::EnvelopeRef>,
-    ) -> symfony_mailer::Result<Option<symfony_mailer::SentMessage>> {
+        _: Option<&php2rs_rustfony_mailer::EnvelopeRef>,
+    ) -> php2rs_rustfony_mailer::Result<Option<php2rs_rustfony_mailer::SentMessage>> {
         panic!("This method newer should be called.")
     }
 }
@@ -73,11 +73,11 @@ fn testSendMessageToBus() {
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use php_value::{Object, PhpArray, PhpObject};
+    use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject};
+    use php2rs_rustfony_mailer::event::MessageEvent;
+    use php2rs_rustfony_mailer::messenger::SendEmailMessage;
+    use php2rs_rustfony_mailer::transport::NullTransport;
     use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
-    use symfony_mailer::event::MessageEvent;
-    use symfony_mailer::messenger::SendEmailMessage;
-    use symfony_mailer::transport::NullTransport;
     use symfony_messenger::stamp::{Stamp, StampInterface};
     use symfony_messenger::{Envelope, MessageBusInterface};
     use symfony_mime::Email;

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/security-core Authorization/Voter/AuthenticatedVoter.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::voter_interface::{

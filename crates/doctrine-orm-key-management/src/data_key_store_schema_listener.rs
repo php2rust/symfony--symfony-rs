@@ -9,7 +9,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_orm::tools::event::GenerateSchemaEventArgs;
 use symfony_doctrine_bridge::schema_listener::{IsSameDatabaseChecker, filter_schema_changes};
 use symfony_doctrine_dbal_key_management::DataKeyStore;

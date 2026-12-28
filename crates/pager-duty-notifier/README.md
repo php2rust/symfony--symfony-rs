@@ -2,7 +2,7 @@
 
 Port of [symfony/pager-duty-notifier](https://github.com/symfony/pager-duty-notifier)
 (pin in `parity/packages.tsv`): the [PagerDuty](https://www.pagerduty.com)
-push transport of `symfony-notifier`.
+push transport of `php2rs-rustfony-notifier`.
 
 ```text
 pagerduty://TOKEN@SUBDOMAIN.pagerduty.com

@@ -6,7 +6,20 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface;
+use php2rs_rustfony_security_http::access_token::oidc::exception::INVALID_SIGNATURE_EXCEPTION;
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    Algorithm, AlgorithmManager, Es256, Jwk, JwkSet, JwsBuilder,
+};
+use php2rs_rustfony_security_http::access_token::oidc::jwe::{A128CbcHs256, Dir, JweBuilder};
+use php2rs_rustfony_security_http::access_token::oidc::oidc_token_handler::{
+    DiscoveryCache, ExpiringItem,
+};
+use php2rs_rustfony_security_http::access_token::oidc::{
+    OidcTokenHandler, OidcTokenHandlerOptions,
+};
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
 use psr_cache::CacheItemPoolInterface;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
@@ -18,15 +31,6 @@ use symfony_http_client::response::json_mock_response::JsonMockResponse;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
 use symfony_security_core::user::OidcUser;
-use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::oidc::exception::INVALID_SIGNATURE_EXCEPTION;
-use symfony_security_http::access_token::oidc::jose::{
-    Algorithm, AlgorithmManager, Es256, Jwk, JwkSet, JwsBuilder,
-};
-use symfony_security_http::access_token::oidc::jwe::{A128CbcHs256, Dir, JweBuilder};
-use symfony_security_http::access_token::oidc::oidc_token_handler::{DiscoveryCache, ExpiringItem};
-use symfony_security_http::access_token::oidc::{OidcTokenHandler, OidcTokenHandlerOptions};
-use symfony_security_http::authenticator::passport::badge::UserBadge;
 
 use crate::common::collect_deprecations;
 use crate::oidc_support::{Recorder, discovery_cache, shared};
@@ -89,14 +93,14 @@ fn s(value: &str) -> Value {
 
 /// `json_encode($claims)`.
 fn json(claims: &PhpArray) -> String {
-    php_value::json::encode(&Value::Array(claims.clone()), 0, 512)
+    php2rs_compatibility_tools::value::json::encode(&Value::Array(claims.clone()), 0, 512)
         .unwrap()
         .json
         .unwrap()
 }
 
 fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 fn algorithms() -> AlgorithmManager {
@@ -384,7 +388,7 @@ fn testGetsUserIdentifierFromSignedToken(#[case] claim: &str, #[case] expected: 
         .unwrap();
     assert_eq!(&expected_user, actual);
     assert_eq!(
-        php_value::ops::to_string(claims.get(&Key::from(claim)).unwrap())
+        php2rs_compatibility_tools::value::ops::to_string(claims.get(&Key::from(claim)).unwrap())
             .unwrap()
             .to_string_lossy(),
         actual_user.get_user_identifier()
@@ -468,7 +472,7 @@ fn testThrowsAnErrorIfUserPropertyIsMissing() {
 fn testChecksTheDatesAgainstTheSystemTimeWithoutAClock() {
     // 2020-01-01 00:00:00 UTC
     let time = 1_577_836_800;
-    let _clock = php_value::clock::mock(time);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(time);
 
     let claims = array(&[
         ("iat", Value::Int(time)),
@@ -803,10 +807,10 @@ fn testDiscoveryCachesJwksAccordingToCacheControl() {
 
 /// `gmdate('D, d M Y H:i:s \G\M\T', $timestamp)`.
 fn http_date(timestamp: i64) -> String {
-    php_value::datetime::DateTimeImmutable::from_timestamp(
+    php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
         timestamp,
         0,
-        php_value::datetime::TimeZone::Utc,
+        php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
     )
     .format("D, d M Y H:i:s \\G\\M\\T")
 }

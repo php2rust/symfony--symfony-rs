@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_event_dispatcher_contracts::EventObject;
 
 use crate::generator::message_context::MessageContext;

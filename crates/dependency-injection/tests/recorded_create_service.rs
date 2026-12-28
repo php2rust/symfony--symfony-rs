@@ -15,19 +15,19 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{Key, PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
     PropertyMetadata,
 };
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::definition::Definition;
-use symfony_dependency_injection::exception::{Error, ErrorKind};
-use symfony_dependency_injection::reference::Reference;
-use symfony_dependency_injection::service_object::ServiceObject;
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::container_interface::InvalidBehavior;
+use php2rs_rustfony_dependency_injection::definition::Definition;
+use php2rs_rustfony_dependency_injection::exception::{Error, ErrorKind};
+use php2rs_rustfony_dependency_injection::reference::Reference;
+use php2rs_rustfony_dependency_injection::service_object::ServiceObject;
+use serde_json::{Value as Json, json};
 
 fn data() -> Json {
     serde_json::from_str(include_str!("data/create_service.json")).unwrap()
@@ -144,7 +144,7 @@ fn numbered(log: &Shared, class: &str) -> ServiceObject {
 }
 
 fn as_object(value: &Value) -> Option<&ServiceObject> {
-    symfony_dependency_injection::object::downcast::<ServiceObject>(value)
+    php2rs_rustfony_dependency_injection::object::downcast::<ServiceObject>(value)
 }
 
 /// The recorder's classes and function, logging into `log`.

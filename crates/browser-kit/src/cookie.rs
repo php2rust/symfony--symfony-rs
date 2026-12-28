@@ -6,8 +6,8 @@
 
 use std::fmt;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::error::Error;
 use crate::{cookie_date, php};
@@ -119,7 +119,9 @@ impl Cookie {
         let (value, raw_value) = if encoded_value {
             let raw = value.unwrap_or_default();
             (
-                PhpString::from(php_value::url::rawurldecode(raw.as_bytes())),
+                PhpString::from(php2rs_compatibility_tools::value::url::rawurldecode(
+                    raw.as_bytes(),
+                )),
                 raw.to_owned(),
             )
         } else {
@@ -262,9 +264,9 @@ impl Cookie {
                 "expires" => values.expires = parse_date(attribute_value).ok().flatten(),
                 "max-age" => {
                     if is_integer(attribute_value) {
-                        max_age = Some(php_value::ops::to_int(&Value::String(
-                            attribute_value.into(),
-                        )));
+                        max_age = Some(php2rs_compatibility_tools::value::ops::to_int(
+                            &Value::String(attribute_value.into()),
+                        ));
                     }
                 }
                 "path" if !attribute_value.starts_with('/') => {}
@@ -365,8 +367,9 @@ impl Cookie {
     #[must_use]
     pub fn is_expired(&self) -> bool {
         self.expires.as_deref().is_some_and(|expires| {
-            let expires = php_value::ops::to_int(&Value::String(expires.into()));
-            0 != expires && expires <= php_value::clock::time()
+            let expires =
+                php2rs_compatibility_tools::value::ops::to_int(&Value::String(expires.into()));
+            0 != expires && expires <= php2rs_compatibility_tools::value::clock::time()
         })
     }
 
@@ -401,7 +404,7 @@ fn expiration(max_age: Option<i64>, expires: Option<String>) -> Option<Expires> 
     match max_age {
         // 1 is the earliest expiration time, 0 means a session cookie
         Some(max_age) if 0 < max_age => Some(Expires::Int(
-            php_value::clock::time().saturating_add(max_age),
+            php2rs_compatibility_tools::value::clock::time().saturating_add(max_age),
         )),
         Some(_) => Some(Expires::Int(1)),
         None if expires.as_deref() == Some("0") => Some(Expires::Int(1)),
@@ -444,5 +447,6 @@ fn trim(s: &str) -> &str {
 
 /// `rawurlencode()`.
 fn rawurlencode(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(&php_value::url::rawurlencode(bytes)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(bytes))
+        .into_owned()
 }

@@ -1,0 +1,18 @@
+[package]
+name = "symfony-phpunit-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-phpunit-bridge; use that crate instead"
+
+[features]
+clock = ["php2rs-rustfony-phpunit-bridge/clock"]
+http-client = ["php2rs-rustfony-phpunit-bridge/http-client"]
+error-handler = ["php2rs-rustfony-phpunit-bridge/error-handler"]
+
+[dependencies]
+php2rs-rustfony-phpunit-bridge = { path = "../../crates/phpunit-bridge" }
+
+[lints]
+workspace = true

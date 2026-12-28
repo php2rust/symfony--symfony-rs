@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Value, clock};
+use php2rs_compatibility_tools::value::{Value, clock};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_clock::SharedClock;
 

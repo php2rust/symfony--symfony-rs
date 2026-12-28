@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Webhook/MailchimpRequestParserTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
+use php2rs_rustfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
-use symfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
-use symfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use symfony_mailer::transport::api_support::{get, text};
 use symfony_webhook::Result;
 use symfony_webhook::client::RequestParserInterface;

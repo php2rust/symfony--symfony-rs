@@ -156,8 +156,8 @@ impl<S: Spec> CompressorTrait<S> {
     /// returning false.
     fn compress_with_extension(path: &[u8]) -> Result<()> {
         let target = [path, b".", S::FILE_EXTENSION.as_bytes()].concat();
-        let written = php_value::path::to_path(path)
-            .zip(php_value::path::to_path(&target))
+        let written = php2rs_compatibility_tools::value::path::to_path(path)
+            .zip(php2rs_compatibility_tools::value::path::to_path(&target))
             .and_then(|(source, target)| {
                 let contents = std::fs::read(source).ok()?;
                 let compressed = S::compress_bytes(&contents).ok()?;

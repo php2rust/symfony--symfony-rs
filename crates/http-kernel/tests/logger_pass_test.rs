@@ -8,7 +8,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::dependency_injection::LoggerPass;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, ResettableServicePass,
@@ -16,7 +17,6 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::services_resetter::{SERVICES_RESETTER_CLASS, ServicesResetter};
 use symfony_dependency_injection::{ContainerBuilder, logger_object, services_resetter};
-use symfony_http_kernel::dependency_injection::LoggerPass;
 
 const LOGGER_INTERFACE: &str = "Psr\\Log\\LoggerInterface";
 
@@ -98,7 +98,7 @@ fn testResetIgnoresDecoratorWithoutClearMethod() {
     let mut registry = ClassRegistry::new();
     services_resetter::register_classes(&mut registry);
     logger_object::register_classes(&mut registry);
-    symfony_http_kernel::log::register_classes(&mut registry);
+    php2rs_rustfony_http_kernel::log::register_classes(&mut registry);
 
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));

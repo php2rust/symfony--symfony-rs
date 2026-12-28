@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_http_client::messenger::{PingWebhookMessage, PingWebhookMessageHandler};
-use symfony_http_client::mock_http_client::{FactoryItem, Returned};
-use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_client::messenger::{PingWebhookMessage, PingWebhookMessageHandler};
+use php2rs_rustfony_http_client::mock_http_client::{FactoryItem, Returned};
+use php2rs_rustfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::assoc;

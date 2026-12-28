@@ -11,14 +11,14 @@ use std::io::{Cursor, Seek, SeekFrom};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::DateTimeImmutable;
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, PhpString, Value, clock, php_array};
-use rstest::{fixture, rstest};
-use symfony_http_kernel::exception::instance_of;
-use symfony_http_kernel::profiler::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock, php_array};
+use php2rs_rustfony_http_kernel::exception::instance_of;
+use php2rs_rustfony_http_kernel::profiler::{
     FileProfilerStorage, Find, Profile, ProfileRef, ProfilerStorageInterface,
 };
+use rstest::{fixture, rstest};
 
 /// `setUp()`/`tearDown()`: a storage in an empty folder of its own.
 pub struct Storage {
@@ -577,7 +577,7 @@ fn testStatusCode(storage: Storage) {
     assert_eq!(2, tokens.len());
     for row in &tokens {
         let code = row.get(&Key::from("status_code")).unwrap();
-        let code = php_value::numeric::int_cast(code);
+        let code = php2rs_compatibility_tools::value::numeric::int_cast(code);
         assert!([200, 404].contains(&code));
     }
 }
@@ -689,7 +689,7 @@ fn testMultiRowIndexFile(storage: Storage) {
     let index = fs::read(storage.tmp_dir.join("index.csv")).unwrap();
     let mut rows = index.split_inclusive(|&b| b == b'\n');
     for i in 0..iteration {
-        let row = symfony_http_kernel::profiler::str_getcsv(rows.next().unwrap());
+        let row = php2rs_rustfony_http_kernel::profiler::str_getcsv(rows.next().unwrap());
         let field = |n: usize| String::from_utf8(row[n].clone().unwrap()).unwrap();
         assert_eq!(format!("token{i}"), field(0));
         assert_eq!(format!("127.0.0.{i}"), field(1));

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/aha-send-mailer Tests/RemoteEvent/AhaSendPayloadConverterTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_aha_send_mailer::remote_event::AhaSendPayloadConverter;
 use rstest::rstest;
-use symfony_aha_send_mailer::remote_event::AhaSendPayloadConverter;
 use symfony_mailer::test::api::array;
 use symfony_mailer::{Envelope, EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::Email;

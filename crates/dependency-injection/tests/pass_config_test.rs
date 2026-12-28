@@ -4,8 +4,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/PassConfigTest.php
 
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassConfig, PassType};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, Pass, PassConfig, PassType,
+};
 
 struct Stub;
 
@@ -17,7 +19,7 @@ impl CompilerPassInterface for Stub {
     fn process(
         &mut self,
         _container: &mut ContainerBuilder,
-    ) -> symfony_dependency_injection::Result<()> {
+    ) -> php2rs_rustfony_dependency_injection::Result<()> {
         Ok(())
     }
 }

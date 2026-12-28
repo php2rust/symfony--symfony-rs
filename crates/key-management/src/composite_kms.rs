@@ -17,7 +17,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 
 use crate::ciphertext::Ciphertext;

@@ -15,9 +15,9 @@
 //!
 //! Upstream: symfony/validator Constraints/Image.php Constraints/ImageValidator.php
 
-use php_pcre::Pcre;
-use php_value::numeric::{Number, float_to_string};
-use php_value::{PhpArray, PhpObject, PhpString, Value, path};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::numeric::{Number, float_to_string};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, path};
 use symfony_mime::{MimeTypeGuesser, MimeTypes};
 use symfony_stopwatch::php::round;
 
@@ -730,8 +730,13 @@ fn svg_size(
 
 /// The capture groups (from 1) of `pattern`'s first match in `subject`.
 fn groups(pattern: &str, subject: &[u8]) -> Result<Option<Vec<Vec<u8>>>, Error> {
-    let pcre = Pcre::new(pattern.as_bytes())
-        .map_err(|e| Error::php(php_value::Thrown::new("Unsupported", e.to_string(), 0)))?;
+    let pcre = Pcre::new(pattern.as_bytes()).map_err(|e| {
+        Error::php(php2rs_compatibility_tools::value::Thrown::new(
+            "Unsupported",
+            e.to_string(),
+            0,
+        ))
+    })?;
     let Some(captures) = pcre
         .captures_from(subject, 0)
         .map_err(|e| Error::new(Class::Runtime, e.0))?
@@ -754,10 +759,10 @@ fn first_group(pattern: &str, subject: &[u8]) -> Result<Option<Vec<u8>>, Error> 
 /// `convertSvgLengthToPixels($length)`.
 fn convert_svg_length_to_pixels(length: &[u8]) -> Number {
     let text = Value::String(PhpString::from(length.to_vec()));
-    let value = php_value::ops::to_float(&text);
+    let value = php2rs_compatibility_tools::value::ops::to_float(&text);
 
-    if php_value::numeric::is_numeric(length) {
-        let int = php_value::ops::to_int(&text);
+    if php2rs_compatibility_tools::value::numeric::is_numeric(length) {
+        let int = php2rs_compatibility_tools::value::ops::to_int(&text);
         #[expect(clippy::float_cmp, reason = "PHP's `(int) $length == $value`")]
         let whole = int_f64(int) == value;
         return if whole {

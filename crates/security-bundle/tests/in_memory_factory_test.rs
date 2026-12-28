@@ -5,11 +5,11 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_dependency_injection::{ContainerBuilder, Parameter};
-use symfony_security_bundle::dependency_injection::security::user_provider::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::user_provider::{
     InMemoryFactory, UserProviderFactoryInterface,
 };
+use symfony_dependency_injection::{ContainerBuilder, Parameter};
 
 #[test]
 fn create_adds_the_users_with_the_build_id_as_default_password() {

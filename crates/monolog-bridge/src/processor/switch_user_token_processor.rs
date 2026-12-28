@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_security_core::authentication::token::storage::token_storage::TokenStorageInterface;
 use symfony_security_core::authentication::token::switch_user_token::SwitchUserToken;
 use symfony_security_core::authentication::token::token_interface::TokenRef;

@@ -9,7 +9,7 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service, tagged_locator,
 };

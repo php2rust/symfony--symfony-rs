@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/workflow Attribute/AsAnnounceListener.php Attribute/AsCompletedListener.php Attribute/AsEnterListener.php Attribute/AsEnteredListener.php Attribute/AsGuardListener.php Attribute/AsLeaveListener.php Attribute/AsTransitionListener.php Attribute/BuildEventNameTrait.php Attribute/AsWorkflow.php Attribute/BuildMetadataTrait.php Attribute/Place.php Attribute/Transition.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::workflow_type::WorkflowType;

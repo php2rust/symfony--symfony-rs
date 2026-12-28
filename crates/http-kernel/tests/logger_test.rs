@@ -10,15 +10,15 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::object::StringableObject;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::log::logger::{Output, format};
+use php2rs_rustfony_http_kernel::log::{Logger, logger_object};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface, context};
 use regex::Regex;
 use symfony_http_foundation::request_stack::RequestStack;
-use symfony_http_kernel::log::logger::{Output, format};
-use symfony_http_kernel::log::{Logger, logger_object};
 
 /// `setUp()`'s `tempnam()`, removed when dropped (`tearDown()`).
 struct TmpFile(String);
@@ -191,10 +191,12 @@ fn testObjectCastToString() {
 fn testContextCanContainAnything() {
     let file = TmpFile::new("anything");
     let logger = logger("debug", &file);
-    let dummy = Value::new_object(php_value::object::GenericObject::new(
-        "Symfony\\Component\\HttpKernel\\Tests\\Log\\DummyTest",
-        PhpArray::new(),
-    ));
+    let dummy = Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(
+            "Symfony\\Component\\HttpKernel\\Tests\\Log\\DummyTest",
+            PhpArray::new(),
+        ),
+    );
     let context: Context = vec![
         ("bool".to_owned(), ContextValue::Value(Value::Bool(true))),
         ("null".to_owned(), ContextValue::Value(Value::Null)),
@@ -207,8 +209,8 @@ fn testContextCanContainAnything() {
         ),
         (
             "object".to_owned(),
-            ContextValue::Value(php_date::object::DateTime::object(
-                php_date::DateTimeImmutable::now(),
+            ContextValue::Value(php2rs_compatibility_tools::date::object::DateTime::object(
+                php2rs_compatibility_tools::date::DateTimeImmutable::now(),
             )),
         ),
     ];

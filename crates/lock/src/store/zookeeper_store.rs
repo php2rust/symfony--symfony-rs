@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
@@ -56,7 +56,7 @@ impl ZookeeperStore {
             ));
         }
 
-        let Some(params) = php_value::url::parse_url(dsn.as_bytes()) else {
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
             return Err(Exception::invalid_argument("Invalid Zookeeper DSN."));
         };
 

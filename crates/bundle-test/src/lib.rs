@@ -24,7 +24,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::FileLocator;
 use symfony_config::definition::{ConfigurableInterface, Configuration, Processor};
 use symfony_config::loader::LoaderInterface;
@@ -321,7 +321,7 @@ pub fn assert_invalid_configuration(
 #[track_caller]
 pub fn assert_equals(expected: &Value, actual: &Value, message: &str) {
     assert!(
-        php_value::compare::loose_equals(expected, actual),
+        php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
         "{message}: {expected:?} is expected, {actual:?} given"
     );
 }

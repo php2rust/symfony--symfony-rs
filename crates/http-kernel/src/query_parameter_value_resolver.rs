@@ -23,15 +23,15 @@
 
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::constants::Registry;
-use php_value::filter::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_DEFAULT, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY, FILTER_REQUIRE_SCALAR,
     FILTER_VALIDATE_BOOL, FILTER_VALIDATE_FLOAT, FILTER_VALIDATE_INT, FILTER_VALIDATE_REGEXP,
     FilterError, filter_var,
 };
-use php_value::object::{EnumCase, backed_enum_from};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::{EnumCase, backed_enum_from};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
@@ -87,7 +87,7 @@ impl MapQueryParameter {
     }
 }
 
-impl php_value::PhpObject for MapQueryParameter {
+impl php2rs_compatibility_tools::value::PhpObject for MapQueryParameter {
     fn class(&self) -> &str {
         Self::CLASS
     }
@@ -267,7 +267,7 @@ impl QueryParameterValueResolver {
 /// string for an `int` enum is read as `FILTER_VALIDATE_INT` does.
 fn enum_from(
     type_name: &str,
-    cases: &[php_value::value::Object],
+    cases: &[php2rs_compatibility_tools::value::value::Object],
     value: &Value,
     int: bool,
 ) -> Value {

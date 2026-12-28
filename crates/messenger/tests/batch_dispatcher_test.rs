@@ -2,20 +2,22 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
-use symfony_messenger::event::MessageSentToTransportsEvent;
-use symfony_messenger::exception::{BatchSendFailedException, Result, Throwable, downcast, thrown};
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_messenger::event::MessageSentToTransportsEvent;
+use php2rs_rustfony_messenger::exception::{
+    BatchSendFailedException, Result, Throwable, downcast, thrown,
+};
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::middleware::{
     DispatchAfterCurrentBusMiddleware, Middleware, SendMessageMiddleware,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     BatchStamp, DelayStamp, DispatchAfterCurrentBusStamp, HandledStamp, SentStamp, Stamp,
     TransportMessageIdStamp, TransportNamesStamp, stamp, stamp_as,
 };
-use symfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
-use symfony_messenger::{BatchDispatcher, Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::{BatchDispatcher, Envelope, MessageBus, MessageBusInterface};
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
 
 use crate::harness::{
     LateBus, RecordingBatchSender, keys, message_text, texts, transport_exception, transport_id,

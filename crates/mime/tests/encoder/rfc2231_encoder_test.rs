@@ -6,8 +6,8 @@
 
 use std::fs;
 
-use php_value::url::urldecode;
-use symfony_mime::encoder::{EncoderInterface, Rfc2231Encoder};
+use php2rs_compatibility_tools::value::url::urldecode;
+use php2rs_rustfony_mime::encoder::{EncoderInterface, Rfc2231Encoder};
 
 use crate::common::fixtures;
 

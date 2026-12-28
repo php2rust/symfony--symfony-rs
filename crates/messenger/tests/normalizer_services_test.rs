@@ -2,12 +2,12 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_messenger::dependency_injection::services::register_classes;
-use symfony_messenger::transport::serialization::normalizer::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_messenger::dependency_injection::services::register_classes;
+use php2rs_rustfony_messenger::transport::serialization::normalizer::{
     FlattenExceptionNormalizer, MessageStampNormalizer,
 };
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_serializer::component_object::ComponentObject;
 
 #[test]

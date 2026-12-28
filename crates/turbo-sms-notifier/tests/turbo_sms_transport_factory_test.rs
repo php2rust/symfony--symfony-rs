@@ -1,8 +1,8 @@
 //! Upstream: symfony/turbo-sms-notifier Tests/TurboSmsTransportFactoryTest.php
 
+use php2rs_rustfony_turbo_sms_notifier::TurboSmsTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_turbo_sms_notifier::TurboSmsTransportFactory;
 
 #[fixture]
 fn factory() -> TurboSmsTransportFactory {

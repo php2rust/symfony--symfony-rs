@@ -14,13 +14,13 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::json::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::json::{
     self, JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES,
     JSON_UNESCAPED_UNICODE,
 };
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::Processor;
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;

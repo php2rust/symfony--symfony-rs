@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::{is_a, process_value};
 use crate::dumper::EXPRESSION;

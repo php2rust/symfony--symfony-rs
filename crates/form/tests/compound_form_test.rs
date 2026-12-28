@@ -7,31 +7,31 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{Handle, PhpArray, PhpString, Value};
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::core::types::{
     TextType, date_type, form_type, submit_type, text_type,
 };
-use symfony_form::extension::http_foundation::HttpFoundationRequestHandler;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_config_interface::FormConfigBuilderInterface;
-use symfony_form::form_error_iterator::ErrorItem;
-use symfony_form::form_event::listener;
-use symfony_form::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
-use symfony_form::form_interface::{Child, FormRef};
-use symfony_form::request_handler_interface::RequestHandlerRef;
-use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
-use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
-use symfony_form::{
+use php2rs_rustfony_form::extension::http_foundation::HttpFoundationRequestHandler;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_config_interface::FormConfigBuilderInterface;
+use php2rs_rustfony_form::form_error_iterator::ErrorItem;
+use php2rs_rustfony_form::form_event::listener;
+use php2rs_rustfony_form::form_factory_interface::{FormFactoryInterface, FormFactoryRef};
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
+use php2rs_rustfony_form::request_handler_interface::RequestHandlerRef;
+use php2rs_rustfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
+use php2rs_rustfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
+use php2rs_rustfony_form::{
     ButtonBuilder, FormBuilder, FormError, FormErrorRef, FormFactory, FormRegistry, FormView,
     form_events, forms,
 };
+use symfony_event_dispatcher::EventDispatcher;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::uploaded_file::UploadedFile;
@@ -756,7 +756,7 @@ fn testMapFormsToDataIsNotInvokedIfInheritData() -> Result<(), Error> {
 // https://github.com/symfony/symfony/issues/4480
 #[test]
 fn testSubmitRestoresViewDataIfCompoundAndEmpty() -> Result<(), Error> {
-    let object = php_value::object::StdClass::object(PhpArray::new());
+    let object = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let builder_ = compound(builder_with("name", Some("stdClass"), PhpArray::new())?)?;
     builder_.set_data(object.clone())?;
     let form = builder_.get_form()?;

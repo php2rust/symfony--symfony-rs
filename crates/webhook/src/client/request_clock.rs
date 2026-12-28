@@ -20,7 +20,9 @@ impl RequestClock {
     pub fn time(&self) -> i64 {
         self.0
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp())
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            })
     }
 }
 

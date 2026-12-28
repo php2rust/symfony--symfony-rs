@@ -7,14 +7,14 @@
 
 #![allow(non_snake_case)]
 
-use php_value::{Value, php_array};
-use symfony_config::config_cache::ResourceCheckerInterface;
-use symfony_config::resource::ResourceInterface;
-use symfony_dependency_injection::Container;
-use symfony_dependency_injection::config::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::Container;
+use php2rs_rustfony_dependency_injection::config::{
     ContainerParametersResource, ContainerParametersResourceChecker,
 };
-use symfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use symfony_config::config_cache::ResourceCheckerInterface;
+use symfony_config::resource::ResourceInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -62,7 +62,8 @@ fn testSupports() {
 
 #[test]
 fn testIsFresh() -> TestResult {
-    type Configure = fn(&dyn ContainerInterface) -> symfony_dependency_injection::Result<()>;
+    type Configure =
+        fn(&dyn ContainerInterface) -> php2rs_rustfony_dependency_injection::Result<()>;
     let cases: [(&str, Configure, bool); 3] = [
         ("not fresh on missing parameter", |_| Ok(()), false),
         (
@@ -86,7 +87,10 @@ fn testIsFresh() -> TestResult {
 
         assert_eq!(
             expected,
-            checker.is_fresh(&resource(), php_value::clock::time())?,
+            checker.is_fresh(
+                &resource(),
+                php2rs_compatibility_tools::value::clock::time()
+            )?,
             "{name}"
         );
     }

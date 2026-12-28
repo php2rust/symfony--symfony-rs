@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::{Error, Result};
 use crate::object::{ObjectData, Shared};

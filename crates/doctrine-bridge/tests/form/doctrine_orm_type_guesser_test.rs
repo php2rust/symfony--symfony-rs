@@ -10,12 +10,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Thrown, Value, php_array};
-use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
-use rstest::rstest;
-use symfony_doctrine_bridge::form::doctrine_orm_type_guesser::{
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_type_guesser::{
     DoctrineOrmTypeGuesser, GuessedMetadata,
 };
+use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
+use rstest::rstest;
 use symfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
 use symfony_form::guess::{Guess, HIGH_CONFIDENCE, MEDIUM_CONFIDENCE};
 

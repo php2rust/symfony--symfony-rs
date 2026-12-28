@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_doctrine_messenger::inbox::DoctrineInbox;
+use php2rs_rustfony_doctrine_messenger::transport::DbalConnection;
+use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
 use php2rust_doctrine_dbal::schema::AbstractSchemaManager as _;
 use php2rust_doctrine_dbal::types::Types;
 use php2rust_doctrine_dbal::{ParameterTypes, WrapperParameterType};
-use symfony_doctrine_messenger::inbox::DoctrineInbox;
-use symfony_doctrine_messenger::transport::DbalConnection;
-use symfony_doctrine_messenger::transport::dbal::run;
 use symfony_messenger::inbox::InboxInterface;
 use symfony_messenger::transport::SetupableTransportInterface as _;
 

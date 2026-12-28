@@ -8,10 +8,10 @@
 use std::ptr;
 use std::sync::Arc;
 
-use php_value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_rustfony_property_access::PropertyAccessorBuilder;
+use php2rs_rustfony_property_access::cache::CachePool;
 use symfony_cache::ArrayAdapter;
-use symfony_property_access::PropertyAccessorBuilder;
-use symfony_property_access::cache::CachePool;
 use symfony_property_info::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
     PropertyWriteInfoExtractor,

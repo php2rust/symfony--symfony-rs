@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_form::exception::Error;
-use symfony_form::guess::{
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::guess::{
     Guess, HIGH_CONFIDENCE, LOW_CONFIDENCE, MEDIUM_CONFIDENCE, check_confidence, get_best_guess,
 };
 

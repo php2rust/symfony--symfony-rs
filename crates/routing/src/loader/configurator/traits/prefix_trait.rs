@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::Error as ConfigError;
 
 use super::{bytes_of, key_of};
@@ -83,7 +83,10 @@ pub fn add_prefix(
                             .set_default(b"_locale", locale.to_value())
                             .map_err(cfg)?;
                         localized
-                            .set_requirement(b"_locale", &php_pcre::preg_quote(&locale_bytes, None))
+                            .set_requirement(
+                                b"_locale",
+                                &php2rs_compatibility_tools::regex::preg_quote(&locale_bytes, None),
+                            )
                             .map_err(cfg)?;
                         localized
                             .set_default(b"_canonical_route", Value::String(name.clone()))

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/web-profiler-bundle DependencyInjection/Configuration.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::{ConfigurationInterface, Error};
 

@@ -19,8 +19,8 @@
 
 use std::collections::HashSet;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_expression_language::Expression;
 
 use super::abstract_recursive_pass::{

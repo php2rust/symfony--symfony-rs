@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/contact-everyone-notifier ContactEveryoneOptions.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 symfony_notifier::array_options! {
     /// `final class ContactEveryoneOptions implements MessageOptionsInterface`.

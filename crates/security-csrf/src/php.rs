@@ -40,7 +40,7 @@ pub fn hash_equals(known: &[u8], user: &[u8]) -> bool {
 
 /// `rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=')`.
 pub fn base64_uri_safe(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
         .trim_end_matches('=')
         .chars()
         .map(|c| match c {
@@ -61,5 +61,5 @@ pub fn base64_uri_safe_decode(text: &[u8]) -> Vec<u8> {
             b => b,
         })
         .collect();
-    php_value::base64::decode(&text)
+    php2rs_compatibility_tools::value::base64::decode(&text)
 }

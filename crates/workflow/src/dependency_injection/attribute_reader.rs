@@ -13,8 +13,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, ConstantMetadata,
 };

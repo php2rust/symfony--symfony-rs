@@ -8,8 +8,11 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_key_management::KmsInterface;
+use php2rs_rustfony_key_management::bundle::KeyManagementBundle;
+use php2rs_rustfony_key_management::dependency_injection::services::kms_of;
 use rstest::rstest;
 use symfony_dependency_injection::argument::{
     IteratorArgument, LazyProxyArgument, ServiceLocatorArgument,
@@ -19,9 +22,6 @@ use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, InvalidBehavior, Parameter, Reference, Result,
 };
-use symfony_key_management::KmsInterface;
-use symfony_key_management::bundle::KeyManagementBundle;
-use symfony_key_management::dependency_injection::services::kms_of;
 
 use crate::services::{SPEAKER, get, key, registry, registry_without, share};
 

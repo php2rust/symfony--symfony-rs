@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/AutowiringTypesTest.php Tests/Functional/Bundle/TestBundle/AutowiringTypes/AutowiredServices.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::ServiceObject;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 

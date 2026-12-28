@@ -16,13 +16,13 @@
 
 use std::sync::OnceLock;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::ResettableInterface;
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::php_redis::{self, Command, Redis};
+use php2rs_rustfony_cache::redis_adapter::RedisAdapter;
+use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::ResettableInterface;
-use symfony_cache::exception::Exception;
-use symfony_cache::php_redis::{self, Command, Redis};
-use symfony_cache::redis_adapter::RedisAdapter;
-use symfony_cache::redis_trait::{self, RedisConnection};
 
 use crate::adapter_test_case as cases;
 
@@ -472,7 +472,9 @@ pub fn acl_user_password_auth() {
 
     let info = redis.info(None).unwrap();
     let version = info
-        .get(&php_value::Key::from("redis_version"))
+        .get(&php2rs_compatibility_tools::value::Key::from(
+            "redis_version",
+        ))
         .and_then(Value::to_php_string)
         .unwrap_or_default()
         .to_string_lossy()

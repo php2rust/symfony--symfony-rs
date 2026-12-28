@@ -24,7 +24,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use php2rust_doctrine_persistence::{AbstractManagerRegistry, ManagerRegistryState, Service};
 use symfony_dependency_injection::service_object::{
     initialize_lazy_object, is_uninitialized_lazy_object, reset_as_lazy_proxy,

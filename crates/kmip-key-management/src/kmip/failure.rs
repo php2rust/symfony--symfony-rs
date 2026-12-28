@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/kmip-key-management Kmip/OperationFailed.php Kmip/FrameTooLarge.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_key_management::exception::{FRAME_TOO_LARGE, OPERATION_FAILED};
 
 /// The result "Operation Failed" of a KMIP server.

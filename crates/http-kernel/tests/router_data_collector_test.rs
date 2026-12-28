@@ -5,17 +5,17 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
+use php2rs_rustfony_http_kernel::data_collector::{DataCollectorInterface, RouterDataCollector};
+use php2rs_rustfony_http_kernel::event::ControllerEvent;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
-use symfony_http_kernel::data_collector::{DataCollectorInterface, RouterDataCollector};
-use symfony_http_kernel::event::ControllerEvent;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;
@@ -30,7 +30,11 @@ impl HttpKernelInterface for StubKernel {
 /// () {}`.
 fn create_controller_event(request: &RequestHandle) -> ControllerEvent {
     let kernel: KernelRef = Arc::new(StubKernel);
-    let controller = Controller::new(|_| Ok(ControllerResult::Value(php_value::Value::Null)));
+    let controller = Controller::new(|_| {
+        Ok(ControllerResult::Value(
+            php2rs_compatibility_tools::value::Value::Null,
+        ))
+    });
     ControllerEvent::new(kernel, controller, request.clone(), None)
 }
 

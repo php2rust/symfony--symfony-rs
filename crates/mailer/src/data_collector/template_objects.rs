@@ -15,7 +15,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_mime::header::{Header, Headers};
 use symfony_mime::part::{Body, DataPart, Part};
 use symfony_mime::serialization::{serialize_payload, unserialize_message};

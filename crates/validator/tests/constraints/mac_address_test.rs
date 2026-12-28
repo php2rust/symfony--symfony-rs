@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/MacAddressTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::mac_address::{MacAddress, MacAddressOptions};
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::mac_address::{MacAddress, MacAddressOptions};
+use php2rs_rustfony_validator::exception::Error;
 
 #[test]
 fn testNormalizerCanBeSet() -> Result<(), Error> {

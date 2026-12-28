@@ -6,7 +6,7 @@
 //! Upstream: symfony/http-foundation Tests/File/FileTest.php
 
 use files::{Scratch, TestResult, exists, fixture, realpath, skipped_without_guesser};
-use symfony_http_foundation::file::File;
+use php2rs_rustfony_http_foundation::file::File;
 
 use crate::files;
 

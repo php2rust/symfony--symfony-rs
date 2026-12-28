@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http Oidc/OidcEndedSessions.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use symfony_security_core::Error;
 

@@ -8,13 +8,15 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
+use php2rs_rustfony_notifier::Error;
+use php2rs_rustfony_notifier::bus::MessageBus;
+use php2rs_rustfony_notifier::event::{FailedMessageEvent, MessageEvent, SentMessageEvent};
+use php2rs_rustfony_notifier::message::{
+    MessageInterface, SentMessage, SharedMessage, SharedOptions,
+};
+use php2rs_rustfony_notifier::transport::{SharedTransport, TransportInterface};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
-use symfony_notifier::Error;
-use symfony_notifier::bus::MessageBus;
-use symfony_notifier::event::{FailedMessageEvent, MessageEvent, SentMessageEvent};
-use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SharedOptions};
-use symfony_notifier::transport::{SharedTransport, TransportInterface};
 
 /// `DummyMessage`, `DummyMessageWithTransport` and
 /// `DummyMessageWithoutTransport`.
@@ -132,7 +134,10 @@ impl MockTransport {
 }
 
 impl TransportInterface for MockTransport {
-    fn send(&self, message: &SharedMessage) -> symfony_notifier::Result<Option<SentMessage>> {
+    fn send(
+        &self,
+        message: &SharedMessage,
+    ) -> php2rs_rustfony_notifier::Result<Option<SentMessage>> {
         self.send_calls.fetch_add(1, Ordering::SeqCst);
         let mut sends = self.sends.lock().expect("lock");
         let send = if sends.len() > 1 {
@@ -170,7 +175,7 @@ pub struct MockBus {
 }
 
 impl MessageBus for MockBus {
-    fn dispatch(&self, message: &SharedMessage) -> symfony_notifier::Result<()> {
+    fn dispatch(&self, message: &SharedMessage) -> php2rs_rustfony_notifier::Result<()> {
         self.messages.lock().expect("lock").push(message.clone());
         Ok(())
     }

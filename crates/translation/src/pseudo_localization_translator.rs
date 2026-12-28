@@ -19,9 +19,9 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::random::mt_rand_range;
-use php_value::{PhpArray, PhpString, Thrown};
-use php2rust_dom_html::{Document, Kind, NodeId, load_html};
+use php2rs_compatibility_tools::dom_html::{Document, Kind, NodeId, load_html};
+use php2rs_compatibility_tools::value::random::mt_rand_range;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::data_collector_translator::TranslatorBag;

@@ -1,12 +1,12 @@
 //! Upstream: symfony/sevenio-notifier Tests/SevenIoTransportTest.php
 
+use php2rs_rustfony_sevenio_notifier::SevenIoTransport;
 use rstest::rstest;
 use symfony_notifier::message::{SentMessage, SharedMessage};
 use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_sevenio_notifier::SevenIoTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SevenIoTransport {
     create_transport_from(client, None)

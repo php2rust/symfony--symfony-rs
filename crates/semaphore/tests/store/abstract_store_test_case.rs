@@ -3,13 +3,13 @@
 //!
 //! Upstream: symfony/semaphore Tests/Store/AbstractStoreTestCase.php
 
-use symfony_semaphore::{Key, PersistingStoreInterface};
+use php2rs_rustfony_semaphore::{Key, PersistingStoreInterface};
 
 const METHOD: &str = "Symfony\\Component\\Semaphore\\Tests\\Store\\AbstractStoreTestCase::";
 
 /// `uniqid($prefix, true)`: unique per call.
 pub fn uniqid(prefix: &str) -> String {
-    use symfony_semaphore::php::random_int;
+    use php2rs_rustfony_semaphore::php::random_int;
     format!(
         "{prefix}{:x}.{}",
         random_int(0, u64::MAX),

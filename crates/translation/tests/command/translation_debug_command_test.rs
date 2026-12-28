@@ -6,19 +6,19 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::command::translation_debug_command::{
+    EXIT_CODE_FALLBACK, EXIT_CODE_GENERAL_ERROR, EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
+    TranslationDebugCommand,
+};
+use php2rs_rustfony_translation::extractor::ExtractorInterface;
+use php2rs_rustfony_translation::reader::TranslationReaderInterface;
+use php2rs_rustfony_translation::{MessageCatalogue, Translator};
 use rstest::{fixture, rstest};
 use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::kernel::BundleInterface;
-use symfony_translation::command::translation_debug_command::{
-    EXIT_CODE_FALLBACK, EXIT_CODE_GENERAL_ERROR, EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
-    TranslationDebugCommand,
-};
-use symfony_translation::extractor::ExtractorInterface;
-use symfony_translation::reader::TranslationReaderInterface;
-use symfony_translation::{MessageCatalogue, Translator};
 
 use super::{GetBundle, StubBundle, StubExtractor, StubReader, TranslationDir, TranslationKernel};
 
@@ -149,7 +149,7 @@ impl TranslationReaderInterface for EnglishReader {
         &self,
         _directory: &[u8],
         catalogue: &MessageCatalogue,
-    ) -> Result<(), symfony_translation::Error> {
+    ) -> Result<(), php2rs_rustfony_translation::Error> {
         if catalogue.get_locale().as_bytes() == b"en" {
             catalogue.add(&php_array!["foo" => "foo"], b"messages");
         }

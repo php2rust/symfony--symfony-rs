@@ -15,11 +15,13 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::clock::{self, MockClock, time};
-use php_value::datetime::gmdate;
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_http_foundation::cookie::{Cookie, Options};
-use symfony_http_foundation::header_bag::{ClearCookie, Cookies, HeaderValues, ResponseHeaderBag};
+use php2rs_compatibility_tools::value::clock::{self, MockClock, time};
+use php2rs_compatibility_tools::value::datetime::gmdate;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::cookie::{Cookie, Options};
+use php2rs_rustfony_http_foundation::header_bag::{
+    ClearCookie, Cookies, HeaderValues, ResponseHeaderBag,
+};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -84,7 +86,7 @@ fn flat(bag: &ResponseHeaderBag) -> Vec<Cookie> {
     }
 }
 
-fn tree(bag: &ResponseHeaderBag) -> symfony_http_foundation::header_bag::CookieTree {
+fn tree(bag: &ResponseHeaderBag) -> php2rs_rustfony_http_foundation::header_bag::CookieTree {
     match bag.get_cookies(ResponseHeaderBag::COOKIES_ARRAY) {
         Ok(Cookies::Array(cookies)) => cookies,
         other => panic!("{other:?}"),

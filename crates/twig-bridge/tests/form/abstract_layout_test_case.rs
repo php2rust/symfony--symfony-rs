@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_intl_format::NumberFormatter;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_form::callable::Callable;
 use symfony_form::entry_type_provider_interface::{
     EntryTypeProviderInterface, entry_type_provider_value,

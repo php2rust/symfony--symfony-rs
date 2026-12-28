@@ -9,18 +9,18 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::reflection::engine;
-use php_value::{Key, Object, PhpArray, Value};
-use rstest::rstest;
-use symfony_json_streamer::exception::Previous;
-use symfony_json_streamer::json_stream_reader::Input;
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
+use php2rs_rustfony_json_streamer::exception::Previous;
+use php2rs_rustfony_json_streamer::json_stream_reader::Input;
+use php2rs_rustfony_json_streamer::mapping::{
     Context, Metadata, PropertyMetadata, PropertyMetadataLoaderInterface,
 };
-use symfony_json_streamer::stream::Stream;
-use symfony_json_streamer::transformers::{Transformer, TransformerMap};
-use symfony_json_streamer::{Error, JsonStreamReader, Result};
+use php2rs_rustfony_json_streamer::stream::Stream;
+use php2rs_rustfony_json_streamer::transformers::{Transformer, TransformerMap};
+use php2rs_rustfony_json_streamer::{Error, JsonStreamReader, Result};
+use rstest::rstest;
 use symfony_type_info::{IsList, Type};
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Ulid, Uuid};
@@ -200,7 +200,7 @@ fn testReadScalar() {
     foo.insert("foo", s("bar"));
     assert_read(
         &reader,
-        &php_value::object::StdClass::object(foo),
+        &php2rs_compatibility_tools::value::object::StdClass::object(foo),
         "{\"foo\": \"bar\"}",
         &Type::object(),
     );

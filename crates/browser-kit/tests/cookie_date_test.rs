@@ -6,10 +6,10 @@
 
 use std::collections::BTreeMap;
 
+use php2rs_rustfony_browser_kit::Cookie;
+use php2rs_rustfony_browser_kit::cookie::{DATE_FORMATS, parse_date};
+use php2rs_rustfony_browser_kit::cookie_date::{create_from_format, date_create};
 use serde_json::Value as Json;
-use symfony_browser_kit::Cookie;
-use symfony_browser_kit::cookie::{DATE_FORMATS, parse_date};
-use symfony_browser_kit::cookie_date::{create_from_format, date_create};
 
 /// Texts `date_create_immutable()` reads in PHP (or rejects) that this
 /// port refuses: zone abbreviations with an offset (`CET`, `EST`),

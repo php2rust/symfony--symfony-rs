@@ -16,15 +16,15 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::object::EnumCase;
-use php_value::vectors::{Outcome, decode, outcome, phpunit_equals};
-use php_value::{PhpArray, Value, base64};
-use serde_json::Value as Json;
-use symfony_config::definition::builder::{
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome, phpunit_equals};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_config::definition::builder::{
     ArrayNodeDefinition, Builtin, ExprType, FloatNodeDefinition, IntegerNodeDefinition,
     NodeBuilder, NodeClass, class,
 };
-use symfony_config::{Error, Processor, composer};
+use php2rs_rustfony_config::{Error, Processor, composer};
+use serde_json::Value as Json;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -327,10 +327,10 @@ fn php_value_bytes(v: &Value) -> Vec<u8> {
     v.as_string().map_or_default(|s| s.to_vec())
 }
 
-fn number(v: &Value) -> php_value::Number {
+fn number(v: &Value) -> php2rs_compatibility_tools::value::Number {
     match v {
-        Value::Int(i) => php_value::Number::Int(*i),
-        Value::Float(f) => php_value::Number::Float(*f),
+        Value::Int(i) => php2rs_compatibility_tools::value::Number::Int(*i),
+        Value::Float(f) => php2rs_compatibility_tools::value::Number::Float(*f),
         other => panic!("not a number: {other:?}"),
     }
 }

@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
@@ -199,7 +199,9 @@ impl LogoutUrlGenerator {
                 .get_token(listener.csrf_token_id.as_deref().unwrap_or_default())
                 .map_err(|e| Arc::new(e) as Throwable)?;
             parameters.insert(
-                php_value::Key::from(listener.csrf_parameter.as_deref().unwrap_or_default()),
+                php2rs_compatibility_tools::value::Key::from(
+                    listener.csrf_parameter.as_deref().unwrap_or_default(),
+                ),
                 Value::String(PhpString::from(token.get_value())),
             );
         }

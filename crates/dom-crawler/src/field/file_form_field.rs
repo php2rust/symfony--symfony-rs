@@ -6,7 +6,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_filesystem::php;
 
 use crate::dom::DomNode;
@@ -140,7 +140,7 @@ impl FileFormField {
 /// the size.
 fn copy_to_tmp(value: &str) -> Option<(String, String, i64)> {
     let size = std::fs::metadata(value).ok()?.len();
-    let name = php_value::path::basename_str(value).to_owned();
+    let name = php2rs_compatibility_tools::value::path::basename_str(value).to_owned();
     let extension = name.rfind('.').map(|p| name[p + 1..].to_owned());
     // copy to a tmp location
     let tmp = php::tempnam(&php::sys_get_temp_dir(), name.as_bytes()).value?;

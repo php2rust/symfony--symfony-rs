@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_container::ContainerInterface;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::{event_stream_response, streamed_json_response, streamed_response};
@@ -238,7 +238,7 @@ impl FragmentHandlerObject {
     }
 }
 
-impl php_value::value::PhpObject for FragmentHandlerObject {
+impl php2rs_compatibility_tools::value::value::PhpObject for FragmentHandlerObject {
     fn class(&self) -> &str {
         &self.class
     }
@@ -258,7 +258,7 @@ impl php_value::value::PhpObject for FragmentHandlerObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         if !name.eq_ignore_ascii_case("render") {
             return None;
         }

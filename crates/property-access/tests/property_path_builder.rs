@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyPathBuilderTest.php
 
-use symfony_property_access::exception::Class;
-use symfony_property_access::{Error, PathArg, PropertyPath, PropertyPathBuilder};
+use php2rs_rustfony_property_access::exception::Class;
+use php2rs_rustfony_property_access::{Error, PathArg, PropertyPath, PropertyPathBuilder};
 
 const PREFIX: &str = "old1[old2].old3[old4][old5].old6";
 

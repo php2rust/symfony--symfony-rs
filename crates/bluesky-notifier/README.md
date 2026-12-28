@@ -2,7 +2,7 @@
 
 Port of [symfony/bluesky-notifier](https://github.com/symfony/bluesky-notifier)
 (pin in `parity/packages.tsv`): the [Bluesky](https://bsky.app) chat
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 bluesky://USER:PASSWORD@bsky.social

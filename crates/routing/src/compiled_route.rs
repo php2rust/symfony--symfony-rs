@@ -13,8 +13,8 @@
 //!
 //! Upstream: symfony/routing CompiledRoute.php
 
-use php_value::object::GenericObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error};
 use crate::php;

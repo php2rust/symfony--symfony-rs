@@ -23,7 +23,7 @@ use std::sync::{Arc, OnceLock};
 use definition::{
     CREATE_TRANSLATABLE, TRANS, TRANS_HTML, TransDefaultDomainRegistry, TranslationNodeVisitor,
 };
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_translation::html_translator::HtmlTranslator;
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::translatable_object::TranslatableObject;
@@ -544,10 +544,12 @@ fn array_merge(defaults: &Value, vars: &Value) -> Result<PhpArray, Error> {
         };
         for (key, value) in array.iter() {
             match key {
-                php_value::Key::Int(_) => {
+                php2rs_compatibility_tools::value::Key::Int(_) => {
                     let _ = merged.push(value.clone());
                 }
-                php_value::Key::Str(_) => merged.insert(key.clone(), value.clone()),
+                php2rs_compatibility_tools::value::Key::Str(_) => {
+                    merged.insert(key.clone(), value.clone());
+                }
             }
         }
     }

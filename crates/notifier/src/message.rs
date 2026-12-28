@@ -29,7 +29,7 @@ pub use desktop_message::DesktopMessage;
 #[cfg(feature = "mailer")]
 pub use email_message::EmailMessage;
 pub use null_message::NullMessage;
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 pub use push_message::PushMessage;
 pub use sent_message::SentMessage;
 pub use sms_message::SmsMessage;
@@ -100,7 +100,7 @@ pub fn same(a: &SharedMessage, b: &SharedMessage) -> bool {
 }
 
 /// `$message` as a PHP object (for the message bus).
-pub fn to_object(message: &SharedMessage) -> php_value::Object {
+pub fn to_object(message: &SharedMessage) -> php2rs_compatibility_tools::value::Object {
     message.clone()
 }
 
@@ -134,6 +134,9 @@ impl<T: Clone + fmt::Debug> fmt::Debug for Field<T> {
 }
 
 /// `get_object_vars()` entries of a string or null.
-pub(crate) fn text(value: Option<String>) -> php_value::Value {
-    value.map_or(php_value::Value::Null, php_value::Value::from)
+pub(crate) fn text(value: Option<String>) -> php2rs_compatibility_tools::value::Value {
+    value.map_or(
+        php2rs_compatibility_tools::value::Value::Null,
+        php2rs_compatibility_tools::value::Value::from,
+    )
 }

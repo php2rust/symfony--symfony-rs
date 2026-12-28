@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, string_argument};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::{Error, ErrorKind, Result};

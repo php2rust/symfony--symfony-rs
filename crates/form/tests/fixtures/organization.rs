@@ -4,8 +4,10 @@
 
 use std::sync::LazyLock;
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `Organization::class`.
 pub const ORGANIZATION: &str = "Symfony\\Component\\Form\\Tests\\Fixtures\\Organization";
@@ -43,7 +45,7 @@ impl Organization {
         if symfony_type_info::class_table::get(ORGANIZATION).is_none() {
             symfony_type_info::class_table::declare_class(CLASS.clone());
         }
-        symfony_form::php::register_class(ORGANIZATION, || Self::object(PhpArray::new()));
+        php2rs_rustfony_form::php::register_class(ORGANIZATION, || Self::object(PhpArray::new()));
     }
 
     /// `$this->authors`.

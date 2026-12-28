@@ -7,12 +7,14 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::pdo::{
+    ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface,
+};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::pdo_store::{PdoConnOrDsn, PdoStore, PdoStoreOptions};
 use rstest::rstest;
-use symfony_lock::Key;
-use symfony_lock::pdo::{ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::pdo_store::{PdoConnOrDsn, PdoStore, PdoStoreOptions};
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};

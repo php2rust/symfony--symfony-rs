@@ -6,17 +6,17 @@
 //!
 //! Upstream: none
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use serde_json::Value as Json;
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     AbstractArgument, BoundArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
 };
-use symfony_dependency_injection::definition::DefinitionError;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::definition::DefinitionError;
+use php2rs_rustfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, InvalidBehavior, Reference,
 };
+use serde_json::Value as Json;
 
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
 

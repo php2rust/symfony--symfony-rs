@@ -15,9 +15,9 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::deep_clone::{deep_clone, is_static};
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::deep_clone::{deep_clone, is_static};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::attribute_bag_interface::AttributeBagInterface;

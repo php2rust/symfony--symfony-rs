@@ -10,14 +10,14 @@
 
 use std::sync::{Mutex, OnceLock};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::ResettableInterface;
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::php_redis::Command;
+use php2rs_rustfony_cache::redis_adapter::RedisAdapter;
+use php2rs_rustfony_cache::redis_trait::{self, PREDIS_CLIENT_CLASS, RedisConnection};
 use predis::Parameters;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::ResettableInterface;
-use symfony_cache::exception::Exception;
-use symfony_cache::php_redis::Command;
-use symfony_cache::redis_adapter::RedisAdapter;
-use symfony_cache::redis_trait::{self, PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
 use crate::redis_adapter_test::{

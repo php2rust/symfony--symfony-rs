@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -207,7 +207,8 @@ impl Lox24Transport {
 
     /// `setDeliveryAt($body, $options)`.
     fn set_delivery_at(body: &mut PhpArray, options: &PhpArray) {
-        let delivery_at = php_value::ops::to_int(at(options, "delivery_at"));
+        let delivery_at =
+            php2rs_compatibility_tools::value::ops::to_int(at(options, "delivery_at"));
         body.insert("delivery_at", Value::Int(delivery_at.max(0)));
     }
 

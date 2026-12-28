@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/scheduler Trigger/SerializedTrigger.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::trigger_interface::TriggerInterface;
 use crate::exception::{Error, Result};

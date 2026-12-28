@@ -16,9 +16,9 @@
 use std::path::Path;
 use std::sync::{PoisonError, RwLock};
 
-use php_dom::{Document, NodeId, NodeType};
-use php_value::string::trim;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::dom::{Document, NodeId, NodeType};
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::util::xml_utils::{Validation, XmlUtils};
 
 use crate::constraints::group_sequence::GroupSequence;

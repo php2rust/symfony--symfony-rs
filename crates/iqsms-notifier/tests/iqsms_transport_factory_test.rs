@@ -1,7 +1,7 @@
 //! Upstream: symfony/iqsms-notifier Tests/IqsmsTransportFactoryTest.php
 
+use php2rs_rustfony_iqsms_notifier::IqsmsTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_iqsms_notifier::IqsmsTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

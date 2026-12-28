@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::{Class, Error};

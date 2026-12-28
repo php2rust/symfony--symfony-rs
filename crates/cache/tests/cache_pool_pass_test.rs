@@ -1,7 +1,7 @@
 //! Port of Symfony\Component\Cache\Tests\DependencyInjection\CachePoolPassTest.php.
 //!
 //! The tests that `get()` pools from a compiled container create them with
-//! the constructors of `symfony_cache::dependency_injection::register_classes`.
+//! the constructors of `php2rs_rustfony_cache::dependency_injection::register_classes`.
 //! `PhpDumper` is not ported: the Rust emitter (`symfony-di-emitter`) that
 //! replaces it dumps the container, and reads an env var with `get_env()`
 //! where `PhpDumper`'s code calls `getEnv()`.
@@ -10,10 +10,10 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::dependency_injection::{CachePoolPass, pool_of, register_classes};
 use psr_cache::CacheItemInterface;
-use symfony_cache::dependency_injection::{CachePoolPass, pool_of, register_classes};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, ResolveChildDefinitionsPass,

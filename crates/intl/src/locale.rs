@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use php_intl::{Subtag, locale_compose, locale_parse};
+use php2rs_compatibility_tools::intl::{Subtag, locale_compose, locale_parse};
 
 thread_local! {
     /// `self::$defaultFallback`.

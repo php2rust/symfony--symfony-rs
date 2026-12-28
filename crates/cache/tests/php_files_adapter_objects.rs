@@ -6,11 +6,11 @@
 //!
 //! Upstream: none
 
-use php_value::object::StdClass;
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_cache::value_wrapper::{Packed, ValueWrapper};
+use php2rs_rustfony_cache::{NullAdapter, PhpArrayAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::value_wrapper::{Packed, ValueWrapper};
-use symfony_cache::{NullAdapter, PhpArrayAdapter};
 use symfony_var_exporter::VarExporter;
 
 use crate::adapter_test_case::{Case, PhpFilesCase, create_cache_pool};

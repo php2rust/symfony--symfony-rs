@@ -18,7 +18,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::doctrine_dbal_adapter::{ConnOrDsn, DoctrineDbalAdapter, Options};
+use php2rs_rustfony_cache::{PruneableInterface, ResettableInterface};
 use php2rust_doctrine_dbal::cache::ArrayResult;
 use php2rust_doctrine_dbal::driver::middleware::{AbstractDriverMiddleware, Middleware};
 use php2rust_doctrine_dbal::driver::{BoxFuture, Driver};
@@ -29,8 +31,6 @@ use php2rust_doctrine_dbal::{
     ParameterTypes, Result as DbalResult,
 };
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::doctrine_dbal_adapter::{ConnOrDsn, DoctrineDbalAdapter, Options};
-use symfony_cache::{PruneableInterface, ResettableInterface};
 
 use crate::adapter_test_case as cases;
 
@@ -88,7 +88,7 @@ impl cases::Case for Case {
     const LABEL: &'static str = "doctrine-dbal";
 
     fn create(dir: &[u8], default_lifetime: i64) -> DoctrineDbalAdapter {
-        if let Some(path) = php_value::path::to_path(dir) {
+        if let Some(path) = php2rs_compatibility_tools::value::path::to_path(dir) {
             let _ = std::fs::create_dir_all(path);
         }
         DoctrineDbalAdapter::create(
@@ -131,7 +131,9 @@ impl cases::PruneCase for Case {
             "SELECT 1 FROM cache_items WHERE item_id LIKE ?",
             &params,
         );
-        one.as_ref().map(php_value::ops::to_int) != Some(1)
+        one.as_ref()
+            .map(php2rs_compatibility_tools::value::ops::to_int)
+            != Some(1)
     }
 }
 

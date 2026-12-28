@@ -10,14 +10,14 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ConfigDebugCommandTest.php
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::TestKernel;
 use symfony_console::exception::ConsoleError;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::TestKernel;
 
 use super::functional_app::{Case, data, project_dir, with_test_case};
 use super::functional_client::{SymfonyCli, without_comment_marks};
@@ -255,8 +255,12 @@ fn testDumpBundleOptionPrintsTitleOnlyForTxt() {
             );
 
             assert_eq!(0, ret, "Returns 0 in case of success");
-            let json = php_value::json::decode_assoc(display(&mut tester).as_bytes(), 512, false)
-                .expect("valid JSON");
+            let json = php2rs_compatibility_tools::value::json::decode_assoc(
+                display(&mut tester).as_bytes(),
+                512,
+                false,
+            )
+            .expect("valid JSON");
             assert_eq!(storage_factory, of(json));
 
             let ret = execute(
@@ -527,7 +531,7 @@ fn testComplete() {
             application
                 .add_command(
                     symfony_console::application::SharedCommand::new(
-                        symfony_framework_bundle::command::config_debug_command::ConfigDebugCommand::command(None)
+                        php2rs_rustfony_framework_bundle::command::config_debug_command::ConfigDebugCommand::command(None)
                             .expect("new ConfigDebugCommand"),
                     ),
                 )

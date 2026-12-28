@@ -9,9 +9,9 @@
 
 use std::any::Any;
 
-use php_date::object::date_of;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_intl::{Currencies, Validity};
 use symfony_options_resolver::exception::{Class as ResolverClass, Error as ResolverError};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
@@ -60,7 +60,9 @@ impl Filters {
         let date = match (&self.active_at, &self.not_active_at) {
             (Some(date), _) | (None, Some(date)) => date,
             (None, None) => {
-                today = DateTimeImmutable::create_from_timestamp(php_value::clock::time())?;
+                today = DateTimeImmutable::create_from_timestamp(
+                    php2rs_compatibility_tools::value::clock::time(),
+                )?;
                 &today
             }
         };
@@ -119,8 +121,8 @@ fn optional_date(
 }
 
 /// A date error as this component's error.
-fn date_error(error: &php_date::DateError) -> Error {
-    Error::php(php_date::object::thrown(error))
+fn date_error(error: &php2rs_compatibility_tools::date::DateError) -> Error {
+    Error::php(php2rs_compatibility_tools::date::object::thrown(error))
 }
 
 impl FormTypeInterface for CurrencyType {
@@ -158,7 +160,7 @@ impl FormTypeInterface for CurrencyType {
         });
         let utc = DateTimeZone::new("Etc/UTC").map_err(|e| date_error(&e))?;
         // new \DateTimeImmutable(gmdate('Y-m-d'), new \DateTimeZone('Etc/UTC'))
-        let midnight = php_value::clock::time().div_euclid(86_400) * 86_400;
+        let midnight = php2rs_compatibility_tools::value::clock::time().div_euclid(86_400) * 86_400;
         let today = DateTimeImmutable::create_from_timestamp(midnight)
             .map_err(|e| date_error(&e))?
             .set_timezone(&utc);

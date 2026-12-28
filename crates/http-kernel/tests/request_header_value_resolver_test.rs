@@ -5,17 +5,17 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestHeaderValueResolverTest.php
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::exception::{HttpException, instance_of, message_of};
+use php2rs_rustfony_http_kernel::request_header_value_resolver::{
+    ACCEPT_HEADER_CLASS, AcceptHeaderObject, MapRequestHeader, RequestHeaderValueResolver,
+};
 use rstest::rstest;
 use symfony_http_foundation::accept_header::AcceptHeader;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{HttpException, instance_of, message_of};
-use symfony_http_kernel::request_header_value_resolver::{
-    ACCEPT_HEADER_CLASS, AcceptHeaderObject, MapRequestHeader, RequestHeaderValueResolver,
-};
 
 const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
 const DATE_TIME: &str = "DateTimeImmutable";

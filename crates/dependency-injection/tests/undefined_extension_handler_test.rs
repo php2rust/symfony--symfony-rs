@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/UndefinedExtensionHandlerTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::loader::UndefinedExtensionHandler;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::loader::UndefinedExtensionHandler;
 
 /// `self::PACKAGES`.
 fn packages() -> PhpArray {

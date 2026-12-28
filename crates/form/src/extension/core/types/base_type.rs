@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/Type/BaseType.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_options_resolver::OptionsResolver;
 
 use super::{array_option, option, resolver_error};

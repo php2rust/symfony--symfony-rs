@@ -177,6 +177,9 @@ fn compile_form_templates() {
     compile_form_set(&sources, "form_themes.rs");
 
     let fixtures = manifest.join("tests/fixtures/form");
+    if !fixtures.exists() {
+        return;
+    }
     println!("cargo:rerun-if-changed={}", fixtures.display());
     let json: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(fixtures.join("engine.json")).unwrap()).unwrap();
@@ -524,7 +527,12 @@ fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
     compile_form_templates();
+    // The published crate has no tests, so it has no fixtures.
+    if !manifest_dir().join("tests/fixtures").exists() {
+        return;
+    }
     compile_mime_templates();
     // StopwatchExtensionTest::getTimingTemplates(), with a stopwatch.
     compile_json_templates("stopwatch", Rc::new(StopwatchExtension));
@@ -546,7 +554,6 @@ fn main() {
 
     let root = manifest_dir().join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());
-    println!("cargo:rerun-if-changed=build.rs");
 
     let mut sources = Vec::new();
     templates(&root.join("templates"), "", &mut sources);

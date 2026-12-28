@@ -27,8 +27,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::numeric::float_to_string;
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface, EventObject};
 use symfony_http_foundation::exception::{Class, Error as FoundationError};
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};

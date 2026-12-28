@@ -8,11 +8,13 @@
 use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::inbox::DoctrineInbox;
+use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
+use php2rs_rustfony_doctrine_messenger::transport::{
+    Connection, DbalConnection, DoctrineTransport,
+};
 use php2rust_doctrine_dbal::ParameterTypes;
-use symfony_doctrine_messenger::inbox::DoctrineInbox;
-use symfony_doctrine_messenger::transport::dbal::run;
-use symfony_doctrine_messenger::transport::{Connection, DbalConnection, DoctrineTransport};
 use symfony_messenger::container::ServiceMap;
 use symfony_messenger::exception::{HandlerFailedException, Result, Throwable, downcast};
 use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
@@ -255,7 +257,7 @@ impl Test {
 }
 
 /// `new DoctrineInboxIntegrationTestEvent()`.
-fn event() -> php_value::Object {
+fn event() -> php2rs_compatibility_tools::value::Object {
     Arc::new(Plain(EVENT))
 }
 

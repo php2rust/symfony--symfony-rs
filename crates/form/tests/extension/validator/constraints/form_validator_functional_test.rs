@@ -9,23 +9,25 @@
 use std::any::Any;
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyInfo, PropertyStore};
-use php_value::{Key, PhpArray, PhpObject, Value};
-use rstest::rstest;
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::reflection::{
+    Binding, ClassInfo, MethodInfo, PropertyInfo, PropertyStore,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     collection_type, date_type, form_type, integer_type, text_type,
 };
-use symfony_form::extension::validator::validator_extension::validator_extension;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_error::{FormError, FormErrorRef};
-use symfony_form::form_error_iterator::FormErrorIterator;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::{Child, FormRef, form_object};
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::extension::validator::validator_extension::validator_extension;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_error::{FormError, FormErrorRef};
+use php2rs_rustfony_form::form_error_iterator::FormErrorIterator;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::{Child, FormRef, form_object};
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
+use rstest::rstest;
 use symfony_options_resolver::OptionsResolver;
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;
@@ -159,11 +161,11 @@ fn declare_classes() {
             class_table::declare_class(info.clone());
         }
     }
-    symfony_form::php::register_class(FOO, || Entity::object(&FOO_CLASS));
-    symfony_form::php::register_class(REVIEW, || Entity::object(&REVIEW_CLASS));
-    symfony_form::php::register_class(CUSTOMER, || Entity::object(&CUSTOMER_CLASS));
-    symfony_form::php::register_class(PROFILE, || Entity::object(&PROFILE_CLASS));
-    symfony_form::php::register_class(PERSON, || Entity::object(&PERSON_CLASS));
+    php2rs_rustfony_form::php::register_class(FOO, || Entity::object(&FOO_CLASS));
+    php2rs_rustfony_form::php::register_class(REVIEW, || Entity::object(&REVIEW_CLASS));
+    php2rs_rustfony_form::php::register_class(CUSTOMER, || Entity::object(&CUSTOMER_CLASS));
+    php2rs_rustfony_form::php::register_class(PROFILE, || Entity::object(&PROFILE_CLASS));
+    php2rs_rustfony_form::php::register_class(PERSON, || Entity::object(&PERSON_CLASS));
     static_method_loader::register(PROFILE, "loadValidatorMetadata", |metadata| {
         metadata.add_property_constraint("person", Arc::new(Valid::default()))?;
         Ok(())
@@ -193,7 +195,7 @@ fn declare_classes() {
 
 /// An options resolver error, as a form error.
 fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/UuidValueObjectTransformer.php
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_type_info::Type;
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};

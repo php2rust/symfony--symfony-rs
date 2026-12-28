@@ -7,9 +7,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_validator::exception::Error;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::{FilesLoader, LoaderInterface, StaticMethodLoader};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::{
+    FilesLoader, LoaderInterface, StaticMethodLoader,
+};
 
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::TestResult;

@@ -13,14 +13,18 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::kernel::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, KernelSubclass, SERVICES_BUNDLE, ServicesBundle,
 };
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::{call_method, is_uninitialized_lazy_object};
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_object::{
+    call_method, is_uninitialized_lazy_object,
+};
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Error, ErrorKind, InvalidBehavior, Result, ServiceObject,
 };
 use symfony_dotenv::Globals;
@@ -154,8 +158,8 @@ impl KernelSubclass for TestKernel {
 
     fn class_registry(&self) -> Option<Arc<ClassRegistry>> {
         let mut r = ClassRegistry::new();
-        symfony_dependency_injection::container::register_classes(&mut r);
-        symfony_dependency_injection::services_resetter::register_classes(&mut r);
+        php2rs_rustfony_dependency_injection::container::register_classes(&mut r);
+        php2rs_rustfony_dependency_injection::services_resetter::register_classes(&mut r);
         r.add_class(ClassMetadata::interface(RESET_INTERFACE));
         r.add_class(
             ClassMetadata::interface(SHUTDOWN_INTERFACE).with_interfaces(&[RESET_INTERFACE]),
@@ -264,7 +268,7 @@ fn testShutdownFlagInDumpedContainer() {
     let nested = get("nested");
     let nested_service = shutdown_aware_service();
     let set_nested = || {
-        let nested = downcast::<symfony_dependency_injection::Container>(&nested).unwrap();
+        let nested = downcast::<php2rs_rustfony_dependency_injection::Container>(&nested).unwrap();
         nested.set("service", Some(nested_service.clone())).unwrap();
     };
     set_nested();

@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::constants::Registry;
-use symfony_expression_language::{Class, Exception, ExpressionFunction, PhpFunctions};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_rustfony_expression_language::{Class, Exception, ExpressionFunction, PhpFunctions};
 
 /// PHP's functions, with the test file's `fn_namespaced()`.
 fn php_functions() -> PhpFunctions {

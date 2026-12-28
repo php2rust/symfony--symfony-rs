@@ -3,12 +3,12 @@
 //!
 //! Upstream: symfony/expression-language Tests/ParserTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_expression_language::node::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_expression_language::node::{
     ArrayNode, BinaryNode, ConditionalNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
     NullCoalesceNode, UnaryNode,
 };
-use symfony_expression_language::{
+use php2rs_rustfony_expression_language::{
     Class, Error, Functions, IGNORE_UNKNOWN_FUNCTIONS, IGNORE_UNKNOWN_VARIABLES, Lexer, Parser,
 };
 
@@ -297,7 +297,7 @@ fn loosely_equal(expected: &Node, actual: &Node) -> bool {
         (Node::Constant(e), Node::Constant(a)) => {
             e.is_identifier == a.is_identifier
                 && e.is_null_safe == a.is_null_safe
-                && php_value::vectors::phpunit_equals(&e.value, &a.value)
+                && php2rs_compatibility_tools::value::vectors::phpunit_equals(&e.value, &a.value)
         }
         (e, a) if e.short_class() == a.short_class() && e.attributes() == a.attributes() => {
             let (ec, ac) = (e.children(), a.children());

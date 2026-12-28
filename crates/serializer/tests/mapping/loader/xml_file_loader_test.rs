@@ -2,8 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/Loader/XmlFileLoaderTest.php
 
-use symfony_serializer::mapping::loader::{LoaderInterface, XmlFileLoader};
-use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
+use php2rs_rustfony_serializer::mapping::loader::{LoaderInterface, XmlFileLoader};
+use php2rs_rustfony_serializer::mapping::{
+    AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata,
+};
 
 use super::context_mapping::{assert_loaded_contexts, assert_name, assert_path};
 use crate::declared;

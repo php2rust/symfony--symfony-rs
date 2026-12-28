@@ -7,7 +7,7 @@
 //! Upstream: symfony/web-link Exception/InvalidArgumentException.php
 //! Upstream: symfony/web-link Exception/ExceptionInterface.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 /// `Symfony\Component\WebLink\Exception\ExceptionInterface`.
 pub const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\WebLink\\Exception\\ExceptionInterface";

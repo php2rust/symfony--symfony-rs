@@ -5,8 +5,10 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/MessageDigestPasswordHasherTest.php
 
-use symfony_password_hasher::php::hash::{HashAlgorithm, base64_encode, bin2hex};
-use symfony_password_hasher::{Class, MessageDigestPasswordHasher, PasswordHasherInterface};
+use php2rs_rustfony_password_hasher::php::hash::{HashAlgorithm, base64_encode, bin2hex};
+use php2rs_rustfony_password_hasher::{
+    Class, MessageDigestPasswordHasher, PasswordHasherInterface,
+};
 
 #[test]
 fn testVerify() {

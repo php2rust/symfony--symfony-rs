@@ -14,11 +14,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     self, JSON_FORCE_OBJECT, JSON_HEX_TAG, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR,
     JSON_UNESCAPED_SLASHES,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_asset::Packages;
 #[cfg(feature = "web-link")]
 use symfony_http_foundation::request_stack::RequestHandle;

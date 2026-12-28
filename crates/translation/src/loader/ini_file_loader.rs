@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::file_loader::{FileLoader, contents, file_loader_interface, unable_to_load};
 use crate::exception::Error;

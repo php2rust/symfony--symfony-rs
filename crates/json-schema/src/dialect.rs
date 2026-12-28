@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/json-schema Dialect.php NullSyntax.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 /// `NullSyntax`: how a schema says that a value can be null.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset::version_strategy::{EmptyVersionStrategy, StaticVersionStrategy};
-use symfony_asset::{Class, Package, PackageInterface, Packages};
+use php2rs_rustfony_asset::version_strategy::{EmptyVersionStrategy, StaticVersionStrategy};
+use php2rs_rustfony_asset::{Class, Package, PackageInterface, Packages};
 
 use crate::common::{TestResult, s};
 

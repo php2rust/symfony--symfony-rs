@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{Throwable, ThrowableInterface};
 
@@ -98,7 +98,7 @@ impl FlattenThrowable for SqlError {
         self.message.clone()
     }
 
-    fn code(&self) -> php_value::Value {
+    fn code(&self) -> php2rs_compatibility_tools::value::Value {
         self.code.into()
     }
 
@@ -116,7 +116,7 @@ impl ThrowableInterface for SqlError {
         self.message.clone()
     }
 
-    fn code(&self) -> php_value::Value {
+    fn code(&self) -> php2rs_compatibility_tools::value::Value {
         self.code.into()
     }
 

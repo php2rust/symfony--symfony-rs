@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Mime\Header\DateHeader.
 //!
-//! The date is a `php_date::DateTimeImmutable`, a value: a mutable
+//! The date is a `php2rs_compatibility_tools::date::DateTimeImmutable`, a value: a mutable
 //! `\DateTime` given to PHP's header is copied (`createFromInterface()`),
 //! which a value already is.
 //!
@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/mime Header/DateHeader.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use super::abstract_header::{HeaderBase, to_tokens};
 use super::{HeaderBody, type_error};

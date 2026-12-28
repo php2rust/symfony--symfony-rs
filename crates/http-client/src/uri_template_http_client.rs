@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::decorator_trait::DecoratorTrait;

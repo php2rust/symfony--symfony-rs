@@ -12,7 +12,7 @@
 //! instance.
 //!
 //! `clone $service` of a kept service is its
-//! [`PhpObject::deep_clone`](php_value::value::PhpObject): the services the
+//! [`PhpObject::deep_clone`](php2rs_compatibility_tools::value::value::PhpObject): the services the
 //! components tag have one that copies their recorded state only.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -21,10 +21,10 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::array::Key;
-use php_value::deep_clone::deep_clone;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::deep_clone::deep_clone;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;

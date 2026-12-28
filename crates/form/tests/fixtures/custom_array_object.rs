@@ -5,8 +5,8 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 /// `CustomArrayObject`: `ArrayAccess`, `IteratorAggregate` and
 /// `Countable` over a private array.
@@ -32,7 +32,7 @@ impl CustomArrayObject {
 
     /// Makes the class known to `class_exists()`.
     pub fn register() {
-        symfony_form::php::declare_class(Self::CLASS);
+        php2rs_rustfony_form::php::declare_class(Self::CLASS);
     }
 
     fn array(&self) -> std::sync::MutexGuard<'_, PhpArray> {
@@ -41,8 +41,8 @@ impl CustomArrayObject {
 }
 
 /// An array key of an offset.
-fn key(offset: &Value) -> Result<php_value::Key, Thrown> {
-    php_value::Key::from_value(offset)
+fn key(offset: &Value) -> Result<php2rs_compatibility_tools::value::Key, Thrown> {
+    php2rs_compatibility_tools::value::Key::from_value(offset)
         .ok_or_else(|| Thrown::new("TypeError", "Illegal offset type", 0))
 }
 
@@ -55,7 +55,7 @@ impl PhpObject for CustomArrayObject {
     fn properties(&self) -> PhpArray {
         let mut properties = PhpArray::new();
         properties.insert(
-            php_value::Key::from("array"),
+            php2rs_compatibility_tools::value::Key::from("array"),
             Value::Array(self.array().clone()),
         );
         properties
@@ -78,7 +78,9 @@ impl PhpObject for CustomArrayObject {
 
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
         let array = cloner.array(&self.array())?;
-        Ok(php_value::value::new_object(Self::new(array)))
+        Ok(php2rs_compatibility_tools::value::value::new_object(
+            Self::new(array),
+        ))
     }
 
     /// `array_key_exists($offset, $this->array)`.

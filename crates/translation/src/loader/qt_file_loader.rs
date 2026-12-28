@@ -20,9 +20,9 @@
 
 use std::sync::Arc;
 
-use php_dom::{Document, NodeId, NodeType, libxml_use_internal_errors};
-use php_value::PhpArray;
-use php_value::numeric::string_to_int;
+use php2rs_compatibility_tools::dom::{Document, NodeId, NodeType, libxml_use_internal_errors};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::numeric::string_to_int;
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 

@@ -8,12 +8,12 @@
 
 use std::sync::Once;
 
-use php_value::reflection::ClassInfo;
-use symfony_php_classes::UserClass;
-use symfony_phpunit_bridge::class_exists_mock::{
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_rustfony_phpunit_bridge::class_exists_mock::{
     class_exists, enum_exists, interface_exists, trait_exists, with_mocked_classes,
     with_mocked_enums,
 };
+use symfony_php_classes::UserClass;
 
 const EXISTING_CLASS: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\ExistingClass";
 const EXISTING_CLASS_REAL: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\ExistingClassReal";

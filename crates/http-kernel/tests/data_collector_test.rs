@@ -8,14 +8,14 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use php2rs_rustfony_http_kernel::throwable_object::throwable_value;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
-use symfony_http_kernel::throwable_object::throwable_value;
 use symfony_var_dumper::{Data, VarCloner};
 
 /// `CloneVarDataCollector`.

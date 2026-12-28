@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/key-management Tests/EnvelopeTest.php
 
+use php2rs_rustfony_key_management::Envelope;
+use php2rs_rustfony_key_management::envelope_format::EnvelopeFormat;
+use php2rs_rustfony_key_management::exception::INVALID_ARGUMENT;
 use rstest::rstest;
-use symfony_key_management::Envelope;
-use symfony_key_management::envelope_format::EnvelopeFormat;
-use symfony_key_management::exception::INVALID_ARGUMENT;
 
 use crate::support::{assert_throws, assert_throws_message};
 
@@ -40,7 +40,7 @@ fn testStringableMatchesByteFraming() {
     let envelope = envelope(b"id");
     assert_eq!(
         Some(envelope.to_bytes()),
-        php_value::Value::new_object(envelope)
+        php2rs_compatibility_tools::value::Value::new_object(envelope)
             .as_object()
             .unwrap()
             .to_php_string()

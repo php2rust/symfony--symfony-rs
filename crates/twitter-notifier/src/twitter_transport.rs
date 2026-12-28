@@ -9,7 +9,7 @@ use std::io::Read;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_http_client::exception::Exception as HttpClientException;
@@ -92,7 +92,10 @@ fn rethrow(caught: Caught, response: Option<&Response>) -> Error {
 
 /// `rawurlencode($string)`.
 fn rawurlencode(string: &[u8]) -> String {
-    String::from_utf8_lossy(&php_value::url::rawurlencode(string)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+        string,
+    ))
+    .into_owned()
 }
 
 /// A PHP array key as a value (`array_search()`'s result, a key in a JSON
@@ -250,7 +253,10 @@ impl TwitterTransport {
             ("oauth_consumer_key", Value::from(self.api_key.as_str())),
             ("oauth_nonce", Value::from(Self::nonce()?)),
             ("oauth_signature_method", Value::from("HMAC-SHA1")),
-            ("oauth_timestamp", Value::Int(php_value::clock::time())),
+            (
+                "oauth_timestamp",
+                Value::Int(php2rs_compatibility_tools::value::clock::time()),
+            ),
             ("oauth_token", Value::from(self.access_token.as_str())),
             ("oauth_version", Value::from("1.0")),
         ]);
@@ -293,7 +299,9 @@ impl TwitterTransport {
         mac.update(data.as_bytes());
         oauth.insert(
             "oauth_signature",
-            Value::from(php_value::base64::encode(&mac.finalize().into_bytes())),
+            Value::from(php2rs_compatibility_tools::value::base64::encode(
+                &mac.finalize().into_bytes(),
+            )),
         );
 
         let authorization = oauth
@@ -618,7 +626,7 @@ impl TwitterTransport {
         };
         let code = match get(first, "code") {
             Value::Null => 0,
-            code => php_value::ops::to_int(code),
+            code => php2rs_compatibility_tools::value::ops::to_int(code),
         };
 
         Error::http_transport(message, response)
@@ -703,7 +711,9 @@ impl TwitterTransport {
                 let error = get(processing_info, "error");
 
                 return Err(Error::http_transport(text(get(error, "message")), response)
-                    .with_code(php_value::ops::to_int(get(error, "code")))
+                    .with_code(php2rs_compatibility_tools::value::ops::to_int(get(
+                        error, "code",
+                    )))
                     .into());
             }
 
@@ -715,7 +725,10 @@ impl TwitterTransport {
                     ("media_id", Value::from(media_id.as_str())),
                 ])),
             );
-            pause = php_value::ops::to_int(get(processing_info, "check_after_secs"));
+            pause = php2rs_compatibility_tools::value::ops::to_int(get(
+                processing_info,
+                "check_after_secs",
+            ));
         }
 
         let next = self.request(method, "/1.1/media/upload.json", options, media)?;

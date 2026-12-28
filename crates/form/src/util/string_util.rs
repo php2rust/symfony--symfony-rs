@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Util/StringUtil.php
 
-use php_pcre::Pcre;
-use php_value::PhpString;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// `StringUtil`: static methods only, as upstream.
 #[derive(Debug)]
@@ -30,7 +30,7 @@ impl StringUtil {
             return PhpString::from(result);
         }
 
-        PhpString::from(php_value::string::trim(string))
+        PhpString::from(php2rs_compatibility_tools::value::string::trim(string))
     }
 
     /// `StringUtil::normalizeNewlines($string)`.

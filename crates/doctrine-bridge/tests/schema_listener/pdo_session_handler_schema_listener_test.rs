@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
+    PdoSessionHandlerSchemaListener, SchemaConfigurable,
+};
 use php2rust_doctrine_dbal::DriverManager;
 use php2rust_doctrine_dbal::schema::Schema;
 use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::{
-    PdoSessionHandlerSchemaListener, SchemaConfigurable,
-};
 use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
     Options, PdoOrDsn, PdoSessionHandler,
 };

@@ -2,12 +2,12 @@
 
 use std::sync::Mutex;
 
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
     ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable, thrown,
 };
-use symfony_messenger::retry::{RetryDecider, RetryStrategyInterface};
+use php2rs_rustfony_messenger::retry::{RetryDecider, RetryStrategyInterface};
+use rstest::rstest;
 
 use crate::support::{same_envelope, std_class};
 

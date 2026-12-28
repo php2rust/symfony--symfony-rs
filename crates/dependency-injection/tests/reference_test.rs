@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ReferenceTest.php
 
-use symfony_dependency_injection::Reference;
+use php2rs_rustfony_dependency_injection::Reference;
 
 #[test]
 fn testConstructor() {

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_security_http::authenticator::abstract_authenticator;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
-use symfony_security_http::authenticator::abstract_authenticator;
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::authenticator::token::PostAuthenticationToken;
 
 #[test]
 fn testCreateToken() {

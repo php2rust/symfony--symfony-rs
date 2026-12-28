@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/CallbackTransformerTest.php
 
-use php_value::{PhpString, Value};
-use symfony_form::exception::Error;
-use symfony_form::{CallbackTransformer, DataTransformerInterface};
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::{CallbackTransformer, DataTransformerInterface};
 
 /// `$value.$suffix`.
 fn concat(value: &Value, suffix: &str) -> Value {

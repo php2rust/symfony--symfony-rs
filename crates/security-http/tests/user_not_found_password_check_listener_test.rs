@@ -6,7 +6,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::authenticator::passport::credentials::PasswordCredentials;
+use php2rs_rustfony_security_http::event::CheckPassportEvent;
+use php2rs_rustfony_security_http::event_listener::{
+    UserCheckerListener, UserNotFoundPasswordCheckListener,
+};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface,
 };
@@ -20,13 +27,6 @@ use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user::IN_MEMORY_USER;
 use symfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::authenticator::passport::credentials::PasswordCredentials;
-use symfony_security_http::event::CheckPassportEvent;
-use symfony_security_http::event_listener::{
-    UserCheckerListener, UserNotFoundPasswordCheckListener,
-};
 
 use crate::common::{LDAP_BADGE, RecordingHasher, StubBadge};
 use crate::fixtures::DummyAuthenticator;

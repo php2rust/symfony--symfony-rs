@@ -6,14 +6,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_phrase_translation_provider::PhraseProviderFactory;
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_cache::null_adapter::NullAdapter;
 use symfony_http_client::{
     HttpClientInterface, MockHttpClient, Response, ResponseFactory, ResponseStream,
 };
-use symfony_phrase_translation_provider::PhraseProviderFactory;
 use symfony_translation::dumper::XliffFileDumper;
 use symfony_translation::exception::Class;
 use symfony_translation::loader::ArrayLoader;

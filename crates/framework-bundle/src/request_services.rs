@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::{Error, ErrorKind};

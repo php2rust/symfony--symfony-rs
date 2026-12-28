@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_http_client::retry::GenericRetryStrategy;
-use symfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
-use symfony_http_client::scoping_http_client::ScopingHttpClient;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::retry::GenericRetryStrategy;
+use php2rs_rustfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
+use php2rs_rustfony_http_client::scoping_http_client::ScopingHttpClient;
+use php2rs_rustfony_http_client::{
     FactoryItem, HttpClientInterface, MockHttpClient, MockResponse, Response, ResponseFactory,
     RetryableHttpClient,
 };
+use rstest::rstest;
 
 use crate::php::{assoc, at, s, strings};
 use crate::recorder::{header, plus};
@@ -138,7 +138,7 @@ fn testMatchingUrlsAndOptions() {
         "Content-Type: application/json",
         header_at(&request_options, 1)
     );
-    let json = php_value::json::decode_assoc(
+    let json = php2rs_compatibility_tools::value::json::decode_assoc(
         at(&request_options, "body").as_string().unwrap().as_bytes(),
         512,
         true,
@@ -667,7 +667,7 @@ fn testQueryPairs() {
 fn for_base_uris(
     base_uris: &[&str],
     options: PhpArray,
-) -> symfony_http_client::Result<ScopingHttpClient<MockHttpClient>> {
+) -> php2rs_rustfony_http_client::Result<ScopingHttpClient<MockHttpClient>> {
     let client = MockHttpClient::new(ResponseFactory::None, None);
     ScopingHttpClient::for_base_uris(client, base_uris, options, None)
 }

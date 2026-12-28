@@ -13,20 +13,20 @@
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::connections::PrimaryReadReplicaConnection;
 use php2rust_doctrine_dbal::logging::parameter_type_value;
 use php2rust_doctrine_dbal::{Connection, ParameterType};
 
 /// `hrtime(true)`: nanoseconds of a monotonic clock. Under a mocked clock
-/// (`php_value::clock`), symfony/phpunit-bridge's `ClockMock::hrtime(true)`:
+/// (`php2rs_compatibility_tools::value::clock`), symfony/phpunit-bridge's `ClockMock::hrtime(true)`:
 /// the mocked seconds, then the nanoseconds of their fraction on nine
 /// digits.
 #[must_use]
 pub fn hrtime() -> i64 {
     static START: OnceLock<Instant> = OnceLock::new();
-    if php_value::clock::is_mocked() {
-        let now = php_value::clock::microtime();
+    if php2rs_compatibility_tools::value::clock::is_mocked() {
+        let now = php2rs_compatibility_tools::value::clock::microtime();
         #[expect(
             clippy::cast_possible_truncation,
             reason = "ClockMock formats (int) $now and the nanoseconds with %d"

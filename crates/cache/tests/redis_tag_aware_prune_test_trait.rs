@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use php2rs_rustfony_cache::redis_trait::RedisConnection;
+use php2rs_rustfony_cache::{PruneableInterface, TagAwareAdapterInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_cache::{PruneableInterface, TagAwareAdapterInterface};
 use symfony_cache_contracts::{ItemInterface, NamespacedPoolInterface};
 
 use crate::adapter_test_case::{Case, Pool, create_cache_pool};
@@ -45,7 +45,7 @@ impl<'a> Raw<'a> {
     /// `(int) self::$redis->exists($key)`.
     fn exists(&self, key: &[u8]) -> i64 {
         let reply = self.redis.call("EXISTS", key, &[]).unwrap().unwrap();
-        php_value::ops::to_int(&reply)
+        php2rs_compatibility_tools::value::ops::to_int(&reply)
     }
 }
 

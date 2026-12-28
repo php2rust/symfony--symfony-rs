@@ -9,13 +9,15 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::json::{JSON_NUMERIC_CHECK, JSON_PARTIAL_OUTPUT_ON_ERROR, JSON_UNESCAPED_UNICODE};
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface, JsonEncoder};
-use symfony_serializer::serializer::Serializer;
-use symfony_serializer::{Component, SerializerInterface};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::json::{
+    JSON_NUMERIC_CHECK, JSON_PARTIAL_OUTPUT_ON_ERROR, JSON_UNESCAPED_UNICODE,
+};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface, JsonEncoder};
+use php2rs_rustfony_serializer::serializer::Serializer;
+use php2rs_rustfony_serializer::{Component, SerializerInterface};
 
 use super::array;
 

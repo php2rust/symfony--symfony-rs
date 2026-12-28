@@ -16,7 +16,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
-use php_value::{Value, clock};
+use php2rs_compatibility_tools::value::{Value, clock};
 use revolt_event_loop::{EventLoop, Suspension};
 
 use crate::event::{EventClass, EventDispatcher, InputEvent, TickEvent};

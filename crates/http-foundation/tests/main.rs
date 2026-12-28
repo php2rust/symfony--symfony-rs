@@ -6,6 +6,10 @@
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
+// Other crates' tests share files of this directory: they name this crate
+// by its dependency key.
+extern crate php2rs_rustfony_http_foundation as symfony_http_foundation;
+
 mod common;
 mod files;
 mod native_session;

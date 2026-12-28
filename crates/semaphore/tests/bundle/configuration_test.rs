@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/semaphore Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_semaphore::bundle::SemaphoreBundle;
 use rstest::rstest;
 use symfony_bundle_test::process;
-use symfony_semaphore::bundle::SemaphoreBundle;
 
 fn processed(config: impl Into<Value>) -> PhpArray {
     process(SemaphoreBundle, "semaphore", vec![config.into()]).unwrap()

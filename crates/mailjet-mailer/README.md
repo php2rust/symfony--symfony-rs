@@ -2,7 +2,7 @@
 
 Port of [symfony/mailjet-mailer](https://github.com/symfony/mailjet-mailer)
 (pin in `parity/packages.tsv`): the Mailjet transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailjet+api://ACCESS_KEY:SECRET_KEY@default[?sandbox=true]

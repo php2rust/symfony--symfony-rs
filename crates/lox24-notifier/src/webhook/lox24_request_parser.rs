@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::exception::Class as HttpClass;
 use symfony_http_foundation::request::Request;
@@ -30,7 +30,8 @@ fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
 
 /// `(string) $value`.
 fn string(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_default(|value| value.to_string_lossy().into_owned())
+    php2rs_compatibility_tools::value::ops::to_string(value)
+        .map_or_default(|value| value.to_string_lossy().into_owned())
 }
 
 /// `new RejectWebhookException(406, $message)`.
@@ -68,14 +69,14 @@ impl Lox24RequestParser {
 
         if !dlr_code.is_null() {
             return Ok(Self::create_event_from_dlr_code(
-                php_value::ops::to_int(dlr_code),
+                php2rs_compatibility_tools::value::ops::to_int(dlr_code),
                 data,
                 payload,
             ));
         }
         if !status_code.is_null() {
             return Ok(Self::create_event_from_status_code(
-                php_value::ops::to_int(status_code),
+                php2rs_compatibility_tools::value::ops::to_int(status_code),
                 data,
                 payload,
             ));

@@ -10,17 +10,17 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, Visibility,
 };
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, RegisterAsCallableAttributesPass,
     RegisterCallableServicesPass, ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 
@@ -238,7 +238,7 @@ fn add_invalid(r: &mut ClassRegistry) {
             .with_method(static_method(
                 "attributes",
                 Value::Array(
-                    php_array!["handler" => php_value::object::StdClass::object(PhpArray::new())],
+                    php_array!["handler" => php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())],
                 ),
             )),
     );
@@ -298,7 +298,7 @@ fn container_counting(instantiations: &Arc<AtomicUsize>) -> ContainerBuilder {
     r.add_class(exporters());
     add_rules(&mut r);
     add_invalid(&mut r);
-    symfony_dependency_injection::closure::register_classes(&mut r);
+    php2rs_rustfony_dependency_injection::closure::register_classes(&mut r);
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(r));
     container

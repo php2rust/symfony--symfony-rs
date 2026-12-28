@@ -3,17 +3,17 @@
 //! testExceptionOnFormFieldsWithDisallowedTypesInsideArray and
 //! testGetPartsThrowsOnUnexpectedFieldType are `n/a` (Rust's types refuse
 //! an `int` and a `stdClass` value). The `serialize()` tests use
-//! `symfony_mime::serialization`. PHP's `clone $p1` shares `$p1`'s `Headers`
+//! `php2rs_rustfony_mime::serialization`. PHP's `clone $p1` shares `$p1`'s `Headers`
 //! object, so `configurePart()` unfolds the headers of the expected parts
 //! too: they are unfolded here by hand.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/FormDataPartTest.php
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, Value, base64};
-use symfony_mime::part::multipart::{FormKey, FormValue};
-use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_mime::part::multipart::{FormKey, FormValue};
+use php2rs_rustfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
 

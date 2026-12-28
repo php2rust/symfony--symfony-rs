@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/key-management StoredDataKey.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::ciphertext::Ciphertext;
 use crate::crypto::{hkdf_sha256, hmac_sha256};

@@ -9,8 +9,8 @@
 //!
 //! Upstream: none
 
-use php_value::numeric::string_to_float;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::string_to_float;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::Error;
 

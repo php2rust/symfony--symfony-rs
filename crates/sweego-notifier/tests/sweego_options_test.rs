@@ -1,9 +1,9 @@
 //! Upstream: symfony/sweego-notifier Tests/SweegoOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sweego_notifier::SweegoOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_sweego_notifier::SweegoOptions;
 
 #[test]
 fn testSweegoOptions() {

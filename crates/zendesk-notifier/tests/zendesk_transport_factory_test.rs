@@ -1,8 +1,8 @@
 //! Upstream: symfony/zendesk-notifier Tests/ZendeskTransportFactoryTest.php
 
+use php2rs_rustfony_zendesk_notifier::ZendeskTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_zendesk_notifier::ZendeskTransportFactory;
 
 #[fixture]
 fn factory() -> ZendeskTransportFactory {

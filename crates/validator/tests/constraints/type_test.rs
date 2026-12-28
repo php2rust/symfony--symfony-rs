@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/TypeTest.php
 
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::type_constraint::Type;
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::type_constraint::Type;
+use php2rs_rustfony_validator::exception::Class;
 
 #[test]
 fn testMissingType() {
@@ -20,7 +20,7 @@ fn testMissingType() {
 
 #[test]
 fn testAttributes() {
-    use symfony_validator::constraints::Names;
+    use php2rs_rustfony_validator::constraints::Names;
 
     use crate::common::{
         attached_data, default_groups, load_attributes, my_group, property_constraint,

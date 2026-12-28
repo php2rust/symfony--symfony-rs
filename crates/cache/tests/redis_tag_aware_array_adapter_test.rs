@@ -8,10 +8,10 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/RedisTagAwareArrayAdapterTest.php Tests/Adapter/RedisArrayAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use php2rs_rustfony_cache::{php_redis, redis_trait};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
-use symfony_cache::{php_redis, redis_trait};
 
 use crate::redis_adapter_test::{
     delete_items_when_key_holds_another_type, namespace, redis_available,

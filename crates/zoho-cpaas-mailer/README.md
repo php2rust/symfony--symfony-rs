@@ -2,7 +2,7 @@
 
 Port of [symfony/zoho-cpaas-mailer](https://github.com/symfony/zoho-cpaas-mailer)
 (pin in `parity/packages.tsv`): the Zoho CPaaS (formerly ZeptoMail)
-transports of `symfony-mailer`.
+transports of `php2rs-rustfony-mailer`.
 
 ```text
 zohocpaas+api://API_KEY@default

@@ -21,9 +21,9 @@
 
 use std::sync::LazyLock;
 
-use php_value::PhpString;
-use php_value::path::{dirname, from_path};
-use php_value::url::rawurldecode;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::path::{dirname, from_path};
+use php2rs_compatibility_tools::value::url::rawurldecode;
 use regex::bytes::Regex;
 
 use super::{NONE, SchemaResolverInterface, file_uri, is_remote};

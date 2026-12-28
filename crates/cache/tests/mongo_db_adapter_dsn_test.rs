@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_cache::exception::{Exception, Kind};
-use symfony_cache::mongo_db_adapter::{
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::mongo_db_adapter::{
     Mongo, MongoDbAdapter, Options, create_connection, parse_dsn,
 };
+use rstest::rstest;
 use symfony_php_mongodb::{ClientInterface, CollectionInterface, Manager};
 
 fn options(database: &str, collection: &str) -> Options {

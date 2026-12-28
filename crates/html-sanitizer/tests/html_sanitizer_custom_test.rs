@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_html_sanitizer::parser::{NativeParser, ParsedNode, Parser};
+use php2rs_rustfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizer, HtmlSanitizerConfig};
 use rstest::rstest;
-use symfony_html_sanitizer::parser::{NativeParser, ParsedNode, Parser};
-use symfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizer, HtmlSanitizerConfig};
 
 /// The anonymous sanitizer of `testCustomAttributeSanitizer`.
 #[derive(Debug)]

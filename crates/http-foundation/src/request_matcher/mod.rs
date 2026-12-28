@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::PhpString;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::exception::{Class, Error};
 use crate::streamed_response::Throwable;
@@ -108,7 +108,8 @@ impl Pattern {
             Err(error)
                 if matches!(
                     error.code(),
-                    php_pcre::PREG_BAD_UTF8_ERROR | php_pcre::PREG_BAD_UTF8_OFFSET_ERROR
+                    php2rs_compatibility_tools::regex::PREG_BAD_UTF8_ERROR
+                        | php2rs_compatibility_tools::regex::PREG_BAD_UTF8_OFFSET_ERROR
                 ) =>
             {
                 Ok(false)

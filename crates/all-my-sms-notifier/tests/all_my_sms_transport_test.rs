@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_all_my_sms_notifier::{AllMySmsOptions, AllMySmsTransport};
 use rstest::rstest;
-use symfony_all_my_sms_notifier::{AllMySmsOptions, AllMySmsTransport};
 use symfony_notifier::message::{ChatMessage, SharedMessage, SmsMessage};
 use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
 use symfony_notifier::test::{DummyMessage, transport_test_case as test_case};
@@ -42,7 +42,7 @@ fn testToString(#[case] expected: &str, #[case] transport: AllMySmsTransport) {
     "Hello!",
     "from",
     Some(Arc::new(AllMySmsOptions::new(
-        php_value::PhpArray::from_iter([("from", Value::from("foo"))])
+        php2rs_compatibility_tools::value::PhpArray::from_iter([("from", Value::from("foo"))])
     ))),
 ).unwrap()))]
 fn testSupportedMessages(#[case] message: SharedMessage) {
@@ -89,16 +89,18 @@ fn testCanSetCustomHostAndPort() {
 fn testSentMessageInfo() {
     let sms_message = sms("0611223344", "lorem ipsum");
 
-    let data = json_encode(&Value::Array(php_value::PhpArray::from_iter([
-        ("code", Value::from(100)),
-        ("description", Value::from("Your messages have been sent")),
-        ("smsId", Value::from("de4d766d-4faf-11e9-a8ef-0025907cf72e")),
-        ("invalidNumbers", Value::from("")),
-        ("nbContacts", Value::from(1)),
-        ("nbSms", Value::from(1)),
-        ("balance", Value::from(2.81)),
-        ("cost", Value::from(0.19)),
-    ])));
+    let data = json_encode(&Value::Array(
+        php2rs_compatibility_tools::value::PhpArray::from_iter([
+            ("code", Value::from(100)),
+            ("description", Value::from("Your messages have been sent")),
+            ("smsId", Value::from("de4d766d-4faf-11e9-a8ef-0025907cf72e")),
+            ("invalidNumbers", Value::from("")),
+            ("nbContacts", Value::from(1)),
+            ("nbSms", Value::from(1)),
+            ("balance", Value::from(2.81)),
+            ("cost", Value::from(0.19)),
+        ]),
+    ));
 
     let responses = vec![mock_response(&data, 201)];
 

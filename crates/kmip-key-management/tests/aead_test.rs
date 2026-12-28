@@ -6,17 +6,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use rstest::rstest;
-use symfony_key_management::Ciphertext;
-use symfony_key_management::exception::{DECRYPTION_FAILED, INVALID_ARGUMENT, RUNTIME, Result};
-use symfony_kmip_key_management::kmip::aead::DEFAULT_IV_LENGTH;
-use symfony_kmip_key_management::kmip::request_client_interface::{
+use php2rs_rustfony_kmip_key_management::kmip::aead::DEFAULT_IV_LENGTH;
+use php2rs_rustfony_kmip_key_management::kmip::request_client_interface::{
     AAD, BLOCK_CIPHER_MODE, CRYPTOGRAPHIC_ALGORITHM, CRYPTOGRAPHIC_PARAMETERS, DATA, DECRYPT,
     ENCRYPT, IV, IV_LENGTH, TAG, TAG_LENGTH, UNIQUE_IDENTIFIER,
 };
-use symfony_kmip_key_management::kmip::{
+use php2rs_rustfony_kmip_key_management::kmip::{
     Aead, Fields, Item, ProtocolVersion, RequestClientInterface, ttlv,
 };
+use rstest::rstest;
+use symfony_key_management::Ciphertext;
+use symfony_key_management::exception::{DECRYPTION_FAILED, INVALID_ARGUMENT, RUNTIME, Result};
 
 use crate::support::{assert_throws, assert_throws_message, bytes, client, key, tag};
 

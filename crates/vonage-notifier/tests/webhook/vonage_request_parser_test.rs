@@ -5,13 +5,13 @@
 
 use std::fmt::Write as _;
 
-use php_value::{Value, base64, clock};
+use php2rs_compatibility_tools::value::{Value, base64, clock};
+use php2rs_rustfony_vonage_notifier::webhook::VonageRequestParser;
 use rstest::rstest;
 use sha2::{Digest, Sha256};
 use symfony_http_foundation::request::Request;
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
-use symfony_vonage_notifier::webhook::VonageRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
 use symfony_webhook::hash::hash_hmac_binary;
 use symfony_webhook::test::{AbstractRequestParserTestCase, default_request, mock_clock};
@@ -94,7 +94,8 @@ impl AbstractRequestParserTestCase for VonageRequestParserTest {
 
 /// `Fixtures/<name>.php`: the expected event.
 fn expected(name: &str, payload: &str) -> SmsEvent {
-    let Ok(Value::Array(payload)) = php_value::json::decode_assoc(payload.as_bytes(), 512, true)
+    let Ok(Value::Array(payload)) =
+        php2rs_compatibility_tools::value::json::decode_assoc(payload.as_bytes(), 512, true)
     else {
         panic!("a JSON object");
     };

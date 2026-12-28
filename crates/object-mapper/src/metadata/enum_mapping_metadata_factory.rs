@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::Type;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use crate::class_hierarchy::{get_property_from_hierarchy, named_type};
 use crate::exception::{Class, Error, Result};
@@ -35,7 +35,7 @@ impl EnumMappingMetadataFactory {
 /// The name of the type of a property, when it is one named type.
 fn get_property_type_name(class: &str, property: &str) -> Result<Option<String>> {
     let refl = php::class_info(class).ok_or_else(|| {
-        php_value::Thrown::new(
+        php2rs_compatibility_tools::value::Thrown::new(
             "ReflectionException",
             format!("Class \"{class}\" does not exist"),
             -1,
@@ -52,7 +52,7 @@ fn get_property_type_name(class: &str, property: &str) -> Result<Option<String>>
 /// The backing type of a backed enum.
 fn resolve_backing_type(cases: &[Object]) -> Option<&'static str> {
     let case = cases.first()?;
-    let case = case.downcast_ref::<php_value::object::EnumCase>()?;
+    let case = case.downcast_ref::<php2rs_compatibility_tools::value::object::EnumCase>()?;
     match case.value()? {
         Value::Int(_) => Some("int"),
         _ => Some("string"),

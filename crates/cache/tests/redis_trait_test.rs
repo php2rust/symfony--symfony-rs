@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/cache Tests/Traits/RedisTraitTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::php_redis::{self, Auth, Redis};
+use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
 use predis::Parameters;
 use predis::connection::Node;
-use symfony_cache::exception::Exception;
-use symfony_cache::php_redis::{self, Auth, Redis};
-use symfony_cache::redis_trait::{self, RedisConnection};
 
 use crate::redis_adapter_test::{options, redis_available, redis_host};
 
@@ -148,7 +148,11 @@ fn testInvalidDbIndexDsnParameter() {
 /// `assertAuthMatchesExpected($expectedAuth, $parameters)`.
 #[track_caller]
 fn assert_auth_matches_expected(expected: &[&str], parameters: &PhpArray) {
-    let get = |name: &str| parameters.get(&php_value::Key::from(name)).cloned();
+    let get = |name: &str| {
+        parameters
+            .get(&php2rs_compatibility_tools::value::Key::from(name))
+            .cloned()
+    };
     match expected {
         [user, password] => {
             assert_eq!(Some(Value::from(*user)), get("username"));

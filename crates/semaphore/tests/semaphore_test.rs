@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_semaphore::{Exception, Key, Semaphore, SemaphoreInterface as _, php};
 use rstest::rstest;
-use symfony_semaphore::{Exception, Key, Semaphore, SemaphoreInterface as _, php};
 
 use crate::support::{MockStore, store, time_sensitive};
 

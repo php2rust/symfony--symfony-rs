@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterUidTypePass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterUidTypePass;
 
 /// A container whose classes include symfony/uid's `AbstractUid`.
 fn container() -> ContainerBuilder {

@@ -8,8 +8,10 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::serialize::Classes;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::abstract_token::{
     ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass, call_token_method, token_methods,
@@ -86,7 +88,7 @@ impl PostAuthenticationToken {
                 format!("Cannot unserialize {CLASS}"),
             ));
         }
-        let firewall_name = php_value::ops::to_string(&firewall)
+        let firewall_name = php2rs_compatibility_tools::value::ops::to_string(&firewall)
             .map_or_else(|_| String::new(), |f| f.to_string_lossy().into_owned());
         let base = AbstractToken::default();
         base.unserialize_data(&parent_data(data), user)?;

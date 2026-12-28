@@ -21,7 +21,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
 use symfony_http_client::{HttpClientInterface, Response};
 use symfony_key_management::crypto::{hash_equals, random_bytes};
 use symfony_key_management::exception::{

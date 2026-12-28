@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_validator::php::filter_mac::validate_mac;
 use serde_json::Value as Json;
-use symfony_validator::php::filter_mac::validate_mac;
 
 /// The recorded cases: input bytes and the `FILTER_VALIDATE_MAC` answer.
 #[expect(clippy::expect_used, reason = "the recorded file is part of the test")]

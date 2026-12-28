@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_uid::{AbstractUid, Ulid, UlidClass, Uuid, UuidClass, ulid, uuid};
 

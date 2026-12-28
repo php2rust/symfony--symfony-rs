@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use symfony_security_bundle::remember_me::DecoratedRememberMeHandler;
+use php2rs_rustfony_security_bundle::remember_me::DecoratedRememberMeHandler;
 use symfony_security_core::Error;
 use symfony_security_core::user::{InMemoryUser, UserRef};
 use symfony_security_http::remember_me::{RememberMeDetails, RememberMeHandlerInterface};

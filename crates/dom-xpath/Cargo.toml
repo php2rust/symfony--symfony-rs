@@ -1,10 +1,16 @@
 [package]
-name = "php-dom-xpath"
+name = "php2rs-dom-xpath"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "DOMXPath::evaluate() as PHP 8.4.27 runs it on libxml 2.9.14: XPath 1.0 over a DOM tree"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "dom-xpath"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -14,10 +20,10 @@ path = "tests/main.rs"
 [dependencies]
 # The HTML tree that DOMDocument::loadHTML() builds, which the XPath
 # engine reads through `Tree`.
-php2rust-dom-html = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["dom-html"] }
 
 [dev-dependencies]
-php2rust-test-support = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support"] }
 serde_json = "1.0.154"
 
 [lints]

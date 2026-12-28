@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/http-kernel Attribute/Serialize.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `Symfony\Component\HttpKernel\Attribute\Serialize`.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Attribute\\Serialize";

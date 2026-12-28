@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/AppReference.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `AppReference` (and its alias `App`).
 pub struct AppReference;

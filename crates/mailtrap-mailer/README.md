@@ -2,7 +2,7 @@
 
 Port of [symfony/mailtrap-mailer](https://github.com/symfony/mailtrap-mailer)
 (pin in `parity/packages.tsv`): the Mailtrap transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailtrap+api://TOKEN@default

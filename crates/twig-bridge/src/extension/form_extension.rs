@@ -29,7 +29,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 pub use definition::CLASS;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
 use symfony_form::flow::form_flow_cursor::FormFlowCursor;
 use symfony_form::form_error_iterator::{ErrorItem, errors_of};

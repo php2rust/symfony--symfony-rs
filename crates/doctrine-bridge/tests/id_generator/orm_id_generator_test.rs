@@ -10,13 +10,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::id_generator::{
+    register, register_classes, ulid_generator, uuid_generator,
+};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::id::{IdGenerator, new_custom_generator};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_doctrine_bridge::id_generator::{
-    register, register_classes, ulid_generator, uuid_generator,
-};
 use symfony_uid::factory::{ULID_FACTORY, UUID_FACTORY};
 use symfony_uid::value::{Uid, UidValue};
 

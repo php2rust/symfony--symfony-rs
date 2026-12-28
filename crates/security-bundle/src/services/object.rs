@@ -6,8 +6,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// A method of a service object: its name and what it does.
 pub type Method<T> = (&'static str, fn(&T, &[Value]) -> Result<Value, Thrown>);

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/cache Tests/Traits/RedisTraitTcpKeepaliveTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_cache::redis_trait;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_trait;
 
 #[test]
 fn testCreateConnectionForRedisArrayWithTcpKeepalive() {

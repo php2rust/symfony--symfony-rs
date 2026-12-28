@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/key-management DataKey.php DataKeyHandle.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::ciphertext::Ciphertext;
 use crate::exception::{Result, logic};

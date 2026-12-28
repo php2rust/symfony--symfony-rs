@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireCallable.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autowire::{normalize_lazy, with_value};
 use super::{AUTOWIRE_CALLABLE, arg, non_null_arg, string_arg, string_of};

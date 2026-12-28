@@ -7,7 +7,7 @@ mod mandrill_http_transport_test;
 mod mandrill_smtp_transport_test;
 mod mandrill_transport_factory_test;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::header::{MetadataHeader, TagHeader};

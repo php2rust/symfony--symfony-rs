@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/scheduler Trigger/ExcludeTimeTrigger.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use super::abstract_decorated_trigger::continue_inner;
 use super::stateful_trigger_interface::StatefulTriggerInterface;

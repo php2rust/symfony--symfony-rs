@@ -9,7 +9,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::constraint::ConstraintRef;
@@ -319,7 +319,7 @@ impl ExecutionContext {
         if !self
             .cached_objects
             .iter()
-            .any(|kept| php_value::value::same_object(kept, object))
+            .any(|kept| php2rs_compatibility_tools::value::value::same_object(kept, object))
         {
             self.cached_objects.push(object.clone());
         }

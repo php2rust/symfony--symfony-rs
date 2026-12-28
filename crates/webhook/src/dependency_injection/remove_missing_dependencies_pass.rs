@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/webhook DependencyInjection/RemoveMissingDependenciesPass.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::bundle_support::Classes;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::definition::DefinitionError;

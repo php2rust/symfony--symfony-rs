@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/RemoveUnusedChannelListenerPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::RemoveUnusedChannelListenerPass;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_security_bundle::dependency_injection::compiler::RemoveUnusedChannelListenerPass;
 
 use crate::definitions::{id, values};
 

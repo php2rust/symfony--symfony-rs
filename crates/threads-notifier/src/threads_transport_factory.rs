@@ -6,9 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var};
-use php_value::ops::to_int;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var,
+};
+use php2rs_compatibility_tools::value::ops::to_int;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::transport::http_support::{text, validate_float};
 use symfony_notifier::transport::{

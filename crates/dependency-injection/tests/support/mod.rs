@@ -8,11 +8,11 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use symfony_dependency_injection::container_builder::EnvVarResolver;
-use symfony_dependency_injection::env_var_processor_interface::EnvVarProcessorInterface;
-use symfony_dependency_injection::parameter_bag::ParameterBag;
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::container_builder::EnvVarResolver;
+use php2rs_rustfony_dependency_injection::env_var_processor_interface::EnvVarProcessorInterface;
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterBag;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, ContainerInterface, EnvVarProcessor, Error, InvalidBehavior, Result,
 };
 use symfony_dotenv::Globals;

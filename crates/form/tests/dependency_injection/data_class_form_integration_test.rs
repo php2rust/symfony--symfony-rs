@@ -11,27 +11,27 @@ use std::any::Any;
 use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::choice_list::view::ChoiceView;
+use php2rs_rustfony_form::dependency_injection::FormPass;
+use php2rs_rustfony_form::dependency_injection::services::{
+    extended_types, form_extension_of, form_type_extension_value, form_type_guesser_value,
+    register_classes,
+};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{date_time_type, integer_type};
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use php2rs_rustfony_form::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
+use php2rs_rustfony_form::{Callable, FormRef, forms};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{
     ContainerBuilder, InvalidBehavior, Result as DiResult, service_locator,
 };
-use symfony_form::choice_list::view::ChoiceView;
-use symfony_form::dependency_injection::FormPass;
-use symfony_form::dependency_injection::services::{
-    extended_types, form_extension_of, form_type_extension_value, form_type_guesser_value,
-    register_classes,
-};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{date_time_type, integer_type};
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
-use symfony_form::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
-use symfony_form::{Callable, FormRef, forms};
 use symfony_php_classes::{Body, UserClass};
 
 use crate::common::assert_exception;
@@ -546,7 +546,7 @@ fn testFieldTypesAreGuessedFromTheDeclaredTypesOfTheProperties() -> TestResult {
         .as_object()
         .map(|object| object.class().to_owned());
     assert_eq!(Some(DATE_POINT.to_owned()), class);
-    let starts_at = php_date::object::date_of(&starts_at).expect("a date");
+    let starts_at = php2rs_compatibility_tools::date::object::date_of(&starts_at).expect("a date");
     assert_eq!("2026-10-10 18:30", starts_at.format("Y-m-d H:i"));
     Ok(())
 }

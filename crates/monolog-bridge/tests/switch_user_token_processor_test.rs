@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
-use symfony_monolog_bridge::processor::SwitchUserTokenProcessor;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_monolog_bridge::processor::SwitchUserTokenProcessor;
 use symfony_security_core::authentication::token::SwitchUserToken;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 

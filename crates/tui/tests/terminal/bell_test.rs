@@ -1,6 +1,6 @@
 //! Upstream: symfony/tui Tests/Terminal/BellTest.php
 
-use symfony_tui::terminal::{TeeTerminal, TerminalInterface, VirtualTerminal};
+use php2rs_rustfony_tui::terminal::{TeeTerminal, TerminalInterface, VirtualTerminal};
 
 #[test]
 fn testBellWritesBelCharacter() {

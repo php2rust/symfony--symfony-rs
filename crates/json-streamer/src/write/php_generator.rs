@@ -7,10 +7,10 @@
 
 use std::collections::HashSet;
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     JSON_PRESERVE_ZERO_FRACTION, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use crate::data_model::write::Node;
@@ -118,7 +118,7 @@ pub(crate) fn encoded_name(name: &Key) -> Result<String> {
         Key::Int(i) => Value::from(i.to_string().as_str()),
         Key::Str(s) => Value::String(s.clone()),
     };
-    let encoded = php_value::json::encode(&value, JSON_ENCODE_FLAGS, 512)
+    let encoded = php2rs_compatibility_tools::value::json::encode(&value, JSON_ENCODE_FLAGS, 512)
         .ok()
         .and_then(|e| e.json)
         .ok_or_else(|| {

@@ -12,10 +12,10 @@
 
 use std::sync::LazyLock;
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, Hooks, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Visibility, engine,
 };
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_php_classes::{Body, UserClass};
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};

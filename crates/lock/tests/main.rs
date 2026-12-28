@@ -10,6 +10,10 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+// Other crates' tests share files of this directory: they name this crate
+// by its dependency key.
+extern crate php2rs_rustfony_lock as symfony_lock;
+
 mod abstract_redis_store_test_case;
 mod abstract_store_test_case;
 mod blocking_store_test_trait;

@@ -2,7 +2,7 @@
 
 Port of [symfony/infobip-mailer](https://github.com/symfony/infobip-mailer)
 (pin in `parity/packages.tsv`): the Infobip transports of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 infobip+api://KEY@BASE_URL

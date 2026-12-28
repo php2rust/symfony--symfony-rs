@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Shortcut/EmptyStringParserTest.php
 
-use symfony_css_selector::parser::ParserInterface;
-use symfony_css_selector::parser::shortcut::EmptyStringParser;
+use php2rs_rustfony_css_selector::parser::ParserInterface;
+use php2rs_rustfony_css_selector::parser::shortcut::EmptyStringParser;
 
 #[test]
 fn testParse() {

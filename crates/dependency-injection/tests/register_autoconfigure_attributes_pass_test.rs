@@ -12,16 +12,16 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{BoundArgument, INSTANCEOF_BINDING};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{BoundArgument, INSTANCEOF_BINDING};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, RegisterAutoconfigureAttributesPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference};
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const ATTRIBUTE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\";

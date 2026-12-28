@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/RangeTest.php
 
-use php_value::Value;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn new_range(options: RangeOptions) -> Error {
     match Range::new(options) {

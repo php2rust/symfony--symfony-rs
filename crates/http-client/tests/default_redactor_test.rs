@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/http-client Tests/Recorder/Redactor/DefaultRedactorTest.php
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value, php_array};
-use symfony_http_client::recorder::redactor::{DefaultRedactor, RedactorInterface as _};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::recorder::redactor::{DefaultRedactor, RedactorInterface as _};
 
 use crate::php::{at, strings};
 
@@ -25,7 +25,8 @@ fn body(redactor: &DefaultRedactor, body: &str) -> String {
 /// `json_decode($redactor->redactBody($body), true)`.
 fn json(redactor: &DefaultRedactor, text: &str) -> PhpArray {
     let redacted = body(redactor, text);
-    let Ok(Value::Array(decoded)) = php_value::json::decode_assoc(redacted.as_bytes(), 512, false)
+    let Ok(Value::Array(decoded)) =
+        php2rs_compatibility_tools::value::json::decode_assoc(redacted.as_bytes(), 512, false)
     else {
         panic!("not a JSON array: {redacted}");
     };

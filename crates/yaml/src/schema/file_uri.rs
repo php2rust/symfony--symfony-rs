@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/yaml Schema/FileUri.php
 
-use php_value::PhpString;
-use php_value::url::{rawurldecode, rawurlencode};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::url::{rawurldecode, rawurlencode};
 
 /// `FileUri::fromPath($path)`: a `file://` URI from an absolute path, with
 /// forward slashes and percent-encoded path segments.

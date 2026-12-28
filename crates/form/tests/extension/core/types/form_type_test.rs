@@ -8,16 +8,20 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::data_mapper_interface::DataMapperInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{currency_type, file_type, form_type, text_type};
-use symfony_form::extension::validator::validator_extension::validator_extension;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
-use symfony_form::form_error_iterator::ErrorItem;
-use symfony_form::{Callable, Form, FormError, FormRef};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::data_mapper_interface::DataMapperInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
+    currency_type, file_type, form_type, text_type,
+};
+use php2rs_rustfony_form::extension::validator::validator_extension::validator_extension;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
+use php2rs_rustfony_form::form_error_iterator::ErrorItem;
+use php2rs_rustfony_form::{Callable, Form, FormError, FormRef};
 use symfony_options_resolver::php::is_numeric_value;
 use symfony_property_access::property_path::PropertyPath;
 use symfony_translation::translatable_message::TranslatableMessage;
@@ -46,7 +50,7 @@ impl AuthorWithoutRefSetter {
 
     /// `new FormTest_AuthorWithoutRefSetter($reference)`.
     fn object(reference: Value) -> Value {
-        symfony_form::php::declare_class(Self::CLASS);
+        php2rs_rustfony_form::php::declare_class(Self::CLASS);
         Value::new_object(Self {
             reference_copy: Mutex::new(reference.clone()),
             reference,
@@ -107,7 +111,9 @@ impl PhpObject for AuthorWithoutRefSetter {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getreference" => self.reference.clone(),
             "getreferencecopy" => match &*copy {
-                Value::Object(_) => php_value::deep_clone::deep_clone(&copy).ok()?,
+                Value::Object(_) => {
+                    php2rs_compatibility_tools::value::deep_clone::deep_clone(&copy).ok()?
+                }
                 other => other.clone(),
             },
             "setreferencecopy" => {
@@ -138,7 +144,7 @@ fn parent(options: PhpArray) -> Result<FormBuilderRef, Error> {
 fn element(array: &Value, key: &str) -> Value {
     match array {
         Value::Array(array) => array
-            .get(&php_value::Key::from(key))
+            .get(&php2rs_compatibility_tools::value::Key::from(key))
             .cloned()
             .unwrap_or(Value::Null),
         _ => Value::Null,
@@ -146,17 +152,17 @@ fn element(array: &Value, key: &str) -> Value {
 }
 
 /// `$view->vars['attr']`.
-fn attr(view: &symfony_form::FormViewRef) -> Value {
+fn attr(view: &php2rs_rustfony_form::FormViewRef) -> Value {
     view.var("attr")
 }
 
 /// `array_key_exists($key, $array)`.
 fn has_key(array: &Value, key: &str) -> bool {
-    matches!(array, Value::Array(array) if array.contains_key(&php_value::Key::from(key)))
+    matches!(array, Value::Array(array) if array.contains_key(&php2rs_compatibility_tools::value::Key::from(key)))
 }
 
 /// The `FormError`s of an error iterator.
-fn errors(form: &FormRef) -> Result<Vec<symfony_form::FormErrorRef>, Error> {
+fn errors(form: &FormRef) -> Result<Vec<php2rs_rustfony_form::FormErrorRef>, Error> {
     Ok(form
         .get_errors(false, true)?
         .iter()
@@ -852,7 +858,7 @@ impl Money {
 
     /// `new Money($amount, $currency)`.
     fn object(amount: Value, currency: Value) -> Value {
-        symfony_form::php::declare_class(Self::CLASS);
+        php2rs_rustfony_form::php::declare_class(Self::CLASS);
         Value::new_object(Self { amount, currency })
     }
 }
@@ -890,7 +896,7 @@ fn named_form<'a>(forms: &'a [FormRef], name: &str) -> Result<&'a FormRef, Error
     forms
         .iter()
         .find(|form| form.get_name() == name)
-        .ok_or_else(|| Error::new(symfony_form::exception::Class::OutOfBounds, name))
+        .ok_or_else(|| Error::new(php2rs_rustfony_form::exception::Class::OutOfBounds, name))
 }
 
 impl DataMapperInterface for MoneyDataMapper {
@@ -915,7 +921,7 @@ impl DataMapperInterface for MoneyDataMapper {
             let mut failure = Error::transformation_failed("Expected numeric value");
             let encoded = format!(
                 "\"{}\"",
-                symfony_form::php::string_cast(&amount)?.to_string_lossy()
+                php2rs_rustfony_form::php::string_cast(&amount)?.to_string_lossy()
             );
             failure.set_invalid_message(
                 Some("Money amount should be numeric. {{ amount }} is invalid.".to_owned()),
@@ -941,9 +947,10 @@ impl DataMapperInterface for MoneyDataMapper {
 fn testDataMapperTransformationFailedExceptionInvalidMessageIsUsed() -> Result<(), Error> {
     let money = Money::object(Value::from(20.5), Value::from("EUR"));
     let validator = symfony_validator::validation::create_validator();
-    let mut factory = symfony_form::forms::create_form_factory_builder();
+    let mut factory = php2rs_rustfony_form::forms::create_form_factory_builder();
     factory.add_extension(Arc::new(validator_extension(validator, None, None, None)?));
-    let factory: symfony_form::form_factory_interface::FormFactoryRef = factory.get_form_factory();
+    let factory: php2rs_rustfony_form::form_factory_interface::FormFactoryRef =
+        factory.get_form_factory();
 
     let builder = factory.create_builder(
         form_type::CLASS,
@@ -977,11 +984,12 @@ fn testDataMapperTransformationFailedExceptionInvalidMessageIsUsed() -> Result<(
         form.get_transformation_failure()
             .map(|failure| failure.message)
     );
-    let error = errors
-        .offset_get(0)?
-        .error()
-        .cloned()
-        .ok_or_else(|| Error::new(symfony_form::exception::Class::Logic, "not an error"))?;
+    let error = errors.offset_get(0)?.error().cloned().ok_or_else(|| {
+        Error::new(
+            php2rs_rustfony_form::exception::Class::Logic,
+            "not an error",
+        )
+    })?;
     assert_eq!(
         "Money amount should be numeric. \"invalid_amount\" is invalid.",
         error.get_message()
@@ -1166,7 +1174,7 @@ fn testErrorBubblingDoesNotSkipCompoundFieldsWithInheritDataConfigured() -> Resu
 fn two_children_view(
     builder: &FormBuilderRef,
     child1_options: PhpArray,
-) -> Result<symfony_form::FormViewRef, Error> {
+) -> Result<php2rs_rustfony_form::FormViewRef, Error> {
     add(builder, "child1", CASE.tested_type, child1_options)?;
     add(builder, "child2", CASE.tested_type, PhpArray::new())?;
     builder.get_form()?.create_view(None)
@@ -1247,7 +1255,7 @@ fn one_child_view(
     name: &str,
     options: PhpArray,
     child1_options: PhpArray,
-) -> Result<symfony_form::FormViewRef, Error> {
+) -> Result<php2rs_rustfony_form::FormViewRef, Error> {
     let builder =
         base::factory().create_named_builder(name, CASE.tested_type, Value::Null, options)?;
     add(&builder, "child1", CASE.tested_type, child1_options)?;
@@ -1256,7 +1264,7 @@ fn one_child_view(
 
 /// The view of a form `parent` whose child `child1` has a child
 /// `grandchild` with `options`.
-fn grandchild_view(options: PhpArray) -> Result<symfony_form::FormViewRef, Error> {
+fn grandchild_view(options: PhpArray) -> Result<php2rs_rustfony_form::FormViewRef, Error> {
     let builder = parent(PhpArray::new())?;
     let child1 = base::factory().create_named_builder(
         "child1",
@@ -1270,13 +1278,13 @@ fn grandchild_view(options: PhpArray) -> Result<symfony_form::FormViewRef, Error
 }
 
 /// `$view->vars['attr']['form']`.
-fn attr_form(view: &symfony_form::FormViewRef) -> Value {
+fn attr_form(view: &php2rs_rustfony_form::FormViewRef) -> Value {
     element(&attr(view), "form")
 }
 
 /// The `form_id` of the view, and the `form` attribute of its `child1`.
 #[track_caller]
-fn assert_form_id(expected: &str, view: &symfony_form::FormViewRef) {
+fn assert_form_id(expected: &str, view: &php2rs_rustfony_form::FormViewRef) {
     assert_identical(&Value::from(expected), &view.var("form_id"));
     assert_identical(&Value::from(expected), &attr_form(&child(view, "child1")));
 }

@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 pub mod action;
 #[cfg(feature = "dependency-injection")]

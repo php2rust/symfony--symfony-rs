@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/messenger Stamp/BusNameStamp.php Stamp/CausationStamp.php Stamp/CorrelationStamp.php Stamp/ConsumedByWorkerStamp.php Stamp/DispatchAfterCurrentBusStamp.php Stamp/FlushBatchHandlersStamp.php Stamp/HandlerArgumentsStamp.php Stamp/MessageDecodingFailedStamp.php Stamp/MessageIdStamp.php Stamp/OutboxStamp.php Stamp/ReceivedStamp.php Stamp/RedispatchStamp.php Stamp/RouterContextStamp.php Stamp/SentForRetryStamp.php Stamp/SentStamp.php Stamp/SentToFailureTransportStamp.php Stamp/SerializedMessageStamp.php Stamp/SerializerStamp.php Stamp/TransportMessageIdStamp.php Stamp/TransportNamesStamp.php Stamp/ValidationStamp.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::{PROPAGATED_STAMP_INTERFACE, StampInterface, private_properties, stamp_instance_of};
 use crate::transport::serialization::classes::{declared, type_error, uninitialized};

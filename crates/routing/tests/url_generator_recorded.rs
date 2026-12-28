@@ -9,16 +9,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, vectors};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
-use serde_json::Value as Json;
-use symfony_routing::exception::Error;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_generator::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::url_generator::{
     ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
 };
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use serde_json::Value as Json;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

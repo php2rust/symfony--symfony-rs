@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\ErrorHandler\Tests\ErrorHandlerTest.php.
 //!
-//! PHP's error functions are `symfony_error_handler::engine`'s; each test
+//! PHP's error functions are `php2rs_rustfony_error_handler::engine`'s; each test
 //! runs on its own thread, so it has its own handlers, as each PHPUnit
 //! test restores them. `__FILE__` and `__LINE__` are `file!()` and
 //! `line!()`: an error raised by a Rust function has the place of its
@@ -20,20 +20,20 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface, NullLogger};
-use rstest::rstest;
-use symfony_error_handler::engine::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_error_handler::engine::{
     self, ClassEntry, E_ALL, E_COMPILE_ERROR, E_COMPILE_WARNING, E_CORE_ERROR, E_CORE_WARNING,
     E_DEPRECATED, E_ERROR, E_NOTICE, E_PARSE, E_RECOVERABLE_ERROR, E_USER_DEPRECATED, E_USER_ERROR,
     E_USER_NOTICE, E_USER_WARNING, E_WARNING, ErrorCallable, ExceptionCallable,
 };
-use symfony_error_handler::error::{self, CLASS_NOT_FOUND_ERROR, FATAL_ERROR};
-use symfony_error_handler::error_handler::{
+use php2rs_rustfony_error_handler::error::{self, CLASS_NOT_FOUND_ERROR, FATAL_ERROR};
+use php2rs_rustfony_error_handler::error_handler::{
     ExceptionHandler, Levels, Logger, LoggerEntry, LoggerSpec, set_exit_code,
 };
-use symfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
-use symfony_error_handler::{BufferingLogger, ErrorHandler};
+use php2rs_rustfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
+use php2rs_rustfony_error_handler::{BufferingLogger, ErrorHandler};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface, NullLogger};
+use rstest::rstest;
 use symfony_http_foundation::php::{OutputCall, with_output};
 
 use crate::fixtures::{ErrorHandlerThatUsesThePreviousOne, LoggerThatSetAnErrorHandler};

@@ -8,9 +8,10 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_rustfony_phrase_translation_provider::PhraseProvider;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use psr_log::{Context, LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
@@ -20,7 +21,6 @@ use symfony_http_client::{
     FactoryItem, HttpClientInterface, JsonMockResponse, MockHttpClient, MockResponse, Response,
     ResponseFactory, Returned,
 };
-use symfony_phrase_translation_provider::PhraseProvider;
 use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
 use symfony_translation::loader::{LoaderInterface, XliffFileLoader};
@@ -332,7 +332,7 @@ fn callback(f: impl Fn(&str, &str, &PhpArray) -> Response + Send + Sync + 'stati
 }
 
 fn decode(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 fn info(code: i64, headers: &[(&str, &str)]) -> PhpArray {

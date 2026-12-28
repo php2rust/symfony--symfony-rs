@@ -13,7 +13,7 @@ mod translation_providers_config;
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
@@ -677,7 +677,7 @@ fn translation_files(dirs: &[String]) -> Result<PhpArray> {
         for file in finder.get_iterator().map_err(|e| finder_error(&e))? {
             let file = file.map_err(|e| finder_error(&e))?;
             let pathname = String::from_utf8_lossy(file.get_pathname()).into_owned();
-            let name = php_value::path::basename_str(&pathname);
+            let name = php2rs_compatibility_tools::value::path::basename_str(&pathname);
             let locale = Key::from(name.rsplit('.').nth(1).unwrap_or_default());
             if !files.contains_key(&locale) {
                 files.insert(locale.clone(), Value::Array(PhpArray::new()));

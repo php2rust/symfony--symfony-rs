@@ -15,14 +15,14 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_cache::marshaller::PhpException;
-use symfony_cache::memcached_adapter;
-use symfony_cache::php_memcached::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::marshaller::PhpException;
+use php2rs_rustfony_cache::memcached_adapter;
+use php2rs_rustfony_cache::php_memcached::{
     self as memcached, Deleted, Memcached, OPT_BINARY_PROTOCOL, RES_DATA_EXISTS, RES_NOTFOUND,
     RES_NOTSTORED,
 };
+use rstest::rstest;
 
 use crate::memcached_adapter_test::memcached_host;
 
@@ -179,12 +179,13 @@ fn errors_of_create_connection() {
             continue;
         }
         let error = result.unwrap_err();
-        let (class, message) = if let Some(e) = symfony_cache::exception::Exception::of(&*error) {
-            (e.class().to_owned(), e.message.clone())
-        } else {
-            let e = PhpException::of(&*error).unwrap();
-            (e.class.to_owned(), e.message.clone())
-        };
+        let (class, message) =
+            if let Some(e) = php2rs_rustfony_cache::exception::Exception::of(&*error) {
+                (e.class().to_owned(), e.message.clone())
+            } else {
+                let e = PhpException::of(&*error).unwrap();
+                (e.class.to_owned(), e.message.clone())
+            };
         assert_eq!(expected["class"], class.as_str(), "{case}");
         assert_eq!(expected["message"], message.as_str(), "{case}");
     }
@@ -324,7 +325,7 @@ fn result_codes_and_messages() {
         assert!(!client.set_multi(
             &[(
                 big_key.as_bytes(),
-                Value::from(php_value::PhpString::from(big))
+                Value::from(php2rs_compatibility_tools::value::PhpString::from(big))
             )],
             0
         ));
@@ -416,7 +417,9 @@ fn stores_strings_as_the_extension() {
             client.set_multi(
                 &[(
                     key.as_bytes(),
-                    Value::from(php_value::PhpString::from(value.clone()))
+                    Value::from(php2rs_compatibility_tools::value::PhpString::from(
+                        value.clone()
+                    ))
                 )],
                 0
             ),
@@ -427,7 +430,7 @@ fn stores_strings_as_the_extension() {
         assert_eq!(hex(&stored["data"]), bytes, "{name}");
         let back = client.get(key.as_bytes()).unwrap();
         assert_eq!(
-            Value::from(php_value::PhpString::from(value)),
+            Value::from(php2rs_compatibility_tools::value::PhpString::from(value)),
             back,
             "{name}"
         );

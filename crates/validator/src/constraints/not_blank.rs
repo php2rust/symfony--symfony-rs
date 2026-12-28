@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/validator Constraints/NotBlank.php Constraints/NotBlankValidator.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

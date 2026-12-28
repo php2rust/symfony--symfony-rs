@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/http-client ScopingHttpClient.php
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
@@ -144,11 +144,13 @@ fn base_uri_regexp(base_uri: &str) -> Result<String> {
     let dot = http_client_trait::parse_url(b".", &none, None)?;
     let base = http_client_trait::parse_url(base_uri.as_bytes(), &none, None)?;
     let resolved = http_client_trait::resolve_url(dot, Some(&base), &none)?;
-    Ok(String::from_utf8_lossy(&php_pcre::preg_quote(
-        &remove_userinfo(&resolved.implode()),
-        None,
-    ))
-    .into_owned())
+    Ok(
+        String::from_utf8_lossy(&php2rs_compatibility_tools::regex::preg_quote(
+            &remove_userinfo(&resolved.implode()),
+            None,
+        ))
+        .into_owned(),
+    )
 }
 
 fn get<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {

@@ -3,14 +3,14 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use symfony_tui::Tui;
-use symfony_tui::event::{EventClass, SubmitEvent};
-use symfony_tui::focus::FocusManager;
-use symfony_tui::input::Keybindings;
-use symfony_tui::render::{RenderRequestorInterface, Renderer};
-use symfony_tui::terminal::{SharedTerminal, VirtualTerminal};
-use symfony_tui::widget::abstract_widget::SharedListener;
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::event::{EventClass, SubmitEvent};
+use php2rs_rustfony_tui::focus::FocusManager;
+use php2rs_rustfony_tui::input::Keybindings;
+use php2rs_rustfony_tui::render::{RenderRequestorInterface, Renderer};
+use php2rs_rustfony_tui::terminal::{SharedTerminal, VirtualTerminal};
+use php2rs_rustfony_tui::widget::abstract_widget::SharedListener;
+use php2rs_rustfony_tui::widget::{
     ContainerWidget, InputWidget, TextWidget, Widget, WidgetRef, WidgetTree,
 };
 
@@ -20,7 +20,7 @@ struct RenderRequestorStub;
 impl RenderRequestorInterface for RenderRequestorStub {
     fn request_render(&self, _force: bool) {}
 
-    fn process_render(&self) -> symfony_tui::Result<()> {
+    fn process_render(&self) -> php2rs_rustfony_tui::Result<()> {
         Ok(())
     }
 }

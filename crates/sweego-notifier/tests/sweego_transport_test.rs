@@ -1,6 +1,7 @@
 //! Upstream: symfony/sweego-notifier Tests/SweegoTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sweego_notifier::{SweegoOptions, SweegoSettings, SweegoTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -10,7 +11,6 @@ use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::{TestOptions, transport_test_case as test_case};
 use symfony_notifier::transport::http_support::get;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_sweego_notifier::{SweegoOptions, SweegoSettings, SweegoTransport};
 
 /// `'REGION', 'CAMPAIGN_TYPE', $bat, 'CAMPAIGN_ID', $shortenUrls,
 /// $shortenWithProtocol`.

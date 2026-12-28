@@ -6,7 +6,7 @@
 //! clients of the services of AWS, Azure, Google and others are crates of
 //! their own, as they are packages of their own in PHP.
 //!
-//! An exception is a [`php_value::Thrown`] with the class of PHP: see
+//! An exception is a [`php2rs_compatibility_tools::value::Thrown`] with the class of PHP: see
 //! [`exception`]. Data keys and other secrets are wiped from the memory
 //! when they are released. PHP marks the parameters with a secret so that
 //! they are not in a stack trace; an error of Rust has no arguments in it.

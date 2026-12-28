@@ -9,9 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_asset::version_strategy::{JsonManifestVersionStrategy, VersionStrategyInterface};
-use symfony_asset::{Class, Result};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_asset::version_strategy::{
+    JsonManifestVersionStrategy, VersionStrategyInterface,
+};
+use php2rs_rustfony_asset::{Class, Result};
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::common::{TestResult, s};

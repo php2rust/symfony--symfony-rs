@@ -4,8 +4,8 @@
 
 use std::sync::OnceLock;
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error};
 use crate::request_context::RequestContext;

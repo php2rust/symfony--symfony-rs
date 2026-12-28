@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Compiler/ProfilerPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ClassRegistry, ContainerBuilder, Error, Reference, Result};
 
@@ -109,7 +109,7 @@ impl CompilerPassInterface for ProfilerPass {
             collectors.push((priority, id.to_string(), template));
         }
         // A stable sort keeps equal priorities in insertion order.
-        collectors.sort_by(|a, b| php_value::ops::compare(&b.0, &a.0));
+        collectors.sort_by(|a, b| php2rs_compatibility_tools::value::ops::compare(&b.0, &a.0));
 
         let mut templates = PhpArray::new();
         for (_, id, template) in collectors {

@@ -7,8 +7,8 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use symfony_mailer::transport::smtp::stream::{AbstractStream, Stream};
-use symfony_mailer::{Error, Result};
+use php2rs_rustfony_mailer::transport::smtp::stream::{AbstractStream, Stream};
+use php2rs_rustfony_mailer::{Error, Result};
 
 /// The anonymous subclasses of `DummyStream`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -21,7 +21,7 @@
 use std::cell::Cell;
 use std::fmt;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::{Class, Error};
 
@@ -157,7 +157,7 @@ pub(crate) fn scandir(path: &[u8]) -> Option<Vec<Vec<u8>>> {
 
 /// `time()`: a test can mock the clock, as phpunit-bridge's `ClockMock`
 /// does.
-pub(crate) use php_value::clock::time;
+pub(crate) use php2rs_compatibility_tools::value::clock::time;
 
 /// `hash('xxh128', $data)`.
 pub fn xxh128(data: &[u8]) -> Vec<u8> {

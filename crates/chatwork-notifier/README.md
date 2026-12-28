@@ -2,7 +2,7 @@
 
 Port of [symfony/chatwork-notifier](https://github.com/symfony/chatwork-notifier)
 (pin in `parity/packages.tsv`): the [Chatwork](https://www.chatwork.com)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 chatwork://API_TOKEN@default?room_id=ROOM_ID

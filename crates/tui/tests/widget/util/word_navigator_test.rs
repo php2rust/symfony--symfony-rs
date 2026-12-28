@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Widget/Util/WordNavigatorTest.php
 
+use php2rs_rustfony_tui::widget::util::word_navigator;
 use rstest::rstest;
-use symfony_tui::widget::util::word_navigator;
 
 #[rstest]
 #[case::at_start_of_string("hello world", 0, 0)]

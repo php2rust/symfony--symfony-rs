@@ -1,11 +1,18 @@
 [package]
-name = "symfony-cache"
-version = "0.1.0"
+name = "php2rs-rustfony-cache"
+# This crate's own version, then the version of symfony/cache it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 autotests = false
-description = "Port of symfony/cache: CacheItem, the exceptions, the adapter interfaces, AbstractAdapter, ArrayAdapter, NullAdapter, PhpArrayAdapter and PhpFilesAdapter"
+description = "Unofficial Rust port of symfony/cache : CacheItem, the exceptions, the adapter interfaces, AbstractAdapter, ArrayAdapter, NullAdapter, PhpArrayAdapter and PhpFilesAdapter. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "cache"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [features]
 # The DependencyInjection namespace (CachePoolPass, CachePoolClearerPass,
@@ -38,7 +45,7 @@ memcached = ["dep:md-5"]
 couchbase = ["dep:snap"]
 # Adapter/MongoDbAdapter.php and MongoDbTagAwareAdapter.php over an
 # ext-mongodb client of our own (symfony-php-mongodb).
-mongodb = ["dep:php-pcre", "dep:symfony-php-mongodb"]
+mongodb = ["php2rs-compatibility-tools/regex", "dep:symfony-php-mongodb"]
 # Psr16Cache.php and Adapter/Psr16Adapter.php (psr/simple-cache is in
 # upstream's require-dev only).
 simple-cache = ["dep:psr-simple-cache"]
@@ -76,32 +83,30 @@ redis = { version = "1.8.5", default-features = false, optional = true }
 # predis/predis' \Predis\Client (php2rust/predis--predis-rs), the other
 # client RedisTrait accepts.
 predis = { workspace = true, optional = true }
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 # MongoDbAdapter: preg_quote() of the namespaces it clears.
-php-pcre = { workspace = true, optional = true }
-php-value = { workspace = true }
 psr-cache = { workspace = true }
 psr-simple-cache = { workspace = true, optional = true }
 psr-log = { workspace = true }
-symfony-cache-contracts = { path = "../cache-contracts" }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
-symfony-config = { path = "../config", optional = true }
-symfony-console = { package = "php2rs-rustfony-console", path = "../console", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "../console", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # PhpArrayAdapter's file checks and atomic write (is_writable(), tempnam(),
 # rename()) and PHP's view of paths.
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
-symfony-http-foundation = { path = "../http-foundation", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-php-mongodb = { path = "../php-mongodb", optional = true }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-php-mongodb = { package = "php2rs-ext-mongodb", version = "0.1.0", path = "../php-mongodb", optional = true }
 # CacheDataCollector: PHP's round() of the hit/read ratio.
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch", optional = true }
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 # PhpArrayAdapter: VarExporter::export() of the values, and php_file to read
 # the generated file back.
-symfony-type-info = { path = "../type-info", optional = true }
-symfony-var-exporter = { path = "../var-exporter" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info", optional = true }
+symfony-var-exporter = { package = "php2rs-rustfony-var-exporter", version = "0.1.0", path = "../var-exporter" }
 # hash('xxh128') (PLAN.md stack row): the pools' namespaces, and
 # PhpArrayAdapter's deduplication of values.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
@@ -111,19 +116,19 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 psr-simple-cache = { workspace = true }
 # LockRegistryTest: abs(crc32($key)) % 2, the slot of a key.
 crc32fast = "1.5.0"
-symfony-cache = { path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "mongodb", "pdo", "redis", "session", "simple-cache", "sodium"] }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-config = { path = "../config" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = ".", features = ["couchbase", "data-collector", "dependency-injection", "doctrine-dbal", "memcached", "messenger", "mongodb", "pdo", "redis", "session", "simple-cache", "sodium"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
 symfony-console = { package = "php2rs-rustfony-console", path = "../console" }
 # CachePoolPassTest dumps a compiled container (upstream's PhpDumper).
-symfony-di-emitter = { path = "../di-emitter" }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-di-emitter = { package = "php2rs-rustfony-di-emitter", path = "../di-emitter" }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1"
 rstest = "0.26.1"
 php2rust-doctrine-dbal = { workspace = true }
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", path = "../http-foundation" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", path = "../http-kernel" }
 
 [[test]]
 name = "integration"

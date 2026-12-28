@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-http Tests/Util/TargetPathTraitTest.php
 
-use php_value::Value;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_security_http::util::target_path_trait::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::util::target_path_trait::{
     get_target_path, remove_target_path, save_target_path,
 };
+use symfony_http_foundation::session::session_interface::SessionInterface;
 
 use crate::common::RecordingSession;
 

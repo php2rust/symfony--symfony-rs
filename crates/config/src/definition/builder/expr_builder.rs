@@ -14,7 +14,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::definition::base_node::Closure;
 use crate::definition::exception::{Class, Error};
@@ -336,7 +336,7 @@ impl<T: Clone> ExprBuilder<T> {
         let message = message.as_ref().to_vec();
         self.set_then(Arc::new(move |v| {
             let json = match php::json_encode(&v) {
-                Some(json) => Value::from(php_value::PhpString::from(json)),
+                Some(json) => Value::from(php2rs_compatibility_tools::value::PhpString::from(json)),
                 None => Value::Bool(false),
             };
             let text = php::sprintf(&message, &[json])?;

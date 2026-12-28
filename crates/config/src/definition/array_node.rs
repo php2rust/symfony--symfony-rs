@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/config Definition/ArrayNode.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
 use crate::definition::exception::{Class, Error};

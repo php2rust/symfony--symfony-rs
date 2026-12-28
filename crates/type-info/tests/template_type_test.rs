@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/TemplateTypeTest.php
 
-use php_value::Value;
-use symfony_type_info::ty::{BuiltinType, TemplateType};
-use symfony_type_info::{Type, TypeIdentifier};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_type_info::ty::{BuiltinType, TemplateType};
+use php2rs_rustfony_type_info::{Type, TypeIdentifier};
 
 use crate::common::{TestResult, arr, i, k, list, s};
 

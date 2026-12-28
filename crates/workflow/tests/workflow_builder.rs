@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_workflow::metadata::InMemoryMetadataStore;
-use symfony_workflow::{ArcArg, Definition, InitialPlaces, Transition};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::metadata::InMemoryMetadataStore;
+use php2rs_rustfony_workflow::{ArcArg, Definition, InitialPlaces, Transition};
 
 /// `new Transition($name, $froms, $tos)`.
 pub fn transition<F: Into<ArcArg>, T: Into<ArcArg>>(

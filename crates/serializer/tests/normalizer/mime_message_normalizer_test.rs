@@ -1,12 +1,24 @@
 //! MimeMessageNormalizerTest.php at symfony/serializer: the messages and
 //! parts are values of the Rust Mime component, given to the serializer
-//! as PHP objects (`symfony_serializer::mime`).
+//! as PHP objects (`php2rs_rustfony_serializer::mime`).
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/MimeMessageNormalizerTest.php
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::mime::{self, ABSTRACT_PART};
+use php2rs_rustfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
+use php2rs_rustfony_serializer::normalizer::mime_message_normalizer::MimeMessageNormalizer;
+use php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectNormalizerArgs;
+use php2rs_rustfony_serializer::normalizer::property_normalizer::{
+    PropertyNormalizer, PropertyNormalizerArgs,
+};
+use php2rs_rustfony_serializer::normalizer::{
+    DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
+};
+use php2rs_rustfony_serializer::{Component, Error, Serializer, SerializerInterface};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_mime::address::Address;
@@ -15,18 +27,6 @@ use symfony_mime::part::{DataPart, Part, TextPart};
 use symfony_mime::raw_message::RawMessage;
 use symfony_mime::{AnyMessage, Email, Message};
 use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::mime::{self, ABSTRACT_PART};
-use symfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
-use symfony_serializer::normalizer::mime_message_normalizer::MimeMessageNormalizer;
-use symfony_serializer::normalizer::object_normalizer::ObjectNormalizerArgs;
-use symfony_serializer::normalizer::property_normalizer::{
-    PropertyNormalizer, PropertyNormalizerArgs,
-};
-use symfony_serializer::normalizer::{
-    DenormalizerInterface, NormalizerInterface, ObjectNormalizer,
-};
-use symfony_serializer::{Component, Error, Serializer, SerializerInterface};
 
 use crate::declared;
 

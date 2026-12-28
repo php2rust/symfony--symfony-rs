@@ -12,14 +12,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{MethodMetadata, ParameterMetadata};
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::exception::ErrorKind;
+use php2rs_rustfony_dependency_injection::extension::{CONFIGURATION_INTERFACE, Extension};
+use php2rs_rustfony_dependency_injection::{ClassMetadata, ClassRegistry};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
-use symfony_dependency_injection::class_metadata::{MethodMetadata, ParameterMetadata};
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::exception::ErrorKind;
-use symfony_dependency_injection::extension::{CONFIGURATION_INTERFACE, Extension};
-use symfony_dependency_injection::{ClassMetadata, ClassRegistry};
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\Extension\\";
 

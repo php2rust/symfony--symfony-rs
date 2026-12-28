@@ -12,7 +12,7 @@ mod remove_secrets_loader_without_vault_pass_test;
 mod report_missing_dependencies_pass_test;
 mod test_state_pass_test;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 
 /// `new Reference($id)` as a value.

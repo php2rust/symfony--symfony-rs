@@ -14,21 +14,21 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     AbstractArgument, BoundArgument, INSTANCEOF_BINDING, IteratorArgument, ServiceLocatorArgument,
     TaggedClassMapArgument,
 };
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowireRequiredMethodsPass, CompilerPassInterface, DefinitionErrorExceptionPass,
     ResolveBindingsPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
 
@@ -371,7 +371,10 @@ fn testScalarSetterAttribute() {
     let expected = php_array![php_array!["setDefaultLocale", php_array!["fr"]]];
     let actual = definition.method_calls();
     assert!(
-        php_value::compare::loose_equals(&Value::Array(expected), &Value::Array(actual.clone())),
+        php2rs_compatibility_tools::value::compare::loose_equals(
+            &Value::Array(expected),
+            &Value::Array(actual.clone())
+        ),
         "{actual:?}"
     );
 }

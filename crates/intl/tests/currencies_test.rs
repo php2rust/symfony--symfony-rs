@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use symfony_intl::{Currencies, Error, Validity};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_rustfony_intl::{Currencies, Error, Validity};
 
 use crate::resource_bundle_test_case::{
     assert_missing, entries, for_each_locale, json, keys, list, locale_aliases, map, set_up,
@@ -70,7 +70,8 @@ fn testGetNames() {
         let sorted_names: Vec<(String, String)> =
             keys(&names).into_iter().zip(values(&names)).collect();
         let mut names = sorted_names.clone();
-        let collator = php_intl::Collator::new(display_locale).expect("a collator");
+        let collator =
+            php2rs_compatibility_tools::intl::Collator::new(display_locale).expect("a collator");
         collator.asort(&mut names).expect("sorted");
         assert_eq!(sorted_names, names, "{display_locale}");
         Ok(())
@@ -80,7 +81,7 @@ fn testGetNames() {
 #[test]
 fn testGetNamesDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     assert_eq!(
         json(&Currencies::get_names(Some("de_AT")).expect("names")),
         json(&Currencies::get_names(None).expect("names"))
@@ -121,7 +122,7 @@ fn testGetName() {
 #[test]
 fn testGetNameDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     let expected = Currencies::get_names(Some("de_AT")).expect("names");
     for (currency, name) in keys(&expected).into_iter().zip(values(&expected)) {
         assert_eq!(name, Currencies::get_name(&currency, None).expect("name"));

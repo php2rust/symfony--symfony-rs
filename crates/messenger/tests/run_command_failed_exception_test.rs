@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
-use symfony_console::command::command::FAILURE;
-use symfony_messenger::exception::Throwable;
-use symfony_messenger::run_command::{
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_messenger::exception::Throwable;
+use php2rs_rustfony_messenger::run_command::{
     FailedWith, RunCommandContext, RunCommandFailedException, RunCommandMessage,
 };
+use symfony_console::command::command::FAILURE;
 
 /// `createException($inner)`.
 fn create_exception(inner: Throwable) -> RunCommandFailedException {

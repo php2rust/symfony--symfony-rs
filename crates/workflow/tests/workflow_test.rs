@@ -2,19 +2,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::event::{EnteredEvent, GuardEvent, TransitionEvent, workflow_event};
+use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
+use php2rs_rustfony_workflow::workflow_interface::same_workflow;
+use php2rs_rustfony_workflow::{
+    Arc as WfArc, Class, Definition, InitialPlaces, Marking, TransitionBlocker, Workflow,
+    WorkflowEvents, WorkflowInterface,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventObject, Listener, Throwable,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_workflow::event::{EnteredEvent, GuardEvent, TransitionEvent, workflow_event};
-use symfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
-use symfony_workflow::workflow_interface::same_workflow;
-use symfony_workflow::{
-    Arc as WfArc, Class, Definition, InitialPlaces, Marking, TransitionBlocker, Workflow,
-    WorkflowEvents, WorkflowInterface,
-};
 
 use crate::fixtures::{Subject, places_array};
 use crate::workflow_builder::{
@@ -632,7 +632,7 @@ fn with_events_to_dispatch(
     dispatcher: &Arc<EventDispatcherMock>,
     name: &str,
     events_to_dispatch: &[&str],
-) -> symfony_workflow::Result<Arc<Workflow>> {
+) -> php2rs_rustfony_workflow::Result<Arc<Workflow>> {
     Workflow::new(
         Arc::new(create_complex_workflow_definition()),
         Some(store()),
@@ -989,7 +989,7 @@ fn testMarkingStateOnApplyWithEventDispatcher() {
     workflow.apply(&subject.object(), "t", none()).unwrap();
 }
 
-fn names(transitions: &[Arc<symfony_workflow::Transition>]) -> Vec<&str> {
+fn names(transitions: &[Arc<php2rs_rustfony_workflow::Transition>]) -> Vec<&str> {
     transitions.iter().map(|t| t.get_name()).collect()
 }
 
@@ -1076,27 +1076,27 @@ fn testWithArcAndWeight() {
         Vec::<String>::new(),
         vec![
             Arc::new(
-                symfony_workflow::Transition::new(
+                php2rs_rustfony_workflow::Transition::new(
                     "start",
                     ["init"],
                     [
                         WfArc::new("prepare_leg", 4).unwrap().into(),
                         "prepare_top".into(),
                         "stopwatch_running".into(),
-                    ] as [symfony_workflow::ArcArg; 3],
+                    ] as [php2rs_rustfony_workflow::ArcArg; 3],
                 )
                 .unwrap(),
             ),
             transition("build_leg", ["prepare_leg"], ["leg_created"]),
             transition("build_top", ["prepare_top"], ["top_created"]),
             Arc::new(
-                symfony_workflow::Transition::new(
+                php2rs_rustfony_workflow::Transition::new(
                     "join",
                     [
                         WfArc::new("leg_created", 4).unwrap().into(),
                         "top_created".into(),
                         "stopwatch_running".into(),
-                    ] as [symfony_workflow::ArcArg; 3],
+                    ] as [php2rs_rustfony_workflow::ArcArg; 3],
                     ["finished"],
                 )
                 .unwrap(),

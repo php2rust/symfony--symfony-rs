@@ -4,16 +4,18 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::Value;
-use php_value::serialize::serialize;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_rustfony_scheduler::generator::MessageContext;
+use php2rs_rustfony_scheduler::messenger::ScheduledStamp;
+use php2rs_rustfony_scheduler::trigger::{
+    CallbackTrigger, PeriodicalTrigger, SerializedTrigger, Trigger,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{Stamp, stamp_as};
 use symfony_messenger::transport::serialization::classes::unserialize;
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface as _};
-use symfony_scheduler::generator::MessageContext;
-use symfony_scheduler::messenger::ScheduledStamp;
-use symfony_scheduler::trigger::{CallbackTrigger, PeriodicalTrigger, SerializedTrigger, Trigger};
 
 use crate::support::{date, std_class};
 
@@ -99,7 +101,7 @@ fn testPayloadsWrittenBeforeTheTriggerWasDescribed() {
     payload.push(b'}');
 
     // the scheduler declares its classes when it makes a stamp or a transport
-    symfony_scheduler::messenger::register_classes();
+    php2rs_rustfony_scheduler::messenger::register_classes();
     let read = context_of(&payload);
 
     assert_eq!(PeriodicalTrigger::CLASS, read.trigger.class());

@@ -18,8 +18,8 @@
 //!
 //! Upstream: symfony/framework-bundle Command/BuildDebugContainerTrait.php
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::config_cache::{ConfigCache, ConfigCacheInterface};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveEnvPlaceholdersPass};

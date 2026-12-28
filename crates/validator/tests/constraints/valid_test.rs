@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ValidTest.php
 
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::valid::Valid;
 
 use crate::common::{attached_data, load_attributes, my_group, property_constraint};
 

@@ -4,10 +4,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_bluesky_notifier::{BlueskyOptions, BlueskyTransport};
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_bluesky_notifier::{BlueskyOptions, BlueskyTransport};
 use symfony_clock::{MockClock, SharedClock, TimeZoneInput};
 use symfony_mime::part::File;
 use symfony_notifier::message::{ChatMessage, SharedMessage};
@@ -54,7 +54,7 @@ fn json(body: &str) -> Returned {
 
 /// `json_decode($json, true)`.
 fn decode(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 /// `$this->parseFacets($input, $httpClient)`: the private method, called
@@ -440,7 +440,11 @@ impl FixtureGif {
             std::env::temp_dir().join(format!("bluesky-notifier-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fixtures.gif");
-        std::fs::write(&path, php_value::base64::decode(FIXTURE_GIF.as_bytes())).unwrap();
+        std::fs::write(
+            &path,
+            php2rs_compatibility_tools::value::base64::decode(FIXTURE_GIF.as_bytes()),
+        )
+        .unwrap();
         Self(path)
     }
 

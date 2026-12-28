@@ -1,10 +1,12 @@
 //! Upstream: symfony/messenger Tests/Transport/InMemory/InMemoryTransportFactoryTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{TransportMessageIdStamp, TrustStamp, stamp};
-use symfony_messenger::transport::in_memory::{InMemoryTransport, InMemoryTransportFactory};
-use symfony_messenger::transport::{TransportFactoryInterface, transport_is};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{TransportMessageIdStamp, TrustStamp, stamp};
+use php2rs_rustfony_messenger::transport::in_memory::{
+    InMemoryTransport, InMemoryTransportFactory,
+};
+use php2rs_rustfony_messenger::transport::{TransportFactoryInterface, transport_is};
 
 use crate::support::{StubSerializer, dummy_message, envelope_lists_equal, envelopes_equal};
 

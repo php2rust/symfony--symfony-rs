@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_rate_limiter::LockError;
 
 use crate::exception::{PhpClass, PhpException, Throwable, instance_of, to_thrown};

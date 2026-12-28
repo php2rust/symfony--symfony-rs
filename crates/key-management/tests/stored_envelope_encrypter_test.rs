@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use symfony_key_management::envelope_format::EnvelopeFormat;
-use symfony_key_management::exception::{DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, LOGIC};
-use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
-use symfony_key_management::{
+use php2rs_rustfony_key_management::envelope_format::EnvelopeFormat;
+use php2rs_rustfony_key_management::exception::{DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, LOGIC};
+use php2rs_rustfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
+use php2rs_rustfony_key_management::{
     DataKey, DataKeyStoreInterface, EncrypterInterface as _, Envelope,
     EnvelopeDecrypterInterface as _, EnvelopeEncrypter, EnvelopeEncrypterInterface as _,
     RewrappableDataKeyStoreInterface as _, StoredEnvelopeEncrypter,

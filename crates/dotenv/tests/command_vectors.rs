@@ -11,7 +11,10 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dotenv::command::debug_command::DebugCommand;
+use php2rs_rustfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
+use php2rs_rustfony_dotenv::{Dotenv, Globals};
 use serde_json::Value as Json;
 use symfony_console::ConsoleError;
 use symfony_console::application::Application;
@@ -19,9 +22,6 @@ use symfony_console::env::putenv;
 use symfony_console::helper::formatter_helper::FormatterHelper;
 use symfony_console::helper::helper_set::HelperSet;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_dotenv::command::debug_command::DebugCommand;
-use symfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
-use symfony_dotenv::{Dotenv, Globals};
 
 const RECORDED_ROOT: &str = "/tmp/dotenv-cases";
 
@@ -48,7 +48,7 @@ fn set_up(name: &str, files: &Json) -> std::io::Result<String> {
 }
 
 #[expect(clippy::needless_pass_by_value, reason = "a map_err() callback")]
-fn dotenv_error(e: symfony_dotenv::Error) -> ConsoleError {
+fn dotenv_error(e: php2rs_rustfony_dotenv::Error) -> ConsoleError {
     ConsoleError::Other {
         class: e.class().to_owned(),
         message: String::from_utf8_lossy(&e.message()).into_owned(),

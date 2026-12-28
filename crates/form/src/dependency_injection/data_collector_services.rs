@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::{Arc, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_http_kernel::profiler::collector::{Collector, collector};
 use symfony_http_kernel::profiler::services::{

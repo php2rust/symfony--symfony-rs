@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/scheduler Tests/DependencyInjection/RegisterProviderTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_scheduler::dependency_injection::AddScheduleMessengerPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind};
-use symfony_scheduler::dependency_injection::AddScheduleMessengerPass;
 
 const SOME_SCHEDULE_PROVIDER: &str =
     "Symfony\\Component\\Scheduler\\Tests\\Fixtures\\SomeScheduleProvider";

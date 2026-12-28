@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dom-crawler Field/InputFormField.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::dom::DomNode;
 use crate::error::Error;

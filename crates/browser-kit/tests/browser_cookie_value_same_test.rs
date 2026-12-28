@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/browser-kit Tests/Test/Constraint/BrowserCookieValueSameTest.php
 
-use symfony_browser_kit::Error;
-use symfony_browser_kit::test::constraint::{BrowserCookieValueSame, Constraint};
+use php2rs_rustfony_browser_kit::Error;
+use php2rs_rustfony_browser_kit::test::constraint::{BrowserCookieValueSame, Constraint};
 
 use crate::browser_has_cookie_test::get_browser;
 

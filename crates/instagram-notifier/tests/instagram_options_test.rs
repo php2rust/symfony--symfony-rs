@@ -1,7 +1,7 @@
 //! Upstream: symfony/instagram-notifier Tests/InstagramOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_instagram_notifier::InstagramOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_instagram_notifier::InstagramOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

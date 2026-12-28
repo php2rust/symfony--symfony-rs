@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Action/Input/TextInput.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::action::input::abstract_input::input_array;
 use crate::action::input::{AbstractInput, InputInterface};

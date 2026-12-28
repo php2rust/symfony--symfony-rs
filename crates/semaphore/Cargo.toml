@@ -1,10 +1,17 @@
 [package]
-name = "symfony-semaphore"
-version = "0.1.0"
+name = "php2rs-rustfony-semaphore"
+# This crate's own version, then the version of symfony/semaphore it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/semaphore component"
+description = "Unofficial Rust port of the symfony/semaphore component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "semaphore"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,11 +22,11 @@ path = "tests/main.rs"
 
 [dependencies]
 # The bundle.
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # `random_bytes()` and `random_int()` (PLAN.md decision 15).
 getrandom = "0.4.3"
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # RedisStore: Predis' client, one of the connections it takes.
 predis = { workspace = true, optional = true }
 # RedisStore: the error type of symfony/cache's clients.
@@ -30,12 +37,12 @@ sha1 = { version = "0.11.0", optional = true }
 # RedisStore: symfony/cache's Redis connections (`\Redis`, `\RedisArray`,
 # `\RedisCluster`), made by AbstractAdapter::createConnection() as
 # upstream's StoreFactory makes them.
-symfony-cache = { path = "../cache", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", optional = true }
 # LockStore: a semaphore made of the locks of a symfony/lock LockFactory.
-symfony-lock = { path = "../lock", optional = true }
+symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock", optional = true }
 # SemaphoreKeyNormalizer (symfony/serializer is in upstream's require-dev
 # only).
-symfony-serializer = { path = "../serializer", optional = true }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", optional = true }
 
 [features]
 # SemaphoreBundle (src/bundle) and the services' constructors.
@@ -57,12 +64,12 @@ serializer = ["dep:symfony-serializer"]
 predis = { workspace = true }
 rstest = "0.26.1"
 # The bundle tests.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-cache = { path = "../cache", features = ["redis"] }
-symfony-lock = { path = "../lock" }
-symfony-semaphore = { path = ".", features = ["dependency-injection", "lock", "redis", "serializer"] }
-symfony-serializer = { path = "../serializer" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache", features = ["redis"] }
+symfony-lock = { package = "php2rs-rustfony-lock", path = "../lock" }
+symfony-semaphore = { package = "php2rs-rustfony-semaphore", path = ".", features = ["dependency-injection", "lock", "redis", "serializer"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
 
 [lints]
 workspace = true

@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::access_decision::{
     AccessDecision, add_nested_votes, is_deciding, pop_decision, push_decision,
@@ -279,7 +279,7 @@ impl AuthorizationCheckerObject {
     }
 }
 
-impl php_value::PhpObject for AuthorizationCheckerObject {
+impl php2rs_compatibility_tools::value::PhpObject for AuthorizationCheckerObject {
     fn class(&self) -> &str {
         &self.class
     }

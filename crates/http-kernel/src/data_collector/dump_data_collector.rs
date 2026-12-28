@@ -30,9 +30,9 @@ use std::fmt;
 use std::panic::Location;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::object::GenericObject;
-use php_value::stream::{Resource, stream_get_contents, temp_stream};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::stream::{Resource, stream_get_contents, temp_stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_http_foundation::php::{OutputCall, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -431,7 +431,9 @@ impl DumpDataCollector {
         let mut context = data.get_context().clone();
         let label = match context.remove(&Key::from("label")) {
             Some(Value::Null) | None => PhpString::default(),
-            Some(label) => php_value::ops::to_string(&label).unwrap_or_default(),
+            Some(label) => {
+                php2rs_compatibility_tools::value::ops::to_string(&label).unwrap_or_default()
+            }
         };
         let data = data.with_context(context);
 
@@ -607,10 +609,9 @@ impl DumpDataCollector {
 
     /// `serialize($collector)`.
     pub fn serialize_string(&self) -> PhpString {
-        php_value::serialize::serialize(&Value::new_object(GenericObject::new(
-            CLASS,
-            self.serialize(),
-        )))
+        php2rs_compatibility_tools::value::serialize::serialize(&Value::new_object(
+            GenericObject::new(CLASS, self.serialize()),
+        ))
     }
 
     /// `getDumpsCount()`.
@@ -967,7 +968,11 @@ impl ProfiledCollector for DumpDataCollector {
         name: &str,
         arguments: &[Value],
     ) -> Option<Result<Value, Thrown>> {
-        let int = |i: usize| arguments.get(i).map_or(-1, php_value::ops::to_int);
+        let int = |i: usize| {
+            arguments
+                .get(i)
+                .map_or(-1, php2rs_compatibility_tools::value::ops::to_int)
+        };
         match name.to_ascii_lowercase().as_str() {
             "getdumpscount" => Some(Ok(Value::Int(self.get_dumps_count()))),
             "getdumps" => {

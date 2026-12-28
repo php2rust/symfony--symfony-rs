@@ -15,28 +15,28 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::FileLocator;
-use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::attribute::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::RewindableGenerator;
+use php2rs_rustfony_dependency_injection::attribute::{
     AUTOCONFIGURE_RESOURCE_TAG, AUTOCONFIGURE_TAG, AUTOWIRE, AUTOWIRE_CALLABLE, AUTOWIRE_CLASS_MAP,
     AUTOWIRE_ITERATOR, AUTOWIRE_LOCATOR, AUTOWIRE_METHOD_OF,
 };
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, RegisterAutoconfigureAttributesPass, ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::loader::YamlFileLoader;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::call_method;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::loader::YamlFileLoader;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_object::call_method;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Reference, Result,
     ServiceObject, service_locator,
 };
+use symfony_config::FileLocator;
+use symfony_config::loader::LoaderInterface;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const AS_CALLABLE: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsCallable";
@@ -482,7 +482,7 @@ fn add_autowire_callables(r: &mut ClassRegistry) {
 fn container_counting(instantiations: &Arc<AtomicUsize>) -> ContainerBuilder {
     let mut r = ClassRegistry::new();
     service_locator::register_classes(&mut r);
-    symfony_dependency_injection::closure::register_classes(&mut r);
+    php2rs_rustfony_dependency_injection::closure::register_classes(&mut r);
     add_callable_classes(&mut r, "", AUTOCONFIGURE_TAG);
     add_callable_classes(&mut r, "Resource", AUTOCONFIGURE_RESOURCE_TAG);
     add_closure_classes(&mut r);

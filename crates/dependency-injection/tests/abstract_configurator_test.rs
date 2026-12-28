@@ -8,12 +8,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::loader::configurator::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::loader::configurator::{
     InlineServiceConfigurator, NamedClosure, ReferenceConfigurator, process_value,
     set_value_pre_processor,
 };
-use symfony_dependency_injection::{Definition, ErrorKind, Reference};
+use php2rs_rustfony_dependency_injection::{Definition, ErrorKind, Reference};
 
 #[test]
 fn testInlineServiceIsNotAllowedWithoutAllowServices() {

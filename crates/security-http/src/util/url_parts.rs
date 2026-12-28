@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
-use php_value::url::{http_build_query, urldecode};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::{http_build_query, urldecode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// The array `getLogoutForm()`, `generateImpersonationForm()` and
 /// `generateExitForm()` give: the action and the hidden fields of a form.

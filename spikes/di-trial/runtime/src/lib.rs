@@ -17,7 +17,7 @@ use std::fmt;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
 
-pub use php_value::{Key, PhpString, Value};
+pub use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 /// A built service, type-erased (what `$container->get()` returns).
 pub type Service = Arc<dyn ServiceObject>;

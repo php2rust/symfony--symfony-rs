@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
 };

@@ -22,11 +22,11 @@ use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use php_value::array::Key;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::RewindableGenerator;
 
 /// `Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerAggregate`.
@@ -108,11 +108,11 @@ fn string_of(value: &Value) -> String {
 }
 
 fn is_dir(path: &str) -> bool {
-    php_value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_dir())
+    php2rs_compatibility_tools::value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_dir())
 }
 
 fn is_file(path: &str) -> bool {
-    php_value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_file())
+    php2rs_compatibility_tools::value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_file())
 }
 
 impl CacheWarmerAggregate {
@@ -199,14 +199,16 @@ impl CacheWarmerAggregate {
             };
             for item in values(&warmed)? {
                 let item = string_of(&item);
-                let in_cache = item
-                    .as_bytes()
-                    .starts_with(&php_value::path::dirname(cache_dir.as_bytes()));
+                let in_cache =
+                    item.as_bytes()
+                        .starts_with(&php2rs_compatibility_tools::value::path::dirname(
+                            cache_dir.as_bytes(),
+                        ));
                 let in_build = build_dir.is_some_and(|b| {
                     !b.is_empty()
-                        && item
-                            .as_bytes()
-                            .starts_with(&php_value::path::dirname(b.as_bytes()))
+                        && item.as_bytes().starts_with(
+                            &php2rs_compatibility_tools::value::path::dirname(b.as_bytes()),
+                        )
                 });
                 if is_dir(&item) || (in_cache && !is_file(&item)) || (in_build && !is_file(&item)) {
                     return Err(thrown(
@@ -248,7 +250,8 @@ impl CacheWarmerAggregate {
         if path.is_empty() {
             return Err(thrown("ValueError", "Path cannot be empty"));
         }
-        let Some(file_path) = php_value::path::to_path(path.as_bytes()) else {
+        let Some(file_path) = php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+        else {
             return Ok(());
         };
         // fopen($path, 'c+'): a failure is a warning and nothing written.

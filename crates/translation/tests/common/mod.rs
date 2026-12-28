@@ -2,9 +2,9 @@
 //!
 //! Upstream: none
 #![allow(dead_code)]
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value};
-use symfony_translation::{Class, LoaderInterface, MessageCatalogue};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::{Class, LoaderInterface, MessageCatalogue};
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 pub fn messages(pairs: &[(&str, &str)]) -> PhpArray {
     let mut a = PhpArray::new();
@@ -70,7 +70,10 @@ pub fn assert_file_resource(catalogue: &MessageCatalogue, resource: &[u8]) {
 }
 
 /// The class of a loader's error.
-pub fn load_error(loader: &dyn LoaderInterface, resource: &[u8]) -> symfony_translation::Error {
+pub fn load_error(
+    loader: &dyn LoaderInterface,
+    resource: &[u8],
+) -> php2rs_rustfony_translation::Error {
     match loader.load(resource, b"en", b"domain1") {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,
@@ -81,14 +84,14 @@ pub fn load_error(loader: &dyn LoaderInterface, resource: &[u8]) -> symfony_tran
 /// `en` during the test.
 pub struct DefaultLocale {
     previous: String,
-    _lock: php2rust_test_support::GlobalLock,
+    _lock: php2rs_compatibility_tools::test_support::GlobalLock,
 }
 
 impl DefaultLocale {
     pub fn en() -> Self {
-        let lock = php2rust_test_support::global_lock("intl-default-locale");
-        let previous = php_intl::Locale::get_default();
-        php_intl::Locale::set_default("en");
+        let lock = php2rs_compatibility_tools::test_support::global_lock("intl-default-locale");
+        let previous = php2rs_compatibility_tools::intl::Locale::get_default();
+        php2rs_compatibility_tools::intl::Locale::set_default("en");
         Self {
             previous,
             _lock: lock,
@@ -98,7 +101,7 @@ impl DefaultLocale {
 
 impl Drop for DefaultLocale {
     fn drop(&mut self) {
-        php_intl::Locale::set_default(&self.previous);
+        php2rs_compatibility_tools::intl::Locale::set_default(&self.previous);
     }
 }
 
@@ -119,7 +122,7 @@ impl TmpDir {
     }
 
     pub fn bytes(&self) -> Vec<u8> {
-        php_value::path::from_path(&self.0)
+        php2rs_compatibility_tools::value::path::from_path(&self.0)
     }
 }
 
@@ -136,7 +139,7 @@ pub fn resource_file(contents: &[u8]) -> (TmpDir, Vec<u8>) {
     std::fs::create_dir_all(&dir.0).expect("mkdir()");
     let file = dir.0.join("resource");
     std::fs::write(&file, contents).expect("file_put_contents()");
-    let name = php_value::path::from_path(&file);
+    let name = php2rs_compatibility_tools::value::path::from_path(&file);
     (dir, name)
 }
 

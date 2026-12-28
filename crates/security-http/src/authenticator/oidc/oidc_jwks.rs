@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 use symfony_security_core::Error;
@@ -46,9 +46,12 @@ fn max_age(header: &[u8]) -> Option<i64> {
 
 /// `strtotime($date)`; `None` for PHP's `false`.
 fn strtotime(date: &[u8]) -> Option<i64> {
-    php_value::dateparse::strtotime(date, php_value::clock::time())
-        .ok()
-        .flatten()
+    php2rs_compatibility_tools::value::dateparse::strtotime(
+        date,
+        php2rs_compatibility_tools::value::clock::time(),
+    )
+    .ok()
+    .flatten()
 }
 
 /// `OidcJwks::fromResponse($response, $enforceKeyUsageVerification,
@@ -85,14 +88,16 @@ pub fn from_response(
         ));
     }
 
-    let document = php_value::json::decode_assoc(payload.as_bytes(), 512, false).map_err(|e| {
-        let e = Error::php("JsonException", e.to_string());
-        authentication(format!(
-            "The OIDC provider JWKS could not be fetched: invalid JSON: {}",
-            e.message
-        ))
-        .with_previous(e)
-    })?;
+    let document =
+        php2rs_compatibility_tools::value::json::decode_assoc(payload.as_bytes(), 512, false)
+            .map_err(|e| {
+                let e = Error::php("JsonException", e.to_string());
+                authentication(format!(
+                    "The OIDC provider JWKS could not be fetched: invalid JSON: {}",
+                    e.message
+                ))
+                .with_previous(e)
+            })?;
 
     // a "keys" member that is not a list of JWK objects yields no usable key
     let keys: Vec<Value> = match &document {
@@ -133,7 +138,9 @@ pub fn from_response(
 
     // what remains of the freshness lifetime once the current age of the
     // response is subtracted, see RFC 9111, section 4.2.3
-    let age = first("age").map_or(0, |age| php_value::ops::to_int(&Value::string(age)));
+    let age = first("age").map_or(0, |age| {
+        php2rs_compatibility_tools::value::ops::to_int(&Value::string(age))
+    });
     let current_age = date.map_or(0, |date| now.saturating_sub(date)).max(age);
     let ttl = lifetime
         .map(|lifetime| lifetime.saturating_sub(current_age))

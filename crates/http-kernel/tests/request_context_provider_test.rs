@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Dumper/ContextProvider/RequestContextProviderTest.php
 
-use php_value::{Handle, Key, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpString, Value};
+use php2rs_rustfony_http_kernel::request_context_provider::RequestContextProvider;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestStack;
-use symfony_http_kernel::request_context_provider::RequestContextProvider;
 use symfony_var_dumper::Data;
 use symfony_var_dumper::dumper::context_provider::ContextProviderInterface as _;
 

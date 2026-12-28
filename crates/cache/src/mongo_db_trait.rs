@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::url::{parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::url::{parse_url, rawurldecode};
 use psr_cache::Throwable;
 use symfony_php_mongodb::{
     Bson, BulkWrite, ClientInterface, Collection, CollectionInterface, DatabaseInterface, Document,
@@ -393,7 +393,7 @@ impl MongoDb {
         let filter = if namespace.is_empty() {
             Document::new()
         } else {
-            let pattern = php_pcre::preg_quote(namespace, None);
+            let pattern = php2rs_compatibility_tools::regex::preg_quote(namespace, None);
             Document::new().with(
                 "_id",
                 Bson::Regex(

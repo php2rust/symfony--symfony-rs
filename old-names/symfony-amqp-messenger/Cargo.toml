@@ -1,0 +1,17 @@
+[package]
+name = "symfony-amqp-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-amqp-messenger; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-amqp-messenger/dependency-injection"]
+console = ["php2rs-rustfony-amqp-messenger/console"]
+
+[dependencies]
+php2rs-rustfony-amqp-messenger = { path = "../../crates/amqp-messenger" }
+
+[lints]
+workspace = true

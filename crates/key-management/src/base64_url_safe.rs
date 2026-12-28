@@ -11,7 +11,7 @@
 
 /// `Base64UrlSafe::encode($bytes)`.
 pub fn encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
         .trim_end_matches('=')
         .replace('+', "-")
         .replace('/', "_")
@@ -27,5 +27,5 @@ pub fn decode(value: &[u8]) -> Option<Vec<u8>> {
             other => *other,
         })
         .collect();
-    php_value::base64::decode_strict(&standard)
+    php2rs_compatibility_tools::value::base64::decode_strict(&standard)
 }

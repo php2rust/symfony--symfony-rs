@@ -4,9 +4,9 @@
 
 use std::time::{Duration, Instant};
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::choice_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::choice_type;
 
 use super::base_type_test_case as base;
 

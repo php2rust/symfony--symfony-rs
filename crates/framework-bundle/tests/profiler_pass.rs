@@ -11,15 +11,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::{
+    ProfilerPass, TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveChildDefinitionsPass, ResolveInstanceofConditionalsPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind, InvalidBehavior};
-use symfony_framework_bundle::dependency_injection::compiler::{
-    ProfilerPass, TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE,
-};
 
 const DATA_COLLECTOR_INTERFACE: &str =
     "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollectorInterface";

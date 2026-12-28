@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Existence.php Constraints/Required.php Constraints/Optional.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::ConstraintRef;
 use crate::constraint::{ConstraintBase, constraints_eq};

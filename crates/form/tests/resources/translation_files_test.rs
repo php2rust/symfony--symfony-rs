@@ -7,9 +7,9 @@
 
 use std::path::PathBuf;
 
-use php_dom::{Document, LoadOptions, load_xml};
-use php_pcre::Pcre;
-use symfony_form::translations::{CATALOGUES, DOMAIN};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, load_xml};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_rustfony_form::translations::{CATALOGUES, DOMAIN};
 use symfony_translation::XliffUtils;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

@@ -16,8 +16,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::class_metadata::{
     ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, current_class_registry,

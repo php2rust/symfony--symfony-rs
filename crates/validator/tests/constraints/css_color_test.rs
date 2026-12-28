@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CssColorTest.php
 
-use symfony_validator::constraints::Names;
-use symfony_validator::constraints::css_color::{CssColor, CssColorOptions};
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::constraints::Names;
+use php2rs_rustfony_validator::constraints::css_color::{CssColor, CssColorOptions};
+use php2rs_rustfony_validator::exception::Error;
 
 #[test]
 fn testMissingPatternDoctrineStyle() -> Result<(), Error> {

@@ -1,6 +1,6 @@
 # Symfony DI emitter
 
-Private workspace crate (`symfony-di-emitter`): the build-time emitter that
+Private workspace crate (`php2rs-rustfony-di-emitter`): the build-time emitter that
 turns a compiled Symfony service graph into a Rust container, for
 `build.rs`. It is the part of PLAN.md's M3 that replaces `PhpDumper`, and
 it ports no PHP file. It grew from the November 24 DI trial's compiler
@@ -8,7 +8,7 @@ it ports no PHP file. It grew from the November 24 DI trial's compiler
 MIT. Unofficial, not affiliated with or endorsed by Symfony.
 
 ```rust,ignore
-use symfony_di_emitter::{compile, Config, DumperParameters, Graph};
+use php2rs_rustfony_di_emitter::{compile, Config, DumperParameters, Graph};
 
 // container: a compiled symfony_dependency_injection::ContainerBuilder
 let graph = Graph::from_container_builder(&container, &DumperParameters::from_seed(b"app"))?;
@@ -19,7 +19,7 @@ std::fs::write(out_dir.join("container.rs"), output.code)?;
 ## Inputs
 
 - `Graph::from_container_builder(&ContainerBuilder, &DumperParameters)`
-  reads a **compiled** `ContainerBuilder` of `symfony-dependency-injection`
+  reads a **compiled** `ContainerBuilder` of `php2rs-rustfony-dependency-injection`
   directly: definitions, aliases, the parameter bag and the argument
   objects. This is the M3 path: loaders and compiler passes run in Rust.
 - `Graph::from_xml(&[u8], &DumperParameters)` reads `XmlDumper`'s file of a

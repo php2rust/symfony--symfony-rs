@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_form::callable::Callable;
 use symfony_form::extension::core::types::{choice_type, form_type, text_type};
 use symfony_form::form_builder_interface::BuilderChild;
@@ -139,8 +139,8 @@ fn set_up() -> Fixture {
         choice_type::CLASS,
         php_array![
             "choices" => php_array![
-                php_value::object::StdClass::object(php_array!["value" => "yes", "label" => "parametrized.%yes%"]),
-                php_value::object::StdClass::object(php_array!["value" => "no", "label" => "parametrized.%no%"]),
+                php2rs_compatibility_tools::value::object::StdClass::object(php_array!["value" => "yes", "label" => "parametrized.%yes%"]),
+                php2rs_compatibility_tools::value::object::StdClass::object(php_array!["value" => "no", "label" => "parametrized.%no%"]),
             ],
             "choice_value" => "value",
             "choice_label" => "label",

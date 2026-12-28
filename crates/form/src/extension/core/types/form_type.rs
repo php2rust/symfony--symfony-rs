@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_property_access::PropertyPath;
 
@@ -96,7 +96,7 @@ fn callable_option(options: &PhpArray, name: &str) -> Option<Callable> {
 /// The form a callable's first argument holds.
 fn form_argument(arguments: &[Value]) -> Result<FormRef, Error> {
     arguments.first().and_then(form_of).ok_or_else(|| {
-        Error::php(php_value::Thrown::new(
+        Error::php(php2rs_compatibility_tools::value::Thrown::new(
             "TypeError",
             "The closure expects a Symfony\\Component\\Form\\FormInterface.",
             0,

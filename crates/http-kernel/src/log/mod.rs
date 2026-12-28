@@ -15,8 +15,8 @@ use std::sync::Arc;
 pub use debug_logger_interface::DebugLoggerInterface;
 pub use logger::Logger;
 use logger::Output;
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::ContextValue;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
@@ -62,7 +62,9 @@ pub fn debug_logger_of(value: &Value) -> Option<Arc<dyn DebugLoggerInterface>> {
 fn shell_verbosity() -> i64 {
     symfony_console::env::env("SHELL_VERBOSITY")
         .or_else(|| symfony_console::env::server("SHELL_VERBOSITY"))
-        .map_or(0, |v| php_value::ops::to_int(&Value::from(v.as_str())))
+        .map_or(0, |v| {
+            php2rs_compatibility_tools::value::ops::to_int(&Value::from(v.as_str()))
+        })
 }
 
 fn argument(arguments: &PhpArray, position: i64, name: &str) -> Value {

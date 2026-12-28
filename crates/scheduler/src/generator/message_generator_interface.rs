@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use super::message_context::MessageContext;
 use crate::exception::Result;

@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{Class, ConfigurationInterface, Error};
 use symfony_deprecation_contracts::trigger_deprecation;
@@ -440,7 +440,7 @@ fn check_check_paths(firewall: Value, abstract_factory_keys: &[String]) -> Resul
         let mut regex = b"#".to_vec();
         regex.extend_from_slice(pattern.as_bytes());
         regex.push(b'#');
-        let matched = php_pcre::Pcre::new(&regex)
+        let matched = php2rs_compatibility_tools::regex::Pcre::new(&regex)
             .ok()
             .and_then(|r| r.is_match(check_path.as_bytes()).ok())
             .unwrap_or(false);

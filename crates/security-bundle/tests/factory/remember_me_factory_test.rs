@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
+    AuthenticatorFactoryInterface, RememberMeFactory,
+};
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
-use symfony_security_bundle::dependency_injection::security::factory::{
-    AuthenticatorFactoryInterface, RememberMeFactory,
-};
 
 use super::process_config;
 

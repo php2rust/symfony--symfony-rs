@@ -7,14 +7,16 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{Binding, ClassInfo, MethodInfo, PropertyStore};
-use php_value::{Object, PhpArray, PhpObject, Value};
-use symfony_type_info::class_table;
-use symfony_validator::constraints::choice::{
+use php2rs_compatibility_tools::value::reflection::{
+    Binding, ClassInfo, MethodInfo, PropertyStore,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_validator::constraints::choice::{
     self, Choice, ChoiceCallback, ChoiceOptions, ChoiceValidator,
 };
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use symfony_type_info::class_table;
 
 const NAMESPACE: &str = "Symfony\\Component\\Validator\\Tests\\Constraints";
 

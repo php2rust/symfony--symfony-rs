@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::TypeResolverInterface;
 

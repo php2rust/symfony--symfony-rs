@@ -8,12 +8,12 @@ endorsed by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::middleware::HandleMessageMiddleware;
-use symfony_messenger::stamp::HandledStamp;
-use symfony_messenger::{MessageBus, MessageBusInterface};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::middleware::HandleMessageMiddleware;
+use php2rs_rustfony_messenger::stamp::HandledStamp;
+use php2rs_rustfony_messenger::{MessageBus, MessageBusInterface};
 
 let locator = HandlersLocator::new(vec![(
     "stdClass".to_owned(),
@@ -61,7 +61,7 @@ assert_eq!(&Value::from("done"), handled.get_result());
 | Stamps: `DelayStamp` (`delayFor()` in UTC, `delayUntil()`, rounding to milliseconds), `RedeliveryStamp`, `HandledStamp`, `TransportNamesStamp`, ... | `Stamp/*.php` | DelayStampTest, RedeliveryStampTest, HandledStampTest, TransportNamesStampTest, SerializerStampTest, ValidationStampTest, SentToFailureTransportStampTest |
 | `RedispatchMessage`: the message (or its envelope), the transport names, `__toString()` | `Message/RedispatchMessage.php` | symfony/scheduler's SchedulerTransportTest |
 | Feature `dependency-injection`, `services::transport`: the container constructors of `TransportFactory` (factories tried in order, the transport made on first use), `SyncTransportFactory`, `InMemoryTransportFactory`, `RoutableMessageBus`, `PhpSerializer`, `Serializer`; `DeduplicateMiddleware` (feature `lock`) and `RunCommandMessage` (feature `console`) as PHP objects | `Resources/config/messenger.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest |
-| `MessengerBundle`, its `Resources/config/*.php` and `RemoveMissingDependenciesPass`: the buses and their middleware, the transports with their serializers, retry and failure settings, the routing, the listeners and the commands | `MessengerBundle.php`, `DependencyInjection/RemoveMissingDependenciesPass.php` | MessengerBundleTest, MessengerBundleExtensionTest, ConfigurationTest, RemoveMissingDependenciesPassTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `MessengerBundle`, its `Resources/config/*.php` and `RemoveMissingDependenciesPass`: the buses and their middleware, the transports with their serializers, retry and failure settings, the routing, the listeners and the commands | `MessengerBundle.php`, `DependencyInjection/RemoveMissingDependenciesPass.php` | MessengerBundleTest, MessengerBundleExtensionTest, ConfigurationTest, RemoveMissingDependenciesPassTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 | New in 8.2: `SigningSerializer::signAll()` and `forMessageTypes()`, several keys (the first one signs), `Sign-Headers` with the list of signed headers, `TrustStamp` and the "unverified" mark, `acceptUnverified` for failure transports | `Transport/Serialization/SigningSerializer.php`, `Stamp/TrustStamp.php` | SigningSerializerTest, TrustStampTest, FailureIntegrationTest |
 | `InteropSerializer` (bodies of other applications for one message class, identity stamps as their headers), `ClaimCheckSerializer` (large bodies in a PSR-6 pool), `StampHeaderMapperInterface` with `IdentityStampHeaderMapper`, `MessageStampNormalizer` | `Transport/Serialization/*.php`, `Normalizer/MessageStampNormalizer.php` | InteropSerializerTest, InteropSerializerIntegrationTest, ClaimCheckSerializerTest, IdentityStampHeaderMapperTest, MessageStampNormalizerTest |
 | Message identity: `MessageIdStamp`, `CorrelationStamp`, `CausationStamp`, `PropagatedStampInterface`, `FlowContextMiddleware` (the context is kept per thread) | `Stamp/*.php`, `Middleware/FlowContextMiddleware.php` | FlowContextMiddlewareTest, MessageIdStampTest, CorrelationStampTest, CausationStampTest |

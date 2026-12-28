@@ -9,12 +9,14 @@
 //!
 //! Upstream: symfony/mime Tests/MessageTest.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_rustfony_clock::test::ClockSensitiveTrait;
-use symfony_mime::header::{Header, HeaderBody, Headers, MailboxListHeader, UnstructuredHeader};
-use symfony_mime::message::Message;
-use symfony_mime::part::{Part, TextPart};
-use symfony_mime::{Address, Group};
+use php2rs_rustfony_mime::header::{
+    Header, HeaderBody, Headers, MailboxListHeader, UnstructuredHeader,
+};
+use php2rs_rustfony_mime::message::Message;
+use php2rs_rustfony_mime::part::{Part, TextPart};
+use php2rs_rustfony_mime::{Address, Group};
 
 use crate::common::assert_matches_format;
 
@@ -27,7 +29,7 @@ fn from(addresses: &[&str]) -> Message {
     message
 }
 
-fn is_logic_exception(error: &symfony_mime::Error) -> bool {
+fn is_logic_exception(error: &php2rs_rustfony_mime::Error) -> bool {
     error.is_a("LogicException")
 }
 

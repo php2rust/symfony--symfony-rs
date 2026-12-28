@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::csrf_token::CsrfToken;
 use crate::csrf_token_manager_interface::{CsrfTokenManagerInterface, CsrfTokenManagerRef};

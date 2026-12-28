@@ -12,8 +12,8 @@ use std::any::Any;
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::stateful_trigger_interface::StatefulTriggerInterface;
 use crate::exception::Result;

@@ -16,16 +16,16 @@ mod remember_me_token_provider_doctrine_schema_listener_test;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
+    IsSameDatabaseChecker, SchemaConfigurable, SchemaConfigurator,
+};
 use php2rust_doctrine_dbal::schema::{Column, Schema, Sequence, Table};
 use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager};
 use php2rust_doctrine_event_manager::EventManager;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::tools::event::GenerateSchemaEventArgs;
-use symfony_doctrine_bridge::schema_listener::{
-    IsSameDatabaseChecker, SchemaConfigurable, SchemaConfigurator,
-};
 
 use crate::doctrine_test_helper::create_test_configuration;
 

@@ -35,19 +35,19 @@ pub struct MessengerBus(pub Arc<dyn symfony_messenger::MessageBusInterface>);
 pub struct MessageObject(pub SharedMessage);
 
 #[cfg(feature = "messenger")]
-impl php_value::PhpObject for MessageObject {
+impl php2rs_compatibility_tools::value::PhpObject for MessageObject {
     fn class(&self) -> &str {
         self.0.class()
     }
 
-    fn properties(&self) -> php_value::PhpArray {
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
         self.0.properties()
     }
 }
 
 /// The notifier message a bus object carries, if it is one.
 #[cfg(feature = "messenger")]
-pub fn message_of(object: &php_value::Object) -> Option<SharedMessage> {
+pub fn message_of(object: &php2rs_compatibility_tools::value::Object) -> Option<SharedMessage> {
     object
         .downcast_ref::<MessageObject>()
         .map(|message| message.0.clone())

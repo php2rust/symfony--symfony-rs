@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use php_value::clock::time;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_php_mongodb::{
     Bson, BulkWrite, ClientInterface, Document, Manager, MongoException, WriteConcern,
 };
@@ -131,7 +131,8 @@ impl MongoDbSessionHandler {
             data_field: string_option(options, "data_field", "data"),
             time_field: string_option(options, "time_field", "time"),
             expiry_field: string_option(options, "expiry_field", "expires_at"),
-            ttl: option(options, "ttl").map(|ttl| Ttl::Seconds(php_value::numeric::int_cast(ttl))),
+            ttl: option(options, "ttl")
+                .map(|ttl| Ttl::Seconds(php2rs_compatibility_tools::value::numeric::int_cast(ttl))),
             existing_session: ExistingSession::default(),
         })
     }

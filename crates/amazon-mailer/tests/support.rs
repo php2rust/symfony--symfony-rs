@@ -5,7 +5,7 @@
 use async_aws_core::configuration::Configuration;
 use async_aws_core::credentials::NullProvider;
 use async_aws_ses::SesClient;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -102,5 +102,8 @@ pub fn hello_email() -> Email {
 /// `base64_decode($value)` of a JSON string.
 pub fn base64_decoded(value: &Value) -> String {
     let text = symfony_mailer::test::api::string_of(value);
-    String::from_utf8_lossy(&php_value::base64::decode(text.as_bytes())).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::base64::decode(
+        text.as_bytes(),
+    ))
+    .into_owned()
 }

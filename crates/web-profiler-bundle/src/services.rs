@@ -16,7 +16,7 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::logger_object::logger_of;
@@ -312,7 +312,7 @@ fn construct_html_dumper(arguments: &PhpArray) -> Value {
     let charset = argument(arguments, 1, "charset");
     let settings = DumperSettings {
         charset: (!charset.is_null()).then(|| string(&charset)),
-        flags: php_value::ops::to_int(&argument(arguments, 2, "flags")),
+        flags: php2rs_compatibility_tools::value::ops::to_int(&argument(arguments, 2, "flags")),
         ..DumperSettings::default()
     };
     ServiceObject::with_methods(
@@ -652,7 +652,7 @@ fn construct_toolbar_listener(arguments: &PhpArray) -> Result<Value> {
         mode: if mode.is_null() {
             defaults.mode
         } else {
-            php_value::ops::to_int(&mode)
+            php2rs_compatibility_tools::value::ops::to_int(&mode)
         },
         url_generator: (!router.is_null()).then(|| url_generator(router)),
         excluded_ajax_paths: if paths.is_null() {

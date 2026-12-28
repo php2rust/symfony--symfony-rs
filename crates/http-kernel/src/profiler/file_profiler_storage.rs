@@ -22,11 +22,11 @@ use std::sync::Arc;
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::value::new_object;
-use php_value::{Key, PhpArray, PhpString, Value, clock, numeric, path};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock, numeric, path};
 
 use super::collector::{Collector, ProfiledCollector, collector};
 use super::csv::{fputcsv, str_getcsv};

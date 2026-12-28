@@ -5,13 +5,13 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_http_kernel::dependency_injection::FragmentRendererPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference};
-use symfony_http_kernel::dependency_injection::FragmentRendererPass;
 
 const FRAGMENT_RENDERER_INTERFACE: &str =
     "Symfony\\Component\\HttpKernel\\Fragment\\FragmentRendererInterface";

@@ -10,7 +10,17 @@ use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::Duration;
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authentication::{
+    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
+    AuthenticationUtils, AuthenticatorInterface, DefaultAuthenticationFailureHandler,
+    DefaultAuthenticationSuccessHandler,
+};
+use php2rs_rustfony_security_http::authenticator::{
+    FormLoginAuthenticator, abstract_login_form_authenticator,
+};
+use php2rs_rustfony_security_http::entry_point::AuthenticationEntryPointInterface;
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -23,16 +33,6 @@ use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::NullToken;
 use symfony_security_core::exception::Class;
-use symfony_security_http::authentication::{
-    AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
-    AuthenticationUtils, AuthenticatorInterface, DefaultAuthenticationFailureHandler,
-    DefaultAuthenticationSuccessHandler,
-};
-use symfony_security_http::authenticator::{
-    FormLoginAuthenticator, abstract_login_form_authenticator,
-};
-use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
-use symfony_security_http::http_utils::HttpUtils;
 
 use crate::common::{StubFailureHandler, StubSuccessHandler, kernel};
 use crate::exception_listener_test::{Arguments, create_exception_listener};

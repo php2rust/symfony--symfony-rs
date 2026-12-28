@@ -4,7 +4,7 @@
 //! body, in a format (`json` by default), and each class of stamps as an
 //! `X-Message-Stamp-<class>` header. The serializer reads the classes of
 //! the message and of the stamps with reflection: a message's class is
-//! described by its [`ClassInfo`](php_value::reflection::ClassInfo) (a
+//! described by its [`ClassInfo`](php2rs_compatibility_tools::value::reflection::ClassInfo) (a
 //! [`ClassModel`](super::class_model::ClassModel) for one that the
 //! serializer creates), and messenger's stamps by
 //! [`stamp_models`](super::stamp_models).
@@ -18,8 +18,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
-use php_value::reflection::{MethodInfo, Visibility};
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, Visibility};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::xml_encoder::{self, XmlEncoder};
 use symfony_serializer::normalizer::{
@@ -695,7 +697,7 @@ fn is_subclass_of(class: &str, parent: &str) -> std::result::Result<bool, Throwa
 
 /// `(int) $e->getCode()`.
 fn int_code(throwable: &Throwable) -> i64 {
-    php_value::ops::to_int(&throwable.code())
+    php2rs_compatibility_tools::value::ops::to_int(&throwable.code())
 }
 
 /// `MessageDecodingFailedException::wrap($encodedEnvelope, $message, $code, $previous)`.

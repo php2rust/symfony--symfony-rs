@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/amazon-mailer Tests/Transport/SesHttpAsyncAwsTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_amazon_mailer::transport::SesHttpAsyncAwsTransport;
 use rstest::rstest;
-use symfony_amazon_mailer::transport::SesHttpAsyncAwsTransport;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::test::api::{at, callback_client, get, json_body, string_of};

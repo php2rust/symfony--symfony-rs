@@ -14,7 +14,11 @@ use std::sync::{Arc, MutexGuard};
 use std::thread::sleep;
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    AddCommand, Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis,
+    RedisClient, RedisReceivedStamp, RedisReceiver, RedisResult, RedisTransport,
+};
 use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{BatchSendFailedException, downcast};
@@ -23,10 +27,6 @@ use symfony_messenger::transport::CloseableTransportInterface;
 use symfony_messenger::transport::receiver::{ListableReceiverInterface, ReceiverInterface};
 use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
-use symfony_redis_messenger::transport::{
-    AddCommand, Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis,
-    RedisClient, RedisReceivedStamp, RedisReceiver, RedisResult, RedisTransport,
-};
 
 use crate::support::{
     DUMMY_MESSAGE, assert_object_equals, dummy, dummy_headers, json_encode, map, redis_exception,
@@ -890,7 +890,9 @@ fn testJsonError() {
     )
     .unwrap();
     let result = connection.add(
-        &Value::String(php_value::PhpString::from(b"\xB1\x31".to_vec())),
+        &Value::String(php2rs_compatibility_tools::value::PhpString::from(
+            b"\xB1\x31".to_vec(),
+        )),
         &no_headers(),
         0,
     );
@@ -1074,7 +1076,9 @@ fn testItConsumesEntriesAddedWithThePhpSerializerOfTheExtension() {
             Value::from("messages"),
             Value::from("*"),
             Value::from("message"),
-            Value::String(php_value::serialize::serialize(&Value::from(json.as_str()))),
+            Value::String(php2rs_compatibility_tools::value::serialize::serialize(
+                &Value::from(json.as_str()),
+            )),
         ],
     );
 
@@ -1283,7 +1287,8 @@ fn testSendBatch() {
 
     assert_eq!(1, delayed.len());
     let json = string_of(delayed.first().expect("a delayed message").1);
-    let Ok(Value::Array(delayed)) = php_value::json::decode_assoc(json.as_bytes(), 512, false)
+    let Ok(Value::Array(delayed)) =
+        php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
     else {
         panic!("a JSON object")
     };

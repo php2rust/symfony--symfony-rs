@@ -12,10 +12,10 @@ use std::any::Any;
 use std::sync::Arc;
 
 use definition::SIGN_URL;
-use php_date::object::date_of;
-use php_value::date_interval::DateInterval;
-use php_value::url::parse_url;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
 use symfony_http_foundation::url_helper::UrlHelper;

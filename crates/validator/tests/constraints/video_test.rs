@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/VideoTest.php
 
-use php_value::numeric::Number;
-use symfony_validator::constraints::video::Video;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_rustfony_validator::constraints::video::Video;
 
 #[test]
 fn testAttributes() {

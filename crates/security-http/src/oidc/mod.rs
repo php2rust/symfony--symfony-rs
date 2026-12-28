@@ -21,7 +21,9 @@ pub use oidc_logout_token::OidcLogoutToken;
 
 /// `$clock?->now()->getTimestamp() ?? time()`.
 pub(crate) fn now(clock: Option<&Arc<dyn PsrClockInterface>>) -> i64 {
-    clock.map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp())
+    clock.map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+        clock.now().get_timestamp()
+    })
 }
 
 /// `new AuthenticationException($message)`.
@@ -64,15 +66,21 @@ pub(crate) fn random_bytes(length: usize) -> Result<Vec<u8>, Error> {
 
 /// `bin2hex($bytes)`.
 pub(crate) fn bin2hex(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(&php_value::url::bin2hex(bytes)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::bin2hex(bytes)).into_owned()
 }
 
 /// `$url.(str_contains($url, '?') ? '&' : '?').http_build_query($params, '',
 /// '&', PHP_QUERY_RFC3986)`.
-pub(crate) fn with_query(url: &str, params: &php_value::PhpArray) -> String {
-    let query =
-        php_value::url::http_build_query_with(params, b"&", php_value::url::QueryEncoding::Rfc3986)
-            .unwrap_or_default();
+pub(crate) fn with_query(
+    url: &str,
+    params: &php2rs_compatibility_tools::value::PhpArray,
+) -> String {
+    let query = php2rs_compatibility_tools::value::url::http_build_query_with(
+        params,
+        b"&",
+        php2rs_compatibility_tools::value::url::QueryEncoding::Rfc3986,
+    )
+    .unwrap_or_default();
     format!(
         "{url}{}{}",
         if url.contains('?') { '&' } else { '?' },

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/scheduler Trigger/ExcludeTimeOfDayTrigger.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 
 use super::abstract_decorated_trigger::continue_inner;
 use super::periodical_trigger::date_error;

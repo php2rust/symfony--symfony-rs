@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/browser-kit Tests/CookieJarTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, php_array};
-use symfony_browser_kit::{Cookie, CookieJar, Expires, Response};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_browser_kit::{Cookie, CookieJar, Expires, Response};
 
 use crate::{assert_equals, assert_same, keys};
 
@@ -63,7 +63,7 @@ fn testSetGet() {
     cookie_jar.set(cookie_with_expires(
         "foo",
         "bar",
-        php_value::clock::time() - 86400,
+        php2rs_compatibility_tools::value::clock::time() - 86400,
     ));
     assert_eq!(
         cookie_jar.get("foo", "/", None),
@@ -199,7 +199,7 @@ fn testUpdateFromEmptySetCookie() {
 
 #[test]
 fn testUpdateFromSetCookieWithMultipleCookies() {
-    let timestamp = php_value::clock::time() + 3600;
+    let timestamp = php2rs_compatibility_tools::value::clock::time() + 3600;
     let date = DateTimeImmutable::create_from_timestamp(timestamp)
         .unwrap()
         .format("D, d M Y H:i:s \\G\\M\\T");
@@ -254,7 +254,7 @@ fn testAllValues() {
         cookie_jar.set(cookie_with_expires(
             "foo_expired",
             "foo",
-            php_value::clock::time() - 86400,
+            php2rs_compatibility_tools::value::clock::time() - 86400,
         ));
         cookie_jar.set(cookie("foo_path", "foo", None, "/foo", "", false));
         cookie_jar.set(cookie(

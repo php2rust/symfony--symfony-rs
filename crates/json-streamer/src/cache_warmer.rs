@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_type_info::Type;
 

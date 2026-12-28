@@ -5,19 +5,19 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::reflection::Visibility;
-use php_value::{PhpArray, Value};
-use symfony_bundle_test::VarDir;
-use symfony_cache::ArrayAdapter;
-use symfony_cache::php_array_adapter::PhpArrayAdapter;
-use symfony_property_info::cache_warmer::PropertyInfoCacheWarmer;
-use symfony_property_info::extractor::php_doc_extractor::PhpDocExtractor;
-use symfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
-use symfony_property_info::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::Visibility;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_property_info::cache_warmer::PropertyInfoCacheWarmer;
+use php2rs_rustfony_property_info::extractor::php_doc_extractor::PhpDocExtractor;
+use php2rs_rustfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
+use php2rs_rustfony_property_info::{
     Context, PropertyAccessExtractor as _, PropertyInfoCacheExtractor, PropertyInfoExtractor,
     PropertyListExtractor as _, PropertyNameExtractor as _, PropertyTypeExtractor as _,
 };
+use symfony_bundle_test::VarDir;
+use symfony_cache::ArrayAdapter;
+use symfony_cache::php_array_adapter::PhpArrayAdapter;
 use symfony_type_info::class_table;
 
 use crate::common::{declare_fixtures, fixture};

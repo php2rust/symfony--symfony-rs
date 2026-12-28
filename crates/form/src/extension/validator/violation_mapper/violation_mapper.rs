@@ -9,7 +9,7 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_property_access::property_path_builder::{PathArg, PropertyPathBuilder};
 use symfony_translation::translatable_message::TranslatableMessage;

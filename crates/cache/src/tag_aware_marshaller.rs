@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 
 use crate::marshaller::{DefaultMarshaller, Marshalled, MarshallerInterface};

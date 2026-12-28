@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, php_array};
 use symfony_dependency_injection::config::container_parameters_resource::ContainerParametersResource;
 use symfony_routing::exception::{Class, Error};
 use symfony_routing::route::Route;

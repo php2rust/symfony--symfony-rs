@@ -1,16 +1,16 @@
 //! Port of Symfony\Bundle\FrameworkBundle\Console\Descriptor\JsonDescriptor.php:
 //! the `json` format. The data is built as PHP arrays and written with
-//! `json_encode()` (`php_value::json`), so keys, order and escapes are
+//! `json_encode()` (`php2rs_compatibility_tools::value::json`), so keys, order and escapes are
 //! PHP's.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/framework-bundle Console/Descriptor/JsonDescriptor.php
 
-use php_value::array::Key;
-use php_value::json::{self, EncodeFailure, JSON_PRETTY_PRINT};
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JSON_PRETTY_PRINT};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::{
     AbstractArgument, Argument, EnvClosureArgument, LazyProxyArgument, ServiceClosureArgument,

@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_postal_mailer::transport::{PostalApiTransport, PostalTransportFactory};
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_http_client::MockHttpClient;
@@ -13,7 +14,6 @@ use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER,
 };
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
-use symfony_postal_mailer::transport::{PostalApiTransport, PostalTransportFactory};
 
 struct PostalTransportFactoryTest;
 

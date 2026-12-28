@@ -7,7 +7,7 @@
 use common::TestResult;
 use common::cache::set_up;
 use common::fs::unlink;
-use symfony_config::{
+use php2rs_rustfony_config::{
     ConfigCacheFactory, ConfigCacheFactoryInterface, ConfigCacheInterface,
     ResourceCheckerConfigCacheFactory,
 };

@@ -16,7 +16,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_kernel::controller_reference::ControllerReference;
 use symfony_http_kernel::exception::{Throwable, class_of, message_of};
 use symfony_http_kernel::fragment::{FragmentHandler, FragmentUri, FragmentUriGeneratorInterface};

@@ -4,7 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_web_link::event_listener::add_link_header_listener::AddLinkHeaderListener;
+use php2rs_rustfony_web_link::{GenericLinkProvider, Link};
 use symfony_event_dispatcher::{EventSubscriber, Subscription};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
@@ -14,8 +16,6 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_web_link::event_listener::add_link_header_listener::AddLinkHeaderListener;
-use symfony_web_link::{GenericLinkProvider, Link};
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;

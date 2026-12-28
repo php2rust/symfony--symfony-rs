@@ -4,12 +4,12 @@
 
 #![allow(non_snake_case, reason = "the test names are PHPUnit's")]
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_path::FunctionReturnType;
+use php2rs_rustfony_json_path::bundle::json_path_pass::{JsonPathPass, case_value};
+use php2rs_rustfony_json_path::bundle::services::JSON_PATH_CRAWLER;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
-use symfony_json_path::FunctionReturnType;
-use symfony_json_path::bundle::json_path_pass::{JsonPathPass, case_value};
-use symfony_json_path::bundle::services::JSON_PATH_CRAWLER;
 
 /// Argument 1 of the crawler after the pass, with a function service
 /// `upper` that has the tag `json_path.function` with `tag`.

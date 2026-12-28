@@ -1,12 +1,12 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Section/SectionTest.php
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_microsoft_teams_notifier::action::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::{
     ActionCard, ActionInterface, HttpPostAction, InvokeAddInCommandAction, OpenUriAction,
 };
-use symfony_microsoft_teams_notifier::section::field::{Activity, Fact, Image};
-use symfony_microsoft_teams_notifier::section::{Section, SectionInterface};
+use php2rs_rustfony_microsoft_teams_notifier::section::field::{Activity, Fact, Image};
+use php2rs_rustfony_microsoft_teams_notifier::section::{Section, SectionInterface};
+use rstest::rstest;
 
 use crate::{assert_count, assert_same, entry, json};
 

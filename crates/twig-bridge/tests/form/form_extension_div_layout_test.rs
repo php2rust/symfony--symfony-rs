@@ -13,7 +13,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_form::choice_list::view::ChoiceView;
 use symfony_form::form_view::{FormView, FormViewRef, view_object};
 use symfony_twig_bridge::extension::form_extension::{twig_is_root_form, twig_is_selected_choice};
@@ -93,7 +93,7 @@ fn testIsChoiceSelected() {
         let choice = ChoiceView::new(
             choice,
             string,
-            Value::from(php_value::PhpString::from(label)),
+            Value::from(php2rs_compatibility_tools::value::PhpString::from(label)),
             PhpArray::new(),
             PhpArray::new(),
         )

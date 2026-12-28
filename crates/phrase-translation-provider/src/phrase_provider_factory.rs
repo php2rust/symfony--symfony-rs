@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::CacheItemPoolInterface;
 use psr_log::LoggerInterface;
 use symfony_http_client::HttpClientInterface;

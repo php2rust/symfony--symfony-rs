@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use crate::data_model::read::{Node, Property};

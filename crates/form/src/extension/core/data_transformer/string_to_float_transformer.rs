@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/StringToFloatTransformer.php
 
-use php_value::Value;
-use php_value::numeric::{float_to_string, is_numeric, string_to_float};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::{float_to_string, is_numeric, string_to_float};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/json-path Tests/JsonPathTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_path::{JsonCrawler, JsonCrawlerInterface, JsonPath};
 use rstest::rstest;
-use symfony_json_path::{JsonCrawler, JsonCrawlerInterface, JsonPath};
 
 fn list(values: impl IntoIterator<Item = Value>) -> Vec<Value> {
     values.into_iter().collect()
@@ -125,7 +125,7 @@ fn test_escaped_key(#[case] key: &str, #[case] expected_path: &str) {
 
     let mut document = PhpArray::new();
     document.insert(key, Value::from("value"));
-    let json = php_value::json::encode(&Value::Array(document), 0, 512)
+    let json = php2rs_compatibility_tools::value::json::encode(&Value::Array(document), 0, 512)
         .unwrap()
         .json
         .unwrap();

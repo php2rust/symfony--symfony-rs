@@ -21,7 +21,6 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_stopwatch::Stopwatch;
 use symfony_stopwatch::php::Number;
@@ -128,9 +127,10 @@ impl SignalableCommandInterface for TracedSignals {
                 .cloned()
                 .unwrap_or(Value::Int(0))
         };
-        let times = php_value::ops::to_int(&field("handled")) + 1;
+        let times = php2rs_compatibility_tools::value::ops::to_int(&field("handled")) + 1;
         let duration = add(&field("duration"), event.get_duration());
-        let memory = php_value::ops::to_int(&field("memory")).max(event.get_memory() >> 20);
+        let memory = php2rs_compatibility_tools::value::ops::to_int(&field("memory"))
+            .max(event.get_memory() >> 20);
         trace.handled_signals.insert(
             key,
             Value::Array(php_array![
@@ -147,7 +147,9 @@ impl SignalableCommandInterface for TracedSignals {
 fn add(total: &Value, number: Number) -> Value {
     match (total, number) {
         (Value::Int(total), Number::Int(number)) => Value::Int(total + number),
-        (total, number) => Value::Float(php_value::ops::to_float(total) + number.as_f64()),
+        (total, number) => {
+            Value::Float(php2rs_compatibility_tools::value::ops::to_float(total) + number.as_f64())
+        }
     }
 }
 
@@ -161,7 +163,7 @@ fn number_string(number: Number) -> String {
         Number::Int(i) => Value::Int(i),
         Number::Float(f) => Value::Float(f),
     };
-    php_value::ops::to_string(&value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(&value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )

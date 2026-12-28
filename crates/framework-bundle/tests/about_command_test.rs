@@ -13,7 +13,11 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::sync::{Arc, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::command::about_command::AboutCommand;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_config::loader::LoaderInterface;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -22,10 +26,6 @@ use symfony_dependency_injection::kernel::{
     BundleClasses, BundleInterface, KernelInterface as _, SERVICES_BUNDLE, ServicesBundle,
 };
 use symfony_dependency_injection::loader::SharedContainer;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::command::about_command::AboutCommand;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelInterface, KernelSubclass};
 
 use crate::form_validation_recorded::{classes, install};

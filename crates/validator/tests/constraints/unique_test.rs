@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/UniqueTest.php
 
-use symfony_validator::constraints::unique::{Unique, ValueNormalizer};
+use php2rs_rustfony_validator::constraints::unique::{Unique, ValueNormalizer};
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

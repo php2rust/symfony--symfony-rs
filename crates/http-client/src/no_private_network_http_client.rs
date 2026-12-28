@@ -16,10 +16,10 @@ use std::collections::HashMap;
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_FLAG_IPV4, FILTER_FLAG_IPV6, FILTER_FLAG_NO_PRIV_RANGE, FILTER_FLAG_NO_RES_RANGE,
 };
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::ip_utils::{self, PRIVATE_SUBNETS};
 
 use crate::callback::{self, Callback};
@@ -123,7 +123,9 @@ fn check_ip(ip: &[u8], subnets: &[&str]) -> Result<bool> {
 fn resolved(options: &PhpArray, host: &[u8]) -> Option<Vec<u8>> {
     match get(options, "resolve") {
         Value::Array(resolve) => resolve
-            .get(&Key::from(php_value::PhpString::from(host)))
+            .get(&Key::from(
+                php2rs_compatibility_tools::value::PhpString::from(host),
+            ))
             .filter(|ip| !ip.is_null())
             .map(|ip| ip.to_php_string().unwrap_or_default().as_bytes().to_vec()),
         _ => None,
@@ -136,7 +138,10 @@ fn set_resolved(options: &mut PhpArray, host: &[u8], ip: &[u8]) {
         Value::Array(resolve) => resolve,
         _ => PhpArray::new(),
     };
-    resolve.insert(php_value::PhpString::from(host), Value::String(ip.into()));
+    resolve.insert(
+        php2rs_compatibility_tools::value::PhpString::from(host),
+        Value::String(ip.into()),
+    );
     options.insert("resolve", Value::Array(resolve));
 }
 

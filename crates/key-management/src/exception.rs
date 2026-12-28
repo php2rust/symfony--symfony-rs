@@ -9,8 +9,8 @@
 //!
 //! Upstream: symfony/key-management Exception/ExceptionInterface.php Exception/DataKeyNotFoundException.php Exception/DecryptionFailedException.php Exception/InvalidArgumentException.php Exception/KeyNotFoundException.php Exception/LogicException.php Exception/RuntimeException.php Exception/UnsupportedOperationException.php Exception/UnsupportedSchemeException.php
 
-use php_value::url::bin2hex;
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::dsn::Dsn;
 

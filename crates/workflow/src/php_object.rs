@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::marking::Marking;
 use crate::transition::Transition;
@@ -51,10 +51,12 @@ fn arcs(arcs: &[crate::arc::Arc]) -> Value {
         let mut properties = PhpArray::new();
         properties.insert("place", Value::from(arc.place.as_str()));
         properties.insert("weight", Value::Int(arc.weight));
-        Value::new_object(php_value::object::GenericObject::new(
-            crate::arc::Arc::CLASS,
-            properties,
-        ))
+        Value::new_object(
+            php2rs_compatibility_tools::value::object::GenericObject::new(
+                crate::arc::Arc::CLASS,
+                properties,
+            ),
+        )
     })))
 }
 
@@ -64,14 +66,15 @@ pub fn transition_of(value: &Value) -> Option<Arc<Transition>> {
     let Value::Object(object) = value else {
         return None;
     };
-    let any: Arc<dyn std::any::Any + Send + Sync> = php_value::Object::clone(object);
+    let any: Arc<dyn std::any::Any + Send + Sync> =
+        php2rs_compatibility_tools::value::Object::clone(object);
     any.downcast::<Transition>().ok()
 }
 
 /// A transition as a value (the same `Arc`).
 #[must_use]
 pub fn transition_value(transition: &Arc<Transition>) -> Value {
-    Value::Object(Arc::clone(transition) as php_value::Object)
+    Value::Object(Arc::clone(transition) as php2rs_compatibility_tools::value::Object)
 }
 
 impl PhpObject for Transition {

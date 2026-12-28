@@ -9,7 +9,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key as ArrayKey, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key as ArrayKey, PhpArray, PhpObject, Value};
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;

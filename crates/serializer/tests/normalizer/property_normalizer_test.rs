@@ -4,32 +4,32 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::object::StdClass;
-use php_value::reflection::{ClassInfo, Visibility, engine};
-use php_value::{Key, Object, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::mapping::ClassDiscriminatorFromClassMetadata;
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::name_converter::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility, engine};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::ClassDiscriminatorFromClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
 };
-use symfony_serializer::normalizer::abstract_object_normalizer::{
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::{
     DEEP_OBJECT_TO_POPULATE, DISABLE_TYPE_ENFORCEMENT,
 };
-use symfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY;
-use symfony_serializer::normalizer::property_normalizer::{
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::FORMAT_KEY;
+use php2rs_rustfony_serializer::normalizer::property_normalizer::{
     NORMALIZE_PRIVATE, NORMALIZE_PROTECTED, NORMALIZE_PUBLIC, NORMALIZE_VISIBILITY,
 };
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, COLLECT_DENORMALIZATION_ERRORS, DateTimeNormalizer, DenormalizerInterface,
     NormalizerInterface, PropertyNormalizer, PropertyNormalizerArgs,
 };
-use symfony_serializer::php::attribute::ClassAttributes;
-use symfony_serializer::{Component, Error, Link, SerializerAwareInterface};
+use php2rs_rustfony_serializer::php::attribute::ClassAttributes;
+use php2rs_rustfony_serializer::{Component, Error, Link, SerializerAwareInterface};
+use rstest::rstest;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared::{self, assert_equals};
 use crate::normalizer::features::{
@@ -344,7 +344,7 @@ fn testDenormalizeWithVirtualDiscriminatorProperty() {
 /// $untypedValue = 'hello'; }` at line 254.
 fn array_object_subclass() -> String {
     let name = declared::anonymous(FILE, 254);
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name)
             .property(declared::declared_property(
                 &name,
@@ -975,7 +975,7 @@ fn testDenormalizeShouldIgnoreStaticProperty() {
     assert_equals(declared::value(&local("PropertyDummy"), &[]), &obj);
     // `PropertyDummy::$outOfScope`: the runtime keeps no static values
     // apart from the declared default, which nothing may have changed.
-    let info = symfony_serializer::php::class_info(&local("PropertyDummy")).unwrap();
+    let info = php2rs_rustfony_serializer::php::class_info(&local("PropertyDummy")).unwrap();
     let out_of_scope = info.get_property("outOfScope").unwrap();
     assert!(out_of_scope.is_static());
     assert_eq!(
@@ -1004,7 +1004,9 @@ fn testUnableToNormalizeObjectAttribute() {
 #[test]
 fn testNoTraversableSupport() {
     let normalizer = normalizer();
-    let array_object = Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()));
+    let array_object = Value::new_object(
+        php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+    );
     assert!(!supports_normalization(&normalizer, &array_object));
 }
 
@@ -1244,7 +1246,7 @@ fn testDenormalizeNestedDiscriminatorMapWithAllowExtraAttributesFalse() {
     assert_eq!(Value::from("BAZ"), read(&obj, "baz"));
 }
 
-fn typed_serializer() -> Arc<symfony_serializer::Serializer> {
+fn typed_serializer() -> Arc<php2rs_rustfony_serializer::Serializer> {
     serializer(vec![property(PropertyNormalizerArgs {
         property_type_extractor: Some(phpdoc_reflection_extractor()),
         ..PropertyNormalizerArgs::default()

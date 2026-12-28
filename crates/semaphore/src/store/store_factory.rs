@@ -61,8 +61,8 @@ impl StoreFactory {
         if redis {
             #[cfg(feature = "redis")]
             {
-                let mut options = php_value::PhpArray::new();
-                options.insert("lazy", php_value::Value::Bool(true));
+                let mut options = php2rs_compatibility_tools::value::PhpArray::new();
+                options.insert("lazy", php2rs_compatibility_tools::value::Value::Bool(true));
                 let connection = symfony_cache::redis_trait::create_connection(dsn, &options)
                     .map_err(|e| {
                         let thrown = symfony_cache::marshaller::PhpException::of(&*e);

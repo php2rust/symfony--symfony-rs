@@ -13,8 +13,8 @@
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use curl::easy::Easy;
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use crate::response::curl_response::{HandlerState, curl_getinfo};
 
@@ -96,7 +96,7 @@ impl PhpObject for CurlHandleObject {
 #[cfg(feature = "var-dumper")]
 pub fn install_var_dumper_caster() {
     symfony_var_dumper::caster::curl_caster::set_curl_getinfo(Some(std::sync::Arc::new(
-        |handle: &php_value::Object| {
+        |handle: &php2rs_compatibility_tools::value::Object| {
             handle
                 .downcast_ref::<CurlHandleObject>()
                 .map(CurlHandleObject::curl_getinfo)

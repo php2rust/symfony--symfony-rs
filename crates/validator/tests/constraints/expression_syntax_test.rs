@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ExpressionSyntaxTest.php
 
-use symfony_validator::constraint::Constraint;
-use symfony_validator::constraints::expression_syntax::{
+use php2rs_rustfony_validator::constraint::Constraint;
+use php2rs_rustfony_validator::constraints::expression_syntax::{
     ExpressionSyntax, ExpressionSyntaxOptions,
 };
 

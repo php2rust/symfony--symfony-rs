@@ -3,10 +3,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::serialize::{Classes, Constructor, serialize};
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_lock::Key;
-use symfony_lock::key::CLASS;
+use php2rs_compatibility_tools::value::serialize::{Classes, Constructor, serialize};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::key::CLASS;
 
 use crate::support::{method, time_sensitive};
 
@@ -28,7 +28,7 @@ fn testSerialize() {
 
 #[test]
 fn testLegacyPayloadCanBeUnserialized() {
-    let serialized = php_value::base64::decode_strict(b"TzoyNjoiU3ltZm9ueVxDb21wb25lbnRcTG9ja1xLZXkiOjM6e3M6MzY6IgBTeW1mb255XENvbXBvbmVudFxMb2NrXEtleQByZXNvdXJjZSI7czo2OiJsZWdhY3kiO3M6NDA6IgBTeW1mb255XENvbXBvbmVudFxMb2NrXEtleQBleHBpcmluZ1RpbWUiO047czozMzoiAFN5bWZvbnlcQ29tcG9uZW50XExvY2tcS2V5AHN0YXRlIjthOjA6e319").unwrap();
+    let serialized = php2rs_compatibility_tools::value::base64::decode_strict(b"TzoyNjoiU3ltZm9ueVxDb21wb25lbnRcTG9ja1xLZXkiOjM6e3M6MzY6IgBTeW1mb255XENvbXBvbmVudFxMb2NrXEtleQByZXNvdXJjZSI7czo2OiJsZWdhY3kiO3M6NDA6IgBTeW1mb255XENvbXBvbmVudFxMb2NrXEtleQBleHBpcmluZ1RpbWUiO047czozMzoiAFN5bWZvbnlcQ29tcG9uZW50XExvY2tcS2V5AHN0YXRlIjthOjA6e319").unwrap();
 
     let value = Key::unserialize(&serialized, &Classes::new())
         .unwrap()

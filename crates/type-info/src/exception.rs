@@ -7,7 +7,7 @@
 
 use std::{error, fmt};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// The exceptions of the component (`ExceptionInterface`), plus what
 /// user code threw while a value was inspected.

@@ -7,12 +7,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value, base64};
 use php2rs_async_aws_core::Configuration;
 use php2rs_async_aws_core::credentials::NullProvider;
 use php2rs_async_aws_kms::KmsClient;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_aws_key_management::AwsKms;
 use rstest::rstest;
-use symfony_aws_key_management::AwsKms;
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_key_management::exception::{

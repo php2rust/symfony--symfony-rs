@@ -17,10 +17,14 @@
 
 use std::sync::Arc;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::constants::Registry;
-use php_value::serialize::{self, Classes, Constructor, TryConstructor, Unserializer};
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{
+    self, Classes, Constructor, TryConstructor, Unserializer,
+};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 
 use crate::address::{self, Address};
 use crate::email::Email;
@@ -1336,7 +1340,7 @@ fn date_time_immutable(properties: &PhpArray) -> std::result::Result<Object, Thr
     };
     let zone = DateTimeZone::new(&zone).map_err(|_| invalid())?;
     let date = DateTimeImmutable::new(&date, Some(&zone)).map_err(|_| invalid())?;
-    Ok(php_value::value::new_object(date))
+    Ok(php2rs_compatibility_tools::value::value::new_object(date))
 }
 
 fn classes() -> Classes {
@@ -1350,7 +1354,7 @@ fn classes() -> Classes {
         for class in list_of {
             let name = (*class).to_owned();
             let build: Constructor = Arc::new(move |data| {
-                php_value::value::new_object(State {
+                php2rs_compatibility_tools::value::value::new_object(State {
                     class: name.clone(),
                     data,
                     magic,

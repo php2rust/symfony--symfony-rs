@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/routing CacheWarmer/RouterCacheWarmer.php
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_dependency_injection::{Error, InvalidBehavior};
@@ -111,7 +111,7 @@ impl RouterCacheWarmer {
 
     /// `getSubscribedServices()`.
     pub fn get_subscribed_services() -> PhpArray {
-        php_value::php_array!["router" => "Symfony\\Component\\Routing\\RouterInterface"]
+        php2rs_compatibility_tools::value::php_array!["router" => "Symfony\\Component\\Routing\\RouterInterface"]
     }
 }
 

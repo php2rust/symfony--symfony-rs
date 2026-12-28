@@ -12,7 +12,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::php_doc::{PhpDocNode, PhpDocTagValueNode};
 use phpdoc_parser::lexer::Lexer;

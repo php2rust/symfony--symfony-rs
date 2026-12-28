@@ -5,13 +5,13 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::base64;
-use serde_json::Value as Json;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
-use symfony_validator::mapping::serialization::{
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
+use php2rs_rustfony_validator::mapping::serialization::{
     serialize_class_metadata, unserialize_class_metadata,
 };
+use serde_json::Value as Json;
 
 use crate::class_def::declare_fixtures;
 

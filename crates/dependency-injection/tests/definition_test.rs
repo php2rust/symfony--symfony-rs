@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/DefinitionTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::{
     DecoratedService, Definition, DefinitionError, ErrorKind, InvalidBehavior, Reference,
 };
 

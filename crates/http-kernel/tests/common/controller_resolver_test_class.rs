@@ -21,17 +21,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Handle, PhpArray, Value};
-use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_resolver::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::controller_resolver::{
     AS_CONTROLLER, Class, ClassKind, ClassRegistry, ClosureObject, ControllerResolver, Function,
     Method, ResolvedController, Visibility,
 };
-use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use php2rs_rustfony_http_kernel::exception::{Throwable, instance_of, message_of};
+use psr_log::{Context, LogLevel, LoggerInterface};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 pub const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\Controller";
 pub const BAD_REQUEST: &str = "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException";

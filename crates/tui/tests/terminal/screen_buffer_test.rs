@@ -1,9 +1,9 @@
 //! Upstream: symfony/tui Tests/Terminal/ScreenBufferTest.php
 
+use php2rs_rustfony_tui::ansi::ScreenBufferHtmlRenderer;
+use php2rs_rustfony_tui::terminal::ScreenBuffer;
+use php2rs_rustfony_tui::terminal::screen_buffer::{Cell, Rows};
 use rstest::rstest;
-use symfony_tui::ansi::ScreenBufferHtmlRenderer;
-use symfony_tui::terminal::ScreenBuffer;
-use symfony_tui::terminal::screen_buffer::{Cell, Rows};
 
 use crate::support::{assert_contains, assert_not_contains, position};
 

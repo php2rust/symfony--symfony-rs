@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/json-streamer DependencyInjection/DeprecateValueTransformerTagPass.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 use symfony_deprecation_contracts::trigger_deprecation;

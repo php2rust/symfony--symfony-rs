@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/workflow DependencyInjection/WorkflowServiceRegistrar.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::bundle_support::Classes;
 use symfony_dependency_injection::bundle_support::config::{
     array, get, isset, php_logic, string, strings, truthy, unique_values,

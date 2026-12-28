@@ -9,11 +9,11 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
-use php_value::json::decode_assoc;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_intl::Error;
+use php2rs_rustfony_intl::data::bundle::reader::{BundleEntryReader, BundleReader};
 use serde_json::{Value as Json, json};
-use symfony_intl::Error;
-use symfony_intl::data::bundle::reader::{BundleEntryReader, BundleReader};
 
 const RES_DIR: &str = "/res/dir";
 

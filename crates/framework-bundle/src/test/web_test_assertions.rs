@@ -16,8 +16,8 @@
 
 use std::cell::{Cell, RefCell};
 
-use php_value::Value;
-use php_value::url::rawurldecode;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::url::rawurldecode;
 use symfony_browser_kit::test::constraint::{
     Browser, BrowserCookieValueSame, BrowserHasCookie, BrowserHistoryIsOnFirstPage,
     BrowserHistoryIsOnLastPage,
@@ -175,10 +175,10 @@ pub fn assert_that_for_response(
             let headers = response.headers();
             let exception = headers
                 .get("X-Debug-Exception", None)
-                .filter(|m| php_value::string::truthy(m.as_bytes()));
+                .filter(|m| php2rs_compatibility_tools::value::string::truthy(m.as_bytes()));
             let file = headers
                 .get("X-Debug-Exception-File", None)
-                .filter(|f| php_value::string::truthy(f.as_bytes()));
+                .filter(|f| php2rs_compatibility_tools::value::string::truthy(f.as_bytes()));
             let previous = match (exception, file) {
                 (Some(exception), Some(file)) => {
                     let mut parts = file.as_bytes().splitn(3, |&c| c == b':');
@@ -294,7 +294,9 @@ pub fn assert_response_redirects(
     let mut constraints: Vec<Box<dyn Constraint<Response>>> = vec![Box::new(HttpFoundation(
         response_constraint::ResponseIsRedirected::new(verbose),
     ))];
-    if let Some(location) = expected_location.filter(|l| php_value::string::truthy(l.as_bytes())) {
+    if let Some(location) = expected_location
+        .filter(|l| php2rs_compatibility_tools::value::string::truthy(l.as_bytes()))
+    {
         constraints.push(Box::new(HttpFoundation(
             response_constraint::ResponseHeaderLocationSame::new(get_request()?, location),
         )));
@@ -877,7 +879,9 @@ pub fn assert_checkbox_not_checked(field_name: &str, message: &str) -> Result<()
 }
 
 /// `$node->form()->getValues()` of the form `form_selector` finds.
-fn form_values(form_selector: &str) -> Result<php_value::PhpArray, AssertionError> {
+fn form_values(
+    form_selector: &str,
+) -> Result<php2rs_compatibility_tools::value::PhpArray, AssertionError> {
     let node = get_crawler()?.filter(form_selector).map_err(thrown)?;
     assert_not_empty(&node, &format!("Form \"{form_selector}\" not found."))?;
     Ok(node.form(None, None).map_err(thrown)?.get_values())
@@ -902,7 +906,7 @@ pub fn assert_form_value(
     };
     assert_array_has_key(field_name, &values, &message)?;
     let actual = values
-        .get(&php_value::Key::from(field_name))
+        .get(&php2rs_compatibility_tools::value::Key::from(field_name))
         .cloned()
         .unwrap_or(Value::Null);
     assert_same_string(value, &actual, "")

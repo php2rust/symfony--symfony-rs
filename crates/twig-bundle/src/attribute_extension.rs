@@ -25,7 +25,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{
     self as di, AttributeMetadata, ClassRegistry, current_class_registry,

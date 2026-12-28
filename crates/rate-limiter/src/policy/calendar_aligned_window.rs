@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::date_interval::DateInterval;
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};

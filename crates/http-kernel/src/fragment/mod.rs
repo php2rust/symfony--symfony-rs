@@ -29,8 +29,8 @@ pub use fragment_uri_generator::{
 pub use hinclude_fragment_renderer::{HIncludeFragmentRenderer, TemplateEngine};
 pub use inline_fragment_renderer::InlineFragmentRenderer;
 pub use lazy_uri_signer::LazyUriSigner;
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::controller::ResponseHandle;
@@ -104,7 +104,7 @@ impl PhpObject for FragmentRendererObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         if !name.eq_ignore_ascii_case("setFragmentPath") {
             return None;
         }

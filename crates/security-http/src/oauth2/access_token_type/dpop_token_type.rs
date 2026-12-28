@@ -8,8 +8,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::contracts::Response;
 use symfony_security_core::Error;
 
@@ -158,7 +158,7 @@ fn header(headers: &PhpArray, name: &str) -> Vec<String> {
 /// `origin($url)`: the scheme, host and port of a URL, which is what
 /// identifies the server that issued a nonce.
 fn origin(url: &str) -> String {
-    let Some(parts) = php_value::url::parse_url(url.as_bytes()) else {
+    let Some(parts) = php2rs_compatibility_tools::value::url::parse_url(url.as_bytes()) else {
         return url.to_owned();
     };
     let part = |part: Option<&[u8]>| String::from_utf8_lossy(part.unwrap_or_default()).into_owned();

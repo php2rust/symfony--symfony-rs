@@ -19,7 +19,7 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::{Result, to_thrown};

@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/json-streamer DataModel/Read/DataModelNodeInterface.php DataModel/Read/BackedEnumNode.php DataModel/Read/CollectionNode.php DataModel/Read/CompositeNode.php DataModel/Read/ObjectNode.php DataModel/Read/ScalarNode.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_type_info::Type;
 
 use crate::mapping::ValueTransformerRef;

@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/security-bundle Controller/ProtectedResourceMetadataController.php
 
-use php_value::json::JSON_UNESCAPED_SLASHES;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::JSON_UNESCAPED_SLASHES;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::request_stack::RequestHandle;

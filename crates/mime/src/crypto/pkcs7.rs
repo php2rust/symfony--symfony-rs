@@ -14,7 +14,7 @@
 
 use cbc::cipher::block_padding::Pkcs7;
 use cbc::cipher::{BlockModeEncrypt, InnerIvInit, KeyIvInit};
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs1v15::{Pkcs1v15Encrypt, SigningKey};
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};

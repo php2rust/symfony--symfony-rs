@@ -13,9 +13,11 @@ use std::sync::{Arc, Mutex};
 use monolog::formatter::LogstashFormatter;
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface};
 use monolog::{Level, LevelSpec, LogRecord};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_monolog_bridge::handler::{
+    ElasticsearchLogstashHandler, ElasticsearchLogstashOptions,
+};
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory, Returned};
-use symfony_monolog_bridge::handler::{ElasticsearchLogstashHandler, ElasticsearchLogstashOptions};
 
 use crate::record_factory::RecordFactory;
 

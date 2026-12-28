@@ -27,12 +27,12 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::datetime::DateTimeImmutable;
-use php_value::object::{EnumCase, StdClass};
-use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_yaml::{Dumper, Environment, Flags, Parser, TaggedValue};
 use serde_json::Value as Json;
-use symfony_yaml::{Dumper, Environment, Flags, Parser, TaggedValue};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
@@ -221,9 +221,10 @@ fn call(
         _ => (128, 128),
     };
     let parser = || Parser::with_environment(environment()).with_limits(limits.0, limits.1);
-    let parse_error =
-        |e: symfony_yaml::ParseException| (PARSE_EXCEPTION.to_owned(), e.get_message().to_vec());
-    let invalid = |e: symfony_yaml::InvalidArgumentException| {
+    let parse_error = |e: php2rs_rustfony_yaml::ParseException| {
+        (PARSE_EXCEPTION.to_owned(), e.get_message().to_vec())
+    };
+    let invalid = |e: php2rs_rustfony_yaml::InvalidArgumentException| {
         (
             "InvalidArgumentException".to_owned(),
             e.message.into_bytes(),
@@ -242,7 +243,7 @@ fn call(
                 &path,
                 contents
                     .as_string()
-                    .map(php_value::PhpString::as_bytes)
+                    .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
                     .unwrap_or(b""),
             )?;
             let local = path.to_string_lossy().replace('\\', "/");

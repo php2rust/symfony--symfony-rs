@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use php2rs_rustfony_var_dumper::caster::caster::Caster;
@@ -36,7 +35,8 @@ fn array_diff_assoc(a: &PhpArray, b: &PhpArray) -> PhpArray {
     let mut out = PhpArray::new();
     for (k, v) in a.iter() {
         let same = b.get(k).is_some_and(|w| {
-            php_value::ops::to_string(v).unwrap() == php_value::ops::to_string(w).unwrap()
+            php2rs_compatibility_tools::value::ops::to_string(v).unwrap()
+                == php2rs_compatibility_tools::value::ops::to_string(w).unwrap()
         });
         if !same {
             out.insert(k.clone(), v.clone());

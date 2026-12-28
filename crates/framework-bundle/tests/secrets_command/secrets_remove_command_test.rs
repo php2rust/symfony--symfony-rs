@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsRemoveCommandTest.php
 
+use php2rs_rustfony_framework_bundle::command::secrets_remove_command::SecretsRemoveCommand;
 use rstest::rstest;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_framework_bundle::command::secrets_remove_command::SecretsRemoveCommand;
 
 use super::{StubVault, names, shared};
 

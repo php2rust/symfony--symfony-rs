@@ -18,9 +18,9 @@
 //!
 //! Upstream: none
 
-use php_value::constants::Registry;
-use php_value::serialize::{serialize, unserialize};
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::session::classes::classes;
@@ -193,7 +193,7 @@ pub fn encode<'a>(
     match serializer {
         Serializer::PhpBinary => return Err(not_ported("in php_binary")),
         Serializer::PhpSerialize => {
-            let mut array = php_value::PhpArray::new();
+            let mut array = php2rs_compatibility_tools::value::PhpArray::new();
             for (key, value) in entries {
                 array.insert(key.clone(), value);
             }
@@ -242,7 +242,7 @@ pub fn decode(serializer: Serializer, data: &[u8]) -> Result<Option<Decoded>> {
         Serializer::PhpSerialize => {
             if data.is_empty() {
                 return Ok(Some(Decoded::Replace(Value::Array(
-                    php_value::PhpArray::new(),
+                    php2rs_compatibility_tools::value::PhpArray::new(),
                 ))));
             }
             // one value, numbered as PHP numbers it

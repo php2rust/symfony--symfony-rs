@@ -4,13 +4,15 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeZone;
-use php_intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions, TimezoneValidator};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::timezone::{
+    Timezone, TimezoneOptions, TimezoneValidator,
+};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(TimezoneValidator))

@@ -11,7 +11,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_console::application::SharedCommand;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
@@ -96,7 +96,7 @@ impl ConsoleLocaleListener {
 /// PHP's `TypeError` of a method that gets another event.
 fn type_error(method: &str, class: &str) -> symfony_event_dispatcher::Throwable {
     Box::new(symfony_console::ConsoleError::Thrown(
-        php_value::value::Thrown::new(
+        php2rs_compatibility_tools::value::value::Thrown::new(
             "TypeError",
             format!("{CLASS}::{method}(): Argument #1 ($event) must be of type {class}"),
             0,

@@ -1,10 +1,10 @@
 //! Upstream: symfony/tui Tests/Terminal/ProgramStatus/ProgramStatusTest.php
 
-use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::terminal::program_status::{
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::terminal::program_status::{
     ProgramBlockKind, ProgramState, ProgramStatus, ProgramStatusOptions,
 };
+use rstest::rstest;
 
 fn options() -> ProgramStatusOptions {
     ProgramStatusOptions::default()
@@ -17,7 +17,7 @@ fn base64_len(text: Option<&[u8]>) -> usize {
 
 /// `$this->expectException(InvalidArgumentException::class)`.
 #[track_caller]
-fn assert_invalid<T>(result: symfony_tui::Result<T>) -> String {
+fn assert_invalid<T>(result: php2rs_rustfony_tui::Result<T>) -> String {
     match result {
         Err(Exception::InvalidArgument(message)) => message,
         _ => panic!("expected an InvalidArgumentException"),

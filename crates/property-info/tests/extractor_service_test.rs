@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::PhpObject as _;
-use symfony_property_info::dependency_injection::extractor_service::ExtractorService;
-use symfony_property_info::{Context, PropertyListExtractor};
+use php2rs_compatibility_tools::value::PhpObject as _;
+use php2rs_rustfony_property_info::dependency_injection::extractor_service::ExtractorService;
+use php2rs_rustfony_property_info::{Context, PropertyListExtractor};
 use symfony_type_info::Exception;
 
 /// An extractor that lists no properties.

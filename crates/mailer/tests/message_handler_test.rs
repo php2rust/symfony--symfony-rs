@@ -1,9 +1,9 @@
 //! Upstream: symfony/mailer Tests/Messenger/MessageHandlerTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_mailer::SharedMessage;
-use symfony_mailer::messenger::throwable::MailerThrowable;
-use symfony_mailer::messenger::{MessageHandler, SendEmailMessage};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::messenger::throwable::MailerThrowable;
+use php2rs_rustfony_mailer::messenger::{MessageHandler, SendEmailMessage};
 use symfony_messenger::exception::{ExceptionClass, MessengerException, downcast};
 use symfony_mime::raw_message::RawMessage;
 use symfony_rate_limiter::{Error, RateLimit};

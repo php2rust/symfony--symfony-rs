@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/form Tests/Console/Descriptor/JsonDescriptorTest.php
 
-use php_value::{Key, PhpString, Value, json};
-use symfony_form::console::descriptor::JsonDescriptor;
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, json};
+use php2rs_rustfony_form::console::descriptor::JsonDescriptor;
 use symfony_options_resolver::OptionsResolver;
 
 use super::abstract_descriptor_test_case::{

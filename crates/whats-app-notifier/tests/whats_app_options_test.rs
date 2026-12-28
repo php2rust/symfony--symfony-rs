@@ -1,10 +1,10 @@
 //! Upstream: symfony/whats-app-notifier Tests/WhatsAppOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_whats_app_notifier::WhatsAppOptions;
+use php2rs_rustfony_whats_app_notifier::whats_app_options::Template;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_whats_app_notifier::WhatsAppOptions;
-use symfony_whats_app_notifier::whats_app_options::Template;
 
 #[test]
 fn testGetRecipientIdReturnsTheConfiguredPhoneNumber() {

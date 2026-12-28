@@ -95,7 +95,9 @@ impl TransportFactoryInterface for NativeTransportFactory {
         // Only for windows hosts; at this point non-windows
         // host have already thrown an exception or returned a transport
         let host = (self.ini_get)("SMTP");
-        let port = php_value::ops::to_int(&php_value::Value::string((self.ini_get)("smtp_port")));
+        let port = php2rs_compatibility_tools::value::ops::to_int(
+            &php2rs_compatibility_tools::value::Value::string((self.ini_get)("smtp_port")),
+        );
         if host.is_empty() || host == "0" || port == 0 {
             return Err(Error::transport(
                 "smtp or smtp_port is not configured in php.ini.",

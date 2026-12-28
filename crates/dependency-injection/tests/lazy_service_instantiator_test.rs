@@ -13,16 +13,18 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::container::Container;
-use symfony_dependency_injection::definition::Definition;
-use symfony_dependency_injection::lazy_proxy::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::container::Container;
+use php2rs_rustfony_dependency_injection::definition::Definition;
+use php2rs_rustfony_dependency_injection::lazy_proxy::{
     DumperInterface, InstantiatorInterface, LazyServiceInstantiator, NullDumper,
     RealServiceInstantiator,
 };
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::{ServiceObject, call_method};
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_object::{ServiceObject, call_method};
 
 const ABSTRACT_SAY_CLASS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\AbstractSayClass";
@@ -116,7 +118,7 @@ fn testInstantiateProxyWithFactoryAndLeadingBackslashClassName() {
 #[test]
 fn testInstantiateProxy() {
     let instantiator = RealServiceInstantiator;
-    let instance = php_value::object::StdClass::object(PhpArray::new());
+    let instance = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let returned = instance.clone();
 
     assert!(

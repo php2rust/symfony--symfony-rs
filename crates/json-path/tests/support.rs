@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 
-use php_value::hash_context::HashContext;
-use php_value::{Key, PhpArray, Value};
-use symfony_json_path::tokenizer::JsonPathTokenizer;
-use symfony_json_path::{
+use php2rs_compatibility_tools::value::hash_context::HashContext;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_path::tokenizer::JsonPathTokenizer;
+use php2rs_rustfony_json_path::{
     FunctionMetadata, FunctionReturnType, FunctionsLocator, FunctionsProvider, JsonCrawler,
     JsonCrawlerInterface, JsonPath, JsonPathFunction,
 };
@@ -22,7 +22,8 @@ use symfony_json_streamer::stream::Stream;
 static CRAWLS: LazyLock<Value> = LazyLock::new(|| {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/crawls.json");
     let json = std::fs::read(&path).expect("tests/data/crawls.json is readable");
-    php_value::json::decode_assoc(&json, 100_000, false).expect("tests/data/crawls.json is JSON")
+    php2rs_compatibility_tools::value::json::decode_assoc(&json, 100_000, false)
+        .expect("tests/data/crawls.json is JSON")
 });
 
 /// Where a replay gets what upstream's test gave the crawler beyond the
@@ -77,7 +78,7 @@ fn string(recorded: &Value, context: &Context) -> String {
                 .unwrap_or_else(|| {
                     panic!(
                         "no large string of {} bytes with MD5 {md5_of}",
-                        php_value::ops::to_int(get(recorded, "length"))
+                        php2rs_compatibility_tools::value::ops::to_int(get(recorded, "length"))
                     )
                 })
                 .clone()
@@ -122,7 +123,7 @@ fn value(recorded: &Value, context: &Context) -> Value {
 
 /// The JSON upstream's recorder hashes a large result with.
 fn json_of(result: &[Value]) -> String {
-    use php_value::json::{
+    use php2rs_compatibility_tools::value::json::{
         JSON_PRESERVE_ZERO_FRACTION, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, encode,
     };
     encode(
@@ -363,7 +364,7 @@ fn arg(arguments: &[Value], i: usize) -> Value {
 }
 
 fn php_string(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -372,7 +373,7 @@ fn php_string(value: &Value) -> String {
 fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()),
         _ => false,
     }
 }
@@ -403,7 +404,7 @@ pub fn is_positive() -> JsonPathFunction {
     function(|arguments| {
         let value = arg(arguments, 0);
         Ok(Value::Bool(
-            is_numeric(&value) && php_value::ops::to_float(&value) > 0.0,
+            is_numeric(&value) && php2rs_compatibility_tools::value::ops::to_float(&value) > 0.0,
         ))
     })
 }
@@ -415,7 +416,8 @@ pub fn double() -> JsonPathFunction {
         if !is_numeric(&value) {
             return Ok(Value::Int(0));
         }
-        php_value::ops::mul(&value, &Value::Int(2)).map_err(|thrown| format!("{thrown:?}"))
+        php2rs_compatibility_tools::value::ops::mul(&value, &Value::Int(2))
+            .map_err(|thrown| format!("{thrown:?}"))
     })
 }
 

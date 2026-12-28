@@ -10,12 +10,12 @@
 
 use std::ops;
 
-use php_date::DateTimeImmutable;
-use php_date::object::date_of;
-use php_intl_format::IntlDateFormatter;
-use php_value::numeric::float_to_string;
-use php_value::object::EnumCase;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::intl_format::IntlDateFormatter;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::constraint::Constraint;
 use crate::context::execution_context::ExecutionContext;

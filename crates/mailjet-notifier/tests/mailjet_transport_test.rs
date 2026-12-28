@@ -1,7 +1,7 @@
 //! Upstream: symfony/mailjet-notifier Tests/MailjetTransportTest.php
 
+use php2rs_rustfony_mailjet_notifier::MailjetTransport;
 use rstest::rstest;
-use symfony_mailjet_notifier::MailjetTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

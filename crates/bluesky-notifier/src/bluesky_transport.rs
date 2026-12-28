@@ -7,9 +7,9 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::DateTimeZone;
-use php_pcre::Pcre;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_clock::{Clock, SharedClock};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -493,7 +493,7 @@ impl BlueskyTransport {
         let mut pool = Vec::new();
 
         for Media { file, description } in media {
-            let body = php_value::stream::fopen(file.get_path(), b"r")
+            let body = php2rs_compatibility_tools::value::stream::fopen(file.get_path(), b"r")
                 .map_err(|error| Error::logic(error.to_string()))?
                 .map_or(Value::Bool(false), Value::Resource);
             let response = request(

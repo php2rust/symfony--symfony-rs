@@ -5,11 +5,11 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_doctrine_bridge::schema_listener::RememberMeTokenProviderDoctrineSchemaListener;
+use php2rs_rustfony_doctrine_bridge::security::remember_me::DoctrineTokenProvider;
 use php2rust_doctrine_dbal::Connection;
 use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::RememberMeTokenProviderDoctrineSchemaListener;
-use symfony_doctrine_bridge::security::remember_me::DoctrineTokenProvider;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_http::remember_me::{PersistentRememberMeHandler, RememberMeOptions};

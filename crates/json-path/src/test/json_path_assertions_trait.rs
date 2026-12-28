@@ -6,7 +6,7 @@
 use std::fmt;
 use std::fmt::Write as _;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::Constraint;
 use super::json_path_contains::JsonPathContains;
@@ -69,7 +69,7 @@ fn export(value: &Value) -> String {
         Value::Null => "null".to_owned(),
         Value::Bool(b) => b.to_string(),
         Value::Int(i) => i.to_string(),
-        Value::Float(f) => php_value::numeric::var_export_float(*f),
+        Value::Float(f) => php2rs_compatibility_tools::value::numeric::var_export_float(*f),
         Value::String(s) => format!("'{}'", String::from_utf8_lossy(s.as_bytes())),
         Value::Array(array) => {
             let entries: Vec<String> = array

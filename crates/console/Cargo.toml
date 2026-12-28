@@ -56,14 +56,14 @@ var-dumper = ["dep:symfony-var-dumper"]
 [dev-dependencies]
 # DumperTest's VarDumperTestTrait.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 rstest = "0.26.1"
 # MapInputValueResolverTest's validator: its InputValidator, and the class
 # table it reflects the input classes with.
-symfony-validator = { path = "../validator", features = ["console"] }
-symfony-type-info = { path = "../type-info" }
+symfony-validator = { package = "php2rs-rustfony-validator", path = "../validator", features = ["console"] }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
 
 
 [lints]

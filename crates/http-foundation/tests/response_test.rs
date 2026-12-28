@@ -23,16 +23,16 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::clock::{self, MockClock, time};
-use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
-use php_value::object::StringableObject;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::cookie::{Cookie, Options};
-use symfony_http_foundation::exception::Class;
-use symfony_http_foundation::header_bag::{Cookies, HeaderValues, ResponseHeaderBag};
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::request::{Create, Request};
-use symfony_http_foundation::response::{Response, status_text};
+use php2rs_compatibility_tools::value::clock::{self, MockClock, time};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::cookie::{Cookie, Options};
+use php2rs_rustfony_http_foundation::exception::Class;
+use php2rs_rustfony_http_foundation::header_bag::{Cookies, HeaderValues, ResponseHeaderBag};
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::request::{Create, Request};
+use php2rs_rustfony_http_foundation::response::{Response, status_text};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -1367,7 +1367,7 @@ fn testIsImmutable() -> TestResult {
 /// offset in the text wins over the zone argument.
 fn berlin() -> DateTimeImmutable {
     DateTimeImmutable::from_fields(
-        php_value::datetime::Fields {
+        php2rs_compatibility_tools::value::datetime::Fields {
             year: 2013,
             month: 1,
             day: 26,

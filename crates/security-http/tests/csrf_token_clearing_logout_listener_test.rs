@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_security_http::event::LogoutEvent;
+use php2rs_rustfony_security_http::event_listener::CsrfTokenClearingLogoutListener;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_security_csrf::token_storage::SessionTokenStorage;
-use symfony_security_http::event::LogoutEvent;
-use symfony_security_http::event_listener::CsrfTokenClearingLogoutListener;
 
 use crate::common::request;
 

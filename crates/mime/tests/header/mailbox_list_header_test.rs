@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxListHeaderTest.php
 
-use symfony_mime::group::AddressListArg;
-use symfony_mime::header::{Header, HeaderBody, MailboxListHeader};
-use symfony_mime::{Address, AddressListEntry, Group};
+use php2rs_rustfony_mime::group::AddressListArg;
+use php2rs_rustfony_mime::header::{Header, HeaderBody, MailboxListHeader};
+use php2rs_rustfony_mime::{Address, AddressListEntry, Group};
 
 use super::{text, to_string};
 

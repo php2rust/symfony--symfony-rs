@@ -1,6 +1,6 @@
 //! Upstream: symfony/notifier Tests/Transport/AbstractTransportTest.php
 
-use symfony_notifier::transport::AbstractTransport;
+use php2rs_rustfony_notifier::transport::AbstractTransport;
 
 /// `new DummySchemeTransport(new MockHttpClient())`.
 fn dummy_scheme_transport() -> AbstractTransport {

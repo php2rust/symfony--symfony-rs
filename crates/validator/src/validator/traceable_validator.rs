@@ -14,7 +14,7 @@
 use std::panic::Location;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::{ConstraintObject, Constraints, ContextualValidatorInterface, ValidatorInterface};
 use crate::constraint_violation::ViolationObject;

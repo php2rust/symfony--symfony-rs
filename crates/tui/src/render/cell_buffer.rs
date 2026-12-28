@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/tui Render/CellBuffer.php
 
-use php_value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use crate::ansi::ansi_utils::{self, TAB_WIDTH};
 use crate::exception::{Exception, Result};

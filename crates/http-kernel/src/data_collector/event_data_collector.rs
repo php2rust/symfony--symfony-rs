@@ -13,7 +13,7 @@ use std::any::Any;
 use std::num::NonZeroU64;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_event_dispatcher::debug::{
     ListenerInfo, RequestId, TraceableEventDispatcher as BaseTraceableEventDispatcher,

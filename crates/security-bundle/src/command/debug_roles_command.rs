@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::value::Thrown;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::value::Thrown;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, FAILURE, SUCCESS};
 use symfony_console::exception::ConsoleError;
@@ -356,7 +356,9 @@ To dump the hierarchy as a Mermaid flowchart, use the <info>mermaid</info> forma
 
         let trimmed = |answer: &Value| {
             let answer = answer.to_php_string().unwrap_or_default();
-            Value::string(php_value::string::trim(answer.as_bytes()))
+            Value::string(php2rs_compatibility_tools::value::string::trim(
+                answer.as_bytes(),
+            ))
         };
         let mut io = SymfonyStyle::new(input, output)?;
         let mut names = vec![io.ask(
@@ -383,7 +385,10 @@ To dump the hierarchy as a Mermaid flowchart, use the <info>mermaid</info> forma
         }
         drop(io);
 
-        input.set_argument("roles", Value::Array(php_value::PhpArray::list(names)))
+        input.set_argument(
+            "roles",
+            Value::Array(php2rs_compatibility_tools::value::PhpArray::list(names)),
+        )
     }
 
     fn execute(

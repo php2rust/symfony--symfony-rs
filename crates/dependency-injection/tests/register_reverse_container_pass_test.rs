@@ -13,17 +13,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use rstest::{fixture, rstest};
-use symfony_dependency_injection::argument::ServiceLocatorArgument;
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::ServiceLocatorArgument;
+use php2rs_rustfony_dependency_injection::class_metadata::ClassRegistry;
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, RegisterReverseContainerPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, InvalidBehavior, Reference, reverse_container, service_locator,
 };
+use rstest::{fixture, rstest};
 
 use crate::support;
 

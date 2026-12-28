@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/translation Catalogue/AbstractOperation.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::{Class, Error, INTL_DOMAIN_SUFFIX, MessageCatalogue};
 

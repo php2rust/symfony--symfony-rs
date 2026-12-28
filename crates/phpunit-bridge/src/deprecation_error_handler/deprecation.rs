@@ -36,11 +36,11 @@ use std::path::MAIN_SEPARATOR;
 use std::sync::{LazyLock, PoisonError, RwLock};
 use std::{env, error, fs};
 
-use php_pcre::Pcre;
-use php_value::constants::Registry;
-use php_value::numeric::format_g;
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::numeric::format_g;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `Symfony\Component\ErrorHandler\DebugClassLoader::class`.
 const DEBUG_CLASS_LOADER: &str = "Symfony\\Component\\ErrorHandler\\DebugClassLoader";
@@ -130,7 +130,9 @@ impl Arg {
         match self {
             Self::Bool(b) => Some(if *b { "1" } else { "" }.to_owned()),
             Self::Int(i) => Some(i.to_string()),
-            Self::Float(f) => Some(php_value::numeric::float_to_string(*f)),
+            Self::Float(f) => Some(php2rs_compatibility_tools::value::numeric::float_to_string(
+                *f,
+            )),
             Self::String(s) => Some(s.clone()),
             Self::Null | Self::Array | Self::Object(_) | Self::Test { .. } => None,
         }

@@ -7,12 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable,
+};
+use php2rs_rustfony_http_kernel::throwable_object::ErrorView;
 use symfony_error_handler::FlattenException;
 use symfony_http_foundation::exception::{Class, Error as FoundationError};
-use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
-use symfony_http_kernel::throwable_object::ErrorView;
 
 fn flatten(exception: &Throwable, status_code: Option<i64>) -> FlattenException {
     FlattenException::create_from_throwable(&ErrorView(&**exception), status_code, PhpArray::new())

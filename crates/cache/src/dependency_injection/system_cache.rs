@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::TagAwareCacheInterface;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
@@ -54,7 +54,7 @@ pub(super) fn string_argument(arguments: &PhpArray, i: i64, name: &str, default:
 }
 
 pub(super) fn int_argument(arguments: &PhpArray, i: i64, name: &str) -> i64 {
-    argument(arguments, i, name).map_or(0, |v| php_value::ops::to_int(&v))
+    argument(arguments, i, name).map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v))
 }
 
 pub(super) fn error(e: &psr_cache::Throwable) -> Error {
@@ -188,7 +188,7 @@ fn new_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
     let tags_pool = tags.as_ref().map(pool_argument).transpose()?;
     let ttl = argument(arguments, 2, "knownTagVersionsTtl")
         .filter(|v| !v.is_null())
-        .map(|v| php_value::ops::to_float(&v));
+        .map(|v| php2rs_compatibility_tools::value::ops::to_float(&v));
     let adapter = TagAwareAdapter::new(items, tags_pool, ttl);
     Ok(Value::new_object(TagAwareAdapterObject {
         adapter: Arc::new(adapter),
@@ -254,7 +254,9 @@ fn new_array_adapter(arguments: &PhpArray) -> Result<Value> {
     let adapter = ArrayAdapter::with_options(
         int_argument(arguments, 0, "defaultLifetime"),
         argument(arguments, 1, "storeSerialized").is_none_or(|v| v.is_truthy()),
-        argument(arguments, 2, "maxLifetime").map_or(0.0, |v| php_value::ops::to_float(&v)),
+        argument(arguments, 2, "maxLifetime").map_or(0.0, |v| {
+            php2rs_compatibility_tools::value::ops::to_float(&v)
+        }),
         int_argument(arguments, 3, "maxItems"),
         None,
     )

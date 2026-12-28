@@ -2,7 +2,7 @@
 
 Port of [symfony/telnyx-notifier](https://github.com/symfony/telnyx-notifier)
 (pin in `parity/packages.tsv`): the [Telnyx](https://telnyx.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 telnyx://API_KEY@default?from=FROM&messaging_profile_id=PROFILE_ID

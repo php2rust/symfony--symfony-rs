@@ -1,6 +1,6 @@
 //! Upstream: symfony/tui Tests/Widget/Util/KillRingTest.php
 
-use symfony_tui::widget::util::{KillRing, YankRange};
+use php2rs_rustfony_tui::widget::util::{KillRing, YankRange};
 
 fn range(start_line: i64, start_col: i64, end_line: i64, end_col: i64) -> YankRange {
     YankRange {

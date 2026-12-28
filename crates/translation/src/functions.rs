@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/translation Resources/functions.php
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use crate::translatable_message::TranslatableMessage;
 
@@ -27,7 +27,10 @@ mod tests {
     #[test]
     fn t_makes_the_translatable_message() {
         let mut parameters = PhpArray::new();
-        parameters.insert("%name%", php_value::Value::from("Fabien"));
+        parameters.insert(
+            "%name%",
+            php2rs_compatibility_tools::value::Value::from("Fabien"),
+        );
         assert_eq!(
             TranslatableMessage::new("Hello %name%", parameters.clone(), Some("greetings")),
             t("Hello %name%", parameters, Some("greetings"))

@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/CustomNormalizer.php Normalizer/DenormalizableInterface.php Normalizer/NormalizableInterface.php
 
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 
 use super::{
     DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface,

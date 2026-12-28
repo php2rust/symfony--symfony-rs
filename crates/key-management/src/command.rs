@@ -15,7 +15,7 @@ mod rewrap_data_keys;
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::option::Option as OptionAttribute;

@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
-use rstest::{fixture, rstest};
-use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
-use symfony_security_http::access_token::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_http::access_token::{
     ChainAccessTokenExtractor, FormEncodedBodyExtractor, HeaderAccessTokenExtractor,
     QueryAccessTokenExtractor,
 };
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::AccessTokenAuthenticator;
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::AccessTokenAuthenticator;
+use rstest::{fixture, rstest};
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 
 use crate::common::security_error;
 use crate::fixtures::InMemoryAccessTokenHandler;

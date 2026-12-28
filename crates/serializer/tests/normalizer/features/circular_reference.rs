@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/CircularReferenceTestTrait.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::Component;
+use php2rs_rustfony_serializer::php::Callback;
 
 use crate::normalizer::support::{expect_error, normalize};
 

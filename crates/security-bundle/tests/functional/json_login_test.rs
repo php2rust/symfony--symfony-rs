@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/JsonLoginTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
@@ -32,7 +32,8 @@ fn login(password: &'static str) -> Step {
 
 /// `json_decode($response->getContent(), true)`.
 fn decoded(response: &Outcome) -> Value {
-    php_value::json::decode_assoc(response.content().as_bytes(), 512, false).expect("JSON content")
+    php2rs_compatibility_tools::value::json::decode_assoc(response.content().as_bytes(), 512, false)
+        .expect("JSON content")
 }
 
 /// Runs the test `name` on the root config `root_config`, and checks the

@@ -1,0 +1,13 @@
+[package]
+name = "symfony-php-html5"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-dom-html5; use that crate instead"
+
+[dependencies]
+php2rs-dom-html5 = { path = "../../crates/php-html5" }
+
+[lints]
+workspace = true

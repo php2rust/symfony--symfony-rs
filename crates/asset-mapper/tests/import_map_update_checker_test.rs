@@ -6,11 +6,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapType, ImportMapUpdateChecker, PackageUpdateInfo,
 };
+use rstest::rstest;
 use symfony_clock::{MockClock, SharedClock};
 use symfony_http_client::{
     JsonMockResponse, MockHttpClient, MockResponse, ResponseFactory, Returned,
@@ -279,7 +279,7 @@ fn bootstrap_update(
 #[case(false)]
 fn testGetAvailableUpdatesHonorsMinimumReleaseAge(#[case] with_clock: bool) -> TestResult {
     let clock = mock_clock()?;
-    let _mocked = php_value::clock::mock(clock.now().get_timestamp());
+    let _mocked = php2rs_compatibility_tools::value::clock::mock(clock.now().get_timestamp());
 
     // Boundary is NOW - 7 days = 2026-01-13: 5.3.3 (1 day old) is too recent, 5.3.2 (10 days old) wins
     // and 5.3.3 is reported as withheld.

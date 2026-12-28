@@ -7,7 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::services::token_storage_of;
 use symfony_expression_language::{ExpressionLanguage, application_constants};
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::request::Request;
@@ -15,7 +16,6 @@ use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::expression_services::{ExpressionLanguageObject, FunctionProviderObject};
-use symfony_security_bundle::services::token_storage_of;
 use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{UserRef, user_of};

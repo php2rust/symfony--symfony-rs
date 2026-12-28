@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php2rust_doctrine_dbal::schema::{AbstractSchemaManager, Column, Sequence, Table};
-use php2rust_doctrine_dbal::types::Types;
-use symfony_doctrine_messenger::transport::dbal::run;
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
+use php2rs_rustfony_doctrine_messenger::transport::{
     ConnectionInterface, DbalConnection, PostgreSqlConnection,
 };
+use php2rust_doctrine_dbal::schema::{AbstractSchemaManager, Column, Sequence, Table};
+use php2rust_doctrine_dbal::types::Types;
 
 use crate::support::{map, postgre_sql_driver_connection, serial};
 

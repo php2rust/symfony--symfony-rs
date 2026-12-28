@@ -4,7 +4,7 @@
 //! call the module's functions. The mocked clock is thread-local and each
 //! test runs on its own thread, so no lock is needed.
 
-use symfony_phpunit_bridge::clock_mock::{
+use php2rs_rustfony_phpunit_bridge::clock_mock::{
     date, gmdate, hrtime, microtime, sleep, strtotime, time, usleep, with_clock_mock,
 };
 

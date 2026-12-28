@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/object-mapper Metadata/ObjectMapperMetadataFactoryInterface.php
 
-use php_value::{Object, PhpArray};
+use php2rs_compatibility_tools::value::{Object, PhpArray};
 
 use crate::exception::Result;
 use crate::metadata::Mapping;

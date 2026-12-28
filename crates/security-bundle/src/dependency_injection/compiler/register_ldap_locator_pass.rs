@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Compiler/RegisterLdapLocatorPass.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
@@ -42,7 +42,7 @@ impl CompilerPassInterface for RegisterLdapLocatorPass {
             );
             container.get_definition(id)?.add_tag(
                 "kernel.reset",
-                php_value::php_array!["method" => "reset", "on_invalid" => "ignore"],
+                php2rs_compatibility_tools::value::php_array!["method" => "reset", "on_invalid" => "ignore"],
             );
         }
 

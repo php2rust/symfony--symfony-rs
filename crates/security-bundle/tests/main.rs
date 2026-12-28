@@ -10,6 +10,10 @@
 
 // The recorders' dump of a container, shared with symfony-framework-bundle's
 // tests.
+// Other crates' tests share files of this directory: they name this crate
+// by its dependency key.
+extern crate php2rs_rustfony_security_bundle as symfony_security_bundle;
+
 mod abstract_factory_test;
 mod cache_warmer;
 mod command;

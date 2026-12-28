@@ -223,7 +223,8 @@ impl StoreFactory {
             return Err(semaphore(""));
         }
         if let Some(project_id) = connection.strip_prefix("semaphore://") {
-            let project_id = php_value::url::rawurldecode(project_id.as_bytes());
+            let project_id =
+                php2rs_compatibility_tools::value::url::rawurldecode(project_id.as_bytes());
             return Err(semaphore(&String::from_utf8_lossy(&project_id)));
         }
         if starts(&["dynamodb://"]) {
@@ -290,8 +291,11 @@ fn redis_store(_dsn: &str) -> Result<Store> {
 /// => true]))`.
 #[cfg(feature = "redis")]
 fn redis_store(dsn: &str) -> Result<Store> {
-    let mut options = php_value::PhpArray::new();
-    options.insert(php_value::Key::from("lazy"), php_value::Value::Bool(true));
+    let mut options = php2rs_compatibility_tools::value::PhpArray::new();
+    options.insert(
+        php2rs_compatibility_tools::value::Key::from("lazy"),
+        php2rs_compatibility_tools::value::Value::Bool(true),
+    );
     let redis = symfony_cache::redis_trait::create_connection(dsn, &options)
         .map_err(|e| crate::store::redis_store::thrown(&e))?;
     StoreFactory::create_store_for(Connection::Redis(redis))
@@ -318,10 +322,13 @@ fn unported(store: &str) -> Exception {
 fn memcached_store(dsn: &str) -> Result<Store> {
     #[cfg(feature = "memcached")]
     {
-        let mut options = php_value::PhpArray::new();
-        options.insert(php_value::Key::from("lazy"), php_value::Value::Bool(true));
+        let mut options = php2rs_compatibility_tools::value::PhpArray::new();
+        options.insert(
+            php2rs_compatibility_tools::value::Key::from("lazy"),
+            php2rs_compatibility_tools::value::Value::Bool(true),
+        );
         let memcached = symfony_cache::memcached_adapter::create_connection(
-            &php_value::Value::from(dsn),
+            &php2rs_compatibility_tools::value::Value::from(dsn),
             &options,
         )
         .map_err(|e| {

@@ -3,14 +3,14 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Throwable, thrown};
-use symfony_messenger::handler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Throwable, thrown};
+use php2rs_rustfony_messenger::handler::{
     Acknowledger, BatchHandler, BatchHandlerInterface, HandlerDescriptor, HandlerFn,
     HandlersLocator, HandlersLocatorInterface,
 };
-use symfony_messenger::stamp::{ReceivedStamp, stamp};
+use php2rs_rustfony_messenger::stamp::{ReceivedStamp, stamp};
 
 use crate::support::{DUMMY_MESSAGE, dummy_message, std_class};
 

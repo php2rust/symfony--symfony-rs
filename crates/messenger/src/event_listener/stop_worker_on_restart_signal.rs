@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpString, Value, clock, ops};
+use php2rs_compatibility_tools::value::{PhpString, Value, clock, ops};
 use psr_cache::{CACHE_EXCEPTION, CacheItemInterface, CacheItemPoolInterface};
 use psr_log::LoggerInterface;
 use symfony_error_handler::Throwable as FlattenThrowable;
@@ -135,7 +135,9 @@ impl StopWorkerOnRestartSignalListener {
         format!(
             "{}.{}",
             Self::RESTART_REQUESTED_TIMESTAMP_KEY,
-            String::from_utf8_lossy(&php_value::url::rawurlencode(transport_name.as_bytes()))
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+                transport_name.as_bytes()
+            ))
         )
     }
 

@@ -11,9 +11,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_cache::{CacheItemInterface, Throwable, Ttl};
 use psr_log::{LoggerInterface, context};
 use symfony_cache_contracts::{ItemInterface, METADATA_EXPIRY, METADATA_TAGS, RESERVED_CHARACTERS};
@@ -324,7 +324,7 @@ impl CacheItem {
             is_hit: property("isHit").is_some_and(Value::is_truthy),
             expiry: property("expiry")
                 .filter(|expiry| !expiry.is_null())
-                .map(php_value::ops::to_float),
+                .map(php2rs_compatibility_tools::value::ops::to_float),
             metadata: SharedMetadata::from(array("metadata")),
             new_metadata: array("newMetadata"),
             is_taggable: property("isTaggable").is_some_and(Value::is_truthy),
@@ -341,7 +341,7 @@ pub(crate) fn now(clock: Option<&dyn PsrClockInterface>) -> f64 {
 /// `microtime(true)` (php-value's clock, which a test can mock as
 /// phpunit-bridge's `ClockMock` does).
 pub(crate) fn microtime() -> f64 {
-    php_value::clock::microtime()
+    php2rs_compatibility_tools::value::clock::microtime()
 }
 
 /// `\DateTimeImmutable::createFromFormat('U.u', \sprintf('%.6F',

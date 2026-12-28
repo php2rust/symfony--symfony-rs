@@ -2,7 +2,7 @@
 
 Port of [symfony/puffer-post-mailer](https://github.com/symfony/puffer-post-mailer)
 (pin in `parity/packages.tsv`): the PufferPost API transport of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 pufferpost+api://API_KEY@default

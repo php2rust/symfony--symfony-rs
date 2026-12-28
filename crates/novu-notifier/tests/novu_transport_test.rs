@@ -1,13 +1,13 @@
 //! Upstream: symfony/novu-notifier Tests/NovuTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_novu_notifier::{NovuOptions, NovuTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{dummy, options, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_novu_notifier::{NovuOptions, NovuTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> NovuTransport {
     let transport = NovuTransport::new(

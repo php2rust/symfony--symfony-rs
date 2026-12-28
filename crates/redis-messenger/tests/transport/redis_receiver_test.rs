@@ -4,7 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    ConnectionInterface, RedisReceivedStamp, RedisReceiver,
+};
 use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
@@ -15,7 +18,6 @@ use symfony_messenger::transport::receiver::{
 use symfony_messenger::transport::serialization::{
     PhpSerializer, SerializerInterface, SigningSerializer,
 };
-use symfony_redis_messenger::transport::{ConnectionInterface, RedisReceivedStamp, RedisReceiver};
 
 use crate::support::{
     Expect, ExternalMessage, ExternalMessageSerializer, MockConnection, MockSerializer,
@@ -68,7 +70,7 @@ fn external_entry() -> Value {
     )
 }
 
-fn external_message() -> php_value::Object {
+fn external_message() -> php2rs_compatibility_tools::value::Object {
     let mut bar = PhpArray::new();
     bar.insert("baz", Value::from("bazValue"));
     Arc::new(ExternalMessage {
@@ -83,7 +85,9 @@ fn serialized_entry() -> Value {
         3,
         map(vec![(
             "message",
-            Value::String(php_value::serialize::serialize(&Value::from(json.as_str()))),
+            Value::String(php2rs_compatibility_tools::value::serialize::serialize(
+                &Value::from(json.as_str()),
+            )),
         )]),
     )
 }
@@ -102,7 +106,7 @@ fn serialized_entry() -> Value {
 )]
 fn testItReturnsTheDecodedMessageToTheHandler(
     #[case] redis_envelope: Value,
-    #[case] expected_message: php_value::Object,
+    #[case] expected_message: php2rs_compatibility_tools::value::Object,
     #[case] serializer: Arc<dyn SerializerInterface>,
 ) {
     let connection = Arc::new(MockConnection::new());

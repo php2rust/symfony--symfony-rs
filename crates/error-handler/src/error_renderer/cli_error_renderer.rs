@@ -14,7 +14,7 @@
 //!
 //! Upstream: symfony/error-handler ErrorRenderer/CliErrorRenderer.php
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface as _;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;
 use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface as _;

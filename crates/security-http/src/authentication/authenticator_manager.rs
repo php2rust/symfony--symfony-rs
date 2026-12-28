@@ -16,7 +16,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::EventDispatcherInterface;
@@ -721,8 +721,8 @@ impl UserAuthenticatorInterface for AuthenticatorManager {
         let mut passport = Passport::self_validating(user_badge, badges);
         for (k, v) in attributes.iter() {
             let name = match k {
-                php_value::Key::Int(i) => i.to_string(),
-                php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+                php2rs_compatibility_tools::value::Key::Str(s) => s.to_string_lossy().into_owned(),
             };
             passport.set_attribute(&name, v.clone());
         }

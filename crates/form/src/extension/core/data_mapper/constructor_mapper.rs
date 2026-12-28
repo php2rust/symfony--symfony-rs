@@ -15,8 +15,10 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ParameterInfo, ParameterKind, PropertyInfo, engine};
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ParameterInfo, ParameterKind, PropertyInfo, engine,
+};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_property_access::PropertyPathInterface;
 
 use crate::class_reflection::ReflectionClass;
@@ -265,7 +267,7 @@ fn resolve_argument(parameter: &ParameterInfo, form: &FormRef) -> Result<Option<
         || parameter
             .ty
             .as_ref()
-            .is_none_or(php_value::reflection::Type::allows_null)
+            .is_none_or(php2rs_compatibility_tools::value::reflection::Type::allows_null)
     {
         return Ok(Some(argument));
     }
@@ -278,7 +280,7 @@ fn resolve_argument(parameter: &ParameterInfo, form: &FormRef) -> Result<Option<
 fn is_same(value: &Value, previous: &Value) -> bool {
     value.identical(previous)
         || (php::instance_of(value, "DateTimeInterface")
-            && php_value::compare::loose_equals(value, previous))
+            && php2rs_compatibility_tools::value::compare::loose_equals(value, previous))
 }
 
 /// `$property->isInitialized($object) ? $property->getValue($object)`:

@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::container_builder::ContainerBuilder;
 use crate::exception::{Error, Result};

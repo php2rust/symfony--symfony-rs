@@ -18,15 +18,15 @@
 //!
 //! Upstream: none
 
-use php_value::constants::Registry;
-use php_value::serialize::unserialize;
-use php_value::vectors::{self, Error, base64};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::unserialize;
+use php2rs_compatibility_tools::value::vectors::{self, Error, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::compiled_route::CompiledRoute;
+use php2rs_rustfony_routing::exception::Error as RoutingError;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use serde_json::Value as Json;
-use symfony_routing::compiled_route::CompiledRoute;
-use symfony_routing::exception::Error as RoutingError;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
 
 type Answer = Result<Value, (String, Vec<u8>)>;
 

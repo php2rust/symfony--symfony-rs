@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Flow/FormFlowCursor.php
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use super::step_flow_builder::StepRef;
 use super::step_flow_node::StepFlowNode;

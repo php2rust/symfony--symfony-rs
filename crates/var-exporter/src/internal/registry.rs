@@ -13,9 +13,9 @@
 //!
 //! Upstream: symfony/var-exporter Internal/Registry.php
 
-use php_value::constants::Registry as Constants;
-use php_value::serialize::{Classes, Unserializer};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry as Constants;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use crate::Exception;
 

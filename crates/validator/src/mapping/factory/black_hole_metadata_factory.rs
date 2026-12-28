@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Mapping/Factory/BlackHoleMetadataFactory.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Class, Error};
 use crate::mapping::MetadataRef;

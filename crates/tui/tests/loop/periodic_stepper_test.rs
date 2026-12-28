@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Loop/PeriodicStepperTest.php
 
-use symfony_tui::Exception;
-use symfony_tui::r#loop::PeriodicStepper;
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::r#loop::PeriodicStepper;
 
 #[test]
 fn testConstructorRejectsInvalidInterval() {

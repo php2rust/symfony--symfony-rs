@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/security-core Tests/User/OidcUserTest.php
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{PhpArray, Value, php_array};
-use rstest::{fixture, rstest};
-use symfony_security_core::user::OidcUser;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_core::user::OidcUser;
 #[cfg(feature = "string")]
-use symfony_security_core::user::UserInterface;
+use php2rs_rustfony_security_core::user::UserInterface;
+use rstest::{fixture, rstest};
 
 /// The standard claims, positional (the first 22 arguments).
 #[fixture]
@@ -111,7 +111,7 @@ fn testFromClaims() {
     assert_eq!(Value::from("john.doe"), user.claim("preferredUsername"));
     assert_eq!(Some("john.doe@example.com"), user.get_email().as_deref());
     assert_eq!(Value::Bool(true), user.claim("emailVerified"));
-    assert!(php_value::compare::loose_equals(
+    assert!(php2rs_compatibility_tools::value::compare::loose_equals(
         &DateTimeImmutable::from_timestamp(1_669_628_917, 0, TimeZone::Offset(0)).object(),
         &user.claim("updatedAt")
     ));
@@ -200,7 +200,7 @@ fn testFromClaimsAcceptsNumericStringUpdatedAt() {
         ],
     );
 
-    assert!(php_value::compare::loose_equals(
+    assert!(php2rs_compatibility_tools::value::compare::loose_equals(
         &DateTimeImmutable::from_timestamp(1_700_000_000, 0, TimeZone::Offset(0)).object(),
         &user.claim("updatedAt")
     ));

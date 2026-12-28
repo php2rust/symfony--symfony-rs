@@ -8,11 +8,11 @@
 //!
 //! Upstream: symfony/kmip-key-management Tests/TtlvTest.php
 
-use php_value::url::hex2bin;
+use php2rs_compatibility_tools::value::url::hex2bin;
+use php2rs_rustfony_kmip_key_management::kmip::ttlv::{self, Number};
+use php2rs_rustfony_kmip_key_management::kmip::{Item, ProtocolVersion};
 use rstest::rstest;
 use symfony_key_management::exception::RUNTIME;
-use symfony_kmip_key_management::kmip::ttlv::{self, Number};
-use symfony_kmip_key_management::kmip::{Item, ProtocolVersion};
 
 use crate::support::{assert_throws, assert_throws_message, hex};
 

@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 pub mod embedded;
 pub mod file_header_schema_resolver;

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_event_dispatcher::dependency_injection::{callable_of, dispatcher_of};
 use symfony_http_foundation::request::Request;

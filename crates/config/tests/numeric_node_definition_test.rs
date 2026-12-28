@@ -4,10 +4,10 @@
 //! Upstream: symfony/config Tests/Definition/Builder/NumericNodeDefinitionTest.php
 
 use common::{TestResult, expect_exception};
-use php_value::Value;
-use php_value::vectors::phpunit_equals;
-use symfony_config::Class;
-use symfony_config::definition::builder::{FloatNodeDefinition, IntegerNodeDefinition};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::builder::{FloatNodeDefinition, IntegerNodeDefinition};
 
 use crate::common;
 

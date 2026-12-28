@@ -20,7 +20,7 @@
 //!
 //! Upstream: symfony/twig-bridge Mime/NotificationEmail.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_error_handler::{FlattenException, Throwable};
 use symfony_mime::header::{HeaderBody, HeaderType, Headers};
 use symfony_mime::part::{DataPart, Part};

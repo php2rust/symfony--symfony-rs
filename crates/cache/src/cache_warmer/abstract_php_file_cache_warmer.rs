@@ -12,9 +12,9 @@
 //!
 //! Upstream: symfony/cache CacheWarmer/AbstractPhpFileCacheWarmer.php
 
-use php_value::deep_clone::deep_clone;
-use php_value::value::Thrown;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::deep_clone::deep_clone;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_type_info::class_table;
 
 use crate::array_adapter::StoredValue;
@@ -157,7 +157,7 @@ pub fn ignore_autoload_exception(class: &str, exception: Thrown) -> Result<(), T
 }
 
 /// `warmUp()` and `isOptional()` of a warmer as methods of a PHP object
-/// (its [`php_value::PhpObject::call_method`]).
+/// (its [`php2rs_compatibility_tools::value::PhpObject::call_method`]).
 pub fn call_method(
     name: &str,
     arguments: &[Value],

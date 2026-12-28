@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/CacheableObjectAttributesTestTrait.php
 
-use php_value::{PhpArray, Value};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::Component;
 
 use crate::normalizer::support::{ctx, normalize};
 

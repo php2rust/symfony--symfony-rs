@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::json::{self, JSON_UNESCAPED_SLASHES};
-use php_value::url::bin2hex;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{self, JSON_UNESCAPED_SLASHES};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use sha1::{Digest, Sha1};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
@@ -150,7 +150,7 @@ impl OvhCloudTransport {
             content.insert("senderForResponse", Value::Bool(true));
         }
 
-        let now = php_value::clock::time() + self.calculate_time_delta()?;
+        let now = php2rs_compatibility_tools::value::clock::time() + self.calculate_time_delta()?;
         let mut headers = PhpArray::new();
         headers.insert(
             "X-Ovh-Application",
@@ -248,11 +248,13 @@ impl OvhCloudTransport {
         let content = response
             .get_content(true)
             .map_err(|error| Error::from_throwable(Box::new(error)))?;
-        let delta =
-            php_value::ops::sub(&Value::from(content), &Value::Int(php_value::clock::time()))
-                .map_err(|thrown| Error::from_throwable(Box::new(thrown)))?;
+        let delta = php2rs_compatibility_tools::value::ops::sub(
+            &Value::from(content),
+            &Value::Int(php2rs_compatibility_tools::value::clock::time()),
+        )
+        .map_err(|thrown| Error::from_throwable(Box::new(thrown)))?;
 
-        Ok(php_value::ops::to_int(&delta))
+        Ok(php2rs_compatibility_tools::value::ops::to_int(&delta))
     }
 }
 

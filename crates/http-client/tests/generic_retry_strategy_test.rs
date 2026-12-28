@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_http_client::response::AsyncContext;
-use symfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInterface};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_client::response::AsyncContext;
+use php2rs_rustfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_http_client::{
     Exception, HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory,
 };
 

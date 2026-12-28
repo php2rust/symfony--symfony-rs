@@ -13,8 +13,8 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::{Pcre, PcreError, preg_quote};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError, preg_quote};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::compiled_route::CompiledRoute;
 use crate::exception::{Class, Error, concat};

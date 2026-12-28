@@ -15,7 +15,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value, clock};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock};
 
 use crate::callback::Callback;
 use crate::chunk::DataChunk;
@@ -103,7 +103,7 @@ impl NativeResponse {
 
         let mut core = Core {
             id: Some(id),
-            timeout: php_value::numeric::float_cast(&option("timeout")),
+            timeout: php2rs_compatibility_tools::value::numeric::float_cast(&option("timeout")),
             initializer: true,
             ..Core::default()
         };
@@ -134,7 +134,7 @@ impl NativeResponse {
             Callback::object(move |arguments| {
                 let duration = arguments
                     .first()
-                    .map_or(0.0, php_value::numeric::float_cast);
+                    .map_or(0.0, php2rs_compatibility_tools::value::numeric::float_cast);
                 let mut expiry = lock(&handler_expiry);
                 *expiry = if 0.0 < duration {
                     now() + duration
@@ -382,7 +382,7 @@ impl NativeResponse {
                 _ => None,
             };
             let remaining = if let Some(length) = first("content-length") {
-                php_value::numeric::int_cast(&length)
+                php2rs_compatibility_tools::value::numeric::int_cast(&length)
             } else if first("transfer-encoding").is_some_and(|v| bytes(&v) == b"chunked") {
                 -1
             } else {
@@ -523,10 +523,16 @@ impl NativeResponse {
                 // Stream completed
                 {
                     let mut core = lock(&response.core);
-                    let start = php_value::numeric::float_cast(&core.info("start_time"));
+                    let start = php2rs_compatibility_tools::value::numeric::float_cast(
+                        &core.info("start_time"),
+                    );
                     let total = clock::microtime() - start;
                     core.info.insert("total_time", Value::Float(total));
-                    if 0.0 == php_value::numeric::float_cast(&core.info("starttransfer_time")) {
+                    if 0.0
+                        == php2rs_compatibility_tools::value::numeric::float_cast(
+                            &core.info("starttransfer_time"),
+                        )
+                    {
                         core.info.insert("starttransfer_time", Value::Float(total));
                     }
                 }
@@ -618,7 +624,7 @@ fn bytes(value: &Value) -> Vec<u8> {
 
 fn set_total_time(core: &Mutex<Core>) {
     let mut core = lock(core);
-    let start = php_value::numeric::float_cast(&core.info("start_time"));
+    let start = php2rs_compatibility_tools::value::numeric::float_cast(&core.info("start_time"));
     core.info
         .insert("total_time", Value::Float(clock::microtime() - start));
 }

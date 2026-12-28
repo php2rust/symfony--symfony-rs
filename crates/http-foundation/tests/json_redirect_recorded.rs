@@ -12,13 +12,13 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::json_response::{JsonResponse, JsonResponseError};
+use php2rs_rustfony_http_foundation::redirect_response::RedirectResponse;
+use php2rs_rustfony_http_foundation::response::Response;
 use serde_json::Value as Json;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::json_response::{JsonResponse, JsonResponseError};
-use symfony_http_foundation::redirect_response::RedirectResponse;
-use symfony_http_foundation::response::Response;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -156,8 +156,11 @@ fn json_scripts(data: &Json, failures: &mut Vec<String>) -> Result<usize, TestEr
                     let callback = nullable_bytes(&op[1])?;
                     same_result(
                         result,
-                        &response
-                            .set_callback(callback.as_ref().map(php_value::PhpString::as_bytes)),
+                        &response.set_callback(
+                            callback
+                                .as_ref()
+                                .map(php2rs_compatibility_tools::value::PhpString::as_bytes),
+                        ),
                     )
                 }
                 "options" => same_result(result, &response.set_encoding_options(int(&op[1])?)),

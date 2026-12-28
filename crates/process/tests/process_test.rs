@@ -17,7 +17,6 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::stream::{fclose, fopen, fwrite, rewind};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 #[cfg(unix)]
@@ -458,7 +457,7 @@ fn testSetInputWhileRunningThrowsAnException() {
 
 #[rstest]
 #[case::array(Value::Array(PhpArray::new()))]
-#[case::object(Value::new_object(php_value::object::StdClass::default()))]
+#[case::object(Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default()))]
 fn testInvalidInput(#[case] value: Value) {
     let process = get_process("foo");
 
@@ -1976,17 +1975,17 @@ fn testEnvIsInherited() {
     process.run().unwrap();
 
     let output = process.get_output_bytes().unwrap();
-    let Some(Value::Array(server)) = php_value::serialize::unserialize(
+    let Some(Value::Array(server)) = php2rs_compatibility_tools::value::serialize::unserialize(
         &output,
-        &php_value::serialize::Classes::default(),
-        &php_value::constants::Registry::default(),
+        &php2rs_compatibility_tools::value::serialize::Classes::default(),
+        &php2rs_compatibility_tools::value::constants::Registry::default(),
     ) else {
         panic!("unserialize() failed: {}", String::from_utf8_lossy(&output));
     };
     let mut env = Vec::new();
     for key in ["BAR", "EMPTY", "FOO"] {
         let value = server
-            .get(&php_value::Key::from(key))
+            .get(&php2rs_compatibility_tools::value::Key::from(key))
             .and_then(Value::to_php_string);
         env.push((key, value.map(|v| v.to_string_lossy().into_owned())));
     }
@@ -2251,7 +2250,9 @@ fn testEnvNonScalarValuesAreIgnored() {
     );
     php2rs_rustfony_process::env::set_env(
         "BAD_OBJECT_ENV",
-        Some(Value::new_object(php_value::object::StdClass::default())),
+        Some(Value::new_object(
+            php2rs_compatibility_tools::value::object::StdClass::default(),
+        )),
     );
 
     let process = get_process_for_code("echo \"OK\";");
@@ -2267,7 +2268,10 @@ fn testEnvNonScalarValuesAreIgnored() {
 fn testEnvVarNamesCastToString() {
     let process = get_process("echo hello");
     let mut environment = PhpArray::new();
-    environment.insert(php_value::Key::Int(123), Value::string("value"));
+    environment.insert(
+        php2rs_compatibility_tools::value::Key::Int(123),
+        Value::string("value"),
+    );
     process.set_env(environment);
 
     process.run().unwrap();

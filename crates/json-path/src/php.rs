@@ -3,12 +3,12 @@
 //!
 //! Upstream: none
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 /// A `preg_*()` pattern compiled once: `pcre!("/^\d+$/")`.
 macro_rules! pcre {
     ($pattern:expr) => {{
-        static PATTERN: std::sync::LazyLock<Option<php_pcre::Pcre>> =
+        static PATTERN: std::sync::LazyLock<Option<php2rs_compatibility_tools::regex::Pcre>> =
             std::sync::LazyLock::new(|| $crate::php::compile(&$pattern));
         PATTERN.as_ref()
     }};

@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_routing::exception::Error;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;

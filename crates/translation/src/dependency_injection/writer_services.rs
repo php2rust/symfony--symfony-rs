@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
 

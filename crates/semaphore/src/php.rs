@@ -10,7 +10,7 @@
 use std::thread;
 use std::time::Duration;
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
 
 /// `microtime(true)`.
 pub fn microtime() -> f64 {
@@ -67,7 +67,7 @@ fn word() -> u64 {
 
 /// `base64_encode($bytes)`.
 pub fn base64_encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
 }
 
 /// `sha1($data)`: lower-case hex.

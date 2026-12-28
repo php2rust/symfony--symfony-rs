@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_validator::php::getimagesize::getimagesize;
 use serde_json::Value as Json;
-use symfony_validator::php::getimagesize::getimagesize;
 
 /// The recorded cases: input bytes and PHP's width, height and type, or
 /// `None` for `false`.

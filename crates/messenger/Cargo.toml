@@ -1,10 +1,17 @@
 [package]
-name = "symfony-messenger"
-version = "0.1.0"
+name = "php2rs-rustfony-messenger"
+# This crate's own version, then the version of symfony/messenger it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/messenger component"
+description = "Unofficial Rust port of the symfony/messenger component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "messenger"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -22,49 +29,47 @@ md-5 = { version = "0.11.0", default-features = false }
 # StopWorkerOnMemoryLimitListener's memory_get_usage(true): the resident
 # memory, from /proc/self/statm on Linux and GetProcessMemoryInfo() on Windows.
 memory-stats = { version = "1.2.0", features = ["always_use_statm"] }
-php-value = { workspace = true }
-# preg_grep() of the receiver patterns of messenger:consume.
-php-pcre = { workspace = true, optional = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # StopWorkerOnRestartSignalListener reads the restart request from a PSR-6 pool.
 psr-cache = { workspace = true }
 # HandleMessageMiddleware's and the listeners' logger.
 psr-log = { workspace = true }
 # ErrorDetailsStamp's FlattenException, and the \Throwable getters.
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # Acknowledger, BatchHandlerTrait, DelayStamp and RedeliveryStamp read the clock.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # The events of SendMessageMiddleware and the worker.
 symfony-deprecation-contracts = { workspace = true }
 # MessengerBundle's configuration tree.
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # ResetServicesListener resets through a ServicesResetterInterface.
-symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
 # The container services read the `event_dispatcher` service.
-symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection"] }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # MessengerDataCollector (feature `data-collector`).
-symfony-http-foundation = { path = "../http-foundation", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
 # The container's cache pools: the restart signal and the claims.
-symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["dependency-injection"] }
 # DeduplicateMiddleware, DeduplicateStamp and their listener (symfony/lock
 # is in upstream's require-dev only).
-symfony-lock = { path = "../lock", optional = true }
+symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock", optional = true }
 # RouterContextMiddleware reads the router's context (feature `routing`).
-symfony-routing = { path = "../routing", optional = true }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing", optional = true }
 # TraceableMiddleware times the middleware.
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # The commands (feature `console`).
 symfony-console = { workspace = true, optional = true }
 # The failed-messages commands dump a message with VarDumper (`-vv`).
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 # ValidationMiddleware and ValidationFailedException (feature `validator`).
-symfony-validator = { path = "../validator", optional = true }
-symfony-serializer = { path = "../serializer", optional = true }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", optional = true }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", optional = true }
 # The serializer's ReflectionExtractor and class table (feature `serializer`).
-symfony-property-info = { path = "../property-info", optional = true }
-symfony-type-info = { path = "../type-info", optional = true }
+symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info", optional = true }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info", optional = true }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
@@ -85,7 +90,13 @@ data-collector = ["dep:symfony-http-foundation", "dep:symfony-http-kernel", "dep
 routing = ["dep:symfony-routing"]
 # The console commands (symfony/console is in upstream's require-dev only).
 # debug:messenger reads the declared classes of the messages.
-console = ["dep:symfony-console", "dep:php-pcre", "symfony-console/var-dumper", "dep:symfony-var-dumper", "dep:symfony-type-info"]
+console = [
+    "dep:symfony-console",
+    "php2rs-compatibility-tools/regex",
+    "symfony-console/var-dumper",
+    "dep:symfony-var-dumper",
+    "dep:symfony-type-info",
+]
 
 [lints]
 workspace = true
@@ -93,11 +104,10 @@ workspace = true
 [dev-dependencies]
 rstest = "0.26.1"
 # phpunit_equals (assertEquals) in the MessengerPass tests.
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value", "vectors"] }
 # Reads the recorded vectors of tests/data/signing.json.
 serde_json = "1.0.154"
 # The DateTimeImmutable of psr-cache's CacheItemInterface mock.
-php-date = { workspace = true }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-uid = { path = "../uid", features = ["dependency-injection"] }
-symfony-messenger = { path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-uid = { package = "php2rs-rustfony-uid", path = "../uid", features = ["dependency-injection"] }
+symfony-messenger = { package = "php2rs-rustfony-messenger", path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }

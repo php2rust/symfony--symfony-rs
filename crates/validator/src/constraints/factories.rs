@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::ConstraintRef;
 use crate::constraints::arguments::{Bound, Factory, Signature, call_object, is_callable_object};
@@ -701,7 +701,7 @@ pub fn built_in(class: &str) -> Option<Factory> {
             ],
             0,
             |b: &mut Bound| {
-                let list = |array: Option<php_value::PhpArray>| {
+                let list = |array: Option<php2rs_compatibility_tools::value::PhpArray>| {
                     array.map(|array| array.values().cloned().collect())
                 };
                 Ok(shared(audio::Audio::new(audio::AudioOptions {
@@ -807,7 +807,7 @@ pub fn built_in(class: &str) -> Option<Factory> {
             ],
             0,
             |b: &mut Bound| {
-                let list = |array: Option<php_value::PhpArray>| {
+                let list = |array: Option<php2rs_compatibility_tools::value::PhpArray>| {
                     array.map(|array| array.values().cloned().collect())
                 };
                 Ok(shared(video::Video::new(video::VideoOptions {
@@ -1483,10 +1483,13 @@ pub fn built_in(class: &str) -> Option<Factory> {
                 let message = b.string("message")?;
                 let versions = match b.take("versions") {
                     Value::Null => None,
-                    Value::Array(array) => {
-                        Some(array.values().map(php_value::ops::to_int).collect())
-                    }
-                    other => Some(vec![php_value::ops::to_int(&other)]),
+                    Value::Array(array) => Some(
+                        array
+                            .values()
+                            .map(php2rs_compatibility_tools::value::ops::to_int)
+                            .collect(),
+                    ),
+                    other => Some(vec![php2rs_compatibility_tools::value::ops::to_int(&other)]),
                 };
                 Ok(shared(uuid::Uuid::new(uuid::UuidOptions {
                     message,

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/config Definition/BooleanNode.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node, ScalarKind};
 use crate::definition::exception::Error;

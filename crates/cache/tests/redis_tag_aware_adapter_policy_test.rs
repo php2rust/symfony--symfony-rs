@@ -6,8 +6,8 @@
 
 use std::cell::Cell;
 
-use php_value::{PhpArray, Value};
-use symfony_cache::redis_tag_aware_adapter::eviction_policy;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_tag_aware_adapter::eviction_policy;
 
 fn array(pairs: &[(&str, Value)]) -> Value {
     let mut array = PhpArray::new();

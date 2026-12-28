@@ -4,9 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use php_value::PhpString;
-use symfony_key_management::test::SwitchableKms;
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_key_management::test::SwitchableKms;
+use php2rs_rustfony_key_management::{
     DataKeyGeneratorInterface as _, DecrypterInterface as _, EncrypterInterface as _,
 };
 

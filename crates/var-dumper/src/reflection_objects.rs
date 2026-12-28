@@ -15,7 +15,6 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::types::Type;
 use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, MethodInfo, ParameterKind, PropertyInfo, Visibility,
@@ -410,8 +409,10 @@ impl PhpObject for ReflectionTypeObject {
         }
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
-        Some(php_value::PhpString::from(self.0.to_string()))
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
+        Some(php2rs_compatibility_tools::value::PhpString::from(
+            self.0.to_string(),
+        ))
     }
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -597,7 +598,7 @@ impl ReflectionParameterObject {
         self
     }
 
-    fn parameter(&self) -> Option<&php_value::reflection::ParameterInfo> {
+    fn parameter(&self) -> Option<&php2rs_compatibility_tools::value::reflection::ParameterInfo> {
         self.function.info.parameters.get(self.position)
     }
 }
@@ -786,7 +787,9 @@ impl PhpObject for ReflectionMethodObject {
             "getstaticvariables" => Value::Array(PhpArray::new()),
             "getmodifiers" => Value::Int(self.modifiers()),
             "getfilename" => location.map_or(Value::Bool(false), |l| {
-                Value::String(php_value::PhpString::from(l.file.clone()))
+                Value::String(php2rs_compatibility_tools::value::PhpString::from(
+                    l.file.clone(),
+                ))
             }),
             "getstartline" => location.map_or(Value::Bool(false), |l| Value::Int(l.line)),
             "getendline" => location.map_or(Value::Bool(false), |_| Value::Int(self.end_line)),
@@ -879,7 +882,9 @@ impl PhpObject for ReflectionClassObject {
             ),
             "getattributes" => attributes_value(&d.attributes),
             "getfilename" => location.map_or(Value::Bool(false), |(l, _)| {
-                Value::String(php_value::PhpString::from(l.file.clone()))
+                Value::String(php2rs_compatibility_tools::value::PhpString::from(
+                    l.file.clone(),
+                ))
             }),
             "getstartline" => location.map_or(Value::Bool(false), |(l, _)| Value::Int(l.line)),
             "getendline" => location.map_or(Value::Bool(false), |(_, end)| Value::Int(*end)),

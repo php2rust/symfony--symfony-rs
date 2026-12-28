@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::OptionsResolver;
 use symfony_translation_contracts::TranslatorInterface;
 
@@ -73,8 +73,13 @@ fn pre_submit(
         Value::Null => return Ok(()),
         Value::String(string) if string.as_bytes().is_empty() => return Ok(()),
         Value::String(string) => {
-            let pattern = Pcre::new(HTML5_PATTERN)
-                .map_err(|e| Error::php(php_value::Thrown::new("Error", e.to_string(), 0)))?;
+            let pattern = Pcre::new(HTML5_PATTERN).map_err(|e| {
+                Error::php(php2rs_compatibility_tools::value::Thrown::new(
+                    "Error",
+                    e.to_string(),
+                    0,
+                ))
+            })?;
             if pattern.is_match(string.as_bytes()).unwrap_or(false) {
                 return Ok(());
             }

@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_yaml::Flags;
 use symfony_yaml::dumper::Dumper;
 use symfony_yaml::inline::Environment;
@@ -58,7 +58,7 @@ fn yaml_error(class: &str, message: &str) -> Error {
 fn int(context: &Context, key: &str) -> i64 {
     context
         .get(&Key::from(key))
-        .map_or(0, php_value::ops::to_int)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 #[expect(
@@ -82,7 +82,9 @@ impl YamlEncoder {
         // `new Dumper()` indents with 4 spaces.
         let indentation = default_context
             .remove(&Key::from(YAML_INDENTATION))
-            .map_or(4, |indentation| php_value::ops::to_int(&indentation));
+            .map_or(4, |indentation| {
+                php2rs_compatibility_tools::value::ops::to_int(&indentation)
+            });
         // PHP's `unserialize()` creates any declared class; here the
         // parser knows PHP's own `stdClass`.
         let mut environment = Environment::new();

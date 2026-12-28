@@ -15,13 +15,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use rstest::rstest;
-use symfony_amqp_messenger::ext_amqp::{AMQP_IMMEDIATE, AMQP_NOPARAM};
-use symfony_amqp_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{AMQP_IMMEDIATE, AMQP_NOPARAM};
+use php2rs_rustfony_amqp_messenger::transport::{
     AmqpReceivedStamp, AmqpReceiver, AmqpSender, AmqpStamp, AmqpTransport, Connection,
     ConnectionInterface,
 };
+use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, EventSubscriber};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_messenger::container::ServiceMap;

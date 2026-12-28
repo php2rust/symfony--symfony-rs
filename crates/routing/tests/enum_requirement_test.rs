@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/routing Tests/Requirement/EnumRequirementTest.php
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::exception::Class;
+use php2rs_rustfony_routing::requirement::{Cases, EnumRequirement};
+use php2rs_rustfony_routing::route::{Arguments, Route};
 use rstest::{fixture, rstest};
-use symfony_routing::exception::Class;
-use symfony_routing::requirement::{Cases, EnumRequirement};
-use symfony_routing::route::{Arguments, Route};
 
 const TEST_INT_BACKED_ENUM: &str =
     "Symfony\\Component\\Routing\\Tests\\Fixtures\\Enum\\TestIntBackedEnum";

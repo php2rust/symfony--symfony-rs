@@ -96,7 +96,7 @@ pub const YAML_SCHEMA: &str = include_str!(concat!(
 mod errors {
     use std::sync::Arc;
 
-    use php_value::Value;
+    use php2rs_compatibility_tools::value::Value;
     use symfony_config::{Class as ConfigClass, Error as ConfigError};
 
     use crate::exception::Error;

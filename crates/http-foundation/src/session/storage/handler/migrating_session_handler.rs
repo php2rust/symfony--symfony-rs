@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use super::clearable_session_handler_interface::clear_inner;
 use super::strict_session_handler::StrictSessionHandler;

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/http-kernel Profiler/ProfilerStorageInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::profile::ProfileRef;
 use crate::exception::Throwable;

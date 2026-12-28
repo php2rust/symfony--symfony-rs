@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use symfony_form::abstract_extension::{AbstractExtension, ExtensionLoader};
-use symfony_form::exception::Error;
-use symfony_form::form_extension_interface::FormExtensionInterface;
-use symfony_form::form_type_guesser_interface::FormTypeGuesserRef;
-use symfony_form::form_type_interface::FormTypeRef;
+use php2rs_rustfony_form::abstract_extension::{AbstractExtension, ExtensionLoader};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserRef;
+use php2rs_rustfony_form::form_type_interface::FormTypeRef;
 
 use crate::fixtures::types::FooType;
 

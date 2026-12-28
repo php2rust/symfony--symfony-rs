@@ -26,8 +26,8 @@ use convert::{
     address_list_entry_of, address_list_of, address_list_value, array_of, bytes, new_object,
     optional_string_of, string_of, thrown, write_data_part, write_header, write_text,
 };
-use php_value::reflection::{ClassInfo, PropertyStore, engine};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyStore, engine};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_mime::address::Address;
 use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,

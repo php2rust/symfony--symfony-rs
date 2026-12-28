@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, Object};
+use php2rs_compatibility_tools::value::{Key, Object};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::sender::{KeyedEnvelopes, Sender, Senders};

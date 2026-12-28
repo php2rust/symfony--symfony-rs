@@ -9,15 +9,15 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, PropertyMetadata, Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowireRequiredPropertiesPass, CompilerPassInterface, ResolveClassPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 const REQUIRED: &str = "Symfony\\Contracts\\Service\\Attribute\\Required";

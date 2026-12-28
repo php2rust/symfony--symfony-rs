@@ -25,11 +25,11 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::constants::Registry;
-use php_value::object::{EnumCase, GenericObject};
-use php_value::reflection::ClassInfo;
-use php_value::serialize::{Classes, TryConstructor, Unserializer};
-use php_value::{Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, Unserializer};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 
 use crate::Envelope;
@@ -102,9 +102,9 @@ fn builtins(classes: &mut HashMap<String, Entry>) {
         classes,
         "DateTimeImmutable",
         Arc::new(|properties| {
-            Ok(php_value::value::new_object(date_time_immutable(
-                properties,
-            )?))
+            Ok(php2rs_compatibility_tools::value::value::new_object(
+                date_time_immutable(properties)?,
+            ))
         }),
         None,
     );
@@ -514,10 +514,10 @@ pub fn declared(properties: &PhpArray, class: &str) -> Vec<(String, Value)> {
         .collect()
 }
 
-fn key_bytes(key: &php_value::array::Key) -> Vec<u8> {
+fn key_bytes(key: &php2rs_compatibility_tools::value::array::Key) -> Vec<u8> {
     match key {
-        php_value::array::Key::Int(i) => i.to_string().into_bytes(),
-        php_value::array::Key::Str(s) => s.as_bytes().to_vec(),
+        php2rs_compatibility_tools::value::array::Key::Int(i) => i.to_string().into_bytes(),
+        php2rs_compatibility_tools::value::array::Key::Str(s) => s.as_bytes().to_vec(),
     }
 }
 
@@ -600,6 +600,8 @@ fn group_sequence(properties: &PhpArray) -> Result<Object, Thrown> {
 pub(crate) fn unserialize_only(serialized: &[u8], class: &str) -> Result<Option<Value>, Thrown> {
     let table = table(Some(&[class]));
     let enums = enums();
-    php_value::error_handler::collect(|| Unserializer::new(&table, &enums).unserialize(serialized))
-        .0
+    php2rs_compatibility_tools::value::error_handler::collect(|| {
+        Unserializer::new(&table, &enums).unserialize(serialized)
+    })
+    .0
 }

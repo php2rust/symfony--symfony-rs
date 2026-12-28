@@ -20,22 +20,22 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, Value, clock, vectors};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, clock, vectors};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::flash::auto_expire_flash_bag::AutoExpireFlashBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag::FlashBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use php2rs_rustfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::metadata_bag::MetadataBag;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::session::storage::mock_file_session_storage::MockFileSessionStorage;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 use serde_json::Value as Json;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::session::Session;
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::flash::auto_expire_flash_bag::AutoExpireFlashBag;
-use symfony_http_foundation::session::flash::flash_bag::FlashBag;
-use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
-use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_http_foundation::session::storage::mock_file_session_storage::MockFileSessionStorage;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

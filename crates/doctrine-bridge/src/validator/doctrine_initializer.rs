@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 use php2rust_doctrine_persistence::ManagerRegistry;
 use symfony_validator::Error;
 use symfony_validator::object_initializer_interface::ObjectInitializerInterface;

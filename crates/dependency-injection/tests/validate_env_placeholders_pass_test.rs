@@ -13,17 +13,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_config::definition::{ConfigurationInterface, Processor};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, MergeExtensionConfigurationPass, RegisterEnvVarProcessorsPass,
     ValidateEnvPlaceholdersPass,
 };
-use symfony_dependency_injection::container_builder::EnvFormat;
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::loader::from_config_error;
-use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
+use php2rs_rustfony_dependency_injection::container_builder::EnvFormat;
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::loader::from_config_error;
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
+use symfony_config::definition::builder::TreeBuilder;
+use symfony_config::definition::{ConfigurationInterface, Processor};
 
 use crate::support;
 
@@ -69,7 +69,7 @@ impl ConfigurationInterface for EnvConfiguration {
                 let Value::Array(mut v) = v else {
                     return Ok(v);
                 };
-                let key = php_value::array::Key::from("bool_force_cast");
+                let key = php2rs_compatibility_tools::value::array::Key::from("bool_force_cast");
                 if let Some(cast) = v.get(&key).filter(|c| !c.is_null()) {
                     let cast = Value::Bool(cast.is_truthy());
                     v.insert(key, cast);
@@ -661,7 +661,7 @@ fn option(config: &Value, name: &str) -> Value {
     config
         .as_array()
         .unwrap()
-        .get(&php_value::array::Key::from(name))
+        .get(&php2rs_compatibility_tools::value::array::Key::from(name))
         .unwrap()
         .clone()
 }

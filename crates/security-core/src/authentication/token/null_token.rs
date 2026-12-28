@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use super::abstract_token::{call_token_method, token_methods};
 use super::token_interface::{TOKEN_INTERFACE, TokenInterface, TokenRef, register_token_class};

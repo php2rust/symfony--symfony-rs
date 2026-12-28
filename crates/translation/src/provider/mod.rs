@@ -26,7 +26,7 @@ pub use dsn::Dsn;
 pub use filtering_provider::FilteringProvider;
 pub use null_provider::NullProvider;
 pub use null_provider_factory::NullProviderFactory;
-use php_value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 pub use translation_provider_collection::TranslationProviderCollection;
 pub use translation_provider_collection_factory::TranslationProviderCollectionFactory;
 

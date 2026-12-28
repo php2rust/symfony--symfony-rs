@@ -6,7 +6,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::{AbstractUid, Ulid, Uuid};
 
@@ -53,7 +53,9 @@ impl UidValue {
 impl UidValue {
     /// `getDateTime()` of a `TimeBasedUidInterface` uid; `None` for
     /// another class (which has no such method).
-    fn date_time(&self) -> Option<crate::exception::Result<php_date::DateTimeImmutable>> {
+    fn date_time(
+        &self,
+    ) -> Option<crate::exception::Result<php2rs_compatibility_tools::date::DateTimeImmutable>> {
         match &self.uid {
             Uid::Uuid(uuid) => uuid.get_date_time(),
             Uid::Ulid(ulid) => Some(ulid.get_date_time()),

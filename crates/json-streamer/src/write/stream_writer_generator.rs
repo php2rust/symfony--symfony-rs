@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::ty::CollectionType;
 use symfony_type_info::{Type, class_table};
 
@@ -359,7 +359,11 @@ pub(crate) fn with_deep_stack<T: Send>(f: impl FnOnce() -> Result<T> + Send) -> 
 }
 
 /// `$propertiesNodes[$streamedName] = $node`.
-fn set_node(nodes: &mut Vec<(php_value::Key, Node)>, key: php_value::Key, node: Node) {
+fn set_node(
+    nodes: &mut Vec<(php2rs_compatibility_tools::value::Key, Node)>,
+    key: php2rs_compatibility_tools::value::Key,
+    node: Node,
+) {
     match nodes.iter_mut().find(|(k, _)| *k == key) {
         Some(entry) => entry.1 = node,
         None => nodes.push((key, node)),

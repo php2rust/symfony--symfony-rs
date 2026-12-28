@@ -3,11 +3,11 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_rustfony_notifier::Transport;
+use php2rs_rustfony_notifier::transport::NullTransportFactory;
 use rstest::rstest;
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_notifier::Transport;
-use symfony_notifier::transport::NullTransportFactory;
 
 #[rstest]
 #[case::without_dispatcher(None)]

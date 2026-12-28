@@ -7,7 +7,7 @@
 //!
 //! Upstream: none (symfony/var-exporter ProxyHelper.php is not a DI file)
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::class_metadata::ParameterMetadata;
 

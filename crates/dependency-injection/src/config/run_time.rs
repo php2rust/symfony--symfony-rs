@@ -10,8 +10,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::PhpObject;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::config_cache::ResourceCheckerInterface;
 use symfony_config::config_cache_factory::ResourceCheckerConfigCacheFactory;
 use symfony_config::resource::SelfCheckingResourceChecker;

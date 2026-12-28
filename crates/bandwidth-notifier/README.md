@@ -2,7 +2,7 @@
 
 Port of [symfony/bandwidth-notifier](https://github.com/symfony/bandwidth-notifier)
 (pin in `parity/packages.tsv`): the [Bandwidth](https://www.bandwidth.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 bandwidth://USERNAME:PASSWORD@default?from=FROM&account_id=ACCOUNT_ID&application_id=APPLICATION_ID[&priority=PRIORITY]

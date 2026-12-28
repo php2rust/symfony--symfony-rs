@@ -20,7 +20,7 @@
 
 use std::sync::LazyLock;
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
 use regex::bytes::Regex;
 
 /// `getTimestampRegex()`, without the `x` flag's layout. PHP's `$` also

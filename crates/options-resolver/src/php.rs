@@ -1,4 +1,4 @@
-//! The PHP built-ins `OptionsResolver` relies on, on `php_value::Value`:
+//! The PHP built-ins `OptionsResolver` relies on, on `php2rs_compatibility_tools::value::Value`:
 //! `get_debug_type()`, the `is_*()` type checks behind its allowed types,
 //! `instanceof` with a class name string, `(string)` conversion for its
 //! messages, and `ksort()` of option names. Written from PHP's documented
@@ -15,12 +15,12 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_value::numeric::{float_to_string, is_numeric, string_to_float};
-use php_value::object::EnumCase;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::{float_to_string, is_numeric, string_to_float};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 
 /// A PHP resource (`fopen()`'s stream). An `Object` only because
-/// `php_value::Value` has no resource variant; [`is_object`] is false for
+/// `php2rs_compatibility_tools::value::Value` has no resource variant; [`is_object`] is false for
 /// it and [`debug_type`] gives `resource (<type>)`.
 #[derive(Debug)]
 pub struct Resource {

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/flysystem-key-management DependencyInjection/RegisterFlysystemStoragesPass.php
 
-use php_value::{Key, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 

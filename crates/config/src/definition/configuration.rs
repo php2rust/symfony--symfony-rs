@@ -59,7 +59,9 @@ impl ConfigurationInterface for Configuration {
         let file = self.subject.file_name();
         let loader = DefinitionFileLoader::new(
             tree_builder.clone(),
-            Arc::new(FileLocator::new([php_value::path::dirname(&file)])),
+            Arc::new(FileLocator::new([
+                php2rs_compatibility_tools::value::path::dirname(&file),
+            ])),
             self.container.clone(),
         );
         for (path, definition) in self.subject.definition_files() {

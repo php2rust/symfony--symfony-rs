@@ -5,8 +5,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use php_value::object::Closure;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_rustfony_security_http::attribute::IsGrantedContext;
+use php2rs_rustfony_security_http::attribute::is_granted_context::IS_GRANTED_CONTEXT;
 use rstest::{fixture, rstest};
 use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
@@ -21,8 +23,6 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::exception::Error;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::attribute::IsGrantedContext;
-use symfony_security_http::attribute::is_granted_context::IS_GRANTED_CONTEXT;
 
 use crate::common::MockAuthorizationChecker;
 
@@ -96,7 +96,9 @@ fn testClosureReturningTrueGrantsAccess(voter: ClosureVoter) {
 fn testArgumentsContent(voter: ClosureVoter) {
     let token = token(&["MY_ROLE", "ANOTHER_ROLE"]);
 
-    let outer_subject = php_value::object::StdClass::object(php_value::PhpArray::new());
+    let outer_subject = php2rs_compatibility_tools::value::object::StdClass::object(
+        php2rs_compatibility_tools::value::PhpArray::new(),
+    );
     let seen: Arc<Mutex<Vec<Value>>> = Arc::default();
     let record = Arc::clone(&seen);
 

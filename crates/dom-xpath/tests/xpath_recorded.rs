@@ -5,8 +5,8 @@
 
 use std::fs;
 
-use php_dom_xpath::{DomXPath, NodeId, Value, XNode};
-use php2rust_dom_html::{Document, Kind, load_html};
+use php2rs_compatibility_tools::dom_html::{Document, Kind, load_html};
+use php2rs_dom_xpath::{DomXPath, NodeId, Value, XNode};
 use serde_json::Value as Json;
 
 /// The nodes in pre-order: what the recorder numbers.

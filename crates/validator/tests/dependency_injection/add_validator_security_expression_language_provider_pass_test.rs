@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/validator Tests/DependencyInjection/AddValidatorSecurityExpressionLanguageProviderPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::dependency_injection::AddValidatorSecurityExpressionLanguageProviderPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_validator::dependency_injection::AddValidatorSecurityExpressionLanguageProviderPass;
 
 /// A container with `ids` as `stdClass` services, after the pass.
 #[expect(clippy::unwrap_used, reason = "a failure fails the test")]

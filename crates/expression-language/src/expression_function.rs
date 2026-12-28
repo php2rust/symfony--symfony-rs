@@ -17,8 +17,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::Exception;
 use crate::php;

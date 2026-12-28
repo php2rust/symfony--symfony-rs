@@ -7,9 +7,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_date::object::date_of;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
 use super::date_type::{

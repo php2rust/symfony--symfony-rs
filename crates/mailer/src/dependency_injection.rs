@@ -25,7 +25,7 @@ mod remove_missing_dependencies_pass;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::bundle_support::service::{Service, add_interfaces};
@@ -200,7 +200,7 @@ impl PhpObject for TransportObject {
         class.eq_ignore_ascii_case(self.class) || class.eq_ignore_ascii_case(TRANSPORT_INTERFACE)
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
         Some(self.transport.to_string().into())
     }
 
@@ -628,7 +628,7 @@ fn new_message_listener(arguments: &PhpArray) -> Result<Value> {
                     .map(|(name, rule)| {
                         (
                             String::from_utf8_lossy(&name.bytes()).into_owned(),
-                            php_value::ops::to_int(rule),
+                            php2rs_compatibility_tools::value::ops::to_int(rule),
                         )
                     })
                     .collect()
@@ -724,7 +724,8 @@ fn new_smime_encrypted_message_listener(arguments: &PhpArray) -> Result<Value> {
         ));
     }
     let cipher = argument(arguments, 1, "cipher");
-    let cipher = (!cipher.is_null()).then(|| php_value::ops::to_int(&cipher));
+    let cipher =
+        (!cipher.is_null()).then(|| php2rs_compatibility_tools::value::ops::to_int(&cipher));
     let listener = SmimeEncryptedMessageListener::new(
         Arc::new(ObjectCertificateRepository(repository)),
         cipher,
@@ -1034,7 +1035,7 @@ fn register_command(registry: &mut ClassRegistry) {
 mod collector {
     use std::sync::Arc;
 
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use symfony_dependency_injection::class_metadata::ClassRegistry;
     use symfony_dependency_injection::exception::Result;
     use symfony_http_kernel::profiler::collector::collector;

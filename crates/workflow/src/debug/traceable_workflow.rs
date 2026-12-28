@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_stopwatch::{Number, Stopwatch};
 
 use crate::definition::Definition;

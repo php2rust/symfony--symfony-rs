@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/RedirectableCompiledUrlMatcherTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
-use symfony_routing::redirectable_compiled_url_matcher::RedirectableCompiledUrlMatcher;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
+use php2rs_rustfony_routing::redirectable_compiled_url_matcher::RedirectableCompiledUrlMatcher;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -45,7 +45,7 @@ fn testRedirectWhenNoSlash() -> TestResult {
         "_route" => "foo",
         "_route_mapping" => PhpArray::new(),
     ];
-    assert!(php_value::vectors::phpunit_equals(
+    assert!(php2rs_compatibility_tools::value::vectors::phpunit_equals(
         &Value::Array(expected),
         &Value::Array(matcher.match_path(b"/foo")?)
     ));
@@ -81,7 +81,7 @@ fn testSchemeRedirect() -> TestResult {
         "_route_mapping" => PhpArray::new(),
         "_scheme_redirect" => true,
     ];
-    assert!(php_value::vectors::phpunit_equals(
+    assert!(php2rs_compatibility_tools::value::vectors::phpunit_equals(
         &Value::Array(expected),
         &Value::Array(matcher.match_path(b"/foo")?)
     ));

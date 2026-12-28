@@ -9,10 +9,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::serialize::{Classes, serialize};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_security_core::php::unserialize;
 use rstest::rstest;
-use symfony_security_core::php::unserialize;
 
 /// `UnserializeTrampolineGadget::$fired`.
 static FIRED: AtomicBool = AtomicBool::new(false);

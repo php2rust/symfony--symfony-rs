@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;

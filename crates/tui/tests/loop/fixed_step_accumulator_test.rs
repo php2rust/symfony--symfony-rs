@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Loop/FixedStepAccumulatorTest.php
 
-use symfony_tui::Exception;
-use symfony_tui::r#loop::FixedStepAccumulator;
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::r#loop::FixedStepAccumulator;
 
 #[test]
 fn testConstructorRejectsInvalidArguments() {

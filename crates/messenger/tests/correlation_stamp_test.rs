@@ -1,7 +1,7 @@
 //! Upstream: symfony/messenger Tests/Stamp/CorrelationStampTest.php
 
-use php_value::PhpObject;
-use symfony_messenger::stamp::{CorrelationStamp, PROPAGATED_STAMP_INTERFACE};
+use php2rs_compatibility_tools::value::PhpObject;
+use php2rs_rustfony_messenger::stamp::{CorrelationStamp, PROPAGATED_STAMP_INTERFACE};
 
 use crate::support::assert_unserializable;
 

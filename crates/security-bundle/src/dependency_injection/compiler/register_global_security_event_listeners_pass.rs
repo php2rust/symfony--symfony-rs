@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Compiler/RegisterGlobalSecurityEventListenersPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 

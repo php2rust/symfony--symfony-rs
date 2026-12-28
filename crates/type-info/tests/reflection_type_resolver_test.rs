@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/type-info Tests/TypeResolver/ReflectionTypeResolverTest.php
 
-use symfony_type_info::reflection::Subject;
-use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::{ReflectionTypeResolver, TypeResolverInterface};
-use symfony_type_info::{IsList, Type};
+use php2rs_rustfony_type_info::reflection::Subject;
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_resolver::{ReflectionTypeResolver, TypeResolverInterface};
+use php2rs_rustfony_type_info::{IsList, Type};
 
 use crate::common::{
     ABSTRACT_DUMMY, DUMMY, DUMMY_BACKED_ENUM, DUMMY_BACKED_ENUM_INTERFACE, DUMMY_ENUM,

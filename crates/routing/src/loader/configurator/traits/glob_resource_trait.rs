@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::Error;
 use symfony_config::loader::FileLoader;
 use symfony_config::loader::file_loader::GlobResult;

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_security_csrf::values::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_csrf::values::{
     CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of, token_manager_value, token_of, token_value,
 };
-use symfony_security_csrf::{CsrfToken, CsrfTokenManager, CsrfTokenManagerRef, Namespace};
+use php2rs_rustfony_security_csrf::{CsrfToken, CsrfTokenManager, CsrfTokenManagerRef, Namespace};
 
 fn manager() -> CsrfTokenManagerRef {
     Arc::new(CsrfTokenManager::new(
@@ -55,11 +55,11 @@ fn manager_value_keeps_identity_and_class() {
 }
 
 #[test]
-fn manager_methods_are_callable() -> Result<(), php_value::Thrown> {
+fn manager_methods_are_callable() -> Result<(), php2rs_compatibility_tools::value::Thrown> {
     let value = token_manager_value(manager());
-    let object = value
-        .as_object()
-        .ok_or_else(|| php_value::Thrown::new("LogicException", "not an object", 0))?;
+    let object = value.as_object().ok_or_else(|| {
+        php2rs_compatibility_tools::value::Thrown::new("LogicException", "not an object", 0)
+    })?;
 
     let token = object
         .call_method("getToken", &[Value::from("form")])

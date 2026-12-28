@@ -7,9 +7,9 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
-use php_value::{PhpArray, Value, json, ops};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json, ops};
 use psr_log::LoggerInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;

@@ -10,7 +10,7 @@
 
 use std::any::Any;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::callable::Callable;
 use crate::data_accessor_interface::DataAccessorInterface;
@@ -34,7 +34,7 @@ fn option(form: &FormRef, name: &str) -> Option<Value> {
 fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Error> {
     match Callable::from_value(callable) {
         Some(callable) => callable.call(arguments),
-        None => Err(Error::php(php_value::Thrown::new(
+        None => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
             "Error",
             "Value not callable",
             0,

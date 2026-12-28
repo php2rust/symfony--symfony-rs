@@ -24,10 +24,13 @@ pub use test_options::TestOptions;
 /// # Panics
 ///
 /// When they are not identical.
-pub fn assert_same_array(expected: php_value::PhpArray, actual: php_value::PhpArray) {
+pub fn assert_same_array(
+    expected: php2rs_compatibility_tools::value::PhpArray,
+    actual: php2rs_compatibility_tools::value::PhpArray,
+) {
     let (expected, actual) = (
-        php_value::Value::Array(expected),
-        php_value::Value::Array(actual),
+        php2rs_compatibility_tools::value::Value::Array(expected),
+        php2rs_compatibility_tools::value::Value::Array(actual),
     );
     assert!(expected.identical(&actual), "{expected:?} !== {actual:?}");
 }

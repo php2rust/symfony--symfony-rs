@@ -21,21 +21,21 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex};
 
 use base64::Engine;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
+use php2rs_rustfony_http_kernel::router_listener::{
+    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
+};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use serde_json::{Value as Json, json};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
-use symfony_http_kernel::exception::{
-    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of,
-};
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
-use symfony_http_kernel::router_listener::{
-    Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
-};
 use symfony_routing::exception::{Class, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
 
@@ -447,6 +447,6 @@ fn router_listener_matches_php() {
 fn welcome_page_is_upstreams() {
     let data: Json = serde_json::from_str(DATA).unwrap();
     let welcome = unb64(&data["welcome"]);
-    let page = symfony_http_kernel::router_listener::welcome_page(0, b"/work/");
+    let page = php2rs_rustfony_http_kernel::router_listener::welcome_page(0, b"/work/");
     assert_eq!(welcome, normalize_welcome(&page));
 }

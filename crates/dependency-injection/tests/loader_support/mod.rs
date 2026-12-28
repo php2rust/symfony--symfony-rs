@@ -8,7 +8,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_config::resource::FileResource;
 use symfony_config::{Class, Error as ConfigError};
 use symfony_dependency_injection::class_metadata::{

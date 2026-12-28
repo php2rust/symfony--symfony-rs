@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use symfony_workflow::support_strategy::{
+use php2rs_rustfony_workflow::support_strategy::{
     InstanceOfSupportStrategy, WorkflowSupportStrategyInterface,
 };
-use symfony_workflow::{Definition, InitialPlaces, Workflow, WorkflowInterface};
+use php2rs_rustfony_workflow::{Definition, InitialPlaces, Workflow, WorkflowInterface};
 
 use crate::fixtures::strategy_subject1;
 

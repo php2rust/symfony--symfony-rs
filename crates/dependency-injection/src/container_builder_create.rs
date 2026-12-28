@@ -27,8 +27,8 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::{ContainerBuilder, InlineServices, lazy, object_creation_error};

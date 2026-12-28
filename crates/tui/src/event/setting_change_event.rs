@@ -3,8 +3,10 @@
 //!
 //! Upstream: symfony/tui Event/SettingChangeEvent.php
 
-use php_value::Value;
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, filter_var,
+};
 
 use super::AbstractEvent;
 use super::abstract_event::widget_event;

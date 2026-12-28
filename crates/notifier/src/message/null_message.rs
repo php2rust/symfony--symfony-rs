@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/notifier Message/NullMessage.php
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use super::{MessageInterface, SharedMessage, SharedOptions, text};
 
@@ -57,7 +57,7 @@ impl PhpObject for NullMessage {
         let mut properties = PhpArray::new();
         properties.insert(
             "decoratedMessage",
-            php_value::Value::from(self.decorated.class()),
+            php2rs_compatibility_tools::value::Value::from(self.decorated.class()),
         );
         properties.insert("transport", text(self.decorated.transport()));
         properties

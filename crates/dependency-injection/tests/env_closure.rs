@@ -4,10 +4,10 @@
 //!
 //! Upstream: none
 
-use php_value::value::PhpObject;
-use php_value::{PhpString, Value};
-use symfony_dependency_injection::argument::EnvClosure;
-use symfony_dependency_injection::{Error, ErrorKind};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_dependency_injection::argument::EnvClosure;
+use php2rs_rustfony_dependency_injection::{Error, ErrorKind};
 
 #[test]
 fn invoke_returns_the_closure_value() {
@@ -50,7 +50,14 @@ fn to_string_coerces_scalars() {
 
 #[test]
 fn to_string_refuses_an_array() {
-    let closure = EnvClosure::new(|| Ok(Value::Array(php_value::PhpArray::new())), Value::Null);
+    let closure = EnvClosure::new(
+        || {
+            Ok(Value::Array(
+                php2rs_compatibility_tools::value::PhpArray::new(),
+            ))
+        },
+        Value::Null,
+    );
     let error = closure.to_string().unwrap_err();
     assert_eq!("TypeError", error.class());
     assert_eq!(

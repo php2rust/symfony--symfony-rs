@@ -14,8 +14,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::{fs, io};
 
-use php_value::path::to_path;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::{
     ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface, SessionIdInterface,

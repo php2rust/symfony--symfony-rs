@@ -26,7 +26,6 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
 
@@ -364,16 +363,18 @@ impl InvokableCommand {
         let status_code = self.invokable.call(&mut invocation)?;
 
         let Value::Int(status_code) = status_code else {
-            return Err(ConsoleError::Thrown(php_value::Thrown::new(
-                "TypeError",
-                format!(
-                    "The command \"{}\" must return an integer value in the \"{}\" method, but \"{}\" was returned.",
-                    command.get_name().unwrap_or_default(),
-                    self.invokable.source.name,
-                    status_code.debug_type()
+            return Err(ConsoleError::Thrown(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "TypeError",
+                    format!(
+                        "The command \"{}\" must return an integer value in the \"{}\" method, but \"{}\" was returned.",
+                        command.get_name().unwrap_or_default(),
+                        self.invokable.source.name,
+                        status_code.debug_type()
+                    ),
+                    0,
                 ),
-                0,
-            )));
+            ));
         };
 
         Ok(status_code)
@@ -568,7 +569,9 @@ impl InvokableCommand {
         for (index, parameter) in function.parameters.iter().enumerate() {
             if let Some(Some(utility)) = core_utilities.get(index) {
                 parameters.push(utility.clone());
-            } else if parameter.info.kind == php_value::reflection::ParameterKind::Variadic {
+            } else if parameter.info.kind
+                == php2rs_compatibility_tools::value::reflection::ParameterKind::Variadic
+            {
                 // Variadic parameters consume all remaining resolved arguments
                 for value in remaining.by_ref() {
                     parameters.push(Arg::Value(pass(function, index, parameter, value)?));
@@ -653,17 +656,19 @@ fn pass(function: &Function, index: usize, parameter: &Parameter, value: Value) 
                 Some(class) => format!("{class}::{}", function.source.name),
                 None => function.source.name.clone(),
             };
-            Err(ConsoleError::Thrown(php_value::Thrown::new(
-                "TypeError",
-                format!(
-                    "{function_name}(): Argument #{} (${}) must be of type {}, {} given",
-                    index + 1,
-                    parameter.info.name,
-                    ty.for_messages(scope),
-                    value.value_name()
+            Err(ConsoleError::Thrown(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{function_name}(): Argument #{} (${}) must be of type {}, {} given",
+                        index + 1,
+                        parameter.info.name,
+                        ty.for_messages(scope),
+                        value.value_name()
+                    ),
+                    0,
                 ),
-                0,
-            )))
+            ))
         }
     }
 }

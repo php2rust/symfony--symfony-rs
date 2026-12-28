@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/expression-language Parser.php
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::expression_function::Functions;
 use crate::lexer::match_name;

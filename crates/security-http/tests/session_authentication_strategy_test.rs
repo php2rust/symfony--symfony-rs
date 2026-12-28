@@ -4,7 +4,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::session::{
+    SessionAuthenticationStrategy, SessionAuthenticationStrategyInterface,
+};
 use rstest::rstest;
 use symfony_http_foundation::php_session::session_start;
 use symfony_http_kernel::exception::{instance_of, message_of};
@@ -12,9 +15,6 @@ use symfony_security_core::authentication::token::NullToken;
 use symfony_security_csrf::Error;
 use symfony_security_csrf::token_storage::token_storage_interface::{
     ClearableTokenStorageInterface, TokenStorageInterface,
-};
-use symfony_security_http::session::{
-    SessionAuthenticationStrategy, SessionAuthenticationStrategyInterface,
 };
 
 use crate::common::{RecordingSession, native_session, request, request_with_session};

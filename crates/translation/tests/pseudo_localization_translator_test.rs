@@ -5,11 +5,13 @@
 
 use std::sync::Arc;
 
-use php_value::random::mt_srand;
-use php_value::{PhpArray, Thrown};
+use php2rs_compatibility_tools::value::random::mt_srand;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown};
+use php2rs_rustfony_translation::IdentityTranslator;
+use php2rs_rustfony_translation::pseudo_localization_translator::{
+    Options, PseudoLocalizationTranslator,
+};
 use rstest::rstest;
-use symfony_translation::IdentityTranslator;
-use symfony_translation::pseudo_localization_translator::{Options, PseudoLocalizationTranslator};
 use symfony_translation_contracts::TranslatorInterface;
 
 type R = Result<(), Thrown>;

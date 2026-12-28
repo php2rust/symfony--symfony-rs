@@ -1,6 +1,7 @@
 //! Upstream: symfony/turbo-sms-notifier Tests/TurboSmsTransportTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_turbo_sms_notifier::TurboSmsTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -10,7 +11,6 @@ use symfony_notifier::test::messages::{chat, dummy, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_turbo_sms_notifier::TurboSmsTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> TurboSmsTransport {
     TurboSmsTransport::new(
@@ -73,7 +73,7 @@ fn error_of(transport: &TurboSmsTransport, message: &SharedMessage) -> symfony_n
 
 /// A JSON value from a literal.
 fn json(literal: &str) -> Value {
-    php_value::json::decode_assoc(literal.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(literal.as_bytes(), 512, false).unwrap()
 }
 
 #[test]

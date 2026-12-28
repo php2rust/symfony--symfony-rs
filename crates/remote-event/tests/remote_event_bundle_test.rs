@@ -4,15 +4,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_remote_event::attribute::AsRemoteEventConsumer;
+use php2rs_rustfony_remote_event::bundle::{RemoteEventBundle, services};
+use php2rs_rustfony_remote_event::consumer::{CONSUMER_INTERFACE, Consumer};
+use php2rs_rustfony_remote_event::messenger::{
+    ConsumeRemoteEventHandler, ConsumeRemoteEventMessage,
+};
+use php2rs_rustfony_remote_event::{ConsumerInterface, Event, RemoteEvent, Result};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, load, public_aliases, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassMetadata};
-use symfony_remote_event::attribute::AsRemoteEventConsumer;
-use symfony_remote_event::bundle::{RemoteEventBundle, services};
-use symfony_remote_event::consumer::{CONSUMER_INTERFACE, Consumer};
-use symfony_remote_event::messenger::{ConsumeRemoteEventHandler, ConsumeRemoteEventMessage};
-use symfony_remote_event::{ConsumerInterface, Event, RemoteEvent, Result};
 
 const TEST_CONSUMER: &str = "Symfony\\Component\\RemoteEvent\\Tests\\Fixtures\\TestConsumer";
 

@@ -22,9 +22,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::numeric::int_cast;
-use php_value::{Handle, PhpString, Value, clock};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value, clock};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::request::{ContentValue, Create, Request};

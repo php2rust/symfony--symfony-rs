@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::url::parse_url;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -195,7 +195,8 @@ impl CommandHandler for TranslationPullCommand {
         }
         let mut domains = strings(&input.get_option("domains")?);
         let format = string(&input.get_option("format")?);
-        let as_tree = php_value::numeric::int_cast(&input.get_option("as-tree")?);
+        let as_tree =
+            php2rs_compatibility_tools::value::numeric::int_cast(&input.get_option("as-tree")?);
         let mut xliff_version = "1.2";
         let mut io = SymfonyStyle::new(input, output)?;
 

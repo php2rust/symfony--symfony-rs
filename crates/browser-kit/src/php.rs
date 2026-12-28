@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::error::Error;
 
@@ -40,24 +40,28 @@ pub fn sprintf_s(format: &[u8], args: &[&[u8]]) -> Result<Vec<u8>, Error> {
             (Some(index), spec)
         };
         let Some(after) = conversion.strip_prefix(b"s") else {
-            return Err(Error::Thrown(php_value::Thrown::new(
-                "ValueError",
-                "Unsupported format",
-                0,
-            )));
+            return Err(Error::Thrown(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "ValueError",
+                    "Unsupported format",
+                    0,
+                ),
+            ));
         };
         match index.and_then(|i| args.get(i)) {
             Some(arg) => out.extend_from_slice(arg),
             None => {
-                return Err(Error::Thrown(php_value::Thrown::new(
-                    "ArgumentCountError",
-                    format!(
-                        "{} arguments are required, {} given",
-                        args.len() + 2,
-                        args.len() + 1
+                return Err(Error::Thrown(
+                    php2rs_compatibility_tools::value::Thrown::new(
+                        "ArgumentCountError",
+                        format!(
+                            "{} arguments are required, {} given",
+                            args.len() + 2,
+                            args.len() + 1
+                        ),
+                        0,
                     ),
-                    0,
-                )));
+                ));
             }
         }
         rest = after;
@@ -68,8 +72,8 @@ pub fn sprintf_s(format: &[u8], args: &[&[u8]]) -> Result<Vec<u8>, Error> {
 
 /// The parts of `parse_url($url)`, or `None` where PHP returns `false`.
 #[must_use]
-pub fn parse_url(url: &str) -> Option<php_value::url::Url> {
-    php_value::url::parse_url(url.as_bytes())
+pub fn parse_url(url: &str) -> Option<php2rs_compatibility_tools::value::url::Url> {
+    php2rs_compatibility_tools::value::url::parse_url(url.as_bytes())
 }
 
 /// A part of `parse_url()` as a string.
@@ -91,10 +95,12 @@ pub fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
     let mut merged = PhpArray::new();
     for (key, value) in a.iter().chain(b.iter()) {
         match key {
-            php_value::Key::Int(_) => {
+            php2rs_compatibility_tools::value::Key::Int(_) => {
                 let _ = merged.push(value.clone());
             }
-            php_value::Key::Str(_) => merged.insert(key.clone(), value.clone()),
+            php2rs_compatibility_tools::value::Key::Str(_) => {
+                merged.insert(key.clone(), value.clone());
+            }
         }
     }
     merged
@@ -118,7 +124,7 @@ pub fn get_debug_type(value: &Value) -> &'static str {
 /// `(string) $value`, as a Rust string (lossy for bytes that are not
 /// UTF-8).
 pub(crate) fn to_text(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/DiscriminatorMapTypeTest.php
 
-use symfony_serializer::attribute::DiscriminatorMapType;
-use symfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::attribute::DiscriminatorMapType;
+use php2rs_rustfony_serializer::exception::Class;
 
 const SELF: &str = "Symfony\\Component\\Serializer\\Tests\\Attribute\\DiscriminatorMapTypeTest";
 

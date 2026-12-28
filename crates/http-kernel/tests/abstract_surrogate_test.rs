@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/AbstractSurrogateTest.php
 
-use php_value::base64;
-use symfony_http_kernel::http_cache::{AbstractSurrogate, HttpCache};
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_http_kernel::http_cache::{AbstractSurrogate, HttpCache};
 
 #[test]
 fn testBodyEvalBoundaryIsNotDerivedFromThePreviousOne() {

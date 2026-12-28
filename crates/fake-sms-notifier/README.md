@@ -2,7 +2,7 @@
 
 Port of [symfony/fake-sms-notifier](https://github.com/symfony/fake-sms-notifier)
 (pin in `parity/packages.tsv`): the FakeSms transports of
-`symfony-notifier`, for development. They do not send an SMS.
+`php2rs-rustfony-notifier`, for development. They do not send an SMS.
 
 ```text
 fakesms+email://MAILER_TRANSPORT?to=TO&from=FROM
@@ -10,7 +10,7 @@ fakesms+logger://default
 ```
 
 - `FakeSmsEmailTransport` sends an `SmsMessage` as an e-mail with a
-  `symfony-mailer` `MailerInterface`. A mailer transport other than
+  `php2rs-rustfony-mailer` `MailerInterface`. A mailer transport other than
   `default` goes into the `X-Transport` header.
 - `FakeSmsLoggerTransport` writes the phone number of an `SmsMessage` to a
   `psr-log` logger (level `info`).

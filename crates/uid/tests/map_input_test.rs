@@ -7,8 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_uid::uid_value_resolver::UidValueResolver;
 use rstest::rstest;
 use symfony_console::argument_resolver::value_resolver::backed_enum_value_resolver::BackedEnumValueResolver;
 use symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
@@ -30,7 +31,6 @@ use symfony_console::input::input_argument::InputArgument;
 use symfony_console::input::input_definition::InputDefinition;
 use symfony_console::input::input_option::{InputOption, VALUE_REQUIRED};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_uid::uid_value_resolver::UidValueResolver;
 
 const UUID_V7: &str = "Symfony\\Component\\Uid\\UuidV7";
 const ULID: &str = "Symfony\\Component\\Uid\\Ulid";

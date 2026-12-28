@@ -7,7 +7,8 @@
 
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_uid::uid_value_resolver::UidValueResolver;
 use rstest::rstest;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
@@ -20,7 +21,6 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, InputArgument, OPTIONAL};
 use symfony_console::input::input_definition::{InputDefinition, Item};
 use symfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
-use symfony_uid::uid_value_resolver::UidValueResolver;
 
 const UUID: &str = "Symfony\\Component\\Uid\\Uuid";
 const UUID_V4: &str = "Symfony\\Component\\Uid\\UuidV4";

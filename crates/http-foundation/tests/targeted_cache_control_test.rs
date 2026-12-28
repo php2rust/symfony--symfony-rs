@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/http-foundation Tests/TargetedCacheControlTest.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::response::Response;
 use rstest::rstest;
-use symfony_http_foundation::response::Response;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

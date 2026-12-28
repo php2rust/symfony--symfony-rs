@@ -3,12 +3,14 @@
 //! The failures of transports that sign their messages or check in their
 //! claims.
 
-use php_value::serialize::serialize;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_rustfony_messenger::failure::FailedMessageRepository;
+use php2rs_rustfony_messenger::stamp::{CorrelationStamp, ReceivedStamp, TrustStamp};
+use php2rs_rustfony_messenger::transport::serialization::{
+    ClaimCheckSerializer, InteropSerializer,
+};
 use sha2::{Digest, Sha256};
 use symfony_deprecation_contracts::collect;
-use symfony_messenger::failure::FailedMessageRepository;
-use symfony_messenger::stamp::{CorrelationStamp, ReceivedStamp, TrustStamp};
-use symfony_messenger::transport::serialization::{ClaimCheckSerializer, InteropSerializer};
 
 use super::{
     AddBusNameStampMiddleware, Arc, AtomicI64, BusNameStamp, DECODING_FAILED, DUMMY_MESSAGE,
@@ -831,7 +833,7 @@ fn testFailureOfATransportThatDoesNotSignIsRefusedByATransportThatSignsEveryMess
 }
 
 /// `serialize(['body' => '{"message":"forged"}', 'headers' => [...]])`.
-fn forged_claim() -> php_value::PhpString {
+fn forged_claim() -> php2rs_compatibility_tools::value::PhpString {
     let mut headers = PhpArray::new();
     headers.insert("type", Value::from("Unknown\\Missing\\MessageClass"));
     headers.insert(

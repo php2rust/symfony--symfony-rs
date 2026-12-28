@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Violation/ConstraintViolationBuilder.php Violation/ConstraintViolationBuilderInterface.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_translation_contracts::{TranslatorInterface, strtr};
 
 use crate::constraint::ConstraintRef;

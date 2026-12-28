@@ -15,7 +15,6 @@
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 
 use super::data::Data;
@@ -448,7 +447,11 @@ impl AbstractCloner {
             .map_or(&[], |(_, c)| c.as_slice())
     }
 
-    fn class_info(&mut self, obj: &php_value::Object, class: &str) -> ClassInfo {
+    fn class_info(
+        &mut self,
+        obj: &php2rs_compatibility_tools::value::Object,
+        class: &str,
+    ) -> ClassInfo {
         if let Some(info) = self.class_info.get(class) {
             return info.clone();
         }
@@ -515,7 +518,9 @@ impl AbstractCloner {
         let obj = previous.map_or(obj, |(exception, _)| exception);
         let class = stub.class_str();
         if class.contains("@anonymous\0") {
-            stub.class = Value::from(php_value::value::debug_class_name(&class));
+            stub.class = Value::from(php2rs_compatibility_tools::value::value::debug_class_name(
+                &class,
+            ));
         }
         let info = self.class_info(&obj, &class);
         for (k, v) in info.file_info.iter() {

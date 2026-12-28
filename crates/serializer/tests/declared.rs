@@ -18,15 +18,17 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock, Weak};
 
-use php_value::object::ArrayObject;
-use php_value::reflection::types::{self, Scope};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, vectors};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, vectors,
+};
+use php2rs_rustfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use serde_json::Value as Json;
-use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, AttributeSource, ClassKind, ClassSource};
 use symfony_type_info::type_context_factory::collect_uses;
@@ -186,7 +188,10 @@ pub fn define_with_source(
     class_table::declare_with_source(def.info.clone(), ClassKind::Class, source);
     attribute::declare(&name, attributes);
     let instantiate = def.clone();
-    symfony_serializer::php::register_class(&name, Arc::new(move || instantiate.instantiate()));
+    php2rs_rustfony_serializer::php::register_class(
+        &name,
+        Arc::new(move || instantiate.instantiate()),
+    );
     def
 }
 
@@ -300,7 +305,7 @@ pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
     let def = def(class);
     let object = def.instantiate();
     if def.info.constructor().is_some() {
-        symfony_serializer::php::construct(&object, arguments)?;
+        php2rs_rustfony_serializer::php::construct(&object, arguments)?;
     }
     Ok(object)
 }
@@ -393,7 +398,9 @@ impl This<'_> {
                 "Error",
                 format!(
                     "Typed property {}::${name} must not be accessed before initialization",
-                    php_value::reflection::display_class_name(&property.class)
+                    php2rs_compatibility_tools::value::reflection::display_class_name(
+                        &property.class
+                    )
                 ),
                 0,
             )),
@@ -429,7 +436,9 @@ impl This<'_> {
                             format!(
                                 "Cannot assign {} to property {}::${name} of type {}",
                                 value.value_name(),
-                                php_value::reflection::display_class_name(&property.class),
+                                php2rs_compatibility_tools::value::reflection::display_class_name(
+                                    &property.class
+                                ),
                                 ty.for_messages(scope)
                             ),
                             0,
@@ -482,7 +491,7 @@ fn undefined(class: &str, method: &str) -> Thrown {
         "Error",
         format!(
             "Call to undefined method {}::{method}()",
-            php_value::reflection::display_class_name(class)
+            php2rs_compatibility_tools::value::reflection::display_class_name(class)
         ),
         0,
     )
@@ -498,7 +507,7 @@ fn bind(method: &MethodInfo, arguments: &[Value]) -> Vec<Value> {
             let names = method
                 .name
                 .eq_ignore_ascii_case("__construct")
-                .then(symfony_serializer::php::take_variadic_names)
+                .then(php2rs_rustfony_serializer::php::take_variadic_names)
                 .flatten()
                 .unwrap_or_default();
             // the named arguments are the last ones, and keep their names
@@ -608,7 +617,7 @@ impl Declared {
             "__construct" => {
                 let entries = arguments
                     .first()
-                    .map_or_else(|| Ok(Vec::new()), symfony_serializer::php::iterate);
+                    .map_or_else(|| Ok(Vec::new()), php2rs_rustfony_serializer::php::iterate);
                 Some(entries.and_then(|entries| {
                     for (key, value) in entries {
                         self.storage.offset_set(Some(&key), value).transpose()?;
@@ -617,7 +626,9 @@ impl Declared {
                 }))
             }
             "getiterator" => Some(Ok(Value::new_object(
-                php_value::object::ArrayIterator::new(self.storage.storage()),
+                php2rs_compatibility_tools::value::object::ArrayIterator::new(
+                    self.storage.storage(),
+                ),
             ))),
             "offsetset" => {
                 let offset = arguments.first().filter(|offset| !offset.is_null());
@@ -952,7 +963,8 @@ fn load() -> HashMap<String, Arc<ClassDef>> {
                 .iter()
                 .any(|a| a[0] == "AllowDynamicProperties")
             {
-                info.dynamic_properties = php_value::reflection::DynamicProperties::Attribute;
+                info.dynamic_properties =
+                    php2rs_compatibility_tools::value::reflection::DynamicProperties::Attribute;
             }
             ancestor = record["parent"].as_str().and_then(by_name);
         }
@@ -1159,7 +1171,7 @@ fn register(def: &Arc<ClassDef>) {
             })
             .collect();
         let interfaces: Vec<&str> = def.info.interfaces.iter().map(String::as_str).collect();
-        symfony_serializer::php::register_enum(name, &cases, &interfaces);
+        php2rs_rustfony_serializer::php::register_enum(name, &cases, &interfaces);
     }
     class_table::declare_with_source(def.info.clone(), kind, source);
     attribute::declare(
@@ -1186,7 +1198,7 @@ fn register(def: &Arc<ClassDef>) {
         if matches!(def.bodies.get(&key), Some(Body::Rust(_))) {
             let def = def.clone();
             let method = method.clone();
-            symfony_serializer::php::register_static_method(
+            php2rs_rustfony_serializer::php::register_static_method(
                 name,
                 &method.name.clone(),
                 Arc::new(move |arguments: &[Value]| {
@@ -1198,7 +1210,7 @@ fn register(def: &Arc<ClassDef>) {
     }
     if kind == ClassKind::Class {
         let def = def.clone();
-        symfony_serializer::php::register_class(name, Arc::new(move || def.instantiate()));
+        php2rs_rustfony_serializer::php::register_class(name, Arc::new(move || def.instantiate()));
     }
 }
 

@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeZoneToStringTransformer.php
 
-use php_date::DateTimeZone;
-use php_date::object::{thrown, zone_of};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::date::object::{thrown, zone_of};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;

@@ -1,0 +1,13 @@
+[package]
+name = "symfony-di-emitter"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-di-emitter; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-di-emitter = { path = "../../crates/di-emitter" }
+
+[lints]
+workspace = true

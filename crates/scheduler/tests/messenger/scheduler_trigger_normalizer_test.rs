@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use rstest::{fixture, rstest};
-use symfony_scheduler::messenger::SchedulerTriggerNormalizer;
-use symfony_scheduler::trigger::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_scheduler::messenger::SchedulerTriggerNormalizer;
+use php2rs_rustfony_scheduler::trigger::{
     CallbackTrigger, PeriodicalTrigger, SerializedTrigger, TRIGGER_INTERFACE, TriggerObject,
 };
+use rstest::{fixture, rstest};
 use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 
 use crate::support::std_class;

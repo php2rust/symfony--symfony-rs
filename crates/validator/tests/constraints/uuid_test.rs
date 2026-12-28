@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/UuidTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::uuid::{Uuid, UuidOptions};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::uuid::{Uuid, UuidOptions};
 
 #[test]
 fn testNormalizerCanBeSet() {

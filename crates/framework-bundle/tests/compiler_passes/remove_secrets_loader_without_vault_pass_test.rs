@@ -5,13 +5,13 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::RemoveSecretsLoaderWithoutVaultPass;
+use php2rs_rustfony_framework_bundle::secrets::SodiumVault;
 use symfony_config::resource::ResourceInterface;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior};
-use symfony_framework_bundle::dependency_injection::compiler::RemoveSecretsLoaderWithoutVaultPass;
-use symfony_framework_bundle::secrets::SodiumVault;
 
 use super::{none, reference, register};
 

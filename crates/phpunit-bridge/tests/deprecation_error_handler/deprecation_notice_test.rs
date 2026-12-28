@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use symfony_phpunit_bridge::deprecation_error_handler::deprecation_notice::DeprecationNotice;
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::deprecation_notice::DeprecationNotice;
 
 #[test]
 fn testItGroupsByCaller() {

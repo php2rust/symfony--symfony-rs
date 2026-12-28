@@ -6,8 +6,8 @@ PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use php_value::php_array;
-use symfony_json_schema::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_json_schema::{
     Configuration, GeneratorOptions, SchemaGenerator, SchemaGeneratorInterface,
 };
 use symfony_type_info::Type;
@@ -21,8 +21,8 @@ assert!(schema.get_root().identical(&expected.into()));
 
 The classes to describe, their doc comments, `use` statements and
 `#[JsonSchemaConstraint]` attributes come from the class table of
-[`symfony-type-info`](../type-info/README.md); the cases of enums come from
-the registry of `symfony-php-classes`, and the attributes of the serializer
+[`php2rs-rustfony-type-info`](../type-info/README.md); the cases of enums come from
+the registry of `php2rs-class-runtime`, and the attributes of the serializer
 and the validator from the registries of those crates.
 
 | Contract | Source | Evidence |

@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_console_dependency_injection::AddConsoleCommandPass;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::AddConsoleCommandPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
@@ -52,7 +52,7 @@ fn method(name: &str, arguments: Option<PhpArray>) -> MethodMetadata {
 /// The test file's fixture classes.
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
     r.add_class(ClassMetadata::class("SplObjectStorage"));
     r.add_class(ClassMetadata::class(&ns("MyCommand")).with_parent(COMMAND));
     r.add_class(with_attribute(

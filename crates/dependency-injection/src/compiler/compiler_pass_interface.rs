@@ -12,8 +12,8 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container_builder::ContainerBuilder;
 use crate::exception::Result;

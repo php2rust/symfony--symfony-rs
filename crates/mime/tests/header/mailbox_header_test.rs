@@ -4,8 +4,8 @@
 
 use std::time::{Duration, Instant};
 
-use symfony_mime::Address;
-use symfony_mime::header::{HeaderBody, MailboxHeader};
+use php2rs_rustfony_mime::Address;
+use php2rs_rustfony_mime::header::{HeaderBody, MailboxHeader};
 
 use super::to_string;
 

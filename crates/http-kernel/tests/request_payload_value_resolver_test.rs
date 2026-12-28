@@ -11,8 +11,22 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::object::{Closure, GenericObject};
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::event::{ControllerArgumentsEvent, ControllerEvent};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpException, PhpClass, PhpException, Throwable, instance_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::KernelEvents;
+use php2rs_rustfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
+use php2rs_rustfony_http_kernel::request_payload_value_resolver::{
+    PayloadError, PayloadSerializer, PayloadValidator, PayloadViolationList,
+    RequestPayloadValueResolver,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
@@ -23,20 +37,6 @@ use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::event::{ControllerArgumentsEvent, ControllerEvent};
-use symfony_http_kernel::exception::{
-    HttpException, PhpClass, PhpException, Throwable, instance_of,
-};
-use symfony_http_kernel::http_kernel::KernelEvents;
-use symfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
-use symfony_http_kernel::request_payload_value_resolver::{
-    PayloadError, PayloadSerializer, PayloadValidator, PayloadViolationList,
-    RequestPayloadValueResolver,
-};
 use symfony_property_info::PropertyInfoExtractor;
 use symfony_property_info::extractor::{PhpStanExtractor, ReflectionExtractor};
 use symfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
@@ -2373,7 +2373,7 @@ impl DecoderInterface for PriceDecoder {
             panic!("the payload is not an array")
         };
         let price = decoded.get(&Key::from("price")).unwrap();
-        let price = php_value::ops::to_int(price) * 21;
+        let price = php2rs_compatibility_tools::value::ops::to_int(price) * 21;
         decoded.insert("price", Value::Int(price));
         Ok(Value::Array(decoded))
     }
@@ -2597,7 +2597,7 @@ fn testMapRequestPayloadDoesNotGiveUploadedFilesToPropertiesNotTypedForFiles() {
     let serializer =
         Serializer::new(vec![object_normalizer(false)], vec![], PhpArray::new()).unwrap();
     let data = NormalizerInterface::normalize(&*serializer, payload, None, &PhpArray::new());
-    let encoded = php_value::json::encode(&data.unwrap(), 0, 512)
+    let encoded = php2rs_compatibility_tools::value::json::encode(&data.unwrap(), 0, 512)
         .unwrap()
         .json
         .unwrap();

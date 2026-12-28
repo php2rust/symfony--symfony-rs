@@ -27,7 +27,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::event_stream_response::EventStream;
 use crate::exception::Result;

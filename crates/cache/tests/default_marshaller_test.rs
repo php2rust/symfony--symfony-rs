@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/cache Tests/Marshaller/DefaultMarshallerTest.php
 
-use php_value::error_handler::{self, E_ALL};
-use php_value::object::Closure;
-use php_value::serialize::serialize;
-use php_value::{PhpString, Value, php_array};
-use symfony_cache::marshaller::{PhpException, to_array};
-use symfony_cache::{DefaultMarshaller, MarshallerInterface};
+use php2rs_compatibility_tools::value::error_handler::{self, E_ALL};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpString, Value, php_array};
+use php2rs_rustfony_cache::marshaller::{PhpException, to_array};
+use php2rs_rustfony_cache::{DefaultMarshaller, MarshallerInterface};
 
 #[test]
 fn testSerialize() {

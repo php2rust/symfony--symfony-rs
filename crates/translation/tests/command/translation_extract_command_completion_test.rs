@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/translation Tests/Command/TranslationExtractCommandCompletionTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::command::translation_extract_command::TranslationExtractCommand;
 use rstest::{fixture, rstest};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_translation::command::translation_extract_command::TranslationExtractCommand;
 
 use super::{StubBundle, StubExtractor, StubReader, StubWriter, TranslationDir, TranslationKernel};
 

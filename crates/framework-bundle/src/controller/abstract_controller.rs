@@ -23,7 +23,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_object::call_method;

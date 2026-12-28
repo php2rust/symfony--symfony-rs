@@ -8,10 +8,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, Value};
-use symfony_property_access::exception::Class;
-use symfony_property_access::{
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_property_access::exception::Class;
+use php2rs_rustfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
 
@@ -64,7 +64,9 @@ fn assert_equals(expected: &PhpArray, actual: &PhpArray) {
     for (key, value) in expected.iter() {
         let other = actual.get(key);
         assert!(
-            other.is_some_and(|o| php_value::compare::loose_equals(value, o)),
+            other.is_some_and(
+                |o| php2rs_compatibility_tools::value::compare::loose_equals(value, o)
+            ),
             "{expected:?} != {actual:?}"
         );
     }
@@ -166,7 +168,7 @@ fn car() -> ClassDef {
     let info = class("PropertyAccessorCollectionTestCase_Car")
         .property(crate::fixtures::property(
             "axes",
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
         ))
         .method(method("__construct(axes=)"))
         .method(method("addAxis(axis)"))
@@ -277,7 +279,8 @@ pub fn set_value_calls_adder_and_remover_for_collections(c: Container) {
     let Value::Object(o) = &car else {
         unreachable!()
     };
-    let axes = php_value::reflection::engine::call(o, "getAxes", &[]).unwrap();
+    let axes =
+        php2rs_compatibility_tools::value::reflection::engine::call(o, "getAxes", &[]).unwrap();
     assert_equals(&axes_after, &(c.contents)(&axes));
 
     // The passed collection was not modified

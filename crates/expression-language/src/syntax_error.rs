@@ -14,8 +14,8 @@
 
 use std::fmt;
 
-use php_value::string::levenshtein;
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::string::levenshtein;
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::exception::Exception;
 

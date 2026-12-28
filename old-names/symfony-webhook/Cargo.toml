@@ -1,0 +1,17 @@
+[package]
+name = "symfony-webhook"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-webhook; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-webhook/dependency-injection"]
+fixtures = ["php2rs-rustfony-webhook/fixtures"]
+
+[dependencies]
+php2rs-rustfony-webhook = { path = "../../crates/webhook" }
+
+[lints]
+workspace = true

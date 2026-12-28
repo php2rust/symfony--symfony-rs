@@ -7,8 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FilterError, filter_var};
-use php_value::{PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FilterError, filter_var,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
 use psr_log::{Context, ContextValue, LoggerInterface};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 
@@ -396,7 +398,7 @@ impl TransportFactoryInterface for SyncTransportFactory {
     ) -> Result<Transport> {
         let mut options = options.clone();
         if let Some((_, query)) = dsn.split_once('?') {
-            options.union(&php_value::vars::parse_str(
+            options.union(&php2rs_compatibility_tools::value::vars::parse_str(
                 query.trim_start_matches('?').as_bytes(),
             ));
         }

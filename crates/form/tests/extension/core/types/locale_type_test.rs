@@ -4,10 +4,10 @@
 
 use std::collections::HashSet;
 
-use php_value::{PhpArray, Value};
-use symfony_form::choice_list::view::ChoiceView;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::locale_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::choice_list::view::ChoiceView;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::locale_type;
 use symfony_intl::Locales;
 
 use super::base_type_test_case::{self as base, Case};
@@ -16,7 +16,7 @@ use super::intl_type_test_case::{assert_contains_choice, choices};
 /// `setUp()`: `IntlTestHelper::requireIntl($this)`, which sets the
 /// default locale to `en`.
 fn set_up() {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
 }
 
 const CASE: Case = Case::new(locale_type::CLASS);

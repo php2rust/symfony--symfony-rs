@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/ServiceConfigurator.php Loader/Configurator/AbstractServiceConfigurator.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::traits::Configurator;
 use super::{FromCallableConfigurator, ServicesConfigurator, invalid, process_value};

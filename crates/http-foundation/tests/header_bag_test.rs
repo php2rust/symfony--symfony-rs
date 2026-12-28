@@ -9,11 +9,11 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::clock::time;
-use php_value::datetime::gmdate;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::datetime::gmdate;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::header_bag::{HeaderBag, HeaderValues, Values};
 use rstest::rstest;
-use symfony_http_foundation::header_bag::{HeaderBag, HeaderValues, Values};
 
 use crate::common;
 
@@ -109,9 +109,11 @@ fn testGetDateParsesHttpDates(#[case] value: &str) -> TestResult {
 fn testGetDateReadsTwoDigitYearsMoreThan50YearsAheadInThePastCentury() -> TestResult {
     let year: i64 = gmdate("Y", time()).parse()?;
     for year in [year + 50, year + 51 - 100] {
-        let first_day =
-            php_date::DateTimeImmutable::new(&format!("{year}-01-01 00:00:00 UTC"), None)?
-                .get_timestamp();
+        let first_day = php2rs_compatibility_tools::date::DateTimeImmutable::new(
+            &format!("{year}-01-01 00:00:00 UTC"),
+            None,
+        )?
+        .get_timestamp();
         let value = gmdate("l, d-M-y H:i:s \\G\\M\\T", first_day);
 
         let date = HeaderBag::new([("foo", value.as_str())])

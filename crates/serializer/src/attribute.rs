@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/serializer Attribute/Context.php Attribute/DiscriminatorMap.php Attribute/DiscriminatorMapType.php Attribute/ExtendsSerializationFor.php Attribute/Groups.php Attribute/Ignore.php Attribute/MaxDepth.php Attribute/SerializedName.php Attribute/SerializedPath.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::Error;

@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::base64;
-use symfony_mime::php::quoted_printable_encode;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_mime::php::quoted_printable_encode;
 
 #[test]
 fn quoted_printable_encode_matches_php() {

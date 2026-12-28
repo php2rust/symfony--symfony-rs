@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/mime Tests/DependencyInjection/AddMimeTypeGuesserPassTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_mime::dependency_injection::AddMimeTypeGuesserPass;
 use symfony_dependency_injection::compiler::{CompilerPassInterface as _, Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_mime::dependency_injection::AddMimeTypeGuesserPass;
 
 const FILEINFO_MIME_TYPE_GUESSER: &str = "Symfony\\Component\\Mime\\FileinfoMimeTypeGuesser";
 const MIME_TYPES: &str = "Symfony\\Component\\Mime\\MimeTypes";

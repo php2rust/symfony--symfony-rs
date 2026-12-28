@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/console Exception/RunCommandFailedException.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
 
 use super::RunCommandContext;

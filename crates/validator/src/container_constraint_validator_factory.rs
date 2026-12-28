@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use psr_container::ContainerInterface;
 
 use crate::constraint::Constraint;
@@ -101,7 +101,7 @@ impl ConstraintValidatorFactoryInterface for ContainerConstraintValidatorFactory
                     Class::Validator,
                     format!(
                         "Constraint validator \"{name}\" does not exist or is not enabled. Check the \"validatedBy\" method in your constraint class \"{}\".",
-                        php_value::value::debug_class_name(constraint.class())
+                        php2rs_compatibility_tools::value::value::debug_class_name(constraint.class())
                     ),
                 )
             })?

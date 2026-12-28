@@ -12,7 +12,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::{fixture, rstest};
 use symfony_form::forms;
 use symfony_twig_bridge::extension::{FormExtension, TranslationExtension};

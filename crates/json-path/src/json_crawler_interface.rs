@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path JsonCrawlerInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::Result;
 use crate::json_path::JsonPath;

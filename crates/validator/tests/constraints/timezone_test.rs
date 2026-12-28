@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/TimezoneTest.php
 
-use php_date::DateTimeZone;
-use symfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_rustfony_validator::constraints::timezone::{Timezone, TimezoneOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn assert_definition_error(options: TimezoneOptions) {
     assert!(matches!(

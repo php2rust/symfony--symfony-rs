@@ -6,7 +6,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use crate::exception::Result;
 use crate::remote_event::Event;

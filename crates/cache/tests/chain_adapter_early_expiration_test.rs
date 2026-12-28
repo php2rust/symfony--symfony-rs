@@ -8,18 +8,18 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::clock::MockClock;
-use php_value::{Key, PhpArray, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use rstest::rstest;
-use symfony_cache::chain_adapter::ChainAdapterObject;
-use symfony_cache::lock_registry::LockRegistry;
-use symfony_cache::messenger::{
+use php2rs_compatibility_tools::value::clock::MockClock;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::chain_adapter::ChainAdapterObject;
+use php2rs_rustfony_cache::lock_registry::LockRegistry;
+use php2rs_rustfony_cache::messenger::{
     EarlyExpirationDispatcher, EarlyExpirationHandler, EarlyExpirationMessage, MessageCallback,
 };
-use symfony_cache::{
+use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, CallbackWrapper, ChainAdapter, FilesystemAdapter,
 };
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
+use rstest::rstest;
 use symfony_cache_contracts::{CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY};
 use symfony_dependency_injection::closure::Closure;
 
@@ -45,7 +45,7 @@ impl Setup {
     }
 
     fn with_lifetimes(test: &str, [fast, slow]: [i64; 2], chain: i64) -> Self {
-        let clock = php_value::clock::mock(1_700_000_000);
+        let clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
         let dir = std::env::temp_dir().join(format!(
             "symfony-cache-chain-early-{test}-{}",
             std::process::id()
@@ -54,7 +54,7 @@ impl Setup {
         let slow = FilesystemAdapter::create(
             b"chain-early-expiration",
             slow,
-            Some(&php_value::path::from_path(&dir)),
+            Some(&php2rs_compatibility_tools::value::path::from_path(&dir)),
             None,
         )
         .unwrap();
@@ -191,7 +191,7 @@ fn testAsynchronousRecomputation(
     let metadata = setup.adapters[1].get_item(b"key").unwrap().get_metadata();
     let ctime = metadata
         .get(&Key::from(METADATA_CTIME))
-        .map_or(0, php_value::ops::to_int);
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
     assert!(ctime > 0);
     setup.assert_values(b"key", &Value::Int(2));
 }
@@ -315,8 +315,10 @@ fn testOnlineLockingPreservesPropagationLifetimeAndSaveFlag() {
     let value = Value::from("value");
     assert_eq!(value, setup.get_value(b"key", &value, None));
     let metadata = setup.adapters[0].get_item(b"key").unwrap().get_metadata();
-    let expiry = php_value::ops::to_float(metadata.get(&Key::from(METADATA_EXPIRY)).unwrap());
-    let expected = php_value::clock::microtime() + 100.0;
+    let expiry = php2rs_compatibility_tools::value::ops::to_float(
+        metadata.get(&Key::from(METADATA_EXPIRY)).unwrap(),
+    );
+    let expected = php2rs_compatibility_tools::value::clock::microtime() + 100.0;
     assert!((expected - expiry).abs() < 1.0, "{expiry}");
 
     let mut metadata = PhpArray::new();
@@ -342,7 +344,7 @@ fn testOnlineLockingPreservesPropagationLifetimeAndSaveFlag() {
 #[test]
 fn testComputationCanBeRetriedAfterFailure() {
     let setup = Setup::new("retry");
-    let failure = symfony_cache::Exception::logic("Failed computation.");
+    let failure = php2rs_rustfony_cache::Exception::logic("Failed computation.");
     let computation = Computation::new([Err(failure.clone()), Ok(Value::Int(2))]);
     let bus = setup.create_bus(&computation, true);
 

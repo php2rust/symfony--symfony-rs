@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::Throwable;
 use symfony_filesystem::php as fs;
 use symfony_finder::fs as finder;
@@ -81,8 +81,8 @@ fn replace_tail(path: &[u8], replacement: &[u8], len: usize) -> Vec<u8> {
 /// `@symlink($target, $link)`.
 fn symlink(target: &[u8], link: &[u8]) -> bool {
     let (Some(target), Some(link)) = (
-        php_value::path::to_path(target),
-        php_value::path::to_path(link),
+        php2rs_compatibility_tools::value::path::to_path(target),
+        php2rs_compatibility_tools::value::path::to_path(link),
     ) else {
         return false;
     };
@@ -95,7 +95,7 @@ fn symlink(target: &[u8], link: &[u8]) -> bool {
 
 /// `scandir($dir)` without `.` and `..`.
 fn scandir(dir: &[u8]) -> Vec<Vec<u8>> {
-    let Some(path) = php_value::path::to_path(dir) else {
+    let Some(path) = php2rs_compatibility_tools::value::path::to_path(dir) else {
         return Vec::new();
     };
     std::fs::read_dir(path).map_or_else(
@@ -103,7 +103,7 @@ fn scandir(dir: &[u8]) -> Vec<Vec<u8>> {
         |entries| {
             entries
                 .flatten()
-                .map(|e| php_value::path::from_os_string(e.file_name()))
+                .map(|e| php2rs_compatibility_tools::value::path::from_os_string(e.file_name()))
                 .collect()
         },
     )
@@ -471,13 +471,13 @@ const FILESYSTEM_TAG_AWARE_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct FilesystemTagAwareAdapterObject(pub Arc<FilesystemTagAwareAdapter>);
 
-impl php_value::PhpObject for FilesystemTagAwareAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for FilesystemTagAwareAdapterObject {
     fn class(&self) -> &str {
         CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -495,7 +495,7 @@ impl php_value::PhpObject for FilesystemTagAwareAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

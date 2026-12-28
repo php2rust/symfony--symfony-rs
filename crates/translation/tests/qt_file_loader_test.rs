@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/QtFileLoaderTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::exception::Previous;
+use php2rs_rustfony_translation::{Class, LoaderInterface, QtFileLoader};
 use rstest::rstest;
 use symfony_config::resource::{FileResource, ResourceInterface, file_resource};
-use symfony_translation::exception::Previous;
-use symfony_translation::{Class, LoaderInterface, QtFileLoader};
 
 use crate::common::{load_contents, messages, resource_file};
 
@@ -17,7 +17,7 @@ fn fixture(name: &str) -> Vec<u8> {
     format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR")).into_bytes()
 }
 
-fn load_err(resource: &[u8]) -> symfony_translation::Error {
+fn load_err(resource: &[u8]) -> php2rs_rustfony_translation::Error {
     match QtFileLoader.load(resource, b"en", b"domain1") {
         Ok(c) => panic!("expected an exception, got {c:?}"),
         Err(e) => e,

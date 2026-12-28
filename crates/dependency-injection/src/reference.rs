@@ -10,8 +10,8 @@
 
 use std::fmt;
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::container_interface::InvalidBehavior;
 use crate::object::{downcast, object_value};

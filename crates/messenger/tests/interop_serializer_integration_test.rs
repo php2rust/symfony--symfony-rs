@@ -3,32 +3,32 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event_listener::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event_listener::{
     AddErrorDetailsStampListener, SendFailedMessageForRetryListener,
     SendFailedMessageToFailureTransportListener, StopWorkerOnIdleListener,
     StopWorkerOnMessageLimitListener,
 };
-use symfony_messenger::exception::{ExceptionClass, thrown};
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::exception::{ExceptionClass, thrown};
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::middleware::{
     AddBusNameStampMiddleware, DecodeFailedMessageMiddleware, FailedMessageProcessingMiddleware,
     FlowContextMiddleware, Middleware, SendMessageMiddleware,
 };
-use symfony_messenger::retry::RetryStrategyInterface;
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::retry::RetryStrategyInterface;
+use php2rs_rustfony_messenger::stamp::{
     ErrorDetailsStamp, ReceivedStamp, RedeliveryStamp, SentToFailureTransportStamp,
 };
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::outbox_sender::OutboxSender;
-use symfony_messenger::transport::receiver::ListableReceiverInterface as _;
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
+use php2rs_rustfony_messenger::transport::receiver::ListableReceiverInterface as _;
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::transport::serialization::{
     InteropSerializer, Serializer, SerializerInterface,
 };
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessageBus};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessageBus};
+use symfony_event_dispatcher::EventDispatcher;
 
 use crate::harness::{
     assert_equal_messages, correlation_id, in_memory, message_id, retry_strategy, run_worker,

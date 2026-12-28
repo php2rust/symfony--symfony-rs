@@ -13,9 +13,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, Once};
 
-use php_value::iteration::PhpIterator;
-use php_value::object::ArrayIterator;
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::iteration::PhpIterator;
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_doctrine_bridge::validator::constraints::{
+    UniqueEntity, UniqueEntityValidator,
+};
 use php2rust_doctrine_collections::reflection;
 use php2rust_doctrine_dbal::exception::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
@@ -29,7 +34,6 @@ use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::validator::constraints::{UniqueEntity, UniqueEntityValidator};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;

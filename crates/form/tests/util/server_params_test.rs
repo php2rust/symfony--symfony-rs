@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/form Tests/Util/ServerParamsTest.php
 
-use php_value::numeric::Number;
-use php_value::{Handle, Key, PhpArray, Value};
-use symfony_form::util::ServerParams;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
+use php2rs_rustfony_form::util::ServerParams;
 use symfony_http_foundation::php::with_globals;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestStack;

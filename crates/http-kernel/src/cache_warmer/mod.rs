@@ -17,8 +17,8 @@ pub mod expression_collector;
 
 pub use cache_warmer::write_cache_file;
 pub use cache_warmer_aggregate::{CACHE_WARMER_AGGREGATE, CacheWarmerAggregate};
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 
 /// `Symfony\Component\HttpKernel\CacheWarmer\CacheWarmerInterface`.
@@ -50,8 +50,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                     .or_else(|| arguments.get(&Key::from(name)))
                     .cloned()
             };
-            let warmers =
-                argument(0, "warmers").unwrap_or_else(|| Value::Array(php_value::PhpArray::new()));
+            let warmers = argument(0, "warmers").unwrap_or_else(|| {
+                Value::Array(php2rs_compatibility_tools::value::PhpArray::new())
+            });
             let debug = argument(1, "debug").is_some_and(|v| v.is_truthy());
             let path = argument(2, "deprecationLogsFilepath")
                 .filter(|v| !v.is_null())

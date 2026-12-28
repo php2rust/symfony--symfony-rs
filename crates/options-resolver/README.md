@@ -7,8 +7,8 @@ in `src/php.rs` are written from PHP's documented and observed behaviour.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php_value::{php_array, Value};
-use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
+use php2rs_compatibility_tools::value::{php_array, Value};
+use php2rs_rustfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
 let resolver = OptionsResolver::new();
 resolver
@@ -53,7 +53,7 @@ providers, run on the oracle) and `tests/data/edges.json`
 - Closures are `OptionClosure`, `NestedClosure` and `AllowedClosure`; their
   clones are the same closure (`same()` is `===`). A closure fails with an
   `Error`, which may be of any class (`Error::other`).
-- Option names are `php_value::Key`s, so `"0"` is the int key `0`, as in
+- Option names are `php2rs_compatibility_tools::value::Key`s, so `"0"` is the int key `0`, as in
   PHP. `setRequired()`/`setDefined()`/`remove()`/`setAllowedTypes()` take
   one name or a list (`Names`). `ksort()` of option names in messages
   compares as PHP 8 does (numeric strings as numbers).

@@ -2,7 +2,7 @@
 
 Port of [symfony/gateway-api-notifier](https://github.com/symfony/gateway-api-notifier)
 (pin in `parity/packages.tsv`): the [GatewayAPI](https://gatewayapi.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 gatewayapi://TOKEN@default?from=FROM

@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::DateTimeImmutable;
-use php_value::numeric::int_cast;
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::response::Response;
 

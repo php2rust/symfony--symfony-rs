@@ -8,23 +8,25 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_form::data_mapper_interface::DataMapperInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::core::types::{date_type, form_type, text_type};
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::form_config_interface::{FormConfigBuilderInterface, FormConfigRef};
+use php2rs_rustfony_form::form_error_iterator::FormErrorIterator;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryInterface;
+use php2rs_rustfony_form::form_interface::{Child, FormInterface, FormRef};
+use php2rs_rustfony_form::{Callable, Form, FormConfigBuilder, FormErrorRef, FormViewRef};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::data_mapper_interface::DataMapperInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_accessor::property_path_accessor::PropertyPathAccessor;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{date_type, form_type, text_type};
-use symfony_form::form_builder_interface::BuilderChild;
-use symfony_form::form_config_interface::{FormConfigBuilderInterface, FormConfigRef};
-use symfony_form::form_error_iterator::FormErrorIterator;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryInterface;
-use symfony_form::form_interface::{Child, FormInterface, FormRef};
-use symfony_form::{Callable, Form, FormConfigBuilder, FormErrorRef, FormViewRef};
 use symfony_property_access::{PropertyAccess, PropertyPath};
 
 use crate::common::assert_equals;
@@ -63,7 +65,7 @@ fn form(config: &Arc<FormConfigBuilder>) -> Result<FormRef, Error> {
 
 /// `new \stdClass()` with the properties.
 fn std_class(properties: PhpArray) -> Value {
-    php_value::object::StdClass::object(properties)
+    php2rs_compatibility_tools::value::object::StdClass::object(properties)
 }
 
 /// `$object->$name`.
@@ -594,7 +596,7 @@ fn testMapFormsToUninitializedProperties() -> Result<(), Error> {
 /// `provideDate()`: `new \DateTime()` and `new \DateTimeImmutable()`,
 /// each with a clone.
 fn provide_date() -> [(Value, Value); 2] {
-    let now = php_date::DateTimeImmutable::now();
+    let now = php2rs_compatibility_tools::date::DateTimeImmutable::now();
     [
         (DateTime::object(now.clone()), DateTime::object(now.clone())),
         (Value::new_object(now.clone()), Value::new_object(now)),
@@ -619,7 +621,11 @@ fn testMapFormsToDataDoesNotChangeEqualDateTimeInstance() -> Result<(), Error> {
 
         let stored = article
             .as_array()
-            .and_then(|article| article.get(&php_value::Key::from("publishedAt")).cloned())
+            .and_then(|article| {
+                article
+                    .get(&php2rs_compatibility_tools::value::Key::from("publishedAt"))
+                    .cloned()
+            })
             .unwrap_or(Value::Null);
         assert!(published_at_value.identical(&stored));
     }
@@ -722,7 +728,7 @@ fn testMapFormsToDataMapsDateTimeInstanceToArrayIfNotSetBefore() -> Result<(), E
 fn testMapFormToDataWithOnlyGetterConfigured() -> Result<(), Error> {
     let person = DummyPerson::object("foo");
     // The fixture class is declared in the test file.
-    symfony_form::php::declare_class(DUMMY_PERSON);
+    php2rs_rustfony_form::php::declare_class(DUMMY_PERSON);
     let form = FormFactoryBuilder::new(false)
         .get_form_factory()
         .create_builder(form_type::CLASS, person.clone(), PhpArray::new())?;

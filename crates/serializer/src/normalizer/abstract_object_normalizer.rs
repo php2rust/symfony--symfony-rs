@@ -16,8 +16,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, ParameterInfo, ParameterKind};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, ParameterInfo, ParameterKind};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessorInterface, PropertyPath, PropertyPathInterface,
@@ -599,7 +599,8 @@ impl AbstractObjectNormalizer {
         if depth == Value::Int(max_depth) {
             return Ok(true);
         }
-        let next = php_value::ops::add(&depth, &Value::Int(1)).map_err(Error::php)?;
+        let next = php2rs_compatibility_tools::value::ops::add(&depth, &Value::Int(1))
+            .map_err(Error::php)?;
         context.insert(key.as_str(), next);
         Ok(false)
     }
@@ -739,7 +740,7 @@ impl AbstractObjectNormalizer {
                 if php::class_info(object.class())
                     .is_some_and(|info| info.has_method("__toString")) =>
             {
-                php_value::ops::to_string(&ty)
+                php2rs_compatibility_tools::value::ops::to_string(&ty)
                     .ok()
                     .map(|s| s.to_string_lossy().into_owned())
             }
@@ -1130,9 +1131,9 @@ pub fn normalize<B: ObjectNormalizerBehavior + ?Sized>(
         )?;
     }
     if base.flag(&context, PRESERVE_EMPTY_OBJECTS, false) && normalized_data.is_empty() {
-        return Ok(Value::new_object(php_value::object::ArrayObject::new(
-            PhpArray::new(),
-        )));
+        return Ok(Value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+        ));
     }
     Ok(Value::Array(normalized_data))
 }
@@ -2062,7 +2063,8 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     TypeIdentifier::Int => {
                         let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
                         if ctype_digit(digits) {
-                            data = Value::Int(php_value::ops::to_int(&data));
+                            data =
+                                Value::Int(php2rs_compatibility_tools::value::ops::to_int(&data));
                         } else if enforce_types {
                             return Err(Error::for_unexpected_data_type(
                                 format!(
@@ -2087,14 +2089,19 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                             if identified_by(ty, TypeIdentifier::Int)
                                 && ctype_digit(unsigned)
                                 && matches!(
-                                    php_value::ops::add(&data, &Value::Int(0)),
+                                    php2rs_compatibility_tools::value::ops::add(
+                                        &data,
+                                        &Value::Int(0)
+                                    ),
                                     Ok(Value::Int(_))
                                 )
                             {
                                 // an integer string goes to the int member of the union, like a JSON integer
                                 return Ok(Step::Next);
                             }
-                            return Ok(Step::Return(Value::Float(php_value::ops::to_float(&data))));
+                            return Ok(Step::Return(Value::Float(
+                                php2rs_compatibility_tools::value::ops::to_float(&data),
+                            )));
                         }
                         data = match bytes {
                             b"NaN" => Value::Float(f64::NAN),
@@ -2123,14 +2130,17 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 match type_identifier {
                     TypeIdentifier::String => {
                         return Ok(Step::Return(Value::from(
-                            php_value::ops::to_string(&data).map_err(Error::php)?,
+                            php2rs_compatibility_tools::value::ops::to_string(&data)
+                                .map_err(Error::php)?,
                         )));
                     }
                     TypeIdentifier::Float => {
                         if matches!(data, Value::Int(_)) && identified_by(ty, TypeIdentifier::Int) {
                             return Ok(Step::Next);
                         }
-                        return Ok(Step::Return(Value::Float(php_value::ops::to_float(&data))));
+                        return Ok(Step::Return(Value::Float(
+                            php2rs_compatibility_tools::value::ops::to_float(&data),
+                        )));
                     }
                     _ => {}
                 }

@@ -6,15 +6,15 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use rstest::rstest;
 #[cfg(windows)]
-use symfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
 #[cfg(windows)]
-use symfony_mailer::transport::smtp::stream::{SocketStream, Stream};
-use symfony_mailer::transport::{
+use php2rs_rustfony_mailer::transport::smtp::stream::{SocketStream, Stream};
+use php2rs_rustfony_mailer::transport::{
     AbstractTransportFactory, Dsn, NativeTransportFactory, SendmailTransport,
     TransportFactoryInterface,
 };
+use rstest::rstest;
 
 /// A factory whose `ini_get()` reads `configuration`.
 fn factory(configuration: &[(&str, &str)]) -> NativeTransportFactory {

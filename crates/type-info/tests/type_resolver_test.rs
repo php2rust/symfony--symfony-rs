@@ -7,14 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::type_context::TypeContext;
-use symfony_type_info::type_resolver::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_type_info::reflection::{Function, Subject};
+use php2rs_rustfony_type_info::type_context::TypeContext;
+use php2rs_rustfony_type_info::type_resolver::{
     REFLECTION_FUNCTION_ABSTRACT, REFLECTION_PARAMETER, REFLECTION_PROPERTY, REFLECTION_TYPE,
     STRING, TypeResolver, TypeResolverInterface,
 };
-use symfony_type_info::{Exception, Type};
+use php2rs_rustfony_type_info::{Exception, Type};
 
 use crate::common::{DUMMY, TestResult, class, php_function};
 

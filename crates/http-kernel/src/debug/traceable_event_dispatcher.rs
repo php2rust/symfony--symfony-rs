@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher::debug::{
     DispatchHooks, Options, TraceableEventDispatcher as BaseTraceableEventDispatcher,
 };

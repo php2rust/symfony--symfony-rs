@@ -10,7 +10,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_stopwatch::{Stopwatch, StopwatchEvent};
@@ -176,8 +176,9 @@ impl TimeDataCollector {
 
     /// `getStartTime()`.
     pub fn get_start_time(&self) -> f64 {
-        self.data("start_time")
-            .map_or(0.0, |v| php_value::numeric::float_cast(&v))
+        self.data("start_time").map_or(0.0, |v| {
+            php2rs_compatibility_tools::value::numeric::float_cast(&v)
+        })
     }
 
     /// `isStopwatchInstalled()`.
@@ -197,7 +198,9 @@ impl DataCollectorInterface for TimeDataCollector {
             Value::Int(i) => Value::Int(i.saturating_mul(1000)),
             Value::Null => Value::Int(0),
             Value::Bool(b) => Value::Int(i64::from(b) * 1000),
-            other => Value::Float(php_value::numeric::float_cast(&other) * 1000.0),
+            other => Value::Float(
+                php2rs_compatibility_tools::value::numeric::float_cast(&other) * 1000.0,
+            ),
         };
 
         let mut data = PhpArray::new();

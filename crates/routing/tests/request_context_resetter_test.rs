@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/routing Tests/DependencyInjection/RequestContextResetterTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_routing::dependency_injection::RequestContextResetter;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::request_context_object::RequestContextObject;
 use symfony_http_foundation::request::{Create, Request};
-use symfony_routing::dependency_injection::RequestContextResetter;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::request_context_object::RequestContextObject;
 
 #[test]
 fn testResetRestoresTheInitialState() {

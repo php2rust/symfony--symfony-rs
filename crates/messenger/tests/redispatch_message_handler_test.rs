@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::handler::redispatch_message_handler::RedispatchMessageHandler;
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::middleware::{HandleMessageMiddleware, SendMessageMiddleware};
+use php2rs_rustfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
+use php2rs_rustfony_messenger::stamp::{HandledStamp, TransportNamesStamp};
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 use rstest::rstest;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::handler::redispatch_message_handler::RedispatchMessageHandler;
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::middleware::{HandleMessageMiddleware, SendMessageMiddleware};
-use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
-use symfony_messenger::stamp::{HandledStamp, TransportNamesStamp};
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::support::{DUMMY_MESSAGE, MockBus, MockSender, dummy_message, enveloped};
 
@@ -142,7 +142,7 @@ fn testRedispatchWithTransportNamesAddsTransportNamesStamp() {
     };
     assert!(Arc::ptr_eq(&message, dispatched));
     assert_eq!(1, stamps.len());
-    let stamp = (&*stamps[0] as &dyn php_value::PhpObject)
+    let stamp = (&*stamps[0] as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<TransportNamesStamp>()
         .unwrap();
     assert_eq!(["async"], stamp.get_transport_names().as_slice());

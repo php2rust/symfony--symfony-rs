@@ -1,0 +1,16 @@
+[package]
+name = "symfony-line-notify-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-line-notify-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-line-notify-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-line-notify-notifier = { path = "../../crates/line-notify-notifier" }
+
+[lints]
+workspace = true

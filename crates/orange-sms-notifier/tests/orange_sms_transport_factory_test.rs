@@ -1,8 +1,8 @@
 //! Upstream: symfony/orange-sms-notifier Tests/OrangeSmsTransportFactoryTest.php
 
+use php2rs_rustfony_orange_sms_notifier::OrangeSmsTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_orange_sms_notifier::OrangeSmsTransportFactory;
 
 #[fixture]
 fn factory() -> OrangeSmsTransportFactory {

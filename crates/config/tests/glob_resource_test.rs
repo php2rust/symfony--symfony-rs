@@ -13,9 +13,11 @@ use common::TestResult;
 use common::fs::{
     SourceDateEpoch, TempDir, mkdir, os, remove_directory, rmdir, text, time, touch, unlink,
 };
-use php_value::{Key, PhpArray, Value};
-use symfony_config::resource::glob_resource::CLASS;
-use symfony_config::resource::{GlobResource, ResourceInterface, SelfCheckingResourceInterface};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_config::resource::glob_resource::CLASS;
+use php2rs_rustfony_config::resource::{
+    GlobResource, ResourceInterface, SelfCheckingResourceInterface,
+};
 
 use crate::common;
 
@@ -356,7 +358,7 @@ const PROPERTIES: [&str; 7] = [
 ];
 
 /// `new GlobResource(__DIR__, '/*.php', true, true, [__DIR__.'/excluded' => true])`.
-fn resource_with_exclusion(dir: &TempDir) -> Result<GlobResource, symfony_config::Error> {
+fn resource_with_exclusion(dir: &TempDir) -> Result<GlobResource, php2rs_rustfony_config::Error> {
     let excluded = excluded(&dir.join("/excluded"));
     GlobResource::new(&dir.path(), b"/*.php", true, true, excluded)
 }
@@ -417,7 +419,7 @@ fn testUnserializeRejectsStringableExtraValue() -> TestResult {
     let mut data = resource.serialize()?;
     data.insert(
         "extra",
-        php_value::object::StdClass::object(PhpArray::new()),
+        php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
     );
 
     let error = GlobResource::from_serialized(&data)
@@ -464,13 +466,13 @@ fn unserialized_resource(
     pattern: &str,
     recursive: bool,
     excluded_prefixes: PhpArray,
-) -> Result<GlobResource, symfony_config::Error> {
+) -> Result<GlobResource, php2rs_rustfony_config::Error> {
     let resource = GlobResource::new(dir, pattern.as_bytes(), recursive, false, excluded_prefixes)?;
     GlobResource::from_serialized(&resource.serialize()?)
 }
 
 /// `unserializedResource($dir)`.
-fn unserialized(dir: &[u8]) -> Result<GlobResource, symfony_config::Error> {
+fn unserialized(dir: &[u8]) -> Result<GlobResource, php2rs_rustfony_config::Error> {
     unserialized_resource(dir, "", true, PhpArray::new())
 }
 
@@ -643,7 +645,7 @@ fn testIsFreshAfterUnserializeDetectsNewMatchOfWildcardInTheMiddle() -> TestResu
 #[test]
 fn testIsFreshAfterUnserializeDetectsChangeMadeInTheSameSecondAsTheScan() -> TestResult {
     let now = time();
-    let _clock = php_value::clock::mock(now);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(now);
     for clock_lag in [0, 1] {
         let tmp = TempDir::new();
         let dir = create_tree(&tmp, now - 10)?;

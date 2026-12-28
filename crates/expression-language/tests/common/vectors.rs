@@ -5,11 +5,11 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::constants::Registry;
-use php_value::object::{ArrayObject, EnumCase, StdClass};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{ArrayObject, EnumCase, StdClass};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value, vectors};
+use php2rs_rustfony_expression_language::{Error, ExpressionLanguage, MethodObject, php};
 use serde_json::Value as Json;
-use symfony_expression_language::{Error, ExpressionLanguage, MethodObject, php};
 
 pub fn data() -> Json {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/php.json"))
@@ -74,9 +74,11 @@ pub fn decode(json: &Json) -> Value {
             match class {
                 "ElObj" => el_obj(&properties),
                 "stdClass" => StdClass::object(properties),
-                _ => Value::Object(Arc::new(php_value::object::GenericObject::new(
-                    class, properties,
-                ))),
+                _ => Value::Object(Arc::new(
+                    php2rs_compatibility_tools::value::object::GenericObject::new(
+                        class, properties,
+                    ),
+                )),
             }
         }
         "arrayobject" => {

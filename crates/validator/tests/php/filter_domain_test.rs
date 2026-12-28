@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_validator::php::filter_domain::validate_domain;
 use serde_json::Value as Json;
-use symfony_validator::php::filter_domain::validate_domain;
 
 /// The recorded cases: input bytes, `FILTER_VALIDATE_DOMAIN` and the same
 /// with `FILTER_FLAG_HOSTNAME`.

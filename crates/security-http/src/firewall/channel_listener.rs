@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
 use psr_log::LoggerInterface;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::Request;

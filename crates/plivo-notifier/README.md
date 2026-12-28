@@ -2,7 +2,7 @@
 
 Port of [symfony/plivo-notifier](https://github.com/symfony/plivo-notifier)
 (pin in `parity/packages.tsv`): the [Plivo](https://www.plivo.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 plivo://AUTH_ID:AUTH_TOKEN@default?from=FROM

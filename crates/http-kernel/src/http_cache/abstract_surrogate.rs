@@ -12,8 +12,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_pcre::Pcre;
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -37,7 +37,7 @@ pub(crate) fn pcre(pattern: &str) -> Result<Pcre, Throwable> {
         .map_err(|e| PhpException::new(PhpClass::Error, e.to_string()).throwable())
 }
 
-pub(crate) fn match_error(e: php_pcre::MatchError) -> Throwable {
+pub(crate) fn match_error(e: php2rs_compatibility_tools::regex::MatchError) -> Throwable {
     PhpException::new(PhpClass::Error, e.0).throwable()
 }
 
@@ -403,6 +403,6 @@ impl AbstractSurrogate {
             )
             .throwable()
         })?;
-        Ok(php_value::base64::encode(&bytes))
+        Ok(php2rs_compatibility_tools::value::base64::encode(&bytes))
     }
 }

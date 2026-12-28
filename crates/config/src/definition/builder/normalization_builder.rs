@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/config Definition/Builder/NormalizationBuilder.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::definition::base_node::Closure;
 use crate::definition::builder::expr_builder::{Expr, ExprRef, ExprType};

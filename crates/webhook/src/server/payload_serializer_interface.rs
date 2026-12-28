@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/webhook Server/PayloadSerializerInterface.php
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use crate::exception::Result;
 

@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CascadeTest.php
 
-use symfony_validator::constraints::cascade::Cascade;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::mapping::factory::MetadataFactoryInterface as _;
-use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
-use symfony_validator::mapping::{CascadingStrategy, MetadataInterface};
-use symfony_validator::validation::create_validator_builder;
-use symfony_validator::validator::ValidatorInterface as _;
+use php2rs_rustfony_validator::constraints::cascade::Cascade;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::MetadataFactoryInterface as _;
+use php2rs_rustfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
+use php2rs_rustfony_validator::mapping::{CascadingStrategy, MetadataInterface};
+use php2rs_rustfony_validator::validation::create_validator_builder;
+use php2rs_rustfony_validator::validator::ValidatorInterface as _;
 
 use crate::class_def::{ClassDef, fixture};
 use crate::common::{CONSTRAINTS_TESTS, TestResult};

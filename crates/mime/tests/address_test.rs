@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/mime Tests/AddressTest.php
 
+use php2rs_rustfony_mime::{Address, Error};
 use rstest::rstest;
-use symfony_mime::{Address, Error};
 
 fn address(address: &str, name: &str) -> Address {
     Address::new(address, name).unwrap()

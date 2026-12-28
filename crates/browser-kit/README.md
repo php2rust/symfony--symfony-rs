@@ -6,8 +6,8 @@ No PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use php_value::PhpArray;
-use symfony_browser_kit::{AbstractBrowser, Client, Error, Request, RequestOptions, Response};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_browser_kit::{AbstractBrowser, Client, Error, Request, RequestOptions, Response};
 
 /// A client that answers each request with the same page.
 struct Static;
@@ -51,6 +51,6 @@ assert_eq!(browser.get_request().unwrap().get_uri(), "http://example.com/next");
 - `getHistory()`, `getCookieJar()` return references to the browser's own
   objects, which stand for upstream's identity (`assertSame`).
 - `HttpBrowser` (requests through an `HttpClientInterface`) is in the
-  `symfony-browser-kit-http-browser` crate, which can depend on the HTTP
+  `php2rs-rustfony-browser-kit-http-browser` crate, which can depend on the HTTP
   client without a dependency cycle. `Client::do_request_with_cookie_jar()`
   gives it the browser's cookie jar (`$this->getCookieJar()`).

@@ -8,14 +8,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::command::{DebugRolesCommand, DebuggedRoles};
+use php2rs_rustfony_security_bundle::debug::DebugRoleHierarchy;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::SUCCESS;
 use symfony_console::env::set_server;
 use symfony_console::exception::ConsoleError;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_security_bundle::command::{DebugRolesCommand, DebuggedRoles};
-use symfony_security_bundle::debug::DebugRoleHierarchy;
 use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
 
 /// `createMock(RoleHierarchyInterface::class)`: `getReachableRoleNames()`

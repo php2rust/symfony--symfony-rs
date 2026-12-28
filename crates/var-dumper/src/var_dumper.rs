@@ -19,7 +19,6 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::cloner::abstract_cloner::ClonerInterface;
@@ -73,7 +72,7 @@ fn register() -> Handler {
             .unwrap_or_else(PoisonError::into_inner)
             .clone_var(var);
         if let Some(label) = label {
-            let mut context = php_value::PhpArray::new();
+            let mut context = php2rs_compatibility_tools::value::PhpArray::new();
             context.insert("label", Value::from(label));
             data = data.with_context(context);
         }

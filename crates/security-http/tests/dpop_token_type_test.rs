@@ -4,14 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::oauth2::access_token_type::{
+    AccessTokenTypeInterface, DpopTokenType,
+};
+use php2rs_rustfony_security_http::oauth2::dpop::DpopProofFactory;
 use rstest::rstest;
 use sha2::{Digest, Sha256};
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 use symfony_http_client::response::mock_response::MockResponse;
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::oauth2::access_token_type::{AccessTokenTypeInterface, DpopTokenType};
-use symfony_security_http::oauth2::dpop::DpopProofFactory;
 
 use crate::oidc_support::{array_at, client, decode_payload, ec_jwk, json, string_at};
 

@@ -1,7 +1,7 @@
 //! Upstream: symfony/click-send-notifier Tests/ClickSendTransportFactoryTest.php
 
+use php2rs_rustfony_click_send_notifier::ClickSendTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_click_send_notifier::ClickSendTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

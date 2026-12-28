@@ -11,9 +11,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::url::parse_url;
-use php_value::{PhpArray, PhpString, Value, url};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, url};
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
@@ -211,7 +211,10 @@ impl HttpUtils {
             return Ok(false);
         };
         let http_host = request.get_http_host().map_err(boxed)?;
-        let pattern = sprintf(regexp, &php_pcre::preg_quote(http_host.as_bytes(), None));
+        let pattern = sprintf(
+            regexp,
+            &php2rs_compatibility_tools::regex::preg_quote(http_host.as_bytes(), None),
+        );
         Ok(preg_match(&pattern, &host).is_none())
     }
 

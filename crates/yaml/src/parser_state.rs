@@ -7,8 +7,8 @@
 
 use std::collections::HashMap;
 
-use php_value::object::StdClass;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::exception::ParseException;
 use crate::tag::TaggedValue;

@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_notifier::message::{ChatMessage, SharedMessage, same};
-use symfony_notifier::transport::{TransportInterface, Transports};
+use php2rs_rustfony_notifier::message::{ChatMessage, SharedMessage, same};
+use php2rs_rustfony_notifier::transport::{TransportInterface, Transports};
 
 use crate::support::{MockTransport, Send};
 

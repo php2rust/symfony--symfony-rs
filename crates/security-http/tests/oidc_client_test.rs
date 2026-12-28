@@ -5,7 +5,15 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::authenticator::oidc::{OidcClient, OidcClientInterface};
+use php2rs_rustfony_security_http::exception::OIDC_INVALID_GRANT_EXCEPTION;
+use php2rs_rustfony_security_http::oauth2::client_authentication::{
+    ClientAuthenticationInterface, ClientSecretJwt, ClientSecretPost, NoClientAuthentication,
+    SelfSignedTlsClientAuth, TlsClientAuth,
+};
+use php2rs_rustfony_security_http::oauth2::dpop::DpopProofFactory;
 use rstest::rstest;
 use sha2::Digest;
 use symfony_http_client::contracts::{HttpClientInterface, Response, ResponseStream};
@@ -14,14 +22,6 @@ use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_http_client::scoping_http_client::ScopingHttpClient;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::authenticator::oidc::{OidcClient, OidcClientInterface};
-use symfony_security_http::exception::OIDC_INVALID_GRANT_EXCEPTION;
-use symfony_security_http::oauth2::client_authentication::{
-    ClientAuthenticationInterface, ClientSecretJwt, ClientSecretPost, NoClientAuthentication,
-    SelfSignedTlsClientAuth, TlsClientAuth,
-};
-use symfony_security_http::oauth2::dpop::DpopProofFactory;
 
 use crate::oidc_support::{
     Recorded, Recorder, array_at, at, decode_payload, ec_jwk, json_response, json_response_with,

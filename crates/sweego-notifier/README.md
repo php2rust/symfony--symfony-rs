@@ -2,7 +2,7 @@
 
 Port of [symfony/sweego-notifier](https://github.com/symfony/sweego-notifier)
 (pin in `parity/packages.tsv`): the [Sweego](https://www.sweego.io) SMS
-transport of `symfony-notifier`, and its webhook request parser.
+transport of `php2rs-rustfony-notifier`, and its webhook request parser.
 
 ```text
 sweego://API_KEY@default?region=REGION&campaign_type=TYPE&bat=BAT&campaign_id=ID&shorten_urls=1&shorten_with_protocol=1

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/framework-bundle Command/SecretsGenerateKeysCommand.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::Result;

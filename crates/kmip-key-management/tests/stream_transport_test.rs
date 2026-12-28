@@ -13,13 +13,15 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use php_value::stream::{CustomStream, Resource, fclose, fopen, fwrite, rewind};
-use php_value::url::hex2bin;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, clock};
+use php2rs_compatibility_tools::value::stream::{
+    CustomStream, Resource, fclose, fopen, fwrite, rewind,
+};
+use php2rs_compatibility_tools::value::url::hex2bin;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, clock};
+use php2rs_rustfony_kmip_key_management::kmip::StreamTransport;
+use php2rs_rustfony_kmip_key_management::kmip::stream_transport::{Files, read_frame, write_all};
 use rstest::rstest;
 use symfony_key_management::exception::RUNTIME;
-use symfony_kmip_key_management::kmip::StreamTransport;
-use symfony_kmip_key_management::kmip::stream_transport::{Files, read_frame, write_all};
 
 use crate::support::{assert_throws, assert_throws_message};
 use crate::tls_server::{Client, TlsServer};

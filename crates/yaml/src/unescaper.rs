@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/yaml Unescaper.php
 
-use php_value::numeric::{Number, hexdec};
+use php2rs_compatibility_tools::value::numeric::{Number, hexdec};
 
 use crate::exception::ParseException;
 

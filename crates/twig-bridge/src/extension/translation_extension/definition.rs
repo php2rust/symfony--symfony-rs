@@ -1055,7 +1055,8 @@ impl TranslationNodeVisitor {
                 .and_then(|arguments| arguments.child_nodes().into_iter().next())
                 .filter(|first| first.is(NodeClass::ConstantExpression))
                 .and_then(|first| constant_value(&first))
-            && let Some(php_value::Value::String(value)) = php_constant(env, &name)
+            && let Some(php2rs_compatibility_tools::value::Value::String(value)) =
+                php_constant(env, &name)
         {
             return Some(value.as_bytes().to_vec());
         }

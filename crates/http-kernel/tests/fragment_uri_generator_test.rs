@@ -5,8 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::{Handle, PhpArray};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{Handle, PhpArray};
+use php2rs_rustfony_http_kernel::controller_reference::ControllerReference;
+use php2rs_rustfony_http_kernel::fragment::{FragmentUriGenerator, FragmentUriGeneratorInterface};
 use regex::Regex;
 use rstest::rstest;
 use symfony_clock::php::DateTimeImmutable;
@@ -14,8 +16,6 @@ use symfony_clock::test::ClockSensitiveTrait;
 use symfony_clock::{Clock, Seconds};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner, add_interval};
-use symfony_http_kernel::controller_reference::ControllerReference;
-use symfony_http_kernel::fragment::{FragmentUriGenerator, FragmentUriGeneratorInterface};
 
 /// `new UriSigner('foo', '_hash', '_expiration', new Clock())`.
 fn signer() -> UriSigner {

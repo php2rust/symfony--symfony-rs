@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterAsCallableAttributesPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autowire_required_methods_pass::class_methods;
 use super::autowire_required_properties_pass::attributes_of;

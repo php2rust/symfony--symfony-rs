@@ -7,8 +7,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::services::ldap::{adapter_value, role_fetcher_value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_http_foundation::json_response::JsonResponse;
 use symfony_http_foundation::response::Response;
@@ -23,7 +24,6 @@ use symfony_ldap::adapter::{
 use symfony_ldap::exception::Class as LdapClass;
 use symfony_ldap::security::RoleFetcherInterface;
 use symfony_ldap::{Entry, Error as LdapError};
-use symfony_security_bundle::services::ldap::{adapter_value, role_fetcher_value};
 use symfony_security_core::user::user_interface::user_of;
 
 /// `TestController::class`.

@@ -68,10 +68,12 @@ use std::net::{IpAddr, Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use php_value::array::Key;
-use php_value::stream::{Resource, StreamError, stream_context_create, stream_context_get_options};
-use php_value::{PhpArray, Thrown, Value, error_handler};
 use php2rs_compatibility_tools::http_stream::{OpenSslCertificate, TlsStream, enable_crypto};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::stream::{
+    Resource, StreamError, stream_context_create, stream_context_get_options,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, error_handler};
 
 /// PHP's `STREAM_NOTIFY_*` events that `NativeHttpClient` listens to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -532,15 +534,15 @@ fn request_bytes(context: &HttpContext, target: &Target, proxied: bool) -> Vec<u
     {
         let (user, pass) = userinfo.split_once(':').unwrap_or((userinfo, ""));
         let credentials = [
-            php_value::url::urldecode(user.as_bytes()),
+            php2rs_compatibility_tools::value::url::urldecode(user.as_bytes()),
             b":".to_vec(),
-            php_value::url::urldecode(pass.as_bytes()),
+            php2rs_compatibility_tools::value::url::urldecode(pass.as_bytes()),
         ]
         .concat();
         let _ = write!(
             head,
             "Authorization: Basic {}\r\n",
-            php_value::base64::encode(&credentials)
+            php2rs_compatibility_tools::value::base64::encode(&credentials)
         );
     }
     if !has_header(&headers, "host") {

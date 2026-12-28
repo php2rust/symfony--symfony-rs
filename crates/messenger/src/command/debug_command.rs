@@ -12,7 +12,7 @@
 
 use std::cmp::Ordering;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -452,7 +452,7 @@ fn push_new<T: PartialEq>(list: &mut Vec<T>, item: T) {
 
 /// PHP's `$a <=> $b` of strings.
 fn compare(a: &str, b: &str) -> Ordering {
-    php_value::ops::compare(&Value::from(a), &Value::from(b))
+    php2rs_compatibility_tools::value::ops::compare(&Value::from(a), &Value::from(b))
 }
 
 /// The declared class or interface of that name.
@@ -555,8 +555,8 @@ fn format_conditions(options: &PhpArray, service_id: &str) -> String {
                 .to_php_string()
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
             let key = match key {
-                php_value::Key::Int(i) => i.to_string(),
-                php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+                php2rs_compatibility_tools::value::Key::Str(s) => s.to_string_lossy().into_owned(),
             };
             format!("{key}={value}")
         })

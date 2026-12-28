@@ -4,11 +4,11 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use psr_log::NullLogger;
-use symfony_mailer::transport::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_mailer::transport::{
     AbstractTransportFactory, Dsn, NullTransport, NullTransportFactory, TransportFactoryInterface,
 };
+use psr_log::NullLogger;
 
 fn dsn(scheme: &str, host: &str) -> Dsn {
     Dsn::new(scheme, host, None, None, None, PhpArray::new())

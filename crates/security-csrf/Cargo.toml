@@ -1,10 +1,17 @@
 [package]
-name = "symfony-security-csrf"
-version = "0.1.0"
+name = "php2rs-rustfony-security-csrf"
+# This crate's own version, then the version of symfony/security-csrf it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/security-csrf component"
+description = "Unofficial Rust port of the symfony/security-csrf component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "security-csrf"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -15,7 +22,7 @@ path = "tests/main.rs"
 # random_bytes(): the OS CSPRNG (PLAN.md decision 15).
 getrandom = "0.4.3"
 # base64_encode()/base64_decode().
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # The managers of DelegatingCsrfTokenManager.
 psr-container = { workspace = true }
 # The loggers of SameOriginCsrfTokenManager.
@@ -23,9 +30,9 @@ psr-log = { workspace = true }
 # The deprecated methods of SameOriginCsrfTokenManager.
 symfony-deprecation-contracts = { workspace = true }
 # RequestStack, sessions and PHP's native session for the token storages.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # The ResponseEvent of SameOriginCsrfListener.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # hash('xxh128') in the randomized tokens.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 

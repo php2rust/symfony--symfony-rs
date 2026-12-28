@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/object-mapper Condition/IsNotNull.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::{condition, condition_callable_interface};
 

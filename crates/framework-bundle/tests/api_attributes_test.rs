@@ -11,12 +11,12 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/ApiAttributesTest.php
 #![allow(non_snake_case)]
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
+use php2rs_rustfony_framework_bundle::test::SharedClient;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
-use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_http_kernel::program;
 

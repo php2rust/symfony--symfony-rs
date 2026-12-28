@@ -1,7 +1,7 @@
 //! Upstream: symfony/discord-notifier Tests/Embeds/DiscordEmbedTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_discord_notifier::embeds::{DiscordEmbed, DiscordFieldEmbedObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_discord_notifier::embeds::{DiscordEmbed, DiscordFieldEmbedObject};
 
 #[test]
 fn testCanBeInstantiated() {

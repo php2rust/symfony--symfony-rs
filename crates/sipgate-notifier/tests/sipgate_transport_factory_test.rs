@@ -1,8 +1,8 @@
 //! Upstream: symfony/sipgate-notifier Tests/SipgateTransportFactoryTest.php
 
+use php2rs_rustfony_sipgate_notifier::SipgateTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_sipgate_notifier::SipgateTransportFactory;
 
 #[fixture]
 fn factory() -> SipgateTransportFactory {

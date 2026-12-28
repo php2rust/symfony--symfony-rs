@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/WhenNot.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{WHEN_NOT, coerced_string_arg, object};
 use crate::class_metadata::AttributeMetadata;

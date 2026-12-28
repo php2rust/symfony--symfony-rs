@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
     EnumMappingMetadataFactory, ObjectMapperMetadataFactoryInterface,
     ReflectionObjectMapperMetadataFactory, ReverseClassObjectMapperMetadataFactory,
 };
-use symfony_object_mapper::transform::map_enum;
+use php2rs_rustfony_object_mapper::transform::map_enum;
 
 use crate::declared::fixture;
 use crate::object_mapper_test::fx;

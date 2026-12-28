@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier Block/SlackBlockInterface.php Block/SlackBlockElementInterface.php Block/AbstractSlackBlock.php Block/AbstractSlackBlockElement.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::Error;
 
 pub mod slack_actions_block;
@@ -127,7 +127,7 @@ pub(crate) fn typed(r#type: &str) -> PhpArray {
 macro_rules! options_to_array {
     ($ty:ty, $iface:path) => {
         impl $iface for $ty {
-            fn to_array(&self) -> php_value::PhpArray {
+            fn to_array(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 self.options.clone()
             }
         }

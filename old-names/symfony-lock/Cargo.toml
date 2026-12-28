@@ -1,0 +1,26 @@
+[package]
+name = "symfony-lock"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-lock; use that crate instead"
+
+[features]
+rate-limiter = ["php2rs-rustfony-lock/rate-limiter"]
+http-kernel = ["php2rs-rustfony-lock/http-kernel"]
+serializer = ["php2rs-rustfony-lock/serializer"]
+console = ["php2rs-rustfony-lock/console"]
+dependency-injection = ["php2rs-rustfony-lock/dependency-injection"]
+pdo = ["php2rs-rustfony-lock/pdo"]
+doctrine-dbal = ["php2rs-rustfony-lock/doctrine-dbal"]
+memcached = ["php2rs-rustfony-lock/memcached"]
+redis = ["php2rs-rustfony-lock/redis"]
+mongodb = ["php2rs-rustfony-lock/mongodb"]
+zookeeper = ["php2rs-rustfony-lock/zookeeper"]
+
+[dependencies]
+php2rs-rustfony-lock = { path = "../../crates/lock" }
+
+[lints]
+workspace = true

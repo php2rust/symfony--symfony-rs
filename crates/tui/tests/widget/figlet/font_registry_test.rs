@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use symfony_tui::Exception;
-use symfony_tui::widget::figlet::FontRegistry;
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::widget::figlet::FontRegistry;
 
 use crate::support::assert_contains;
 

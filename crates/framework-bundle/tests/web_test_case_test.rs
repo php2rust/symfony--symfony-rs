@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Test/WebTestCaseTest.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_framework_bundle::test::phpunit::{AssertionError, ErrorException};
+use php2rs_rustfony_framework_bundle::test::web_test_assertions::{self as tester, WebClient};
 use rstest::rstest;
 use symfony_browser_kit::test::constraint::Browser;
 use symfony_browser_kit::{Cookie, CookieJar, History, Request as BrowserKitRequest};
 use symfony_dom_crawler::crawler::{Crawler, CrawlerInput};
-use symfony_framework_bundle::test::phpunit::{AssertionError, ErrorException};
-use symfony_framework_bundle::test::web_test_assertions::{self as tester, WebClient};
 use symfony_http_foundation::cookie::{Cookie as HttpFoundationCookie, Options};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Parameters, Request};

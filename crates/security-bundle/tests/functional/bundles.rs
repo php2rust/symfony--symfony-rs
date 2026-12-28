@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::LoaderInterface as _;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -69,7 +69,10 @@ impl BundleSubclass for FunctionalBundle {
             return Ok(());
         }
         container.set_parameter("container.build_hash", "test_bundle")?;
-        container.set_parameter("container.build_time", php_value::clock::time())?;
+        container.set_parameter(
+            "container.build_time",
+            php2rs_compatibility_tools::value::clock::time(),
+        )?;
         container.set_parameter("container.build_id", "test_bundle")?;
         container.add_compiler_pass(
             Pass::new(CheckTypeDeclarationsPass::new(true, Vec::new())),
@@ -370,7 +373,9 @@ impl AuthenticationEntryPointInterface for EntryPointStub {
         _auth_exception: Option<&SecurityError>,
     ) -> std::result::Result<Response, symfony_http_kernel::exception::Throwable> {
         Response::new(
-            Some(php_value::PhpString::from(RESPONSE_TEXT)),
+            Some(php2rs_compatibility_tools::value::PhpString::from(
+                RESPONSE_TEXT,
+            )),
             200,
             ResponseHeaderBag::empty(),
         )

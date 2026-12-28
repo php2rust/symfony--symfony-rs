@@ -13,12 +13,14 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::{fs, io};
 
-use php_pcre::{Pcre, PcreError};
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_assoc, encode};
-use php_value::numeric::{int_cast, is_numeric};
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::json::{
+    JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_assoc, encode,
+};
+use php2rs_compatibility_tools::value::numeric::{int_cast, is_numeric};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::deprecation::Deprecation;
 pub use super::deprecation::Error;
@@ -298,7 +300,7 @@ impl Configuration {
         })?;
         let mut patterns = Vec::new();
         for (line, pattern) in contents.split_inclusive(|&b| b == b'\n').enumerate() {
-            if php_value::string::trim(pattern)
+            if php2rs_compatibility_tools::value::string::trim(pattern)
                 .first()
                 .is_none_or(|&c| c == b'#')
             {

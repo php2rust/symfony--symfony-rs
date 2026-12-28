@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/twig-bundle Tests/DependencyInjection/Compiler/SafeClassPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::SafeClassPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind};
-use symfony_twig_bundle::dependency_injection::compiler::SafeClassPass;
 
 const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 const STD_CLASS: &str = "stdClass";

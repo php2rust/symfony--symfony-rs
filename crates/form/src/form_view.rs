@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::exception::{Class, Error};
 
@@ -266,7 +266,7 @@ impl FormViewObject {
     }
 }
 
-impl php_value::PhpObject for FormViewObject {
+impl php2rs_compatibility_tools::value::PhpObject for FormViewObject {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Form\\FormView"
     }

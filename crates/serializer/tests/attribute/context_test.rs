@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/ContextTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_serializer::attribute::Context;
-use symfony_serializer::exception::Class;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::attribute::Context;
+use php2rs_rustfony_serializer::exception::Class;
 
 fn foo_bar() -> PhpArray {
     let mut array = PhpArray::new();

@@ -1,9 +1,9 @@
 //! Upstream: symfony/tui Tests/Ansi/ScreenBufferHtmlRendererTest.php
 
+use php2rs_rustfony_tui::ansi::ScreenBufferHtmlRenderer;
+use php2rs_rustfony_tui::style::Color;
+use php2rs_rustfony_tui::terminal::ScreenBuffer;
 use rstest::rstest;
-use symfony_tui::ansi::ScreenBufferHtmlRenderer;
-use symfony_tui::style::Color;
-use symfony_tui::terminal::ScreenBuffer;
 
 use crate::support::{assert_contains, assert_not_contains, contains};
 

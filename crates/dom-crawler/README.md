@@ -6,7 +6,7 @@ copyright Fabien Potencier. No PHP or libxml source code is used.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_dom_crawler::{Crawler, CrawlerInput};
+use php2rs_rustfony_dom_crawler::{Crawler, CrawlerInput};
 
 let html = "<html><body><p class=\"a\">Hello</p><a href=\"/x\">X</a></body></html>";
 let crawler = Crawler::new(Some(CrawlerInput::from(html)), Some("http://localhost/"), None).unwrap();
@@ -22,7 +22,7 @@ and `dom::DomNode` are handles over a `php2rust-dom-html` tree (what
 `DOMDocument::loadHTML()` builds, from compatibility-tools), XML is parsed
 by `php2rust-dom` and copied into the same tree with its namespace
 declarations, HTML5 is parsed by html5ever (PLAN.md, "HTML5 parsing for
-DomCrawler"), and XPath runs on `php-dom-xpath` (crates/dom-xpath).
+DomCrawler"), and XPath runs on `php2rs-dom-xpath` (crates/dom-xpath).
 
 | Contract | Source | Evidence |
 |---|---|---|

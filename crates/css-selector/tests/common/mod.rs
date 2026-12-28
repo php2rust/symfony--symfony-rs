@@ -5,16 +5,16 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use php_value::vectors::base64;
-use php2rust_test_support::vectors;
-use serde_json::Value as Json;
-use symfony_css_selector::node::{
+use php2rs_compatibility_tools::test_support::vectors;
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_css_selector::node::{
     AttributeNode, ClassNode, CombinedSelectorNode, ElementNode, FunctionNode, HashNode,
     MatchingNode, NegationNode, Node, PseudoNode, RelationNode, SelectorNode, Specificity,
     SpecificityAdjustmentNode,
 };
-use symfony_css_selector::parser::{Token, TokenType};
-use symfony_css_selector::{CssSelectorConverter, Exception};
+use php2rs_rustfony_css_selector::parser::{Token, TokenType};
+use php2rs_rustfony_css_selector::{CssSelectorConverter, Exception};
+use serde_json::Value as Json;
 
 /// A recorded PHP value.
 #[derive(Debug, Clone, PartialEq)]
@@ -113,7 +113,7 @@ pub fn decode(json: &Json) -> V {
 }
 
 pub fn data() -> &'static Json {
-    php2rust_test_support::vectors!("php.json")
+    php2rs_compatibility_tools::test_support::vectors!("php.json")
         .expect("tests/data/php.json (scripts/record.sh css-selector)")
 }
 

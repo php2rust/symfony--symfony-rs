@@ -7,14 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::{
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Handle, Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::argument_resolver::entity_value_resolver::{
     EntityValueResolver, ExpressionEvaluator,
 };
-use symfony_doctrine_bridge::attribute::map_entity::{MapEntity, MapEntityExpr};
-use symfony_doctrine_bridge::form::values::ObjectRepositoryObject;
+use php2rs_rustfony_doctrine_bridge::attribute::map_entity::{MapEntity, MapEntityExpr};
+use php2rs_rustfony_doctrine_bridge::form::values::ObjectRepositoryObject;
+use rstest::rstest;
 use symfony_expression_language::syntax_error::Error as ExpressionError;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;

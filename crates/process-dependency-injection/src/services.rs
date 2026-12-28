@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_dependency_injection::bundle_support::service::{Service, add_class};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_process::exception::Error;

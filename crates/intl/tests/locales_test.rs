@@ -1,7 +1,7 @@
 //! Upstream: symfony/intl Tests/LocalesTest.php
 #![allow(clippy::expect_used)]
 
-use symfony_intl::Locales;
+use php2rs_rustfony_intl::Locales;
 
 use crate::resource_bundle_test_case::{
     assert_missing, constant, diff, entries, for_each_locale, json, keys, locale_aliases, locales,
@@ -44,7 +44,7 @@ fn testGetNames() {
 #[test]
 fn testGetNamesDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     assert_eq!(
         json(&Locales::get_names(Some("de_AT")).expect("names")),
         json(&Locales::get_names(None).expect("names"))
@@ -85,7 +85,7 @@ fn testGetName() {
 #[test]
 fn testGetNameDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     let names = Locales::get_names(Some("de_AT")).expect("names");
     for (locale, name) in keys(&names).into_iter().zip(values(&names)) {
         assert_eq!(name, Locales::get_name(&locale, None).expect("name"));

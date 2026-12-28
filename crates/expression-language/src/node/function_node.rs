@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/FunctionNode.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::Node;
 use crate::compiler::Compiler;

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/GroupSequenceTest.php
 
-use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
-use symfony_validator::exception::Error;
-use symfony_validator::mapping::serialization::unserialize_group_sequence;
+use php2rs_rustfony_validator::constraints::group_sequence::{GroupSequence, Step};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::mapping::serialization::unserialize_group_sequence;
 
 #[test]
 fn testCreate() {

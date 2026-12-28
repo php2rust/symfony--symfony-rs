@@ -8,7 +8,7 @@ pub mod csv;
 pub mod ini;
 pub mod xml_writer;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `var_export($value, true)` of data: arrays, strings, integers, floats,
 /// booleans and null (an object is not data here and is written as
@@ -45,7 +45,9 @@ fn var_export_at(value: &Value, level: usize, out: &mut Vec<u8>) {
         Value::Int(i64::MIN) => out.extend_from_slice(b"-9223372036854775807-1"),
         Value::Int(n) => out.extend_from_slice(n.to_string().as_bytes()),
         Value::Float(f) => {
-            out.extend_from_slice(php_value::numeric::var_export_float(*f).as_bytes());
+            out.extend_from_slice(
+                php2rs_compatibility_tools::value::numeric::var_export_float(*f).as_bytes(),
+            );
         }
         Value::String(text) => export_string(text.as_bytes(), out),
         Value::Array(array) => {

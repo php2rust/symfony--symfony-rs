@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/TextTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::text_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::text_type;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 
@@ -140,7 +140,7 @@ fn provide_zeros() -> [(Value, &'static str); 3] {
 fn testSetDataThroughParamsWithZero() -> Result<(), Error> {
     for (data, data_as_string) in provide_zeros() {
         let mut options = PhpArray::new();
-        options.insert(php_value::Key::from("data"), data);
+        options.insert(php2rs_compatibility_tools::value::Key::from("data"), data);
         let form = CASE.create(&options)?;
         let view = form.create_view(None)?;
 

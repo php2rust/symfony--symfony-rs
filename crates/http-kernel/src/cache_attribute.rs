@@ -17,7 +17,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request_stack::RequestHandle;
 

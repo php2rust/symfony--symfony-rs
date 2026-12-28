@@ -18,9 +18,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
-use php_value::url::bin2hex;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_log::LoggerInterface;
 use sha1::{Digest as _, Sha1};
@@ -129,7 +129,7 @@ fn array_multisort(array: &PhpArray) -> PhpArray {
         .iter()
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
-    entries.sort_by(|(_, a), (_, b)| php_value::ops::compare(a, b));
+    entries.sort_by(|(_, a), (_, b)| php2rs_compatibility_tools::value::ops::compare(a, b));
     let mut sorted = PhpArray::new();
     for (key, value) in entries {
         match key {
@@ -189,8 +189,13 @@ fn form_value(name: &[u8], value: &Value) -> Result<FormValue> {
 
 /// `date('YmdHis')` in the default time zone.
 fn date_ymd_his() -> String {
-    let zone = php_date::date_default_timezone_get();
-    php_date::DateTimeImmutable::from_parts(php_value::clock::time(), 0, zone).format("YmdHis")
+    let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
+    php2rs_compatibility_tools::date::DateTimeImmutable::from_parts(
+        php2rs_compatibility_tools::value::clock::time(),
+        0,
+        zone,
+    )
+    .format("YmdHis")
 }
 
 impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
@@ -246,7 +251,8 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
     /// `generateCacheKey($locale, $domain, $options)`.
     fn generate_cache_key(locale: &[u8], domain: &[u8], options: &PhpArray) -> Vec<u8> {
         let options = array_multisort(options);
-        let serialized = php_value::serialize::serialize(&Value::Array(options));
+        let serialized =
+            php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(options));
         let mut key = locale.to_vec();
         key.push(b'.');
         key.extend_from_slice(domain);
@@ -434,8 +440,12 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
                 .and_then(Value::as_array)
                 .and_then(|values| values.get(&Key::Int(0)))
                 .map_or_else(|| PhpString::from("{}"), string);
-            let decoded = php_value::json::decode_assoc(pagination.as_bytes(), 512, false)
-                .unwrap_or_default();
+            let decoded = php2rs_compatibility_tools::value::json::decode_assoc(
+                pagination.as_bytes(),
+                512,
+                false,
+            )
+            .unwrap_or_default();
             page = at(&decoded, "next_page").clone();
             if matches!(page, Value::Null) {
                 return Ok(items);

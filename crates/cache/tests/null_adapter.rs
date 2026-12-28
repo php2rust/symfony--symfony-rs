@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/NullAdapterTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::{NullAdapter, TagAwareAdapterInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::{NullAdapter, TagAwareAdapterInterface};
 use symfony_cache_contracts::{CacheInterface, ItemInterface};
 
 fn create_cache_pool() -> NullAdapter {

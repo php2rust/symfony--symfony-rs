@@ -30,8 +30,8 @@ pub use listeners::{
     MessengerInboxDoctrineSchemaListener, MessengerTransportDoctrineSchemaListener,
     PdoSessionHandlerSchemaListener, RememberMeTokenProviderDoctrineSchemaListener,
 };
-use php_value::url::bin2hex;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
     AbstractSchemaManager, Column, PrimaryKeyConstraint, Schema, Table,
@@ -97,7 +97,7 @@ const CHECK_TABLE: &str = "schema_subscriber_check_";
 fn string_types() -> ParameterTypes {
     let mut types = ParameterTypes::new();
     types.insert(
-        php_value::Key::from("key"),
+        php2rs_compatibility_tools::value::Key::from("key"),
         WrapperParameterType::Parameter(ParameterType::String),
     );
     types

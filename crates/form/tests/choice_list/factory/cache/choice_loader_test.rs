@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_form::Callable;
-use symfony_form::choice_list::ArrayChoiceList;
-use symfony_form::choice_list::factory::cache::choice_loader::ChoiceLoader;
-use symfony_form::choice_list::loader::{CallbackChoiceLoader, ChoiceLoaderInterface};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::FormType;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::choice_list::ArrayChoiceList;
+use php2rs_rustfony_form::choice_list::factory::cache::choice_loader::ChoiceLoader;
+use php2rs_rustfony_form::choice_list::loader::{CallbackChoiceLoader, ChoiceLoaderInterface};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::FormType;
 
 use crate::choice_list::assertion::assert_equals_array_choice_list;
 use crate::common::assert_same;
@@ -29,7 +29,7 @@ fn testSameFormTypeUseCachedLoader() -> Result<(), Error> {
     let loader1 = ChoiceLoader::new(&*type_, decorated, &Value::Null);
     let loader2 = ChoiceLoader::new(
         &*type_,
-        array_choice_loader(php_value::PhpArray::new()),
+        array_choice_loader(php2rs_compatibility_tools::value::PhpArray::new()),
         &Value::Null,
     );
 

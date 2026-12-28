@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Event/ExceptionEventTest.php
 
+use php2rs_rustfony_http_kernel::event::ExceptionEvent;
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException};
 use rstest::rstest;
-use symfony_http_kernel::event::ExceptionEvent;
-use symfony_http_kernel::exception::{PhpClass, PhpException};
 
 use crate::event_fixtures::{kernel, request};
 

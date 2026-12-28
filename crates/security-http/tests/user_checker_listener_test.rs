@@ -4,6 +4,14 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    BadgeRef, PreAuthenticatedUserBadge, UserBadge,
+};
+use php2rs_rustfony_security_http::authenticator::passport::credentials::PasswordCredentials;
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
+use php2rs_rustfony_security_http::event::CheckPassportEvent;
+use php2rs_rustfony_security_http::event_listener::UserCheckerListener;
 use rstest::{fixture, rstest};
 use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_security_core::Error;
@@ -12,14 +20,6 @@ use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    BadgeRef, PreAuthenticatedUserBadge, UserBadge,
-};
-use symfony_security_http::authenticator::passport::credentials::PasswordCredentials;
-use symfony_security_http::authenticator::token::PostAuthenticationToken;
-use symfony_security_http::event::CheckPassportEvent;
-use symfony_security_http::event_listener::UserCheckerListener;
 
 use crate::common::{
     LDAP_BADGE, RecordingHasher, StubBadge, empty_hasher_factory, plaintext_hasher_factory,

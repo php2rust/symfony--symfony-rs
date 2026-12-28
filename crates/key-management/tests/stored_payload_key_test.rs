@@ -6,13 +6,13 @@ use std::sync::Arc;
 
 use aes_gcm::aead::{Aead as _, KeyInit as _, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
-use php_value::url::bin2hex;
-use rstest::rstest;
-use symfony_key_management::exception::{DECRYPTION_FAILED, INVALID_ARGUMENT};
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_rustfony_key_management::exception::{DECRYPTION_FAILED, INVALID_ARGUMENT};
+use php2rs_rustfony_key_management::{
     Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypterInterface as _,
     RewrappableDataKeyStoreInterface as _, StoredEnvelopeEncrypter,
 };
+use rstest::rstest;
 
 use crate::fixtures::{FixedKeyStore, default_store};
 use crate::support::{assert_throws, assert_throws_message, hex, hkdf_sha256};

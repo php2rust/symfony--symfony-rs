@@ -14,7 +14,6 @@
 
 use std::sync::LazyLock;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use rsa::pkcs8::{EncodePublicKey, LineEnding};
@@ -83,10 +82,10 @@ impl OpenSslAsymmetricKey {
     pub fn new(options: &PhpArray) -> Result<Self, Thrown> {
         let bits = options
             .get(&Key::from("private_key_bits"))
-            .map_or(2048, php_value::ops::to_int);
+            .map_or(2048, php2rs_compatibility_tools::value::ops::to_int);
         let key_type = options
             .get(&Key::from("private_key_type"))
-            .map_or(KEYTYPE_RSA, php_value::ops::to_int);
+            .map_or(KEYTYPE_RSA, php2rs_compatibility_tools::value::ops::to_int);
         if key_type != KEYTYPE_RSA {
             return Err(error(format!("not supported: key type {key_type}")));
         }

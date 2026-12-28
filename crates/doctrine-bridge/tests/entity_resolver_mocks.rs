@@ -6,12 +6,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::argument_resolver::entity_value_resolver::ExpressionEvaluator;
+use php2rs_rustfony_doctrine_bridge::attribute::map_entity::MapEntity;
 use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
 use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
-use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::ExpressionEvaluator;
-use symfony_doctrine_bridge::attribute::map_entity::MapEntity;
 
 use crate::mocks::StubRegistry;
 
@@ -204,7 +204,7 @@ pub fn map_entity(arguments: &[(&str, Value)]) -> MapEntity {
 }
 
 pub fn std_class() -> Object {
-    php_value::value::new_object(StdClass::from_array(PhpArray::new()))
+    php2rs_compatibility_tools::value::value::new_object(StdClass::from_array(PhpArray::new()))
 }
 
 /// `createMock(ExpressionLanguage::class)`: `evaluate()` gives what

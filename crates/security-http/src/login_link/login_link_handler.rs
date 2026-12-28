@@ -7,9 +7,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_INT, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -369,7 +369,9 @@ impl LoginLinkHandlerInterface for LoginLinkHandler {
         let now = self
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
         let expires = now + lifetime.unwrap_or(self.options.lifetime);
         let expires_at = DateTimeImmutable::from_timestamp(expires, 0, TimeZone::Offset(0));
 

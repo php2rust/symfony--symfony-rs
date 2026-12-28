@@ -1,7 +1,7 @@
 //! Upstream: symfony/smsbox-notifier Tests/Enum/ModeTest.php
 
+use php2rs_rustfony_smsbox_notifier::enums::Mode;
 use rstest::rstest;
-use symfony_smsbox_notifier::enums::Mode;
 
 #[rstest]
 #[case::d0(Mode::Standard, "Standard")]

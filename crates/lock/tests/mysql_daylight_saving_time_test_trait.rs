@@ -6,10 +6,10 @@
 //! The test skips without `MYSQL_HOST`, or when the server has no time
 //! zone tables.
 
-use php_value::Value;
-use symfony_lock::Key;
-use symfony_lock::pdo::{Pdo, PdoInterface as _};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::pdo::{Pdo, PdoInterface as _};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
 
 use crate::database_support as db;
 

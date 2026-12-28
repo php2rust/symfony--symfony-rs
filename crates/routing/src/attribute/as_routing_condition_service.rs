@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/routing Attribute/AsRoutingConditionService.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 /// `#[AsRoutingConditionService]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

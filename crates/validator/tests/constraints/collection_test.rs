@@ -2,17 +2,17 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CollectionTest.php
 
-use php_value::Key;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-use symfony_validator::constraints::composite::Nested;
-use symfony_validator::constraints::email::{Email, EmailOptions};
-use symfony_validator::constraints::existence::{Optional, Required};
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use php2rs_rustfony_validator::constraints::composite::Nested;
+use php2rs_rustfony_validator::constraints::email::{Email, EmailOptions};
+use php2rs_rustfony_validator::constraints::existence::{Optional, Required};
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 use crate::common::{TestResult, shared};
 

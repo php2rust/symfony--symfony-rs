@@ -1,8 +1,8 @@
 //! Upstream: symfony/messenger Tests/Message/RedispatchMessageTest.php
 
-use php_value::{Object, PhpObject};
+use php2rs_compatibility_tools::value::{Object, PhpObject};
+use php2rs_rustfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
 use rstest::rstest;
-use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
 
 use crate::support::{DUMMY_MESSAGE, dummy_message, enveloped};
 

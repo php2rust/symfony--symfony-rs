@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/FormExtensionFoundation6LayoutTest.php
 
-use php_intl_format::NumberFormatter;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 use super::form_layout_test_case::{CLASS_IS, Case, Layout};
 use super::{abstract_div_layout_test_case, abstract_layout_test_case};

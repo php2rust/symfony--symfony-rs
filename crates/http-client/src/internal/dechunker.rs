@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/http-client Internal/Dechunker.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Exception, Result};
 use crate::response::transport::{push_header, trim};

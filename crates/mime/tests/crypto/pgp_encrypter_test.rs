@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/PgpEncrypterTest.php
 
+use php2rs_rustfony_mime::crypto::{PgpEncrypter, PgpOptions, PgpProcess, PgpSigner};
+use php2rs_rustfony_mime::part::{Multipart, Part, Pgp};
+use php2rs_rustfony_mime::{Error, Message};
 use php2rs_rustfony_process::{Input, Process};
-use symfony_mime::crypto::{PgpEncrypter, PgpOptions, PgpProcess, PgpSigner};
-use symfony_mime::part::{Multipart, Part, Pgp};
-use symfony_mime::{Error, Message};
 
 use super::pgp_testing_process::{
     KEY_EMAIL_ADDRESS, KEY_PASSWORD, TemporaryDir, decrypt, email, key, pulli, skipped_without_gpg,

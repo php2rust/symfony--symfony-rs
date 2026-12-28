@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/SMimeSignerTest.php
 
-use symfony_mime::crypto::smime_signer::PKCS7_DETACHED;
-use symfony_mime::crypto::{MessageRef, SMimeEncrypter, SMimeSigner};
-use symfony_mime::header::Headers;
-use symfony_mime::part::{DataPart, Part, TextPart};
-use symfony_mime::serialization::{serialize_message, unserialize_message};
-use symfony_mime::stream::Stream;
-use symfony_mime::{AnyMessage, Email, Message};
+use php2rs_rustfony_mime::crypto::smime_signer::PKCS7_DETACHED;
+use php2rs_rustfony_mime::crypto::{MessageRef, SMimeEncrypter, SMimeSigner};
+use php2rs_rustfony_mime::header::Headers;
+use php2rs_rustfony_mime::part::{DataPart, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{serialize_message, unserialize_message};
+use php2rs_rustfony_mime::stream::Stream;
+use php2rs_rustfony_mime::{AnyMessage, Email, Message};
 
 use super::smime_test_case::{
     add_message_id, assert_message_headers, date, pkcs7_verify, sample, testing_email,

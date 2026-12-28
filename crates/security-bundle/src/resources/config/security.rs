@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/security-bundle Resources/config/security.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, closure, inline_service, param, service, service_locator,
 };

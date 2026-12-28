@@ -10,19 +10,19 @@
 
 use std::sync::Arc;
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     JSON_FORCE_OBJECT, JSON_HEX_QUOT, JSON_NUMERIC_CHECK, JSON_PRETTY_PRINT,
     JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::object::{ArrayObject, StdClass};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_http_foundation::generator::Generator;
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::json_response::JsonResponse;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::streamed_json_response;
 use rstest::rstest;
-use symfony_http_foundation::generator::Generator;
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::json_response::JsonResponse;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::streamed_json_response;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -446,8 +446,9 @@ fn testStringsContainingThePlaceholderAreNotSplit(
     let content = send(&mut response)?;
 
     // streamed generators are not pretty printed, so compare the decoded data
-    let decoded = php_value::json::decode_assoc(content.as_bytes(), 512, false)
-        .map_err(|error| format!("{error:?}: {content}"))?;
+    let decoded =
+        php2rs_compatibility_tools::value::json::decode_assoc(content.as_bytes(), 512, false)
+            .map_err(|error| format!("{error:?}: {content}"))?;
     assert!(expected.identical(&decoded), "{content}");
     Ok(())
 }

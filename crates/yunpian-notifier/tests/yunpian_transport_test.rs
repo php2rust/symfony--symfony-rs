@@ -1,12 +1,12 @@
 //! Upstream: symfony/yunpian-notifier Tests/YunpianTransportTest.php
 
+use php2rs_rustfony_yunpian_notifier::YunpianTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_yunpian_notifier::YunpianTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> YunpianTransport {
     YunpianTransport::new("api_key", Some(client.unwrap_or_else(mock_client)), None).unwrap()

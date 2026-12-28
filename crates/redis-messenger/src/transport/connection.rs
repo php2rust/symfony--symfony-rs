@@ -16,11 +16,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::json::{self, decode_assoc};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::json::{self, decode_assoc};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, WrappedList,
 };
@@ -140,7 +140,7 @@ fn is_set(array: &PhpArray, key: &str) -> bool {
 
 /// `(string) $value`.
 fn string_of(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -148,7 +148,7 @@ fn string_of(value: &Value) -> String {
 
 /// `microtime(true)`.
 fn microtime() -> f64 {
-    php_value::clock::microtime()
+    php2rs_compatibility_tools::value::clock::microtime()
 }
 
 /// `microtime()`: the milliseconds (three digits) and the seconds.
@@ -181,8 +181,10 @@ fn validate_float(value: &Value) -> Option<Value> {
         )]
         Value::Int(i) => Some(Value::Float(*i as f64)),
         Value::Bool(true) => Some(Value::Float(1.0)),
-        Value::String(s) => match php_value::numeric::numeric_value(s.as_bytes().trim_ascii())? {
-            php_value::Number::Int(i) => {
+        Value::String(s) => match php2rs_compatibility_tools::value::numeric::numeric_value(
+            s.as_bytes().trim_ascii(),
+        )? {
+            php2rs_compatibility_tools::value::Number::Int(i) => {
                 #[expect(
                     clippy::cast_precision_loss,
                     reason = "PHP widens int to float the same way"
@@ -190,7 +192,7 @@ fn validate_float(value: &Value) -> Option<Value> {
                 let f = i as f64;
                 Some(Value::Float(f))
             }
-            php_value::Number::Float(f) => Some(Value::Float(f)),
+            php2rs_compatibility_tools::value::Number::Float(f) => Some(Value::Float(f)),
         },
         _ => None,
     }
@@ -217,7 +219,7 @@ fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
 
 /// `parse_str($string, $result)`.
 fn parse_str(string: &Value) -> PhpArray {
-    php_value::vars::parse_str(string_of(string).as_bytes())
+    php2rs_compatibility_tools::value::vars::parse_str(string_of(string).as_bytes())
 }
 
 /// The variables of the closure that creates the client (upstream's
@@ -305,7 +307,7 @@ impl Initializer {
                 Connection::initialize_redis(
                     redis,
                     &string_of(&host),
-                    php_value::ops::to_int(&port),
+                    php2rs_compatibility_tools::value::ops::to_int(&port),
                     auth,
                     options,
                 )
@@ -357,9 +359,9 @@ fn sentinel_lookup(
         let sentinel_host = string_of(&host);
         match php_redis::sentinel_master_address(
             &sentinel_host,
-            php_value::ops::to_int(&port),
-            php_value::ops::to_float(&get_or_null(options, "timeout")),
-            php_value::ops::to_float(&get_or_null(options, "read_timeout")),
+            php2rs_compatibility_tools::value::ops::to_int(&port),
+            php2rs_compatibility_tools::value::ops::to_float(&get_or_null(options, "timeout")),
+            php2rs_compatibility_tools::value::ops::to_float(&get_or_null(options, "read_timeout")),
             pass_auth.then_some(sentinel_auth),
             &string_of(sentinel_master),
         ) {
@@ -702,14 +704,22 @@ impl Connection {
             stream,
             group: string_of(&get_or_null(&options, "group")),
             consumer: string_of(&get_or_null(&options, "consumer")),
-            max_entries: php_value::ops::to_int(&get_or_null(&options, "stream_max_entries")),
+            max_entries: php2rs_compatibility_tools::value::ops::to_int(&get_or_null(
+                &options,
+                "stream_max_entries",
+            )),
             recreate_missing_group: get(&options, "auto_setup").is_some_and(Value::is_truthy),
             delete_after_ack: get(&options, "delete_after_ack").is_some_and(Value::is_truthy),
             delete_after_reject: get(&options, "delete_after_reject").is_some_and(Value::is_truthy),
-            redeliver_timeout: php_value::ops::to_int(&get_or_null(&options, "redeliver_timeout"))
-                .saturating_mul(1000),
-            claim_interval: php_value::ops::to_float(&get_or_null(&options, "claim_interval"))
-                / 1000.0,
+            redeliver_timeout: php2rs_compatibility_tools::value::ops::to_int(&get_or_null(
+                &options,
+                "redeliver_timeout",
+            ))
+            .saturating_mul(1000),
+            claim_interval: php2rs_compatibility_tools::value::ops::to_float(&get_or_null(
+                &options,
+                "claim_interval",
+            )) / 1000.0,
         })
     }
 
@@ -734,11 +744,19 @@ impl Connection {
             &ConnectArgs {
                 host: host.to_owned(),
                 port,
-                timeout: php_value::ops::to_float(&get_or_null(params, "timeout")),
+                timeout: php2rs_compatibility_tools::value::ops::to_float(&get_or_null(
+                    params, "timeout",
+                )),
                 persistent_id: (!matches!(persistent_id, Value::Null))
                     .then(|| string_of(&persistent_id)),
-                retry_interval: php_value::ops::to_int(&get_or_null(params, "retry_interval")),
-                read_timeout: php_value::ops::to_float(&get_or_null(params, "read_timeout")),
+                retry_interval: php2rs_compatibility_tools::value::ops::to_int(&get_or_null(
+                    params,
+                    "retry_interval",
+                )),
+                read_timeout: php2rs_compatibility_tools::value::ops::to_float(&get_or_null(
+                    params,
+                    "read_timeout",
+                )),
                 context,
             },
         )?;
@@ -759,7 +777,9 @@ impl Connection {
         }
 
         let dbindex = get_or_null(params, "dbindex");
-        if (persistent || dbindex.is_truthy()) && !redis.select(php_value::ops::to_int(&dbindex))? {
+        if (persistent || dbindex.is_truthy())
+            && !redis.select(php2rs_compatibility_tools::value::ops::to_int(&dbindex))?
+        {
             return Err(invalid_argument(format!(
                 "Redis connection failed: {}",
                 redis.get_last_error().unwrap_or_default()
@@ -796,8 +816,13 @@ impl Connection {
                 };
                 Arc::new(PhpRedisCluster::connect(
                     &hosts,
-                    php_value::ops::to_float(&get_or_null(params, "timeout")),
-                    php_value::ops::to_float(&get_or_null(params, "read_timeout")),
+                    php2rs_compatibility_tools::value::ops::to_float(&get_or_null(
+                        params, "timeout",
+                    )),
+                    php2rs_compatibility_tools::value::ops::to_float(&get_or_null(
+                        params,
+                        "read_timeout",
+                    )),
                     auth,
                 )?) as Client
             }
@@ -932,7 +957,9 @@ impl Connection {
         let decoded = |key: &str| -> Value {
             match get(&params, key) {
                 Some(v) if *v != Value::from("") && !matches!(v, Value::Null) => Value::String(
-                    PhpString::from(php_value::url::rawurldecode(string_of(v).as_bytes())),
+                    PhpString::from(php2rs_compatibility_tools::value::url::rawurldecode(
+                        string_of(v).as_bytes(),
+                    )),
                 ),
                 _ => Value::Null,
             }
@@ -992,8 +1019,9 @@ impl Connection {
                         }
                         Some(i)
                             if host_name.starts_with('/')
-                                && php_value::ops::to_int(&Value::from(&host_name[i + 1..]))
-                                    == 0 =>
+                                && php2rs_compatibility_tools::value::ops::to_int(
+                                    &Value::from(&host_name[i + 1..]),
+                                ) == 0 =>
                         {
                             entry.insert("scheme", Value::from("unix"));
                             entry.insert("host", Value::from(&host_name[..i]));
@@ -1002,16 +1030,17 @@ impl Connection {
                             if i > 0
                                 && !host_name[i + 1..].is_empty()
                                 && host_name[i + 1..].bytes().all(|b| b.is_ascii_digit())
-                                && php_value::ops::to_int(&Value::from(&host_name[i + 1..]))
-                                    != 0 =>
+                                && php2rs_compatibility_tools::value::ops::to_int(
+                                    &Value::from(&host_name[i + 1..]),
+                                ) != 0 =>
                         {
                             entry.insert("scheme", Value::from(tcp_scheme));
                             entry.insert("host", Value::from(&host_name[..i]));
                             entry.insert(
                                 "port",
-                                Value::Int(php_value::ops::to_int(&Value::from(
-                                    &host_name[i + 1..],
-                                ))),
+                                Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+                                    &Value::from(&host_name[i + 1..]),
+                                )),
                             );
                         }
                         Some(_) => {
@@ -1095,7 +1124,7 @@ impl Connection {
             url = format!("file:{slashes}{}", &rest[consumed..]);
         }
 
-        let Some(parsed) = php_value::url::parse_url(url.as_bytes()) else {
+        let Some(parsed) = php2rs_compatibility_tools::value::url::parse_url(url.as_bytes()) else {
             return Err(invalid_argument("The given Redis DSN is invalid."));
         };
         let mut params = parsed.to_array();
@@ -1314,7 +1343,7 @@ impl Connection {
         let count = self.raw_command("ZCOUNT", vec![Value::Int(0), Value::from(now.as_str())])?;
         let mut queued_message_count = match count {
             Value::Null => 0,
-            other => php_value::ops::to_int(&other),
+            other => php2rs_compatibility_tools::value::ops::to_int(&other),
         };
 
         while queued_message_count != 0 {
@@ -1338,7 +1367,8 @@ impl Connection {
             let queued_message = entry(0);
             let expiry = entry(1);
 
-            let queued = php_value::ops::to_string(&queued_message).unwrap_or_default();
+            let queued = php2rs_compatibility_tools::value::ops::to_string(&queued_message)
+                .unwrap_or_default();
             let decoded = decode_assoc(queued.as_bytes(), 512, false).unwrap_or(Value::Null);
             let (body, headers) = match &decoded {
                 Value::Array(d) => (
@@ -1604,7 +1634,7 @@ impl Connection {
     fn add_arguments<'a>(body: &Value, headers: &'a Value) -> Result<(PhpString, &'a PhpArray)> {
         let body = match body {
             Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
-                php_value::ops::to_string(body).unwrap_or_default()
+                php2rs_compatibility_tools::value::ops::to_string(body).unwrap_or_default()
             }
             other => {
                 return Err(type_error(format!(
@@ -1736,7 +1766,7 @@ impl Connection {
         // the delay is <= 0 for queued messages
         let mut random = [0_u8; 9];
         getrandom::fill(&mut random).map_err(|e| transport(e.to_string()))?;
-        let id = php_value::base64::encode(&random);
+        let id = php2rs_compatibility_tools::value::base64::encode(&random);
         // Entry need to be unique in the sorted set else it would only be added once to the delayed messages queue
         envelope.insert("uniqid", Value::from(id.as_str()));
         let message = json_encode(&envelope)?;
@@ -1744,7 +1774,9 @@ impl Connection {
         let (milliseconds, mut seconds) = microtime_parts();
         let too_big = || transport(format!("Message delay is too big: {delay_in_ms}ms."));
         let mut millis = delay_in_ms
-            .checked_add(php_value::ops::to_int(&Value::from(milliseconds.as_str())))
+            .checked_add(php2rs_compatibility_tools::value::ops::to_int(
+                &Value::from(milliseconds.as_str()),
+            ))
             .ok_or_else(too_big)?
             .to_string();
         if millis.len() < 3 {
@@ -1753,7 +1785,9 @@ impl Connection {
         if millis.len() > 3 {
             let (head, tail) = millis.split_at(millis.len() - 3);
             seconds = seconds
-                .checked_add(php_value::ops::to_int(&Value::from(head)))
+                .checked_add(php2rs_compatibility_tools::value::ops::to_int(
+                    &Value::from(head),
+                ))
                 .ok_or_else(too_big)?;
             millis = tail.to_owned();
         }
@@ -1936,7 +1970,9 @@ impl Connection {
 
                 // Use "lag" key provided by Redis 7.x. See https://redis.io/commands/xinfo-groups/#consumer-group-lag.
                 if is_set(group, "lag") {
-                    return Ok(php_value::ops::to_int(&get_or_null(group, "lag")));
+                    return Ok(php2rs_compatibility_tools::value::ops::to_int(
+                        &get_or_null(group, "lag"),
+                    ));
                 }
 
                 if !is_set(group, "last-delivered-id") {
@@ -2282,7 +2318,7 @@ fn less_than(value: &Value, int: i64) -> bool {
                 reason = "PHP compares an int with a float as floats"
             )]
             let int = int as f64;
-            php_value::ops::to_float(other) < int
+            php2rs_compatibility_tools::value::ops::to_float(other) < int
         }
     }
 }
@@ -2307,8 +2343,10 @@ fn increment_trailing_number(id: &str) -> String {
         return id.to_owned();
     }
     let (head, tail) = id.split_at(id.len() - digits);
-    let next = php_value::ops::add(
-        &Value::Int(php_value::ops::to_int(&Value::from(tail))),
+    let next = php2rs_compatibility_tools::value::ops::add(
+        &Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+            &Value::from(tail),
+        )),
         &Value::Int(1),
     )
     .unwrap_or(Value::Null);

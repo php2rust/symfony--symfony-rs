@@ -8,11 +8,11 @@
 //! uses mocks, and check the values that the mocks' `setValue()`
 //! expectations name.
 
-use php_value::{Key, PhpArray, Value};
-use symfony_dom_crawler::dom::{DomDocument, DomNode};
-use symfony_dom_crawler::field::{ChoiceFormField, FormField, InputFormField};
-use symfony_dom_crawler::form_field_registry::{Entry, FormFieldRegistry};
-use symfony_dom_crawler::{Error, Form, UriElement};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dom_crawler::dom::{DomDocument, DomNode};
+use php2rs_rustfony_dom_crawler::field::{ChoiceFormField, FormField, InputFormField};
+use php2rs_rustfony_dom_crawler::form_field_registry::{Entry, FormFieldRegistry};
+use php2rs_rustfony_dom_crawler::{Error, Form, UriElement};
 
 /// PHPUnit's `assertEquals()` of arrays: `==`, which ignores the order
 /// of keys.
@@ -20,7 +20,7 @@ macro_rules! assert_php_eq {
     ($left:expr, $right:expr $(, $($message:tt)+)?) => {{
         let (left, right): (&PhpArray, &PhpArray) = (&$left, &$right);
         assert!(
-            php_value::compare::loose_equals(&Value::from(left.clone()), &Value::from(right.clone())),
+            php2rs_compatibility_tools::value::compare::loose_equals(&Value::from(left.clone()), &Value::from(right.clone())),
             "{left:?} != {right:?} {}",
             <[String]>::join(&[$(format!($($message)+))?], "")
         );
@@ -138,7 +138,7 @@ pub fn json(values: &PhpArray) -> String {
 
 pub fn json_value(value: &Value) -> String {
     // JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-    php_value::json::encode(value, 64 | 256, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 64 | 256, 512)
         .unwrap()
         .json
         .unwrap()

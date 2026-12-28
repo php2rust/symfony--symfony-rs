@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_messenger::WorkerRestarter;
-use symfony_messenger::exception::ExceptionClass;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_messenger::WorkerRestarter;
+use php2rs_rustfony_messenger::exception::ExceptionClass;
 
 use crate::stop_worker_on_restart_signal_listener_test::MockPool;
 

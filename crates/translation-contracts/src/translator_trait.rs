@@ -17,7 +17,6 @@ use php2rs_compatibility_tools::value::numeric::{
     float_cast, float_to_int, is_numeric, string_to_float,
 };
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, ops};
-use php2rs_compatibility_tools::{intl as php_intl, regex as php_pcre, value as php_value};
 
 use crate::{LocaleAwareInterface, TranslatorInterface};
 
@@ -186,7 +185,7 @@ impl LocaleAwareInterface for TranslatorTrait {
     fn get_locale(&self) -> String {
         match &self.locale {
             Some(locale) if !locale.is_empty() => locale.clone(),
-            _ => php_intl::Locale::get_default(),
+            _ => php2rs_compatibility_tools::intl::Locale::get_default(),
         }
     }
 }
@@ -237,14 +236,16 @@ impl TranslatorInterface for TranslatorTrait {
             group(b"left"),
             group(b"right"),
         ) else {
-            return Err(match_error(php_pcre::MatchError("interval groups".into())));
+            return Err(match_error(php2rs_compatibility_tools::regex::MatchError(
+                "interval groups".into(),
+            )));
         };
         let right_delimiter_at = group(b"right_delimiter").unwrap_or(right_at + 2);
 
         let mut standard_rules: Vec<Vec<u8>> = Vec::new();
         for part in &parts {
             let replaced = replace_all(part, b"||", b"|");
-            let part = php_value::string::trim(&replaced);
+            let part = php2rs_compatibility_tools::value::string::trim(&replaced);
             if let Some(groups) = interval.captures_from(part, 0).map_err(match_error)? {
                 let text = |i: usize| -> &[u8] {
                     groups
@@ -351,7 +352,7 @@ fn unreachable_pattern() -> ! {
     panic!("the pattern (?!) compiles")
 }
 
-fn match_error(error: php_pcre::MatchError) -> Thrown {
+fn match_error(error: php2rs_compatibility_tools::regex::MatchError) -> Thrown {
     Thrown::new("Error", error.0, 0)
 }
 

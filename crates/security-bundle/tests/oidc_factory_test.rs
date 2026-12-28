@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/UserProvider/OidcFactoryTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::user_provider::{
+    OidcFactory, UserProviderFactoryInterface as _,
+};
 use symfony_config::Processor;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::ContainerBuilder;
-use symfony_security_bundle::dependency_injection::security::user_provider::{
-    OidcFactory, UserProviderFactoryInterface as _,
-};
 
 #[test]
 fn testGetKey() {

@@ -28,7 +28,7 @@ kernel (routes, the value resolver and the listener), without
 FrameworkBundle.
 
 ```rust
-use symfony_psr_http_message_bridge::{HttpFoundationFactory, PsrHttpFactory};
+use php2rs_rustfony_psr_http_message_bridge::{HttpFoundationFactory, PsrHttpFactory};
 
 let _ = PsrHttpFactory::new();
 let _ = HttpFoundationFactory::default();

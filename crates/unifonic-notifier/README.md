@@ -2,7 +2,7 @@
 
 Port of [symfony/unifonic-notifier](https://github.com/symfony/unifonic-notifier)
 (pin in `parity/packages.tsv`): the [Unifonic](https://www.unifonic.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 unifonic://APP_SID@default?from=FROM

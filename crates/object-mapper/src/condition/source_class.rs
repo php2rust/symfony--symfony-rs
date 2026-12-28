@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/object-mapper Condition/SourceClass.php
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::condition::class_rule_condition_callable_interface::INTERFACE;
 use crate::{condition, condition_callable_interface, php};

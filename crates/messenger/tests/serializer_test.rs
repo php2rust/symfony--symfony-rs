@@ -9,23 +9,25 @@
 
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::reflection::{MethodInfo, Visibility};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, Visibility};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
     ExceptionClass, MessengerException, Throwable, ThrowableInterface,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, ChainStamp, DeduplicateStamp, DelayStamp, DispatchOnFailureStamp,
     ErrorDetailsStamp, FailedMessageStamp, HandledStamp, NON_SENDABLE_STAMP_INTERFACE,
     ReceivedStamp, RedeliveryStamp, STAMP_INTERFACE, SerializedMessageStamp, SerializerStamp,
     Stamp, ValidationStamp,
 };
-use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
+use php2rs_rustfony_messenger::transport::serialization::{
     MESSENGER_SERIALIZATION_CONTEXT, Serializer, SerializerInterface,
 };
+use rstest::rstest;
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::xml_encoder::XmlEncoder;
 use symfony_serializer::mapping::factory::ClassMetadataFactory;
@@ -182,7 +184,7 @@ fn assert_stamps_equal(expected: &[Stamp], actual: &[Stamp]) {
     for (e, a) in expected.iter().zip(actual) {
         assert_eq!(e.class(), a.class());
         assert!(
-            php_value::compare::loose_equals(
+            php2rs_compatibility_tools::value::compare::loose_equals(
                 &Value::Array(e.properties()),
                 &Value::Array(a.properties())
             ),
@@ -191,7 +193,7 @@ fn assert_stamps_equal(expected: &[Stamp], actual: &[Stamp]) {
     }
 }
 
-fn stamp(stamp: impl symfony_messenger::stamp::StampInterface) -> Stamp {
+fn stamp(stamp: impl php2rs_rustfony_messenger::stamp::StampInterface) -> Stamp {
     Arc::new(stamp)
 }
 
@@ -249,7 +251,12 @@ fn failure(envelope: &Envelope) -> Option<&MessengerException> {
 
 /// `$envelope->getMessage()->getMessage()` of a decoded message.
 pub(crate) fn message_of(envelope: &Envelope) -> Value {
-    php_value::reflection::engine::call(envelope.get_message(), "getMessage", &[]).unwrap()
+    php2rs_compatibility_tools::value::reflection::engine::call(
+        envelope.get_message(),
+        "getMessage",
+        &[],
+    )
+    .unwrap()
 }
 
 /// `new \RuntimeException('Failure', 3, new \LogicException('Previous'))`
@@ -410,7 +417,7 @@ fn decode_with_stamp_header(class: &str, data: PhpArray) -> Envelope {
     LazyLock::force(&DUMMY);
     LazyLock::force(&SECOND);
     let data = Value::Array(PhpArray::list([Value::Array(data)]));
-    let header = php_value::json::encode(&data, 0, 512)
+    let header = php2rs_compatibility_tools::value::json::encode(&data, 0, 512)
         .unwrap()
         .json
         .unwrap();
@@ -1319,8 +1326,8 @@ fn testEncodedHandledStampsKeepTheHandlerNamesButNotTheResults() {
     let serializer = serializer();
 
     // $result->self = $result: a graph the serializer cannot encode
-    let result = php_value::object::StdClass::from_array(PhpArray::new());
-    let result: Object = php_value::value::new_object(result);
+    let result = php2rs_compatibility_tools::value::object::StdClass::from_array(PhpArray::new());
+    let result: Object = php2rs_compatibility_tools::value::value::new_object(result);
     if let Some(store) = result.property_store() {
         store.set("self", Value::Object(Arc::clone(&result)));
     }
@@ -1682,7 +1689,12 @@ fn testEncodingDecodeFailureWrapperWithoutOriginalBody() {
         Some(Value::from("application/json")),
         header(&re_encoded, "Content-Type")
     );
-    let decoded = php_value::json::decode_assoc(body(&re_encoded).as_bytes(), 512, false).unwrap();
+    let decoded = php2rs_compatibility_tools::value::json::decode_assoc(
+        body(&re_encoded).as_bytes(),
+        512,
+        false,
+    )
+    .unwrap();
     let Value::Array(decoded) = decoded else {
         panic!("not an object: {decoded:?}");
     };
@@ -1730,7 +1742,7 @@ fn testDecodingTheFailureOfAnEnvelopeWithoutTypeCarriesThatEnvelope() {
 
 #[test]
 fn testDecodingNeverDeserializesADecodingFailure() {
-    let failure_body = php_value::json::encode(
+    let failure_body = php2rs_compatibility_tools::value::json::encode(
         &Value::Array(php_array![
             "message" => "Cannot decode.",
             "code" => 0,
@@ -1855,7 +1867,7 @@ fn testDecodedSerializerStampSkipsCodeAffectingContextOptions() {
         "load_options" => 2, // \LIBXML_NOENT
         "datetime_format" => "Y-m-d",
     ];
-    let header = php_value::json::encode(
+    let header = php2rs_compatibility_tools::value::json::encode(
         &Value::Array(PhpArray::list([Value::Array(
             php_array!["context" => context],
         )])),
@@ -1890,8 +1902,8 @@ fn testDecodedSerializerStampSkipsCodeAffectingContextOptions() {
 /// (`oracle/recorders/messenger_serializer_classes.php`).
 #[test]
 fn stamp_declarations_match_php_reflection() {
-    use php_value::reflection::ParameterKind;
-    use symfony_messenger::transport::serialization::stamp_models;
+    use php2rs_compatibility_tools::value::reflection::ParameterKind;
+    use php2rs_rustfony_messenger::transport::serialization::stamp_models;
 
     let recorded: serde_json::Value =
         serde_json::from_str(include_str!("data/serializer_classes.json")).unwrap();

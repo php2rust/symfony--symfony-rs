@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use crate::authentication::token::TokenRef;
 use crate::authorization::access_decision::AccessDecision;
@@ -62,7 +62,9 @@ pub struct Subclass {
 
 #[cfg(feature = "http-foundation")]
 #[derive(Clone)]
-pub struct LazyResponse(pub php_value::Handle<symfony_http_foundation::response::Response>);
+pub struct LazyResponse(
+    pub php2rs_compatibility_tools::value::Handle<symfony_http_foundation::response::Response>,
+);
 
 #[cfg(feature = "http-foundation")]
 impl std::fmt::Debug for LazyResponse {
@@ -385,7 +387,9 @@ impl Error {
     /// `new LazyResponseException($response)`.
     #[cfg(feature = "http-foundation")]
     pub fn lazy_response(
-        response: php_value::Handle<symfony_http_foundation::response::Response>,
+        response: php2rs_compatibility_tools::value::Handle<
+            symfony_http_foundation::response::Response,
+        >,
     ) -> Self {
         Self::new(Class::LazyResponse(LazyResponse(response)), "")
     }
@@ -394,7 +398,9 @@ impl Error {
     #[cfg(feature = "http-foundation")]
     pub fn lazy_response_of(
         &self,
-    ) -> Option<&php_value::Handle<symfony_http_foundation::response::Response>> {
+    ) -> Option<
+        &php2rs_compatibility_tools::value::Handle<symfony_http_foundation::response::Response>,
+    > {
         match &self.class {
             Class::LazyResponse(LazyResponse(response)) => Some(response),
             _ => None,

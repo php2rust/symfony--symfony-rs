@@ -8,11 +8,11 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::memcached_store::{self, MemcachedInterface, MemcachedStore};
+use php2rs_rustfony_lock::{Key, php};
 use symfony_cache::php_memcached::{self, Memcached, Server};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::memcached_store::{self, MemcachedInterface, MemcachedStore};
-use symfony_lock::{Key, php};
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::support::method;

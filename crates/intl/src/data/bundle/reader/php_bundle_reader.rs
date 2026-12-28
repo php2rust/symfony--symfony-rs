@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/intl Data/Bundle/Reader/PhpBundleReader.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::BundleReader;
 use super::json_bundle_reader::{JsonBundleReader, dirname};

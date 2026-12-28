@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -116,7 +116,9 @@ fn enable_cache(
         arguments,
     };
     let cache = call.required(0, "cache", CACHE_INTERFACE, discovery_cache_of)?;
-    let ttl = arguments.get(2).map_or(60, php_value::ops::to_int);
+    let ttl = arguments
+        .get(2)
+        .map_or(60, php2rs_compatibility_tools::value::ops::to_int);
     handler
         .change(|handler| handler.enable_cache(cache, &call.string(1), ttl))
         .map(|()| Value::Null)

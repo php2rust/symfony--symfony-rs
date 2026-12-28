@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Util/StringUtilTest.php
 
-use php_value::PhpString;
-use symfony_form::util::StringUtil;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_form::util::StringUtil;
 
 /// `trimProvider()`.
 const TRIM: [(&str, &str); 2] = [(" Foo! ", "Foo!"), ("\u{1F92E}", "\u{1F92E}")];

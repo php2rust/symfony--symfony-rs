@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -125,7 +125,9 @@ impl UserPasswordHashCommand {
 
         let mut user_classes = self.user_classes.clone();
         // natcasesort() keeps equal values in their order.
-        user_classes.sort_by(|a, b| php_value::string::strnatcasecmp(a.as_bytes(), b.as_bytes()));
+        user_classes.sort_by(|a, b| {
+            php2rs_compatibility_tools::value::string::strnatcasecmp(a.as_bytes(), b.as_bytes())
+        });
         let default = Value::from(user_classes[0].as_str());
 
         let choice = io.choice(

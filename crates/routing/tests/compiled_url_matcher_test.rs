@@ -7,16 +7,16 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/CompiledUrlMatcherTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_routing::compiled_url_matcher::CompiledUrlMatcher;
+use php2rs_rustfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::url_matcher::UrlMatcher;
 use symfony_http_foundation::request::Request;
-use symfony_routing::compiled_url_matcher::CompiledUrlMatcher;
-use symfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
-use symfony_routing::exception::Error;
-use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_matcher::UrlMatcher;
 use url_matcher::{Matcher, TestResult};
 
 use crate::url_matcher;
@@ -107,7 +107,10 @@ fn testStaticHostIsCaseInsensitive() -> TestResult {
 fn only_route(result: &PhpArray) -> PhpArray {
     let mut only = PhpArray::new();
     if let Some(route) = url_matcher::at(result, "_route") {
-        only.insert(php_value::Key::from_bytes(b"_route"), route.clone());
+        only.insert(
+            php2rs_compatibility_tools::value::Key::from_bytes(b"_route"),
+            route.clone(),
+        );
     }
     only
 }

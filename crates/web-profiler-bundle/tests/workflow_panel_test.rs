@@ -15,7 +15,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{Callable, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_kernel::data_collector::LateDataCollectorInterface;
 use symfony_http_kernel::profiler::ProfiledCollector;

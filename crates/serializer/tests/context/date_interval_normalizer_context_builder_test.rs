@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/DateIntervalNormalizerContextBuilderTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::DateIntervalNormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::date_interval_normalizer::FORMAT_KEY;
 use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::DateIntervalNormalizerContextBuilder;
-use symfony_serializer::normalizer::date_interval_normalizer::FORMAT_KEY;
 
 /// `withersDataProvider()`.
 #[rstest]

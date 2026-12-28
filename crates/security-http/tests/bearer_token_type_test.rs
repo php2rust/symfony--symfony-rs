@@ -2,11 +2,13 @@
 //!
 //! Upstream: symfony/security-http Tests/OAuth2/AccessTokenType/BearerTokenTypeTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_http::oauth2::access_token_type::{
+    AccessTokenTypeInterface, BearerTokenType,
+};
 use rstest::rstest;
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::response::mock_response::MockResponse;
-use symfony_security_http::oauth2::access_token_type::{AccessTokenTypeInterface, BearerTokenType};
 
 use crate::oidc_support::client;
 

@@ -9,16 +9,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::TwigExtension;
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::AttributeExtensionPass;
+use php2rs_rustfony_twig_bundle::register_classes;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
-use symfony_twig_bundle::dependency_injection::TwigExtension;
-use symfony_twig_bundle::dependency_injection::compiler::AttributeExtensionPass;
-use symfony_twig_bundle::register_classes;
 
 const STATIC_EXTENSION: &str =
     "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\StaticExtensionWithAttributes";

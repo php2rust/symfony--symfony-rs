@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/json-streamer Tests/DependencyInjection/StreamablePassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_streamer::dependency_injection::streamable_pass::StreamablePass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind};
-use symfony_json_streamer::dependency_injection::streamable_pass::StreamablePass;
 
 /// The container both tests start from.
 fn container() -> ContainerBuilder {

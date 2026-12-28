@@ -3,22 +3,26 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::SyncMessageRetryingEvent;
+use php2rs_rustfony_messenger::exception::{HandlerFailedException, Result, thrown};
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_messenger::stamp::{
+    HandledStamp, RedeliveryStamp, SentToFailureTransportStamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::sync::{SyncTransport, SyncTransportFactory};
+use php2rs_rustfony_messenger::transport::{
+    Transport, TransportFactoryInterface as _, transport_is,
+};
+use php2rs_rustfony_messenger::{Envelope, MessageBus};
 use rstest::rstest;
 use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface, EventObject, Throwable as DispatcherError,
 };
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::SyncMessageRetryingEvent;
-use symfony_messenger::exception::{HandlerFailedException, Result, thrown};
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
-use symfony_messenger::stamp::{HandledStamp, RedeliveryStamp, SentToFailureTransportStamp};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::sync::{SyncTransport, SyncTransportFactory};
-use symfony_messenger::transport::{Transport, TransportFactoryInterface as _, transport_is};
-use symfony_messenger::{Envelope, MessageBus};
 
 use crate::support::{DUMMY_MESSAGE, StubSerializer, dummy_message, handle_middleware};
 

@@ -1,7 +1,7 @@
 //! Upstream: symfony/contact-everyone-notifier Tests/ContactEveryoneOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_contact_everyone_notifier::ContactEveryoneOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_contact_everyone_notifier::ContactEveryoneOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

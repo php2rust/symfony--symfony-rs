@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/twig-bundle Routing/TemplateRouteProcessor.php
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_routing::exception::Error;
 use symfony_routing::route_collection::{

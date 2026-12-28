@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{SerializerStamp, Stamp};
-use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{SerializerStamp, Stamp};
+use php2rs_rustfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
 use crate::support::std_class;
 

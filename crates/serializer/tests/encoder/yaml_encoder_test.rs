@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/serializer Tests/Encoder/YamlEncoderTest.php
 
-use php_value::object::{ArrayObject, StdClass};
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::encoder::yaml_encoder::{
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::yaml_encoder::{
     YAML_FLAGS, YAML_INDENT, YAML_INDENTATION, YAML_INLINE, YamlEncoder,
 };
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
-use symfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_rustfony_serializer::exception::Class;
 use symfony_yaml::Flags;
 
 fn encoder() -> YamlEncoder {

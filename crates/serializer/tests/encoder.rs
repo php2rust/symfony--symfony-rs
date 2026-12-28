@@ -10,7 +10,7 @@ mod json_encode_test;
 mod json_encoder_test;
 mod yaml_encoder_test;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// A PHP array literal with string keys.
 pub fn array(entries: &[(&str, Value)]) -> PhpArray {

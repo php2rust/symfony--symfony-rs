@@ -10,19 +10,21 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, ExtensionConfigTrees, PhpConfigReferenceDumpPass,
+};
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Result};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::base_node::Node;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::definition::builder::node_definition::class;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, ExtensionConfigTrees, PhpConfigReferenceDumpPass,
-};
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::kernel::{BundleClasses, BundleInterface};
-use symfony_dependency_injection::{ContainerBuilder, Result};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 
@@ -504,7 +506,7 @@ fn format_pattern(format: &str) -> Vec<u8> {
 }
 
 fn assert_matches_format(format: &str, actual: &str) {
-    let pattern = php_pcre::Pcre::new(&format_pattern(format)).unwrap();
+    let pattern = php2rs_compatibility_tools::regex::Pcre::new(&format_pattern(format)).unwrap();
     assert!(
         pattern.is_match(actual.as_bytes()).unwrap(),
         "does not match the format:\n{actual}"

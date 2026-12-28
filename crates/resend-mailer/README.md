@@ -2,7 +2,7 @@
 
 Port of [symfony/resend-mailer](https://github.com/symfony/resend-mailer)
 (pin in `parity/packages.tsv`): the Resend transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 resend+api://API_KEY@default

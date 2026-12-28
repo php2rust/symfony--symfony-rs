@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/routing Loader/Configurator/Traits/LocalizedRouteTrait.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::Error as ConfigError;
 
 use super::{bytes_of, key_of};
@@ -105,7 +105,10 @@ pub fn create_localized_route(
             .set_default(b"_locale", locale.to_value())
             .map_err(cfg)?;
         route
-            .set_requirement(b"_locale", &php_pcre::preg_quote(&locale_bytes, None))
+            .set_requirement(
+                b"_locale",
+                &php2rs_compatibility_tools::regex::preg_quote(&locale_bytes, None),
+            )
             .map_err(cfg)?;
         route
             .set_default(

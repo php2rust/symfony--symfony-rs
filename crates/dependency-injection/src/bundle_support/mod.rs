@@ -16,7 +16,7 @@ pub mod service;
 pub mod tree;
 
 pub use config::Classes;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use service::Service;
 
 use crate::Result;
@@ -88,8 +88,8 @@ pub fn attribute_argument<'a>(
     name: &str,
 ) -> Option<&'a Value> {
     arguments
-        .get(&php_value::Key::from(name))
-        .or_else(|| arguments.get(&php_value::Key::Int(position)))
+        .get(&php2rs_compatibility_tools::value::Key::from(name))
+        .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::Int(position)))
 }
 
 /// Registers the run-time classes of this component that a kernel's

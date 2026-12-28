@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mail_pace_mailer::transport::MailPaceApiTransport;
 use rstest::rstest;
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
-use symfony_mail_pace_mailer::transport::MailPaceApiTransport;
 use symfony_mailer::header::TagHeader;
 use symfony_mailer::test::api::{
     at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,

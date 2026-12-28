@@ -14,11 +14,11 @@
 use std::sync::Arc;
 
 use common::{TestResult, list, s, strings};
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::resource::{FileResource, ResourceInterface};
-use symfony_routing::exception::Error;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
 
 use crate::common;
 
@@ -709,10 +709,18 @@ fn testAddNamePrefixCanonicalRouteName() -> TestResult {
             .flatten()
             .and_then(|r| r.default_value(b"_canonical_route").cloned())
     };
-    assert_eq!(Some(php_value::Value::string("api_foo")), value("api_foo"));
-    assert_eq!(Some(php_value::Value::string("api_bar")), value("api_bar"));
     assert_eq!(
-        Some(php_value::Value::string("api_api_foo")),
+        Some(php2rs_compatibility_tools::value::Value::string("api_foo")),
+        value("api_foo")
+    );
+    assert_eq!(
+        Some(php2rs_compatibility_tools::value::Value::string("api_bar")),
+        value("api_bar")
+    );
+    assert_eq!(
+        Some(php2rs_compatibility_tools::value::Value::string(
+            "api_api_foo"
+        )),
         value("api_api_foo")
     );
     Ok(())

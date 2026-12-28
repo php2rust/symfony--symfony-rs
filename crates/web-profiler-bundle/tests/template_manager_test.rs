@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, php_array};
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;

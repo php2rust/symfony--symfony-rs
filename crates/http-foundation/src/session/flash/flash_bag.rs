@@ -12,7 +12,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::flash_bag_interface::FlashBagInterface;
 use super::messages;

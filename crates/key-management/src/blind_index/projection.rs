@@ -4,9 +4,9 @@
 //!
 //! Upstream: none
 
-use php_intl::idn;
-use php_value::PhpString;
-use php_value::string::trim;
+use php2rs_compatibility_tools::intl::idn;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::string::trim;
 
 use super::ProjectionInterface;
 

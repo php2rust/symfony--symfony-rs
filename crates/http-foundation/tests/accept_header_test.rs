@@ -9,9 +9,9 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::{Key, php_array};
+use php2rs_compatibility_tools::value::{Key, php_array};
+use php2rs_rustfony_http_foundation::accept_header::{AcceptHeader, AcceptHeaderItem};
 use rstest::rstest;
-use symfony_http_foundation::accept_header::{AcceptHeader, AcceptHeaderItem};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type Provided<T> = Result<Vec<T>, Box<dyn std::error::Error>>;

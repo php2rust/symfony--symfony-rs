@@ -15,23 +15,23 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
 use md5::Md5;
-use php_value::object::{EnumCase, StdClass};
-use php_value::stream::{self, WrapperOrOptions};
-use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
-use rstest::rstest;
-use sha1::Sha1;
-use sha2::{Digest, Sha256};
-use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::http_client_trait::{
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::stream::{self, WrapperOrOptions};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_http_client::contracts::HttpClientInterface as _;
+use php2rs_rustfony_http_client::http_client_trait::{
     BodyCallback, CHUNK_SIZE, get_proxy_url, normalize_body, normalize_headers,
     normalize_peer_fingerprint, parse_url, remove_dot_segments, resolve_url, set_env_var,
     set_server_var,
 };
-use symfony_http_client::internal::plain_fopen;
-use symfony_http_client::response::stream_wrapper::StreamWrapper;
-use symfony_http_client::{
+use php2rs_rustfony_http_client::internal::plain_fopen;
+use php2rs_rustfony_http_client::response::stream_wrapper::StreamWrapper;
+use php2rs_rustfony_http_client::{
     Exception, HttpClient, HttpClientTrait, MockHttpClient, MockResponse, ResponseFactory, UrlParts,
 };
+use rstest::rstest;
+use sha1::Sha1;
+use sha2::{Digest, Sha256};
 use symfony_http_client_contracts::options_defaults;
 
 use crate::http_client_test_case::set_up;
@@ -838,7 +838,7 @@ fn testPrepareAuthBasic() {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    php_value::url::bin2hex(bytes)
+    php2rs_compatibility_tools::value::url::bin2hex(bytes)
         .into_iter()
         .map(char::from)
         .collect()
@@ -897,9 +897,10 @@ fn multipart_body_from_a_file_stream() {
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("test.txt");
     std::fs::write(&path, "foobarbaz").unwrap();
-    let file = php_value::stream::fopen(path.to_str().unwrap().as_bytes(), b"r")
-        .unwrap()
-        .unwrap();
+    let file =
+        php2rs_compatibility_tools::value::stream::fopen(path.to_str().unwrap().as_bytes(), b"r")
+            .unwrap()
+            .unwrap();
 
     let mut headers = assoc([(
         "content-type",
@@ -1015,9 +1016,9 @@ fn testNormalizeBodyMultipartBoundaryIsNotDerivedFromThePreviousOne() {
     let (first, second) = (boundary(), boundary());
 
     let standard = format!("{}==", first.replace('-', "+").replace('_', "/"));
-    let decoded = php_value::base64::decode(standard.as_bytes());
+    let decoded = php2rs_compatibility_tools::value::base64::decode(standard.as_bytes());
     let hash = xxhash_rust::xxh3::xxh3_128(&decoded).to_be_bytes();
-    let derived = php_value::base64::encode(&hash)
+    let derived = php2rs_compatibility_tools::value::base64::encode(&hash)
         .replace('+', "-")
         .replace('/', "_");
 
@@ -1266,7 +1267,7 @@ fn testPrepareRequestMovesUserinfoToAuthBasic() {
         headers.get(&"authorization".into()).map(strings)
     };
     let basic = |credentials: &str| {
-        let credentials = php_value::base64::encode(credentials.as_bytes());
+        let credentials = php2rs_compatibility_tools::value::base64::encode(credentials.as_bytes());
         format!("Authorization: Basic {credentials}")
     };
     let check = |url, options, expected: &str| {

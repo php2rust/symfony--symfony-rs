@@ -7,7 +7,7 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{array, at, request, text, to_array};
@@ -123,7 +123,10 @@ impl UnifonicTransport {
 
         let content = to_array(&response)?;
 
-        if php_value::ops::compare(&Value::from("true"), at(&content, "success")) != Ordering::Equal
+        if php2rs_compatibility_tools::value::ops::compare(
+            &Value::from("true"),
+            at(&content, "success"),
+        ) != Ordering::Equal
         {
             return Err(Error::http_transport(
                 format!(

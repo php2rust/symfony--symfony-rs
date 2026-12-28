@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/form Flow/DataStorage/SessionDataStorage.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 
 use super::data_storage::DataStorageInterface;
@@ -57,7 +57,8 @@ fn http_error(error: &symfony_http_foundation::exception::Error) -> Error {
 
 /// `DeepCloner::deepClone($value)`.
 fn deep_clone(value: &Value) -> Value {
-    php_value::deep_clone::deep_clone(value).unwrap_or_else(|_| value.clone())
+    php2rs_compatibility_tools::value::deep_clone::deep_clone(value)
+        .unwrap_or_else(|_| value.clone())
 }
 
 impl DataStorageInterface for SessionDataStorage {

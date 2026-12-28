@@ -7,18 +7,18 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
-use symfony_lock::{LockFactory, Store};
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::WorkerMessageFailedEvent;
-use symfony_messenger::event_listener::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::WorkerMessageFailedEvent;
+use php2rs_rustfony_messenger::event_listener::{
     ReleaseDeduplicationLockOnFailureListener, SendFailedMessageForRetryListener,
 };
-use symfony_messenger::exception::thrown;
-use symfony_messenger::retry::RetryStrategyInterface;
-use symfony_messenger::stamp::{DeduplicateStamp, Stamp};
-use symfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::exception::thrown;
+use php2rs_rustfony_messenger::retry::RetryStrategyInterface;
+use php2rs_rustfony_messenger::stamp::{DeduplicateStamp, Stamp};
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
+use symfony_lock::{LockFactory, Store};
 
 use crate::deduplicate_middleware_test::MockStore;
 use crate::support::std_class;

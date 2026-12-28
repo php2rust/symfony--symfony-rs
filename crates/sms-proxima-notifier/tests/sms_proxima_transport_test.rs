@@ -1,6 +1,7 @@
 //! Upstream: symfony/sms-proxima-notifier Tests/SmsProximaTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sms_proxima_notifier::{SmsProximaOptions, SmsProximaTransport};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 use symfony_notifier::test::http::{
@@ -8,7 +9,6 @@ use symfony_notifier::test::http::{
 };
 use symfony_notifier::test::messages::{chat, options, sms, sms_with};
 use symfony_notifier::transport::TransportInterface;
-use symfony_sms_proxima_notifier::{SmsProximaOptions, SmsProximaTransport};
 
 fn transport() -> SmsProximaTransport {
     SmsProximaTransport::new("my-token", "BOUTIQUE", None, None).unwrap()

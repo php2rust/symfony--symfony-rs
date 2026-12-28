@@ -13,20 +13,20 @@
 use std::sync::Once;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::ArrayIterator;
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_validator::ValidatorBuilder;
+use php2rs_rustfony_validator::cache_warmer::ValidatorCacheWarmer;
+use php2rs_rustfony_validator::dependency_injection::validator_services::ValidatorBuilderObject;
+use php2rs_rustfony_validator::mapping::MetadataInterface as _;
+use php2rs_rustfony_validator::mapping::factory::metadata_cache::ClassMetadataObject;
+use php2rs_rustfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use rstest::{fixture, rstest};
 use symfony_cache::null_adapter::NullAdapter;
 use symfony_cache::php_array_adapter::PhpArrayAdapter;
 use symfony_type_info::class_table;
-use symfony_validator::ValidatorBuilder;
-use symfony_validator::cache_warmer::ValidatorCacheWarmer;
-use symfony_validator::dependency_injection::validator_services::ValidatorBuilderObject;
-use symfony_validator::mapping::MetadataInterface as _;
-use symfony_validator::mapping::factory::metadata_cache::ClassMetadataObject;
-use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 
 const VALIDATION: &str = "Symfony\\Component\\Validator\\Tests\\Fixtures\\Validation\\";
 const RESOURCES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/validation");

@@ -17,7 +17,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_cache::esi::Esi;
 use symfony_http_kernel::http_cache::http_cache::{
@@ -197,7 +197,7 @@ fn bool_of(value: &Value) -> bool {
 
 /// `(int) $value`.
 fn int_of(value: &Value) -> i64 {
-    php_value::numeric::int_cast(value)
+    php2rs_compatibility_tools::value::numeric::int_cast(value)
 }
 
 /// `(string) $value`.

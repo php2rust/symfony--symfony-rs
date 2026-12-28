@@ -5,9 +5,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, json};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
+use php2rs_rustfony_sendgrid_mailer::header::SuppressionGroupHeader;
+use php2rs_rustfony_sendgrid_mailer::transport::SendgridApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
@@ -19,8 +21,6 @@ use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_sendgrid_mailer::header::SuppressionGroupHeader;
-use symfony_sendgrid_mailer::transport::SendgridApiTransport;
 
 fn transport(region: Option<&str>) -> SendgridApiTransport {
     SendgridApiTransport::new("KEY", None, None, None, region.map(ToOwned::to_owned))

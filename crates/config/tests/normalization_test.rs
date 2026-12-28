@@ -8,9 +8,9 @@
 )]
 
 use common::{TestResult, expect_exception};
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::builder::{TreeBuilder, class};
-use symfony_config::{Class, Node};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::{TreeBuilder, class};
+use php2rs_rustfony_config::{Class, Node};
 
 use crate::common;
 

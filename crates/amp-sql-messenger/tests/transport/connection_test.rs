@@ -8,17 +8,19 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use rstest::rstest;
-use symfony_amp_sql_messenger::sql::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amp_sql_messenger::sql::{
     SqlConnection, SqlConnectionPool, SqlError, SqlErrorClass, SqlExecutor, SqlResult,
     SqlTransaction, SqliteConfig, rows_of,
 };
-use symfony_amp_sql_messenger::transport::Connection;
-use symfony_amp_sql_messenger::transport::backend::{
+use php2rs_rustfony_amp_sql_messenger::transport::Connection;
+use php2rs_rustfony_amp_sql_messenger::transport::backend::{
     BackendInterface, MysqlBackend, PostgresBackend, SqliteBackend, StoredMessage,
 };
-use symfony_amp_sql_messenger::transport::connection::{Configuration, Message, ReadMessage};
+use php2rs_rustfony_amp_sql_messenger::transport::connection::{
+    Configuration, Message, ReadMessage,
+};
+use rstest::rstest;
 use symfony_messenger::exception::{Result, Throwable, downcast};
 
 use crate::support::delay;
@@ -575,7 +577,12 @@ fn stored_rows(ids: std::ops::RangeInclusive<i64>, delivered_at: &Value) -> VecD
             ("id", Value::Int(id)),
             (
                 "body",
-                Value::from(php_value::base64::encode(format!("body {id}").as_bytes()).as_str()),
+                Value::from(
+                    php2rs_compatibility_tools::value::base64::encode(
+                        format!("body {id}").as_bytes(),
+                    )
+                    .as_str(),
+                ),
             ),
             ("headers", Value::from("[]")),
             ("available_at", Value::Int(1000)),

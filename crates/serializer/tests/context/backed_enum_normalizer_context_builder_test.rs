@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/BackedEnumNormalizerContextBuilderTest.php
 
-use php_value::php_array;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::BackedEnumNormalizerContextBuilder;
-use symfony_serializer::normalizer::backed_enum_normalizer::ALLOW_INVALID_VALUES;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::BackedEnumNormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::backed_enum_normalizer::ALLOW_INVALID_VALUES;
 
 #[test]
 fn testWithers() {

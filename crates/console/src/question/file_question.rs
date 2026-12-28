@@ -8,8 +8,6 @@
 //!
 //! Upstream: symfony/console Question/FileQuestion.php
 
-use php2rs_compatibility_tools::value as php_value;
-
 use super::question::{Kind, Question};
 use crate::exception::{ConsoleError, Result};
 
@@ -20,7 +18,7 @@ impl Question {
         reason = "upstream's constructor parameters"
     )]
     pub fn file(question: impl Into<String>, allow_paste: bool, allow_path: bool) -> Result<Self> {
-        let mut this = Self::new(question, php_value::Value::Null);
+        let mut this = Self::new(question, php2rs_compatibility_tools::value::Value::Null);
 
         if !allow_paste && !allow_path {
             return Err(ConsoleError::InvalidArgument(

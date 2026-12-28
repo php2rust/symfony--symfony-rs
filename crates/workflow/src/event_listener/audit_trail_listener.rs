@@ -27,7 +27,7 @@ impl AuditTrailListener {
     }
 
     fn subject_class(event: &Event) -> &str {
-        php_value::value::debug_class_name(event.get_subject().class())
+        php2rs_compatibility_tools::value::value::debug_class_name(event.get_subject().class())
     }
 
     /// `onLeave($event)`.

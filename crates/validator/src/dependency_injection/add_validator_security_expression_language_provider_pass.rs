@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator DependencyInjection/AddValidatorSecurityExpressionLanguageProviderPass.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
 

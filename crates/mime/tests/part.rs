@@ -13,7 +13,7 @@ mod related_part_test;
 mod smime_part_test;
 mod text_part_test;
 
-use symfony_mime::header::{Header, Headers, ParameterizedHeader, UnstructuredHeader};
+use php2rs_rustfony_mime::header::{Header, Headers, ParameterizedHeader, UnstructuredHeader};
 
 /// `new ParameterizedHeader($name, $value, $params)`.
 pub fn parameterized(name: &str, value: &str, params: &[(&str, &str)]) -> Header {

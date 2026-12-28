@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Compiler/Parser/JavaScriptImportScannerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::compiler::parser::JavaScriptImportScanner;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::compiler::parser::JavaScriptImportScanner;
 
 use crate::common::{bytes, provider, s};
 

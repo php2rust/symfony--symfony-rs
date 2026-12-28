@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/property-info Tests/Attribute/WithAccessorsTest.php
 
+use php2rs_rustfony_property_info::attribute::WithAccessors;
+use php2rs_rustfony_property_info::exception::LOGIC_EXCEPTION;
 use rstest::rstest;
-use symfony_property_info::attribute::WithAccessors;
-use symfony_property_info::exception::LOGIC_EXCEPTION;
 
 /// The class and the message of what the constructor throws.
 fn thrown(adder: Option<&str>, remover: Option<&str>) -> Option<(String, String)> {

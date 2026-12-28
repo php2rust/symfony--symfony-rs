@@ -5,8 +5,10 @@
 //!
 //! Upstream: symfony/html-sanitizer Tests/TextSanitizer/StringSanitizerTest.php
 
+use php2rs_rustfony_html_sanitizer::text_sanitizer::string_sanitizer::{
+    encode_html_entities, html_lower,
+};
 use rstest::rstest;
-use symfony_html_sanitizer::text_sanitizer::string_sanitizer::{encode_html_entities, html_lower};
 
 #[rstest]
 #[case::exampleattr("exampleAttr", "exampleattr")]

@@ -2,7 +2,7 @@
 
 Port of [symfony/sweego-mailer](https://github.com/symfony/sweego-mailer)
 (pin in `parity/packages.tsv`): the Sweego transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 sweego+api://API_KEY@default

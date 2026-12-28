@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_amazon_sqs_messenger::middleware::AddFifoStampMiddleware;
-use symfony_amazon_sqs_messenger::transport::AmazonSqsFifoStamp;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_amazon_sqs_messenger::middleware::AddFifoStampMiddleware;
+use php2rs_rustfony_amazon_sqs_messenger::transport::AmazonSqsFifoStamp;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::middleware::{

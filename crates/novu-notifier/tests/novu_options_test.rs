@@ -1,9 +1,9 @@
 //! Upstream: symfony/novu-notifier Tests/NovuOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_novu_notifier::NovuOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_novu_notifier::NovuOptions;
 
 fn overrides() -> PhpArray {
     PhpArray::from_iter([(

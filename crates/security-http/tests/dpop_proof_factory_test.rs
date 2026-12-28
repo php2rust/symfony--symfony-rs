@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-http Tests/OAuth2/Dpop/DpopProofFactoryTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{Es256, Jwk, base64url_encode};
+use php2rs_rustfony_security_http::oauth2::dpop::DpopProofFactory;
 use rstest::rstest;
 use sha2::{Digest, Sha256};
-use symfony_security_http::access_token::oidc::jose::{Es256, Jwk, base64url_encode};
-use symfony_security_http::oauth2::dpop::DpopProofFactory;
 
 use crate::oidc_support::{
     array_at, at, decode_header, decode_payload, ec_jwk, merge, mock_clock, public_key, string_at,
@@ -55,7 +55,7 @@ fn testNamesTheMethodAndTheUrlOfTheRequest() {
 #[rstest]
 fn testDatesTheProofWithTheCurrentTimeWithoutAClock() {
     let now = timestamp("2026-09-23 10:00:00 UTC");
-    let _clock = php_value::clock::mock(now);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(now);
 
     let proof = DpopProofFactory::new(ec_jwk(), "ES256", None)
         .unwrap()

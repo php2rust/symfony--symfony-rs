@@ -1,7 +1,7 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/InvokeAddInCommandActionTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_microsoft_teams_notifier::action::{ActionInterface, InvokeAddInCommandAction};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_microsoft_teams_notifier::action::{ActionInterface, InvokeAddInCommandAction};
 
 use crate::{assert_same, entry, json};
 

@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use symfony_lock::store::store_factory::Connection;
-use symfony_lock::store::{StoreFactory, zookeeper_store};
-use symfony_lock::zookeeper::Zookeeper;
+use php2rs_rustfony_lock::store::store_factory::Connection;
+use php2rs_rustfony_lock::store::{StoreFactory, zookeeper_store};
+use php2rs_rustfony_lock::zookeeper::Zookeeper;
 
 #[test]
 fn testCreateZooKeeperStore() {

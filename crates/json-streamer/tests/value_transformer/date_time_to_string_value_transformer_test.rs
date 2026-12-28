@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/json-streamer Tests/ValueTransformer/DateTimeToStringValueTransformerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_json_streamer::transformer::PropertyValueTransformerInterface;
-use symfony_json_streamer::value_transformer::DateTimeToStringValueTransformer;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::transformer::PropertyValueTransformerInterface;
+use php2rs_rustfony_json_streamer::value_transformer::DateTimeToStringValueTransformer;
 
 use crate::support::{assert_invalid_argument, date, options};
 

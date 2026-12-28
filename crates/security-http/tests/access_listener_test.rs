@@ -10,7 +10,10 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_map::{AccessMap, AccessMapInterface, Patterns};
+use php2rs_rustfony_security_http::event::LazyResponseEvent;
+use php2rs_rustfony_security_http::firewall::{AccessListener, FirewallListenerInterface};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
@@ -27,9 +30,6 @@ use symfony_security_core::authorization::access_decision_manager::{
 use symfony_security_core::authorization::voter::authenticated_voter::PUBLIC_ACCESS;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::access_map::{AccessMap, AccessMapInterface, Patterns};
-use symfony_security_http::event::LazyResponseEvent;
-use symfony_security_http::firewall::{AccessListener, FirewallListenerInterface};
 
 use crate::common::{kernel, request, security_error};
 

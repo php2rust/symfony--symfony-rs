@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php2rust_dom_html::{Document, Kind};
+use php2rs_compatibility_tools::dom_html::{Document, Kind};
 
 use crate::tree::{AttributeNode, NodeId, NodeType, QName, Tree};
 

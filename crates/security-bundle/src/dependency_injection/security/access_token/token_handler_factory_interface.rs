@@ -7,7 +7,7 @@
 
 use std::fmt::Debug;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::{ArrayNodeDefinition, NodeBuilder};
 use symfony_dependency_injection::{ContainerBuilder, Result};

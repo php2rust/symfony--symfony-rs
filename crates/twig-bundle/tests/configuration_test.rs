@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/twig-bundle Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::Configuration;
 use symfony_config::Processor;
-use symfony_twig_bundle::dependency_injection::Configuration;
 
 /// The tree's `docUrl()` asks Composer for the bundle's version: in
 /// upstream's test run the bundle is the root package.

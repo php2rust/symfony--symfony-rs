@@ -16,8 +16,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_intl::Locale;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// `Symfony\Component\Translation\LocaleSwitcher`.
 pub const CLASS: &str = "Symfony\\Component\\Translation\\LocaleSwitcher";

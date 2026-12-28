@@ -4,7 +4,7 @@
 //! PHP keeps the material in a `WeakMap` outside the object, because every
 //! property is printed by some tool. A Rust value prints what its `Debug`
 //! says, and a PHP view of an object lists what
-//! [`PhpObject::properties`](php_value::object::PhpObject) gives: neither
+//! [`PhpObject::properties`](php2rs_compatibility_tools::value::object::PhpObject) gives: neither
 //! names the material here. The bytes are set to zero when the last holder
 //! lets them go.
 //!
@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use zeroize::Zeroizing;
 
 use crate::exception::logic;

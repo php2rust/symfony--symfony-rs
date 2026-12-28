@@ -7,12 +7,12 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php2rs_rustfony_mailer::exception::Class;
+use php2rs_rustfony_mailer::transport::{AbstractApiTransport, TransportInterface};
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
 use rstest::rstest;
 use symfony_http_client::MockHttpClient;
 use symfony_http_client::mock_http_client::ResponseFactory;
-use symfony_mailer::exception::Class;
-use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
-use symfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
 use symfony_mime::raw_message::RawMessage;
 use symfony_mime::{Address, Email, Message};
 

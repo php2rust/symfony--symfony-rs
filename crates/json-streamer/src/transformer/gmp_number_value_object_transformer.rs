@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/GmpNumberValueObjectTransformer.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_php_classes::gmp::Gmp;
 use symfony_type_info::Type;
 

@@ -15,17 +15,17 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use nyholm_psr7::Psr17Factory;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_client::http_client_trait::{BodyCallback, CHUNK_SIZE};
+use php2rs_rustfony_http_client::uri_template_http_client::Expander;
+use php2rs_rustfony_http_client::{
+    CurlHttpClient, MockHttpClient, MockResponse, NativeHttpClient, Psr18Client, Psr18Exception,
+    ResponseFactory, Returned, TraceableHttpClient, UriTemplateHttpClient,
+};
 use psr_http_client::ClientInterface;
 use psr_http_factory::{RequestFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, ResponseInterface as _, StreamInterface};
 use rstest::rstest;
-use symfony_http_client::http_client_trait::{BodyCallback, CHUNK_SIZE};
-use symfony_http_client::uri_template_http_client::Expander;
-use symfony_http_client::{
-    CurlHttpClient, MockHttpClient, MockResponse, NativeHttpClient, Psr18Client, Psr18Exception,
-    ResponseFactory, Returned, TraceableHttpClient, UriTemplateHttpClient,
-};
 
 use crate::http_client_test_case::{port_8058, set_up};
 use crate::recorder::Log;
@@ -239,7 +239,7 @@ fn testInvalidHeaderResponse() {
         php_array!["response_headers" => Value::Array(response_headers)],
     );
     assert!(
-        symfony_http_client::ResponseInterface::get_headers(&*response, true)
+        php2rs_rustfony_http_client::ResponseInterface::get_headers(&*response, true)
             .unwrap()
             .contains_key(&Key::from(" x-xss-protection"))
     );

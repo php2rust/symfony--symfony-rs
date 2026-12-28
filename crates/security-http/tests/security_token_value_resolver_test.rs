@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::controller::SecurityTokenValueResolver;
 use symfony_http_kernel::argument_resolver::{ArgumentResolver, ValueResolverInterface};
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
@@ -17,7 +18,6 @@ use symfony_security_core::authentication::token::token_interface::{
 };
 use symfony_security_core::authentication::token::username_password_token::USERNAME_PASSWORD_TOKEN;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::controller::SecurityTokenValueResolver;
 
 use crate::common::request;
 

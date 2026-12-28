@@ -2,7 +2,7 @@
 
 Port of [symfony/novu-notifier](https://github.com/symfony/novu-notifier)
 (pin in `parity/packages.tsv`): the [Novu](https://novu.co) push transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 novu://API_KEY@default

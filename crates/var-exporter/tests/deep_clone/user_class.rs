@@ -5,16 +5,16 @@
 //! methods. An object keeps one value per declared property (none while
 //! it is uninitialized or unset) and its dynamic properties.
 //! [`UserClass::register`] declares the class to
-//! [`symfony_var_exporter::deep_clone`].
+//! [`php2rs_rustfony_var_exporter::deep_clone`].
 //!
 //! Upstream: none
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::value::{Object, Thrown, new_object};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
-use symfony_var_exporter::Error;
-use symfony_var_exporter::deep_clone::{self, MutableClass, Property, State};
+use php2rs_compatibility_tools::value::value::{Object, Thrown, new_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_var_exporter::Error;
+use php2rs_rustfony_var_exporter::deep_clone::{self, MutableClass, Property, State};
 
 /// The visibility of a declared property.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

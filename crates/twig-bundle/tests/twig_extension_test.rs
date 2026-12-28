@@ -18,9 +18,14 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::object::GenericObject;
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::TwigExtension;
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::{
+    RuntimeLoaderPass, SafeClassPass,
+};
+use php2rs_rustfony_twig_bundle::register_classes;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
@@ -32,9 +37,6 @@ use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, ParameterBag, Reference,
 };
-use symfony_twig_bundle::dependency_injection::TwigExtension;
-use symfony_twig_bundle::dependency_injection::compiler::{RuntimeLoaderPass, SafeClassPass};
-use symfony_twig_bundle::register_classes;
 
 const ENVIRONMENT: &str = "Twig\\Environment";
 const BODY_RENDERER: &str = "Symfony\\Bridge\\Twig\\Mime\\BodyRenderer";

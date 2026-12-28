@@ -8,11 +8,11 @@
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use symfony_http_foundation::php_session::{
+use php2rs_rustfony_http_foundation::php_session::{
     SessionHandler, session_id, session_name, session_start,
 };
-use symfony_http_foundation::session::storage::proxy::abstract_proxy::AbstractProxy;
-use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+use php2rs_rustfony_http_foundation::session::storage::proxy::abstract_proxy::AbstractProxy;
+use php2rs_rustfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
 
 use crate::native_session;
 

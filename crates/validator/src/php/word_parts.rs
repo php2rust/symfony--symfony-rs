@@ -22,7 +22,7 @@
 use icu_locale_core::LanguageIdentifier;
 use icu_segmenter::WordSegmenter;
 use icu_segmenter::options::WordBreakOptions;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use crate::exception::Error;
 
@@ -60,7 +60,10 @@ fn decode(text: &[u8]) -> (String, Vec<usize>) {
 /// ->setText($text)->getPartsIterator())`; `locale` `None` is
 /// `Locale::getDefault()`.
 pub fn word_parts(text: &[u8], locale: Option<&str>) -> Result<Vec<Vec<u8>>, Error> {
-    let locale = locale.map_or_else(php_intl::Locale::get_default, str::to_owned);
+    let locale = locale.map_or_else(
+        php2rs_compatibility_tools::intl::Locale::get_default,
+        str::to_owned,
+    );
     if is_posix(&locale) {
         return Err(Error::php(Thrown::new(
             "Unsupported",

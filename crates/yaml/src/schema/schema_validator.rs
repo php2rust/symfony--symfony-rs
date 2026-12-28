@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 
 #[cfg(feature = "json-schema")]
 use opis_json_schema::Validator;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::{SchemaValidatorInterface, Violation};
 use crate::exception::SchemaError;
@@ -79,11 +79,13 @@ mod with_opis {
     use opis_json_schema::resolvers::{Resolved, SchemaResolver};
     use opis_json_schema::uri::Uri;
     use opis_json_schema::{ErrorFormatter, SchemaLoader, SchemaParser, StopAt, Validator};
-    use php_value::json::{EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_object, encode};
-    use php_value::object::{EnumCase, StdClass, to_array};
-    use php_value::path::{realpath, to_path};
-    use php_value::url::rawurldecode;
-    use php_value::{Key, PhpArray, PhpString, Value, base64};
+    use php2rs_compatibility_tools::value::json::{
+        EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_object, encode,
+    };
+    use php2rs_compatibility_tools::value::object::{EnumCase, StdClass, to_array};
+    use php2rs_compatibility_tools::value::path::{realpath, to_path};
+    use php2rs_compatibility_tools::value::url::rawurldecode;
+    use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
     use regex::bytes::Regex;
 
     use crate::exception::SchemaError;

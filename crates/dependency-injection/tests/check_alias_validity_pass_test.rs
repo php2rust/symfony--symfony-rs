@@ -7,9 +7,11 @@
 
 use std::sync::Arc;
 
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{CheckAliasValidityPass, CompilerPassInterface};
-use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CheckAliasValidityPass, CompilerPassInterface,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
 const NS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\CheckAliasValidityPass\\";

@@ -1,16 +1,18 @@
 //! Port of CompiledAssetMapperConfigReaderTest.php.
 //!
 //! The writable root is a temporary directory per test; the mocked clock
-//! of the time-sensitive test is `php_value::clock::mock()`.
+//! of the time-sensitive test is `php2rs_compatibility_tools::value::clock::mock()`.
 //!
 //! Upstream: symfony/asset-mapper Tests/CompiledAssetMapperConfigReaderTest.php
 
 use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 
-use php_value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
+use php2rs_rustfony_asset_mapper::{
+    Class, CompiledAssetMapperConfig, CompiledAssetMapperConfigReader,
+};
 use rstest::rstest;
-use symfony_asset_mapper::{Class, CompiledAssetMapperConfig, CompiledAssetMapperConfigReader};
 use symfony_cache::ArrayAdapter;
 use symfony_filesystem::Filesystem;
 use symfony_finder::fs;
@@ -93,7 +95,7 @@ fn testLoadConfigKeepsTheDecodedDataInTheCache() -> TestResult {
     let root = ScratchDir::new("camcr-cache");
     let cache = array_adapter();
     let reader = cached_reader(&root, &cache);
-    let mtime = php_value::clock::time() - 10;
+    let mtime = php2rs_compatibility_tools::value::clock::time() - 10;
     reader.save_config(b"foo.json", &foo_bar())?;
     touch_at(&root.path("/foo.json"), mtime)?;
 
@@ -117,7 +119,7 @@ fn testLoadConfigReadsTheFileAgainWhenItChanges(
 ) -> TestResult {
     let root = ScratchDir::new("camcr-changes");
     let reader = cached_reader(&root, &array_adapter());
-    let mtime = php_value::clock::time() - 10;
+    let mtime = php2rs_compatibility_tools::value::clock::time() - 10;
     reader.save_config(b"foo.json", &foo_bar())?;
     touch_at(&root.path("/foo.json"), mtime)?;
     assert_eq!(foo_bar(), reader.load_config(b"foo.json")?);
@@ -131,8 +133,8 @@ fn testLoadConfigReadsTheFileAgainWhenItChanges(
 
 #[test]
 fn testLoadConfigDoesNotCacheAFileWrittenDuringTheCurrentSecond() -> TestResult {
-    let now = php_value::clock::time();
-    let clock = php_value::clock::mock(now);
+    let now = php2rs_compatibility_tools::value::clock::time();
+    let clock = php2rs_compatibility_tools::value::clock::mock(now);
     let root = ScratchDir::new("camcr-current-second");
     let cache = array_adapter();
     let reader = cached_reader(&root, &cache);
@@ -146,7 +148,7 @@ fn testLoadConfigDoesNotCacheAFileWrittenDuringTheCurrentSecond() -> TestResult 
     assert_eq!(Vec::<Value>::new(), cached_values(&cache));
 
     drop(clock);
-    let _clock = php_value::clock::mock(now + 1);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(now + 1);
     let reader = cached_reader(&root, &cache);
 
     assert_eq!(foo("baz"), reader.load_config(b"foo.json")?);
@@ -159,7 +161,10 @@ fn testLoadConfigFailsOnARemovedFileEvenWhenCached() -> TestResult {
     let root = ScratchDir::new("camcr-removed");
     let reader = cached_reader(&root, &array_adapter());
     reader.save_config(b"foo.json", &foo_bar())?;
-    touch_at(&root.path("/foo.json"), php_value::clock::time() - 10)?;
+    touch_at(
+        &root.path("/foo.json"),
+        php2rs_compatibility_tools::value::clock::time() - 10,
+    )?;
     assert_eq!(foo_bar(), reader.load_config(b"foo.json")?);
 
     reader.remove_config(b"foo.json")?;

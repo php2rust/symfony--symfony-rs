@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/mime Tests/EmailTest.php
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_serializer::{SerializerInterface, mime};
 use symfony_mime::part::multipart::FormKey;
 use symfony_mime::part::{DataPart, MultipartPart, Part};
 use symfony_mime::{AnyMessage, Email};
-use symfony_serializer::{SerializerInterface, mime};
 
 use super::{pretty, serializer};
 
@@ -69,7 +69,7 @@ fn testSymfonySerialize() {
 
     let n = mime_serializer
         .deserialize(
-            &php_value::Value::String(serialized),
+            &php2rs_compatibility_tools::value::Value::String(serialized),
             Email::CLASS,
             "json",
             &PhpArray::new(),

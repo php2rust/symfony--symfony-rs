@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_cache::command::cache_pool_prune_command::CachePoolPruneCommand;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::command::cache_pool_prune_command::CachePoolPruneCommand;
 use symfony_console::application::Application;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;

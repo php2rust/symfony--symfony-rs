@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/AttributeMetadataTest.php
 
-use symfony_property_access::PropertyPath;
-use symfony_serializer::mapping::serialization::{
+use php2rs_rustfony_serializer::mapping::serialization::{
     serialize_attribute_metadata, unserialize_attribute_metadata,
 };
-use symfony_serializer::mapping::{AttributeMetadata, AttributeMetadataInterface};
+use php2rs_rustfony_serializer::mapping::{AttributeMetadata, AttributeMetadataInterface};
+use symfony_property_access::PropertyPath;
 
 use super::{contexts, groups, strings};
 use crate::normalizer::support::expect_error;

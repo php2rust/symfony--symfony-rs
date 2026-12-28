@@ -2,7 +2,7 @@
 
 Port of [symfony/simple-textin-notifier](https://github.com/symfony/simple-textin-notifier)
 (pin in `parity/packages.tsv`): the [SimpleTexting](https://simpletexting.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 simpletextin://API_KEY@default?from=FROM

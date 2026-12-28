@@ -3,9 +3,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, thrown};
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware, StopwatchInterface,
     TraceableMiddleware, TraceableStack,
 };

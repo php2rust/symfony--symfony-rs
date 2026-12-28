@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/asset-mapper DependencyInjection/RemoveMissingDependenciesPass.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{ContainerBuilder, Result};

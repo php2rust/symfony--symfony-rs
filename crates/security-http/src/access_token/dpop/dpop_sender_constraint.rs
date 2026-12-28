@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_cache::CacheItemPoolInterface;
 use psr_log::{ContextValue, LoggerInterface};
 use sha2::Digest as _;
@@ -129,9 +129,10 @@ impl DpopSenderConstraint {
             ));
         }
 
-        let payload = jws
-            .get_payload()
-            .and_then(|payload| php_value::json::decode_assoc(payload.as_bytes(), 512, false).ok());
+        let payload = jws.get_payload().and_then(|payload| {
+            php2rs_compatibility_tools::value::json::decode_assoc(payload.as_bytes(), 512, false)
+                .ok()
+        });
         let Some(Value::Array(payload)) = payload else {
             return Err(refused(
                 "The payload of the DPoP proof is not a JSON object (RFC 9449, Section 4.2).",
@@ -495,7 +496,7 @@ fn normalize_url(url: &[u8]) -> Vec<u8> {
             .to_vec()
     };
     let url = before(&before(url, b'#'), b'?');
-    let Some(parts) = php_value::url::parse_url(&url) else {
+    let Some(parts) = php2rs_compatibility_tools::value::url::parse_url(&url) else {
         return url;
     };
 

@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset_mapper::compiler::{AssetCompilerInterface, SourceMappingUrlsCompiler};
-use symfony_asset_mapper::{MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::compiler::{AssetCompilerInterface, SourceMappingUrlsCompiler};
+use php2rs_rustfony_asset_mapper::{MappedAsset, MappedAssetArgs};
 
 use crate::common::{FnAssetMapper, TestResult, bytes, list, provider, s};
 

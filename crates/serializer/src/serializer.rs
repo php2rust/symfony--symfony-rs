@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_php_call_stack::with_room;
 
 use self::weak_serializer::WeakSerializer;
@@ -526,7 +526,7 @@ impl SerializerInterface for Serializer {
                 format!("Deserialization for the format \"{format}\" is not supported."),
             ));
         }
-        let bytes = php_value::ops::to_string(data).map_err(Error::php)?;
+        let bytes = php2rs_compatibility_tools::value::ops::to_string(data).map_err(Error::php)?;
         let data = self.decode(bytes.as_bytes(), format, context)?;
         DenormalizerInterface::denormalize(self, data, ty, Some(format), context)
     }
@@ -585,9 +585,9 @@ impl Serializer {
             && array.is_empty()
             && self.flag(context, EMPTY_ARRAY_AS_OBJECT)
         {
-            return Ok(Value::new_object(php_value::object::ArrayObject::new(
-                PhpArray::new(),
-            )));
+            return Ok(Value::new_object(
+                php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+            ));
         }
         if php::is_iterable(data) {
             if let Value::Object(object) = data
@@ -595,9 +595,9 @@ impl Serializer {
                 && self.flag(context, PRESERVE_EMPTY_OBJECTS)
                 && object.php_count().transpose().map_err(Error::php)? == Some(0)
             {
-                return Ok(Value::new_object(php_value::object::ArrayObject::new(
-                    PhpArray::new(),
-                )));
+                return Ok(Value::new_object(
+                    php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+                ));
             }
             let mut normalized = PhpArray::new();
             for (key, val) in php::iterate(data).map_err(Error::php)? {

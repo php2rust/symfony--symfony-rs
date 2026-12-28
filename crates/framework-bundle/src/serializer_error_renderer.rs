@@ -22,8 +22,8 @@
 
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::service_object::{
     initialize_lazy_object, is_uninitialized_lazy_object,
@@ -199,7 +199,7 @@ fn vary_on_accept(mut headers: PhpArray) -> PhpArray {
 /// Whether the JSON has the `type`, `title` and `status` of a problem
 /// document (RFC 9457).
 fn is_problem_document(json: &[u8]) -> bool {
-    match php_value::json::decode_assoc(json, 512, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(json, 512, false) {
         Ok(Value::Array(data)) => ["type", "title", "status"]
             .iter()
             .all(|name| data.get(&Key::from(*name)).is_some_and(|v| !v.is_null())),
@@ -216,7 +216,8 @@ fn text(value: &Value) -> String {
 
 /// `rawurlencode()` of bytes.
 fn rawurlencode(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(&php_value::url::rawurlencode(bytes)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(bytes))
+        .into_owned()
 }
 
 impl ErrorRendererInterface for SerializerErrorRenderer {

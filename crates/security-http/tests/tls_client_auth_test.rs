@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-http Tests/OAuth2/ClientAuthentication/TlsClientAuthTest.php
 
-use php_value::{PhpArray, php_array};
-use rstest::rstest;
-use symfony_security_http::oauth2::client_authentication::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_http::oauth2::client_authentication::{
     ClientAuthenticationInterface, TlsClientAuth,
 };
+use rstest::rstest;
 
 const TOKEN_URL: &str = "https://mtls.provider.example.com/token";
 

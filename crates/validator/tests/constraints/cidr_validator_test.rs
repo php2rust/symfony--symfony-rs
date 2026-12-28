@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::object::StringableObject;
-use symfony_validator::constraints::cidr::{Cidr, CidrOptions, CidrValidator};
-use symfony_validator::constraints::ip::Ip;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_rustfony_validator::constraints::cidr::{Cidr, CidrOptions, CidrValidator};
+use php2rs_rustfony_validator::constraints::ip::Ip;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 const STRINGABLE_VALUE: &str =
     "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue";

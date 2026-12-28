@@ -1,8 +1,8 @@
 //! Upstream: symfony/free-mobile-notifier Tests/FreeMobileTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_free_mobile_notifier::FreeMobileTransport;
 use rstest::rstest;
-use symfony_free_mobile_notifier::FreeMobileTransport;
 use symfony_http_client::MockResponse;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, mock_client};

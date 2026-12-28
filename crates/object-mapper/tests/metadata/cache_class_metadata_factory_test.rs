@@ -2,9 +2,11 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
+    CacheClassMetadataFactory, ClassMetadataFactoryInterface,
+};
 use symfony_cache::array_adapter::ArrayAdapter;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{CacheClassMetadataFactory, ClassMetadataFactoryInterface};
 
 use super::{class_factory, counting_class_factory, pair};
 

@@ -14,15 +14,17 @@ use std::net::TcpListener;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
+use php2rs_rustfony_http_client::internal::http_wrapper::{
+    self, Failure, HttpContext, Notification,
+};
 use serde_json::Value as Json;
-use symfony_http_client::internal::http_wrapper::{self, Failure, HttpContext, Notification};
 
 use crate::http_client_test_case::port_8058;
 
 const PORT: u16 = 8058;
 
 fn base64(text: &str) -> Vec<u8> {
-    php_value::base64::decode(text.as_bytes())
+    php2rs_compatibility_tools::value::base64::decode(text.as_bytes())
 }
 
 /// The recorder's server: it reads one request, gives it back, and writes

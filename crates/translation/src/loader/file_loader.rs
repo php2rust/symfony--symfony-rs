@@ -13,7 +13,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::resource::FileResource;
 
 use super::array_loader::ArrayLoader;
@@ -75,7 +75,7 @@ pub fn load_file(
     let file = FileResource::new(resource)
         .map_err(|e| Error::new(Class::Config(Box::new(e.clone())), e.get_message()))?;
     let messages = match loader.load_resource(resource, &path)? {
-        Value::Null => php_value::PhpArray::new(),
+        Value::Null => php2rs_compatibility_tools::value::PhpArray::new(),
         Value::Array(array) => array,
         _ => return Err(unable_to_load(resource)),
     };

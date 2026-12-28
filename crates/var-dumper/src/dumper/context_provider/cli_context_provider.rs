@@ -11,12 +11,12 @@
 
 use std::sync::LazyLock;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::ContextProviderInterface;
 
-static REQUEST_TIME_FLOAT: LazyLock<f64> = LazyLock::new(php_value::clock::microtime);
+static REQUEST_TIME_FLOAT: LazyLock<f64> =
+    LazyLock::new(php2rs_compatibility_tools::value::clock::microtime);
 
 /// `$_SERVER['REQUEST_TIME_FLOAT']`: when the process first asked.
 pub fn request_time_float() -> f64 {
@@ -30,8 +30,10 @@ pub fn xxh128(data: &[u8]) -> String {
 
 /// `(string) $float`.
 pub fn float_string(f: f64) -> String {
-    String::from_utf8_lossy(&php_value::ops::to_string(&Value::Float(f)).unwrap_or_default())
-        .into_owned()
+    String::from_utf8_lossy(
+        &php2rs_compatibility_tools::value::ops::to_string(&Value::Float(f)).unwrap_or_default(),
+    )
+    .into_owned()
 }
 
 /// `CliContextProvider`.

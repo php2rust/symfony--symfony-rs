@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/UnaryNode.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::Node;
 use crate::compiler::Compiler;

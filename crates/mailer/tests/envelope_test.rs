@@ -1,7 +1,7 @@
 //! Upstream: symfony/mailer Tests/EnvelopeTest.php
 
-use symfony_mailer::envelope::{DELAYED_CLASS, Recipient};
-use symfony_mailer::{Envelope, SharedMessage};
+use php2rs_rustfony_mailer::envelope::{DELAYED_CLASS, Recipient};
+use php2rs_rustfony_mailer::{Envelope, SharedMessage};
 use symfony_mime::group::AddressListArg;
 use symfony_mime::header::{Header, Headers, PathHeader};
 use symfony_mime::raw_message::RawMessage;

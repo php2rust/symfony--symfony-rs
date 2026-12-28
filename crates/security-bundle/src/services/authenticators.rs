@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::service_locator::ServiceLocator;
@@ -163,6 +163,7 @@ pub(super) fn arc<T: AuthenticatorInterface + 'static>(
 }
 
 /// The authenticator a value holds.
+#[cfg(feature = "console")]
 pub(crate) fn authenticator_of(value: &Value) -> Option<Arc<dyn AuthenticatorInterface>> {
     AuthenticatorObject::of(value)
 }

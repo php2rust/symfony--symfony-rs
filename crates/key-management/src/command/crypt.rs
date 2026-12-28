@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::string::trim;
-use php_value::{Thrown, Value, base64};
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{Thrown, Value, base64};
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::option::Option as OptionAttribute;

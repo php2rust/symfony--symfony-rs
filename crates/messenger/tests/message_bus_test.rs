@@ -2,16 +2,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_messenger::exception::{HandlerFailedException, MessengerException, Throwable, thrown};
-use symfony_messenger::failure::FailedMessageRepository;
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::exception::{
+    HandlerFailedException, MessengerException, Throwable, thrown,
+};
+use php2rs_rustfony_messenger::failure::FailedMessageRepository;
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::middleware::{
     HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface,
 };
-use symfony_messenger::stamp::{BusNameStamp, DelayStamp, ReceivedStamp, stamp};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::stamp::{BusNameStamp, DelayStamp, ReceivedStamp, stamp};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use rstest::rstest;
 
 use crate::support::{
     CallbackMiddleware, DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, Plain, an_envelope_stamp,
@@ -21,7 +23,7 @@ use crate::support::{
 fn next(
     envelope: Envelope,
     stack: &dyn StackInterface,
-) -> symfony_messenger::exception::Result<Envelope> {
+) -> php2rs_rustfony_messenger::exception::Result<Envelope> {
     stack.next().handle(envelope, stack)
 }
 
@@ -144,7 +146,7 @@ impl MiddlewareInterface for SimpleMiddleware {
         &self,
         envelope: Envelope,
         _stack: &dyn StackInterface,
-    ) -> symfony_messenger::exception::Result<Envelope> {
+    ) -> php2rs_rustfony_messenger::exception::Result<Envelope> {
         Ok(envelope)
     }
 }

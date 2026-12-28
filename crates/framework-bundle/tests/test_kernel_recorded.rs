@@ -14,7 +14,9 @@
 
 use std::sync::{Arc, LazyLock, PoisonError};
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::alias::Alias;
@@ -28,8 +30,6 @@ use symfony_dependency_injection::kernel::{
 };
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::recorded_classes;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 
 static DATA: LazyLock<Json> = LazyLock::new(|| {
@@ -67,8 +67,8 @@ fn classes() -> ClassRegistry {
     symfony_http_kernel::cache_clearer::register_classes(&mut registry);
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
-    symfony_framework_bundle::test::register_classes(&mut registry);
-    symfony_framework_bundle::secrets::register_classes(&mut registry);
+    php2rs_rustfony_framework_bundle::test::register_classes(&mut registry);
+    php2rs_rustfony_framework_bundle::secrets::register_classes(&mut registry);
     symfony_cache::dependency_injection::register_classes(&mut registry);
     registry
 }
@@ -169,7 +169,7 @@ impl KernelSubclass for RecordedTestKernel {
             "framework",
             Some(php_array![
                 "http_client" => true,
-                "assets" => php_value::Value::Null,
+                "assets" => php2rs_compatibility_tools::value::Value::Null,
                 "asset_mapper" => php_array![
                     "paths" => php_array![
                         format!("{fixtures}/dir1"),
@@ -304,7 +304,7 @@ fn the_booted_container_holds_the_services_php_holds() {
         .get("cache.system", InvalidBehavior::Exception)
         .unwrap()
         .expect("cache.system");
-    let php_value::Value::Object(system) = system else {
+    let php2rs_compatibility_tools::value::Value::Object(system) = system else {
         panic!("cache.system is an object");
     };
     assert_eq!(
@@ -350,8 +350,8 @@ fn the_asset_mapper_services_map_the_assets() {
 
     let mut registry = classes();
     symfony_dependency_injection::logger_object::register_classes(&mut registry);
-    symfony_framework_bundle::asset_services::register_classes(&mut registry);
-    symfony_framework_bundle::request_services::register_classes(&mut registry);
+    php2rs_rustfony_framework_bundle::asset_services::register_classes(&mut registry);
+    php2rs_rustfony_framework_bundle::request_services::register_classes(&mut registry);
     symfony_asset_mapper::dependency_injection::register_classes(&mut registry);
     let mut methods = RecordedTestKernel::new();
     methods.classes = Arc::new(registry);
@@ -379,7 +379,7 @@ fn the_asset_mapper_services_map_the_assets() {
         String::from_utf8(packages.get_url(b"file1.css", None).unwrap()).unwrap()
     );
 
-    let request = php_value::Handle::new(Request::create("/").unwrap());
+    let request = php2rs_compatibility_tools::value::Handle::new(Request::create("/").unwrap());
     let stack = RequestStackObject::stack(&get("app.request_stack")).unwrap();
     stack.push(request.clone());
     let renderer =
@@ -388,7 +388,10 @@ fn the_asset_mapper_services_map_the_assets() {
     let html = renderer.render(&[b"file6"], &php_array![]).unwrap();
     let html = String::from_utf8(html).unwrap();
     assert!(html.contains("import 'file6';"), "{html}");
-    let links = request.with(|r| r.attributes().get("_links", php_value::Value::Null));
+    let links = request.with(|r| {
+        r.attributes()
+            .get("_links", php2rs_compatibility_tools::value::Value::Null)
+    });
     assert!(GenericLinkProvider::of(&links).is_some());
 }
 

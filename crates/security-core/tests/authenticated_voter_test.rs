@@ -6,23 +6,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_clock::MockClock;
-use symfony_deprecation_contracts::collect;
-use symfony_security_core::authentication::authentication_method::{PASSWORD, UNSPECIFIED};
-use symfony_security_core::authentication::token::TokenRef;
-use symfony_security_core::authentication::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::authentication_method::{PASSWORD, UNSPECIFIED};
+use php2rs_rustfony_security_core::authentication::token::TokenRef;
+use php2rs_rustfony_security_core::authentication::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
 };
-use symfony_security_core::authorization::voter::AuthenticatedVoter;
-use symfony_security_core::authorization::voter::authenticated_voter::{
+use php2rs_rustfony_security_core::authorization::voter::AuthenticatedVoter;
+use php2rs_rustfony_security_core::authorization::voter::authenticated_voter::{
     IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_RECENTLY, IS_AUTHENTICATED_REMEMBERED,
     IS_AUTHENTICATED_VERY_RECENTLY, IS_IMPERSONATOR,
 };
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
+use rstest::rstest;
+use symfony_clock::MockClock;
+use symfony_deprecation_contracts::collect;
 
 use crate::authentication_trust_resolver_test::FakeCustomToken;
 use crate::common::proofs;
@@ -30,7 +30,7 @@ use crate::mocks::CustomTrustResolver;
 use crate::voter_test::get_token;
 
 fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 fn voter(resolver: impl AuthenticationTrustResolverInterface + 'static) -> AuthenticatedVoter {

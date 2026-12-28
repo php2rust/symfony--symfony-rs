@@ -5,11 +5,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_cache::{ArrayAdapter, TagAwareAdapter};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::{
     CachingHttpClient, HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory, Returned,
 };
+use symfony_cache::{ArrayAdapter, TagAwareAdapter};
 
 /// `$requests`.
 pub type Log<T> = Arc<Mutex<Vec<T>>>;
@@ -140,8 +140,8 @@ macro_rules! decorated_client_applies_its_default_options {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
 
-        use php_value::{PhpArray, Value, php_array};
-        use symfony_http_client::{HttpClientInterface as _, MockHttpClient, ScopingHttpClient};
+        use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+        use php2rs_rustfony_http_client::{HttpClientInterface as _, MockHttpClient, ScopingHttpClient};
 
         use crate::http_client_test_case::{closure, request};
         use crate::recorder::{applied, header, ok, plus, recorder, redirect_to};
@@ -224,8 +224,8 @@ macro_rules! decorated_client_applies_its_default_options {
 /// decorators.
 macro_rules! decorated_client_applies_its_default_max_redirects {
     ($decorate:path) => {{
-        use php_value::{PhpArray, php_array};
-        use symfony_http_client::{HttpClientInterface as _, ScopingHttpClient};
+        use php2rs_compatibility_tools::value::{PhpArray, php_array};
+        use php2rs_rustfony_http_client::{HttpClientInterface as _, ScopingHttpClient};
 
         use crate::http_client_test_case::request;
         use crate::recorder::{recorder, redirect_to};
@@ -269,7 +269,7 @@ macro_rules! decorated_client_applies_its_default_max_redirects {
 /// same decorators, with the origin of the URLs.
 macro_rules! cleared_credentials_are_not_added_back {
     ($decorate:path, $origin:literal, $default_options:ident, $options:ident) => {{
-        use symfony_http_client::HttpClientInterface as _;
+        use php2rs_rustfony_http_client::HttpClientInterface as _;
 
         use crate::http_client_test_case::request;
         use crate::recorder::{credentials, ok, recorder, redirect_to, sent};

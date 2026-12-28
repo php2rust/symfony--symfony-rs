@@ -13,7 +13,7 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_clock::{Clock, ClockInterface};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};

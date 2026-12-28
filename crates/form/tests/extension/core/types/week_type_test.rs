@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/WeekTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::week_type;
-use symfony_form::form_interface::form_of;
-use symfony_form::{Callable, FormRef, FormViewRef};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::week_type;
+use php2rs_rustfony_form::form_interface::form_of;
+use php2rs_rustfony_form::{Callable, FormRef, FormViewRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{error_bubbles_up, has_var};

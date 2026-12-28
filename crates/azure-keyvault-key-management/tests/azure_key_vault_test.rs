@@ -5,11 +5,11 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use rstest::rstest;
-use symfony_azure_keyvault_key_management::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_azure_keyvault_key_management::{
     AzureKeyVault, ClientCredentialsTokenProvider, TokenProviderInterface,
 };
+use rstest::rstest;
 use symfony_http_client::{HttpClientInterface as _, MockHttpClient, MockResponse};
 use symfony_key_management::exception::{
     DECRYPTION_FAILED, INVALID_ARGUMENT, KEY_NOT_FOUND, RUNTIME, UNSUPPORTED_OPERATION, is_a,
@@ -482,7 +482,9 @@ fn testTokenAcquisitionFailureAfterUnauthorizedResponseIsReported() {
 }
 
 /// The answer to an encryption whose second token request fails.
-fn refresh_failure(error: php_value::Thrown) -> php_value::Thrown {
+fn refresh_failure(
+    error: php2rs_compatibility_tools::value::Thrown,
+) -> php2rs_compatibility_tools::value::Thrown {
     let azure = Azure::new(vec![refused(401, "expired")], &[]);
     let (client, canceled) = counting_cancels(&azure.client);
     let tokens: Arc<dyn TokenProviderInterface> =

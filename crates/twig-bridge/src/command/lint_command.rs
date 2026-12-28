@@ -15,10 +15,10 @@ use std::io::Read;
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode,
 };
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use regex::bytes::Regex;
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
@@ -421,7 +421,7 @@ fn display_txt(
         .collect();
 
     for deprecation in &deprecations {
-        let line = php_value::ops::to_int(&deprecation.line);
+        let line = php2rs_compatibility_tools::value::ops::to_int(&deprecation.line);
         let message = deprecation.message.to_string_lossy();
         if error_as_github_annotations {
             GithubActionReporter::new(output).error(

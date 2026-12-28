@@ -12,12 +12,12 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 pub const SUBJECT: &str = "Symfony\\Component\\Workflow\\Tests\\Subject";
 pub const SUBJECT1: &str = "Symfony\\Component\\Workflow\\Tests\\Subject1";

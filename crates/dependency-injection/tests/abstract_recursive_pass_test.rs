@@ -7,14 +7,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, FunctionReflector, MethodMetadata, ParameterMetadata, Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AbstractRecursivePass, CompilerPassInterface, RecursivePassState, recursive_process,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference, Result};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, ErrorKind, Reference, Result,
+};
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 

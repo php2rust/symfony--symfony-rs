@@ -5,7 +5,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{Handle, WeakHandle};
+use php2rs_compatibility_tools::value::{Handle, WeakHandle};
 
 /// `\WeakMap<T, V>`.
 /// `\WeakMap` with the handles of an object as its keys.

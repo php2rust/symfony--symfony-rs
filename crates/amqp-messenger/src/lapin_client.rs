@@ -40,7 +40,7 @@ use lapin::{
     BasicProperties, Confirmation, Connection as LapinConnectionHandle, ConnectionProperties,
     ExchangeKind, PublisherConfirm,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_messenger::exception::Result;
 
 use crate::ext_amqp::{
@@ -125,7 +125,7 @@ struct Credentials {
 fn string_option(credentials: &PhpArray, key: &str) -> Option<String> {
     match credentials.get(&Key::from(key)) {
         None | Some(Value::Null) => None,
-        Some(value) => php_value::ops::to_string(value)
+        Some(value) => php2rs_compatibility_tools::value::ops::to_string(value)
             .ok()
             .map(|s| s.to_string_lossy().into_owned()),
     }
@@ -135,7 +135,7 @@ fn float_option(credentials: &PhpArray, key: &str) -> Result<Option<f64>> {
     match credentials.get(&Key::from(key)) {
         None | Some(Value::Null) => Ok(None),
         Some(value) => {
-            let seconds = php_value::ops::to_float(value);
+            let seconds = php2rs_compatibility_tools::value::ops::to_float(value);
             if seconds < 0.0 {
                 return Err(exception(
                     AmqpExceptionClass::Connection,
@@ -150,7 +150,7 @@ fn float_option(credentials: &PhpArray, key: &str) -> Result<Option<f64>> {
 fn int_option<T: TryFrom<i64>>(credentials: &PhpArray, key: &str) -> Result<Option<T>> {
     match credentials.get(&Key::from(key)) {
         None | Some(Value::Null) => Ok(None),
-        Some(value) => T::try_from(php_value::ops::to_int(value))
+        Some(value) => T::try_from(php2rs_compatibility_tools::value::ops::to_int(value))
             .map(Some)
             .map_err(|_| {
                 exception(

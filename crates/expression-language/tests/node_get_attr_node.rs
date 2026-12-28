@@ -7,13 +7,13 @@
 use std::sync::Arc;
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions};
-use php_value::object::ArrayObject;
-use php_value::{PhpArray, Value, php_array};
-use symfony_expression_language::node::get_attr_node::convert_to_array_access;
-use symfony_expression_language::node::{
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_expression_language::node::get_attr_node::convert_to_array_access;
+use php2rs_rustfony_expression_language::node::{
     ArrayNode, ConstantNode, GetAttrNode, GetAttrType, NameNode, Node,
 };
-use symfony_expression_language::{Class, Exception, Functions, MethodObject};
+use php2rs_rustfony_expression_language::{Class, Exception, Functions, MethodObject};
 
 use crate::common;
 
@@ -307,7 +307,7 @@ fn convert_to_array_access_before_null_coalescing() {
         convert_to_array_access(&Value::Null, b"foo", true).unwrap(),
         Value::Null
     );
-    let object = php_value::object::StdClass::object(php_array![]);
+    let object = php2rs_compatibility_tools::value::object::StdClass::object(php_array![]);
     let error = convert_to_array_access(&object, b"foo", true).unwrap_err();
     assert_eq!(
         message(&error),

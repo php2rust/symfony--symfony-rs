@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{
     DelayStamp, DispatchOnFailureStamp, HandlerArgumentsStamp, ReceivedStamp, Stamp, TrustStamp,
 };
 

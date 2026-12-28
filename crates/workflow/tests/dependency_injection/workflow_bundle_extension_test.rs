@@ -8,7 +8,18 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::bundle::WorkflowBundle;
+use php2rs_rustfony_workflow::dependency_injection::services::{
+    DEFINITION_VALIDATOR_INTERFACE, definition_validator_value, register_classes,
+};
+use php2rs_rustfony_workflow::dependency_injection::{
+    WorkflowAttributePass, WorkflowDebugPass, WorkflowGuardListenerPass, WorkflowValidatorPass,
+};
+use php2rs_rustfony_workflow::metadata::InMemoryMetadataStore;
+use php2rs_rustfony_workflow::support_strategy::InstanceOfSupportStrategy;
+use php2rs_rustfony_workflow::validator::DefinitionValidatorInterface;
+use php2rs_rustfony_workflow::{Result, WorkflowEvents};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, MethodMetadata, ParameterMetadata,
@@ -17,17 +28,6 @@ use symfony_dependency_injection::compiler::{Pass, PassType, RemoveMissingDepend
 use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
 use symfony_event_dispatcher::dependency_injection::AddEventAliasesPass;
-use symfony_workflow::bundle::WorkflowBundle;
-use symfony_workflow::dependency_injection::services::{
-    DEFINITION_VALIDATOR_INTERFACE, definition_validator_value, register_classes,
-};
-use symfony_workflow::dependency_injection::{
-    WorkflowAttributePass, WorkflowDebugPass, WorkflowGuardListenerPass, WorkflowValidatorPass,
-};
-use symfony_workflow::metadata::InMemoryMetadataStore;
-use symfony_workflow::support_strategy::InstanceOfSupportStrategy;
-use symfony_workflow::validator::DefinitionValidatorInterface;
-use symfony_workflow::{Result, WorkflowEvents};
 
 use super::places;
 use super::support::{
@@ -51,7 +51,11 @@ thread_local! {
 struct DefinitionValidator;
 
 impl DefinitionValidatorInterface for DefinitionValidator {
-    fn validate(&self, _definition: &symfony_workflow::Definition, _name: &str) -> Result<()> {
+    fn validate(
+        &self,
+        _definition: &php2rs_rustfony_workflow::Definition,
+        _name: &str,
+    ) -> Result<()> {
         CALLED.set(true);
         Ok(())
     }
@@ -564,12 +568,12 @@ fn testWorkflowGlobPlaces() {
 fn guard_variables() -> Vec<String> {
     use std::sync::Mutex;
 
-    use php_value::PhpString;
+    use php2rs_compatibility_tools::value::PhpString;
+    use php2rs_rustfony_workflow::event::GuardEvent;
+    use php2rs_rustfony_workflow::event_listener::{Guard, GuardListener, expression_language};
+    use php2rs_rustfony_workflow::{Marking, Transition};
     use symfony_security_core::authentication::token::storage::token_storage::TokenStorage;
     use symfony_security_core::role::role_hierarchy::RoleHierarchy;
-    use symfony_workflow::event::GuardEvent;
-    use symfony_workflow::event_listener::{Guard, GuardListener, expression_language};
-    use symfony_workflow::{Marking, Transition};
 
     use crate::fixtures::Subject;
 

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/SsiTest.php
 
-use symfony_http_kernel::exception::{class_of, instance_of};
-use symfony_http_kernel::http_cache::{Ssi, SurrogateInterface};
+use php2rs_rustfony_http_kernel::exception::{class_of, instance_of};
+use php2rs_rustfony_http_kernel::http_cache::{Ssi, SurrogateInterface};
 
 use crate::http_cache::{
     MockCache, create, explode_boundary, header, new_response, one, status_response,

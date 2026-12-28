@@ -11,15 +11,17 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, ops, vectors,
+};
+use php2rs_rustfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 use serde_json::Value as Json;
 use symfony_type_info::TypeIdentifier;
 use symfony_type_info::class_table::{self, ClassKind};
-use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 
 /// The namespace of the fixtures.
 pub const FIXTURES: &str = "Symfony\\Component\\Validator\\Tests\\Fixtures\\";
@@ -400,7 +402,9 @@ impl This<'_> {
                 "Error",
                 format!(
                     "Typed property {}::${name} must not be accessed before initialization",
-                    php_value::reflection::display_class_name(&property.class)
+                    php2rs_compatibility_tools::value::reflection::display_class_name(
+                        &property.class
+                    )
                 ),
                 0,
             )),

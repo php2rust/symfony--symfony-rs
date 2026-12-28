@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::stamp::{Stamp, StampInterface};
 use crate::transport::serialization::classes::{declared, to_stamp, type_error};

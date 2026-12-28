@@ -5,13 +5,13 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_security_csrf::{
+    CsrfToken, CsrfTokenManager, CsrfTokenManagerInterface, Error, Namespace,
+};
 use symfony_http_foundation::php::with_globals;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
-use symfony_security_csrf::{
-    CsrfToken, CsrfTokenManager, CsrfTokenManagerInterface, Error, Namespace,
-};
 
 use crate::mocks::{MockGenerator, MockStorage};
 
@@ -38,7 +38,7 @@ fn manager(
 }
 
 /// A request stack with `new Request([], [], [], [], [], $server)`.
-fn request_stack(server: php_value::PhpArray) -> RequestStack {
+fn request_stack(server: php2rs_compatibility_tools::value::PhpArray) -> RequestStack {
     let request_stack = RequestStack::default();
     let request = match Request::new(Parameters {
         server,
@@ -47,7 +47,7 @@ fn request_stack(server: php_value::PhpArray) -> RequestStack {
         Ok(request) => request,
         Err(e) => panic!("{e}"),
     };
-    request_stack.push(php_value::Handle::new(request));
+    request_stack.push(php2rs_compatibility_tools::value::Handle::new(request));
     request_stack
 }
 
@@ -98,7 +98,7 @@ fn request_stack_with_empty_namespace_mocks(
     generator: &Arc<MockGenerator>,
     storage: &Arc<MockStorage>,
 ) -> CsrfTokenManager {
-    let stack = request_stack(php_value::PhpArray::new());
+    let stack = request_stack(php2rs_compatibility_tools::value::PhpArray::new());
     manager(generator, storage, Namespace::RequestStack(stack))
 }
 

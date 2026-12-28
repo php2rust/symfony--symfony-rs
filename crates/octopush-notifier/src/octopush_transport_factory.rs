@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::url::urlencode;
+use php2rs_compatibility_tools::value::url::urlencode;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::transport::http_support::text;
 use symfony_notifier::transport::{

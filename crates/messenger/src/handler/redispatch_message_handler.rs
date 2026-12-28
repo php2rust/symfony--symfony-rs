@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::exception::Result;
@@ -70,7 +70,7 @@ impl RedispatchMessageHandler {
 mod tests {
     use std::sync::Mutex;
 
-    use php_value::object::GenericObject;
+    use php2rs_compatibility_tools::value::object::GenericObject;
 
     use super::*;
     use crate::envelope::Envelope;
@@ -84,7 +84,11 @@ mod tests {
     }
 
     impl MessageBusInterface for Bus {
-        fn dispatch(&self, message: php_value::Object, stamps: Vec<Stamp>) -> Result<Envelope> {
+        fn dispatch(
+            &self,
+            message: php2rs_compatibility_tools::value::Object,
+            stamps: Vec<Stamp>,
+        ) -> Result<Envelope> {
             let envelope = Envelope::wrap(message, stamps);
             if let Some(names) = envelope.last_of::<TransportNamesStamp>(TransportNamesStamp::CLASS)
             {
@@ -113,7 +117,7 @@ mod tests {
         let message = RedispatchMessage::new(
             Arc::new(GenericObject::new(
                 "App\\Message",
-                php_value::PhpArray::new(),
+                php2rs_compatibility_tools::value::PhpArray::new(),
             )),
             names,
         );

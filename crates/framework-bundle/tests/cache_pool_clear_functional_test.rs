@@ -15,14 +15,14 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use symfony_cache::command::cache_pool_clear_command::CachePoolClearCommand;
 use symfony_cache::filesystem_adapter::FilesystemAdapterObject;
 use symfony_console::exception::ConsoleError;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
-use symfony_framework_bundle::console::Application;
 use symfony_http_kernel::cache_clearer::Psr6CacheClearer;
 use symfony_http_kernel::services::arc_of;
 

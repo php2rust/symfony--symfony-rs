@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::data_collector::DataCollector;
@@ -81,7 +81,7 @@ impl TranslationDataCollector {
     fn count(&self, state: i64) -> i64 {
         match self.data(&Key::Int(state)) {
             Value::Null => 0,
-            count => php_value::ops::to_int(&count),
+            count => php2rs_compatibility_tools::value::ops::to_int(&count),
         }
     }
 
@@ -182,7 +182,8 @@ impl TranslationDataCollector {
                         let _ = list.push(parameters);
                         existing.insert("parameters", Value::Array(list));
                     }
-                    let count = entry(&existing, "count").map_or(0, php_value::ops::to_int);
+                    let count = entry(&existing, "count")
+                        .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                     existing.insert("count", Value::Int(count.saturating_add(1)));
                     result.insert(message_id, Value::Array(existing));
                 }
@@ -201,10 +202,10 @@ impl TranslationDataCollector {
             let state = message
                 .as_array()
                 .and_then(|m| entry(m, "state"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             let current = count
                 .get(&Key::Int(state))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             count.insert(Key::Int(state), Value::Int(current.saturating_add(1)));
         }
         count

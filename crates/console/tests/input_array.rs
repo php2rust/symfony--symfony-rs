@@ -8,7 +8,6 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::input::SuggestedValues;
@@ -808,7 +807,7 @@ fn testUnparse() -> R {
 #[test]
 fn testSetGetStream() -> R {
     let mut input = Input::array(PhpArray::new(), None)?;
-    let stream = php_value::stream::fopen(b"php://memory", b"r+")
+    let stream = php2rs_compatibility_tools::value::stream::fopen(b"php://memory", b"r+")
         .ok()
         .flatten()
         .expect("php://memory");

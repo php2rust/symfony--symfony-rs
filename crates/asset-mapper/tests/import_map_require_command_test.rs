@@ -9,9 +9,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::command::ImportMapRequireCommand;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::ImportMapRequireCommand;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapPackageManager, ImportMapType,
     PackageRequireOptions, PackageVersionProblem, VersionChecker,
 };
@@ -57,7 +57,7 @@ impl ImportMapPackageManager for StubManager {
     fn require(
         &self,
         _packages: Vec<PackageRequireOptions>,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(Vec::new())
     }
 
@@ -65,7 +65,7 @@ impl ImportMapPackageManager for StubManager {
         &self,
         packages_to_require: Vec<PackageRequireOptions>,
         _import_map_entries: &mut ImportMapEntries,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         *self.packages.lock().unwrap_or_else(PoisonError::into_inner) = packages_to_require;
         *self
             .require_packages_calls
@@ -74,7 +74,10 @@ impl ImportMapPackageManager for StubManager {
         Ok(self.entries.clone())
     }
 
-    fn update(&self, _packages: &[&[u8]]) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    fn update(
+        &self,
+        _packages: &[&[u8]],
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(Vec::new())
     }
 }
@@ -83,7 +86,7 @@ impl ImportMapPackageManager for StubManager {
 struct NoProblems;
 
 impl VersionChecker for NoProblems {
-    fn check_versions(&self) -> symfony_asset_mapper::Result<Vec<PackageVersionProblem>> {
+    fn check_versions(&self) -> php2rs_rustfony_asset_mapper::Result<Vec<PackageVersionProblem>> {
         Ok(Vec::new())
     }
 }
@@ -133,7 +136,10 @@ fn testDryRunOptionToShowInformationBeforeApplyInstallation() -> TestResult {
         args.insert("packages", packages_to_install.clone());
         args.insert("--dry-run", Value::Bool(true));
         if let Some(path) = path.filter(|path| !path.is_empty() && path != b"0") {
-            args.insert("--path", Value::from(php_value::PhpString::from(path)));
+            args.insert(
+                "--path",
+                Value::from(php2rs_compatibility_tools::value::PhpString::from(path)),
+            );
         }
 
         let mut command_tester = CommandTester::new(command);

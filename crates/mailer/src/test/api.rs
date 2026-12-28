@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::{JsonMockResponse, MockResponse};
 use symfony_mime::{Address, Email};
@@ -33,7 +33,11 @@ pub fn header_line(options: &PhpArray, index: i64) -> String {
 /// is not a JSON object).
 #[must_use]
 pub fn json_body(options: &PhpArray) -> PhpArray {
-    match php_value::json::decode_assoc(text(at(options, "body")).as_bytes(), 512, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(
+        text(at(options, "body")).as_bytes(),
+        512,
+        false,
+    ) {
         Ok(Value::Array(body)) => body,
         _ => PhpArray::new(),
     }
@@ -47,7 +51,8 @@ pub fn json_body(options: &PhpArray) -> PhpArray {
 #[must_use]
 pub fn array(json: &str) -> Value {
     #[expect(clippy::expect_used, reason = "test helper: bad JSON is a test bug")]
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).expect("JSON")
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
+        .expect("JSON")
 }
 
 /// `isset($value[$key])` or a `null` element: `array_key_exists()`.

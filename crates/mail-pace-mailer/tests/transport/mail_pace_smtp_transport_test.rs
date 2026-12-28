@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mail-pace-mailer Tests/Transport/MailPaceSmtpTransportTest.php
 
-use symfony_mail_pace_mailer::transport::MailPaceSmtpTransport;
+use php2rs_rustfony_mail_pace_mailer::transport::MailPaceSmtpTransport;
 use symfony_mailer::header::TagHeader;
 use symfony_mime::Email;
 

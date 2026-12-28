@@ -20,8 +20,8 @@ use std::mem;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};
@@ -158,7 +158,7 @@ impl Core {
 
     /// `$this->info['http_code']`.
     pub fn http_code(&self) -> i64 {
-        php_value::numeric::int_cast(&self.info("http_code"))
+        php2rs_compatibility_tools::value::numeric::int_cast(&self.info("http_code"))
     }
 }
 
@@ -311,7 +311,7 @@ pub trait TransportResponse: Send + Sync + Sized + 'static {
 
     /// `getInfo('total_time')`.
     fn total_time(&self) -> f64 {
-        php_value::numeric::float_cast(&self.lock().info("total_time"))
+        php2rs_compatibility_tools::value::numeric::float_cast(&self.lock().info("total_time"))
     }
 
     /// The state, locked: never held while calling back into the loop.
@@ -545,7 +545,9 @@ impl<R: TransportResponse> TransportStream<R> {
     /// for a response that was paused, after its error is pushed when that
     /// time is over.
     fn check_max_duration(multi: &Multi, j: i64, response: &Arc<R>) -> f64 {
-        let max_duration = php_value::numeric::float_cast(&response.lock().info("max_duration"));
+        let max_duration = php2rs_compatibility_tools::value::numeric::float_cast(
+            &response.lock().info("max_duration"),
+        );
         if 0.0 >= max_duration {
             return f64::INFINITY;
         }
@@ -982,7 +984,8 @@ pub fn get_headers<R: TransportResponse>(response: &Arc<R>, throw: bool) -> Resu
 ///
 /// The `RedirectionException`, `ClientException` or `ServerException`.
 pub fn check_status_code<R: CommonResponse>(response: &Arc<R>) -> Result<()> {
-    let code = php_value::numeric::int_cast(&response.info_value("http_code"));
+    let code =
+        php2rs_compatibility_tools::value::numeric::int_cast(&response.info_value("http_code"));
     if 300 > code {
         return Ok(());
     }
@@ -1087,7 +1090,11 @@ pub fn to_array<R: CommonResponse>(response: &Arc<R>, throw: bool) -> Result<Php
 
     let url = response.info_value("url");
     let url = url.to_php_string().unwrap_or_default();
-    let decoded = match php_value::json::decode_assoc(content.as_bytes(), 512, true) {
+    let decoded = match php2rs_compatibility_tools::value::json::decode_assoc(
+        content.as_bytes(),
+        512,
+        true,
+    ) {
         Ok(decoded) => decoded,
         Err(e) => {
             let message = [e.message().as_bytes(), b" for \"", url.as_bytes(), b"\"."].concat();

@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/TaggedClassMapArgumentTest.php Tests/Attribute/AutowireClassMapTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Value, php_array};
-use symfony_dependency_injection::argument::TaggedClassMapArgument;
-use symfony_dependency_injection::attribute::autowire_class_map::{Arguments, new};
-use symfony_dependency_injection::attribute::property;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::TaggedClassMapArgument;
+use php2rs_rustfony_dependency_injection::attribute::autowire_class_map::{Arguments, new};
+use php2rs_rustfony_dependency_injection::attribute::property;
 
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|&item| item.to_owned()).collect()

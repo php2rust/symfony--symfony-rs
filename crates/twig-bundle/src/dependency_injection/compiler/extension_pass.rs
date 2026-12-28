@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/twig-bundle DependencyInjection/Compiler/ExtensionPass.php
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{Alias, ContainerBuilder, Definition, Error, ErrorKind, Result};
@@ -81,7 +81,9 @@ impl CompilerPassInterface for ExtensionPass {
             )
         })?;
         let file = form_extension.file.clone().unwrap_or_default();
-        let dir = php_value::path::dirname(&php_value::path::dirname(file.as_bytes()));
+        let dir = php2rs_compatibility_tools::value::path::dirname(
+            &php2rs_compatibility_tools::value::path::dirname(file.as_bytes()),
+        );
         let view_dir = format!("{}/Resources/views", String::from_utf8_lossy(&dir));
 
         let template_iterator = container.get_definition("twig.template_iterator")?;

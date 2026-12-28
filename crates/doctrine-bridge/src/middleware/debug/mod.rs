@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 pub use connection::Connection;
 pub use debug_data_holder::DebugDataHolder;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use php2rust_doctrine_dbal::driver::api::ExceptionConverter;
 use php2rust_doctrine_dbal::driver::middleware::{
     AbstractDriverMiddleware, Middleware as MiddlewareInterface,

@@ -109,10 +109,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::path::from_path;
-use php_value::url::rawurlencode;
-use php_value::vars::{self, Duplicate};
-use php_value::{Key, PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::vars::{self, Duplicate};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
 
 use crate::cookies::Cookies;
 use crate::multipart::{self, FilePart};

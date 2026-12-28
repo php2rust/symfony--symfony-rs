@@ -2,16 +2,16 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::reflection::ClassInfo;
-use php_value::{Object, PhpArray, Value};
-use rstest::rstest;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_object_mapper::metadata::{
     ReflectionClassMetadataFactory, ReflectionObjectMapperMetadataFactory,
     ReflectionPropertyMetadataFactory,
 };
-use symfony_object_mapper::object_mapper::{Config, PropertyAccessor as SharedAccessor};
-use symfony_object_mapper::{ObjectMapper, Target};
+use php2rs_rustfony_object_mapper::object_mapper::{Config, PropertyAccessor as SharedAccessor};
+use php2rs_rustfony_object_mapper::{ObjectMapper, Target};
+use rstest::rstest;
 use symfony_property_access::property_accessor::{
     MAGIC_GET, MAGIC_SET, PropertyAccessorInterface, THROW_ON_INVALID_PROPERTY_PATH,
 };

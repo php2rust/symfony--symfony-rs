@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http Util/TargetPathTrait.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::exception::Result;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 

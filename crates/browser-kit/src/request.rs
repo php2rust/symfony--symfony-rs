@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit Request.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// `Request`: what a browser sends, before a client turns it into its own
 /// request type.
@@ -115,7 +115,7 @@ impl Request {
             "content",
             self.content.clone().map_or(Value::Null, Value::String),
         );
-        php_value::serialize::serialize(&Value::Array(fields))
+        php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(fields))
     }
 }
 
@@ -126,7 +126,9 @@ fn strings(mut parameters: PhpArray) -> PhpArray {
         if let Some(value) = parameters.get_mut(&key) {
             *value = match std::mem::take(value) {
                 Value::Array(nested) => Value::Array(strings(nested)),
-                other => Value::String(php_value::ops::to_string(&other).unwrap_or_default()),
+                other => Value::String(
+                    php2rs_compatibility_tools::value::ops::to_string(&other).unwrap_or_default(),
+                ),
             };
         }
     }

@@ -2,7 +2,7 @@
 
 Port of [symfony/amazon-sns-notifier](https://github.com/symfony/amazon-sns-notifier)
 (pin in `parity/packages.tsv`): the Amazon SNS transport of
-`symfony-notifier`. The SNS client is the Rust port of async-aws/sns
+`php2rs-rustfony-notifier`. The SNS client is the Rust port of async-aws/sns
 ([php2rust/async-aws--aws-rs](https://github.com/php2rust/async-aws--aws-rs)).
 
 ```text

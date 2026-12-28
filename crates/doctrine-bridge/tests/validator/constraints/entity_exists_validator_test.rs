@@ -11,8 +11,11 @@
 use std::cell::RefCell;
 use std::sync::{Arc, Once};
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::validator::constraints::{
+    EntityExists, EntityExistsOptions, EntityExistsValidator,
+};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::entity_repository::{EntityRepository, register_repository_method};
@@ -20,9 +23,6 @@ use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::validator::constraints::{
-    EntityExists, EntityExistsOptions, EntityExistsValidator,
-};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;

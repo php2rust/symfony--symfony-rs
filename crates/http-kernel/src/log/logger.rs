@@ -22,9 +22,9 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 
@@ -405,7 +405,7 @@ fn replacement(value: &ContextValue) -> String {
             {
                 return string.to_string_lossy().into_owned();
             }
-            if let Some(date) = php_date::object::date_of(value) {
+            if let Some(date) = php2rs_compatibility_tools::date::object::date_of(value) {
                 return date.format(RFC3339);
             }
             match value {

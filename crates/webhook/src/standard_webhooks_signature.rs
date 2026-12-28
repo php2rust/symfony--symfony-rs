@@ -8,7 +8,7 @@ use base64::Engine as _;
 use base64::alphabet::STANDARD as ALPHABET;
 use base64::engine::general_purpose::STANDARD;
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_clock::SharedClock;
 
 use crate::hash::hash_hmac_binary;
@@ -55,5 +55,7 @@ fn key(secret: &str) -> Vec<u8> {
 
 /// `$clock?->now()->getTimestamp() ?? time()`.
 pub(crate) fn timestamp(clock: Option<&SharedClock>) -> i64 {
-    clock.map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp())
+    clock.map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+        clock.now().get_timestamp()
+    })
 }

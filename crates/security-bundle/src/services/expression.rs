@@ -11,8 +11,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::service_object::ServiceObject as PlainObject;

@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_fake_chat_notifier::FakeChatEmailTransport;
 use rstest::rstest;
-use symfony_fake_chat_notifier::FakeChatEmailTransport;
 use symfony_mime::email::Email;
 use symfony_mime::header::{Header, HeaderBody};
 use symfony_mime::message::AnyMessage;

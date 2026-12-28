@@ -12,8 +12,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterServiceSubscribersPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use symfony_service_contracts::attribute::subscribed_service::SUBSCRIBED_SERVICE;
 pub use symfony_service_contracts::service_subscriber_interface::SERVICE_SUBSCRIBER_INTERFACE;
 

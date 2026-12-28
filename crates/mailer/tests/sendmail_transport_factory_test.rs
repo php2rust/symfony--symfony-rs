@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
-use psr_log::NullLogger;
-use rstest::rstest;
-use symfony_mailer::transport::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_mailer::transport::{
     AbstractTransportFactory, Dsn, SendmailTransport, SendmailTransportFactory,
     TransportFactoryInterface,
 };
+use psr_log::NullLogger;
+use rstest::rstest;
 
 /// `getFactory()`.
 fn get_factory() -> SendmailTransportFactory {

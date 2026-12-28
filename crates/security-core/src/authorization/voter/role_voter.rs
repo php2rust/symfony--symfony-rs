@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-core Authorization/Voter/RoleVoter.php Authorization/Voter/RoleHierarchyVoter.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,

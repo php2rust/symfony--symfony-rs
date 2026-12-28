@@ -11,8 +11,8 @@
 //!
 //! Upstream: symfony/expression-language Node/GetAttrNode.php
 
-use php_value::object::{ArrayObject, Closure};
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::{ArrayObject, Closure};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use super::{ArrayNode, Flag, Node};
 use crate::compiler::Compiler;

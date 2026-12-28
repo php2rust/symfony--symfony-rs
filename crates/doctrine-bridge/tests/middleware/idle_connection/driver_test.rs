@@ -6,7 +6,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_doctrine_bridge::middleware::idle_connection::{ConnectionExpiries, Driver};
 use php2rust_doctrine_dbal::driver::api::ExceptionConverter;
 use php2rust_doctrine_dbal::driver::{
     BoxFuture, Connection as ConnectionInterface, Driver as DriverInterface, PlatformBox,
@@ -15,7 +16,6 @@ use php2rust_doctrine_dbal::driver::{
 use php2rust_doctrine_dbal::{Exception, ServerVersionProvider};
 use php2rust_doctrine_orm::run_now::run_now;
 use rstest::rstest;
-use symfony_doctrine_bridge::middleware::idle_connection::{ConnectionExpiries, Driver};
 
 /// `$this->createMock(DriverInterface::class)` whose `connect()` returns
 /// a connection stub.

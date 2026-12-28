@@ -4,6 +4,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_microsoft_graph_mailer::TokenManager;
+use php2rs_rustfony_microsoft_graph_mailer::transport::{
+    MicrosoftGraphApiTransport, MicrosoftGraphTransportFactory,
+};
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
@@ -11,10 +15,6 @@ use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
 };
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
-use symfony_microsoft_graph_mailer::TokenManager;
-use symfony_microsoft_graph_mailer::transport::{
-    MicrosoftGraphApiTransport, MicrosoftGraphTransportFactory,
-};
 
 /// `self::TENANT`.
 const TENANT: &str = "t3nant";

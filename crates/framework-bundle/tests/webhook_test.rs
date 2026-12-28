@@ -8,13 +8,13 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/WebhookTest.php
 #![allow(non_snake_case)]
 
-use php_value::{PhpArray, php_array};
-use symfony_clock::test::ClockSensitiveTrait;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
-use symfony_framework_bundle::test::web_test_assertions::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
+use php2rs_rustfony_framework_bundle::test::web_test_assertions::{
     assert_response_redirects, assert_response_status_code_same,
 };
-use symfony_framework_bundle::test::web_test_case::SharedClient;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
+use symfony_clock::test::ClockSensitiveTrait;
 use symfony_remote_event::messenger::ConsumeRemoteEventMessage;
 
 use super::functional_app::{Case, with_test_case};
@@ -84,7 +84,10 @@ fn testIncomingWebhooksAreSignedAsTheirRoutingEntryExpects() {
 fn testIncomingWebhooksSignedWithAnotherSecretAreRejected() {
     with_webhook("testIncomingAreRejected", |case| {
         let client = client_of(case, "Webhook");
-        let secret = format!("whsec_{}", php_value::base64::encode(b"not the secret"));
+        let secret = format!(
+            "whsec_{}",
+            php2rs_compatibility_tools::value::base64::encode(b"not the secret")
+        );
         send(&client, php_array!["amount" => 42], Some(&secret)).expect("sendWebhook");
 
         assert_status(406);

@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/IntlTimeZoneToStringTransformerTest.php
 
-use php_intl::IntlTimeZone;
-use php_value::{PhpArray, Value};
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::IntlTimeZoneToStringTransformer;
-use symfony_form::intl_time_zone::intl_time_zone_value;
+use php2rs_compatibility_tools::intl::IntlTimeZone;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::IntlTimeZoneToStringTransformer;
+use php2rs_rustfony_form::intl_time_zone::intl_time_zone_value;
 
 use crate::common::{assert_equals, assert_exception};
 

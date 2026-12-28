@@ -13,10 +13,10 @@
 //!
 //! Upstream: none
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_FLAG_IPV4, FILTER_FLAG_IPV6, FILTER_FLAG_NO_PRIV_RANGE, FILTER_FLAG_NO_RES_RANGE,
 };
-use php_value::net;
+use php2rs_compatibility_tools::value::net;
 
 /// IPv4 ranges of `FILTER_FLAG_NO_PRIV_RANGE`, as (address, prefix bits).
 const PRIVATE_V4: [([u8; 4], u32); 3] = [

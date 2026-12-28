@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_amazon_sqs_messenger::transport::AmazonSqsTransportFactory;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_amazon_sqs_messenger::transport::AmazonSqsTransportFactory;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
 use symfony_messenger::Envelope;
 use symfony_messenger::transport::TransportFactoryInterface;

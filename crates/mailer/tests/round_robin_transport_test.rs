@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use psr_log::{ContextValue, LogLevel};
 use symfony_clock::Seconds;
 use symfony_clock::test::ClockSensitiveTrait;
-use symfony_mailer::SharedMessage;
-use symfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use symfony_mime::Message;
 use symfony_mime::header::{HeaderBody, Headers};
 use symfony_mime::raw_message::RawMessage;
@@ -195,7 +195,7 @@ fn testLoggerReceivesExceptions() {
         panic!("the context holds the exception");
     };
     let exception = exception
-        .downcast_ref::<symfony_mailer::Error>()
+        .downcast_ref::<php2rs_rustfony_mailer::Error>()
         .expect("the mailer exception");
     assert!(exception.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
     assert_eq!("", exception.message());
@@ -203,10 +203,10 @@ fn testLoggerReceivesExceptions() {
 
 #[test]
 fn testFailureDebugInformation() {
-    let mut e1 = symfony_mailer::Error::transport("");
+    let mut e1 = php2rs_rustfony_mailer::Error::transport("");
     e1.append_debug("Debug message 1");
     let t1 = MockTransport::with("t1", vec![Behavior::Throw(e1)]);
-    let mut e2 = symfony_mailer::Error::transport("");
+    let mut e2 = php2rs_rustfony_mailer::Error::transport("");
     e2.append_debug("Debug message 2");
     let t2 = MockTransport::with("t2", vec![Behavior::Throw(e2)]);
     let t =

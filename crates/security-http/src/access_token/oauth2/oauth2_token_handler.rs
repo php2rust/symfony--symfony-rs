@@ -12,9 +12,11 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use sha2::Digest as _;
 use symfony_clock::PsrClockInterface;
@@ -116,7 +118,8 @@ fn claim(claims: &PhpArray, name: &str) -> Value {
 /// `metadataUrl($issuer)`: the well-known path is inserted between the host
 /// and the path of the issuer (RFC 8414 §3).
 fn metadata_url(issuer: &str) -> Result<String, Error> {
-    let parts = php_value::url::parse_url(issuer.trim_end_matches('/').as_bytes());
+    let parts =
+        php2rs_compatibility_tools::value::url::parse_url(issuer.trim_end_matches('/').as_bytes());
     let text = |part: &[u8]| String::from_utf8_lossy(part).into_owned();
     if let Some(parts) = parts
         && let (Some(scheme), Some(host)) = (&parts.scheme, &parts.host)
@@ -307,7 +310,10 @@ impl Oauth2TokenHandler {
 
                 let mut ttl = cache.ttl;
                 if let Some(exp) = claims.get(&Key::from("exp")).filter(|exp| is_numeric(exp)) {
-                    ttl = ttl.min(php_value::ops::to_int(exp).saturating_sub(self.now()));
+                    ttl = ttl.min(
+                        php2rs_compatibility_tools::value::ops::to_int(exp)
+                            .saturating_sub(self.now()),
+                    );
                 }
 
                 *save = ttl > 0 && claim(&claims, "active") == Value::Bool(true);
@@ -502,7 +508,8 @@ impl Oauth2TokenHandler {
         let payload = jws
             .get_payload()
             .map_or_default(|payload| payload.as_bytes().to_vec());
-        let payload = php_value::json::decode_assoc(&payload, 512, false).map_err(|e| {
+        let payload = php2rs_compatibility_tools::value::json::decode_assoc(&payload, 512, false)
+            .map_err(|e| {
             bad_credentials("The payload of the introspection response is not valid JSON.")
                 .with_previous(Error::php("JsonException", e.to_string()))
         })?;
@@ -622,14 +629,14 @@ fn read_timestamp(claims: &PhpArray, name: &str) -> Result<Option<i64>, Error> {
     if value.is_null() {
         return Ok(None);
     }
-    let seconds = php_value::ops::to_float(&value);
+    let seconds = php2rs_compatibility_tools::value::ops::to_float(&value);
     if !is_numeric(&value) || !seconds.is_finite() || seconds.abs() >= i64::MAX as f64 {
         return Err(bad_credentials(format!(
             "The \"{name}\" claim reported by the authorization server is not a timestamp."
         )));
     }
 
-    Ok(Some(php_value::ops::to_int(&value)))
+    Ok(Some(php2rs_compatibility_tools::value::ops::to_int(&value)))
 }
 
 /// `readIdentifier($claims, $claim)`: a string that is not empty, or an
@@ -649,10 +656,10 @@ fn read_identifier(claims: &PhpArray, name: &str) -> Option<String> {
     reason = "the fraction is below one second, and PHP refuses no date of this range"
 )]
 fn date_of(timestamp: &Value) -> DateTimeImmutable {
-    let float = php_value::ops::to_float(timestamp);
+    let float = php2rs_compatibility_tools::value::ops::to_float(timestamp);
     if float.fract() == 0.0 {
         return DateTimeImmutable::from_timestamp(
-            php_value::ops::to_int(timestamp),
+            php2rs_compatibility_tools::value::ops::to_int(timestamp),
             0,
             TimeZone::Offset(0),
         );

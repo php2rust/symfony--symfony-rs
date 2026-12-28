@@ -10,13 +10,13 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use psr_cache::{CacheItemInterface, Throwable, Ttl};
-use symfony_cache::messenger::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::messenger::{
     CallbackObject, EarlyExpirationBus, EarlyExpirationDispatcher, EarlyExpirationEnvelope,
     EarlyExpirationHandler, EarlyExpirationMessage, EarlyExpirationResult,
 };
-use symfony_cache::{CacheItem, CallbackWrapper, ChainAdapter, FilesystemAdapter};
+use php2rs_rustfony_cache::{CacheItem, CallbackWrapper, ChainAdapter, FilesystemAdapter};
+use psr_cache::{CacheItemInterface, Throwable, Ttl};
 use symfony_cache_contracts::CacheInterface;
 use symfony_dependency_injection::{Container, ReverseContainer, ServiceLocator};
 
@@ -39,7 +39,7 @@ impl Computation {
             Arc::new(move |item: &mut CacheItem, save: &mut bool| {
                 item.expires_after(Some(Ttl::Seconds(3600)));
                 // Ensure a non-zero computation time for probabilistic early expiration.
-                php_value::clock::usleep(1000);
+                php2rs_compatibility_tools::value::clock::usleep(1000);
                 *save = saves.load(Ordering::SeqCst);
                 values[counter.fetch_add(1, Ordering::SeqCst)].clone()
             }),

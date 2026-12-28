@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/messenger Attribute/AsMessageHandler.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::AttributeMetadata;
 
 /// `#[AsMessageHandler(bus, fromTransport, handles, method, priority,
@@ -77,7 +77,8 @@ impl AsMessageHandler {
                 Some("handles") => handler.handles = string(),
                 Some("method") => handler.method = string(),
                 Some("priority") => {
-                    handler.priority = (!value.is_null()).then(|| php_value::ops::to_int(value));
+                    handler.priority = (!value.is_null())
+                        .then(|| php2rs_compatibility_tools::value::ops::to_int(value));
                 }
                 Some("sign") => handler.sign = value.is_truthy(),
                 Some("transport") => handler.transport = string(),

@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Input/KeyTest.php
 
+use php2rs_rustfony_tui::input::key;
 use rstest::rstest;
-use symfony_tui::input::key;
 
 #[rstest]
 #[case("Esc", key::ESCAPE)]

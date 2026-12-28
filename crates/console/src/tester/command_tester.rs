@@ -12,7 +12,6 @@
 //!
 //! Upstream: symfony/console Tester/CommandTester.php Tester/TesterTrait.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, stream};
 
 use crate::application::SharedCommand;
@@ -116,7 +115,9 @@ impl CommandTester {
     /// `createStream($inputs)`: each input followed by `PHP_EOL`, unless
     /// it ends with `"\x4"`.
     pub(crate) fn create_stream(inputs: &[String]) -> Result<InputStream> {
-        let error = |e: php_value::dateparse::Unsupported| ConsoleError::Runtime(e.to_string());
+        let error = |e: php2rs_compatibility_tools::value::dateparse::Unsupported| {
+            ConsoleError::Runtime(e.to_string())
+        };
         let stream = stream::fopen(b"php://memory", b"r+")
             .map_err(error)?
             .ok_or_else(|| ConsoleError::Runtime("fopen(php://memory) failed".to_owned()))?;

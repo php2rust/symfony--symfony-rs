@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::clock::time;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
     self, AbstractSessionHandler, Backend,
 };
@@ -102,7 +102,7 @@ impl MemcachedSessionHandler {
             memcached,
             ttl: option(options, "expiretime")
                 .or_else(|| option(options, "ttl"))
-                .map(|ttl| Ttl::Seconds(php_value::numeric::int_cast(ttl))),
+                .map(|ttl| Ttl::Seconds(php2rs_compatibility_tools::value::numeric::int_cast(ttl))),
             prefix: option(options, "prefix").map_or_else(
                 || b"sf2s".to_vec(),
                 |prefix| {

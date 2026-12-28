@@ -2,7 +2,7 @@
 
 Port of [symfony/pushover-notifier](https://github.com/symfony/pushover-notifier)
 (pin in `parity/packages.tsv`): the [Pushover](https://pushover.net) push
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 pushover://USER_KEY:APP_TOKEN@default

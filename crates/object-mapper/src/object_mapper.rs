@@ -14,12 +14,12 @@ use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::args::{self, Parameter};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, Hooks, MethodInfo, ParameterKind, PropertyInfo, Visibility, engine,
 };
-use php_value::value::same_object;
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::value::same_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use psr_container::ContainerInterface;
 #[cfg(feature = "property-access")]
 use symfony_property_access::{PathArg, PropertyAccessorInterface};
@@ -1468,7 +1468,7 @@ fn property_exists(object: &Object, name: &str) -> bool {
         Some(store) => store.contains(name),
         None => object
             .properties()
-            .contains_key(&php_value::Key::from(name)),
+            .contains_key(&php2rs_compatibility_tools::value::Key::from(name)),
     }
 }
 
@@ -1507,7 +1507,7 @@ fn construct(
         && let Some(index) = arguments.iter().position(|(n, _)| n == variadic)
     {
         let (_, values) = arguments.remove(index);
-        let class = php_value::reflection::display_class_name(class);
+        let class = php2rs_compatibility_tools::value::reflection::display_class_name(class);
         let Value::Array(values) = values else {
             return Err(Error::mapping(format!(
                 "The variadic parameter \"${variadic}\" of \"{class}::__construct()\" expects an array, \"{}\" given.",
@@ -1565,7 +1565,7 @@ fn construct(
     }
     let label = format!(
         "{}::__construct",
-        php_value::reflection::display_class_name(&constructor.class)
+        php2rs_compatibility_tools::value::reflection::display_class_name(&constructor.class)
     );
     let arguments = args::bind(&label, &parameters, &named)?;
     engine::call(target, "__construct", &arguments)?;

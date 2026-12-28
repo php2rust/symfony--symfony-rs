@@ -2,9 +2,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::url::parse_url;
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_smsense_notifier::SmsenseTransport;
 use rstest::rstest;
 use symfony_notifier::message::{SharedMessage, SmsMessage};
 use symfony_notifier::test::http::{
@@ -13,7 +14,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::{assert_same_array, transport_test_case as test_case};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_smsense_notifier::SmsenseTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmsenseTransport {
     SmsenseTransport::new(

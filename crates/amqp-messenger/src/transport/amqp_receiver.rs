@@ -7,7 +7,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
@@ -161,7 +161,7 @@ impl AmqpReceiver {
                 .without_all(TransportMessageIdStamp::CLASS)
                 .with(stamps)),
             Err(e) if e.is_a(MESSAGE_DECODING_FAILED_EXCEPTION) => {
-                let code = php_value::ops::to_int(&e.code());
+                let code = php2rs_compatibility_tools::value::ops::to_int(&e.code());
                 let message: PhpString = e.message();
                 let exception =
                     MessengerException::new(ExceptionClass::MessageDecodingFailed(data), message)

@@ -1,7 +1,7 @@
 //! Upstream: symfony/message-media-notifier Tests/MessageMediaTransportFactoryTest.php
 
+use php2rs_rustfony_message_media_notifier::MessageMediaTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_message_media_notifier::MessageMediaTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

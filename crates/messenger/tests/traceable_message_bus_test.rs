@@ -2,11 +2,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, Value};
-use symfony_messenger::exception::{Result, thrown};
-use symfony_messenger::stamp::{DelayStamp, HandledStamp, Stamp};
-use symfony_messenger::traceable_message_bus::{Caller, DispatchedMessage};
-use symfony_messenger::{
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::stamp::{DelayStamp, HandledStamp, Stamp};
+use php2rs_rustfony_messenger::traceable_message_bus::{Caller, DispatchedMessage};
+use php2rs_rustfony_messenger::{
     BatchDispatcher, Envelope, HandleTrait, MessageBus, MessageBusInterface, TraceableMessageBus,
 };
 
@@ -178,7 +178,7 @@ fn testItCollectsStampsAddedDuringDispatch() {
 }
 
 /// `createMock(MessageBusInterface::class)` that throws.
-fn throwing_bus(exception: &symfony_messenger::exception::Throwable) -> Arc<MockBus> {
+fn throwing_bus(exception: &php2rs_rustfony_messenger::exception::Throwable) -> Arc<MockBus> {
     let exception = Arc::clone(exception);
     Arc::new(MockBus {
         calls: Mutex::default(),

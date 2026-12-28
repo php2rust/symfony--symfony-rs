@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Thrown};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown};
 use symfony_event_dispatcher_contracts::Throwable;
 
 use crate::transition_blocker_list::TransitionBlockerList;

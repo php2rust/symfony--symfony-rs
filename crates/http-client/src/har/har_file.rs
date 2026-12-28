@@ -11,11 +11,11 @@
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
-use php_date::DateTimeZone;
-use php_value::json::{
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::value::json::{
     self, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::{Key, PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
 use symfony_clock::Clock;
 
 use crate::contracts::Response;
@@ -77,12 +77,12 @@ fn json_exception(message: &str, code: i64) -> Exception {
 
 /// The path of a file, or an exception for one the system cannot name.
 fn file_path(path: &[u8]) -> Result<PathBuf> {
-    php_value::path::to_path(path)
+    php2rs_compatibility_tools::value::path::to_path(path)
         .ok_or_else(|| runtime(about("Unable to write the \"", path, "\" file.")))
 }
 
 fn is_file(path: &[u8]) -> bool {
-    php_value::path::to_path(path).is_some_and(|path| path.is_file())
+    php2rs_compatibility_tools::value::path::to_path(path).is_some_and(|path| path.is_file())
 }
 
 /// `dirname($path)`.
@@ -119,7 +119,9 @@ impl HarFile {
     /// An `\InvalidArgumentException` when the file does not exist, a
     /// `\JsonException` when it does not contain valid JSON.
     pub fn from_file(path: &[u8]) -> Result<Self> {
-        let Some(file) = php_value::path::to_path(path).filter(|file| file.is_file()) else {
+        let Some(file) =
+            php2rs_compatibility_tools::value::path::to_path(path).filter(|file| file.is_file())
+        else {
             return Err(Exception::other(
                 "InvalidArgumentException",
                 about("Invalid file path provided: \"", path, "\"."),
@@ -189,7 +191,10 @@ impl HarFile {
             }
 
             let previous = if previous_path.is_file() {
-                Self::from_file(&php_value::path::from_path(&previous_path))?.entry(position)
+                Self::from_file(&php2rs_compatibility_tools::value::path::from_path(
+                    &previous_path,
+                ))?
+                .entry(position)
             } else {
                 None
             };
@@ -507,7 +512,7 @@ fn lock<T>(path: &[u8], callback: impl FnOnce() -> Result<T>) -> Result<T> {
     if !dir.is_dir() && fs::create_dir_all(dir).is_err() && !dir.is_dir() {
         return Err(runtime(about(
             "Unable to create the \"",
-            &php_value::path::from_path(dir),
+            &php2rs_compatibility_tools::value::path::from_path(dir),
             "\" directory.",
         )));
     }

@@ -4,7 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_twitter_notifier::{TwitterOptions, TwitterTransport};
 use rstest::rstest;
 use symfony_mime::part::File;
 use symfony_notifier::message::{ChatMessage, SharedMessage};
@@ -13,7 +14,6 @@ use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, get, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_twitter_notifier::{TwitterOptions, TwitterTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> TwitterTransport {
     TwitterTransport::new(
@@ -85,7 +85,11 @@ impl FixtureGif {
             std::env::temp_dir().join(format!("twitter-notifier-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fixtures.gif");
-        std::fs::write(&path, php_value::base64::decode(FIXTURE_GIF.as_bytes())).unwrap();
+        std::fs::write(
+            &path,
+            php2rs_compatibility_tools::value::base64::decode(FIXTURE_GIF.as_bytes()),
+        )
+        .unwrap();
         Self(path)
     }
 

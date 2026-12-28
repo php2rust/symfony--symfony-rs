@@ -10,8 +10,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::value::Thrown;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_cache::ProxyAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
@@ -432,8 +432,11 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
     });
     add_static(registry, JWK_CLASS, "createFromJson", |arguments| {
         let json = string(arguments, 0, "json").unwrap_or_default();
-        let data = php_value::json::decode_assoc(json.as_bytes(), 512, false)
-            .map_err(|e| Error::new(ErrorKind::Other("JsonException".to_owned()), e.to_string()))?;
+        let data =
+            php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
+                .map_err(|e| {
+                    Error::new(ErrorKind::Other("JsonException".to_owned()), e.to_string())
+                })?;
         let Value::Array(data) = data else {
             return Err(Error::new(
                 ErrorKind::Other("InvalidArgumentException".to_owned()),
@@ -487,7 +490,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
                 claim: string(arguments, 4, "claim").unwrap_or_else(|| "sub".to_owned()),
                 logger: logger(&argument(arguments, 5, "logger")),
                 clock,
-                allowed_time_drift: php_value::ops::to_int(&argument(
+                allowed_time_drift: php2rs_compatibility_tools::value::ops::to_int(&argument(
                     arguments,
                     7,
                     "allowedTimeDrift",

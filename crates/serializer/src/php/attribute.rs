@@ -12,10 +12,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::args::{self, Parameter};
-use php_value::reflection::Type;
-use php_value::reflection::types::{self, Scope};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 /// An attribute: `ReflectionAttribute`.
 #[derive(Debug, Clone, PartialEq)]

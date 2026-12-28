@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/json-schema Tests/DialectTest.php
 
-use php_value::php_array;
-use symfony_json_schema::{Dialect, NullSyntax};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_json_schema::{Dialect, NullSyntax};
 
 use crate::support::assert_same;
 

@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_translation::dependency_injection::{
+    DataCollectorTranslatorPass, TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE,
+};
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_translation::dependency_injection::{
-    DataCollectorTranslatorPass, TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE,
-};
 
 const TRANSLATOR: &str = "Symfony\\Component\\Translation\\Translator";
 const TRANSLATOR_WITHOUT_TRANSLATOR_BAG: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\DependencyInjection\\Compiler\\TranslatorWithoutTranslatorBag";

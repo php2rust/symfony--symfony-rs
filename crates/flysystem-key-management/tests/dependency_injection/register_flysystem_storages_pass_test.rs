@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/flysystem-key-management Tests/DependencyInjection/RegisterFlysystemStoragesPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_flysystem_key_management::dependency_injection::RegisterFlysystemStoragesPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_flysystem_key_management::dependency_injection::RegisterFlysystemStoragesPass;
 
 const TAG: &str = "key_management.flysystem";
 

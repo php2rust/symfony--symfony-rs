@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::data_key::{DataKey, DataKeyHandle};
 use crate::exception::Result;

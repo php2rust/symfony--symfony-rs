@@ -1,14 +1,14 @@
 //! RawMessageTest.php at symfony/mime v8.2.2. `provideMessages()` is
 //! [`messages`]: an `ArrayObject` and an array are lists of chunks, a
 //! generator an iterator. testSerialization uses
-//! `symfony_mime::serialization`.
+//! `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/RawMessageTest.php
 
-use symfony_mime::AnyMessage;
-use symfony_mime::raw_message::RawMessage;
-use symfony_mime::serialization::{serialize_message, unserialize_message};
-use symfony_mime::stream::Stream;
+use php2rs_rustfony_mime::AnyMessage;
+use php2rs_rustfony_mime::raw_message::RawMessage;
+use php2rs_rustfony_mime::serialization::{serialize_message, unserialize_message};
+use php2rs_rustfony_mime::stream::Stream;
 
 /// `provideMessages()`: the message, and whether it can be read again.
 fn messages() -> Vec<(&'static str, RawMessage, bool)> {

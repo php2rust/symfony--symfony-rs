@@ -4,7 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_object_mapper::bundle::ObjectMapperBundle;
+use php2rs_rustfony_object_mapper::dependency_injection::factory_services::{
+    CACHE_PROPERTY_METADATA_FACTORY, SHARED_CLASS_METADATA_FACTORY,
+    SHARED_PROPERTY_METADATA_FACTORY, SHARED_PROPERTY_NAME_COLLECTION_FACTORY, property_factory_of,
+};
+use php2rs_rustfony_object_mapper::dependency_injection::services;
+use php2rs_rustfony_object_mapper::metadata::PropertyReadability;
+use php2rs_rustfony_object_mapper::object_mapper_interface::{self, Target, mapper_of};
+use php2rs_rustfony_object_mapper::transform::map_collection;
+use php2rs_rustfony_object_mapper::{object_mapper, transform_callable_interface};
 use symfony_bundle_test::{TestKernel, get, public_aliases, registry, try_get};
 use symfony_cache::ArrayAdapter;
 use symfony_dependency_injection::class_metadata::{
@@ -17,16 +27,6 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::kernel::{AbstractKernel, BundleInterface as _};
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
 use symfony_dependency_injection::{ContainerBuilder, Parameter};
-use symfony_object_mapper::bundle::ObjectMapperBundle;
-use symfony_object_mapper::dependency_injection::factory_services::{
-    CACHE_PROPERTY_METADATA_FACTORY, SHARED_CLASS_METADATA_FACTORY,
-    SHARED_PROPERTY_METADATA_FACTORY, SHARED_PROPERTY_NAME_COLLECTION_FACTORY, property_factory_of,
-};
-use symfony_object_mapper::dependency_injection::services;
-use symfony_object_mapper::metadata::PropertyReadability;
-use symfony_object_mapper::object_mapper_interface::{self, Target, mapper_of};
-use symfony_object_mapper::transform::map_collection;
-use symfony_object_mapper::{object_mapper, transform_callable_interface};
 use symfony_property_access::dependency_injection::CLASS as PROPERTY_ACCESSOR;
 use symfony_property_access::property_accessor::{
     MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_PROPERTY_PATH,

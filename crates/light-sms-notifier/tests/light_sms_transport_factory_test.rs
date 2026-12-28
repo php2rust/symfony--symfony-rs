@@ -1,7 +1,7 @@
 //! Upstream: symfony/light-sms-notifier Tests/LightSmsTransportFactoryTest.php
 
+use php2rs_rustfony_light_sms_notifier::LightSmsTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_light_sms_notifier::LightSmsTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

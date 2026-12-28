@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformer.php
 
-use php_date::DateTimeImmutable;
-use php_date::object::DateTime;
-use php_value::Value;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -50,7 +50,7 @@ impl DataTransformerInterface for DateTimeImmutableToDateTimeTransformer {
 }
 
 /// The object a value holds.
-fn object(value: &Value) -> Option<&dyn php_value::PhpObject> {
+fn object(value: &Value) -> Option<&dyn php2rs_compatibility_tools::value::PhpObject> {
     match value {
         Value::Object(object) => Some(&**object),
         _ => None,

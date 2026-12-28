@@ -10,16 +10,16 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Thrown, php_array};
-use rstest::{fixture, rstest};
-use symfony_stopwatch::Stopwatch;
-use symfony_workflow::debug::{CallError, CallReturn, TraceableWorkflow};
-use symfony_workflow::marking_store::MarkingStoreInterface;
-use symfony_workflow::metadata::MetadataStoreInterface;
-use symfony_workflow::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, php_array};
+use php2rs_rustfony_workflow::debug::{CallError, CallReturn, TraceableWorkflow};
+use php2rs_rustfony_workflow::marking_store::MarkingStoreInterface;
+use php2rs_rustfony_workflow::metadata::MetadataStoreInterface;
+use php2rs_rustfony_workflow::{
     Definition, Error, Marking, Result, Transition, TransitionBlockerList, Workflow,
     WorkflowInterface,
 };
+use rstest::{fixture, rstest};
+use symfony_stopwatch::Stopwatch;
 
 use crate::fixtures::Subject;
 use crate::workflow_builder::create_simple_workflow_definition;

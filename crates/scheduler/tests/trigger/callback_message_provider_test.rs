@@ -2,9 +2,11 @@
 //!
 //! Upstream: symfony/scheduler Tests/Trigger/CallbackMessageProviderTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_scheduler::generator::MessageContext;
-use symfony_scheduler::trigger::{CallbackMessageProvider, MessageProviderInterface, Messages};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_scheduler::generator::MessageContext;
+use php2rs_rustfony_scheduler::trigger::{
+    CallbackMessageProvider, MessageProviderInterface, Messages,
+};
 
 use crate::support::{StubTrigger, std_class};
 

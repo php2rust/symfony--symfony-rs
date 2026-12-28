@@ -8,12 +8,12 @@
 
 use std::sync::LazyLock;
 
-use php_value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::security::user_provider::EntityFactory;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::ContainerBuilder;
-use symfony_doctrine_bridge::dependency_injection::security::user_provider::EntityFactory;
 use symfony_security_bundle::dependency_injection::security::user_provider::UserProviderFactoryInterface;
 
 static RECORDED: LazyLock<Json> =

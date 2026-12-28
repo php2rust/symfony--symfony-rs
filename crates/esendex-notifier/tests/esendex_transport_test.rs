@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_esendex_notifier::{EsendexOptions, EsendexTransport};
 use rstest::rstest;
-use symfony_esendex_notifier::{EsendexOptions, EsendexTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, json_body, json_encode, mock_client, mock_response, responses_client,

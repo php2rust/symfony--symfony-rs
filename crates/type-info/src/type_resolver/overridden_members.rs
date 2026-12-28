@@ -6,7 +6,9 @@
 //!
 //! Upstream: symfony/type-info TypeResolver/PhpDocAwareReflectionTypeResolver.php
 
-use php_value::reflection::{MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility};
+use php2rs_compatibility_tools::value::reflection::{
+    MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility,
+};
 
 use crate::class_table;
 use crate::reflection::{Function, Subject};

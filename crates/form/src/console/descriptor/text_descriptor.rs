@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/form Console/Descriptor/TextDescriptor.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_console::exception::Result;
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;

@@ -5,7 +5,13 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_semaphore::SemaphoreInterface as _;
+use php2rs_rustfony_semaphore::bundle::SemaphoreBundle;
+use php2rs_rustfony_semaphore::bundle::services::{
+    SEMAPHORE_FACTORY, register_classes, semaphore_factory_of,
+};
+use php2rs_rustfony_semaphore::store::redis_store::RedisStore;
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 use symfony_cache::redis_trait::RedisConnection;
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, argument};
@@ -14,12 +20,6 @@ use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_dependency_injection::loader::configurator::{inline_service, service};
 use symfony_lock::dependency_injection::LOCK_FACTORY;
 use symfony_lock::store::in_memory_store;
-use symfony_semaphore::SemaphoreInterface as _;
-use symfony_semaphore::bundle::SemaphoreBundle;
-use symfony_semaphore::bundle::services::{
-    SEMAPHORE_FACTORY, register_classes, semaphore_factory_of,
-};
-use symfony_semaphore::store::redis_store::RedisStore;
 
 use crate::store::abstract_redis_store_test_case as redis;
 

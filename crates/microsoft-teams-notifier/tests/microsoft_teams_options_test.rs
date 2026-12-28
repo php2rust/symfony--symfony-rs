@@ -1,10 +1,10 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/MicrosoftTeamsOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_microsoft_teams_notifier::MicrosoftTeamsOptions;
+use php2rs_rustfony_microsoft_teams_notifier::action::{ActionInterface, OpenUriAction};
+use php2rs_rustfony_microsoft_teams_notifier::section::{Section, SectionInterface};
 use rstest::rstest;
-use symfony_microsoft_teams_notifier::MicrosoftTeamsOptions;
-use symfony_microsoft_teams_notifier::action::{ActionInterface, OpenUriAction};
-use symfony_microsoft_teams_notifier::section::{Section, SectionInterface};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::Notification;
 

@@ -1,6 +1,6 @@
 //! Upstream: symfony/mailer Tests/Transport/NullTransportTest.php
 
-use symfony_mailer::transport::NullTransport;
+use php2rs_rustfony_mailer::transport::NullTransport;
 
 #[test]
 fn testToString() {

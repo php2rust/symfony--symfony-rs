@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/validator Constraints/Type.php Constraints/TypeValidator.php
 
-use php_value::numeric::is_numeric;
-use php_value::object::is_instance;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::object::is_instance;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

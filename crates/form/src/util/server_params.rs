@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/form Util/ServerParams.php
 
-use php_value::numeric::{Number, int_cast};
-use php_value::{Key, PhpString, Value, ops};
+use php2rs_compatibility_tools::value::numeric::{Number, int_cast};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, ops};
 use symfony_http_foundation::php::with_globals;
 use symfony_http_foundation::request_stack::RequestStack;
 
@@ -127,7 +127,7 @@ impl ServerParams {
             .ini_post_max_size
             .as_ref()
             .map_or(DEFAULT_POST_MAX_SIZE, PhpString::as_bytes);
-        PhpString::from(php_value::string::trim(ini).to_ascii_uppercase())
+        PhpString::from(php2rs_compatibility_tools::value::string::trim(ini).to_ascii_uppercase())
     }
 
     /// `getContentLength()`: the request's `CONTENT_LENGTH` server
@@ -163,7 +163,7 @@ const fn int_to_float(i: i64) -> f64 {
 /// `intval($digits, $base)` for base 8 or 16: the leading digits of that
 /// base (after an optional sign), `0` when there are none.
 fn intval_base(digits: &[u8], base: u32) -> Number {
-    let digits = php_value::string::trim(digits);
+    let digits = php2rs_compatibility_tools::value::string::trim(digits);
     let (negative, digits) = match digits.first() {
         Some(b'-') => (true, &digits[1..]),
         Some(b'+') => (false, &digits[1..]),

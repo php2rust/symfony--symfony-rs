@@ -4,8 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::{Classes, serialize};
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    AuthenticationMethodBadge, BadgeInterface, UserBadge,
+};
+use php2rs_rustfony_security_http::event::LoginSuccessEvent;
+use php2rs_rustfony_security_http::event_listener::AuthenticationProofsListener;
 use rstest::rstest;
 use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -20,13 +27,6 @@ use symfony_security_core::authentication::token::{
     RememberMeToken, TokenRef, UsernamePasswordToken,
 };
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    AuthenticationMethodBadge, BadgeInterface, UserBadge,
-};
-use symfony_security_http::event::LoginSuccessEvent;
-use symfony_security_http::event_listener::AuthenticationProofsListener;
 
 use crate::common::{collect_deprecations, request};
 use crate::fixtures::NullUserToken;
@@ -164,7 +164,7 @@ fn testAnInteractiveLoginIsRecordedAtTheClockTime() {
 
 #[rstest]
 fn testItFallsBackToTheSystemTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(1_234_567_890);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_234_567_890);
 
     assert_eq!(
         php_array![UNSPECIFIED => 1_234_567_890],

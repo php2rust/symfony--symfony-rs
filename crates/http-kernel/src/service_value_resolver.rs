@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 use psr_container::ContainerInterface;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_foundation::request_stack::RequestHandle;

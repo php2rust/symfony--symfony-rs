@@ -4,25 +4,25 @@
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_security_core::authentication::token::{NullToken, TokenRef};
-use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
-use symfony_security_core::authorization::strategy::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_core::authentication::token::{NullToken, TokenRef};
+use php2rs_rustfony_security_core::authorization::access_decision_manager::MultipleAttributes;
+use php2rs_rustfony_security_core::authorization::strategy::{
     AccessDecisionStrategyInterface, UnanimousStrategy,
 };
-use symfony_security_core::authorization::traceable_access_decision_manager::{
+use php2rs_rustfony_security_core::authorization::traceable_access_decision_manager::{
     DecisionLog, TraceableAccessDecisionManager,
 };
-use symfony_security_core::authorization::voter::RoleVoter;
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::RoleVoter;
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote, VoterInterface,
 };
-use symfony_security_core::authorization::{
+use php2rs_rustfony_security_core::authorization::{
     AccessDecision, AccessDecisionManager, AccessDecisionManagerInterface,
 };
-use symfony_security_core::exception::{Class, Error};
+use php2rs_rustfony_security_core::exception::{Class, Error};
+use rstest::rstest;
 
 use crate::common::{ConcreteToken, same, user_token};
 use crate::mocks::MockVoter;
@@ -174,7 +174,7 @@ fn resource() -> Value {
         "/tests/traceable_access_decision_manager_test.rs"
     );
     Value::Resource(
-        php_value::stream::fopen(file.as_bytes(), b"r")
+        php2rs_compatibility_tools::value::stream::fopen(file.as_bytes(), b"r")
             .expect("fopen")
             .expect("a stream"),
     )

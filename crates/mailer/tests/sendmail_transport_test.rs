@@ -10,10 +10,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fmt, fs};
 
-use symfony_mailer::envelope::Recipient;
-use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::{SendmailTransport, TransportInterface};
-use symfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
+use php2rs_rustfony_mailer::envelope::Recipient;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::{SendmailTransport, TransportInterface};
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
 use symfony_mime::Email;
 use symfony_mime::part::Body;
 

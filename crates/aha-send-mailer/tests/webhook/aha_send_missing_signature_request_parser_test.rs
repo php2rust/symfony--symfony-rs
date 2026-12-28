@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/aha-send-mailer Tests/Webhook/AhaSendMissingSignatureRequestParserTest.php
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_aha_send_mailer::remote_event::AhaSendPayloadConverter;
-use symfony_aha_send_mailer::webhook::AhaSendRequestParser;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_aha_send_mailer::remote_event::AhaSendPayloadConverter;
+use php2rs_rustfony_aha_send_mailer::webhook::AhaSendRequestParser;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::AbstractRequestParserTestCase;

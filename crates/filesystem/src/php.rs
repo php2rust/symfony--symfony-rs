@@ -31,7 +31,6 @@
 use std::io::Write;
 use std::path::PathBuf;
 
-use php2rs_compatibility_tools::value as php_value;
 /// A path as bytes.
 pub use php2rs_compatibility_tools::value::path::from_os_string as os_bytes;
 
@@ -46,7 +45,7 @@ pub fn local_path(path: &[u8]) -> Option<PathBuf> {
     if path.is_empty() {
         return None;
     }
-    php_value::path::to_path(path)
+    php2rs_compatibility_tools::value::path::to_path(path)
 }
 
 fn shown(path: &[u8]) -> String {
@@ -210,7 +209,7 @@ pub fn tempnam(dir: &[u8], prefix: &[u8]) -> Boxed<Option<Vec<u8>>> {
     let prefix: Vec<u8> = {
         let base = prefix
             .iter()
-            .rposition(|&c| php_value::path::is_separator(c))
+            .rposition(|&c| php2rs_compatibility_tools::value::path::is_separator(c))
             .map_or(prefix, |at| &prefix[at + 1..]);
         base[..base.len().min(63)].to_vec()
     };
@@ -755,7 +754,9 @@ pub fn fopen_exclusive(filename: &[u8]) -> Result<(), Option<String>> {
         Some(b"phar" | b"glob" | b"data" | b"compress.bzip2" | b"zip") => return Err(None),
         Some(_) => filename,
     };
-    let Some(path) = php_value::path::to_path(local).filter(|_| !local.is_empty()) else {
+    let Some(path) =
+        php2rs_compatibility_tools::value::path::to_path(local).filter(|_| !local.is_empty())
+    else {
         return Err(failed("No such file or directory"));
     };
     create_private(&path).map_err(|e| failed(&reason(&e)))
@@ -862,7 +863,8 @@ fn set_owner(
 /// `/etc/group`) whose first field is `name`, as `getpwnam()` and
 /// `getgrnam()` read the local files.
 fn lookup_id(database: &[u8], name: &[u8]) -> Option<u32> {
-    let contents = std::fs::read(php_value::path::to_path(database)?).ok()?;
+    let contents =
+        std::fs::read(php2rs_compatibility_tools::value::path::to_path(database)?).ok()?;
     contents.split(|&c| c == b'\n').find_map(|line| {
         let mut fields = line.split(|&c| c == b':');
         if fields.next()? != name {
@@ -875,7 +877,8 @@ fn lookup_id(database: &[u8], name: &[u8]) -> Option<u32> {
 /// The first field (the name) of the line of `database` whose third
 /// field is `id`.
 fn lookup_name(database: &[u8], id: u32) -> Option<Vec<u8>> {
-    let contents = std::fs::read(php_value::path::to_path(database)?).ok()?;
+    let contents =
+        std::fs::read(php2rs_compatibility_tools::value::path::to_path(database)?).ok()?;
     contents.split(|&c| c == b'\n').find_map(|line| {
         let mut fields = line.split(|&c| c == b':');
         let name = fields.next()?;
@@ -971,7 +974,10 @@ pub fn symlink(target: &[u8], link: &[u8]) -> Boxed<bool> {
         value: false,
         warning: Some(format!("symlink(): {reason}")),
     };
-    let (Some(target), Some(link)) = (php_value::path::to_path(target), local_path(link)) else {
+    let (Some(target), Some(link)) = (
+        php2rs_compatibility_tools::value::path::to_path(target),
+        local_path(link),
+    ) else {
         return failed("No such file or directory".into());
     };
     #[cfg(unix)]

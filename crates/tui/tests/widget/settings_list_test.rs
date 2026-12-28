@@ -3,18 +3,18 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::Tui;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{CancelEvent, EventClass, SelectEvent, SettingChangeEvent};
-use symfony_tui::input::{Bindings, Keybindings};
-use symfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
-use symfony_tui::style::{Padding, Style};
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::setting_item::SubmenuDone;
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::event::{CancelEvent, EventClass, SelectEvent, SettingChangeEvent};
+use php2rs_rustfony_tui::input::{Bindings, Keybindings};
+use php2rs_rustfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
+use php2rs_rustfony_tui::style::{Padding, Style};
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::setting_item::SubmenuDone;
+use php2rs_rustfony_tui::widget::{
     SelectItem, SelectListWidget, SettingItem, SettingsListWidget, Widget, WidgetRef, same_widget,
 };
+use rstest::rstest;
 
 /// `$widget->render(new RenderContext($columns, $rows))`.
 fn render(widget: &SettingsListWidget, columns: i64, rows: i64) -> Vec<Vec<u8>> {

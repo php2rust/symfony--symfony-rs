@@ -13,7 +13,7 @@ use std::collections::HashSet;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_http_client::shared::ResponseValue;
 use symfony_http_client::{HttpClientInterface, Response};
@@ -104,7 +104,7 @@ fn list(values: Vec<Value>) -> Value {
 
 /// `json_encode($value)`: `false` for a value that JSON cannot hold.
 fn json_encode(value: &Value) -> Value {
-    php_value::json::encode(value, 0, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
         .ok()
         .and_then(|encoded| encoded.json)
         .map_or(Value::Bool(false), Value::from)

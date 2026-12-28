@@ -18,8 +18,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use php2rs_rustfony_mime::{FileinfoMimeTypeGuesser, MimeTypeGuesser};
 use serde_json::Value;
-use symfony_mime::{FileinfoMimeTypeGuesser, MimeTypeGuesser};
 
 const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/fileinfo.json");
 const DIFFERENCES: &str = concat!(

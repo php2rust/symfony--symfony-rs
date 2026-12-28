@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mobyt-notifier MobytOptions.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::{
     IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_MEDIUM, IMPORTANCE_URGENT, Notification,

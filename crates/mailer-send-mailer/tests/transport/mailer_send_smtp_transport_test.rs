@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mailer-send-mailer Tests/Transport/MailerSendSmtpTransportTest.php
 
+use php2rs_rustfony_mailer_send_mailer::transport::MailerSendSmtpTransport;
 use symfony_mailer::exception::Result;
 use symfony_mailer::test::api::native_line;
-use symfony_mailer_send_mailer::transport::MailerSendSmtpTransport;
 use symfony_mime::Email;
 
 use super::{TOO_MANY_TAGS, tagged_email};

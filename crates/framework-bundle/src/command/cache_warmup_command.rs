@@ -10,9 +10,9 @@
 //!
 //! Upstream: symfony/framework-bundle Command/CacheWarmupCommand.php
 
-use php_value::array::Key;
-use php_value::value::{Object, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::{Object, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

@@ -6,8 +6,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
-use symfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt};
 use symfony_mime::part::{Body, Part};
 use symfony_mime::serialization::{
     serialize_message, serialize_message_data, serialize_payload, unserialize_message,
@@ -157,7 +157,10 @@ fn testUnserializeRejectsInvalidTemplateSlot() {
     let payload = serialize_payload(RemoteTemplateEmail::CLASS, &data);
 
     let error = unserialize_message_with(&payload, |classes| {
-        classes.allow_with(GADGET, Arc::new(|_| php_value::value::new_object(Gadget)));
+        classes.allow_with(
+            GADGET,
+            Arc::new(|_| php2rs_compatibility_tools::value::value::new_object(Gadget)),
+        );
     })
     .expect_err("Expected BadMethodCallException.");
     assert_eq!(Class::BadMethodCall, error.class());

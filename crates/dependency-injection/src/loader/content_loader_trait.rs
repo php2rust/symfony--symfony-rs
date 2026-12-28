@@ -12,7 +12,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::{Class, Error as ConfigError};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_yaml::TaggedValue;
@@ -311,7 +311,7 @@ impl ContentLoader {
                 format!("~{}", ContainerBuilder::hash(&Value::from(relative))),
             );
         }
-        fl.set_current_dir(&php_value::path::dirname_str(path));
+        fl.set_current_dir(&php2rs_compatibility_tools::value::path::dirname_str(path));
         let result = self.parse_definitions(fl, content, path, true);
         // finally
         fl.state().instanceof = PhpArray::new();
@@ -331,7 +331,7 @@ impl ContentLoader {
             )));
         };
 
-        let default_directory = php_value::path::dirname_str(file);
+        let default_directory = php2rs_compatibility_tools::value::path::dirname_str(file);
         for import in imports.values() {
             let import = match import {
                 Value::Array(a) => a.clone(),

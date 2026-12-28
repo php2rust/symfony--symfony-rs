@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/mailjet-mailer Tests/Transport/MailjetApiTransportTest.php
 
-use php_value::{Key, PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
+use php2rs_rustfony_mailjet_mailer::transport::MailjetApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
@@ -14,7 +15,6 @@ use symfony_mailer::test::api::{
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
-use symfony_mailjet_mailer::transport::MailjetApiTransport;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 

@@ -17,8 +17,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::object::Closure;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::ConstraintRef;
 use crate::constraints::Common;
@@ -309,8 +309,11 @@ impl Bound {
     ///
     /// A `TypeError` for a value that is not a number, a bool or a numeric
     /// string.
-    pub fn number(&mut self, name: &str) -> Result<Option<php_value::numeric::Number>, Error> {
-        use php_value::numeric::Number;
+    pub fn number(
+        &mut self,
+        name: &str,
+    ) -> Result<Option<php2rs_compatibility_tools::value::numeric::Number>, Error> {
+        use php2rs_compatibility_tools::value::numeric::Number;
 
         match self.take(name) {
             Value::Null => Ok(None),

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_orm::tools::event::GenerateSchemaEventArgs;
 
 use super::{IsSameDatabaseChecker, SchemaConfigurable, SchemaConfigurator, filter_schema_changes};

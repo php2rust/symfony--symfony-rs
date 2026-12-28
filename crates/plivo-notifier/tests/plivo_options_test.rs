@@ -1,9 +1,9 @@
 //! Upstream: symfony/plivo-notifier Tests/PlivoOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_plivo_notifier::PlivoOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_plivo_notifier::PlivoOptions;
 
 #[test]
 fn testPlivoOptions() {

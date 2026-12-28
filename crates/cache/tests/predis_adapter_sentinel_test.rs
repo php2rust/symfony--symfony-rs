@@ -11,10 +11,10 @@
 
 use std::sync::OnceLock;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::redis_adapter::RedisAdapter;
+use php2rs_rustfony_cache::redis_trait::{self, PREDIS_CLIENT_CLASS, RedisConnection};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::redis_adapter::RedisAdapter;
-use symfony_cache::redis_trait::{self, PREDIS_CLIENT_CLASS, RedisConnection};
 
 use crate::adapter_test_case::{self as cases, Case as _};
 use crate::redis_adapter_sentinel_test::sentinel;

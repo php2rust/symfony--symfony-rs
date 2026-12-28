@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::loader::LoaderInterface;

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/ClientAuthenticationInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_security_core::Error;
 
 /// `interface ClientAuthenticationInterface`.

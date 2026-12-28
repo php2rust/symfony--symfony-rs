@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
-use php_date::object::date_of;
-use php_value::object::EnumCase;
-use php_value::reflection::engine;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_property_access::PropertyAccess;
 use symfony_property_access::exception::Class as AccessClass;
 use symfony_property_access::property_accessor::{PropertyAccessor, PropertyAccessorInterface};
@@ -60,7 +60,9 @@ impl ValueNormalizer {
     /// The `'intval'` callable.
     pub fn intval() -> Self {
         Self::named("intval", |value| {
-            Ok(Value::Int(php_value::ops::to_int(value)))
+            Ok(Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+                value,
+            )))
         })
     }
 

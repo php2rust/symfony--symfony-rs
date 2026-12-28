@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/runtime Resolver/ClosureResolver.php Resolver/DebugClosureResolver.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::runtime_interface::{
     AppCallable, Argument, ResolverInterface, Returned, Throwable, get_debug_type, throwable,

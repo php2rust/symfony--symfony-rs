@@ -4,17 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_csrf::Error;
+use php2rs_rustfony_security_csrf::exception::TOKEN_NOT_FOUND;
+use php2rs_rustfony_security_csrf::token_storage::{
+    ClearableTokenStorageInterface, SessionTokenStorage, TokenStorageInterface,
+};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_security_csrf::Error;
-use symfony_security_csrf::exception::TOKEN_NOT_FOUND;
-use symfony_security_csrf::token_storage::{
-    ClearableTokenStorageInterface, SessionTokenStorage, TokenStorageInterface,
-};
 
 const SESSION_NAMESPACE: &str = "foobar";
 
@@ -29,7 +29,7 @@ fn set_up() -> Result<(Arc<Session>, SessionTokenStorage), Error> {
     let mut request = Request::new(Parameters::default())?;
     request.set_session(session.clone());
     let request_stack = RequestStack::default();
-    request_stack.push(php_value::Handle::new(request));
+    request_stack.push(php2rs_compatibility_tools::value::Handle::new(request));
     let storage = SessionTokenStorage::new(request_stack, Some(SESSION_NAMESPACE));
     Ok((session, storage))
 }

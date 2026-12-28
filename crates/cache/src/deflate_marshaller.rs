@@ -15,7 +15,7 @@ use std::sync::Arc;
 use flate2::Compression;
 use flate2::read::DeflateDecoder;
 use flate2::write::DeflateEncoder;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use psr_cache::Throwable;
 
 use crate::marshaller::{Marshalled, MarshallerInterface, PhpException};

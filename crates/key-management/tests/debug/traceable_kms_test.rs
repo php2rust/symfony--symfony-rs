@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
-use symfony_http_kernel::data_collector::LateDataCollectorInterface as _;
-use symfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
-use symfony_key_management::debug::TraceableKms;
-use symfony_key_management::exception::DECRYPTION_FAILED;
-use symfony_key_management::test::InMemoryKms;
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
+use php2rs_rustfony_key_management::debug::TraceableKms;
+use php2rs_rustfony_key_management::exception::DECRYPTION_FAILED;
+use php2rs_rustfony_key_management::test::InMemoryKms;
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKeyGeneratorInterface as _, DecrypterInterface as _, EncrypterInterface as _,
     KmsInterface,
 };
+use symfony_http_kernel::data_collector::LateDataCollectorInterface as _;
 
 use super::assert_not_collected;
 use crate::fixtures::{EncryptOnlyKms, UnreachableKms, in_memory};

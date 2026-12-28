@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/framework-bundle Command/DebugAutoconfigurationCommand.php
 
-use php_value::string::strnatcmp;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::string::strnatcmp;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::application::ApplicationHandle;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

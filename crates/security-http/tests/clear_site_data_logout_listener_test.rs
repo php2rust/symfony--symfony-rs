@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/ClearSiteDataLogoutListenerTest.php
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_security_http::event::LogoutEvent;
+use php2rs_rustfony_security_http::event_listener::ClearSiteDataLogoutListener;
 use rstest::rstest;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_security_http::event::LogoutEvent;
-use symfony_security_http::event_listener::ClearSiteDataLogoutListener;
 
 use crate::common::{request, response_event, response_header};
 

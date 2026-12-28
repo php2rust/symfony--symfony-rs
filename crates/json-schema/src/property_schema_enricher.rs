@@ -10,7 +10,7 @@ pub mod attribute_property_schema_enricher;
 pub mod validator_property_schema_enricher;
 
 pub use attribute_property_schema_enricher::AttributePropertySchemaEnricher;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::Type;
 #[cfg(feature = "validator")]
 pub use validator_property_schema_enricher::ValidatorPropertySchemaEnricher;

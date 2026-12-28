@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/http-kernel HttpCache/SurrogateInterface.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;

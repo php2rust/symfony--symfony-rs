@@ -13,8 +13,10 @@
 
 use std::sync::Arc;
 
-use php_intl_format::{MessageError, MessageFormatter as IcuMessageFormatter};
-use php_value::{Key, PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::intl_format::{
+    MessageError, MessageFormatter as IcuMessageFormatter,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::exception::Class;

@@ -7,8 +7,8 @@
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use monolog::LogRecord;
-use php_value::{Key, Value, php_array};
-use symfony_monolog_bridge::processor::TokenProcessor;
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
+use php2rs_rustfony_monolog_bridge::processor::TokenProcessor;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::exception::Error;

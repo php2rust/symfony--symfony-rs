@@ -1,12 +1,12 @@
 //! Upstream: symfony/zulip-notifier Tests/ZulipTransportTest.php
 
+use php2rs_rustfony_zulip_notifier::ZulipTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
-use symfony_zulip_notifier::ZulipTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> ZulipTransport {
     let transport = ZulipTransport::new(

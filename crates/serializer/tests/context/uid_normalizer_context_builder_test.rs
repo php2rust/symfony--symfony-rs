@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/UidNormalizerContextBuilderTest.php
 
-use php_value::{Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::UidNormalizerContextBuilder;
-use symfony_serializer::normalizer::uid_normalizer::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::UidNormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::uid_normalizer::{
     NORMALIZATION_FORMAT_BASE32, NORMALIZATION_FORMAT_KEY,
 };
+use rstest::rstest;
 
 use crate::normalizer::support::expect_error;
 

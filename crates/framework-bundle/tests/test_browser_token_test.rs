@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::serialize::{Classes, serialize};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_framework_bundle::test::TestBrowserToken;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_framework_bundle::test::TestBrowserToken;
 use symfony_security_core::authentication::token::token_interface::{token_of, token_value};
 
 #[test]

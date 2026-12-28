@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use symfony_cache::{ArrayAdapter, FilesystemAdapter, ProxyAdapter};
+use php2rs_rustfony_cache::{ArrayAdapter, FilesystemAdapter, ProxyAdapter};
 
 use crate::adapter_test_case as cases;
 

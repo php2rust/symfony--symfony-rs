@@ -16,8 +16,8 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
-use php_value::value::Thrown;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::value::Thrown;
 use symfony_clock::php::{DateTimeImmutable, date_default_timezone_get};
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;

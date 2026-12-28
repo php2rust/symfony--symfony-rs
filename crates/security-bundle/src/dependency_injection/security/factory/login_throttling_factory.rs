@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Security/Factory/LoginThrottlingFactory.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::reference::Parameter;
@@ -150,7 +150,8 @@ impl AuthenticatorFactoryInterface for LoginThrottlingFactory {
             ];
             let local_id = format!("_login_local_{firewall_name}");
             Self::register_rate_limiter(container, &local_id, limiter_options.clone())?;
-            let max_attempts = php_value::ops::to_int(get(config, "max_attempts"));
+            let max_attempts =
+                php2rs_compatibility_tools::value::ops::to_int(get(config, "max_attempts"));
             limiter_options.insert("limit", Value::Int(5 * max_attempts));
             let global_id = format!("_login_global_{firewall_name}");
             Self::register_rate_limiter(container, &global_id, limiter_options)?;

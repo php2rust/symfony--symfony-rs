@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_lock::store::redis_store;
+use php2rs_rustfony_lock::store::store_factory::{Connection, StoreFactory};
 use symfony_cache::php_redis::{Redis, redis_exception};
 use symfony_cache::redis_trait::RedisConnection;
-use symfony_lock::store::redis_store;
-use symfony_lock::store::store_factory::{Connection, StoreFactory};
 
 #[test]
 fn testCreateStore() {

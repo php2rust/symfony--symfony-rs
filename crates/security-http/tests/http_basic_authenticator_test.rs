@@ -4,21 +4,21 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::HttpBasicAuthenticator;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    PasswordUpgradeBadge, password_upgrade_badge,
+};
+use php2rs_rustfony_security_http::authenticator::passport::credentials::{
+    PasswordCredentials, password_credentials,
+};
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::{EquatableInterface, UserRef};
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::HttpBasicAuthenticator;
-use symfony_security_http::authenticator::passport::badge::{
-    PasswordUpgradeBadge, password_upgrade_badge,
-};
-use symfony_security_http::authenticator::passport::credentials::{
-    PasswordCredentials, password_credentials,
-};
 
 use crate::common::{authentication_methods, collect_unsupported_reasons};
 use crate::fixtures::PasswordUpgraderProvider;
@@ -59,7 +59,7 @@ fn testExtractCredentialsAndUserFromRequest(user_provider: Arc<InMemoryUserProvi
     assert_eq!(vec!["pwd"], authentication_methods(&passport));
 
     let loaded = passport.get_user().unwrap();
-    let user = (&*user as &dyn php_value::PhpObject)
+    let user = (&*user as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<InMemoryUser>()
         .unwrap();
     assert!(user.is_equal_to(&*loaded));

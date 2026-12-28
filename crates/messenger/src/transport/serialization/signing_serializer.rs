@@ -15,11 +15,11 @@ use std::fmt;
 use std::sync::Arc;
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_value::array::Key;
-use php_value::error_handler::{self, ErrorLevel};
-use php_value::serialize::serialize;
-use php_value::value::Object;
-use php_value::{PhpArray, PhpString, Thrown, Value, json, ops};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::error_handler::{self, ErrorLevel};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, json, ops};
 use subtle::ConstantTimeEq;
 
 use super::php_serializer::wrap;

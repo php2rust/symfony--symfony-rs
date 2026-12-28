@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger Transport/AmazonSqsFairQueueStamp.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_messenger::stamp::{
     NON_SENDABLE_STAMP_INTERFACE, SENDER_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface,
 };

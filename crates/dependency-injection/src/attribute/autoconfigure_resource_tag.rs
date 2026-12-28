@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutoconfigureResourceTag.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::autoconfigure::{self, single_tag};
 /// The parameters of `AutoconfigureResourceTag::__construct()`: the same

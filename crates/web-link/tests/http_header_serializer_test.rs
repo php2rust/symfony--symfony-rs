@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/web-link Tests/HttpHeaderSerializerTest.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_web_link::{HttpHeaderSerializer, Link};
 use rstest::rstest;
-use symfony_web_link::{HttpHeaderSerializer, Link};
 
 fn string(s: &str) -> Value {
     Value::String(PhpString::from(s))
@@ -76,7 +76,10 @@ fn testSerializeDoubleQuotesInAttributeValue() {
 fn testSerializeEscapesRelsAndAttributeValues(#[case] value: &str, #[case] expected: &str) {
     let link = Link::new(Some(value), "/foo")
         .with_attribute("title", value)
-        .with_attribute("hreflang", php_value::php_array![value, "en"]);
+        .with_attribute(
+            "hreflang",
+            php2rs_compatibility_tools::value::php_array![value, "en"],
+        );
 
     assert_eq!(
         Some(PhpString::from(format!(

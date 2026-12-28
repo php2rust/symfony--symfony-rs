@@ -5,16 +5,16 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/Factory/LoginThrottlingFactoryTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
+    AuthenticatorFactoryInterface, LoginThrottlingFactory,
+};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveChildDefinitionsPass, ResolveInvalidReferencesPass,
     ResolveReferencesToAliasesPass,
 };
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{Alias, ContainerBuilder, Definition};
-use symfony_security_bundle::dependency_injection::security::factory::{
-    AuthenticatorFactoryInterface, LoginThrottlingFactory,
-};
 
 use super::process_config;
 

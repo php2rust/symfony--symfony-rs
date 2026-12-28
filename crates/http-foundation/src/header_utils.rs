@@ -11,7 +11,7 @@
 //! filename is anchored with `/D`, so a fallback ending in a newline is
 //! refused (v8.1.10 let it through into the header; PLAN.md decision 16).
 //!
-//! `parseQuery()` runs on `php_value::vars::parse_str()`, PHP's naming
+//! `parseQuery()` runs on `php2rs_compatibility_tools::value::vars::parse_str()`, PHP's naming
 //! rules included: the hex-encoded names it builds go through them, so a
 //! `[` without a `]` still becomes `_` after the first byte, as in PHP.
 //!
@@ -19,7 +19,7 @@
 //!
 //! Upstream: symfony/http-foundation HeaderUtils.php
 
-use php_value::{Key, PhpArray, PhpString, Value, url, vars};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, url, vars};
 
 use crate::exception::{Class, Error, Result};
 
@@ -309,7 +309,9 @@ pub fn make_disposition(
     );
     if filename != fallback {
         let mut encoded = b"utf-8''".to_vec();
-        encoded.extend(php_value::url::rawurlencode(filename));
+        encoded.extend(php2rs_compatibility_tools::value::url::rawurlencode(
+            filename,
+        ));
         params.insert(
             Key::from(PhpString::from("filename*")),
             Value::from(PhpString::from(encoded)),

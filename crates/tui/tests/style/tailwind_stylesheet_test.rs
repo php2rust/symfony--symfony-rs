@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::render::Renderer;
-use symfony_tui::style::{
+use php2rs_rustfony_tui::render::Renderer;
+use php2rs_rustfony_tui::style::{
     Align, Color, CursorShape, Direction, Style, StyleSheet, TailwindStylesheet, TextAlign,
     VerticalAlign,
 };
-use symfony_tui::widget::{ContainerWidget, InputWidget, TextWidget, Widget};
+use php2rs_rustfony_tui::widget::{ContainerWidget, InputWidget, TextWidget, Widget};
+use rstest::rstest;
 
 /// `Color::named($name)->toForegroundCode()`.
 fn fg(name: &str) -> String {

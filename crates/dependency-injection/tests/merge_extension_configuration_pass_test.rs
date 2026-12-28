@@ -24,26 +24,28 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, MergeExtensionConfigurationPass,
+};
+use php2rs_rustfony_dependency_injection::container_builder::EnvFormat;
+use php2rs_rustfony_dependency_injection::expression_language::Provider;
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use php2rs_rustfony_dependency_injection::loader::{
+    PhpFileLoader, UndefinedExtensionHandler, YamlFileLoader, shared,
+};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Error, ErrorKind, ParameterBag, Result,
+};
 use symfony_config::FileLocator;
 use symfony_config::definition::builder::{ExprType, TreeBuilder};
 use symfony_config::definition::{ConfigurationInterface, Processor};
 use symfony_config::loader::LoaderInterface;
 use symfony_config::resource::FileResource;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, MergeExtensionConfigurationPass,
-};
-use symfony_dependency_injection::container_builder::EnvFormat;
-use symfony_dependency_injection::expression_language::Provider;
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
-use symfony_dependency_injection::loader::{
-    PhpFileLoader, UndefinedExtensionHandler, YamlFileLoader, shared,
-};
-use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, ParameterBag, Result};
 use symfony_expression_language::{ExpressionFunction, ExpressionFunctionProvider};
 
 use crate::loader_support;

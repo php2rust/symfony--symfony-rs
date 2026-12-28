@@ -4,11 +4,11 @@
 
 use std::sync::{Arc, LazyLock, Once};
 
-use php_value::object::{ArrayIterator, ArrayObject, StdClass};
-use php_value::spl::SplObjectStorage;
-use php_value::value::{Object, new_object, same_object};
-use php_value::{PhpArray, Value, php_array};
-use symfony_var_exporter::{Exception, Hydrator, Instantiator};
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::spl::SplObjectStorage;
+use php2rs_compatibility_tools::value::value::{Object, new_object, same_object};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_var_exporter::{Exception, Hydrator, Instantiator};
 
 use crate::user_class::{UserClass, UserObject, Visibility};
 

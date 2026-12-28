@@ -12,12 +12,12 @@ parsed with `phpstan-phpdoc-parser`, php2rust's port of
 phpstan/phpdoc-parser.
 
 ```rust
-use symfony_type_info::{Type, TypeIdentifier};
+use php2rs_rustfony_type_info::{Type, TypeIdentifier};
 
 let ty = Type::nullable(Type::list(Some(Type::int()))?)?;
 assert_eq!(ty.to_string(), "list<int>|null");
 assert!(ty.is_identified_by(&[TypeIdentifier::Array.into()]));
-# Ok::<(), symfony_type_info::Exception>(())
+# Ok::<(), php2rs_rustfony_type_info::Exception>(())
 ```
 
 | Contract | Source | Evidence |
@@ -30,7 +30,7 @@ assert!(ty.is_identified_by(&[TypeIdentifier::Array.into()]));
 | `PhpDocAwareReflectionTypeResolver`: `@var`, `@param` (also for promoted properties) and `@return` read from the doc comments in the class table, else from those of the parent class, the interfaces and the abstract trait methods that the member overrides (with the same native type), with a fall back to the reflection type | `TypeResolver/PhpDocAwareReflectionTypeResolver.php` | PhpDocAwareReflectionTypeResolverTest (3), TypeResolverTest (`testResolve`) |
 | The reflection resolvers: reflection types, property, parameter and return types (PHP's tentative return types too), `self`, `static` and `parent` through the context, and `TypeResolver` that picks a resolver per subject | `TypeResolver/Reflection*.php`, `TypeResolver/TypeResolver*.php` | ReflectionTypeResolverTest (5), ReflectionPropertyTypeResolverTest (6), ReflectionParameterTypeResolverTest (8), ReflectionReturnTypeResolverTest (8), TypeResolverTest (2) |
 | The exceptions: `InvalidArgumentException`, `LogicException`, `RuntimeException`, `UnsupportedException` (subject and previous exception) | `Exception/*.php` | the tests above check classes and messages |
-| `TypeInfoBundle` and its `Resources/config/type_info.php` (feature `dependency-injection`), with the container constructors of the resolvers | `TypeInfoBundle.php` | TypeInfoBundleTest, TypeInfoBundleExtensionTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `TypeInfoBundle` and its `Resources/config/type_info.php` (feature `dependency-injection`), with the container constructors of the resolvers | `TypeInfoBundle.php` | TypeInfoBundleTest, TypeInfoBundleExtensionTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 How the Rust form differs from PHP's:
 

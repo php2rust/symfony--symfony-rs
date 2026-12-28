@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/PoFileLoaderTest.php
 
-use php_value::{Key, Value};
-use symfony_translation::{Class, LoaderInterface, MessageCatalogue, PoFileLoader};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_translation::{Class, LoaderInterface, MessageCatalogue, PoFileLoader};
 
 use crate::common::{assert_file_resource, fixture, load_contents, load_error, messages};
 

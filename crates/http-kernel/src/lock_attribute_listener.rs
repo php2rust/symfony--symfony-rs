@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{PhpArray, PhpString, Value, WeakHandle};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, WeakHandle};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

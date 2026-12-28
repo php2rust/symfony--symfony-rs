@@ -6,13 +6,15 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireInlineTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::Reference;
+use php2rs_rustfony_dependency_injection::attribute::autowire_inline::{
+    Arguments, build_definition, new,
+};
+use php2rs_rustfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::definition::Definition;
 use rstest::rstest;
-use symfony_dependency_injection::Reference;
-use symfony_dependency_injection::attribute::autowire_inline::{Arguments, build_definition, new};
-use symfony_dependency_injection::attribute::property;
-use symfony_dependency_injection::definition::Definition;
 
 const FILE: &str = "Tests/Attribute/AutowireInlineTest.php";
 
@@ -56,13 +58,13 @@ fn testInvalidFactoryArray() {
 #[case::invalid_method_value_type2(list([list([Value::Int(123)])]))]
 #[case::invalid_method_value_type3(list([list([Value::Bool(true)])]))]
 #[case::invalid_method_value_type4(list([list([Value::Bool(false)])]))]
-#[case::invalid_method_value_type5(list([list([Value::Object(std::sync::Arc::new(php_value::object::GenericObject::new("stdClass", PhpArray::new())))])]))]
+#[case::invalid_method_value_type5(list([list([Value::Object(std::sync::Arc::new(php2rs_compatibility_tools::value::object::GenericObject::new("stdClass", PhpArray::new())))])]))]
 #[case::invalid_method_value_type6(list([list([list([])])]))]
 #[case::invalid_arguments_value_type1(list([list([Value::from("someMethod"), Value::Null])]))]
 #[case::invalid_arguments_value_type2(list([list([Value::from("someMethod"), Value::Int(123)])]))]
 #[case::invalid_arguments_value_type3(list([list([Value::from("someMethod"), Value::Bool(true)])]))]
 #[case::invalid_arguments_value_type4(list([list([Value::from("someMethod"), Value::Bool(false)])]))]
-#[case::invalid_arguments_value_type5(list([list([Value::from("someMethod"), Value::Object(std::sync::Arc::new(php_value::object::GenericObject::new("stdClass", PhpArray::new())))])]))]
+#[case::invalid_arguments_value_type5(list([list([Value::from("someMethod"), Value::Object(std::sync::Arc::new(php2rs_compatibility_tools::value::object::GenericObject::new("stdClass", PhpArray::new())))])]))]
 #[case::invalid_arguments_value_type6(list([list([Value::from("someMethod"), Value::from("")])]))]
 fn testInvalidCallsArray(#[case] calls: Value) {
     let attribute = new(&Arguments {

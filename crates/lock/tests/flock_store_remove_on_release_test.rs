@@ -8,11 +8,11 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use symfony_lock::persisting_store_interface::{
+use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingStoreInterface as _, PersistingStoreInterface as _, SharedLockStoreInterface as _,
 };
-use symfony_lock::store::FlockStore;
-use symfony_lock::{Key, php};
+use php2rs_rustfony_lock::store::FlockStore;
+use php2rs_rustfony_lock::{Key, php};
 
 use crate::support::method;
 use crate::{

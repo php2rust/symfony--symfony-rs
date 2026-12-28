@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Value};
-use symfony_clock::php::DateTimeImmutable;
-use symfony_clock::test::ClockSensitiveTrait;
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::stamp::{
     DelayStamp, HandledStamp, RedeliveryStamp, SentToFailureTransportStamp, TransportNamesStamp,
 };
+use symfony_clock::php::DateTimeImmutable;
+use symfony_clock::test::ClockSensitiveTrait;
 
 const DUMMY_COMMAND_HANDLER: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyCommandHandler";
@@ -238,9 +238,9 @@ fn testGetOriginalReceiverName() {
 
 #[test]
 fn testDeserialization() {
-    use symfony_messenger::Envelope;
-    use symfony_messenger::stamp::Stamp;
-    use symfony_messenger::transport::serialization::{Serializer, SerializerInterface};
+    use php2rs_rustfony_messenger::Envelope;
+    use php2rs_rustfony_messenger::stamp::Stamp;
+    use php2rs_rustfony_messenger::transport::serialization::{Serializer, SerializerInterface};
     use symfony_serializer::encoder::JsonEncoder;
     use symfony_serializer::normalizer::{
         ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,

@@ -1,0 +1,16 @@
+[package]
+name = "symfony-dependency-injection"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-dependency-injection; use that crate instead"
+
+[features]
+vectors = ["php2rs-rustfony-dependency-injection/vectors"]
+
+[dependencies]
+php2rs-rustfony-dependency-injection = { path = "../../crates/dependency-injection" }
+
+[lints]
+workspace = true

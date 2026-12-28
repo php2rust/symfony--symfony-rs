@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::exception::Error as ResolverError;
 
@@ -44,7 +44,7 @@ pub(crate) fn choice_translation_locale(
 ) -> Result<String, ResolverError> {
     Ok(match options.offset_get("choice_translation_locale")? {
         Value::String(value) => value.to_string_lossy().into_owned(),
-        _ => php_intl::Locale::get_default(),
+        _ => php2rs_compatibility_tools::intl::Locale::get_default(),
     })
 }
 

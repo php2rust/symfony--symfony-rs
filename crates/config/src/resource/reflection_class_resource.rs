@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/config Resource/ReflectionClassResource.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_finder::fs;
 
 use super::class_index::{ClassState, class_state, signature_hash};
@@ -133,7 +133,9 @@ impl ResourceInterface for ReflectionClassResource {
         let mut files = PhpArray::new();
         for file in &self.files {
             files.insert(
-                Key::from(php_value::PhpString::from(file.clone())),
+                Key::from(php2rs_compatibility_tools::value::PhpString::from(
+                    file.clone(),
+                )),
                 Value::Null,
             );
         }
@@ -143,7 +145,7 @@ impl ResourceInterface for ReflectionClassResource {
             "excludedVendors" => Value::Array(PhpArray::list(
                 self.excluded_vendors
                     .iter()
-                    .map(|v| Value::from(php_value::PhpString::from(v.clone()))),
+                    .map(|v| Value::from(php2rs_compatibility_tools::value::PhpString::from(v.clone()))),
             )),
             "hash" => self.hash.as_str(),
         ])

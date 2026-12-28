@@ -21,9 +21,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-use php_dom::{LoadError, Refusal, RefusalReason};
 use php_dom_xpath::{AttributeNode, DomXPath, Tree, Value, XNode, XPathError};
-use php2rust_dom_html::{Attribute, Document, Kind, NodeId};
+use php2rs_compatibility_tools::dom::{LoadError, Refusal, RefusalReason};
+use php2rs_compatibility_tools::dom_html::{Attribute, Document, Kind, NodeId};
 
 use crate::html5;
 use crate::markup_declarations::transcode;
@@ -168,7 +168,7 @@ impl DomDocument {
     /// `$doc->loadHTML($source)`: `false` (and the document unchanged)
     /// for an empty source.
     pub fn load_html(&self, source: &[u8]) -> bool {
-        match php2rust_dom_html::load_html(source) {
+        match php2rs_compatibility_tools::dom_html::load_html(source) {
             Ok(tree) => {
                 let mut data = self.write();
                 data.tree = tree;
@@ -184,7 +184,12 @@ impl DomDocument {
     /// [`libxml_get_errors`]): `false` for a source that is not
     /// well-formed, which leaves the document empty.
     pub fn load_xml(&self, source: &[u8]) -> bool {
-        let load = |source: &[u8]| php_dom::load_xml(source, php_dom::LoadOptions::default());
+        let load = |source: &[u8]| {
+            php2rs_compatibility_tools::dom::load_xml(
+                source,
+                php2rs_compatibility_tools::dom::LoadOptions::default(),
+            )
+        };
         let loaded = match load(source) {
             Err(LoadError::Refused(Refusal {
                 reason: RefusalReason::Encoding { name },
@@ -270,8 +275,11 @@ impl DomDocument {
     pub fn save_html(&self, node: Option<&DomNode>) -> Vec<u8> {
         let data = self.read();
         match node.map(|n| n.node) {
-            None => php2rust_dom_html::save_html(&data.tree, false).unwrap_or_default(),
-            Some(XNode::Node(id)) => php2rust_dom_html::save_html_node(&data.tree, id, false),
+            None => php2rs_compatibility_tools::dom_html::save_html(&data.tree, false)
+                .unwrap_or_default(),
+            Some(XNode::Node(id)) => {
+                php2rs_compatibility_tools::dom_html::save_html_node(&data.tree, id, false)
+            }
             Some(XNode::Attribute(id, i)) => {
                 // An attribute is written as ` name="value"`.
                 let attribute = data.with_view(|tree| tree.attributes(id).into_iter().nth(i));
@@ -285,7 +293,8 @@ impl DomDocument {
                         }],
                     });
                     doc.append(0, element);
-                    let html = php2rust_dom_html::save_html_node(&doc, element, false);
+                    let html =
+                        php2rs_compatibility_tools::dom_html::save_html_node(&doc, element, false);
                     html.strip_prefix(b"<a")
                         .and_then(|h| h.strip_suffix(b"></a>"))
                         .map_or_else(|| html.clone(), <[u8]>::to_vec)
@@ -405,14 +414,14 @@ impl DomDocument {
 }
 
 thread_local! {
-    static LIBXML_ERRORS: std::cell::RefCell<Vec<php_dom::LibxmlError>> =
+    static LIBXML_ERRORS: std::cell::RefCell<Vec<php2rs_compatibility_tools::dom::LibxmlError>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// `libxml_get_errors()`: the errors of the loads on this thread since
 /// the last [`libxml_clear_errors`].
 #[must_use]
-pub fn libxml_get_errors() -> Vec<php_dom::LibxmlError> {
+pub fn libxml_get_errors() -> Vec<php2rs_compatibility_tools::dom::LibxmlError> {
     LIBXML_ERRORS.with_borrow(Clone::clone)
 }
 

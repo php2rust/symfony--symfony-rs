@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
-use php_value::numeric::float_to_string;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::runtime::NotPorted;
 use crate::runtime::php::implode;

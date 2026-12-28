@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::Result;
-use symfony_lock::dependency_injection::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_lock::dependency_injection::{
     STORE_FACTORY, create_store, register_classes, store_of, with_create_store,
 };
-use symfony_lock::store::doctrine_dbal_store::DoctrineDbalStore;
-use symfony_lock::store::{InMemoryStore, in_memory_store};
+use php2rs_rustfony_lock::store::doctrine_dbal_store::DoctrineDbalStore;
+use php2rs_rustfony_lock::store::{InMemoryStore, in_memory_store};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::Result;
 
 /// `StoreFactory::createStore($connection)` of `registry`.
 fn create(registry: &ClassRegistry, connection: impl Into<Value>) -> Result<Value> {

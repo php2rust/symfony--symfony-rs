@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CronTest.php
 
-use symfony_validator::constraints::cron::{Cron, CronOptions};
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::cron::{Cron, CronOptions};
+use php2rs_rustfony_validator::exception::Class;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

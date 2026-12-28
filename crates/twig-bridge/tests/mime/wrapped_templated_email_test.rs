@@ -113,7 +113,12 @@ fn build_email(template: &str) -> Email {
         )));
         Ok(environment)
     });
-    let renderer = BodyRenderer::new(twig, php_value::PhpArray::new(), None, None);
+    let renderer = BodyRenderer::new(
+        twig,
+        php2rs_compatibility_tools::value::PhpArray::new(),
+        None,
+        None,
+    );
     let mut message = AnyMessage::from(email);
     renderer.render(&mut message).unwrap();
     let AnyMessage::Email(email) = message else {

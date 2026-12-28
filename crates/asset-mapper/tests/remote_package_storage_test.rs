@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/RemotePackageStorageTest.php
 
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntry, ImportMapType, RemotePackageStorage, RemotePackageStore,
 };
 use symfony_filesystem::Filesystem;

@@ -1,8 +1,8 @@
 //! Upstream: symfony/rocket-chat-notifier Tests/RocketChatTransportFactoryTest.php
 
+use php2rs_rustfony_rocket_chat_notifier::RocketChatTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_rocket_chat_notifier::RocketChatTransportFactory;
 
 #[fixture]
 fn factory() -> RocketChatTransportFactory {

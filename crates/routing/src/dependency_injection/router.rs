@@ -17,7 +17,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use psr_log::LoggerInterface;
 use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolverInterface};
 use symfony_config::resource::{FileExistenceResource, FileResource};
@@ -173,7 +173,7 @@ impl LoaderInterface for RoutingLoader {
         object
             .call_method("load", &[resource.clone(), r#type])
             .unwrap_or_else(|| {
-                Err(php_value::value::Thrown::new(
+                Err(php2rs_compatibility_tools::value::value::Thrown::new(
                     "Error",
                     format!("Call to undefined method {}::load()", object.class()),
                     0,
@@ -391,10 +391,10 @@ fn check_templates(collection: &RouteCollectionObject) -> Result<(), RouterError
     Ok(())
 }
 
-fn key_bytes(key: &php_value::Key) -> Vec<u8> {
+fn key_bytes(key: &php2rs_compatibility_tools::value::Key) -> Vec<u8> {
     match key {
-        php_value::Key::Int(i) => i.to_string().into_bytes(),
-        php_value::Key::Str(s) => s.as_bytes().to_vec(),
+        php2rs_compatibility_tools::value::Key::Int(i) => i.to_string().into_bytes(),
+        php2rs_compatibility_tools::value::Key::Str(s) => s.as_bytes().to_vec(),
     }
 }
 
@@ -566,7 +566,9 @@ impl Router {
             match container_file {
                 Ok(file) => {
                     let resource: Arc<dyn symfony_config::resource::ResourceInterface> =
-                        if php_value::path::to_path(&file).is_some_and(|file| file.exists()) {
+                        if php2rs_compatibility_tools::value::path::to_path(&file)
+                            .is_some_and(|file| file.exists())
+                        {
                             Arc::new(FileResource::new(&file)?)
                         } else {
                             Arc::new(FileExistenceResource::new(&file))

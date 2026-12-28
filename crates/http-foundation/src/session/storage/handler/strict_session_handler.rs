@@ -10,7 +10,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use super::abstract_session_handler::{AbstractSessionHandler, Backend};
 use super::clearable_session_handler_interface::clear_inner;

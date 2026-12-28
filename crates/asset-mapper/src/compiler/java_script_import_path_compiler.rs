@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::path::{dirname, realpath};
+use php2rs_compatibility_tools::value::path::{dirname, realpath};
 use psr_log::LoggerInterface;
 use symfony_filesystem::Path;
 

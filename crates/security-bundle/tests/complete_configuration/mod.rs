@@ -12,7 +12,7 @@ mod yaml_complete_configuration_test;
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::argument::IteratorArgument;
@@ -23,12 +23,12 @@ use symfony_dependency_injection::loader::{
 use symfony_dependency_injection::{
     ClassMetadata, ContainerBuilder, Definition, Error, Reference, Result,
 };
-use symfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
     HTTP_CLIENT_INTERFACE, JOSE_ALGORITHM, OIDC_TOKEN_GENERATE_COMMAND,
 };
-use symfony_security_bundle::dependency_injection::security::access_token::oidc_user_info_token_handler_factory::CACHE_INTERFACE;
-use symfony_security_bundle::SecurityBundle;
-use symfony_security_bundle::dependency_injection::security_extension::SecurityExtension;
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::oidc_user_info_token_handler_factory::CACHE_INTERFACE;
+use php2rs_rustfony_security_bundle::SecurityBundle;
+use php2rs_rustfony_security_bundle::dependency_injection::security_extension::SecurityExtension;
 
 /// The `Fixtures` directory of the upstream test.
 const FIXTURES: &str = concat!(

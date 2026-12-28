@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_key_management::exception::DECRYPTION_FAILED;
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::SodiumKms;
-use symfony_key_management::{
+use php2rs_rustfony_key_management::exception::DECRYPTION_FAILED;
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::SodiumKms;
+use php2rs_rustfony_key_management::{
     Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypter, EnvelopeEncrypterInterface as _,
 };
+use rstest::rstest;
 
 use crate::support::{assert_throws, random};
 

@@ -10,7 +10,7 @@
 
 use std::rc::Rc;
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 use symfony_routing::exception::Error as RoutingError;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};

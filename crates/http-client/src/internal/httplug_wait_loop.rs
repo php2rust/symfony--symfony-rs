@@ -27,8 +27,8 @@ use guzzle_promises::{Promise as GuzzlePromise, utils as guzzle_utils};
 use php_http_httplug::NetworkException;
 use php_http_httplug::exception::Request as HttplugRequest;
 use php_http_promise::Throws;
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use psr_http_factory::{ResponseFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{MessageInterface, StreamInterface, Whence};
 
@@ -535,7 +535,7 @@ impl StreamInterface for BodyStream {
         let stat = stream.wrapper_mut().stream_stat().map_err(|e| thrown(&e))?;
         let size = stat.and_then(|stat| {
             stat.get(&Key::from("size"))
-                .map(php_value::numeric::int_cast)
+                .map(php2rs_compatibility_tools::value::numeric::int_cast)
         });
         state.size = size;
         Ok(size)

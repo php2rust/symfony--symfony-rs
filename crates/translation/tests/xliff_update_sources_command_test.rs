@@ -7,7 +7,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::XliffFileLoader;
+use php2rs_rustfony_translation::command::xliff_update_sources_command::XliffUpdateSourcesCommand;
+use php2rs_rustfony_translation::dumper::XliffFileDumper;
+use php2rs_rustfony_translation::reader::TranslationReader;
+use php2rs_rustfony_translation::writer::TranslationWriter;
 use rstest::rstest;
 use symfony_console::ConsoleError;
 use symfony_console::application::Application;
@@ -16,11 +21,6 @@ use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::XliffFileLoader;
-use symfony_translation::command::xliff_update_sources_command::XliffUpdateSourcesCommand;
-use symfony_translation::dumper::XliffFileDumper;
-use symfony_translation::reader::TranslationReader;
-use symfony_translation::writer::TranslationWriter;
 
 use crate::common::TmpDir;
 

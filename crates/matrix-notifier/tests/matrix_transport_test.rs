@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_matrix_notifier::{MatrixOptions, MatrixTransport};
 use rstest::rstest;
-use symfony_matrix_notifier::{MatrixOptions, MatrixTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, json_response, mock_client};
 use symfony_notifier::test::messages::{chat_with, dummy, options, sms};

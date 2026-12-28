@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::logger_object::logger_of;
@@ -137,7 +137,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let generator = if entropy.is_null() {
             UriSafeTokenGenerator::default()
         } else {
-            UriSafeTokenGenerator::new(php_value::ops::to_int(&entropy))
+            UriSafeTokenGenerator::new(php2rs_compatibility_tools::value::ops::to_int(&entropy))
                 .map_err(|e| csrf_error(&e))?
         };
         let generator: Arc<dyn TokenGeneratorInterface> = Arc::new(generator);
@@ -240,7 +240,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let check_header = match argument(arguments, 4, "checkHeader") {
             Value::Bool(true) => CheckHeader::Header,
             Value::Bool(false) | Value::Null => CheckHeader::NoHeader,
-            value => match php_value::ops::to_int(&value) {
+            value => match php2rs_compatibility_tools::value::ops::to_int(&value) {
                 1 => CheckHeader::Header,
                 2 => CheckHeader::OnlyHeader,
                 _ => CheckHeader::NoHeader,

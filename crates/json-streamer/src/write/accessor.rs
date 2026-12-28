@@ -15,7 +15,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::transformers::{Transformer, Transformers};
 use crate::{Error, Result};
@@ -213,12 +213,14 @@ impl Accessor {
                 match transformers.get(id) {
                     Some(Transformer::Property(t)) => t.transform(&value, &options),
                     Some(Transformer::ValueObject(t)) => t.transform(&value, &options),
-                    Some(Transformer::Other(class)) => Err(Error::php(php_value::Thrown::new(
-                        "Error",
-                        format!("Call to undefined method {class}::transform()"),
-                        0,
-                    ))),
-                    None => Err(Error::php(php_value::Thrown::new(
+                    Some(Transformer::Other(class)) => {
+                        Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
+                            "Error",
+                            format!("Call to undefined method {class}::transform()"),
+                            0,
+                        )))
+                    }
+                    None => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                         "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException",
                         format!("You have requested a non-existent service \"{id}\"."),
                         0,
@@ -269,11 +271,12 @@ fn value_name(value: &Value) -> String {
 pub(crate) fn read_property(object: &Value, name: &str) -> Result<Value> {
     match object {
         Value::Object(object) => {
-            php_value::reflection::engine::read_property(object, name).map_err(Error::php)
+            php2rs_compatibility_tools::value::reflection::engine::read_property(object, name)
+                .map_err(Error::php)
         }
         other => {
-            php_value::error_handler::trigger(
-                php_value::error_handler::ErrorLevel::Warning,
+            php2rs_compatibility_tools::value::error_handler::trigger(
+                php2rs_compatibility_tools::value::error_handler::ErrorLevel::Warning,
                 format!(
                     "Attempt to read property \"{name}\" on {}",
                     value_name(other)

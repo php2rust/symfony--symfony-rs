@@ -11,9 +11,9 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::html::{html_entity_decode, htmlspecialchars};
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::html::{html_entity_decode, htmlspecialchars};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;

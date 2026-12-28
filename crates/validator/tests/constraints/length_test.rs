@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/LengthTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::length::{CountUnit, Length, LengthOptions};
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::length::{CountUnit, Length, LengthOptions};
+use php2rs_rustfony_validator::exception::Class;
 
 use crate::common::TestResult;
 

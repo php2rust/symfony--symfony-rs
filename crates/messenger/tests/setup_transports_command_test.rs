@@ -3,17 +3,17 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::command::{InboxLocator, SetupTransportsCommand};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::inbox::InboxInterface;
+use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::{SetupableTransportInterface, TransportInterface};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_messenger::Envelope;
-use symfony_messenger::command::{InboxLocator, SetupTransportsCommand};
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{Result, thrown};
-use symfony_messenger::inbox::InboxInterface;
-use symfony_messenger::transport::receiver::ReceiverInterface;
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::{SetupableTransportInterface, TransportInterface};
 
 /// `createStub(TransportInterface::class)`, or of
 /// `SetupableTransportInterface` with `setupable`; `setup()` throws

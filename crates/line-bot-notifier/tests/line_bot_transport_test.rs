@@ -1,9 +1,9 @@
 //! Upstream: symfony/line-bot-notifier Tests/LineBotTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_line_bot_notifier::{LineBotOptions, LineBotTransport};
 use rstest::rstest;
 use symfony_http_client::{MockResponse, Response};
-use symfony_line_bot_notifier::{LineBotOptions, LineBotTransport};
 use symfony_notifier::message::{MessageOptionsInterface as _, SharedMessage};
 use symfony_notifier::test::http::{
     Returned, callback_client, json_body, json_encode, json_response, mock_client, responses_client,

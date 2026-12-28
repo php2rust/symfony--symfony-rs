@@ -9,15 +9,15 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_security_core::authentication::token::NullToken;
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
+};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::session::Session;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_security_core::authentication::token::NullToken;
-use symfony_security_core::authentication::token::storage::{
-    TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
-};
 
 /// A request stack whose main request has a new session.
 fn request_stack() -> (RequestStack, Arc<Session>) {
@@ -35,8 +35,8 @@ fn usage_index(session: &Session) -> i64 {
 }
 
 fn same(
-    a: Option<symfony_security_core::authentication::token::TokenRef>,
-    b: &symfony_security_core::authentication::token::TokenRef,
+    a: Option<php2rs_rustfony_security_core::authentication::token::TokenRef>,
+    b: &php2rs_rustfony_security_core::authentication::token::TokenRef,
 ) -> bool {
     a.is_some_and(|a| Arc::ptr_eq(&a, b))
 }

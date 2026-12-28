@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/IsinTest.php
 
-use symfony_validator::constraints::isin::Isin;
+use php2rs_rustfony_validator::constraints::isin::Isin;
 
 use crate::common::message_constraint_attributes;
 

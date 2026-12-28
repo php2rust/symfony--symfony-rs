@@ -16,7 +16,7 @@
 pub mod encoder;
 pub mod normalizer;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::normalizer::{COLLECT_DENORMALIZATION_ERRORS, COLLECT_EXTRA_ATTRIBUTES_ERRORS};
 use crate::serializer::EMPTY_ARRAY_AS_OBJECT;
@@ -89,7 +89,7 @@ macro_rules! context_builder {
         $(#[$meta])*
         #[derive(Debug, Clone, Default)]
         pub struct $name {
-            context: php_value::PhpArray,
+            context: php2rs_compatibility_tools::value::PhpArray,
         }
 
         impl $name {
@@ -100,11 +100,11 @@ macro_rules! context_builder {
         }
 
         impl $crate::context::ContextBuilderTrait for $name {
-            fn context(&self) -> &php_value::PhpArray {
+            fn context(&self) -> &php2rs_compatibility_tools::value::PhpArray {
                 &self.context
             }
 
-            fn from_context(context: php_value::PhpArray) -> Self {
+            fn from_context(context: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self { context }
             }
         }

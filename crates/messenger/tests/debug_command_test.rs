@@ -1,13 +1,13 @@
 //! Upstream: symfony/messenger Tests/Command/DebugCommandTest.php
 
-use php_value::reflection::ClassInfo;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_messenger::command::{BusMapping, DebugCommand, DebugRouting, HandlerMapping};
+use php2rs_rustfony_messenger::transport::sender::{AsMessage, AsMessageMap};
 use rstest::rstest;
 use symfony_console::env::putenv;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_messenger::command::{BusMapping, DebugCommand, DebugRouting, HandlerMapping};
-use symfony_messenger::transport::sender::{AsMessage, AsMessageMap};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 
 const SEND_MESSAGE: &str = "Symfony\\Component\\Messenger\\Middleware\\SendMessageMiddleware";

@@ -4,7 +4,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, base64, json};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64, json};
+use php2rs_rustfony_microsoft_graph_mailer::transport::MicrosoftGraphApiTransport;
 use rstest::rstest;
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
@@ -12,7 +13,6 @@ use symfony_mailer::test::api::{at, callback_client, get, json_body};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
-use symfony_microsoft_graph_mailer::transport::MicrosoftGraphApiTransport;
 use symfony_mime::email::{
     PRIORITY_HIGH, PRIORITY_HIGHEST, PRIORITY_LOW, PRIORITY_LOWEST, PRIORITY_NORMAL,
 };

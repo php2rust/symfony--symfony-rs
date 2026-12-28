@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
@@ -57,7 +57,10 @@ pub(crate) fn expires_at(
         .get(&Key::from("expires_in"))
         .filter(|expires_in| is_numeric(expires_in))
         .map_or(Value::Null, |expires_in| {
-            Value::Int(now(clock).saturating_add(php_value::ops::to_int(expires_in)))
+            Value::Int(
+                now(clock)
+                    .saturating_add(php2rs_compatibility_tools::value::ops::to_int(expires_in)),
+            )
         })
 }
 
@@ -135,7 +138,7 @@ impl OidcTokenRefresher {
         }
 
         if now(self.clock.as_ref()).saturating_add(self.leeway)
-            < php_value::ops::to_int(&expires_at)
+            < php2rs_compatibility_tools::value::ops::to_int(&expires_at)
         {
             return Ok(false);
         }

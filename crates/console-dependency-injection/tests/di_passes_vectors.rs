@@ -13,17 +13,17 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::{
+    AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass,
+};
 use serde_json::{Value as Json, json};
 use symfony_console::completion::suggestion::Suggestion;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input_option::{
     DEPRECATED, HIDDEN, InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NEGATABLE, VALUE_NONE,
     VALUE_OPTIONAL, VALUE_REQUIRED,
-};
-use symfony_console_dependency_injection::{
-    AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RemoveEmptyCommandArgumentLocatorsPass,
 };
 use symfony_dependency_injection::argument::{
     IteratorArgument, ServiceClosureArgument, ServiceLocatorArgument,
@@ -140,7 +140,7 @@ fn method(name: &str, attribute: Option<AttributeMetadata>) -> MethodMetadata {
 #[expect(clippy::too_many_lines, reason = "one class per fixture")]
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
     r.add_class(ClassMetadata::class("SplObjectStorage"));
     r.add_class(command_class("MyCommand", None));
     r.add_class(command_class(

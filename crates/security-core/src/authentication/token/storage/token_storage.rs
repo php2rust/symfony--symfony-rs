@@ -110,8 +110,9 @@ impl TokenStorageInterface for TokenStorage {
 
 /// What reads the token storage a PHP value holds: the code that makes
 /// token storage services registers it ([`register_token_storage_of`]).
-pub type TokenStorageOf =
-    fn(&php_value::Value) -> Option<std::sync::Arc<dyn TokenStorageInterface>>;
+pub type TokenStorageOf = fn(
+    &php2rs_compatibility_tools::value::Value,
+) -> Option<std::sync::Arc<dyn TokenStorageInterface>>;
 
 static TOKEN_STORAGE_OF: std::sync::RwLock<Vec<TokenStorageOf>> =
     std::sync::RwLock::new(Vec::new());
@@ -129,7 +130,7 @@ pub fn register_token_storage_of(of: TokenStorageOf) {
 /// The token storage a PHP value holds (`$tokenStorage instanceof
 /// TokenStorageInterface`), as a registered reader gives it.
 pub fn token_storage_of(
-    value: &php_value::Value,
+    value: &php2rs_compatibility_tools::value::Value,
 ) -> Option<std::sync::Arc<dyn TokenStorageInterface>> {
     if let Some(object) = value
         .as_object()
@@ -170,21 +171,21 @@ impl TokenStorageObject {
     pub fn value(
         class: impl Into<String>,
         storage: std::sync::Arc<dyn TokenStorageInterface>,
-    ) -> php_value::Value {
-        php_value::Value::new_object(Self {
+    ) -> php2rs_compatibility_tools::value::Value {
+        php2rs_compatibility_tools::value::Value::new_object(Self {
             class: class.into(),
             storage,
         })
     }
 }
 
-impl php_value::PhpObject for TokenStorageObject {
+impl php2rs_compatibility_tools::value::PhpObject for TokenStorageObject {
     fn class(&self) -> &str {
         &self.class
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {

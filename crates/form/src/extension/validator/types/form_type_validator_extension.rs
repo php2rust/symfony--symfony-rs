@@ -8,7 +8,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::{OptionClosure, OptionsResolver};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::validator::ValidatorInterface;

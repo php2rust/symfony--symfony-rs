@@ -3,15 +3,15 @@
 //! Upstream: symfony/validator Tests/Constraints/GreaterThanValidatorTest.php
 use std::sync::Arc;
 
-use php_date::object::date_of;
-use php_value::object::{GenericObject, StringableObject};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::object::{GenericObject, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint_validator::pretty_date;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::comparisons::{GreaterThan, GreaterThanValidator};
+use php2rs_rustfony_validator::exception::Error;
 use symfony_clock::{MockClock, SharedClock};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint_validator::pretty_date;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::comparisons::{GreaterThan, GreaterThanValidator};
-use symfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case::{
     self as case, Arg, InvalidRow, NULL, Spec,

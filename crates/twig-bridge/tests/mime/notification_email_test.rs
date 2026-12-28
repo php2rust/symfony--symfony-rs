@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Mime/NotificationEmailTest.php
 
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use symfony_mime::AnyMessage;
 use symfony_mime::header::HeaderBody;
 use symfony_mime::serialization::{serialize_message, unserialize_message};

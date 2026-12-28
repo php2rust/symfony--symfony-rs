@@ -23,10 +23,12 @@
 
 use std::cmp::Ordering;
 
-use php_value::json::{JsonFlags, encode_string};
-use php_value::numeric::{float_to_string, is_numeric, json_float, string_to_float};
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{JsonFlags, encode_string};
+use php2rs_compatibility_tools::value::numeric::{
+    float_to_string, is_numeric, json_float, string_to_float,
+};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// `(bool) $value`.
 pub fn truthy(value: &Value) -> bool {
@@ -62,7 +64,7 @@ pub fn error_type_name(value: &Value) -> String {
 }
 
 /// `levenshtein($a, $b)` with insertion, replacement and deletion costs 1.
-pub use php_value::string::levenshtein;
+pub use php2rs_compatibility_tools::value::string::levenshtein;
 
 enum Num {
     Int(i64),
@@ -218,7 +220,7 @@ pub fn var_export_enum(case: &EnumCase, class: &str) -> String {
 
 /// `var_export($float, true)`.
 pub fn var_export_float(value: f64) -> String {
-    php_value::numeric::var_export_float(value)
+    php2rs_compatibility_tools::value::numeric::var_export_float(value)
 }
 
 /// `(string) $float`.
@@ -558,7 +560,7 @@ pub fn sprintf(format: &[u8], args: &[Value]) -> Result<Vec<u8>, crate::Error> {
         };
         let value = &args[spec.arg];
         let int = || match value {
-            Value::String(s) => php_value::numeric::string_to_int(s),
+            Value::String(s) => php2rs_compatibility_tools::value::numeric::string_to_int(s),
             Value::Bool(b) => i64::from(*b),
             Value::Int(n) => *n,
             Value::Float(f) => *f as i64,
@@ -566,7 +568,7 @@ pub fn sprintf(format: &[u8], args: &[Value]) -> Result<Vec<u8>, crate::Error> {
             _ => 1,
         };
         let float = || match value {
-            Value::String(s) => php_value::numeric::string_to_float(s),
+            Value::String(s) => php2rs_compatibility_tools::value::numeric::string_to_float(s),
             Value::Bool(b) => f64::from(u8::from(*b)),
             Value::Int(n) => *n as f64,
             Value::Float(f) => *f,
@@ -661,7 +663,7 @@ pub fn sprintf(format: &[u8], args: &[Value]) -> Result<Vec<u8>, crate::Error> {
 }
 
 /// `trim($string)`: strips `" \t\n\r\0\x0B"` from both ends.
-pub use php_value::string::trim;
+pub use php2rs_compatibility_tools::value::string::trim;
 
 /// `ctype_digit($string)`: non-empty and only ASCII digits.
 pub fn ctype_digit(s: &[u8]) -> bool {
@@ -703,7 +705,7 @@ pub fn decoct(value: i64) -> String {
     clippy::cast_precision_loss,
     reason = "PHP's int and float conversions, offsets and lengths, as upstream"
 )]
-pub fn bindec(s: &[u8]) -> php_value::Number {
+pub fn bindec(s: &[u8]) -> php2rs_compatibility_tools::value::Number {
     let mut int: i64 = 0;
     let mut float: Option<f64> = None;
     for &b in s.iter().filter(|b| matches!(b, b'0' | b'1')) {
@@ -717,7 +719,7 @@ pub fn bindec(s: &[u8]) -> php_value::Number {
         }
     }
     match float {
-        Some(f) => php_value::Number::Float(f),
-        None => php_value::Number::Int(int),
+        Some(f) => php2rs_compatibility_tools::value::Number::Float(f),
+        None => php2rs_compatibility_tools::value::Number::Int(int),
     }
 }

@@ -8,24 +8,24 @@
 
 use std::sync::Arc;
 
-use php_date::object::{DateTime, date_of};
-use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
-use php_value::object::StdClass;
-use php_value::reflection::ClassInfo;
-use php_value::{Key, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_deprecation_contracts::{Deprecation, collect};
-use symfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
-use symfony_serializer::encoder::xml_encoder::XmlEncoder;
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::date_time_normalizer::{
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone, FormatError};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
+use php2rs_rustfony_serializer::encoder::xml_encoder::XmlEncoder;
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::{
     CAST_KEY, FORCE_TIMEZONE_KEY, FORMAT_KEY, TIMEZONE_KEY,
 };
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::{
     DateTimeNormalizer, DenormalizerInterface, NormalizerInterface,
 };
-use symfony_serializer::php::date_child::DateChild;
-use symfony_serializer::{Serializer, SerializerInterface};
+use php2rs_rustfony_serializer::php::date_child::DateChild;
+use php2rs_rustfony_serializer::{Serializer, SerializerInterface};
+use rstest::rstest;
+use symfony_deprecation_contracts::{Deprecation, collect};
 use symfony_type_info::class_table;
 
 fn zone(name: &str) -> DateTimeZone {
@@ -67,13 +67,13 @@ fn denormalize(
     data: Value,
     ty: &str,
     context: &PhpArray,
-) -> symfony_serializer::Result<DateTimeImmutable> {
+) -> php2rs_rustfony_serializer::Result<DateTimeImmutable> {
     normalizer
         .denormalize(data, ty, None, context)
         .map(|value| date_of(&value).unwrap())
 }
 
-fn is_unexpected_value(error: &symfony_serializer::Error) -> bool {
+fn is_unexpected_value(error: &php2rs_rustfony_serializer::Error) -> bool {
     error.is_a("Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException")
 }
 

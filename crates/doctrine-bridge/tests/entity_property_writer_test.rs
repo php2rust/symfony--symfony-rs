@@ -4,10 +4,12 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo,
+};
+use php2rs_rustfony_doctrine_bridge::entity_property_writer;
 use php2rust_doctrine_orm::object::{EntityObject, register_method, void_method};
-use symfony_doctrine_bridge::entity_property_writer;
 use symfony_property_access::PropertyAccess;
 use symfony_property_access::property_accessor::PropertyAccessorInterface;
 use symfony_type_info::class_table;
@@ -58,7 +60,7 @@ fn a_value_the_declared_type_refuses_is_an_invalid_type() {
         .set_value(
             &mut value,
             "name".into(),
-            Value::Array(php_value::php_array!["pretzels"]),
+            Value::Array(php2rs_compatibility_tools::value::php_array!["pretzels"]),
         )
         .unwrap_err();
     assert_eq!(

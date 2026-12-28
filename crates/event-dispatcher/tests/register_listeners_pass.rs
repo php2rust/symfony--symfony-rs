@@ -9,9 +9,13 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_event_dispatcher::attribute::AsEventListener;
+use php2rs_rustfony_event_dispatcher::dependency_injection::{
+    AddEventAliasesPass, RegisterListenersPass,
+};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Reflector,
@@ -24,8 +28,6 @@ use symfony_dependency_injection::kernel::{BundleInterface as _, ServicesBundle}
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, ErrorKind, InvalidBehavior, Reference,
 };
-use symfony_event_dispatcher::attribute::AsEventListener;
-use symfony_event_dispatcher::dependency_injection::{AddEventAliasesPass, RegisterListenersPass};
 
 const NS: &str = "Symfony\\Component\\EventDispatcher\\Tests\\DependencyInjection\\";
 const FIXTURES: &str = "Symfony\\Component\\EventDispatcher\\Tests\\Fixtures\\";
@@ -970,7 +972,7 @@ fn testOmitEventNameOnSubscriber() {
 /// and the two decorators, built by `ServicesBundle`.
 fn services_bundle_container() -> ContainerBuilder {
     let mut r = (*registry()).clone();
-    symfony_event_dispatcher::dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_event_dispatcher::dependency_injection::register_classes(&mut r);
     r.add_class(
         ClassMetadata::class(&ns("DecoratingListener"))
             .with_method(

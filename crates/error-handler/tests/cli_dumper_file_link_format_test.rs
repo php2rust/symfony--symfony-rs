@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Dumper/CliDumperTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_error_handler::error_renderer::var_dumper::install;
 use symfony_console::env::{env, set_env};
-use symfony_error_handler::error_renderer::var_dumper::install;
 use symfony_var_dumper::caster::class_stub;
 use symfony_var_dumper::reflection::register_class;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;

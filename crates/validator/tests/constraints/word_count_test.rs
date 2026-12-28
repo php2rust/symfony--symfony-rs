@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/WordCountTest.php
 
-use symfony_validator::constraints::word_count::{WordCount, WordCountOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::word_count::{WordCount, WordCountOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn word_count(
     min: Option<i64>,

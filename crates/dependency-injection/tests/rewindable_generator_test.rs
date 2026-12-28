@@ -8,9 +8,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::Value;
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::argument::rewindable_generator::Generator;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::argument::RewindableGenerator;
+use php2rs_rustfony_dependency_injection::argument::rewindable_generator::Generator;
 
 fn yield_one() -> Generator {
     Box::new(std::iter::once(Ok((Value::Int(0), Value::Int(1)))))

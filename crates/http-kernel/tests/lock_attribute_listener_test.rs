@@ -7,8 +7,27 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::object::{Closure, StringableObject};
-use php_value::{Handle, Value, php_array};
+use php2rs_compatibility_tools::value::object::{Closure, StringableObject};
+use php2rs_compatibility_tools::value::{Handle, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller::{Controller, Parameter, ResponseHandle, as_request};
+use php2rs_rustfony_http_kernel::controller_attribute_event::{
+    AttributeKernelEvent, ControllerAttributeEvent,
+};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::event::{
+    ExceptionEvent, ExpressionEvaluator, FinishRequestEvent, ResponseEvent,
+};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernel, KernelEvents};
+use php2rs_rustfony_http_kernel::lock_attribute::Lock;
+use php2rs_rustfony_http_kernel::lock_attribute_listener::LockAttributeListener;
+use php2rs_rustfony_http_kernel::request_lock::{
+    LOCK_CONFLICTED_EXCEPTION, LockFactories, RequestLock, RequestLockFactory, lock_conflicted,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{Callable, EventDispatcher, EventDispatcherInterface as _};
 use symfony_expression_language::expression::Expression;
@@ -16,25 +35,6 @@ use symfony_expression_language::expression_language::ExpressionLanguage;
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::streamed_response::{self, Callback, CallbackOrChunks, Stream};
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller::{Controller, Parameter, ResponseHandle, as_request};
-use symfony_http_kernel::controller_attribute_event::{
-    AttributeKernelEvent, ControllerAttributeEvent,
-};
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::event::{
-    ExceptionEvent, ExpressionEvaluator, FinishRequestEvent, ResponseEvent,
-};
-use symfony_http_kernel::exception::{
-    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
-};
-use symfony_http_kernel::http_kernel::{HttpKernel, KernelEvents};
-use symfony_http_kernel::lock_attribute::Lock;
-use symfony_http_kernel::lock_attribute_listener::LockAttributeListener;
-use symfony_http_kernel::request_lock::{
-    LOCK_CONFLICTED_EXCEPTION, LockFactories, RequestLock, RequestLockFactory, lock_conflicted,
-};
 use symfony_lock::lock_factory::LockFactory;
 use symfony_lock::store::in_memory_store::InMemoryStore;
 

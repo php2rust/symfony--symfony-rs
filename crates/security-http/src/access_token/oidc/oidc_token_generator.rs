@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_security_core::Error;
 
@@ -87,7 +87,9 @@ impl OidcTokenGenerator {
         let now = self
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
         let mut payload = PhpArray::new();
         payload.insert(self.claim.as_str(), Value::from(user_identifier));
         // https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.6
@@ -122,15 +124,16 @@ impl OidcTokenGenerator {
             payload.insert("nbf", Value::Int(not_before));
         }
 
-        let payload = php_value::json::encode(&Value::Array(payload), 0, 512)
-            .ok()
-            .and_then(|encoded| encoded.json)
-            .ok_or_else(|| {
-                Error::php(
-                    "JsonException",
-                    "Malformed UTF-8 characters, possibly incorrectly encoded",
-                )
-            })?;
+        let payload =
+            php2rs_compatibility_tools::value::json::encode(&Value::Array(payload), 0, 512)
+                .ok()
+                .and_then(|encoded| encoded.json)
+                .ok_or_else(|| {
+                    Error::php(
+                        "JsonException",
+                        "Malformed UTF-8 characters, possibly incorrectly encoded",
+                    )
+                })?;
         let mut header = PhpArray::new();
         header.insert("alg", Value::from(algorithm.name()));
         // https://datatracker.ietf.org/doc/html/rfc9068#section-2.1

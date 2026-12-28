@@ -5,10 +5,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckDefinitionValidityPassTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::compiler::{CheckDefinitionValidityPass, CompilerPassInterface};
-use symfony_dependency_injection::{ContainerBuilder, DefinitionError, ErrorKind, Result};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CheckDefinitionValidityPass, CompilerPassInterface,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, DefinitionError, ErrorKind, Result};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     CheckDefinitionValidityPass.process(container)

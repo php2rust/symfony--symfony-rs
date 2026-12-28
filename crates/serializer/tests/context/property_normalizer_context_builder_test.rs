@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/PropertyNormalizerContextBuilderTest.php
 
-use php_value::php_array;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::PropertyNormalizerContextBuilder;
-use symfony_serializer::normalizer::property_normalizer::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::PropertyNormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::property_normalizer::{
     NORMALIZE_PROTECTED, NORMALIZE_PUBLIC, NORMALIZE_VISIBILITY,
 };
 

@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_dependency_injection::container_builder::TrackContents;
 
 use super::functional_app::{KernelBuild, with_kernel_test_case};

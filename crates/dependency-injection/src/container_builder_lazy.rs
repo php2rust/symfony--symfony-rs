@@ -15,8 +15,8 @@
 
 use std::sync::{Arc, Mutex, TryLockError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{ContainerBuilder, InlineServices};
 use crate::argument::RewindableGenerator;
@@ -317,7 +317,7 @@ impl SharedBuilder {
     }
 }
 
-impl php_value::value::PhpObject for SharedBuilder {
+impl php2rs_compatibility_tools::value::value::PhpObject for SharedBuilder {
     fn class(&self) -> &str {
         CONTAINER_BUILDER_CLASS
     }
@@ -361,7 +361,7 @@ impl php_value::value::PhpObject for SharedBuilder {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         Some(
             self.call(name, arguments)
                 .map_err(crate::exception::to_thrown),
@@ -382,7 +382,7 @@ pub(super) fn handle_of(value: &Value) -> Option<Handle> {
 }
 
 /// `service_container`: the shared builder as an object.
-pub(super) fn container(shared: Handle) -> Arc<dyn php_value::PhpObject> {
+pub(super) fn container(shared: Handle) -> Arc<dyn php2rs_compatibility_tools::value::PhpObject> {
     Arc::new(SharedBuilder(shared))
 }
 

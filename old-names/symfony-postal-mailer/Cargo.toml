@@ -1,0 +1,16 @@
+[package]
+name = "symfony-postal-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-postal-mailer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-postal-mailer/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-postal-mailer = { path = "../../crates/postal-mailer" }
+
+[lints]
+workspace = true

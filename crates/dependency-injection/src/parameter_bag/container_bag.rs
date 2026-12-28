@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container::Container;
 use crate::exception::Result;
@@ -175,7 +175,7 @@ impl psr_container::ContainerInterface for ContainerBag {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use php_value::php_array;
+    use php2rs_compatibility_tools::value::php_array;
 
     use super::*;
     use crate::exception::ErrorKind;

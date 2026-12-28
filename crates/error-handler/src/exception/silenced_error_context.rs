@@ -7,8 +7,8 @@
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 /// `Symfony\Component\ErrorHandler\Exception\SilencedErrorContext`.
 pub const CLASS: &str = "Symfony\\Component\\ErrorHandler\\Exception\\SilencedErrorContext";
@@ -132,7 +132,7 @@ impl PhpObject for SilencedErrorContext {
         class == CLASS || class == "JsonSerializable"
     }
 
-    fn json_serialize(&self) -> Option<Result<Value, php_value::Thrown>> {
+    fn json_serialize(&self) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(Value::Array(self.json_serialize())))
     }
 
@@ -152,7 +152,7 @@ impl PhpObject for SilencedErrorContext {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let value = match name {
             "getSeverity" => Value::Int(self.severity),
             "getFile" => Value::String(self.file.clone()),

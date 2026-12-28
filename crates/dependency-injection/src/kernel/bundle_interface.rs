@@ -12,8 +12,8 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::ContainerInterface;

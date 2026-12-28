@@ -1,12 +1,12 @@
 //! Upstream: symfony/redlink-notifier Tests/RedlinkTransportTest.php
 
+use php2rs_rustfony_redlink_notifier::{RedlinkOptions, RedlinkTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, options, push, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
-use symfony_redlink_notifier::{RedlinkOptions, RedlinkTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> RedlinkTransport {
     let transport = RedlinkTransport::new(

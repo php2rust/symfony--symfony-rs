@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/scheduler Tests/Trigger/CallbackTriggerTest.php
 
-use symfony_scheduler::trigger::{CallbackTrigger, TriggerInterface};
+use php2rs_rustfony_scheduler::trigger::{CallbackTrigger, TriggerInterface};
 
 #[test]
 fn testToString() {

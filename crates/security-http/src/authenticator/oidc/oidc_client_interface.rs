@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http Authenticator/Oidc/OidcClientInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_http_client::contracts::Response;
 use symfony_security_core::Error;
 

@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
+use php2rs_rustfony_tui::style::Style;
+use php2rs_rustfony_tui::widget::{TextWidget, Widget, WidgetRef};
 use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
-use symfony_tui::style::Style;
-use symfony_tui::widget::{TextWidget, Widget, WidgetRef};
 
 use crate::support::{assert_contains, assert_not_contains};
 

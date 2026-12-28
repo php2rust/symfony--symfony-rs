@@ -2,9 +2,9 @@
 //! `Set-Cookie` text and `fromString()`.
 //!
 //! PHP's `int|string|\DateTimeInterface $expire` is [`Expire`]; a text is
-//! read by `php_value::dateparse::strtotime()`, which refuses
+//! read by `php2rs_compatibility_tools::value::dateparse::strtotime()`, which refuses
 //! ([`Class::NotPorted`]) a date it does not read as PHP would, never
-//! guessing. The clock is `php_value::clock::time()`, which tests mock as
+//! guessing. The clock is `php2rs_compatibility_tools::value::clock::time()`, which tests mock as
 //! `ClockMock` does. PHP's string truthiness is kept: a path or domain of
 //! `"0"` is not written, and a path of `"0"` becomes `/`.
 //!
@@ -14,13 +14,13 @@
 
 use std::fmt;
 
-use php_date::{DateTimeImmutable as LocalTime, DateTimeZone};
-use php_value::PhpString;
-use php_value::clock::time;
-use php_value::dateparse::strtotime;
-use php_value::datetime::{DateTimeImmutable, gmdate};
-use php_value::numeric::{Number, numeric_value, string_to_int};
-use php_value::url::{rawurlencode, urldecode};
+use php2rs_compatibility_tools::date::{DateTimeImmutable as LocalTime, DateTimeZone};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::dateparse::strtotime;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, gmdate};
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value, string_to_int};
+use php2rs_compatibility_tools::value::url::{rawurlencode, urldecode};
 
 use crate::exception::{Class, Error, Result};
 
@@ -208,12 +208,12 @@ fn expires_timestamp(expire: &Expire) -> Result<i64> {
 /// A text with a complete date, read in the default zone unless it names
 /// its own. php-value's `strtotime()` reads such a text in UTC.
 fn date_in_default_zone(text: &[u8]) -> Option<i64> {
-    let zone = php_date::date_default_timezone_get();
+    let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
     if zone.get_name() == "UTC" {
         return None;
     }
     let text = std::str::from_utf8(text).ok()?;
-    let parsed = php_date::date_parse(text).ok()?;
+    let parsed = php2rs_compatibility_tools::date::date_parse(text).ok()?;
     if parsed.year.is_none() || parsed.month.is_none() || parsed.day.is_none() {
         return None;
     }
@@ -227,7 +227,7 @@ fn date_in_default_zone(text: &[u8]) -> Option<i64> {
 /// `None` for any other text.
 fn modify_current_time(text: &[u8]) -> Option<i64> {
     let text = std::str::from_utf8(text).ok()?;
-    let parsed = php_date::date_parse(text).ok()?;
+    let parsed = php2rs_compatibility_tools::date::date_parse(text).ok()?;
     if parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some() {
         return None;
     }
@@ -240,7 +240,7 @@ fn modify_current_time(text: &[u8]) -> Option<i64> {
     }
     LocalTime::create_from_timestamp(time())
         .ok()?
-        .set_timezone(&php_date::date_default_timezone_get())
+        .set_timezone(&php2rs_compatibility_tools::date::date_default_timezone_get())
         .modify(text)
         .ok()
         .map(|date| date.get_timestamp())

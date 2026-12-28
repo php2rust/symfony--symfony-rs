@@ -4,7 +4,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_security_http::authenticator::debug::UnsupportedReasons;
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use symfony_http_foundation::request::{Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -15,8 +17,6 @@ use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 use symfony_security_core::Error;
 use symfony_security_core::authorization::{AccessDecision, AuthorizationCheckerInterface};
 use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error as CsrfError};
-use symfony_security_http::authenticator::debug::UnsupportedReasons;
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;
@@ -89,7 +89,7 @@ pub fn security_error(e: &Throwable) -> &Error {
 /// `$this->createStub(AuthenticationSuccessHandlerInterface::class)`.
 pub struct StubSuccessHandler;
 
-impl symfony_security_http::authentication::AuthenticationSuccessHandlerInterface
+impl php2rs_rustfony_security_http::authentication::AuthenticationSuccessHandlerInterface
     for StubSuccessHandler
 {
     fn on_authentication_success(
@@ -104,7 +104,7 @@ impl symfony_security_http::authentication::AuthenticationSuccessHandlerInterfac
 /// `$this->createStub(AuthenticationFailureHandlerInterface::class)`.
 pub struct StubFailureHandler;
 
-impl symfony_security_http::authentication::AuthenticationFailureHandlerInterface
+impl php2rs_rustfony_security_http::authentication::AuthenticationFailureHandlerInterface
     for StubFailureHandler
 {
     fn on_authentication_failure(
@@ -130,12 +130,20 @@ pub fn native_session()
 -> Arc<dyn symfony_http_foundation::session::session_interface::SessionInterface> {
     use symfony_http_foundation::session::Session;
     use symfony_http_foundation::session::storage::native_session_storage::NativeSessionStorage;
-    let storage = NativeSessionStorage::new(&php_value::PhpArray::new(), None, None).unwrap();
+    let storage = NativeSessionStorage::new(
+        &php2rs_compatibility_tools::value::PhpArray::new(),
+        None,
+        None,
+    )
+    .unwrap();
     Arc::new(Session::new(Arc::new(storage), None, None, None).unwrap())
 }
 
 /// `Request::create($uri, 'POST', $parameters)` with a mock session.
-pub fn post_request(uri: &str, parameters: php_value::PhpArray) -> RequestHandle {
+pub fn post_request(
+    uri: &str,
+    parameters: php2rs_compatibility_tools::value::PhpArray,
+) -> RequestHandle {
     let mut request = Request::create_with(
         uri,
         symfony_http_foundation::request::Create {
@@ -237,13 +245,16 @@ impl symfony_http_foundation::session::session_interface::SessionInterface for R
         self.inner.set(name, value)
     }
 
-    fn all(&self) -> symfony_http_foundation::exception::Result<php_value::PhpArray> {
+    fn all(
+        &self,
+    ) -> symfony_http_foundation::exception::Result<php2rs_compatibility_tools::value::PhpArray>
+    {
         self.inner.all()
     }
 
     fn replace(
         &self,
-        attributes: &php_value::PhpArray,
+        attributes: &php2rs_compatibility_tools::value::PhpArray,
     ) -> symfony_http_foundation::exception::Result<()> {
         self.inner.replace(attributes)
     }
@@ -338,7 +349,7 @@ pub fn remember_me_cookie(
     request: &RequestHandle,
 ) -> Option<symfony_http_foundation::cookie::Cookie> {
     request.with(|r| {
-        let name = symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
+        let name = php2rs_rustfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
         r.attributes().has(name).then(|| {
             symfony_http_foundation::cookie_object::CookieObject::cookie(
                 &r.attributes().get(name, Value::Null),
@@ -355,12 +366,14 @@ pub struct MockRememberMeHandler {
     /// The users of `createRememberMeCookie()`.
     pub created: Mutex<Vec<String>>,
     /// The details of `consumeRememberMeCookie()`.
-    pub consumed: Mutex<Vec<symfony_security_http::remember_me::RememberMeDetails>>,
+    pub consumed: Mutex<Vec<php2rs_rustfony_security_http::remember_me::RememberMeDetails>>,
     /// `clearRememberMeCookie()` calls.
     pub cleared: Mutex<usize>,
 }
 
-impl symfony_security_http::remember_me::RememberMeHandlerInterface for MockRememberMeHandler {
+impl php2rs_rustfony_security_http::remember_me::RememberMeHandlerInterface
+    for MockRememberMeHandler
+{
     fn create_remember_me_cookie(
         &self,
         user: &symfony_security_core::user::UserRef,
@@ -374,7 +387,7 @@ impl symfony_security_http::remember_me::RememberMeHandlerInterface for MockReme
 
     fn consume_remember_me_cookie(
         &self,
-        remember_me_details: &symfony_security_http::remember_me::RememberMeDetails,
+        remember_me_details: &php2rs_rustfony_security_http::remember_me::RememberMeDetails,
     ) -> Result<symfony_security_core::user::UserRef, Error> {
         self.consumed
             .lock()
@@ -408,7 +421,11 @@ pub fn collect_unsupported_reasons(request: &RequestHandle) -> Arc<UnsupportedRe
 }
 
 /// `Request::create($uri, $method, server: $server)`.
-pub fn create_request(uri: &str, method: &str, server: php_value::PhpArray) -> RequestHandle {
+pub fn create_request(
+    uri: &str,
+    method: &str,
+    server: php2rs_compatibility_tools::value::PhpArray,
+) -> RequestHandle {
     Handle::new(
         Request::create_with(
             uri,
@@ -451,8 +468,8 @@ impl LoggerInterface for RecordingLogger {
 }
 
 /// `new HttpUtils()`.
-pub fn http_utils() -> Arc<symfony_security_http::http_utils::HttpUtils> {
-    Arc::new(symfony_security_http::http_utils::HttpUtils::new(
+pub fn http_utils() -> Arc<php2rs_rustfony_security_http::http_utils::HttpUtils> {
+    Arc::new(php2rs_rustfony_security_http::http_utils::HttpUtils::new(
         None, None, None, None,
     ))
 }
@@ -467,9 +484,9 @@ pub fn response_header(response: &Response, name: &str) -> Option<String> {
 
 /// `$passport->getBadge(AuthenticationMethodBadge::class)->methods`.
 pub fn authentication_methods(
-    passport: &symfony_security_http::authenticator::passport::Passport,
+    passport: &php2rs_rustfony_security_http::authenticator::passport::Passport,
 ) -> Vec<String> {
-    use symfony_security_http::authenticator::passport::badge::{
+    use php2rs_rustfony_security_http::authenticator::passport::badge::{
         AuthenticationMethodBadge, authentication_method_badge,
     };
     passport
@@ -546,7 +563,7 @@ pub fn plaintext_hasher_factory() -> Arc<dyn symfony_password_hasher::PasswordHa
     Arc::new(symfony_password_hasher::PasswordHasherFactory::new([(
         symfony_security_core::user::in_memory_user::IN_MEMORY_USER,
         symfony_password_hasher::HasherConfig::options(
-            php_value::php_array!["algorithm" => "plaintext"],
+            php2rs_compatibility_tools::value::php_array!["algorithm" => "plaintext"],
         ),
     )]))
 }
@@ -564,7 +581,7 @@ pub const LDAP_BADGE: &str = "Symfony\\Component\\Ldap\\Security\\LdapBadge";
 #[derive(Debug)]
 pub struct StubBadge;
 
-impl symfony_security_http::authenticator::passport::badge::BadgeInterface for StubBadge {
+impl php2rs_rustfony_security_http::authenticator::passport::badge::BadgeInterface for StubBadge {
     fn class(&self) -> &'static str {
         "TestStub_BadgeInterface"
     }

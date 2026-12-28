@@ -6,10 +6,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/UnusedTagsPassTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::UnusedTagsPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_framework_bundle::dependency_injection::compiler::UnusedTagsPass;
 
 #[test]
 fn testProcess() {

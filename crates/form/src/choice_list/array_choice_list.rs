@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::collections::HashSet;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::callable::Callable;
 use crate::choice_list::choice_list_interface::ChoiceListInterface;

@@ -6,9 +6,9 @@
 
 use std::io::Write as _;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailer::transport::smtp::stream::{SocketStream, Stream};
 use serde_json::Value as Json;
-use symfony_mailer::transport::smtp::stream::{SocketStream, Stream};
 
 use crate::tls_server::{Certificates, HOST, recorded};
 

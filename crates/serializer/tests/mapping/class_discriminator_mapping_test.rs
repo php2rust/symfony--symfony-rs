@@ -1,8 +1,8 @@
 //! Upstream: symfony/serializer Tests/Mapping/ClassDiscriminatorMappingTest.php
 
-use php_value::{Object, Value};
-use symfony_serializer::mapping::ClassDiscriminatorMapping;
-use symfony_serializer::{ClassOrObject, php};
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_serializer::mapping::ClassDiscriminatorMapping;
+use php2rs_rustfony_serializer::{ClassOrObject, php};
 
 use crate::declared;
 
@@ -84,7 +84,10 @@ fn enum_case(class: &str, case: &str) -> Value {
     php::enum_cases(&local(class))
         .unwrap()
         .into_iter()
-        .find(|c| php_value::reflection::engine::read_property(c, "name").ok() == Some(case.into()))
+        .find(|c| {
+            php2rs_compatibility_tools::value::reflection::engine::read_property(c, "name").ok()
+                == Some(case.into())
+        })
         .map(Value::Object)
         .unwrap()
 }

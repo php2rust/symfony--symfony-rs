@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/mime Tests/MessageTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_serializer::{SerializerInterface, mime};
 use symfony_mime::header::Headers;
 use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
 use symfony_mime::{AnyMessage, Message};
-use symfony_serializer::{SerializerInterface, mime};
 
 use super::{pretty, serializer};
 
@@ -115,7 +115,7 @@ fn testSymfonySerialize() {
 
     let n = mime_serializer
         .deserialize(
-            &php_value::Value::String(serialized),
+            &php2rs_compatibility_tools::value::Value::String(serialized),
             Message::CLASS,
             "json",
             &PhpArray::new(),

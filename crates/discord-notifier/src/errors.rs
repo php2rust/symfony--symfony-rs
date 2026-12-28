@@ -6,7 +6,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_client::Response;
 use symfony_notifier::Error;
 use symfony_notifier::transport::http_support::{at, text};
@@ -21,7 +21,7 @@ pub(crate) fn error(
     let message = match status_code {
         401 => format!(
             "Unable to post the Discord message: \"{subject}\" ({}: \"{}\").",
-            php_value::ops::to_int(at(result, "code")),
+            php2rs_compatibility_tools::value::ops::to_int(at(result, "code")),
             text(at(result, "message"))
         ),
         400 => {

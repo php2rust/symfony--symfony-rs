@@ -2,9 +2,11 @@
 //!
 //! Upstream: symfony/property-info Tests/Extractor/ClassKeywordsResolutionTest.php
 
+use php2rs_rustfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
+use php2rs_rustfony_property_info::{
+    ConstructorArgumentTypeExtractor, Context, PropertyTypeExtractor,
+};
 use rstest::rstest;
-use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
-use symfony_property_info::{ConstructorArgumentTypeExtractor, Context, PropertyTypeExtractor};
 use symfony_type_info::{Exception, IsList, Type};
 
 use crate::common::{declare_fixtures, fixture};

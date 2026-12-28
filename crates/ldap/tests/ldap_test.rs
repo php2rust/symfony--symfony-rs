@@ -5,12 +5,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, Value};
-use symfony_ldap::adapter::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ldap::adapter::{
     AdapterInterface, ConnectionInterface, EntryManagerInterface, QueryRef,
 };
-use symfony_ldap::exception::Class;
-use symfony_ldap::{Error, Ldap, LdapInterface};
+use php2rs_rustfony_ldap::exception::Class;
+use php2rs_rustfony_ldap::{Error, Ldap, LdapInterface};
 
 use crate::support::{MockAdapter, MockConnection, lock};
 

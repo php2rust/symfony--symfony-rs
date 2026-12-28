@@ -5,19 +5,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::php_array;
-use symfony_lock::LockFactory;
-use symfony_lock::store::InMemoryStore;
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::policy::rate::Rate;
-use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
-use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::rate::Rate;
+use php2rs_rustfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{
     Error, LimiterInterface, LimiterLock, LockError, RateLimiterFactory,
     RateLimiterFactoryInterface, State,
 };
+use symfony_lock::LockFactory;
+use symfony_lock::store::InMemoryStore;
 
 use crate::support::interval;
 

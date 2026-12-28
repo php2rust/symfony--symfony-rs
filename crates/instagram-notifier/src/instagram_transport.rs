@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_notifier::message::{
@@ -34,7 +34,10 @@ struct ContainerStatus {
 
 /// `trim($string)`.
 fn trimmed(string: &str) -> String {
-    String::from_utf8_lossy(php_value::string::trim(string.as_bytes())).into_owned()
+    String::from_utf8_lossy(php2rs_compatibility_tools::value::string::trim(
+        string.as_bytes(),
+    ))
+    .into_owned()
 }
 
 /// `$data[$key]` when it is a string.

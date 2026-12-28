@@ -23,7 +23,7 @@ use std::collections::HashSet;
 #[cfg(feature = "config")]
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 #[cfg(feature = "config")]
 use symfony_config::resource::ResourceInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
@@ -225,7 +225,7 @@ impl RouteCollection {
                 };
                 route.set_default(
                     b"_canonical_route",
-                    php_value::Value::String(prefixed(&canonical)),
+                    php2rs_compatibility_tools::value::Value::String(prefixed(&canonical)),
                 )?;
             }
             if let Some(&p) = self.priorities.get(&name) {
@@ -421,7 +421,7 @@ impl RouteCollectionObject {
     }
 }
 
-impl php_value::PhpObject for RouteCollectionObject {
+impl php2rs_compatibility_tools::value::PhpObject for RouteCollectionObject {
     fn class(&self) -> &str {
         ROUTE_COLLECTION_CLASS
     }

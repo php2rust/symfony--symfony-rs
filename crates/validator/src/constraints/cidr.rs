@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/validator Constraints/Cidr.php Constraints/CidrValidator.php
 
-use php_value::filter::FILTER_FLAG_IPV4;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::filter::FILTER_FLAG_IPV4;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::ConstraintValidatorInterface;

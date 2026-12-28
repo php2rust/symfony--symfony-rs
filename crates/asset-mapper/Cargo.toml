@@ -1,10 +1,17 @@
 [package]
-name = "symfony-asset-mapper"
-version = "0.1.0"
+name = "php2rs-rustfony-asset-mapper"
+# This crate's own version, then the version of symfony/asset-mapper it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/asset-mapper component"
+description = "Unofficial Rust port of the symfony/asset-mapper component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "asset-mapper"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -56,76 +63,69 @@ brotli = { version = "9.1.5", optional = true }
 composer-semver = { workspace = true }
 # GzipCompressor's compress.zlib stream wrapper (ext-zlib).
 flate2 = "1.1.11"
-# Arrays, json_encode()/json_decode() (the compiled manifests) and paths.
-php-value = { workspace = true }
-# new \DateTimeImmutable($timestamp) of the npm registry's release times.
-php-date = { workspace = true }
 # hash() of the import map's subresource integrity.
-php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
-# The CSS and JavaScript compilers' patterns (preg_*).
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "hash", "regex", "value"] }
 # The dev-server subscriber's CacheItemPoolInterface (`http-kernel`), and
 # the compiled config reader's (`cache`).
 psr-cache = { workspace = true, optional = true }
 # The compilers' "missing import" warnings.
 psr-log = { workspace = true }
 # The importmap renderer's asset packages (Packages::getUrl()).
-symfony-asset = { path = "../asset" }
+symfony-asset = { package = "php2rs-rustfony-asset", version = "0.1.0", path = "../asset" }
 # AssetMapperBundle and the service constructors (`dependency-injection`).
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # The commands' input, output and styles (the `console` feature).
 symfony-console = { workspace = true, optional = true }
 # PreAssetsCompileEvent and asset-map:compile's dispatcher (`console`).
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts", optional = true }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts", optional = true }
 # The dev-server subscriber's cache pool items (`http-kernel`), and the compiled
 # config reader's (`cache`).
-symfony-cache = { path = "../cache", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", optional = true }
 # The dev-server subscriber (`http-kernel`).
-symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 # The update checker's clock (its minimum release age).
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # hash('xxh128') (symfony-config's), the cached asset factory's resources.
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # The package resolver's responses (ResponseInterface).
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # HttpExceptionInterface, which the resolver's errors are checked for.
-symfony-http-client-contracts = { path = "../http-client-contracts" }
+symfony-http-client-contracts = { package = "php2rs-rustfony-http-client-contracts", version = "0.1.0", path = "../http-client-contracts" }
 # The main request's base URL (MapperAwareAssetPackage's front controller).
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # Path::join(), makeRelative(), dumpFile(), readFile(), copy(), remove().
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
 # PHP's view of the filesystem (is_file(), realpath(), readdir()).
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # ExecutableFinder and Process (the compressors' commands).
-symfony-process = { package = "php2rs-rustfony-process", path = "../process" }
+symfony-process = { package = "php2rs-rustfony-process", version = "0.1.0", path = "../process" }
 # Link and GenericLinkProvider (`web-link`).
-symfony-web-link = { path = "../web-link", optional = true }
+symfony-web-link = { package = "php2rs-rustfony-web-link", version = "0.1.0", path = "../web-link", optional = true }
 # VarExporter::export(), to write importmap.php.
-symfony-var-exporter = { path = "../var-exporter" }
+symfony-var-exporter = { package = "php2rs-rustfony-var-exporter", version = "0.1.0", path = "../var-exporter" }
 # ZstandardCompressor's compress.zstd stream wrapper (ext-zstd).
 zstd = { version = "0.14.5", optional = true }
 
 [dev-dependencies]
 # The command tests.
-symfony-asset-mapper = { path = ".", features = ["console", "dependency-injection", "http-kernel", "web-link"] }
+symfony-asset-mapper = { package = "php2rs-rustfony-asset-mapper", path = ".", features = ["console", "dependency-injection", "http-kernel", "web-link"] }
 # The recorded data providers (tests/data/providers.json).
-php2rust-test-support = { workspace = true }
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support", "value", "vectors"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 # The command tests (CommandTester).
 symfony-console = { workspace = true }
 # AssetMapperBundleTest.
-symfony-asset = { path = "../asset" }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-dotenv = { path = "../dotenv" }
+symfony-asset = { package = "php2rs-rustfony-asset", path = "../asset" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
 # The dev-server subscriber's tests.
 psr-cache = { workspace = true }
-symfony-cache = { path = "../cache" }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-http-kernel = { path = "../http-kernel" }
-symfony-web-link = { path = "../web-link" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", path = "../http-kernel" }
+symfony-web-link = { package = "php2rs-rustfony-web-link", path = "../web-link" }
 # Parameterized tests.
 rstest = "0.26.1"
 

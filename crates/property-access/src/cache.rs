@@ -10,8 +10,8 @@
 
 use std::any::TypeId;
 
-use php_value::reflection::{Binding, Visibility};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{Binding, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_cache::NullAdapter;
 use symfony_property_info::{PropertyReadInfo, PropertyWriteInfo, ReadType, WriteType};

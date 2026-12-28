@@ -13,7 +13,6 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use php2rs_rustfony_console::logger::console_logger::ConsoleLogger;
 use php2rs_rustfony_console::output::output::{
     BufferedOutput, VERBOSITY_DEBUG, VERBOSITY_NORMAL, VERBOSITY_QUIET, VERBOSITY_VERBOSE,
@@ -201,7 +200,7 @@ fn testObjectCastToString() {
 fn testContextCanContainAnything() {
     let mut nested = PhpArray::new();
     nested.insert("with object", Value::from(DummyTest.to_string()));
-    let resource = php_value::stream::fopen(b"php://memory", b"r")
+    let resource = php2rs_compatibility_tools::value::stream::fopen(b"php://memory", b"r")
         .ok()
         .flatten()
         .expect("php://memory");
@@ -214,7 +213,7 @@ fn testContextCanContainAnything() {
         ("nested".to_owned(), Value::Array(nested).into()),
         (
             "object".to_owned(),
-            Value::new_object(php_date::DateTimeImmutable::now()).into(),
+            Value::new_object(php2rs_compatibility_tools::date::DateTimeImmutable::now()).into(),
         ),
         ("resource".to_owned(), Value::Resource(resource).into()),
     ];

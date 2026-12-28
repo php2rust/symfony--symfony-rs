@@ -11,7 +11,7 @@
 
 use std::path::PathBuf;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::container_builder::Resource;
 
 /// The paths Cargo should watch for the tracked resources: a file
@@ -36,7 +36,7 @@ pub fn watched_paths(resources: &[Resource]) -> Vec<PathBuf> {
                     }
                     _ => None,
                 });
-        if let Some(path) = path.and_then(|p| php_value::path::to_path(&p))
+        if let Some(path) = path.and_then(|p| php2rs_compatibility_tools::value::path::to_path(&p))
             && !paths.contains(&path)
         {
             paths.push(path);

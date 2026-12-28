@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
-use symfony_property_info::extractor::php_stan_extractor::AccessFilter;
-use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
-use symfony_property_info::{
+use php2rs_compatibility_tools::value::Key;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
+use php2rs_rustfony_property_info::extractor::php_stan_extractor::AccessFilter;
+use php2rs_rustfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
+use php2rs_rustfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor, PropertyTypeExtractor,
 };
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};

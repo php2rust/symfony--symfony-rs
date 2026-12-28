@@ -20,7 +20,7 @@ pub use deferred_batch_message_queue::{
 };
 pub use dispatch_task::{DispatchTask, TaskChannel, WorkerFactory, WorkerServices};
 pub use parallel_execution_strategy::ParallelExecutionStrategy;
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 pub use sync_message_execution_strategy::SyncMessageExecutionStrategy;
 pub(crate) use sync_message_execution_strategy::fail_last_handled;
 

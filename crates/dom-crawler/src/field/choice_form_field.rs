@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/dom-crawler Field/ChoiceFormField.php
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::crawler::normalize;
 use crate::dom::{DomNode, NodeType};

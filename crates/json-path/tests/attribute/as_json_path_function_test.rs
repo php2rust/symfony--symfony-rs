@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path Tests/Attribute/AsJsonPathFunctionTest.php
 
-use symfony_json_path::attribute::AsJsonPathFunction;
+use php2rs_rustfony_json_path::attribute::AsJsonPathFunction;
 
 #[test]
 fn test_attribute_stores_function_name() {

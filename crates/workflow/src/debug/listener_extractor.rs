@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use symfony_event_dispatcher::{Listener, ListenerIntrospectionInterface};
 
 use crate::definition::Definition;

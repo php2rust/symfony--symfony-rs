@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::normalizer::extract_object_to_populate;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::extract_object_to_populate;
 
 use crate::declared;
 

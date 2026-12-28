@@ -23,10 +23,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use common::{TestResult, expect_exception};
-use php_dom::{Document, LibxmlError, libxml_use_internal_errors, load_xml};
-use php_value::{Key, PhpArray, Value};
-use symfony_config::util::Validation;
-use symfony_config::{Class, Error, XmlUtils};
+use php2rs_compatibility_tools::dom::{
+    Document, LibxmlError, libxml_use_internal_errors, load_xml,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_config::util::Validation;
+use php2rs_rustfony_config::{Class, Error, XmlUtils};
 
 use crate::common;
 
@@ -331,9 +333,12 @@ fn testConvertDomToArray() -> TestResult {
         } else {
             format!("<root>{xml}</root>")
         };
-        let dom = load_xml(source.as_bytes(), php_dom::LoadOptions::default())?
-            .document
-            .ok_or("loadXML() failed")?;
+        let dom = load_xml(
+            source.as_bytes(),
+            php2rs_compatibility_tools::dom::LoadOptions::default(),
+        )?
+        .document
+        .ok_or("loadXML() failed")?;
         let element = dom.document_element().ok_or("no document element")?;
 
         assert_eq!(

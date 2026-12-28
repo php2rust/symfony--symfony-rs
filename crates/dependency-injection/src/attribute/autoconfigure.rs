@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/Autoconfigure.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AUTOCONFIGURE, arg, object};
 use crate::class_metadata::AttributeMetadata;
@@ -113,7 +113,10 @@ pub fn new(arguments: &Arguments) -> Value {
 pub(crate) fn single_tag(name: Option<&Value>, attributes: Value) -> Value {
     let mut tag = PhpArray::new();
     match name.and_then(Value::to_php_string) {
-        Some(name) => tag.insert(php_value::array::Key::from(name), attributes),
+        Some(name) => tag.insert(
+            php2rs_compatibility_tools::value::array::Key::from(name),
+            attributes,
+        ),
         None => tag.insert(0, attributes),
     }
     Value::Array(PhpArray::list([Value::Array(tag)]))

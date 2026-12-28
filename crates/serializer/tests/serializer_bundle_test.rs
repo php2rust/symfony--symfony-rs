@@ -4,7 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::bundle::SerializerBundle;
+use php2rs_rustfony_serializer::dependency_injection::service_objects::{
+    BACKED_ENUM_NORMALIZER, CONSTRAINT_VIOLATION_LIST_NORMALIZER, ComponentObject,
+    DATA_URI_NORMALIZER, DATE_INTERVAL_NORMALIZER, DATE_TIME_NORMALIZER, FORM_ERROR_NORMALIZER,
+    JSON_SERIALIZABLE_NORMALIZER, OBJECT_NORMALIZER, SHARED_CLASS_METADATA_FACTORY,
+    TRANSLATABLE_NORMALIZER,
+};
+use php2rs_rustfony_serializer::dependency_injection::{
+    RemoveMissingDependenciesPass, SerializerPass, register_classes,
+};
+use php2rs_rustfony_serializer::encoder::JsonDecode;
 use rstest::rstest;
 use symfony_bundle_test::{
     TestKernel, VarDir, container, get, process, public_aliases, reference_id,
@@ -23,17 +34,6 @@ use symfony_dependency_injection::kernel::{BundleInterface as _, KernelInterface
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Parameter, Reference,
 };
-use symfony_serializer::bundle::SerializerBundle;
-use symfony_serializer::dependency_injection::service_objects::{
-    BACKED_ENUM_NORMALIZER, CONSTRAINT_VIOLATION_LIST_NORMALIZER, ComponentObject,
-    DATA_URI_NORMALIZER, DATE_INTERVAL_NORMALIZER, DATE_TIME_NORMALIZER, FORM_ERROR_NORMALIZER,
-    JSON_SERIALIZABLE_NORMALIZER, OBJECT_NORMALIZER, SHARED_CLASS_METADATA_FACTORY,
-    TRANSLATABLE_NORMALIZER,
-};
-use symfony_serializer::dependency_injection::{
-    RemoveMissingDependenciesPass, SerializerPass, register_classes,
-};
-use symfony_serializer::encoder::JsonDecode;
 
 use crate::declared::upstream_tests;
 

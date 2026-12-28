@@ -13,7 +13,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php_dom_xpath::XNode;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_css_selector::CssSelectorConverter;
 
 use crate::abstract_uri_element::UriElement;

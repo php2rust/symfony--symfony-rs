@@ -4,20 +4,20 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_http::authenticator::access_token_authenticator::SCOPE_ATTRIBUTE;
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
+use php2rs_rustfony_security_http::authorization::OAuth2ScopeVoter;
+use php2rs_rustfony_security_http::authorization::oauth2_scope_voter::{
+    REQUIRED_SCOPES, get_required_scopes,
+};
 use rstest::rstest;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,
 };
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::authenticator::access_token_authenticator::SCOPE_ATTRIBUTE;
-use symfony_security_http::authenticator::token::PostAuthenticationToken;
-use symfony_security_http::authorization::OAuth2ScopeVoter;
-use symfony_security_http::authorization::oauth2_scope_voter::{
-    REQUIRED_SCOPES, get_required_scopes,
-};
 
 fn strings(values: &[&str]) -> Vec<Value> {
     values.iter().map(|value| Value::from(*value)).collect()

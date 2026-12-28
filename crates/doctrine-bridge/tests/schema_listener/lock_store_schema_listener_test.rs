@@ -5,8 +5,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
+    LockStoreSchemaListener, SchemaConfigurable,
+};
 use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::{LockStoreSchemaListener, SchemaConfigurable};
 
 use super::{ConfiguratorMock, add_table, connection, event, has_table, new_schema, table};
 

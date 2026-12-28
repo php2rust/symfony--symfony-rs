@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::data_collector::MessageDataCollector;
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::MessageLoggerListener;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::DataCollectorInterface;
-use symfony_mailer::SharedMessage;
-use symfony_mailer::data_collector::MessageDataCollector;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::MessageLoggerListener;
 use symfony_mime::header::HeaderBody;
 
 use crate::support::{email, envelope};

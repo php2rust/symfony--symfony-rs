@@ -15,7 +15,6 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Value};
 
@@ -130,7 +129,9 @@ impl Stub {
         self.to_array()
             .iter()
             .filter_map(|(k, v)| {
-                let name = DECLARED.iter().find(|n| php_value::Key::from(**n) == *k)?;
+                let name = DECLARED
+                    .iter()
+                    .find(|n| php2rs_compatibility_tools::value::Key::from(**n) == *k)?;
                 let default = defaults.get(k).cloned().unwrap_or(Value::Null);
                 Some((*name, Some(v.clone()), PropertyDefault::Value(default)))
             })
@@ -142,22 +143,28 @@ impl Stub {
     /// keeps its default).
     pub fn from_serialized(properties: &PhpArray) -> Self {
         let mut stub = Self::default();
-        let int = |name: &str, default: i64| match properties.get(&php_value::Key::from(name)) {
+        let int = |name: &str, default: i64| match properties
+            .get(&php2rs_compatibility_tools::value::Key::from(name))
+        {
             Some(Value::Int(i)) => *i,
             _ => default,
         };
         stub.r#type = int("type", stub.r#type);
-        if let Some(class) = properties.get(&php_value::Key::from("class")) {
+        if let Some(class) = properties.get(&php2rs_compatibility_tools::value::Key::from("class"))
+        {
             stub.class = class.clone();
         }
-        if let Some(value) = properties.get(&php_value::Key::from("value")) {
+        if let Some(value) = properties.get(&php2rs_compatibility_tools::value::Key::from("value"))
+        {
             stub.value = value.clone();
         }
         stub.cut = int("cut", 0);
         stub.handle = int("handle", 0);
         stub.ref_count = int("refCount", 0);
         stub.position = int("position", 0);
-        if let Some(Value::Array(attr)) = properties.get(&php_value::Key::from("attr")) {
+        if let Some(Value::Array(attr)) =
+            properties.get(&php2rs_compatibility_tools::value::Key::from("attr"))
+        {
             stub.attr = attr.clone();
         }
         stub
@@ -171,7 +178,7 @@ const DECLARED: [&str; 8] = [
 
 /// Lets `unserialize()` make `Stub`s and `ClassDumpStub`s (the classes
 /// `DumpServer` allows besides `Data`).
-pub fn allow_unserialize(classes: &mut php_value::serialize::Classes) {
+pub fn allow_unserialize(classes: &mut php2rs_compatibility_tools::value::serialize::Classes) {
     for kind in [Kind::Stub, Kind::ClassDumpStub] {
         let class = kind.class();
         classes.allow_with(

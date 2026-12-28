@@ -17,8 +17,8 @@
 
 use std::sync::Arc;
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 
 use crate::exception::Error;

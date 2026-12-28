@@ -9,9 +9,9 @@
 //!
 //! Upstream: symfony/console DependencyInjection/RegisterCommandArgumentLocatorsPass.php
 
-use php_value::array::Key;
-use php_value::json::JsonFlags;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::json::JsonFlags;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::php::json_encode_with;
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::attribute::{AUTOWIRE_INLINE, autowire};
@@ -485,7 +485,7 @@ fn target_attribute(p: &ParameterMetadata) -> Result<Option<Value>> {
         let mut properties = object.properties();
         properties.insert("name", Value::from(p.name.as_str()));
         return Ok(Some(Value::new_object(
-            php_value::object::GenericObject::new(TARGET, properties),
+            php2rs_compatibility_tools::value::object::GenericObject::new(TARGET, properties),
         )));
     }
     Ok(Some(instance))

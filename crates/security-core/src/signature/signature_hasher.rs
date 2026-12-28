@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use sha2::{Digest, Sha256};
 use symfony_clock::PsrClockInterface;
 use symfony_property_access::PropertyAccessorInterface;
@@ -111,7 +111,9 @@ impl SignatureHasher {
     fn now(&self) -> i64 {
         self.clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp())
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            })
     }
 
     /// `$purpose`: what the hashes are used for, such as `login_link`;
@@ -322,10 +324,10 @@ fn squash_parameters(parameters: &PhpArray) -> Result<Vec<u8>, Error> {
             // the same way
             Value::Bool(value) => if *value { "1" } else { "0" }.into(),
             Value::Int(_) | Value::Float(_) | Value::String(_) => {
-                php_value::ops::to_string(value).map_err(Error::thrown)?
+                php2rs_compatibility_tools::value::ops::to_string(value).map_err(Error::thrown)?
             }
             Value::Object(object) if object.is_stringable() => {
-                php_value::ops::to_string(value).map_err(Error::thrown)?
+                php2rs_compatibility_tools::value::ops::to_string(value).map_err(Error::thrown)?
             }
             _ => {
                 return Err(Error::php(
@@ -339,9 +341,9 @@ fn squash_parameters(parameters: &PhpArray) -> Result<Vec<u8>, Error> {
             }
         };
         result.push(b':');
-        result.extend(php_value::base64::encode(&key).bytes());
+        result.extend(php2rs_compatibility_tools::value::base64::encode(&key).bytes());
         result.push(b'_');
-        result.extend(php_value::base64::encode(text.as_bytes()).bytes());
+        result.extend(php2rs_compatibility_tools::value::base64::encode(text.as_bytes()).bytes());
     }
     Ok(result)
 }
@@ -363,7 +365,11 @@ fn field_value(value: Value, property: &str, user: &UserRef) -> Result<Vec<u8>, 
     if let Value::Object(object) = &value
         && object.instance_of("UnitEnum")
     {
-        return Ok(php_value::serialize::serialize(&value).as_bytes().to_vec());
+        return Ok(
+            php2rs_compatibility_tools::value::serialize::serialize(&value)
+                .as_bytes()
+                .to_vec(),
+        );
     }
     let text = match &value {
         Value::Object(object) if object.instance_of("DateTimeInterface") => {
@@ -371,24 +377,26 @@ fn field_value(value: Value, property: &str, user: &UserRef) -> Result<Vec<u8>, 
                 .ok_or_else(|| not_stringable(property, user, &value))?
                 .into_bytes()
         }
-        Value::Object(object) if object.is_stringable() => php_value::ops::to_string(&value)
-            .map_err(Error::thrown)?
-            .as_bytes()
-            .to_vec(),
+        Value::Object(object) if object.is_stringable() => {
+            php2rs_compatibility_tools::value::ops::to_string(&value)
+                .map_err(Error::thrown)?
+                .as_bytes()
+                .to_vec()
+        }
         Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
-            php_value::ops::to_string(&value)
+            php2rs_compatibility_tools::value::ops::to_string(&value)
                 .map_err(Error::thrown)?
                 .as_bytes()
                 .to_vec()
         }
         _ => return Err(not_stringable(property, user, &value)),
     };
-    Ok(php_value::base64::encode(&text).into_bytes())
+    Ok(php2rs_compatibility_tools::value::base64::encode(&text).into_bytes())
 }
 
 /// `$value->format('c')` of a `DateTimeImmutable` or `DateTime`.
 fn date_format_c(object: &dyn PhpObject) -> Option<String> {
-    use php_value::datetime::{DateTime, DateTimeImmutable};
+    use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
     if let Some(date) = object.downcast_ref::<DateTimeImmutable>() {
         return Some(date.format("c"));
     }
@@ -410,7 +418,7 @@ fn not_stringable(property: &str, user: &UserRef, value: &Value) -> Error {
 
 /// `strtr(base64_encode($bytes), '+/=', '-_~')`.
 fn url_safe_base64(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
         .chars()
         .map(|c| match c {
             '+' => '-',

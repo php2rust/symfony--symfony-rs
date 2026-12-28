@@ -1,7 +1,7 @@
 //! Upstream: symfony/line-bot-notifier Tests/LineBotOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_line_bot_notifier::LineBotOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_line_bot_notifier::LineBotOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

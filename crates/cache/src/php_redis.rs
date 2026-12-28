@@ -18,7 +18,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 use redis::{ConnectionAddr, IntoConnectionInfo, RedisConnectionInfo};
 
@@ -476,11 +476,11 @@ impl Redis {
                 true
             }
             OPT_SCAN => {
-                state.scan = php_value::ops::to_int(value);
+                state.scan = php2rs_compatibility_tools::value::ops::to_int(value);
                 true
             }
             OPT_TCP_KEEPALIVE => {
-                state.tcp_keepalive = php_value::ops::to_int(value);
+                state.tcp_keepalive = php2rs_compatibility_tools::value::ops::to_int(value);
                 true
             }
             _ => false,
@@ -669,7 +669,9 @@ impl Redis {
             return Ok(Vec::new());
         };
         let mut parts = reply.iter().map(|(_, v)| v);
-        *cursor = parts.next().map_or(0, php_value::ops::to_int);
+        *cursor = parts
+            .next()
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
         Ok(match parts.next() {
             Some(Value::Array(keys)) => keys
                 .iter()
@@ -755,7 +757,7 @@ impl RedisSentinel {
         };
         let host = host.to_php_string().unwrap_or_default();
         let host = String::from_utf8_lossy(host.as_bytes()).into_owned();
-        let port = u16::try_from(php_value::ops::to_int(port)).unwrap_or(0);
+        let port = u16::try_from(php2rs_compatibility_tools::value::ops::to_int(port)).unwrap_or(0);
         Ok(Some((host, port)))
     }
 }

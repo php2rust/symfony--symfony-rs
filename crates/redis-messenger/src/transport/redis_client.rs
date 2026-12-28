@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_messenger::exception::{Throwable, ThrowableInterface};
 
 /// What a method of the client returns, or the exception it throws.

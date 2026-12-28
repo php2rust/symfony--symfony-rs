@@ -1,12 +1,12 @@
 //! Upstream: symfony/smsbox-notifier Tests/Webhook/SmsboxRequestParserTest.php
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_smsbox_notifier::webhook::SmsboxRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
-use symfony_smsbox_notifier::webhook::SmsboxRequestParser;
 use symfony_webhook::ExceptionClass;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
 

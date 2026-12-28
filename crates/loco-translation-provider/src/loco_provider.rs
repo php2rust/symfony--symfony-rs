@@ -14,8 +14,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_client::shared::ResponseValue;

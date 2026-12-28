@@ -8,17 +8,17 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{PhpArray, Value};
-use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
-use php2rust_doctrine_dbal::tools::DsnParser;
-use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingSharedLockStoreInterface as _, BlockingStoreInterface as _,
     PersistingStoreInterface as _, SharedLockStoreInterface as _,
 };
-use symfony_lock::store::doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
-use symfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
+use php2rs_rustfony_lock::store::doctrine_dbal_postgre_sql_store::DoctrineDbalPostgreSqlStore;
+use php2rs_rustfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
+use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
+use php2rust_doctrine_dbal::tools::DsnParser;
+use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
 
 use crate::support::method;
 use crate::{
@@ -261,7 +261,7 @@ fn testInternalStoreIsFreedWithTheConnection() {
 }
 
 /// `$waitSaveError instanceof DBALException`.
-fn assert_dbal_exception(result: symfony_lock::exception::Result<()>, message: &str) {
+fn assert_dbal_exception(result: php2rs_rustfony_lock::exception::Result<()>, message: &str) {
     let e = result.expect_err(message);
     assert!(e.is_a("Doctrine\\DBAL\\Exception"), "{message}: {e:?}");
 }
@@ -435,7 +435,7 @@ fn testFailedDemotionKeepsTheWriteLock() {
             &format!("SELECT count(*) FROM pg_locks WHERE NOT granted AND pid = {pid}"),
         ) == Some(Value::Int(0))
     {
-        symfony_lock::php::usleep(10_000);
+        php2rs_rustfony_lock::php::usleep(10_000);
     }
 
     let e = store.save_read(&key).expect_err(

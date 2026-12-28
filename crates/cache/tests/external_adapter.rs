@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/cache Tests/Fixtures/ExternalAdapter.php
 
+use php2rs_rustfony_cache::{ArrayAdapter, CacheItem};
 use psr_cache::{CacheItemPoolInterface, Throwable};
-use symfony_cache::{ArrayAdapter, CacheItem};
 
 /// `class ExternalAdapter implements CacheItemPoolInterface`.
 pub struct ExternalAdapter {

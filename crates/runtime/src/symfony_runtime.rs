@@ -20,7 +20,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
 use symfony_console::input::input::Input;
 use symfony_dotenv::{Dotenv, Globals};
 use symfony_http_foundation::php::with_output;

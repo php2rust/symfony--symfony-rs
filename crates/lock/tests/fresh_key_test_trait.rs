@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/lock Tests/Store/FreshKeyTestTrait.php
 
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
 
 const METHOD: &str = "Symfony\\Component\\Lock\\Tests\\Store\\FreshKeyTestTrait::";
 

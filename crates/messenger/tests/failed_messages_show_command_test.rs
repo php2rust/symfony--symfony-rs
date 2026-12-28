@@ -3,8 +3,21 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::command::{FailedMessagesShowCommand, FailureTransports};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{Result, Throwable};
+use php2rs_rustfony_messenger::stamp::{
+    BusNameStamp, ErrorDetailsStamp, HandledStamp, ReceivedStamp, RedeliveryStamp,
+    SentToFailureTransportStamp, SerializedMessageStamp, TransportMessageIdStamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::receiver::{
+    ListableReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
+};
+use php2rs_rustfony_messenger::transport::sender::SenderInterface as _;
 use symfony_clock::php::{
     DateTimeImmutable, DateTimeZone, date_default_timezone_get, date_default_timezone_set,
 };
@@ -12,19 +25,6 @@ use symfony_console::env::{putenv, set_server};
 use symfony_console::output::output::VERBOSITY_VERY_VERBOSE;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_messenger::Envelope;
-use symfony_messenger::command::{FailedMessagesShowCommand, FailureTransports};
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{Result, Throwable};
-use symfony_messenger::stamp::{
-    BusNameStamp, ErrorDetailsStamp, HandledStamp, ReceivedStamp, RedeliveryStamp,
-    SentToFailureTransportStamp, SerializedMessageStamp, TransportMessageIdStamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::{
-    ListableReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
-};
-use symfony_messenger::transport::sender::SenderInterface as _;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 
 use crate::support::{Plain, std_class};
@@ -1179,7 +1179,9 @@ fn testListMessagesFilteredByFailureTime() {
 
 #[test]
 fn testListMessagesFilteredByRelativeFailureTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(date("2024-05-02 12:00:00 UTC").get_timestamp());
+    let _clock = php2rs_compatibility_tools::value::clock::mock(
+        date("2024-05-02 12:00:00 UTC").get_timestamp(),
+    );
     let envelopes = vec![
         create_failed_envelope(10, "2024-05-02 10:00:00 UTC", "Older failure"),
         create_failed_envelope(20, "2024-05-02 11:30:00 UTC", "Recent failure"),

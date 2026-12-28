@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Validator/Constraints/EntityExistsTest.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Value, php_array};
-use rstest::rstest;
-use symfony_doctrine_bridge::validator::constraints::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_doctrine_bridge::validator::constraints::{
     EntityExists, EntityExistsOptions, EntityExistsValidator,
 };
+use rstest::rstest;
 use symfony_type_info::class_table;
 use symfony_validator::constraint::Constraint;
 use symfony_validator::mapping::MetadataInterface;

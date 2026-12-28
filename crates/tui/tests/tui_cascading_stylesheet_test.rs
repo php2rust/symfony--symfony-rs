@@ -1,8 +1,8 @@
 //! Upstream: symfony/tui Tests/TuiCascadingStylesheetTest.php
 
-use symfony_tui::render::Renderer;
-use symfony_tui::style::{Color, Style, StyleSheet};
-use symfony_tui::widget::{TextWidget, Widget};
+use php2rs_rustfony_tui::render::Renderer;
+use php2rs_rustfony_tui::style::{Color, Style, StyleSheet};
+use php2rs_rustfony_tui::widget::{TextWidget, Widget};
 
 /// `Color::named($name)->toForegroundCode()`.
 fn fg(name: &str) -> String {

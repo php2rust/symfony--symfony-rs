@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Constraints/CssColor.php Constraints/CssColorValidator.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

@@ -2,7 +2,7 @@
 
 Port of [symfony/mail-kite-mailer](https://github.com/symfony/mail-kite-mailer)
 (pin in `parity/packages.tsv`): the MailKite transports of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 mailkite+smtp://API_KEY@default

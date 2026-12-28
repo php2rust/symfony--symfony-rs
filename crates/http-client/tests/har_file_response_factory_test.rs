@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_http_client::retry::GenericRetryStrategy;
-use symfony_http_client::test::HarFileResponseFactory;
-use symfony_http_client::{HttpClientInterface, MockHttpClient, RetryableHttpClient};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::retry::GenericRetryStrategy;
+use php2rs_rustfony_http_client::test::HarFileResponseFactory;
+use php2rs_rustfony_http_client::{HttpClientInterface, MockHttpClient, RetryableHttpClient};
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
@@ -137,9 +137,9 @@ fn testRepeatedEntriesAreReplayedInOrder() {
     );
     std::fs::write(&file, har).unwrap();
 
-    let factory = Arc::new(HarFileResponseFactory::new(php_value::path::from_path(
-        &file,
-    )));
+    let factory = Arc::new(HarFileResponseFactory::new(
+        php2rs_compatibility_tools::value::path::from_path(&file),
+    ));
     let client = MockHttpClient::with_factory(factory.into());
     let statuses = [(); 3].map(|()| {
         client

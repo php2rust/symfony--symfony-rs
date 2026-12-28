@@ -16,7 +16,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_console_dependency_injection::AddConsoleCommandPass;
+use php2rs_rustfony_console_dependency_injection::application_container::SymfonyContainer;
 use symfony_console::application::{
     Application, ApplicationContainer, PsrContainer, SharedCommand,
 };
@@ -25,8 +27,6 @@ use symfony_console::exception::ConsoleError;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::OutputInterface;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
-use symfony_console_dependency_injection::AddConsoleCommandPass;
-use symfony_console_dependency_injection::application_container::SymfonyContainer;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
@@ -82,7 +82,7 @@ impl CommandHandler for LazyTestCommand {
 /// The classes the tests' containers create.
 fn registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut registry);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut registry);
     symfony_event_dispatcher::dependency_injection::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     symfony_dependency_injection::closure::register_classes(&mut registry);
@@ -157,7 +157,7 @@ fn testRunLazyCommandService() -> R {
     let container = SymfonyContainer(container);
     let loader = container.get("console.command_loader")?;
     application.set_command_loader(
-        symfony_console_dependency_injection::command_loader::command_loader_of(&loader)
+        php2rs_rustfony_console_dependency_injection::command_loader::command_loader_of(&loader)
             .expect("a command loader"),
     );
     application.set_auto_exit(false);

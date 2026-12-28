@@ -13,7 +13,7 @@
 //!
 //! PHP tells a `TypeError` raised where the accessor calls a method or
 //! assigns a property from one raised deeper by the file in its trace.
-//! Here the engine ([`php_value::reflection::engine`]) marks the errors
+//! Here the engine ([`php2rs_compatibility_tools::value::reflection::engine`]) marks the errors
 //! it raises at a call boundary with the method's name, and an assignment
 //! the accessor makes to a declared property is the accessor's own.
 //!
@@ -25,14 +25,14 @@ use std::borrow::Cow;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::datetime::{DateTime, DateTimeImmutable};
-use php_value::object::{ArrayObject, is_instance};
-use php_value::reflection::types::{Scope, coerce};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
+use php2rs_compatibility_tools::value::object::{ArrayObject, is_instance};
+use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, DynamicProperties, MethodInfo, ParameterKind, PropertyInfo, Visibility,
     display_class_name, engine,
 };
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use symfony_cache::NullAdapter;
 use symfony_property_info::extractor::reflection_extractor::{self, ReflectionExtractor};
 use symfony_property_info::{

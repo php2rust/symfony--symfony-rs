@@ -11,7 +11,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_mongodb_messenger::stamp::MongoDbSessionStamp;
+use php2rs_rustfony_mongodb_messenger::transport::{
+    Client, ClientInterface, CollectionInterface, Connection, ConnectionInterface,
+    MongoDbTransport, WriteOptions,
+};
 use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{BatchSendFailedException, downcast};
@@ -22,11 +27,6 @@ use symfony_messenger::transport::receiver::{
     QueueReceiverInterface, ReceiverInterface,
 };
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};
-use symfony_mongodb_messenger::stamp::MongoDbSessionStamp;
-use symfony_mongodb_messenger::transport::{
-    Client, ClientInterface, CollectionInterface, Connection, ConnectionInterface,
-    MongoDbTransport, WriteOptions,
-};
 use symfony_php_mongodb::{Bson, CommandSubscriber, Document, ObjectId, WriteConcern, WriteError};
 
 use crate::support::{

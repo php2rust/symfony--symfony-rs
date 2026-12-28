@@ -7,7 +7,7 @@ Symfony.
 
 ```rust
 use std::sync::Arc;
-use symfony_event_dispatcher::*;
+use php2rs_rustfony_event_dispatcher::*;
 
 let dispatcher = EventDispatcher::new();
 dispatcher.add_listener("kernel.request", Listener::closure(|event, name, _| {
@@ -82,7 +82,7 @@ writes `tests/data/di_passes.json`, which
 
 Symfony's Debug classes are dev-only, so they sit behind the `debug`
 feature; without it the crate depends only on the contracts crate. With
-it, `symfony-stopwatch` and `psr-log` come in.
+it, `php2rs-rustfony-stopwatch` and `psr-log` come in.
 
 - `TraceableEventDispatcher::new` returns an `Arc`: the wrappers refer
   back to it and pass it to the listeners they call.

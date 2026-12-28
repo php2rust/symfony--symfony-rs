@@ -5,8 +5,8 @@
 
 use std::fs;
 
+use php2rs_dom_html5::{NodeKind, Tree, fragment_root, parse_document, parse_fragment, qualified};
 use serde_json::{Value as Json, from_str, json};
-use symfony_php_html5::{NodeKind, Tree, fragment_root, parse_document, parse_fragment, qualified};
 
 /// The nodes below `id`: texts, and `[name, attributes, children]`.
 fn dump(tree: &Tree, id: usize) -> Vec<Json> {

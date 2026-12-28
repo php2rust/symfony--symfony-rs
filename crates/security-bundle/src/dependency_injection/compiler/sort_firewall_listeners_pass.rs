@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::bundle_support::attribute_argument;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
@@ -359,5 +359,5 @@ fn get_priority(container: &ContainerBuilder, class: &str) -> Result<i64> {
             )));
         }
     };
-    Ok(php_value::ops::to_int(&value))
+    Ok(php2rs_compatibility_tools::value::ops::to_int(&value))
 }

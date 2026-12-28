@@ -9,12 +9,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::{ArrayLoader, LoaderInterface, MessageCatalogue, Translator};
 use rstest::rstest;
 use symfony_config::config_cache::ResourceClasses;
 use symfony_config::config_cache_factory::ConfigCacheFactory;
 use symfony_config::resource::{ResourceInterface, SelfCheckingResourceInterface};
-use symfony_translation::{ArrayLoader, LoaderInterface, MessageCatalogue, Translator};
 
 use crate::common::{DefaultLocale, TmpDir, messages};
 
@@ -60,7 +60,7 @@ impl LoaderInterface for CountingLoader {
         _resource: &[u8],
         _locale: &[u8],
         _domain: &[u8],
-    ) -> Result<MessageCatalogue, symfony_translation::Error> {
+    ) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(self.catalogue.clone())
     }
@@ -70,7 +70,7 @@ impl LoaderInterface for CountingLoader {
         _resource: &Value,
         locale: &[u8],
         domain: &[u8],
-    ) -> Result<MessageCatalogue, symfony_translation::Error> {
+    ) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
         self.load(b"", locale, domain)
     }
 }
@@ -84,7 +84,7 @@ impl LoaderInterface for FailingLoader {
         _resource: &[u8],
         _locale: &[u8],
         _domain: &[u8],
-    ) -> Result<MessageCatalogue, symfony_translation::Error> {
+    ) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
         panic!("the failing loader was called");
     }
 
@@ -93,7 +93,7 @@ impl LoaderInterface for FailingLoader {
         _resource: &Value,
         _locale: &[u8],
         _domain: &[u8],
-    ) -> Result<MessageCatalogue, symfony_translation::Error> {
+    ) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
         panic!("the failing loader was called");
     }
 }

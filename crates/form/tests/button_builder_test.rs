@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/ButtonBuilderTest.php
 
-use php_value::PhpArray;
-use symfony_form::ButtonBuilder;
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_form::ButtonBuilder;
+use php2rs_rustfony_form::exception::Error;
 
 /// `getValidNames()`. PHP casts the int name `0` to the string `"0"`.
 const VALID_NAMES: [&str; 5] = ["reset", "submit", "foo", "0", "0"];

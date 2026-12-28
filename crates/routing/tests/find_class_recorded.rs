@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use symfony_routing::loader::attribute_file_loader::find_class_in;
+use php2rs_rustfony_routing::loader::attribute_file_loader::find_class_in;
 
 #[test]
 fn find_class_matches_php_on_the_upstream_files() {

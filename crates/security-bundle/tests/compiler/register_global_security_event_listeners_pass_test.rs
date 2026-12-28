@@ -7,14 +7,14 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/RegisterGlobalSecurityEventListenersPassTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::SecurityBundle;
 use rstest::rstest;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::kernel::bundle_interface::BundleInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
 use symfony_event_dispatcher::dependency_injection::RegisterListenersPass;
-use symfony_security_bundle::SecurityBundle;
 
 const EVENT_DISPATCHER: &str = "Symfony\\Component\\EventDispatcher\\EventDispatcher";
 const CHECK_PASSPORT_EVENT: &str = "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent";

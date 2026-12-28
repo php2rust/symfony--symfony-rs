@@ -17,7 +17,6 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::date as php_date;
 use php2rs_compatibility_tools::date::object::{DateTime, date_of};
 use php2rs_compatibility_tools::date::{
     DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse,
@@ -89,7 +88,7 @@ impl DateClass<'_> {
 
 /// A date error as the exception PHP throws.
 fn date_error(error: &DateError) -> ConsoleError {
-    ConsoleError::Thrown(php_date::object::thrown(error))
+    ConsoleError::Thrown(php2rs_compatibility_tools::date::object::thrown(error))
 }
 
 /// `(array) $value`.

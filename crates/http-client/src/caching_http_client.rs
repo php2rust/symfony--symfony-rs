@@ -21,10 +21,10 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::clock::time;
-use php_value::numeric::int_cast;
-use php_value::{Key, PhpArray, PhpString, Value, base64, ops, php_array};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64, ops, php_array};
 use psr_cache::{CacheItemInterface, Throwable};
 use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
@@ -228,7 +228,7 @@ fn build_variant_key(headers: &PhpArray, vary_fields: &[Vec<u8>]) -> Vec<u8> {
         if isset(headers, &name) {
             let encoded: Vec<Vec<u8>> = lines(headers, &name)
                 .iter()
-                .map(|line| php_value::url::rawurlencode(line))
+                .map(|line| php2rs_compatibility_tools::value::url::rawurlencode(line))
                 .collect();
             part.extend_from_slice(&encoded.join(&b","[..]));
         }
@@ -1473,7 +1473,8 @@ where
         if 0 >= get(&options, "max_redirects").map_or(1, int_cast) {
             influencing.union(&php_array!["max_redirects" => 0]);
         }
-        let serialized = php_value::serialize::serialize(&Value::Array(influencing));
+        let serialized =
+            php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(influencing));
         let query_body = if is_query {
             let body = body.unwrap_or_default();
             [body.len().to_string().as_bytes(), b"\0", &body[..]].concat()
@@ -1710,7 +1711,7 @@ where
         callback::call(
             cache_hook,
             &[
-                Value::Object(Arc::clone(&policy) as php_value::Object),
+                Value::Object(Arc::clone(&policy) as php2rs_compatibility_tools::value::Object),
                 Value::Int(status_code),
                 Value::Array(headers.clone()),
             ],

@@ -11,16 +11,16 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
-use symfony_cache::array_adapter::ArrayAdapterObject;
-use symfony_cache::filesystem_adapter::FilesystemAdapterObject;
-use symfony_cache::messenger::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::array_adapter::ArrayAdapterObject;
+use php2rs_rustfony_cache::filesystem_adapter::FilesystemAdapterObject;
+use php2rs_rustfony_cache::messenger::{
     CallbackObject, EarlyExpirationBus, EarlyExpirationDispatcher, EarlyExpirationEnvelope,
     EarlyExpirationHandler, EarlyExpirationMessage, EarlyExpirationResult,
 };
-use symfony_cache::{ArrayAdapter, CacheItem, FilesystemAdapter, WrapperContext};
+use php2rs_rustfony_cache::{ArrayAdapter, CacheItem, FilesystemAdapter, WrapperContext};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use symfony_cache_contracts::{CacheInterface, Callback};
 use symfony_dependency_injection::{Container, ReverseContainer, ServiceLocator};
 
@@ -251,7 +251,7 @@ fn failing_pool(dir: &Path) -> Value {
 
 #[test]
 fn testUnreversiblePoolIsComputedOnline() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let pool = ArrayAdapter::new();
     let mut item = pool.get_item(b"foo").unwrap();
     item.set(Value::Int(234));
@@ -306,7 +306,7 @@ fn testUnreversiblePoolIsComputedOnline() {
 /// another item.
 #[test]
 fn testSynchronousEarlyExpirationReturnsNullAndSkipsDuplicates() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let pool = Pool::new("null-sync");
     let mut metadata = PhpArray::new();
     pool.adapter
@@ -314,7 +314,7 @@ fn testSynchronousEarlyExpirationReturnsNullAndSkipsDuplicates() {
             b"null-sync",
             &mut |item, _| {
                 item.expires_after(Some(Ttl::Seconds(3600)));
-                php_value::clock::usleep(1000);
+                php2rs_compatibility_tools::value::clock::usleep(1000);
                 Ok(Value::Int(234))
             },
             None,
@@ -356,7 +356,7 @@ fn testSynchronousEarlyExpirationReturnsNullAndSkipsDuplicates() {
 
 #[test]
 fn testAsynchronousEarlyExpirationPreservesCurrentValue() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let pool = Pool::new("null-async");
     let mut item = pool.adapter.get_item(b"null-async").unwrap();
     item.set(Value::Int(234));

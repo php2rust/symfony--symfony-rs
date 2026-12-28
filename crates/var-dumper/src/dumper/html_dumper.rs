@@ -21,7 +21,6 @@ use std::hash::{BuildHasher, RandomState};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::html::htmlspecialchars;
 use php2rs_compatibility_tools::value::json::{JSON_FORCE_OBJECT, encode};
@@ -365,7 +364,7 @@ impl HtmlState {
     fn max_depth(&self) -> i64 {
         self.display_options
             .get(&Key::from("maxDepth"))
-            .map_or(0, php_value::ops::to_int)
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
     }
 
     /// `resolveNonce()`.
@@ -581,7 +580,7 @@ impl CliDumper {
         self.base.line.extend_from_slice(b";base64,");
         self.base
             .line
-            .extend_from_slice(php_value::base64::encode(&data).as_bytes());
+            .extend_from_slice(php2rs_compatibility_tools::value::base64::encode(&data).as_bytes());
         self.base.line.extend_from_slice(b"\" /></samp>");
         self.end_value(cursor);
         true
@@ -645,7 +644,7 @@ impl CliDumper {
         if style == "ref" {
             let count = attr
                 .get(&Key::from("count"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             if count == 0 {
                 let mut out = b"<a class=sf-dump-ref>".to_vec();
                 out.extend(v);
@@ -695,12 +694,12 @@ impl CliDumper {
         } else if style == "str"
             && attr
                 .get(&Key::from("length"))
-                .map_or(0, php_value::ops::to_int)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
                 > 1
         {
             let length = attr
                 .get(&Key::from("length"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             let binary = attr.get(&Key::from("binary")).is_some_and(Value::is_truthy);
             dump_title = format!(
                 "{length}{} characters",
@@ -710,7 +709,7 @@ impl CliDumper {
         } else if style == "note"
             && attr
                 .get(&Key::from("depth"))
-                .map_or(0, php_value::ops::to_int)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
                 > 0
             && let Some(c) = value.iter().rposition(|b| *b == b'\\')
         {
@@ -742,7 +741,7 @@ impl CliDumper {
         }
 
         if let Some(ellipsis) = isset(&attr, "ellipsis") {
-            let e = php_value::ops::to_int(ellipsis);
+            let e = php2rs_compatibility_tools::value::ops::to_int(ellipsis);
             dump_classes.push(b"sf-dump-ellipsization".to_vec());
             let mut ellipsis_class = b"sf-dump-ellipsis".to_vec();
             if let Some(kind) = isset(&attr, "ellipsis-type") {
@@ -763,7 +762,7 @@ impl CliDumper {
             let tail = attr
                 .get(&Key::from("ellipsis-tail"))
                 .filter(|t| t.is_truthy())
-                .map(php_value::ops::to_int);
+                .map(php2rs_compatibility_tools::value::ops::to_int);
             if let Some(tail) = tail {
                 let tail_len =
                     i64::try_from(esc(&substr(value, -e, Some(tail))).len()).unwrap_or(0);
@@ -803,7 +802,7 @@ impl CliDumper {
         if let Some(file) = isset(&attr, "file") {
             let line = attr
                 .get(&Key::from("line"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             if let Some(href) = self.html_source_link(&bytes(file), line) {
                 attr.insert("href", Value::string(href));
             }

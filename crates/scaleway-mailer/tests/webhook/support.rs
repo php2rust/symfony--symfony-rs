@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use rsa::PrivateKey;
 use rsa::pkcs1v15::SigningKey;
 use rsa::pkcs8::DecodePrivateKey as _;
@@ -76,7 +76,9 @@ pub fn sign_envelope(envelope: &mut PhpArray, keys: &[&str], key: &str) {
     let signature = sign(&data, key, text("SignatureVersion") == "1");
     envelope.insert(
         "Signature",
-        Value::string(php_value::base64::encode(&signature)),
+        Value::string(php2rs_compatibility_tools::value::base64::encode(
+            &signature,
+        )),
     );
 }
 
@@ -84,10 +86,11 @@ pub fn sign_envelope(envelope: &mut PhpArray, keys: &[&str], key: &str) {
 pub fn request(envelope: &PhpArray) -> Request {
     let mut server = PhpArray::new();
     server.insert("CONTENT_TYPE", Value::from("text/plain; charset=UTF-8"));
-    let content = php_value::json::encode(&Value::Array(envelope.clone()), 0, 512)
-        .expect("JSON")
-        .json
-        .expect("JSON");
+    let content =
+        php2rs_compatibility_tools::value::json::encode(&Value::Array(envelope.clone()), 0, 512)
+            .expect("JSON")
+            .json
+            .expect("JSON");
     Request::create_with(
         "/",
         Create {

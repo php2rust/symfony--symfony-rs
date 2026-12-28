@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/ldap Adapter/AbstractConnection.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::exception::Error;
 use symfony_options_resolver::{AllowedValue, DefaultValue, OptionsResolver};
 

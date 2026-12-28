@@ -19,7 +19,7 @@
 
 use std::fmt::Write as _;
 
-use php_dom::{
+use php2rs_compatibility_tools::dom::{
     Document, ErrorLevel, Refusal, RefusalReason, libxml_use_internal_errors,
     schema_validate_source,
 };
@@ -264,7 +264,10 @@ impl XliffUtils {
 
 /// `$attributes->getNamedItem($name)`: the first attribute, in document
 /// order, whose local name is `name`, whatever its prefix (recorded).
-fn named_item<'a>(attributes: &'a [php_dom::Attribute], name: &str) -> Option<&'a str> {
+fn named_item<'a>(
+    attributes: &'a [php2rs_compatibility_tools::dom::Attribute],
+    name: &str,
+) -> Option<&'a str> {
     attributes
         .iter()
         .find(|a| a.local_name == name)

@@ -8,7 +8,6 @@
 
 use std::ops::ControlFlow;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use symfony_var_dumper::server::dump_server::DumpServer;
 use symfony_var_dumper::{CliDumper, HtmlDumper};
@@ -131,8 +130,9 @@ impl CommandHandler for ServerDumpCommand {
         input: &mut Input,
         output: &mut dyn OutputInterface,
     ) -> Result<i64> {
-        let format = php_value::ops::to_string(&input.get_option("format")?)
-            .map_err(ConsoleError::Thrown)?;
+        let format =
+            php2rs_compatibility_tools::value::ops::to_string(&input.get_option("format")?)
+                .map_err(ConsoleError::Thrown)?;
         let format = String::from_utf8_lossy(format.as_bytes()).into_owned();
         let Some(index) = self.descriptors.iter().position(|(f, _)| *f == format) else {
             return Err(ConsoleError::InvalidArgument(format!(

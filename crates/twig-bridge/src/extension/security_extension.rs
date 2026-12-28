@@ -20,7 +20,7 @@ use std::cell::RefCell;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_kernel::exception::{Throwable, class_of, message_of};
 use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::authorization::authorization_checker::{

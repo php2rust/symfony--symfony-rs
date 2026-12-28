@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_expression_language::expression::Expression;
 use symfony_expression_language::expression_function::{
     ExpressionFunction, ExpressionFunctionProvider,
@@ -404,7 +404,7 @@ impl ExpressionLanguageObject {
     }
 }
 
-impl php_value::PhpObject for ExpressionLanguageObject {
+impl php2rs_compatibility_tools::value::PhpObject for ExpressionLanguageObject {
     fn class(&self) -> &'static str {
         EXPRESSION_LANGUAGE
     }

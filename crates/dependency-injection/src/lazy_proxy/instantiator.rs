@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{DumperInterface, LazyServiceDumper};
 use crate::class_metadata::ClassRegistry;

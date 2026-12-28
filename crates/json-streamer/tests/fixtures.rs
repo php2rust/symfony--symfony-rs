@@ -7,16 +7,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Thrown, Value};
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_rustfony_json_streamer::mapping::{
     Context, Metadata, PropertyMetadata, PropertyMetadataLoaderInterface, ValueTransformerRef,
 };
-use symfony_json_streamer::php::Closure;
-use symfony_json_streamer::transformer::{
+use php2rs_rustfony_json_streamer::php::Closure;
+use php2rs_rustfony_json_streamer::transformer::{
     PropertyValueTransformerInterface, ValueObjectTransformerInterface,
 };
-use symfony_json_streamer::transformers::{Transformer, TransformerMap};
-use symfony_json_streamer::{Error, Result};
+use php2rs_rustfony_json_streamer::transformers::{Transformer, TransformerMap};
+use php2rs_rustfony_json_streamer::{Error, Result};
 use symfony_type_info::Type;
 
 use crate::declared::{self, fixture};
@@ -29,7 +29,7 @@ pub fn transformer_class(name: &str) -> String {
 fn option_int(options: &PhpArray, name: &str) -> i64 {
     options
         .get(&Key::from(name))
-        .map_or(0, php_value::ops::to_int)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 /// `BooleanToStringValueTransformer`.
@@ -70,7 +70,9 @@ pub struct DoubleIntAndCastToStringValueTransformer;
 
 impl PropertyValueTransformerInterface for DoubleIntAndCastToStringValueTransformer {
     fn transform(&self, value: &Value, options: &PhpArray) -> Result<Value> {
-        let product = 2 * option_int(options, "scale") * php_value::ops::to_int(value);
+        let product = 2
+            * option_int(options, "scale")
+            * php2rs_compatibility_tools::value::ops::to_int(value);
         Ok(Value::string(product.to_string()))
     }
 
@@ -98,7 +100,8 @@ impl PropertyValueTransformerInterface for DivideStringAndCastToIntValueTransfor
                 0,
             )));
         }
-        let quotient = php_value::ops::to_int(value) as f64 / divisor as f64;
+        let quotient =
+            php2rs_compatibility_tools::value::ops::to_int(value) as f64 / divisor as f64;
         Ok(Value::Int(quotient as i64))
     }
 

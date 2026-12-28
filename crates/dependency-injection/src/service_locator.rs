@@ -22,7 +22,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container::{Container, is_falsy_id};
 use crate::container_interface::InvalidBehavior;
@@ -125,7 +125,7 @@ impl fmt::Debug for ServiceLocator {
     }
 }
 
-impl php_value::value::PhpObject for ServiceLocator {
+impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
     fn class(&self) -> &str {
         self.class_name()
     }
@@ -171,7 +171,7 @@ impl php_value::value::PhpObject for ServiceLocator {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let text = |i: usize| {
             arguments
                 .get(i)
@@ -194,7 +194,7 @@ impl php_value::value::PhpObject for ServiceLocator {
                 let context = match arguments.get(1) {
                     Some(Value::Object(object)) => object_context(object.clone()),
                     other => {
-                        return Some(Err(php_value::value::Thrown::new(
+                        return Some(Err(php2rs_compatibility_tools::value::value::Thrown::new(
                             "TypeError",
                             format!(
                                 "{}::withContext(): Argument #2 ($container) must be of type Symfony\\Component\\DependencyInjection\\Container, {} given",
@@ -209,7 +209,9 @@ impl php_value::value::PhpObject for ServiceLocator {
             }
             _ => return None,
         };
-        Some(result.map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())))
+        Some(result.map_err(|e| {
+            php2rs_compatibility_tools::value::value::Thrown::new(e.class(), e.message(), e.code())
+        }))
     }
 }
 
@@ -237,7 +239,9 @@ impl LocatorContext for Container {
 
 /// A container object (a run-time `Container`, or another object called
 /// by method name) as a locator's context.
-fn object_context(object: php_value::value::Object) -> Arc<dyn LocatorContext> {
+fn object_context(
+    object: php2rs_compatibility_tools::value::value::Object,
+) -> Arc<dyn LocatorContext> {
     let any: Arc<dyn std::any::Any + Send + Sync> = object.clone();
     match any.downcast::<Container>() {
         Ok(container) => container,
@@ -246,7 +250,7 @@ fn object_context(object: php_value::value::Object) -> Arc<dyn LocatorContext> {
 }
 
 /// A container object called by method name.
-struct ObjectContext(php_value::value::Object);
+struct ObjectContext(php2rs_compatibility_tools::value::value::Object);
 
 impl ObjectContext {
     fn call(&self, method: &str, arguments: &[Value]) -> Result<Value> {
@@ -272,8 +276,10 @@ impl LocatorContext for ObjectContext {
 
     fn is_removed_id(&self, id: &str) -> bool {
         self.call("getRemovedIds", &[]).is_ok_and(|ids| {
-            ids.as_array()
-                .is_some_and(|ids| ids.get(&php_value::array::Key::from(id)).is_some())
+            ids.as_array().is_some_and(|ids| {
+                ids.get(&php2rs_compatibility_tools::value::array::Key::from(id))
+                    .is_some()
+            })
         })
     }
 
@@ -633,8 +639,12 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
     );
     registry.add_class(class.with_constructor(|arguments| {
         let factories = arguments
-            .get(&php_value::array::Key::Int(0))
-            .or_else(|| arguments.get(&php_value::array::Key::from("factories")))
+            .get(&php2rs_compatibility_tools::value::array::Key::Int(0))
+            .or_else(|| {
+                arguments.get(&php2rs_compatibility_tools::value::array::Key::from(
+                    "factories",
+                ))
+            })
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();

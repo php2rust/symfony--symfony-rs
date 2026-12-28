@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/cloudflare-mailer Tests/Transport/CloudflareSmtpTransportTest.php
 
+use php2rs_rustfony_cloudflare_mailer::transport::CloudflareSmtpTransport;
 use rstest::rstest;
-use symfony_cloudflare_mailer::transport::CloudflareSmtpTransport;
 
 #[rstest]
 #[case::default(

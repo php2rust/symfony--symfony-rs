@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, base64, json, ops};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64, json, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
@@ -36,7 +36,7 @@ fn bytes_of(value: &Value) -> Vec<u8> {
 }
 
 /// `isset($value[$key])`: set and not `null`.
-fn isset(value: &Value, key: impl Into<php_value::Key>) -> bool {
+fn isset(value: &Value, key: impl Into<php2rs_compatibility_tools::value::Key>) -> bool {
     !get(value, key).is_null()
 }
 

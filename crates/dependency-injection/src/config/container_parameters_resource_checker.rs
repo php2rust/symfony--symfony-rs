@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_config::config_cache::ResourceCheckerInterface;
 use symfony_config::resource::ResourceInterface;
 

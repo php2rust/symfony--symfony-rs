@@ -10,7 +10,7 @@ use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use async_aws_core::SharedLogger;
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     BatchSendFailedException, ExceptionClass, MessengerException, Result,

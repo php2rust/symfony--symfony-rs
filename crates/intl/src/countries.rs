@@ -5,8 +5,8 @@
 use std::cell::Cell;
 use std::env;
 
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::Error;
 use crate::data::bundle::reader::array_merge;

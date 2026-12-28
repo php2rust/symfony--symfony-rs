@@ -6,20 +6,20 @@
 //!
 //! Upstream: symfony/http-kernel Tests/MovedClassesTest.php
 
+use php2rs_rustfony_http_kernel::config::file_locator as legacy_file_locator;
+use php2rs_rustfony_http_kernel::dependency_injection::services_resetter as legacy_services_resetter;
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::kernel::file_locator::{self, CLASS as FILE_LOCATOR};
 use symfony_dependency_injection::services_resetter::{
     self, SERVICES_RESETTER_CLASS, SERVICES_RESETTER_INTERFACE,
 };
-use symfony_http_kernel::config::file_locator as legacy_file_locator;
-use symfony_http_kernel::dependency_injection::services_resetter as legacy_services_resetter;
 
 fn registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     file_locator::register_classes(&mut registry);
     services_resetter::register_classes(&mut registry);
-    symfony_http_kernel::services::register_classes(&mut registry);
+    php2rs_rustfony_http_kernel::services::register_classes(&mut registry);
     registry
 }
 

@@ -10,9 +10,11 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::vars::parse_str;
-use php_value::{Handle, Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::services::access_token::{handler_of, handler_value};
+use php2rs_rustfony_security_bundle::services::authorization::access_denied_handler_value;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_dependency_injection::exception::Error as DiError;
 use symfony_dependency_injection::service_object::ServiceObject as ContainerObject;
@@ -30,8 +32,6 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program::Program;
-use symfony_security_bundle::services::access_token::{handler_of, handler_value};
-use symfony_security_bundle::services::authorization::access_denied_handler_value;
 use symfony_security_core::exception::{Class as SecurityClass, Error as SecurityError};
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{USER_INTERFACE, UserRef, user_of};

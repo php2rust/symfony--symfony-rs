@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 use symfony_key_management::exception::{Result, text};
 
 /// What [`FilesystemReader::read`] throws, by the interface that it is

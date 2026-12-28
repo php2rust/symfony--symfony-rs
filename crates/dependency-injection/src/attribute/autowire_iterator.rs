@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireIterator.php
 
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 
 use super::autowire::with_value;
 use super::{AUTOWIRE_ITERATOR, arg, string_arg, string_of};

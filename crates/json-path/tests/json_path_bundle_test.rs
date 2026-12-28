@@ -6,7 +6,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_path::bundle::json_path_pass::case_value;
+use php2rs_rustfony_json_path::bundle::services::{
+    self, JSON_PATH_CRAWLER, JSON_PATH_CRAWLER_INTERFACE,
+};
+use php2rs_rustfony_json_path::bundle::{AS_JSON_PATH_FUNCTION, JsonPathBundle};
+use php2rs_rustfony_json_path::{
+    FunctionReturnType, JsonCrawlerInterface as _, JsonPathCrawler, JsonPathCrawlerInterface as _,
+};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, load, registry};
 use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::bundle_support::service::Service;
@@ -15,12 +23,6 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_dependency_injection::{Alias, ContainerBuilder};
-use symfony_json_path::bundle::json_path_pass::case_value;
-use symfony_json_path::bundle::services::{self, JSON_PATH_CRAWLER, JSON_PATH_CRAWLER_INTERFACE};
-use symfony_json_path::bundle::{AS_JSON_PATH_FUNCTION, JsonPathBundle};
-use symfony_json_path::{
-    FunctionReturnType, JsonCrawlerInterface as _, JsonPathCrawler, JsonPathCrawlerInterface as _,
-};
 
 const UPPERCASE: &str = "Symfony\\Component\\JsonPath\\Tests\\JsonPathBundleTestUppercase";
 const HAS_TITLE: &str = "Symfony\\Component\\JsonPath\\Tests\\JsonPathBundleTestHasTitle";
@@ -104,7 +106,7 @@ fn kernel() -> TestKernel {
 }
 
 /// `$kernel->getContainer()->get('test.json_path.crawler')->crawl($json)->find($query)`.
-fn find(json: &str, query: &str) -> symfony_json_path::Result<Vec<Value>> {
+fn find(json: &str, query: &str) -> php2rs_rustfony_json_path::Result<Vec<Value>> {
     let kernel = kernel().boot();
     let crawler = get(&kernel, "test.json_path.crawler");
     Service::<JsonPathCrawler>::of(&crawler)

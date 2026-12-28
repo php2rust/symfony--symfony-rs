@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/mime Tests/CharacterStreamTest.php
 
+use php2rs_rustfony_mime::character_stream::CharacterStream;
 use rstest::rstest;
-use symfony_mime::character_stream::CharacterStream;
 
 const START: [u8; 6] = [0xd0, 0x94, 0xd0, 0xb6, 0xd0, 0xbe];
 const MORE: [u8; 10] = [0xd0, 0xbb, 0xd1, 0x8e, 0xd0, 0xb1, 0xd1, 0x8b, 0xd1, 0x85];

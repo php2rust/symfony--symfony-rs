@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::Class;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::Class;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapAuditor, ImportMapEntries, ImportMapEntry, ImportMapPackageAudit,
     ImportMapPackageAuditVulnerability, ImportMapType,
 };
@@ -65,7 +65,9 @@ fn list(values: Vec<Value>) -> Value {
 
 fn opt(value: Option<&[u8]>) -> Value {
     value.map_or(Value::Null, |text| {
-        Value::from(php_value::PhpString::from(text.to_vec()))
+        Value::from(php2rs_compatibility_tools::value::PhpString::from(
+            text.to_vec(),
+        ))
     })
 }
 

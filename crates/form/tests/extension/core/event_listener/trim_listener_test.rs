@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::event_listener::TrimListener;
+use php2rs_rustfony_form::form_event::{FormEvent, Kind};
+use php2rs_rustfony_form::form_interface::FormRef;
+use php2rs_rustfony_form::{Form, FormConfigBuilder};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::event_listener::TrimListener;
-use symfony_form::form_event::{FormEvent, Kind};
-use symfony_form::form_interface::FormRef;
-use symfony_form::{Form, FormConfigBuilder};
 
 /// `new Form(new FormConfigBuilder('name', null, new EventDispatcher()))`.
 fn form() -> Result<FormRef, Error> {
@@ -18,7 +18,7 @@ fn form() -> Result<FormRef, Error> {
         Some("name"),
         None,
         Arc::new(EventDispatcher::new()),
-        php_value::PhpArray::new(),
+        php2rs_compatibility_tools::value::PhpArray::new(),
     )?;
     Ok(Form::new(Arc::new(config) as _)?)
 }

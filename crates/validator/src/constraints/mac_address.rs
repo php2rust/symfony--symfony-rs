@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Constraints/MacAddress.php Constraints/MacAddressValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

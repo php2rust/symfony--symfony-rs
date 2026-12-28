@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_clock::PsrClockInterface;
@@ -301,7 +301,8 @@ fn register_provider_classes(registry: &mut ClassRegistry) {
                 open_id_configuration_url: string(arguments, 2, "openIdConfigurationUrl")
                     .unwrap_or_else(|| ".well-known/openid-configuration".to_owned()),
                 issuer: string(arguments, 3, "issuer"),
-                cache_ttl: (!ttl.is_null()).then(|| php_value::ops::to_int(&ttl)),
+                cache_ttl: (!ttl.is_null())
+                    .then(|| php2rs_compatibility_tools::value::ops::to_int(&ttl)),
                 cache_key: string(arguments, 5, "cacheKey"),
                 checked_endpoints: strings(arguments, 6, "checkedEndpoints"),
                 checked_mtls_aliases: strings(arguments, 7, "checkedMtlsAliases"),

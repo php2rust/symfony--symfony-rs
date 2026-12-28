@@ -2,10 +2,12 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::middleware::{
+    FailedMessageProcessingMiddleware, MiddlewareInterface as _,
+};
+use php2rs_rustfony_messenger::stamp::{ReceivedStamp, SentToFailureTransportStamp, Stamp};
 use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::middleware::{FailedMessageProcessingMiddleware, MiddlewareInterface as _};
-use symfony_messenger::stamp::{ReceivedStamp, SentToFailureTransportStamp, Stamp};
 
 use crate::support::{dummy_message, get_stack_mock};
 

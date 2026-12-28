@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 use symfony_security_core::Error;
 
@@ -415,7 +415,7 @@ impl OidcDiscovery {
 
     /// `decode($payload)`.
     fn decode(&self, payload: &[u8]) -> Result<PhpArray, Error> {
-        match php_value::json::decode_assoc(payload, 512, false) {
+        match php2rs_compatibility_tools::value::json::decode_assoc(payload, 512, false) {
             Ok(Value::Array(configuration)) => Ok(configuration),
             // a valid JSON payload may still hold a scalar, which none of the
             // readers expect
@@ -462,7 +462,7 @@ fn check_endpoint_scheme(
         )));
     };
 
-    let scheme = php_value::url::parse_url(endpoint.as_bytes())
+    let scheme = php2rs_compatibility_tools::value::url::parse_url(endpoint.as_bytes())
         .and_then(|url| url.scheme)
         .filter(|scheme| !scheme.is_empty() && scheme != b"0");
     if let Some(scheme) = scheme

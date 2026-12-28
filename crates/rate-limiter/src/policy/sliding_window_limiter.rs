@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::date_interval::DateInterval;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
 
 use crate::exception::Error;
 use crate::limiter_interface::{LimiterInterface, State, state_as};

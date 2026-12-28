@@ -2,7 +2,7 @@
 
 Port of [symfony/esendex-notifier](https://github.com/symfony/esendex-notifier)
 (pin in `parity/packages.tsv`): the [Esendex](https://www.esendex.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 esendex://EMAIL:PASSWORD@default?accountreference=ACCOUNT_REFERENCE&from=FROM

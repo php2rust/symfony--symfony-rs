@@ -14,7 +14,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use php2rust_doctrine_orm::entity_manager_interface::entity_manager_of;
 use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};

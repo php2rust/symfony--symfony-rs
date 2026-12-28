@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/dependency-injection EnvVarLoaderInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::exception::Result;
 

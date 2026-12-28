@@ -8,8 +8,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckFactoryBuilderCircularReferencePassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference, Result};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, ErrorKind, Reference, Result,
+};
 
 use crate::support;
 

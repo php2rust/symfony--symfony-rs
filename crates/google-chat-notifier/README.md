@@ -2,7 +2,7 @@
 
 Port of [symfony/google-chat-notifier](https://github.com/symfony/google-chat-notifier)
 (pin in `parity/packages.tsv`): the [Google Chat](https://chat.google.com)
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 googlechat://ACCESS_KEY:ACCESS_TOKEN@default/SPACE[?thread_key=THREAD_KEY]

@@ -19,7 +19,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 #[cfg(feature = "pdo")]
 use symfony_php_pdo::PdoInterface;
 
@@ -53,10 +53,12 @@ fn invalid_argument(message: impl Into<String>) -> Throwable {
 /// win.
 #[cfg(feature = "pdo")]
 fn options_with_query(dsn: &str, options: &PhpArray) -> PhpArray {
-    let Some(url) = php_value::url::parse_url(dsn.as_bytes()) else {
+    let Some(url) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
         return options.clone();
     };
-    let mut merged = php_value::vars::parse_str(url.query.as_deref().unwrap_or_default());
+    let mut merged = php2rs_compatibility_tools::value::vars::parse_str(
+        url.query.as_deref().unwrap_or_default(),
+    );
     for (key, value) in options.iter() {
         if !merged.contains_key(key) {
             merged.insert(key.clone(), value.clone());

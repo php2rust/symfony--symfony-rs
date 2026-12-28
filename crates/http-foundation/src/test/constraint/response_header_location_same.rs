@@ -6,7 +6,7 @@
 
 use std::sync::Mutex;
 
-use php_value::url::parse_url;
+use php2rs_compatibility_tools::value::url::parse_url;
 
 use super::Constraint;
 use crate::request::Request;

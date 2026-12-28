@@ -11,23 +11,23 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::core::types::{
     checkbox_type, choice_type, collection_type, form_type, text_type,
 };
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_config_interface::FormConfigBuilderInterface;
-use symfony_form::form_error_iterator::ErrorItem;
-use symfony_form::form_event::listener;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::{Child, FormRef};
-use symfony_form::request_handler_interface::RequestHandlerRef;
-use symfony_form::util::server_params::ServerParams;
-use symfony_form::{FormBuilder, FormError, form_events, forms};
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_config_interface::FormConfigBuilderInterface;
+use php2rs_rustfony_form::form_error_iterator::ErrorItem;
+use php2rs_rustfony_form::form_event::listener;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
+use php2rs_rustfony_form::request_handler_interface::RequestHandlerRef;
+use php2rs_rustfony_form::util::server_params::ServerParams;
+use php2rs_rustfony_form::{FormBuilder, FormError, form_events, forms};
+use symfony_event_dispatcher::EventDispatcher;
 
 use crate::common::{assert_equals, assert_same};
 use crate::fixtures::extension_types::{self, CheckboxCollectionEntryType, ItemFileType};
@@ -110,10 +110,14 @@ impl<S: Subject> Test<S> {
         options: PhpArray,
     ) -> Result<Arc<FormBuilder>, Error> {
         let factory = S::form_factory(&self.request_handler).unwrap_or_else(|| {
-            symfony_form::FormFactory::new(Arc::new(symfony_form::FormRegistry::new(
-                Vec::new(),
-                Arc::new(symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory),
-            )))
+            php2rs_rustfony_form::FormFactory::new(Arc::new(
+                php2rs_rustfony_form::FormRegistry::new(
+                    Vec::new(),
+                    Arc::new(
+                        php2rs_rustfony_form::resolved_form_type_factory::ResolvedFormTypeFactory,
+                    ),
+                ),
+            ))
         });
         let builder = FormBuilder::new(
             Some(name),

@@ -1,17 +1,17 @@
 //! The constructor of the `property_accessor` service
-//! ([`symfony_property_access::dependency_injection`]), with the
+//! ([`php2rs_rustfony_property_access::dependency_injection`]), with the
 //! `cache.property_access` (`ArrayAdapter`) and
 //! `property_info.reflection_extractor` services `FrameworkBundle` passes
 //! it.
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_property_access::dependency_injection::{self, PropertyAccessorObject};
+use php2rs_rustfony_property_access::{PathArg, PropertyAccessorInterface};
 use symfony_cache::array_adapter::ArrayAdapterObject;
 use symfony_cache::{ArrayAdapter, dependency_injection as cache_dependency_injection};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_property_access::dependency_injection::{self, PropertyAccessorObject};
-use symfony_property_access::{PathArg, PropertyAccessorInterface};
 use symfony_property_info::dependency_injection as property_info_dependency_injection;
 
 fn registry() -> ClassRegistry {

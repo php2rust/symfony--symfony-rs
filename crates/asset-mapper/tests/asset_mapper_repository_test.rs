@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/AssetMapperRepositoryTest.php
 
-use symfony_asset_mapper::{AssetMapperRepository, RepositoryOptions};
+use php2rs_rustfony_asset_mapper::{AssetMapperRepository, RepositoryOptions};
 use symfony_finder::{Glob, fs};
 
 use crate::common::{TestResult, fixture, paths, real_fixture, s, tests_dir};
@@ -222,7 +222,9 @@ fn testExcludedPaths() -> TestResult {
     Ok(())
 }
 
-fn dot_file_assets(exclude_dot_files: bool) -> Result<Vec<String>, symfony_asset_mapper::Error> {
+fn dot_file_assets(
+    exclude_dot_files: bool,
+) -> Result<Vec<String>, php2rs_rustfony_asset_mapper::Error> {
     let repository = AssetMapperRepository::with_options(
         paths(&[(b"dot_file", "")]),
         fixture(""),

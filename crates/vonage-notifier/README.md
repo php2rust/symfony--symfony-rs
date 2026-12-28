@@ -2,7 +2,7 @@
 
 Port of [symfony/vonage-notifier](https://github.com/symfony/vonage-notifier)
 (pin in `parity/packages.tsv`): the [Vonage](https://www.vonage.com) SMS
-transport of `symfony-notifier`, and its webhook request parser.
+transport of `php2rs-rustfony-notifier`, and its webhook request parser.
 
 ```text
 vonage://API_KEY:API_SECRET@default?from=FROM

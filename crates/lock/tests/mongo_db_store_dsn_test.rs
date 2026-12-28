@@ -4,10 +4,13 @@
 //! getters. `testCredentialsAreNotExposedInTrace` is n/a: it checks the
 //! arguments of PHP's stack trace.
 
-use symfony_lock::store::mongo_db_store::{Mongo, MongoDbStore, MongoDbStoreOptions};
+use php2rs_rustfony_lock::store::mongo_db_store::{Mongo, MongoDbStore, MongoDbStoreOptions};
 
 /// `new MongoDbStore($uri, $options)`.
-fn store(uri: &str, options: MongoDbStoreOptions) -> symfony_lock::exception::Result<MongoDbStore> {
+fn store(
+    uri: &str,
+    options: MongoDbStoreOptions,
+) -> php2rs_rustfony_lock::exception::Result<MongoDbStore> {
     MongoDbStore::with_options(Mongo::Uri(uri.to_owned()), options)
 }
 

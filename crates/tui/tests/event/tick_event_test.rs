@@ -1,6 +1,6 @@
 //! Upstream: symfony/tui Tests/Event/TickEventTest.php
 
-use symfony_tui::event::TickEvent;
+use php2rs_rustfony_tui::event::TickEvent;
 
 #[test]
 fn testDeltaTimeDefaultsToZero() {

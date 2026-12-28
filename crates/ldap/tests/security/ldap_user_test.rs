@@ -2,15 +2,15 @@
 //!
 //! Upstream: symfony/ldap Tests/Security/LdapUserTest.php
 
-use php_value::PhpArray;
-use php_value::serialize::{Classes, serialize};
-use symfony_ldap::Entry;
-use symfony_ldap::security::LdapUser;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
+use php2rs_rustfony_ldap::Entry;
+use php2rs_rustfony_ldap::security::LdapUser;
 use symfony_security_core::user::user_interface::{EquatableInterface, user_of, user_value};
 
 #[test]
 fn testIsEqualToWorksOnUnserializedUser() {
-    symfony_ldap::security::php::register();
+    php2rs_rustfony_ldap::security::php::register();
     let user = LdapUser::new(
         Entry::with_dn("uid=jonhdoe,ou=MyBusiness,dc=symfony,dc=com"),
         "jonhdoe",

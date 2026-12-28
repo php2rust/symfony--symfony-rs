@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form ChoiceList/View/ChoiceView.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 /// `ChoiceView`: one choice as a template sees it.
 #[derive(Debug, Clone)]
@@ -80,7 +80,7 @@ impl PhpObject for ChoiceView {
 
     fn property(&self, name: &[u8]) -> Option<Value> {
         self.properties()
-            .get(&php_value::Key::from_bytes(name))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(name))
             .cloned()
     }
 }

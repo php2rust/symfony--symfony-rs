@@ -28,7 +28,7 @@ pub use exception::{
 };
 pub use inline::{Environment, Inline, References};
 pub use parser::Parser;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 pub use tag::TaggedValue;
 
 /// The `Yaml::PARSE_*` and `Yaml::DUMP_*` bit flags, with PHP's values.

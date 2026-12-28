@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Webhook/MailchimpMalformedPayloadRequestParserTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
+use php2rs_rustfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use symfony_http_foundation::request::Request;
-use symfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
-use symfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::AbstractRequestParserTestCase;
 use symfony_webhook::{ExceptionClass, Result};

@@ -9,12 +9,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
 use php2rust_doctrine_dbal::{ArrayParameterType, DriverManager};
 use php2rust_doctrine_event_manager::EventManager;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use rstest::rstest;
-use symfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
 
 use super::orm_query_builder_loader_mock::{check, check_on, loader_of};
 use crate::doctrine_test_helper::{FIXTURES, create_test_configuration};

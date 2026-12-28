@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
+use php2rs_rustfony_security_http::oidc::{OidcDiscovery, OidcDiscoveryOptions};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
-use symfony_security_http::oidc::{OidcDiscovery, OidcDiscoveryOptions};
 
 use crate::oidc_support::{
     Recorder, StubCache, array_at, client, json, json_response, json_response_with, merge, shared,

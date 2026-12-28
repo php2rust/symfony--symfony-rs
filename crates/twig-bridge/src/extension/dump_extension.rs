@@ -20,8 +20,8 @@ use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
 
-use php_value::stream::{fopen, stream_get_contents};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::{fopen, stream_get_contents};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
 use symfony_var_dumper::dumper::abstract_dumper::Output;
 use symfony_var_dumper::dumper::html_dumper::HtmlDumper;

@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::Throwable;
 use symfony_filesystem::php as fs;
 use symfony_finder::fs as finder;
@@ -65,7 +65,11 @@ impl AbstractAdapter<Filesystem> {
 fn split_file(data: &[u8]) -> (i64, &[u8], &[u8]) {
     let (first, rest) = line(data);
     let (key, value) = line(rest);
-    (php_value::numeric::string_to_int(first), key, value)
+    (
+        php2rs_compatibility_tools::value::numeric::string_to_int(first),
+        key,
+        value,
+    )
 }
 
 /// `fgets($h)`: a line with its `"\n"`, and what follows.
@@ -117,14 +121,14 @@ impl Filesystem {
         let expires_at = if lifetime == 0 {
             0
         } else {
-            php_value::clock::time() + lifetime
+            php2rs_compatibility_tools::value::clock::time() + lifetime
         };
         let (values, mut failed) = self.marshaller.marshall(values)?;
 
         for (id, value) in values {
             let mut data = expires_at.to_string().into_bytes();
             data.push(b'\n');
-            data.extend_from_slice(&php_value::url::rawurlencode(&id));
+            data.extend_from_slice(&php2rs_compatibility_tools::value::url::rawurlencode(&id));
             data.push(b'\n');
             data.extend_from_slice(&marshaller::php_bytes(value.as_bytes()));
             if !self
@@ -159,7 +163,7 @@ impl Filesystem {
             return Vec::new();
         };
         let (_, key, _) = split_file(&data);
-        php_value::url::rawurldecode(rtrim(key))
+        php2rs_compatibility_tools::value::url::rawurldecode(rtrim(key))
     }
 
     /// `doUnlink($file)`.
@@ -173,7 +177,7 @@ impl Backend for Filesystem {
 
     fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
         let mut values = Vec::new();
-        let now = php_value::clock::time();
+        let now = php2rs_compatibility_tools::value::clock::time();
         for id in ids {
             let file = self.common.get_file(id, false);
             if !finder::is_file(&file) {
@@ -187,7 +191,7 @@ impl Backend for Filesystem {
                 let _ = fs::unlink(&file);
                 continue;
             }
-            let i = php_value::url::rawurldecode(rtrim(key));
+            let i = php2rs_compatibility_tools::value::url::rawurldecode(rtrim(key));
             if i == *id {
                 let value = self
                     .marshaller
@@ -207,7 +211,8 @@ impl Backend for Filesystem {
     fn do_have(&self, id: &[u8]) -> Result<bool, Throwable> {
         let file = self.common.get_file(id, false);
         Ok(finder::is_file(&file)
-            && (fs::filemtime(&file).is_some_and(|mtime| mtime > php_value::clock::time())
+            && (fs::filemtime(&file)
+                .is_some_and(|mtime| mtime > php2rs_compatibility_tools::value::clock::time())
                 || !self.do_fetch(&[id.to_vec()])?.is_empty()))
     }
 
@@ -244,7 +249,7 @@ impl Backend for Filesystem {
 impl PruneableInterface for Filesystem {
     /// `prune()`: deletes the files that expired.
     fn prune(&self) -> bool {
-        let time = php_value::clock::time();
+        let time = php2rs_compatibility_tools::value::clock::time();
         let mut pruned = true;
         for file in self.common.scan_hash_dir() {
             let Ok(data) = fs::file_get_contents(&file) else {
@@ -279,13 +284,13 @@ pub const FILESYSTEM_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct FilesystemAdapterObject(pub Arc<FilesystemAdapter>);
 
-impl php_value::PhpObject for FilesystemAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for FilesystemAdapterObject {
     fn class(&self) -> &str {
         CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -303,7 +308,7 @@ impl php_value::PhpObject for FilesystemAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

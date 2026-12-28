@@ -12,7 +12,7 @@ mod visibility_share;
 
 pub use author_share::AuthorShare;
 pub use lifecycle_state_share::LifecycleStateShare;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 pub use share_content_share::ShareContentShare;
 pub use share_media_share::ShareMediaShare;
 pub use visibility_share::VisibilityShare;

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-streamer Tests/DataModel/Read/CompositeNodeTest.php
 
-use symfony_json_streamer::data_model::read::Node;
+use php2rs_rustfony_json_streamer::data_model::read::Node;
 use symfony_type_info::Type;
 
 use crate::support::assert_invalid_argument;

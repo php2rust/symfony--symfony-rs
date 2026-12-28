@@ -7,14 +7,14 @@
 //!
 //! Upstream: none
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::vectors::{self, Error};
-use php_value::{Object, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::vectors::{self, Error};
+use php2rs_compatibility_tools::value::{Object, PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::Error as BagError;
+use php2rs_rustfony_http_foundation::input_bag::InputBag;
+use php2rs_rustfony_http_foundation::parameter_bag::ParameterBag;
 use serde_json::Value as Json;
-use symfony_http_foundation::exception::Error as BagError;
-use symfony_http_foundation::input_bag::InputBag;
-use symfony_http_foundation::parameter_bag::ParameterBag;
 
 fn registry() -> Registry {
     let mut registry = Registry::empty();
@@ -87,12 +87,12 @@ fn call(
         |i: usize| -> Option<Object> { args.get(i).and_then(Value::as_object).cloned() };
     let filter_id = || match args.get(1) {
         Some(Value::Int(i)) => *i,
-        _ => php_value::filter::FILTER_DEFAULT,
+        _ => php2rs_compatibility_tools::value::filter::FILTER_DEFAULT,
     };
     let options = || {
-        args.get(2)
-            .cloned()
-            .unwrap_or(Value::Array(php_value::PhpArray::new()))
+        args.get(2).cloned().unwrap_or(Value::Array(
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        ))
     };
     let string = |r: Result<PhpString, BagError>| r.map(Value::String);
     Ok(if class.ends_with("\\ParameterBag") {

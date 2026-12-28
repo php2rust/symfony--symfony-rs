@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
 use psr_cache::CacheItemInterface as _;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
@@ -207,7 +207,7 @@ impl AssetMapperDevServerSubscriber {
             .get_request()
             .with_mut(symfony_http_foundation::request::Request::get_path_info)
             .map_err(throwable)?;
-        let path_info = php_value::url::rawurldecode(path_info.as_bytes());
+        let path_info = php2rs_compatibility_tools::value::url::rawurldecode(path_info.as_bytes());
         if !path_info.starts_with(&self.public_prefix) {
             return Ok(());
         }
@@ -297,7 +297,7 @@ impl AssetMapperDevServerSubscriber {
 
     /// `getMediaType($path)`.
     fn get_media_type(&self, path: &[u8]) -> Option<&[u8]> {
-        let extension = php_value::path::pathinfo_extension(path);
+        let extension = php2rs_compatibility_tools::value::path::pathinfo_extension(path);
         self.extensions_map
             .iter()
             .find(|(name, _)| name.as_slice() == extension)

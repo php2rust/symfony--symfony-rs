@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use symfony_console::event_listener::ErrorListener;
@@ -98,7 +98,7 @@ pub fn get_subscribed_events_method() -> MethodMetadata {
 /// # Errors
 ///
 /// A `TypeError` when the logger is not a PSR-3 logger or `null`.
-pub fn construct(arguments: &php_value::PhpArray) -> Result<Value> {
+pub fn construct(arguments: &php2rs_compatibility_tools::value::PhpArray) -> Result<Value> {
     let logger = arguments
         .get(&Key::Int(0))
         .or_else(|| arguments.get(&Key::from("logger")))

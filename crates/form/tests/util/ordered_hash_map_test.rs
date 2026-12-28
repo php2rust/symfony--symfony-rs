@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/form Tests/Util/OrderedHashMapTest.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use symfony_form::util::OrderedHashMap;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_form::util::OrderedHashMap;
 
 /// `iterator_to_array($map)`.
 fn iterator_to_array(map: &OrderedHashMap<Value>) -> PhpArray {

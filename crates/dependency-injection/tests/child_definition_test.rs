@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ChildDefinitionTest.php
 
-use php_value::{Value, php_array};
-use symfony_dependency_injection::{Definition, ErrorKind};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::{Definition, ErrorKind};
 
 #[test]
 fn testConstructor() {

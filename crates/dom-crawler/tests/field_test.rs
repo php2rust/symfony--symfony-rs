@@ -7,11 +7,11 @@
 //!
 //! Upstream: symfony/dom-crawler Tests/Field/FormFieldTestCase.php Tests/Field/FormFieldTest.php Tests/Field/InputFormFieldTest.php Tests/Field/TextareaFormFieldTest.php Tests/Field/ChoiceFormFieldTest.php Tests/Field/FileFormFieldTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_dom_crawler::Error;
-use symfony_dom_crawler::dom::{DomDocument, DomNode};
-use symfony_dom_crawler::field::file_form_field::remove_temporary_files;
-use symfony_dom_crawler::field::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dom_crawler::Error;
+use php2rs_rustfony_dom_crawler::dom::{DomDocument, DomNode};
+use php2rs_rustfony_dom_crawler::field::file_form_field::remove_temporary_files;
+use php2rs_rustfony_dom_crawler::field::{
     ChoiceFormField, FileFormField, InputFormField, TextareaFormField,
 };
 
@@ -104,7 +104,7 @@ fn FormFieldTest_testGetName() {
     );
     let field = InputFormField::new(node).unwrap();
     assert_eq!(
-        symfony_dom_crawler::field::FormField::from(field).get_name(),
+        php2rs_rustfony_dom_crawler::field::FormField::from(field).get_name(),
         "name"
     );
 }
@@ -116,7 +116,8 @@ fn FormFieldTest_testGetSetHasValue() {
         "",
         &[("type", "text"), ("name", "name"), ("value", "value")],
     );
-    let mut field = symfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap());
+    let mut field =
+        php2rs_rustfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap());
     assert_eq!(field.get_value(), &s("value"));
     field.set_value(&s("foo")).unwrap();
     assert_eq!(field.get_value(), &s("foo"));
@@ -124,7 +125,7 @@ fn FormFieldTest_testGetSetHasValue() {
 }
 
 fn label_text(dom: &DomDocument, id: &str) -> Option<String> {
-    let field = symfony_dom_crawler::field::FormField::from(
+    let field = php2rs_rustfony_dom_crawler::field::FormField::from(
         InputFormField::new(dom.get_element_by_id(id).unwrap()).unwrap(),
     );
     field.get_label().map(|l| l.text_content())
@@ -178,7 +179,8 @@ fn InputFormFieldTest_testInitialize() {
         &[("type", "text"), ("name", "name"), ("value", "value")],
     );
     assert_eq!(
-        symfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap()).get_value(),
+        php2rs_rustfony_dom_crawler::field::FormField::from(InputFormField::new(node).unwrap())
+            .get_value(),
         &s("value")
     );
     assert!(is_logic(InputFormField::new(create_node(
@@ -201,7 +203,7 @@ fn InputFormFieldTest_testInitialize() {
 // TextareaFormFieldTest
 
 fn textarea_value(node: DomNode) -> Value {
-    symfony_dom_crawler::field::FormField::from(TextareaFormField::new(node).unwrap())
+    php2rs_rustfony_dom_crawler::field::FormField::from(TextareaFormField::new(node).unwrap())
         .get_value()
         .clone()
 }
@@ -670,7 +672,7 @@ fn file_field() -> FileFormField {
 }
 
 fn file_value(field: &FileFormField) -> PhpArray {
-    match symfony_dom_crawler::field::FormField::from(field.clone()).get_value() {
+    match php2rs_rustfony_dom_crawler::field::FormField::from(field.clone()).get_value() {
         Value::Array(a) => a.clone(),
         other => panic!("{other:?}"),
     }
@@ -770,7 +772,7 @@ fn FileFormFieldTest_testSetRawFilePath() {
     let mut field = file_field();
     field.set_file_path(this_file).unwrap();
     assert_eq!(
-        symfony_dom_crawler::field::FormField::from(field).get_value(),
+        php2rs_rustfony_dom_crawler::field::FormField::from(field).get_value(),
         &s(this_file)
     );
 }

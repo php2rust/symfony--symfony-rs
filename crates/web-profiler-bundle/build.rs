@@ -64,14 +64,18 @@ impl Extension for WebProfilerExtension {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
-    println!("cargo:rerun-if-changed=tests/fixtures");
     println!("cargo:rerun-if-changed=src/profiler/code_extension/definition.rs");
     // The icon tests have one case per file (rstest `#[files]`).
     println!("cargo:rerun-if-changed=resources/views");
     println!("cargo:rerun-if-changed=resources/security-views");
+    compile_views();
+    // The published crate has no tests, so it has no fixtures.
+    if !Path::new("tests/fixtures").exists() {
+        return;
+    }
+    println!("cargo:rerun-if-changed=tests/fixtures");
     compile_fixture("code_extension", vec![Rc::new(CodeExtension)]);
     compile_fixture("twig", vec![Rc::new(WebProfilerExtension)]);
-    compile_views();
 }
 
 /// Compiles `tests/fixtures/{fixture}/templates.json` (template name to

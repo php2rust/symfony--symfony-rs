@@ -8,14 +8,16 @@
 
 use std::sync::Arc;
 
-use php_value::json::decode_assoc;
-use php_value::{Key, PhpArray, Value};
-use rstest::{fixture, rstest};
-use symfony_security_http::access_token::oidc::jose::{Algorithm, AlgorithmManager, Jwk, JwkSet};
-use symfony_security_http::access_token::oidc::jwe::{
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    Algorithm, AlgorithmManager, Jwk, JwkSet,
+};
+use php2rs_rustfony_security_http::access_token::oidc::jwe::{
     A128CbcHs256, A128Gcm, A192CbcHs384, A192Gcm, A256CbcHs512, A256Gcm, EcdhEs, EcdhSs, Jwe,
     JweBuilder, JweDecrypter, check_jwe_header, concat_kdf,
 };
+use rstest::{fixture, rstest};
 
 const DATA: &str = include_str!("data/jwe.json");
 
@@ -204,10 +206,12 @@ fn header_check(header: &[(&str, Value)]) -> Result<(), String> {
     for (key, value) in header {
         protected.insert(*key, value.clone());
     }
-    let encoded = symfony_security_http::access_token::oidc::jose::base64url_encode(
-        symfony_security_http::access_token::oidc::jose::json_encode(&Value::Array(protected))
-            .unwrap()
-            .as_bytes(),
+    let encoded = php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode(
+        php2rs_rustfony_security_http::access_token::oidc::jose::json_encode(&Value::Array(
+            protected,
+        ))
+        .unwrap()
+        .as_bytes(),
     );
     let jwe = Jwe::unserialize(format!("{encoded}..AAAA.AAAA.AAAA").as_bytes()).unwrap();
     check_jwe_header(&jwe, &["ECDH-ES", "A128GCM"], 1000, 0).map_err(|e| e.message)

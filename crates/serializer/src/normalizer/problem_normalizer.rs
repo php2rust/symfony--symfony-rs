@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/ProblemNormalizer.php
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::{NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::{Class, Error, ErrorObject};
@@ -85,7 +85,7 @@ impl ProblemNormalizer {
             .map(|(key, value)| {
                 (
                     String::from_utf8_lossy(&key.bytes()).into_owned(),
-                    php_value::ops::to_string(value)
+                    php2rs_compatibility_tools::value::ops::to_string(value)
                         .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
                 )
             })
@@ -110,8 +110,9 @@ impl ProblemNormalizer {
             let types = expected_types
                 .unwrap_or_else(|| vec!["?".to_owned()])
                 .join("|");
-            let parameters = php_value::php_array!["{{ type }}" => types.as_str()];
-            let mut violation = php_value::php_array![
+            let parameters =
+                php2rs_compatibility_tools::value::php_array!["{{ type }}" => types.as_str()];
+            let mut violation = php2rs_compatibility_tools::value::php_array![
                 "propertyPath" => e.get_path().map_or(Value::Null, Value::from),
                 "title" => self.trans(template, &parameters)?,
                 "template" => template,
@@ -125,7 +126,7 @@ impl ProblemNormalizer {
         if let Some(extra_attributes_error) = &partial.extra_attributes_error {
             let extra_template = "This attribute was not expected.";
             for extra_attribute in extra_attributes_error.get_extra_attributes().unwrap_or(&[]) {
-                violations.push(php_value::php_array![
+                violations.push(php2rs_compatibility_tools::value::php_array![
                     "propertyPath" => extra_attribute.as_str(),
                     "title" => self.trans(extra_template, &PhpArray::new())?,
                     "template" => extra_template,
@@ -138,7 +139,9 @@ impl ProblemNormalizer {
             .map(|v| {
                 let text = |key: &str| {
                     v.get(&key.into())
-                        .and_then(|value| php_value::ops::to_string(value).ok())
+                        .and_then(|value| {
+                            php2rs_compatibility_tools::value::ops::to_string(value).ok()
+                        })
                         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
                 };
                 format!("{}: {}", text("propertyPath"), text("title"))

@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use monolog::handler::{AbstractHandler, HandlerInterface};
 use monolog::{Level, LevelSpec, LogRecord};
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 use symfony_notifier::notification::{Notification, NotificationException};
 use symfony_notifier::notifier::{ADMIN_RECIPIENTS_PROVIDER_INTERFACE, NotifierInterface};
 use symfony_notifier::recipient::SharedRecipient;

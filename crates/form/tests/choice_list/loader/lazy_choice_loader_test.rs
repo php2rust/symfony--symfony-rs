@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/ChoiceList/Loader/LazyChoiceLoaderTest.php
 
-use symfony_form::choice_list::loader::{ChoiceLoaderInterface, LazyChoiceLoader};
-use symfony_form::exception::Error;
+use php2rs_rustfony_form::choice_list::loader::{ChoiceLoaderInterface, LazyChoiceLoader};
+use php2rs_rustfony_form::exception::Error;
 
 use crate::common::assert_same;
 use crate::fixtures::array_choice_loader::array_choice_loader;

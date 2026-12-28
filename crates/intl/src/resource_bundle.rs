@@ -11,8 +11,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use php_intl::{Collator, CollatorError};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::intl::{Collator, CollatorError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::Error;
 use crate::data::bundle::reader::{BufferedBundleReader, BundleEntryReader, PhpBundleReader};
@@ -66,7 +66,10 @@ pub(crate) fn read_entry(
         let Some(reader) = reader.as_mut() else {
             return Err(Error::Runtime("no entry reader".to_owned()));
         };
-        let locale = locale.map_or_else(php_intl::Locale::get_default, str::to_owned);
+        let locale = locale.map_or_else(
+            php2rs_compatibility_tools::intl::Locale::get_default,
+            str::to_owned,
+        );
         reader.read_entry(path, &locale, indices, true, default_fallback)
     })
 }

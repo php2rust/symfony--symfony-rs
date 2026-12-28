@@ -9,23 +9,23 @@
 use std::any::Any;
 use std::sync::{Arc, LazyLock};
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
-use symfony_form::callable::Callable;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     checkbox_type, choice_type, email_type, form_type, password_type, text_type,
 };
-use symfony_form::flow::data_storage::{DataStorageObject, InMemoryDataStorage};
-use symfony_form::flow::form_flow_builder::FormFlowBuilder;
-use symfony_form::flow::types::{
+use php2rs_rustfony_form::flow::data_storage::{DataStorageObject, InMemoryDataStorage};
+use php2rs_rustfony_form::flow::form_flow_builder::FormFlowBuilder;
+use php2rs_rustfony_form::flow::types::{
     ABSTRACT_FLOW_TYPE, form_flow_type, navigator_flow_type, next_flow_type,
 };
-use symfony_form::form_builder_interface::FormBuilderInterface;
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::form_builder_interface::FormBuilderInterface;
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_type_info::class_table;
 use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
@@ -138,7 +138,7 @@ impl PhpObject for Data {
                 store.set_bytes(name.as_bytes(), value.clone());
             }
         }
-        Ok(php_value::value::new_object(Self {
+        Ok(php2rs_compatibility_tools::value::value::new_object(Self {
             info: self.info,
             store,
         }))
@@ -268,7 +268,7 @@ macro_rules! step_type {
 }
 
 fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,
@@ -642,10 +642,12 @@ flow_type!(
         );
         let b1 = builder.create_step("stepB1", None, PhpArray::new());
         b1.set_skip(Some(Callable::new(|arguments| {
-            Ok(Value::Bool(php_value::compare::loose_equals(
-                &Value::Int(1),
-                &data_item(arguments, "stepB"),
-            )))
+            Ok(Value::Bool(
+                php2rs_compatibility_tools::value::compare::loose_equals(
+                    &Value::Int(1),
+                    &data_item(arguments, "stepB"),
+                ),
+            ))
         })))?;
         b1.add_step("stepB11", text, PhpArray::new(), None, 0)?;
         b1.add_step("stepB12", text, PhpArray::new(), None, 0)?;
@@ -737,9 +739,9 @@ pub fn register() {
             class_table::declare_class(info.clone());
         }
     }
-    symfony_form::php::register_class(CONTACT, Data::contact);
-    symfony_form::php::register_class(ORDER, Data::order);
-    symfony_form::php::register_class(USER_SIGN_UP, Data::user_sign_up);
+    php2rs_rustfony_form::php::register_class(CONTACT, Data::contact);
+    php2rs_rustfony_form::php::register_class(ORDER, Data::order);
+    php2rs_rustfony_form::php::register_class(USER_SIGN_UP, Data::user_sign_up);
     declare_attributes();
 
     register_type(ContactType::CLASS, || Arc::new(ContactType));

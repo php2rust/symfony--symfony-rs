@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
-use php_dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::XmlUtils;
 
 use crate::model::{
@@ -225,9 +225,11 @@ impl Reader<'_> {
     /// writes strings with control characters); other bytes are refused.
     fn binary(&self, node: NodeId, refusal: &str) -> Result<String, Error> {
         let doc = self.doc;
-        php_value::base64::decode_strict(doc.text_content(node).trim().as_bytes())
-            .and_then(|bytes| String::from_utf8(bytes).ok())
-            .ok_or_else(|| refuse(doc, node, refusal))
+        php2rs_compatibility_tools::value::base64::decode_strict(
+            doc.text_content(node).trim().as_bytes(),
+        )
+        .and_then(|bytes| String::from_utf8(bytes).ok())
+        .ok_or_else(|| refuse(doc, node, refusal))
     }
 
     /// `<argument>` or `<property>` children of `node`, in order.

@@ -4,7 +4,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::data_collector::SecurityDataCollector;
+use php2rs_rustfony_security_bundle::data_collector::event_listener::SecurityDataCollectorListener;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
 };
@@ -12,8 +14,6 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::DataCollectorInterface as _;
 use symfony_http_kernel::profiler::Collector;
-use symfony_security_bundle::data_collector::SecurityDataCollector;
-use symfony_security_bundle::data_collector::event_listener::SecurityDataCollectorListener;
 use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::user::InMemoryUser;

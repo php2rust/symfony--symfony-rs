@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/ntfy-notifier NtfyOptions.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::{Clock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::{

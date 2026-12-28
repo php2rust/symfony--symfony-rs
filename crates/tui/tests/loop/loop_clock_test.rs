@@ -3,7 +3,7 @@
 use std::thread;
 use std::time::Duration;
 
-use symfony_tui::r#loop::LoopClock;
+use php2rs_rustfony_tui::r#loop::LoopClock;
 
 #[test]
 fn testAdvanceWithExplicitDeltaAdvancesInternalTime() {

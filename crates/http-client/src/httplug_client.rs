@@ -27,7 +27,7 @@ use php_http_httplug::{
     HttpAsyncClient, HttpClient as HttplugHttpClient, NetworkException, RequestException,
 };
 use php_http_promise::{PromiseRef, Throws};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use psr_http_client::{
     ClientExceptionInterface, ClientInterface, NetworkExceptionInterface, RequestExceptionInterface,
 };
@@ -381,7 +381,7 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for HttplugClient<C
 
     fn create_stream_from_resource(
         &self,
-        resource: php_value::stream::Resource,
+        resource: php2rs_compatibility_tools::value::stream::Resource,
     ) -> std::result::Result<Stream, Thrown> {
         self.wait_loop
             .stream_factory()

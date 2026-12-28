@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use symfony_clock::Seconds;
 use symfony_clock::test::ClockSensitiveTrait;
-use symfony_mailer::SharedMessage;
-use symfony_mailer::transport::{RoundRobinTransport, TransportInterface};
 use symfony_mime::raw_message::RawMessage;
 
 use crate::support::{Behavior, MockTransport, failure};

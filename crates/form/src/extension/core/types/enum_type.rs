@@ -8,7 +8,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{AllowedValue, DefaultValue, OptionsResolver};
 
 use super::base_type::TRANSLATABLE_INTERFACE;

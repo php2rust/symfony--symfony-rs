@@ -7,9 +7,11 @@
 
 use std::sync::{Arc, LazyLock, PoisonError, Weak};
 
-use php_value::constants::Registry;
-use php_value::value::PhpObject;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernelSubclass};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_config::loader::LoaderInterface;
@@ -28,8 +30,6 @@ use symfony_dependency_injection::parameter_bag::container_bag_object::Container
 use symfony_dependency_injection::service_locator::{SERVICE_LOCATOR_CLASS, ServiceLocator};
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::{Error, Reference};
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernelSubclass};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::{Controller, ControllerResolverInterface as _};

@@ -18,7 +18,9 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpString, Thrown, Value, php_array,
+};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_object::RequestObject;
@@ -594,7 +596,7 @@ fn testSearchResultsAction(#[case] with_csp: bool) {
     for (key, value) in expected.iter() {
         let actual = context.get(key).unwrap_or_else(|| panic!("{key:?}"));
         assert!(
-            php_value::vectors::phpunit_equals(value, actual),
+            php2rs_compatibility_tools::value::vectors::phpunit_equals(value, actual),
             "{key:?}: {value:?} != {actual:?}"
         );
     }

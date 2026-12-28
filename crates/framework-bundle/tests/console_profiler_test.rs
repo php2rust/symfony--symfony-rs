@@ -19,7 +19,10 @@
 use std::cell::RefCell;
 use std::sync::{Arc, PoisonError};
 
-use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::routing::RouterObject;
+use php2rs_rustfony_framework_bundle::test::{TestContainer, TestKernel};
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::event::console_command_event::{self, ConsoleCommandEvent};
 use symfony_console::exception::ConsoleError;
@@ -35,9 +38,6 @@ use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_event_dispatcher::{
     Callable, Closure, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
 };
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::routing::RouterObject;
-use symfony_framework_bundle::test::{TestContainer, TestKernel};
 use symfony_http_kernel::console::CommandDataCollector;
 use symfony_http_kernel::data_collector::ExceptionDataCollector;
 use symfony_http_kernel::profiler::Profiler;
@@ -297,7 +297,7 @@ fn has_exception(profile: &ProfileRef) -> bool {
         .has_exception()
 }
 
-fn text(value: Option<php_value::PhpString>) -> String {
+fn text(value: Option<php2rs_compatibility_tools::value::PhpString>) -> String {
     value.map_or_default(|s| s.to_string_lossy().into_owned())
 }
 

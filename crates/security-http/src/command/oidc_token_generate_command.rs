@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler, SUCCESS};
@@ -156,8 +156,10 @@ impl OidcTokenGenerateCommand {
         let now = self
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
-        match php_value::dateparse::strtotime(not_before.as_bytes(), now) {
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
+        match php2rs_compatibility_tools::value::dateparse::strtotime(not_before.as_bytes(), now) {
             Ok(Some(timestamp)) => Ok(timestamp),
             Ok(None) => Err(invalid_argument(format!(
                 "The \"--not-before\" option must be a valid date, \"{not_before}\" given."

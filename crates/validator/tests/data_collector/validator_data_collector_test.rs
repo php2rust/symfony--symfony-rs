@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray};
+use php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList;
+use php2rs_rustfony_validator::data_collector::ValidatorDataCollector;
+use php2rs_rustfony_validator::validator::ValidatorInterface;
+use php2rs_rustfony_validator::validator::traceable_validator::TraceableValidator;
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
-use symfony_validator::constraint_violation_list::ConstraintViolationList;
-use symfony_validator::data_collector::ValidatorDataCollector;
-use symfony_validator::validator::ValidatorInterface;
-use symfony_validator::validator::traceable_validator::TraceableValidator;
 
 use crate::validator::traceable_validator_test::{MockValidator, violation_stub};
 

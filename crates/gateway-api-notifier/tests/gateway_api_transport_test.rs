@@ -1,8 +1,8 @@
 //! Upstream: symfony/gateway-api-notifier Tests/GatewayApiTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_gateway_api_notifier::{GatewayApiOptions, GatewayApiTransport};
 use rstest::rstest;
-use symfony_gateway_api_notifier::{GatewayApiOptions, GatewayApiTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};

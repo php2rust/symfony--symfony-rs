@@ -6,15 +6,19 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::data_collector::{SerializerDataCollector, TraceCollector};
+use php2rs_rustfony_serializer::debug::{
+    TraceableEncoder, TraceableNormalizer, TraceableSerializer,
+};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::normalizer::{
+    DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+};
+use php2rs_rustfony_serializer::{Serializer, SerializerInterface};
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
-use symfony_serializer::data_collector::{SerializerDataCollector, TraceCollector};
-use symfony_serializer::debug::{TraceableEncoder, TraceableNormalizer, TraceableSerializer};
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::normalizer::{DateTimeNormalizer, ObjectNormalizer, ObjectNormalizerArgs};
-use symfony_serializer::{Serializer, SerializerInterface};
 use symfony_var_dumper::Data;
 
 const DATE_TIME_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\DateTimeNormalizer";

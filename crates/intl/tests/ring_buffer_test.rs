@@ -1,7 +1,7 @@
 //! Upstream: symfony/intl Tests/Data/Util/RingBufferTest.php
 
-use symfony_intl::Error;
-use symfony_intl::data::util::ring_buffer::RingBuffer;
+use php2rs_rustfony_intl::Error;
+use php2rs_rustfony_intl::data::util::ring_buffer::RingBuffer;
 
 fn set_up() -> RingBuffer<&'static str> {
     RingBuffer::new(2)

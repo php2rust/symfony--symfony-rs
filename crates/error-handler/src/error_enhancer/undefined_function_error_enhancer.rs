@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/error-handler ErrorEnhancer/UndefinedFunctionErrorEnhancer.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use super::{ErrorEnhancerInterface, candidates_tail};
 use crate::engine;

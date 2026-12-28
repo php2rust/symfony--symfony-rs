@@ -21,8 +21,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::MethodInfo;
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::{Handle, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
@@ -140,16 +140,18 @@ pub const REQUEST_CLASS: &str = "Symfony\\Component\\HttpFoundation\\Request";
 #[derive(Debug)]
 pub struct RequestObject(pub RequestHandle);
 
-impl php_value::PhpObject for RequestObject {
+impl php2rs_compatibility_tools::value::PhpObject for RequestObject {
     fn class(&self) -> &str {
         REQUEST_CLASS
     }
 
     /// Its public bags (`attributes`, `query`, `headers`, ...).
-    fn properties(&self) -> php_value::PhpArray {
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
         symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
             .as_object()
-            .map_or_else(php_value::PhpArray::new, |o| o.properties())
+            .map_or_else(php2rs_compatibility_tools::value::PhpArray::new, |o| {
+                o.properties()
+            })
     }
 
     /// http-foundation's `RequestObject` getters (`getClientIp()`,
@@ -164,7 +166,7 @@ impl php_value::PhpObject for RequestObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
             .as_object()
             .and_then(|o| o.call_method(name, arguments))

@@ -27,7 +27,7 @@ pub(crate) use iterator_argument::last_segment;
 pub use iterator_argument::{IteratorArgument, TaggedData};
 pub use lazy_closure::LazyClosure;
 pub use lazy_proxy_argument::LazyProxyArgument;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use rewindable_generator::RewindableGenerator;
 pub use service_closure_argument::ServiceClosureArgument;
 pub use service_locator_argument::ServiceLocatorArgument;

@@ -8,13 +8,13 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_http_client::uri_template_http_client::Expander;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::uri_template_http_client::Expander;
+use php2rs_rustfony_http_client::{
     DnsResolver, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
     MockResponse, ResponseFactory, Returned, ScopingHttpClient, UriTemplateHttpClient,
 };
+use rstest::rstest;
 
 use crate::http_client_test_case::{options, request, text};
 use crate::php::{assoc, at, s, strings};

@@ -1,13 +1,13 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/ActionCardTest.php
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_microsoft_teams_notifier::action::input::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::input::{
     DateInput, InputInterface, MultiChoiceInput, TextInput,
 };
-use symfony_microsoft_teams_notifier::action::{
+use php2rs_rustfony_microsoft_teams_notifier::action::{
     ActionCard, ActionCardCompatibleActionInterface, ActionInterface, HttpPostAction, OpenUriAction,
 };
+use rstest::rstest;
 
 use crate::{assert_count, assert_same, entry, json};
 

@@ -2,17 +2,17 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CompoundTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::compound::Compound;
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::sequentially::Sequentially;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::compound::Compound;
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::sequentially::Sequentially;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::common::shared;
 

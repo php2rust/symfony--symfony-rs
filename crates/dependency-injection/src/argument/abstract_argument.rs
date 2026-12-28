@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/AbstractArgument.php Argument/ArgumentTrait.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::object::{ObjectData, Shared};
 

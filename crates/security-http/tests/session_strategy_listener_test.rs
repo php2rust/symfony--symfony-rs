@@ -4,7 +4,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::event::LoginSuccessEvent;
+use php2rs_rustfony_security_http::event_listener::SessionStrategyListener;
+use php2rs_rustfony_security_http::session::SessionAuthenticationStrategyInterface;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::Throwable;
@@ -12,11 +17,6 @@ use symfony_security_core::authentication::token::{
     NullToken, PreAuthenticatedToken, TokenRef, UsernamePasswordToken,
 };
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::event::LoginSuccessEvent;
-use symfony_security_http::event_listener::SessionStrategyListener;
-use symfony_security_http::session::SessionAuthenticationStrategyInterface;
 
 use crate::common::request;
 use crate::fixtures::DummyAuthenticator;

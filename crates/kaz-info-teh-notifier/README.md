@@ -2,7 +2,7 @@
 
 Port of [symfony/kaz-info-teh-notifier](https://github.com/symfony/kaz-info-teh-notifier)
 (pin in `parity/packages.tsv`): the [KazInfoTeh](https://kazinfoteh.kz)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 kaz-info-teh://USERNAME:PASSWORD@default?sender=SENDER

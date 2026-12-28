@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\Console\Descriptor\JsonDescriptor.php: the
 //! `json` format. The data is built as PHP arrays and written with
-//! `json_encode()` (`php_value::json`), so keys, order and escapes are
+//! `json_encode()` (`php2rs_compatibility_tools::value::json`), so keys, order and escapes are
 //! PHP's.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.

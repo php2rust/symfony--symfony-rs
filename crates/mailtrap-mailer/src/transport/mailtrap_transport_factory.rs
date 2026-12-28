@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::transport_interface::SharedTransport;
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
@@ -48,7 +48,7 @@ impl TransportFactoryInterface for MailtrapTransportFactory {
             let inbox_id = if "mailtrap+sandbox" == scheme {
                 match dsn.get_option("inboxId", Value::Null) {
                     Value::Null => None,
-                    inbox_id => Some(php_value::ops::to_int(&inbox_id)),
+                    inbox_id => Some(php2rs_compatibility_tools::value::ops::to_int(&inbox_id)),
                 }
             } else {
                 None

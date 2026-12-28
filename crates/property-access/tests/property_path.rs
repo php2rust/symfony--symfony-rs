@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyPathTest.php
 
+use php2rs_rustfony_property_access::exception::Class;
+use php2rs_rustfony_property_access::{Error, PropertyPath, PropertyPathInterface};
 use rstest::rstest;
-use symfony_property_access::exception::Class;
-use symfony_property_access::{Error, PropertyPath, PropertyPathInterface};
 
 fn expect_class<T: std::fmt::Debug>(result: Result<T, Error>, class: &Class) {
     match result {

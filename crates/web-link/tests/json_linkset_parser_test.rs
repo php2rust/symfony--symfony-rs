@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
+use php2rs_rustfony_web_link::{JsonLinksetParser, JsonLinksetSerializer, Link};
 use rstest::rstest;
-use symfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
-use symfony_web_link::{JsonLinksetParser, JsonLinksetSerializer, Link};
 
 use crate::assert_time_grows_linearly;
 
@@ -26,7 +26,7 @@ fn list(values: &[&str]) -> PhpArray {
 fn testParseEmptyLinkset() {
     assert_eq!(
         parse(r#"{"linkset": []}"#),
-        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+        [] as [std::sync::Arc<php2rs_rustfony_web_link::Link>; 0]
     );
 }
 

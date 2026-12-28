@@ -3,15 +3,15 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use symfony_lock::LockFactory;
-use symfony_lock::store::InMemoryStore;
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::policy::no_limiter::NoLimiter;
-use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
-use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
-use symfony_rate_limiter::{
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::no_limiter::NoLimiter;
+use php2rs_rustfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
+use php2rs_rustfony_rate_limiter::{
     AnchorAt, CompoundLimiter, LimiterInterface, RateLimiterBuilder, RateLimiterFactoryInterface,
 };
+use symfony_lock::LockFactory;
+use symfony_lock::store::InMemoryStore;
 
 use crate::support::{date, interval, shared, storage};
 
@@ -35,7 +35,7 @@ fn testCreateMethodsReturnFactories() {
     assert!(builder.fixed_window("foo", 5, "1 minute", None).is_ok());
     assert!(builder.token_bucket("foo", 5, "1 hour", 2).is_ok());
     let noop = builder.noop().unwrap();
-    let _: symfony_rate_limiter::CompoundRateLimiterFactory =
+    let _: php2rs_rustfony_rate_limiter::CompoundRateLimiterFactory =
         builder.compound(vec![Arc::new(noop)]);
 }
 

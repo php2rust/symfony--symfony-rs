@@ -7,9 +7,9 @@
 //!
 //! Upstream: symfony/routing Controller/RedirectController.php
 
-use php_value::compare::loose_equals;
-use php_value::url::parse_url;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_http_foundation::header_utils::parse_query;
@@ -199,7 +199,7 @@ fn flag(parameters: &PhpArray, name: &str) -> bool {
 fn port(parameters: &PhpArray, name: &str) -> Option<i64> {
     match parameters.get(&Key::from(name)) {
         None | Some(Value::Null) => None,
-        Some(value) => Some(php_value::ops::to_int(value)),
+        Some(value) => Some(php2rs_compatibility_tools::value::ops::to_int(value)),
     }
 }
 

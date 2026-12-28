@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/ControllerAttributesListenerPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::dependency_injection::ControllerAttributesListenerPass;
+use php2rs_rustfony_http_kernel::http_kernel::KernelEvents;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_http_kernel::dependency_injection::ControllerAttributesListenerPass;
-use symfony_http_kernel::http_kernel::KernelEvents;
 
 const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\";
 const CONTROLLER_ATTRIBUTES_LISTENER: &str =

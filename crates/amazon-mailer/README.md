@@ -3,7 +3,7 @@
 Port of [symfony/amazon-mailer](https://github.com/symfony/amazon-mailer)
 (pin in `parity/packages.tsv`; its v8.1.14 tree is the same as the
 monorepo's `Mailer/Bridge/Amazon` at v8.1.15): the Amazon SES transports
-of `symfony-mailer`. The SES client is the Rust port of async-aws/ses
+of `php2rs-rustfony-mailer`. The SES client is the Rust port of async-aws/ses
 ([php2rust/async-aws--aws-rs](https://github.com/php2rust/async-aws--aws-rs)).
 
 ```text

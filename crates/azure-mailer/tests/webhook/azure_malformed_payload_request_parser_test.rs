@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/azure-mailer Tests/Webhook/AzureMalformedPayloadRequestParserTest.php
 
+use php2rs_rustfony_azure_mailer::remote_event::AzurePayloadConverter;
+use php2rs_rustfony_azure_mailer::webhook::AzureRequestParser;
 use rstest::rstest;
-use symfony_azure_mailer::remote_event::AzurePayloadConverter;
-use symfony_azure_mailer::webhook::AzureRequestParser;
 use symfony_webhook::ExceptionClass;
 use symfony_webhook::client::RequestParserInterface as _;
 

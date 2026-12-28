@@ -7,9 +7,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_intl_format::NumberFormatter;
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use super::number_options::{
@@ -48,7 +48,7 @@ impl MoneyType {
         if currency.is_empty() || currency.as_bytes() == b"0" {
             return Ok("{{ widget }}".to_owned());
         }
-        let locale = php_intl::Locale::get_default();
+        let locale = php2rs_compatibility_tools::intl::Locale::get_default();
         let format = NumberFormatter::new(Some(&locale), NumberFormatter::CURRENCY)
             .map_err(php::intl_error)?;
         let pattern = format

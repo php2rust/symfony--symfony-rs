@@ -25,8 +25,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_dotenv::Globals;

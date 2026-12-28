@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use php_intl::{Subtag, locale_compose, locale_parse};
+use php2rs_compatibility_tools::intl::{Subtag, locale_compose, locale_parse};
 
 use crate::exception::{Class, Error};
 

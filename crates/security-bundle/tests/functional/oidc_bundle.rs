@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
 use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, Throwable};

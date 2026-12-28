@@ -6,7 +6,7 @@
 use aes_gcm::aead::{Aead as _, Payload};
 use aes_gcm::{Aes256Gcm, KeyInit as _};
 use hmac::{Hmac, Mac as _};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use sha2::Sha256;
 
 use crate::exception::Result;

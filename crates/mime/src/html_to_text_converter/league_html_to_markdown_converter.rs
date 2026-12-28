@@ -8,7 +8,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rust_html_to_markdown::HtmlConverter;
 
 use super::HtmlToTextConverterInterface;

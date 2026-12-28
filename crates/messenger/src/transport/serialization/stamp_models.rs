@@ -13,8 +13,8 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{MethodInfo, Visibility};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, Visibility};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_clock::Clock;
 
 use super::class_model::{ClassModel, ModelObject};
@@ -152,7 +152,9 @@ fn redelivery_stamp() -> ClassModel {
             );
             let at = match arguments.get(1) {
                 Some(Value::Object(at)) => Value::Object(Arc::clone(at)),
-                _ => Value::Object(php_value::value::new_object(Clock::get().now())),
+                _ => Value::Object(php2rs_compatibility_tools::value::value::new_object(
+                    Clock::get().now(),
+                )),
             };
             this.set("redeliveredAt", at);
             Ok(Value::Null)
@@ -283,7 +285,8 @@ pub fn declare() {
             DispatchOnFailureStamp::CLASS,
             FailedMessageStamp::CLASS,
         ] {
-            let info = php_value::reflection::ClassInfo::new(class).implements(STAMP_INTERFACE);
+            let info = php2rs_compatibility_tools::value::reflection::ClassInfo::new(class)
+                .implements(STAMP_INTERFACE);
             classes::register_class_info(&info);
             symfony_type_info::class_table::declare_class(info);
         }
@@ -294,16 +297,18 @@ pub fn declare() {
         #[cfg(feature = "lock")]
         if !symfony_type_info::class_table::class_exists(symfony_lock::key::CLASS) {
             symfony_type_info::class_table::declare_class(
-                php_value::reflection::ClassInfo::new(symfony_lock::key::CLASS)
-                    .implements("Stringable"),
+                php2rs_compatibility_tools::value::reflection::ClassInfo::new(
+                    symfony_lock::key::CLASS,
+                )
+                .implements("Stringable"),
             );
         }
         // the type of ErrorDetailsStamp::$flattenException, which
         // FlattenExceptionNormalizer creates
         if !symfony_type_info::class_table::class_exists(FLATTEN_EXCEPTION) {
-            symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(
-                FLATTEN_EXCEPTION,
-            ));
+            symfony_type_info::class_table::declare_class(
+                php2rs_compatibility_tools::value::reflection::ClassInfo::new(FLATTEN_EXCEPTION),
+            );
         }
     });
 }

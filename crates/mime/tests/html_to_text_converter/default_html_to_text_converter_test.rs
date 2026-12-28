@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php
 
-use symfony_mime::html_to_text_converter::{
+use php2rs_rustfony_mime::html_to_text_converter::{
     DefaultHtmlToTextConverter, HtmlToTextConverterInterface,
 };
 

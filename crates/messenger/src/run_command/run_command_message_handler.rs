@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_console::ConsoleError;
 use symfony_console::application::Application;
 use symfony_console::command::command::{FAILURE, SUCCESS};

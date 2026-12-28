@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::{
     Callable, Closure, CompiledEventDispatcher, Event, EventDispatcher, EventDispatcherInterface,
     EventObject, EventSubscriber, Factory, Listener, ListenerMap, ListenerPipeline, Object,
     Subscription, Throwable, UndefinedMethod,

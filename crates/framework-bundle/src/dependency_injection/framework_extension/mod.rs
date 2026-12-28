@@ -24,7 +24,7 @@ mod security;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::FileLocator;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::loader::LoaderInterface;

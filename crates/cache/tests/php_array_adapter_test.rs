@@ -16,12 +16,12 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::{ArrayAdapter, CacheItem, NullAdapter, PhpArrayAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::exception::Exception;
-use symfony_cache::{ArrayAdapter, CacheItem, NullAdapter, PhpArrayAdapter};
 use symfony_var_exporter::php_file::{self, Returned};
 
 /// `sys_get_temp_dir().'/symfony-cache'`, one per test (Rust runs tests in
@@ -314,10 +314,12 @@ fn warm_up_refuses_a_directory_and_objects() {
 
     let other = PhpArrayAdapter::new(format!("{}/other.php", dir.0.display()), NullAdapter::new());
     // an object of a class symfony-var-exporter cannot describe
-    let object = Value::new_object(php_value::object::GenericObject::new(
-        "App\\Unknown",
-        PhpArray::new(),
-    ));
+    let object = Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(
+            "App\\Unknown",
+            PhpArray::new(),
+        ),
+    );
     let error = other.warm_up(&php_array!["foo" => object]).unwrap_err();
     assert_eq!(
         error.to_string(),
@@ -364,15 +366,19 @@ fn clear_removes_the_file() {
 struct FilesystemFallbackCase;
 
 impl crate::adapter_test_case::Case for FilesystemFallbackCase {
-    type Pool = PhpArrayAdapter<symfony_cache::FilesystemAdapter>;
+    type Pool = PhpArrayAdapter<php2rs_rustfony_cache::FilesystemAdapter>;
 
     const LABEL: &'static str = "php-array";
 
     fn create(dir: &[u8], default_lifetime: i64) -> Self::Pool {
         let file = [dir, b"/php-array-adapter-test.php"].concat();
-        let fallback =
-            symfony_cache::FilesystemAdapter::create(b"", default_lifetime, Some(dir), None)
-                .unwrap();
+        let fallback = php2rs_rustfony_cache::FilesystemAdapter::create(
+            b"",
+            default_lifetime,
+            Some(dir),
+            None,
+        )
+        .unwrap();
         PhpArrayAdapter::new(file, fallback)
     }
 }

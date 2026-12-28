@@ -3,15 +3,20 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/AttributesTestTrait.php
 
-use php_value::{Value, php_array};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::Component;
 
 use super::class;
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::{denormalize, expect_error, normalize};
 
-fn set(object: &php_value::Object, name: &str, value: impl Into<Value>) {
-    php_value::reflection::engine::write_property(object, name, value.into()).unwrap();
+fn set(object: &php2rs_compatibility_tools::value::Object, name: &str, value: impl Into<Value>) {
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        object,
+        name,
+        value.into(),
+    )
+    .unwrap();
 }
 
 pub fn test_attributes_normalize(normalizer: &Component) {
@@ -42,7 +47,7 @@ pub fn test_attributes_normalize(normalizer: &Component) {
     );
 }
 
-fn outer_data(bar: &str) -> php_value::PhpArray {
+fn outer_data(bar: &str) -> php2rs_compatibility_tools::value::PhpArray {
     php_array![
         "foo" => "foo",
         "bar" => bar,

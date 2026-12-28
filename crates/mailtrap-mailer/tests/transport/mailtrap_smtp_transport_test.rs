@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mailtrap-mailer Tests/Transport/MailtrapSmtpTransportTest.php
 
+use php2rs_rustfony_mailtrap_mailer::transport::MailtrapSmtpTransport;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailtrap_mailer::transport::MailtrapSmtpTransport;
 use symfony_mime::Email;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\Mailer\\Exception\\TransportException";

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Transformer/DateTimeValueObjectTransformerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_json_streamer::transformer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::transformer::{
     DateTimeValueObjectTransformer, ValueObjectTransformerInterface,
 };
 

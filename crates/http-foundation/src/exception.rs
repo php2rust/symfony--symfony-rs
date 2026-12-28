@@ -18,7 +18,7 @@
 //!
 //! Upstream: symfony/http-foundation Exception/BadRequestException.php Exception/UnexpectedValueException.php Exception/RequestExceptionInterface.php Exception/SuspiciousOperationException.php Exception/ConflictingHeadersException.php Exception/JsonException.php Exception/SessionNotFoundException.php Exception/LogicException.php Exception/SignedUriException.php Exception/UnsignedUriException.php Exception/UnverifiedSignedUriException.php Exception/ExpiredSignedUriException.php File/Exception/FileException.php File/Exception/FileNotFoundException.php File/Exception/AccessDeniedException.php File/Exception/CannotWriteFileException.php File/Exception/ExtensionFileException.php File/Exception/FormSizeFileException.php File/Exception/IniSizeFileException.php File/Exception/NoFileException.php File/Exception/NoTmpDirFileException.php File/Exception/PartialFileException.php File/Exception/UnexpectedTypeException.php File/Exception/UploadException.php Exception/ExceptionInterface.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// The exception classes this crate throws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -536,17 +536,19 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-impl From<php_value::filter::Unsupported> for Error {
-    fn from(error: php_value::filter::Unsupported) -> Self {
+impl From<php2rs_compatibility_tools::value::filter::Unsupported> for Error {
+    fn from(error: php2rs_compatibility_tools::value::filter::Unsupported) -> Self {
         Self::new(Class::NotPorted, error.to_string())
     }
 }
 
-impl From<php_value::filter::FilterError> for Error {
-    fn from(error: php_value::filter::FilterError) -> Self {
+impl From<php2rs_compatibility_tools::value::filter::FilterError> for Error {
+    fn from(error: php2rs_compatibility_tools::value::filter::FilterError) -> Self {
         match error {
-            php_value::filter::FilterError::Unsupported(unsupported) => unsupported.into(),
-            php_value::filter::FilterError::Thrown(thrown) => {
+            php2rs_compatibility_tools::value::filter::FilterError::Unsupported(unsupported) => {
+                unsupported.into()
+            }
+            php2rs_compatibility_tools::value::filter::FilterError::Thrown(thrown) => {
                 Self::from_throwable(std::sync::Arc::new(thrown))
             }
         }

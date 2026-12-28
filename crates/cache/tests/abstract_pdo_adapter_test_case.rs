@@ -10,8 +10,10 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::clock::sleep;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_cache::AdapterInterface;
+use php2rs_rustfony_cache::pdo_adapter::{self, ConnOrDsn, Options, PdoAdapter, PdoConnection};
 use php2rust_doctrine_dbal::driver::middleware::AbstractConnectionMiddleware;
 use php2rust_doctrine_dbal::driver::{
     BoxFuture, Connection as DriverConnection, Driver as _, NativeConnection,
@@ -19,8 +21,6 @@ use php2rust_doctrine_dbal::driver::{
 };
 use php2rust_doctrine_dbal::{Exception as DbalException, ParameterType};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::AdapterInterface;
-use symfony_cache::pdo_adapter::{self, ConnOrDsn, Options, PdoAdapter, PdoConnection};
 
 use crate::adapter_test_case::{Case, create_cache_pool, time_sensitive};
 use crate::doctrine_dbal_adapter_test::poll;
@@ -32,7 +32,7 @@ pub fn dsn(dir: &[u8]) -> String {
 
 /// `setUpBeforeClass()`: a database in `dir` with the table of the items.
 pub fn set_up(dir: &[u8]) -> ConnOrDsn {
-    if let Some(path) = php_value::path::to_path(dir) {
+    if let Some(path) = php2rs_compatibility_tools::value::path::to_path(dir) {
         let _ = std::fs::create_dir_all(path);
     }
     // createTable() fails once the table exists
@@ -90,7 +90,7 @@ pub fn test_cleanup_expired_items<C: PdoCase>() {
         let rows = pdo
             .execute("SELECT COUNT(*) FROM cache_items", &[])
             .unwrap();
-        php_value::ops::to_int(&rows[0][0])
+        php2rs_compatibility_tools::value::ops::to_int(&rows[0][0])
     };
 
     assert_eq!(0, get_cache_item_count());

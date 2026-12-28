@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/json-path JsonPathUtils.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_json_streamer::read::splitter::{self, Boundary};
 use symfony_json_streamer::stream::Stream;
 
@@ -106,7 +106,7 @@ pub fn unescape_string(s: &str, quote_char: char) -> Result<String> {
         // try JSON decoding first for unicode sequences
         let json = format!("\"{s}\"");
         if let Ok(Value::String(decoded)) =
-            php_value::json::decode_assoc(json.as_bytes(), 512, false)
+            php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
             && let Ok(decoded) = String::from_utf8(decoded.as_bytes().to_vec())
         {
             return Ok(decoded);

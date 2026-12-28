@@ -6,23 +6,23 @@ use std::any::Any;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_http_kernel::data_collector::{DataCollectorInterface, RequestDataCollector};
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::profiler::collector::{CollectorObject, collector};
+use php2rs_rustfony_http_kernel::profiler::services::ProfileObject;
+use php2rs_rustfony_http_kernel::profiler::{Find, Profile, ProfiledCollector, Profiler};
 use rstest::rstest;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::{DataCollectorInterface, RequestDataCollector};
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::profiler::collector::{CollectorObject, collector};
-use symfony_http_kernel::profiler::services::ProfileObject;
-use symfony_http_kernel::profiler::{Find, Profile, ProfiledCollector, Profiler};
 use symfony_var_dumper::Data;
 
 use crate::file_profiler_storage_test::{Storage, storage};
 
 fn profiler(storage: &Storage) -> Profiler {
     let storage = Arc::new(
-        symfony_http_kernel::profiler::FileProfilerStorage::new(&format!(
+        php2rs_rustfony_http_kernel::profiler::FileProfilerStorage::new(&format!(
             "file:{}",
             storage.tmp_dir.to_string_lossy()
         ))

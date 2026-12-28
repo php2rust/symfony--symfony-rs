@@ -11,10 +11,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::cache_warmer::TemplateCacheWarmer;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
-use symfony_twig_bundle::cache_warmer::TemplateCacheWarmer;
 
 /// A cache object of `class`.
 #[derive(Debug)]

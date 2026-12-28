@@ -18,7 +18,7 @@ use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_php_call_stack::with_room;
 
 use crate::constraint::{ConstraintRef, DEFAULT_GROUP};
@@ -442,11 +442,13 @@ impl<'a> RecursiveContextualValidator<'a> {
                 } else if is_provider {
                     let provided = if let Some(service) = service {
                         let Some(locator) = &self.group_provider_locator else {
-                            return Err(Error::php(php_value::Thrown::new(
-                                "LogicException",
-                                "A group provider locator is required when using group provider.",
-                                0,
-                            )));
+                            return Err(Error::php(
+                                php2rs_compatibility_tools::value::Thrown::new(
+                                    "LogicException",
+                                    "A group provider locator is required when using group provider.",
+                                    0,
+                                ),
+                            ));
                         };
                         locator.get_groups(&service, object)?
                     } else {
@@ -568,7 +570,7 @@ impl<'a> RecursiveContextualValidator<'a> {
                 Class::ConstraintDefinition,
                 format!(
                     "Traversal was enabled for \"{}\", but this class does not implement \"\\Traversable\".",
-                    php_value::value::debug_class_name(object.class())
+                    php2rs_compatibility_tools::value::value::debug_class_name(object.class())
                 ),
             ));
         }
@@ -912,10 +914,14 @@ fn traverse(object: &Object) -> Result<Vec<(Value, Value)>, Error> {
 
 /// `$object->getGroupSequence()`.
 fn provided_groups(object: &Object) -> Result<ProvidedGroups, Error> {
-    let result =
-        php_value::reflection::engine::call(object, "getGroupSequence", &[]).map_err(Error::php)?;
+    let result = php2rs_compatibility_tools::value::reflection::engine::call(
+        object,
+        "getGroupSequence",
+        &[],
+    )
+    .map_err(Error::php)?;
     ProvidedGroups::from_value(&result).ok_or_else(|| {
-        Error::php(php_value::Thrown::new(
+        Error::php(php2rs_compatibility_tools::value::Thrown::new(
             "TypeError",
             format!(
                 "Symfony\\Component\\Validator\\Constraints\\GroupSequence::__construct(): Argument #1 ($groups) must be of type array, {} given",

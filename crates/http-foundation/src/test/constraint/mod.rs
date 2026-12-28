@@ -21,7 +21,7 @@ pub mod session_has_flash_message;
 use std::fmt;
 use std::fmt::Write as _;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 pub use request_attribute_value_same::RequestAttributeValueSame;
 pub use response_cookie_value_same::ResponseCookieValueSame;
 pub use response_format_same::ResponseFormatSame;

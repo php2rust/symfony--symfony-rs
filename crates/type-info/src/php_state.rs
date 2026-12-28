@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::value::Object;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 
 use crate::ty::{
     ArrayShapeType, BackedEnumType, BuiltinType, CollectionType, EnumType, GenericType,

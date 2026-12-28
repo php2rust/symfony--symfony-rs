@@ -8,8 +8,8 @@
 
 use std::sync::Once;
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_property_info::Context;
 use symfony_property_info::dependency_injection::extractor_objects::PropertyInfoExtractorObject;
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};

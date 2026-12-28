@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
@@ -91,7 +91,7 @@ impl YamlFileLoader {
             )));
         }
 
-        if !php_value::path::to_path(&path).is_some_and(|p| p.exists()) {
+        if !php2rs_compatibility_tools::value::path::to_path(&path).is_some_and(|p| p.exists()) {
             return Err(invalid_argument(format!("File \"{shown}\" not found.")));
         }
 
@@ -147,7 +147,7 @@ impl LoaderInterface for YamlFileLoader {
 
     fn supports(&self, resource: &Value, r#type: Option<&[u8]>) -> bool {
         matches!(resource, Value::String(s)
-            if matches!(php_value::path::pathinfo_extension(s.as_bytes()), b"yml" | b"yaml"))
+            if matches!(php2rs_compatibility_tools::value::path::pathinfo_extension(s.as_bytes()), b"yml" | b"yaml"))
             && (no_type(r#type) || r#type == Some(b"yaml"))
     }
 

@@ -9,8 +9,8 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use php_value::path::dirname_str;
-use php_value::{Key, PhpArray, Value, json, php_array};
+use php2rs_compatibility_tools::value::path::dirname_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json, php_array};
 use symfony_config::definition::dumper::JsonSchemaDumper;
 use symfony_config::resource::FileResource;
 
@@ -49,7 +49,10 @@ fn ksort(array: &mut PhpArray) {
     let mut entries: Vec<(Key, Value)> =
         array.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
     entries.sort_by(|(a, _), (b, _)| {
-        php_value::ops::compare(&Value::from(a.clone()), &Value::from(b.clone()))
+        php2rs_compatibility_tools::value::ops::compare(
+            &Value::from(a.clone()),
+            &Value::from(b.clone()),
+        )
     });
     *array = entries.into_iter().collect();
 }

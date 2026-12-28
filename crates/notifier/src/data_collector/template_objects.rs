@@ -9,7 +9,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use super::NOTIFICATION_EVENTS;
 use crate::event::MessageEvent;

@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::{
     CustomNormalizer, DenormalizerInterface, NormalizerInterface,
 };
-use symfony_serializer::serializer::Serializer;
-use symfony_serializer::{Component, Link, SerializerAwareInterface, SerializerComponent};
+use php2rs_rustfony_serializer::serializer::Serializer;
+use php2rs_rustfony_serializer::{Component, Link, SerializerAwareInterface, SerializerComponent};
 
 use crate::fixtures::{
     DENORMALIZABLE_DUMMY, SCALAR_DUMMY, declare_denormalizable_dummy, fixture, new_scalar_dummy,

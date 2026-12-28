@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/AccessTokenType/BearerTokenType.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::contracts::Response;
 use symfony_security_core::Error;
 

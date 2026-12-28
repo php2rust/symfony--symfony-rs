@@ -13,20 +13,20 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::ArrayIterator;
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::cache_warmer::SerializerCacheWarmer;
+use php2rs_rustfony_serializer::mapping::loader::{
+    AttributeLoader, LoaderChain, LoaderInterface, XmlFileLoader, YamlFileLoader,
+};
+use php2rs_rustfony_serializer::mapping::serialization::class_metadata_of;
+use php2rs_rustfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use rstest::{fixture, rstest};
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_cache::null_adapter::NullAdapter;
 use symfony_cache::php_array_adapter::PhpArrayAdapter;
-use symfony_serializer::cache_warmer::SerializerCacheWarmer;
-use symfony_serializer::mapping::loader::{
-    AttributeLoader, LoaderChain, LoaderInterface, XmlFileLoader, YamlFileLoader,
-};
-use symfony_serializer::mapping::serialization::class_metadata_of;
-use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_type_info::class_table;
 
 use crate::declared::upstream_tests;

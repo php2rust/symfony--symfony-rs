@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ContainerDumpTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 use super::functional_app::{Case, data, with_test_case};
 

@@ -5,13 +5,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_lokalise_translation_provider::LokaliseProviderFactory;
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_http_client::{
     FactoryItem, JsonMockResponse, MockHttpClient, MockResponse, ResponseFactory, Returned,
 };
-use symfony_lokalise_translation_provider::LokaliseProviderFactory;
 use symfony_translation::loader::{ArrayLoader, XliffFileLoader};
 use symfony_translation::provider::{Dsn, ProviderFactoryInterface};
 use symfony_translation::test::{AbstractProviderFactoryTestCase, IncompleteDsnTestTrait};
@@ -35,7 +35,8 @@ impl AbstractProviderFactoryTestCase for Case {
 }
 
 fn json(json: &str, code: i64) -> Arc<symfony_http_client::response::mock_response::MockResponse> {
-    let body = php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap();
+    let body =
+        php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap();
     let mut info = PhpArray::new();
     info.insert("http_code", Value::Int(code));
     JsonMockResponse::new(&body, info).unwrap()

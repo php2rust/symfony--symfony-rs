@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, base64, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, php_array};
+use php2rs_rustfony_key_management::command::GenerateDataKeyCommand;
+use php2rs_rustfony_key_management::test::InMemoryKms;
+use php2rs_rustfony_key_management::{Ciphertext, DecrypterInterface as _, KmsInterface};
 use symfony_console::command::command::{FAILURE, INVALID, SUCCESS};
-use symfony_key_management::command::GenerateDataKeyCommand;
-use symfony_key_management::test::InMemoryKms;
-use symfony_key_management::{Ciphertext, DecrypterInterface as _, KmsInterface};
 
 use super::{Run, run};
 use crate::fixtures::{EncryptOnlyKms, in_memory, locator};
@@ -26,7 +26,11 @@ impl Payload {
     #[track_caller]
     fn of(run: &Run) -> Self {
         assert_eq!(SUCCESS, run.status, "{}", run.display);
-        let decoded = php_value::json::decode_assoc(run.display.trim().as_bytes(), 512, false);
+        let decoded = php2rs_compatibility_tools::value::json::decode_assoc(
+            run.display.trim().as_bytes(),
+            512,
+            false,
+        );
         Self(decoded.unwrap().as_array().unwrap().clone())
     }
 

@@ -3,14 +3,14 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_event_dispatcher::dependency_injection::callable_of;
-use symfony_http_kernel::fragment::FragmentRendererObject;
-use symfony_http_kernel::services::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::fragment::FragmentRendererObject;
+use php2rs_rustfony_http_kernel::services::{
     ESI_FRAGMENT_RENDERER, HINCLUDE_FRAGMENT_RENDERER, SSI_FRAGMENT_RENDERER, register_classes,
 };
-use symfony_http_kernel::{add_request_formats_listener, surrogate_listener};
+use php2rs_rustfony_http_kernel::{add_request_formats_listener, surrogate_listener};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_event_dispatcher::dependency_injection::callable_of;
 
 fn construct(class: &str, arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let mut registry = ClassRegistry::new();

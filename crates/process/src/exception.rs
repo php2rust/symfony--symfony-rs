@@ -14,8 +14,6 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
-
 use crate::messenger::RunProcessContext;
 use crate::process::Process;
 
@@ -325,7 +323,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// A float as PHP's `%s` (and string conversion) writes it: `0.1`, `60`.
 pub(crate) fn php_float(value: f64) -> String {
-    php_value::Value::Float(value)
+    php2rs_compatibility_tools::value::Value::Float(value)
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())
 }

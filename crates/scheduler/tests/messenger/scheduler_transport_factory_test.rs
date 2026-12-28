@@ -5,20 +5,26 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_clock::{MockClock, SharedClock};
-use symfony_messenger::container::ServiceMap;
-use symfony_scheduler::exception::{Class, Error};
-use symfony_scheduler::generator::MessageGenerator;
-use symfony_scheduler::messenger::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_scheduler::exception::{Class, Error};
+use php2rs_rustfony_scheduler::generator::MessageGenerator;
+use php2rs_rustfony_scheduler::messenger::{
     ScheduleProviders, SchedulerTransport, SchedulerTransportFactory,
 };
-use symfony_scheduler::{RecurringMessage, ScheduleProviderInterface};
+use php2rs_rustfony_scheduler::{RecurringMessage, ScheduleProviderInterface};
+use symfony_clock::{MockClock, SharedClock};
+use symfony_messenger::container::ServiceMap;
 
 use crate::support::{SomeScheduleProvider, StubTrigger, object};
 
 fn mock_clock() -> SharedClock {
-    Arc::new(MockClock::new(php_date::DateTimeImmutable::now(), None).unwrap())
+    Arc::new(
+        MockClock::new(
+            php2rs_compatibility_tools::date::DateTimeImmutable::now(),
+            None,
+        )
+        .unwrap(),
+    )
 }
 
 /// What `assertEquals()` compares of two transports: the generator's

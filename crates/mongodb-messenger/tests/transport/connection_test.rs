@@ -7,16 +7,16 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_mongodb_messenger::transport::collection::Documents;
+use php2rs_rustfony_mongodb_messenger::transport::{
+    ClientInterface, CollectionInterface, Configuration, Connection, ConnectionInterface, Message,
+    WriteOptions,
+};
 use rstest::rstest;
 use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_console::pcntl::{self, SignalDisposition};
 use symfony_messenger::exception::Throwable;
-use symfony_mongodb_messenger::transport::collection::Documents;
-use symfony_mongodb_messenger::transport::{
-    ClientInterface, CollectionInterface, Configuration, Connection, ConnectionInterface, Message,
-    WriteOptions,
-};
 use symfony_php_mongodb::{
     Bson, Document, Manager, MongoException, MongoResult, ObjectId, Session, WriteConcern,
     WriteError,
@@ -805,7 +805,7 @@ fn testSend() {
 #[test]
 fn testSendReadsTheTimeWithoutAClock() {
     // 2024-05-02 12:00:00
-    let _guard = php_value::clock::mock(1_714_651_200);
+    let _guard = php2rs_compatibility_tools::value::clock::mock(1_714_651_200);
 
     let collection = MockCollection::new([Will::Id(ObjectId::new())]);
     connection(&collection, "foobar", 3_600)

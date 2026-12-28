@@ -4,7 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::attribute::CurrentUser;
+use php2rs_rustfony_security_http::controller::UserValueResolver;
 use symfony_http_kernel::argument_resolver::{ArgumentResolver, ValueResolverInterface};
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
@@ -13,8 +15,6 @@ use symfony_security_core::authentication::token::storage::{TokenStorage, TokenS
 use symfony_security_core::authentication::token::{NullToken, UsernamePasswordToken};
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_core::user::user_interface::{USER_INTERFACE, UserRef, user_value};
-use symfony_security_http::attribute::CurrentUser;
-use symfony_security_http::controller::UserValueResolver;
 
 use crate::common::{request, security_error};
 use crate::fixtures::{CUSTOM_USER, CustomUser};

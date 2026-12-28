@@ -7,12 +7,12 @@
 //!
 //! Upstream: symfony/validator Tests/DependencyInjection/AddConstraintValidatorsPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_validator::dependency_injection::AddConstraintValidatorsPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_validator::dependency_injection::AddConstraintValidatorsPass;
 
 const NAMESPACE: &str = "Symfony\\Component\\Validator\\Tests\\DependencyInjection";
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";

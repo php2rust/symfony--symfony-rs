@@ -4,16 +4,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authentication::{
+    AuthenticationSuccessHandlerInterface, DefaultAuthenticationSuccessHandler,
+};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_security_core::authentication::token::{NullToken, TokenRef};
-use symfony_security_http::authentication::{
-    AuthenticationSuccessHandlerInterface, DefaultAuthenticationSuccessHandler,
-};
-use symfony_security_http::http_utils::HttpUtils;
 
 use crate::common::mock_session;
 use crate::http_utils_test::get_url_generator;

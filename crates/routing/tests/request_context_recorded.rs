@@ -6,10 +6,10 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::{self, Error, base64};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::{self, Error, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::request_context::RequestContext;
 use serde_json::Value as Json;
-use symfony_routing::request_context::RequestContext;
 
 fn data() -> Result<Json, Error> {
     Ok(serde_json::from_str(include_str!(
@@ -18,7 +18,7 @@ fn data() -> Result<Json, Error> {
 }
 
 fn state(c: &RequestContext) -> Value {
-    let s = |v: &php_value::PhpString| Value::String(v.clone());
+    let s = |v: &php2rs_compatibility_tools::value::PhpString| Value::String(v.clone());
     Value::Array(PhpArray::list([
         s(c.base_url()),
         s(c.path_info()),

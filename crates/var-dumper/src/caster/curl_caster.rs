@@ -11,7 +11,6 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::caster::Caster;
@@ -45,7 +44,10 @@ pub fn cast_curl(
         for (key, value) in info.iter() {
             let mut name = Caster::PREFIX_VIRTUAL.as_bytes().to_vec();
             name.extend_from_slice(crate::string(&Value::from(key.clone())).as_bytes());
-            a.insert(php_value::Key::from_bytes(&name), value.clone());
+            a.insert(
+                php2rs_compatibility_tools::value::Key::from_bytes(&name),
+                value.clone(),
+            );
         }
     }
     a

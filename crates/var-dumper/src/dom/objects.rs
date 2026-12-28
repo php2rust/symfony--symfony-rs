@@ -7,7 +7,6 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
@@ -626,7 +625,10 @@ impl PhpObject for DomXPath {
 
 /// `$object->$name` for a DOM object; `None` for another object or a
 /// property it does not have.
-pub fn read_property(object: &php_value::Object, name: &str) -> Option<Value> {
+pub fn read_property(
+    object: &php2rs_compatibility_tools::value::Object,
+    name: &str,
+) -> Option<Value> {
     if let Some(node) = object.downcast_ref::<DomNode>() {
         return node.read(name);
     }

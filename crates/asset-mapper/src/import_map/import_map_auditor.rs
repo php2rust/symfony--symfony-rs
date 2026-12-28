@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::HttpClientInterface;
 
@@ -107,7 +107,9 @@ impl ImportMapAuditor {
         let mut query = PhpArray::new();
         query.insert(
             "affects",
-            Value::from(php_value::PhpString::from(affects_query.join(&b","[..]))),
+            Value::from(php2rs_compatibility_tools::value::PhpString::from(
+                affects_query.join(&b","[..]),
+            )),
         );
         let mut options = PhpArray::new();
         options.insert("query", Value::Array(query));

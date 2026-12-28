@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::command::ImportMapOutdatedCommand;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::ImportMapOutdatedCommand;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapType, ImportMapUpdateChecker, PackageUpdateInfo,
     UpdateChecker,
 };
@@ -131,7 +131,7 @@ impl UpdateChecker for StubUpdateChecker {
     fn get_available_updates(
         &self,
         _packages: &[&[u8]],
-    ) -> symfony_asset_mapper::Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
         Ok(vec![(b"bootstrap".to_vec(), self.update.clone())])
     }
 }

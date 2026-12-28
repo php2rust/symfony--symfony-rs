@@ -11,7 +11,7 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use twig::loader::{CompiledArrayLoader, TemplateLoader};
 use twig::template::CompiledTemplate;
 use twig::{Environment, Error, Source};

@@ -3,7 +3,7 @@
 Port of
 [symfony/phrase-translation-provider](https://github.com/symfony/phrase-translation-provider)
 (pin in `parity/packages.tsv`): the [Phrase](https://phrase.com)
-translation provider of `symfony-translation`.
+translation provider of `php2rs-rustfony-translation`.
 
 ```text
 phrase://PROJECT_ID:API_TOKEN@default?userAgent=myProject

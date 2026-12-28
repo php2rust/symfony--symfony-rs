@@ -10,10 +10,10 @@
 
 use std::sync::Arc;
 
-use php_date::object::date_of;
-use php_date::{DateError, DateTimeImmutable, DateTimeZone};
-use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_options_resolver::{
     Class, DefaultValue, Error as OptionsError, NestedClosure, OptionClosure, OptionsResolver,
 };

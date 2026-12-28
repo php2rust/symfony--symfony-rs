@@ -10,7 +10,7 @@
 
 use std::mem;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::constraints::range::{is_date_time, value_is_numeric};
 

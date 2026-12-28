@@ -7,9 +7,9 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_expression_language::SerializedParsedExpression;
 use serde_json::Value as Json;
-use symfony_expression_language::SerializedParsedExpression;
 
 use crate::common::vectors::{b64, language};
 

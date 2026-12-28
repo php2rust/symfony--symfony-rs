@@ -19,7 +19,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mime::Address;
@@ -563,9 +563,13 @@ impl SmtpTransport {
             ));
         }
         let domain = if !domain.is_empty() && !domain.starts_with('[') {
-            if php_value::net::validate_ip(domain.as_bytes(), true, false) {
+            if php2rs_compatibility_tools::value::net::validate_ip(domain.as_bytes(), true, false) {
                 format!("[{domain}]")
-            } else if php_value::net::validate_ip(domain.as_bytes(), false, true) {
+            } else if php2rs_compatibility_tools::value::net::validate_ip(
+                domain.as_bytes(),
+                false,
+                true,
+            ) {
                 format!("[IPv6:{domain}]")
             } else {
                 domain.to_owned()

@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;

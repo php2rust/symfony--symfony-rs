@@ -20,22 +20,22 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::{
     IteratorArgument, LazyProxyArgument, ServiceClosureArgument, TaggedClassMapArgument,
 };
-use symfony_dependency_injection::attribute::property;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, FunctionMetadata, Implementation, MethodMetadata,
     ParameterMetadata, Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     CheckTypeDeclarationsPass, CompilerPassInterface, ResolveLazyProxyPass,
     ResolveParameterPlaceHoldersPass,
 };
-use symfony_dependency_injection::parameter_bag::ParameterBag;
-use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterBag;
+use php2rs_rustfony_dependency_injection::service_object::ServiceObject;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, DefinitionError, ErrorKind, InvalidBehavior, Reference, Result,
 };
 use symfony_expression_language::Expression;
@@ -139,7 +139,9 @@ fn registry() -> Arc<ClassRegistry> {
         ],
         return_type: Some("DateTimeImmutable|false".to_string()),
         implementation: Some(Implementation::new(|_| {
-            Ok(Value::new_object(php_date::DateTimeImmutable::now()))
+            Ok(Value::new_object(
+                php2rs_compatibility_tools::date::DateTimeImmutable::now(),
+            ))
         })),
         ..FunctionMetadata::default()
     });

@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/sms-sluzba-notifier SmsSluzbaOptions.php
 
-use php_date::DateTimeZone;
-use php_date::object::DateTime;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::{Error, Result};
 

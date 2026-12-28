@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/object-mapper Attribute/Map.php
 
-use php_value::args::{self, Parameter};
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::php::Attribute;
 

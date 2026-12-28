@@ -14,7 +14,7 @@
 
 use std::io::Read;
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 
 use super::{ContentEncoderInterface, EncoderInterface, MimeHeaderEncoderInterface, read_all};
 use crate::exception::{Class, Error, Result};

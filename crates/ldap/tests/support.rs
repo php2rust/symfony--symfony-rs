@@ -5,14 +5,14 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
-use symfony_ldap::adapter::connection_interface::SaslBind;
-use symfony_ldap::adapter::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ldap::adapter::connection_interface::SaslBind;
+use php2rs_rustfony_ldap::adapter::{
     AdapterInterface, CollectionInterface, CollectionRef, ConnectionInterface,
     EntryManagerInterface, QueryInterface, QueryRef,
 };
-use symfony_ldap::php_ldap::Link;
-use symfony_ldap::{Entry, Error, LdapInterface};
+use php2rs_rustfony_ldap::php_ldap::Link;
+use php2rs_rustfony_ldap::{Entry, Error, LdapInterface};
 
 /// A lock of a mutex, poisoned or not.
 pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -250,8 +250,10 @@ pub fn ldap_config(test: &str) -> Option<PhpArray> {
     let host = std::env::var("LDAP_HOST").unwrap_or_default();
     let port = std::env::var("LDAP_PORT").unwrap_or_default();
     let listening = Link::connect(&format!("ldap://{host}:{port}")).is_some_and(|mut link| {
-        link.set_option(symfony_ldap::php_ldap::OPT_PROTOCOL_VERSION, Value::Int(3))
-            && link.bind(None, None)
+        link.set_option(
+            php2rs_rustfony_ldap::php_ldap::OPT_PROTOCOL_VERSION,
+            Value::Int(3),
+        ) && link.bind(None, None)
     });
     if !listening || host.is_empty() {
         eprintln!("{test}: skipped: No server is listening on LDAP_HOST:LDAP_PORT");

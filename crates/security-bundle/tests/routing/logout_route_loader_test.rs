@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Routing/LogoutRouteLoaderTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_bundle::routing::LogoutRouteLoader;
 use rstest::rstest;
 use symfony_dependency_injection::config::container_parameters_resource::ContainerParametersResource;
 use symfony_routing::route::Route;
-use symfony_security_bundle::routing::LogoutRouteLoader;
 
 #[rstest]
 fn testLoad() {

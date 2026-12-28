@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/PercentTypeValidatorExtensionTest.php
 
-use php_intl_format::NumberFormatter;
-use symfony_form::extension::core::types::percent_type;
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_rustfony_form::extension::core::types::percent_type;
 
 use super::base_validator_extension_test_case::{self as base, Result, WithDefaults};
 

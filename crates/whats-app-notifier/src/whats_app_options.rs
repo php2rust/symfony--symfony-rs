@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/whats-app-notifier WhatsAppOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::nullable;
 

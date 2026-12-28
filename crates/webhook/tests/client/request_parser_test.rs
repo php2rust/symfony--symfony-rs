@@ -6,17 +6,17 @@ use std::sync::Arc;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_webhook::client::{
+    AbstractRequestParser, Parsed, RequestParser, RequestParserInterface,
+};
+use php2rs_rustfony_webhook::server::SignatureFormat;
+use php2rs_rustfony_webhook::{Error, ExceptionClass, Result};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Parameters, Request};
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_remote_event::{Event, RemoteEvent};
-use symfony_webhook::client::{
-    AbstractRequestParser, Parsed, RequestParser, RequestParserInterface,
-};
-use symfony_webhook::server::SignatureFormat;
-use symfony_webhook::{Error, ExceptionClass, Result};
 
 use crate::signatures::{clock, legacy, standard};
 
@@ -24,8 +24,8 @@ use crate::signatures::{clock, legacy, standard};
 fn rejection(error: &Error) -> (Option<ExceptionClass>, i64, String) {
     let webhook = error.as_webhook();
     (
-        webhook.map(symfony_webhook::Exception::class),
-        webhook.map_or(0, symfony_webhook::Exception::get_status_code),
+        webhook.map(php2rs_rustfony_webhook::Exception::class),
+        webhook.map_or(0, php2rs_rustfony_webhook::Exception::get_status_code),
         error.message(),
     )
 }

@@ -6,15 +6,15 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/TimeTypeTest.php
 
-use php_date::object::{DateTime, date_of};
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::time_type;
+use php2rs_rustfony_form::form_interface::{form_object, form_of};
+use php2rs_rustfony_form::{FormRef, FormViewRef};
 use symfony_clock::DatePoint;
-use symfony_form::callable::Callable;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::time_type;
-use symfony_form::form_interface::{form_object, form_of};
-use symfony_form::{FormRef, FormViewRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{
@@ -594,7 +594,9 @@ fn testSingleTextWidgetShouldUseTheRightInputType() -> Result<(), Error> {
 /// `$view->vars['attr']['step']`.
 fn step(view: &FormViewRef) -> Option<Value> {
     match var(view, "attr") {
-        Value::Array(attr) => attr.get(&php_value::Key::from("step")).cloned(),
+        Value::Array(attr) => attr
+            .get(&php2rs_compatibility_tools::value::Key::from("step"))
+            .cloned(),
         _ => None,
     }
 }

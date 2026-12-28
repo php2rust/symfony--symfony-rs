@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/WeekToArrayTransformer.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::base_date_time_transformer::transformation_failed;
 use crate::data_transformer_interface::DataTransformerInterface;

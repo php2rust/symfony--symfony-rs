@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{Throwable, ThrowableInterface, builtin_is_a};
 

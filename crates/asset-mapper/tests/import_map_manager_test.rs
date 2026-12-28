@@ -10,20 +10,20 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rstest::rstest;
-use symfony_asset_mapper::import_map::resolver::{
+use php2rs_rustfony_asset_mapper::import_map::resolver::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfig, ImportMapEntries, ImportMapEntry, ImportMapManager, ImportMapType,
     PackageDownloader, PackageRequireOptions, PackageUpdateInfo, ParsedPackageName, UpdateChecker,
 };
-use symfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
+use rstest::rstest;
 use symfony_filesystem::Filesystem;
 
 use crate::common::{FnAssetMapper, ScratchDir, TestResult, exists, s};
 
-type ConvertPath = dyn Fn(&[u8]) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
+type ConvertPath = dyn Fn(&[u8]) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> + Send + Sync;
 type ConvertFilesystemPath = dyn Fn(&[u8]) -> Option<Vec<u8>> + Send + Sync;
 
 /// `createMock(ImportMapConfigReader::class)`: `getEntries()` answers
@@ -48,7 +48,7 @@ impl MockConfigReader {
 }
 
 impl ImportMapConfig for MockConfigReader {
-    fn get_entries(&self) -> symfony_asset_mapper::Result<ImportMapEntries> {
+    fn get_entries(&self) -> php2rs_rustfony_asset_mapper::Result<ImportMapEntries> {
         *self
             .get_entries_calls
             .lock()
@@ -56,7 +56,7 @@ impl ImportMapConfig for MockConfigReader {
         Ok(self.entries.clone())
     }
 
-    fn write_entries(&self, entries: ImportMapEntries) -> symfony_asset_mapper::Result<()> {
+    fn write_entries(&self, entries: ImportMapEntries) -> php2rs_rustfony_asset_mapper::Result<()> {
         self.written
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -94,7 +94,7 @@ impl ImportMapConfig for MockConfigReader {
     fn convert_path_to_filesystem_path(
         &self,
         path: &[u8],
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         // an unconfigured mock method answers ''
         self.convert_path_to_filesystem_path
             .as_ref()
@@ -131,7 +131,7 @@ impl PackageResolverInterface for MockResolver {
     fn resolve_packages(
         &self,
         packages_to_require: &[PackageRequireOptions],
-    ) -> symfony_asset_mapper::Result<Vec<ResolvedImportMapPackage>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ResolvedImportMapPackage>> {
         self.calls
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -146,7 +146,7 @@ impl PackageResolverInterface for MockResolver {
         &self,
         _import_map_entries: &[(Vec<u8>, ImportMapEntry)],
         _progress_callback: Option<ProgressCallback<'_>>,
-    ) -> symfony_asset_mapper::Result<Vec<(Vec<u8>, DownloadedPackage)>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<(Vec<u8>, DownloadedPackage)>> {
         Ok(Vec::new())
     }
 }
@@ -166,12 +166,15 @@ impl PackageDownloader for MockDownloader {
     fn download_packages(
         &self,
         _progress_callback: Option<ProgressCallback<'_>>,
-    ) -> symfony_asset_mapper::Result<Vec<Vec<u8>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<Vec<u8>>> {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) += 1;
         Ok(Vec::new())
     }
 
-    fn get_dependencies(&self, _import_name: &[u8]) -> symfony_asset_mapper::Result<Vec<Vec<u8>>> {
+    fn get_dependencies(
+        &self,
+        _import_name: &[u8],
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<Vec<u8>>> {
         Ok(Vec::new())
     }
 
@@ -238,7 +241,7 @@ fn written_once(config_reader: &MockConfigReader) -> ImportMapEntries {
 fn version(
     entries: &ImportMapEntries,
     name: &str,
-) -> symfony_asset_mapper::Result<Option<Vec<u8>>> {
+) -> php2rs_rustfony_asset_mapper::Result<Option<Vec<u8>>> {
     Ok(entries.get(name.as_bytes())?.version.clone())
 }
 
@@ -412,7 +415,7 @@ fn run_require_case(case: RequireCase, some_file: &[u8]) -> TestResult {
                 return Ok(b"/path/to/assets/some_file.js".to_vec());
             }
             Err(Error::new(
-                symfony_asset_mapper::Class::PhpRuntime,
+                php2rs_rustfony_asset_mapper::Class::PhpRuntime,
                 format!("Unexpected path \"{}\"", s(path)),
             ))
         })),
@@ -697,7 +700,7 @@ fn testUpdatePreservesEntrypointStatus() -> TestResult {
 )]
 fn asset_at(path: &[u8]) -> Option<Arc<MappedAsset>> {
     Some(Arc::new(MappedAsset::with(
-        s(php_value::path::basename(path)),
+        s(php2rs_compatibility_tools::value::path::basename(path)),
         MappedAssetArgs {
             source_path: Some(path.to_vec()),
             ..MappedAssetArgs::default()
@@ -863,7 +866,7 @@ impl UpdateChecker for MockUpdateChecker {
     fn get_available_updates(
         &self,
         _packages: &[&[u8]],
-    ) -> symfony_asset_mapper::Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<(Vec<u8>, PackageUpdateInfo)>> {
         *self.calls.lock().unwrap_or_else(PoisonError::into_inner) += 1;
         Ok(vec![(b"bootstrap".to_vec(), self.update.clone())])
     }

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/security-http Tests/Attribute/IsCsrfTokenValidTest.php
 
-use symfony_security_http::attribute::IsCsrfTokenValid;
+use php2rs_rustfony_security_http::attribute::IsCsrfTokenValid;
 
 #[test]
 fn testCommaSeparatedMethods() {

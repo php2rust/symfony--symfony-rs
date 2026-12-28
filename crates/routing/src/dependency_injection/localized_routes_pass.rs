@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/routing DependencyInjection/LocalizedRoutesPass.php
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
@@ -34,7 +34,10 @@ fn alternatives(locales: &Value) -> PhpString {
             joined.push(b'|');
         }
         let locale = locale.to_php_string().unwrap_or_default();
-        joined.extend_from_slice(&php_pcre::preg_quote(locale.as_bytes(), None));
+        joined.extend_from_slice(&php2rs_compatibility_tools::regex::preg_quote(
+            locale.as_bytes(),
+            None,
+        ));
     }
     PhpString::from(joined)
 }

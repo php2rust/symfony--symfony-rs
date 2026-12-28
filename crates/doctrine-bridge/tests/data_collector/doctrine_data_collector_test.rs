@@ -10,16 +10,16 @@
 
 use std::sync::Arc;
 
-use php_value::clock::MockClock;
-use php_value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::clock::MockClock;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::data_collector::DoctrineDataCollector;
+use php2rs_rustfony_doctrine_bridge::middleware::debug::{DebugDataHolder, Query, parameter_type};
 use php2rust_doctrine_dbal::types::{IntegerType, TypeArgument, TypeRegistry};
 use php2rust_doctrine_dbal::{Configuration, DriverManager, ParameterType};
 use php2rust_doctrine_persistence::{
     Connection, ConnectionRegistry, ManagerRegistry, ObjectManager, ObjectRepository,
 };
 use rstest::rstest;
-use symfony_doctrine_bridge::data_collector::DoctrineDataCollector;
-use symfony_doctrine_bridge::middleware::debug::{DebugDataHolder, Query, parameter_type};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
@@ -118,7 +118,7 @@ fn query(sql: &'static str, params: Value, execution_ms: f64) -> QueryData {
 
 /// `setUp()`: the mocked clock, for the whole test.
 fn set_up() -> MockClock {
-    php_value::clock::mock_at(1_500_000_000.0)
+    php2rs_compatibility_tools::value::clock::mock_at(1_500_000_000.0)
 }
 
 /// `createCollector($queries)`, then `collect()` and
@@ -165,7 +165,9 @@ fn create_collector(queries: &[QueryData]) -> (DoctrineDataCollector, Arc<DebugD
             clippy::cast_possible_truncation,
             reason = "usleep() takes the microseconds as an int"
         )]
-        php_value::clock::usleep((query_data.execution_ms * 1_000_000.0) as i64);
+        php2rs_compatibility_tools::value::clock::usleep(
+            (query_data.execution_ms * 1_000_000.0) as i64,
+        );
         query.stop();
     }
 

@@ -13,7 +13,7 @@
 
 use std::sync::PoisonError;
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_http_client::data_collector::http_client_data_collector::HttpClientDataCollector;
 use symfony_http_kernel::profiler::services::ProfileObject;
 use symfony_var_dumper::Data;

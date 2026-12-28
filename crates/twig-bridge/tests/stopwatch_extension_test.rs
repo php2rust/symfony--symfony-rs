@@ -14,7 +14,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use rstest::rstest;
 use symfony_stopwatch::{LogicException, Stopwatch, StopwatchEvent, StopwatchSubclass, SystemHost};
 use symfony_twig_bridge::extension::StopwatchExtension;

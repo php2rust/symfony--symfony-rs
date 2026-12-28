@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/translation Tests/Exception/ProviderExceptionTest.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_translation::exception::ProviderException;
 use rstest::rstest;
-use symfony_translation::exception::ProviderException;
 
 /// `createStub(ResponseInterface::class)` with `getInfo()` returning
 /// `$info`.

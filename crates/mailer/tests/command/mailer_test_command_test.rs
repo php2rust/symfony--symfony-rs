@@ -8,10 +8,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::command::MailerTestCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_mailer::SharedMessage;
-use symfony_mailer::command::MailerTestCommand;
 use symfony_mime::AnyMessage;
 use symfony_mime::header::HeaderBody;
 use symfony_mime::part::Body;

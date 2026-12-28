@@ -7,7 +7,7 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/SluggerLocaleAwareTest.php
 #![allow(non_snake_case)]
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 

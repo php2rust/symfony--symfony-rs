@@ -12,7 +12,6 @@
 use std::path::PathBuf;
 
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
 use php2rs_compatibility_tools::value::spl::{SplDoublyLinkedList, SplObjectStorage, WeakMap};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
@@ -33,7 +32,9 @@ fn assert_dump_matches_format(expected: &str, data: &Value) {
 fn this_file() -> Option<String> {
     let file = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/var-dumper/Tests/Caster/SplCasterTest.php");
-    let Some(file) = php_value::path::realpath(&php_value::path::from_path(&file)) else {
+    let Some(file) = php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&file),
+    ) else {
         eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
         return None;
     };
@@ -157,7 +158,7 @@ fn testCastSplDoublyLinkedList(#[case] mode_value: i64, #[case] mode_dump: &str)
 }
 
 fn std_class() -> Object {
-    php_value::value::new_object(StdClass::default())
+    php2rs_compatibility_tools::value::value::new_object(StdClass::default())
 }
 
 #[test]
@@ -179,7 +180,9 @@ fn testCastObjectStorageIsntModified() {
     let Value::Object(after) = storage.call_method("current", &[]).unwrap().unwrap() else {
         panic!("an object");
     };
-    assert!(php_value::value::same_object(&current, &after));
+    assert!(php2rs_compatibility_tools::value::value::same_object(
+        &current, &after
+    ));
 }
 
 #[test]

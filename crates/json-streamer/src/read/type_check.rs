@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/json-streamer Read/StreamReaderGenerator.php
 
-use php_value::Value;
-use php_value::reflection::Type;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Type;
 
 /// The names of a type's parts, in the order `ReflectionUnionType` gives
 /// them, or `None` for an intersection type.

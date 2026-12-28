@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface,
 };

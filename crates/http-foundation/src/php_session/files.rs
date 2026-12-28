@@ -20,8 +20,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
-use php_value::PhpString;
-use php_value::path::to_path;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::path::to_path;
 
 use super::{warn, with_session};
 use crate::session::storage::handler::{
@@ -67,7 +67,7 @@ fn parse_save_path(save_path: &[u8]) -> Option<SavePath> {
         _ => return None,
     };
     let dir = if dir.is_empty() {
-        php_value::path::from_path(&std::env::temp_dir())
+        php2rs_compatibility_tools::value::path::from_path(&std::env::temp_dir())
     } else {
         dir.to_vec()
     };

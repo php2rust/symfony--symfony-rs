@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Handle, Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

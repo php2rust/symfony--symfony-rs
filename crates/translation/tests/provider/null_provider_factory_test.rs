@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/translation Tests/Provider/NullProviderFactoryTest.php
 
-use rstest::rstest;
-use symfony_translation::Class;
-use symfony_translation::provider::{
+use php2rs_rustfony_translation::Class;
+use php2rs_rustfony_translation::provider::{
     Dsn, NullProvider, NullProviderFactory, ProviderFactoryInterface,
 };
+use rstest::rstest;
 
 #[rstest]
 fn testCreateThrowsUnsupportedSchemeException() {

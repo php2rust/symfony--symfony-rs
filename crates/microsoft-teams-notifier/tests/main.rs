@@ -16,7 +16,7 @@ mod microsoft_teams_transport_factory_test;
 mod microsoft_teams_transport_test;
 mod section;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `$array[$key]` (null when missing).
 pub(crate) fn entry(array: &PhpArray, key: &str) -> Value {
@@ -25,7 +25,7 @@ pub(crate) fn entry(array: &PhpArray, key: &str) -> Value {
 
 /// `json_decode($json, true)`: an expected array written as JSON.
 pub(crate) fn json(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 /// `$this->assertSame($expected, $actual)`.

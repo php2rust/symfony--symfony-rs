@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RemoveBuildParametersPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::ContainerBuilder;

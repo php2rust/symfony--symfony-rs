@@ -7,8 +7,15 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::event::{
+    CheckPassportEvent, LoginFailureEvent, LoginSuccessEvent,
+};
+use php2rs_rustfony_security_http::event_listener::LoginThrottlingListener;
+use php2rs_rustfony_security_http::rate_limiter::DefaultLoginRateLimiter;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener, Throwable};
 use symfony_http_foundation::rate_limiter::{
@@ -24,11 +31,6 @@ use symfony_rate_limiter::{Error as StorageError, RateLimit, RateLimiterFactory}
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::NullToken;
 use symfony_security_core::exception::Class;
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::event::{CheckPassportEvent, LoginFailureEvent, LoginSuccessEvent};
-use symfony_security_http::event_listener::LoginThrottlingListener;
-use symfony_security_http::rate_limiter::DefaultLoginRateLimiter;
 
 use crate::fixtures::DummyAuthenticator;
 
@@ -355,7 +357,7 @@ impl RequestRateLimiterInterface for MockRefusingLimiter {
 
 #[rstest]
 fn testThresholdDoesNotCountTheRoundingOfTheRetryInstant(case: Case) {
-    let _clock = php_value::clock::mock_at(1_729_990_780.75);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_729_990_780.75);
 
     case.request_stack.push(create_request());
 
@@ -483,7 +485,9 @@ fn testStatelessAttemptsAreCountedBeforeTheirCredentialsAreCheckedAfterAFailure(
 #[rstest]
 fn testStatelessBurstGetsOneAttemptWhenOneTokenIsFreed(case: Case) {
     // #[Group('time-sensitive')]
-    let _clock = php_value::clock::mock(php_value::clock::time());
+    let _clock = php2rs_compatibility_tools::value::clock::mock(
+        php2rs_compatibility_tools::value::clock::time(),
+    );
 
     let factory = |limit: i64| {
         let config = php_array![
@@ -506,7 +510,7 @@ fn testStatelessBurstGetsOneAttemptWhenOneTokenIsFreed(case: Case) {
         case.fail(&listener, Some(&passport));
     }
 
-    php_value::clock::sleep(60);
+    php2rs_compatibility_tools::value::clock::sleep(60);
 
     // A single token is back, and none of these concurrent attempts has failed yet
     check_passport(&listener, &passport).unwrap();
@@ -643,7 +647,7 @@ fn testDispatchesRateLimitExceededEventWhenThrottled(case: Case) {
 
 #[rstest]
 fn testDispatchesTheRateLimitOfANonPeekableLimiter(case: Case) {
-    let _clock = php_value::clock::mock_at(1_729_990_780.75);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_729_990_780.75);
 
     case.request_stack.push(create_request());
 

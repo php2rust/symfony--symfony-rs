@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveNoPreloadPassTest.php
 
-use php_value::PhpArray;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveNoPreloadPass};
-use symfony_dependency_injection::{ContainerBuilder, Reference};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, ResolveNoPreloadPass};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference};
 
 #[test]
 fn testProcess() {

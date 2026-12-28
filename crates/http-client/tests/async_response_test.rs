@@ -6,12 +6,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_http_client::chunk::ErrorChunk;
-use symfony_http_client::contracts::ResponseInterface;
-use symfony_http_client::internal::generator::Generator;
-use symfony_http_client::response::{AsyncResponse, ChunkIter, Passthru};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_client::chunk::ErrorChunk;
+use php2rs_rustfony_http_client::contracts::ResponseInterface;
+use php2rs_rustfony_http_client::internal::generator::Generator;
+use php2rs_rustfony_http_client::response::{AsyncResponse, ChunkIter, Passthru};
+use php2rs_rustfony_http_client::{
     Chunk, Exception, HttpClientInterface, MockHttpClient, MockResponse, Response, ResponseFactory,
     ResponseStream, async_decorator_trait,
 };
@@ -28,7 +28,7 @@ fn mock(responses: Vec<Arc<MockResponse>>) -> MockHttpClient {
 fn passthru(
     f: impl Fn(
         Chunk,
-        symfony_http_client::response::AsyncContext,
+        php2rs_rustfony_http_client::response::AsyncContext,
     ) -> Result<Option<ChunkIter>, Exception>
     + Send
     + Sync
@@ -37,7 +37,7 @@ fn passthru(
     Arc::new(f)
 }
 
-fn assert_consumed(result: Result<php_value::PhpString, Exception>) {
+fn assert_consumed(result: Result<php2rs_compatibility_tools::value::PhpString, Exception>) {
     let e = expect_exception(result, "LogicException");
     assert!(
         String::from_utf8_lossy(e.message().as_bytes())

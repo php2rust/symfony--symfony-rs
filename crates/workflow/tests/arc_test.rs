@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/workflow Tests/ArcTest.php
 
-use symfony_workflow::Arc;
+use php2rs_rustfony_workflow::Arc;
 
 #[test]
 fn testConstructorWithInvalidPlaceName() {

@@ -13,7 +13,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_translation_contracts::TranslatorInterface;
 

@@ -8,21 +8,21 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use php2rust_doctrine_dbal::DriverManager;
-use symfony_cache::php_redis::Redis;
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_lock::exception::Exception;
-use symfony_lock::pdo::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lock::exception::Exception;
+use php2rs_rustfony_lock::pdo::{
     ERRMODE_EXCEPTION, Pdo, PdoException, PdoInterface, PdoResult, PdoStatementInterface,
 };
-use symfony_lock::php;
-use symfony_lock::store::store_factory::Connection;
-use symfony_lock::store::{
+use php2rs_rustfony_lock::php;
+use php2rs_rustfony_lock::store::store_factory::Connection;
+use php2rs_rustfony_lock::store::{
     FlockStore, StoreFactory, doctrine_dbal_mysql_store, doctrine_dbal_postgre_sql_store,
     doctrine_dbal_store, flock_store, in_memory_store, memcached_store, mysql_store, null_store,
     pdo_store, postgre_sql_store, redis_store,
 };
+use php2rust_doctrine_dbal::DriverManager;
+use symfony_cache::php_redis::Redis;
+use symfony_cache::redis_trait::RedisConnection;
 
 /// The rows of `testCreateStore()` for `class_exists(Connection::class)`.
 fn create_dbal_stores() {
@@ -291,7 +291,7 @@ fn testCreateAdvisoryStoreRejectsUnsupportedDbalPlatform() {
 #[test]
 fn testCreateFlockStoreRemovingTheLockFileOnRelease() {
     let removes = |dsn: &str, dir: &str| {
-        let key = symfony_lock::Key::new(crate::support::method(
+        let key = php2rs_rustfony_lock::Key::new(crate::support::method(
             "Store\\StoreFactoryTest",
             "testCreateFlockStoreRemovingTheLockFileOnRelease",
         ));

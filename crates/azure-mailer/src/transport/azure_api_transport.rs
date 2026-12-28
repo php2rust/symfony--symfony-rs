@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_value::{PhpArray, Value, base64, clock, datetime};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, clock, datetime};
 use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -103,7 +103,7 @@ fn priority_level(priority: i64) -> Value {
 
 /// `json_encode($payload)`.
 fn json_encode(payload: &PhpArray) -> String {
-    php_value::json::encode(&Value::Array(payload.clone()), 0, 512)
+    php2rs_compatibility_tools::value::json::encode(&Value::Array(payload.clone()), 0, 512)
         .ok()
         .and_then(|encoded| encoded.json)
         .unwrap_or_default()
@@ -257,7 +257,11 @@ impl AzureApiTransport {
         let content = response
             .get_content(false)
             .map_err(|e| Error::from_throwable(Box::new(e)))?;
-        let id = match php_value::json::decode_assoc(content.as_bytes(), 512, false) {
+        let id = match php2rs_compatibility_tools::value::json::decode_assoc(
+            content.as_bytes(),
+            512,
+            false,
+        ) {
             Ok(Value::Array(result)) => text(at(&result, "id")),
             _ => String::new(),
         };

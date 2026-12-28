@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/json-schema Schema.php
 
-use php_value::object::ArrayObject;
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
 use symfony_php_call_stack::with_room;
 
 use crate::Dialect;
@@ -409,7 +409,7 @@ impl PhpObject for Schema {
         PhpArray::new()
     }
 
-    fn json_serialize(&self) -> Option<Result<Value, php_value::Thrown>> {
+    fn json_serialize(&self) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(self.to_array()))
     }
 }

@@ -5,7 +5,6 @@
 //! Upstream: symfony/var-dumper Command/Descriptor/CliDescriptor.php
 
 use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_var_dumper::{CliDumper, Data, DataDumperInterface as _};
 
@@ -48,7 +47,8 @@ impl CliDescriptor {
 
 /// `date($format, (int) $timestamp)` in the default time zone.
 pub(super) fn date(format: &str, context: &PhpArray) -> String {
-    let timestamp = isset(context, "timestamp").map_or(0, php_value::ops::to_int);
+    let timestamp =
+        isset(context, "timestamp").map_or(0, php2rs_compatibility_tools::value::ops::to_int);
     DateTimeImmutable::new(&format!("@{timestamp}"), None).map_or_else(
         |_| String::new(),
         |d| d.set_timezone(&date_default_timezone_get()).format(format),
@@ -116,7 +116,8 @@ impl DumpDescriptorInterface for CliDescriptor {
 
         if isset(context, "source").is_some() {
             let source = array_at(context, "source");
-            let line = isset(&source, "line").map_or(0, php_value::ops::to_int);
+            let line =
+                isset(&source, "line").map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             let mut source_info = format!(
                 "{} on line {line}",
                 Self::escape(&string_at(&source, "name"))

@@ -43,32 +43,32 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::array::Key;
-use php_value::object::StdClass;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
-use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
+use php2rs_rustfony_dependency_injection::argument::{
     AbstractArgument, IteratorArgument, LazyProxyArgument, ServiceClosureArgument,
     ServiceLocatorArgument, TaggedClassMapArgument,
 };
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, FunctionMetadata, Implementation,
     MethodMetadata, ParameterMetadata, PropertyMetadata, Reflector,
 };
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
-use symfony_dependency_injection::container_builder::{
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
+use php2rs_rustfony_dependency_injection::container_builder::{
     AttributeConfigurator, EnvFormat, EnvVarResolver, TrackContents,
 };
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::service_locator::ServiceLocator;
-use symfony_dependency_injection::service_object::{ServiceObject, call_method};
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::service_locator::ServiceLocator;
+use php2rs_rustfony_dependency_injection::service_object::{ServiceObject, call_method};
+use php2rs_rustfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, DefinitionError, Error, ErrorKind, InvalidBehavior,
     ParameterBag, Reference, Result,
 };
+use symfony_config::resource::{DirectoryResource, FileResource, ResourceInterface};
 use symfony_deprecation_contracts::collect;
 use symfony_expression_language::Expression;
 
@@ -95,7 +95,7 @@ fn upstream_dir() -> Option<PathBuf> {
     }
 }
 
-fn keys(map: &symfony_dependency_injection::IdMap<impl Sized>) -> Vec<String> {
+fn keys(map: &php2rs_rustfony_dependency_injection::IdMap<impl Sized>) -> Vec<String> {
     map.keys().map(String::from).collect()
 }
 
@@ -1007,9 +1007,18 @@ fn testFindTaggedServiceIds() {
         .register("foo", Some("Bar\\FooClass"))
         .unwrap()
         .set_abstract(true)
-        .add_tag("foo", php_value::php_array!["foo" => "foo"])
-        .add_tag("bar", php_value::php_array!["bar" => "bar"])
-        .add_tag("foo", php_value::php_array!["foofoo" => "foofoo"]);
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
+        )
+        .add_tag(
+            "bar",
+            php2rs_compatibility_tools::value::php_array!["bar" => "bar"],
+        )
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foofoo" => "foofoo"],
+        );
     builder
         .register("bar", Some("Bar\\FooClass"))
         .unwrap()
@@ -1024,8 +1033,8 @@ fn testFindTaggedServiceIds() {
     );
     assert_eq!(
         &PhpArray::list([
-            Value::Array(php_value::php_array!["foo" => "foo"]),
-            Value::Array(php_value::php_array!["foofoo" => "foofoo"]),
+            Value::Array(php2rs_compatibility_tools::value::php_array!["foo" => "foo"]),
+            Value::Array(php2rs_compatibility_tools::value::php_array!["foofoo" => "foofoo"]),
         ]),
         found.get("foo").unwrap()
     );
@@ -1045,7 +1054,10 @@ fn testFindTaggedServiceIdsThrowsWhenAbstract() {
         .register("foo", Some("Bar\\FooClass"))
         .unwrap()
         .set_abstract(true)
-        .add_tag("foo", php_value::php_array!["foo" => "foo"]);
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
+        );
 
     let e = builder.find_tagged_service_ids("foo", true).unwrap_err();
     assert!(e.is(&ErrorKind::InvalidArgument));
@@ -1078,17 +1090,26 @@ fn testFindTaggedResourceIds() {
     builder
         .register("myservice", Some("Bar\\FooClass"))
         .unwrap()
-        .add_tag("foo", php_value::php_array!["foo" => "foo"])
-        .add_tag("bar", php_value::php_array!["bar" => "bar"])
-        .add_tag("foo", php_value::php_array!["foofoo" => "foofoo"])
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
+        )
+        .add_tag(
+            "bar",
+            php2rs_compatibility_tools::value::php_array!["bar" => "bar"],
+        )
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foofoo" => "foofoo"],
+        )
         .add_resource_tag("container.excluded", PhpArray::new());
 
     let found = builder.find_tagged_resource_ids("foo", true).unwrap();
     assert_eq!(vec!["myservice"], keys(&found));
     assert_eq!(
         &PhpArray::list([
-            Value::Array(php_value::php_array!["foo" => "foo"]),
-            Value::Array(php_value::php_array!["foofoo" => "foofoo"]),
+            Value::Array(php2rs_compatibility_tools::value::php_array!["foo" => "foo"]),
+            Value::Array(php2rs_compatibility_tools::value::php_array!["foofoo" => "foofoo"]),
         ]),
         found.get("myservice").unwrap()
     );
@@ -1106,9 +1127,18 @@ fn testFindTaggedResourceIdsThrowsWhenNotExcluded() {
     builder
         .register("myservice", Some("Bar\\FooClass"))
         .unwrap()
-        .add_tag("foo", php_value::php_array!["foo" => "foo"])
-        .add_tag("bar", php_value::php_array!["bar" => "bar"])
-        .add_tag("foo", php_value::php_array!["foofoo" => "foofoo"]);
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
+        )
+        .add_tag(
+            "bar",
+            php2rs_compatibility_tools::value::php_array!["bar" => "bar"],
+        )
+        .add_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foofoo" => "foofoo"],
+        );
 
     let e = builder.find_tagged_resource_ids("foo", true).unwrap_err();
     assert!(e.is(&ErrorKind::InvalidArgument));
@@ -1129,22 +1159,33 @@ fn testFindTaggedResourceIdsSkipsBaseTypes() {
     builder
         .register("concrete", Some("Bar\\FooClass"))
         .unwrap()
-        .add_resource_tag("foo", php_value::php_array!["foo" => "concrete"]);
+        .add_resource_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "concrete"],
+        );
     builder
         .register(&format!(".abstract.{FOO_INTERFACE}"), Some(FOO_INTERFACE))
         .unwrap()
         .set_abstract(true)
-        .add_resource_tag("foo", php_value::php_array!["foo" => "interface"]);
+        .add_resource_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "interface"],
+        );
     builder
         .register(&format!(".abstract.{ABSTRACT_CLASS}"), Some(ABSTRACT_CLASS))
         .unwrap()
         .set_abstract(true)
-        .add_resource_tag("foo", php_value::php_array!["foo" => "abstract"]);
+        .add_resource_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "abstract"],
+        );
 
     let found = builder.find_tagged_resource_ids("foo", true).unwrap();
     assert_eq!(vec!["concrete"], keys(&found));
     assert_eq!(
-        &PhpArray::list([Value::Array(php_value::php_array!["foo" => "concrete"])]),
+        &PhpArray::list([Value::Array(
+            php2rs_compatibility_tools::value::php_array!["foo" => "concrete"]
+        )]),
         found.get("concrete").unwrap()
     );
 
@@ -1160,7 +1201,9 @@ fn testFindTaggedResourceIdsSkipsBaseTypes() {
     );
     for (id, value) in expected {
         assert_eq!(
-            &PhpArray::list([Value::Array(php_value::php_array!["foo" => value])]),
+            &PhpArray::list([Value::Array(
+                php2rs_compatibility_tools::value::php_array!["foo" => value]
+            )]),
             found.get(&id).unwrap()
         );
     }
@@ -1174,7 +1217,10 @@ fn testFindTaggedResourceIdsThrowsOnAbstractDefinitionWithConcreteClass() {
         .register("myservice", Some("Bar\\FooClass"))
         .unwrap()
         .set_abstract(true)
-        .add_resource_tag("foo", php_value::php_array!["foo" => "foo"]);
+        .add_resource_tag(
+            "foo",
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
+        );
 
     let e = builder.find_tagged_resource_ids("foo", true).unwrap_err();
     assert!(e.is(&ErrorKind::InvalidArgument));
@@ -1192,11 +1238,11 @@ fn testFindUnusedTags() {
         .unwrap()
         .add_tag(
             "kernel.event_listener",
-            php_value::php_array!["foo" => "foo"],
+            php2rs_compatibility_tools::value::php_array!["foo" => "foo"],
         )
         .add_tag(
             "kenrel.event_listener",
-            php_value::php_array!["bar" => "bar"],
+            php2rs_compatibility_tools::value::php_array!["bar" => "bar"],
         );
     builder
         .find_tagged_service_ids("kernel.event_listener", false)
@@ -1407,9 +1453,9 @@ fn testCompilesClassDefinitionsOfLazyServices() {
 
 #[test]
 fn testLazyLoadedService() {
+    use php2rs_rustfony_dependency_injection::loader::closure_loader::LoaderClosure;
+    use php2rs_rustfony_dependency_injection::loader::{ClosureLoader, shared};
     use symfony_config::loader::LoaderInterface;
-    use symfony_dependency_injection::loader::closure_loader::LoaderClosure;
-    use symfony_dependency_injection::loader::{ClosureLoader, shared};
 
     let Some(registry) = class_resource_registry() else {
         return;
@@ -1484,7 +1530,7 @@ fn testResources() {
         "->getResources() returns an array of resources read for the current configuration"
     );
     let returned: *const ContainerBuilder =
-        container.set_resources(symfony_dependency_injection::IdMap::new());
+        container.set_resources(php2rs_rustfony_dependency_injection::IdMap::new());
     assert!(std::ptr::eq(returned, &raw const container));
     assert!(container.get_resources().is_empty());
 }
@@ -1511,7 +1557,7 @@ fn testFileExists() {
             .as_bytes(),
     )
     .unwrap();
-    let dir = php_value::path::dirname(&b.to_string());
+    let dir = php2rs_compatibility_tools::value::path::dirname(&b.to_string());
     let c = DirectoryResource::new(&dir, None).unwrap();
 
     let dir = String::from_utf8(dir).unwrap();
@@ -1569,7 +1615,7 @@ fn testVendorPathsAreTrackedByTheInstalledJsonFile() {
     container.set_class_registry(Arc::new(registry));
 
     for round in [1, 2] {
-        container.set_resources(symfony_dependency_injection::IdMap::default());
+        container.set_resources(php2rs_rustfony_dependency_injection::IdMap::default());
 
         let class = container
             .get_reflection_class(Some(PSR_CONTAINER), true)
@@ -1626,12 +1672,12 @@ fn testExtensionConfig() {
     let configs = container.get_extension_config("foo");
     assert_eq!(configs, [] as [Value; 0]);
 
-    let first = php_value::php_array!["foo" => "bar"];
+    let first = php2rs_compatibility_tools::value::php_array!["foo" => "bar"];
     container.prepend_extension_config("foo", first.clone());
     let configs = container.get_extension_config("foo");
     assert_eq!(vec![Value::from(first.clone())], configs);
 
-    let second = php_value::php_array!["ding" => "dong"];
+    let second = php2rs_compatibility_tools::value::php_array!["ding" => "dong"];
     container.prepend_extension_config("foo", second.clone());
     let configs = container.get_extension_config("foo");
     assert_eq!(vec![Value::from(second), Value::from(first)], configs);
@@ -1803,15 +1849,15 @@ fn testFindTags() {
 #[test]
 fn merge_without_compiling() {
     let mut container = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["bar" => "foo"]).unwrap(),
     );
     container.set_resource_tracking(false);
     let config = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["foo" => "bar"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["foo" => "bar"]).unwrap(),
     );
     container.merge(&config).unwrap();
     assert_eq!(
-        &php_value::php_array!["bar" => "foo", "foo" => "bar"],
+        &php2rs_compatibility_tools::value::php_array!["bar" => "foo", "foo" => "bar"],
         container.get_parameter_bag().all()
     );
 
@@ -2059,7 +2105,7 @@ fn testCompileWithResolveMissingEnv() {
 /// `str_rot13($getEnv($name))`.
 struct Rot13;
 
-impl symfony_dependency_injection::EnvProcessor for Rot13 {
+impl php2rs_rustfony_dependency_injection::EnvProcessor for Rot13 {
     fn get_env(
         &self,
         _prefix: &str,
@@ -2076,7 +2122,9 @@ impl symfony_dependency_injection::EnvProcessor for Rot13 {
                 _ => b,
             })
             .collect();
-        Ok(Value::String(php_value::PhpString::from(rotated)))
+        Ok(Value::String(
+            php2rs_compatibility_tools::value::PhpString::from(rotated),
+        ))
     }
 
     fn get_provided_types() -> Vec<(String, String)> {
@@ -2088,12 +2136,12 @@ impl symfony_dependency_injection::EnvProcessor for Rot13 {
 /// the processors through it (PHP's `$this`).
 #[test]
 fn testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders() {
-    use symfony_dependency_injection::EnvProcessorObject;
-    use symfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
+    use php2rs_rustfony_dependency_injection::EnvProcessorObject;
+    use php2rs_rustfony_dependency_injection::env_var_classes::ENV_VAR_PROCESSOR_INTERFACE;
 
     let rot13_class = tests_class("Rot13EnvVarProcessor");
     let mut registry = ClassRegistry::new();
-    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    php2rs_rustfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry.add_class(ClassMetadata::interface(ENV_VAR_PROCESSOR_INTERFACE));
     let class = rot13_class.clone();
     registry.add_class(
@@ -2103,7 +2151,9 @@ fn testEnvVarProcessorsRegisteredAfterResolvingEnvPlaceholders() {
                 MethodMetadata::public("getProvidedTypes")
                     .with_static(true)
                     .with_return_type("array")
-                    .with_returns(Value::Array(php_value::php_array!["rot13" => "string"])),
+                    .with_returns(Value::Array(
+                        php2rs_compatibility_tools::value::php_array!["rot13" => "string"],
+                    )),
             )
             .with_constructor(move |_| {
                 Ok(EnvProcessorObject::value(class.as_str(), Arc::new(Rot13)))
@@ -2571,7 +2621,7 @@ fn runtime_exception(message: &str) -> Error {
 }
 
 fn object_of(value: &Value) -> &ServiceObject {
-    symfony_dependency_injection::object::downcast::<ServiceObject>(value).unwrap()
+    php2rs_rustfony_dependency_injection::object::downcast::<ServiceObject>(value).unwrap()
 }
 
 fn property(value: &Value, name: &str) -> Value {
@@ -2946,7 +2996,7 @@ fn testCreateService() {
 fn testCreateProxyWithRealServiceInstantiator() {
     let (mut builder, _) = creating_builder();
     builder.set_proxy_instantiator(Arc::new(
-        symfony_dependency_injection::lazy_proxy::RealServiceInstantiator,
+        php2rs_rustfony_dependency_injection::lazy_proxy::RealServiceInstantiator,
     ));
 
     builder
@@ -2974,7 +3024,7 @@ fn shared_builder(builder: ContainerBuilder) -> Arc<std::sync::Mutex<ContainerBu
 
 #[test]
 fn testCreateServiceWithIteratorArgument() {
-    use symfony_dependency_injection::object::downcast;
+    use php2rs_rustfony_dependency_injection::object::downcast;
 
     let mut registry = ClassRegistry::new();
     registry.add_class(
@@ -3030,7 +3080,7 @@ fn testCreateServiceWithIteratorArgument() {
 
 #[test]
 fn testServiceLocator() {
-    use symfony_dependency_injection::service_locator::register_classes;
+    use php2rs_rustfony_dependency_injection::service_locator::register_classes;
 
     let mut registry = ClassRegistry::new();
     register_classes(&mut registry);
@@ -3073,7 +3123,8 @@ fn testServiceLocator() {
     let container = shared_builder(container);
 
     let foo = get(&mut container.lock().unwrap(), "foo_service");
-    let locator = symfony_dependency_injection::object::downcast::<ServiceLocator>(&foo).unwrap();
+    let locator =
+        php2rs_rustfony_dependency_injection::object::downcast::<ServiceLocator>(&foo).unwrap();
     let bar = get(&mut container.lock().unwrap(), "bar_service");
     assert!(bar.identical(&locator.get("bar").unwrap()));
 }
@@ -3732,7 +3783,7 @@ fn proxy_and_inheritance_classes() -> Arc<ClassRegistry> {
     let mut lazy = ParameterMetadata::new("application", Some(&application));
     lazy.attributes.push(AttributeMetadata {
         class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
-        arguments: php_value::php_array!["lazy" => true],
+        arguments: php2rs_compatibility_tools::value::php_array!["lazy" => true],
     });
     let foo_class = foo.clone();
     registry.add_class(
@@ -3760,8 +3811,8 @@ fn proxy_and_inheritance_classes() -> Arc<ClassRegistry> {
 
 #[test]
 fn testProxyAndInheritance() {
-    use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
-    use symfony_dependency_injection::loader::{PhpFileLoader, shared};
+    use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
+    use php2rs_rustfony_dependency_injection::loader::{PhpFileLoader, shared};
 
     const NS: &str =
         "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\ProxyAndInheritance\\";
@@ -3826,7 +3877,7 @@ fn testProxyAndInheritance() {
 
 #[test]
 fn testLazyClosure() {
-    use symfony_dependency_injection::closure::Closure;
+    use php2rs_rustfony_dependency_injection::closure::Closure;
 
     let builder = lazy_closure_builder("closure", "Closure", true);
 
@@ -3871,10 +3922,15 @@ fn testCreateLazyProxy() {
         "The same proxy is retrieved on multiple subsequent calls"
     );
     assert!(instance_of(&foo1, "Bar\\FooClass"));
-    assert!(symfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1));
-    let real = symfony_dependency_injection::service_object::initialize_lazy_object(&foo1).unwrap();
+    assert!(
+        php2rs_rustfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1)
+    );
+    let real = php2rs_rustfony_dependency_injection::service_object::initialize_lazy_object(&foo1)
+        .unwrap();
     assert!(instance_of(&real, "Bar\\FooClass"));
-    assert!(!symfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1));
+    assert!(
+        !php2rs_rustfony_dependency_injection::service_object::is_uninitialized_lazy_object(&foo1)
+    );
     assert!(!real.identical(&foo1), "The real instance is not the proxy");
     assert!(
         foo1.identical(&get(&mut builder.lock().unwrap(), "foo1")),
@@ -4406,50 +4462,60 @@ fn parameter_names(container: &ContainerBuilder) -> Value {
 #[test]
 fn testMerge() {
     let mut container = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["bar" => "foo"]).unwrap(),
     );
     container.set_resource_tracking(false);
     let config = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["foo" => "bar"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["foo" => "bar"]).unwrap(),
     );
     container.merge(&config).unwrap();
     assert!(
         phpunit_equals(
-            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "bar"]),
+            &Value::Array(
+                php2rs_compatibility_tools::value::php_array!["bar" => "foo", "foo" => "bar"]
+            ),
             &parameter_names(&container)
         ),
         "->merge() merges current parameters with the loaded ones"
     );
 
     let mut container = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["bar" => "foo"]).unwrap(),
     );
     container.set_resource_tracking(false);
     let config = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["foo" => "%bar%"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["foo" => "%bar%"])
+            .unwrap(),
     );
     container.merge(&config).unwrap();
     support::compile(&mut container, false).unwrap();
     assert!(
         phpunit_equals(
-            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "foo"]),
+            &Value::Array(
+                php2rs_compatibility_tools::value::php_array!["bar" => "foo", "foo" => "foo"]
+            ),
             &parameter_names(&container)
         ),
         "->merge() evaluates the values of the parameters towards already defined ones"
     );
 
     let mut container = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["bar" => "foo"]).unwrap(),
+        ParameterBag::new(&php2rs_compatibility_tools::value::php_array!["bar" => "foo"]).unwrap(),
     );
     container.set_resource_tracking(false);
     let config = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["foo" => "%bar%", "baz" => "%foo%"]).unwrap(),
+        ParameterBag::new(
+            &php2rs_compatibility_tools::value::php_array!["foo" => "%bar%", "baz" => "%foo%"],
+        )
+        .unwrap(),
     );
     container.merge(&config).unwrap();
     support::compile(&mut container, false).unwrap();
     assert!(
         phpunit_equals(
-            &Value::Array(php_value::php_array!["bar" => "foo", "foo" => "foo", "baz" => "foo"]),
+            &Value::Array(
+                php2rs_compatibility_tools::value::php_array!["bar" => "foo", "foo" => "foo", "baz" => "foo"]
+            ),
             &parameter_names(&container)
         ),
         "->merge() evaluates the values of the parameters towards already defined ones"
@@ -4566,7 +4632,10 @@ fn testCaseSensitivity() {
 #[test]
 fn testParameterWithMixedCase() {
     let mut container = ContainerBuilder::with_parameter_bag(
-        ParameterBag::new(&php_value::php_array!["foo" => "bar", "FOO" => "BAR"]).unwrap(),
+        ParameterBag::new(
+            &php2rs_compatibility_tools::value::php_array!["foo" => "bar", "FOO" => "BAR"],
+        )
+        .unwrap(),
     );
     container.set_class_registry(create_fixtures(&Arc::new(Statics::default())));
     container
@@ -4642,7 +4711,7 @@ fn testDirectlyAccessingDeprecatedPublicService() {
         .set_public(true)
         .add_tag(
             "container.private",
-            php_value::php_array!["package" => "foo/bar", "version" => "3.8"],
+            php2rs_compatibility_tools::value::php_array!["package" => "foo/bar", "version" => "3.8"],
         );
 
     support::compile(&mut container, false).unwrap();
@@ -4664,7 +4733,7 @@ fn testReferencingDeprecatedPublicService() {
         .set_public(true)
         .add_tag(
             "container.private",
-            php_value::php_array!["package" => "foo/bar", "version" => "3.8"],
+            php2rs_compatibility_tools::value::php_array!["package" => "foo/bar", "version" => "3.8"],
         );
     container
         .register(&tests_class("B"), None)
@@ -4712,7 +4781,10 @@ fn testAutoAliasing() {
 
     let definition = Definition::with_class(&tests_class("X"));
     definition.set_public(true);
-    definition.add_tag("auto_alias", php_value::php_array!["format" => "%foo%"]);
+    definition.add_tag(
+        "auto_alias",
+        php2rs_compatibility_tools::value::php_array!["format" => "%foo%"],
+    );
     container
         .set_definition(&tests_class("X"), definition)
         .unwrap();
@@ -4726,9 +4798,13 @@ fn testAutoAliasing() {
 }
 
 fn shared_get(container: &std::sync::Mutex<ContainerBuilder>, id: &str) -> Value {
-    symfony_dependency_injection::ContainerInterface::get(container, id, InvalidBehavior::Exception)
-        .unwrap()
-        .unwrap()
+    php2rs_rustfony_dependency_injection::ContainerInterface::get(
+        container,
+        id,
+        InvalidBehavior::Exception,
+    )
+    .unwrap()
+    .unwrap()
 }
 
 fn locator_get(locator: &Value, id: &str) -> Result<Value> {
@@ -4894,7 +4970,7 @@ fn testUninitializedSyntheticReference() {
 /// `Fixtures/containers/container_service_locator_argument.php`.
 fn container_service_locator_argument() -> ContainerBuilder {
     let mut registry = ClassRegistry::new();
-    symfony_dependency_injection::service_locator::register_classes(&mut registry);
+    php2rs_rustfony_dependency_injection::service_locator::register_classes(&mut registry);
     let mut container = ContainerBuilder::new();
     container.set_class_registry(Arc::new(registry));
     container
@@ -4977,8 +5053,12 @@ fn testServiceLocatorArgument() {
     assert_eq!(Value::Null, locator_get(&locator, "foo5").unwrap());
 
     let foo5 = std_class();
-    symfony_dependency_injection::ContainerInterface::set(&*container, "foo5", Some(foo5.clone()))
-        .unwrap();
+    php2rs_rustfony_dependency_injection::ContainerInterface::set(
+        &*container,
+        "foo5",
+        Some(foo5.clone()),
+    )
+    .unwrap();
     assert!(foo5.identical(&locator_get(&locator, "foo5").unwrap()));
 }
 
@@ -5116,7 +5196,7 @@ fn testWither() {
 
 #[test]
 fn testLazyWither() {
-    use symfony_dependency_injection::service_object::{
+    use php2rs_rustfony_dependency_injection::service_object::{
         call_method, initialize_lazy_object, is_uninitialized_lazy_object,
     };
     const WITHER: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\Wither";
@@ -5228,8 +5308,8 @@ fn env_consumer(
 
 /// `(string) $value` of an `EnvClosure`.
 fn env_closure_string(value: &Value) -> String {
-    let closure = symfony_dependency_injection::object::downcast::<
-        symfony_dependency_injection::argument::EnvClosure,
+    let closure = php2rs_rustfony_dependency_injection::object::downcast::<
+        php2rs_rustfony_dependency_injection::argument::EnvClosure,
     >(value)
     .unwrap();
     closure.to_string().unwrap().to_string_lossy().into_owned()
@@ -5238,7 +5318,7 @@ fn env_closure_string(value: &Value) -> String {
 fn is_env_closure(value: &Value) -> bool {
     instance_of(
         value,
-        symfony_dependency_injection::argument::EnvClosure::CLASS,
+        php2rs_rustfony_dependency_injection::argument::EnvClosure::CLASS,
     )
 }
 
@@ -5253,31 +5333,31 @@ fn testEnvClosureAutowire() {
             (
                 "getFoo",
                 "Closure",
-                php_value::php_array!["env" => "FOO"],
+                php2rs_compatibility_tools::value::php_array!["env" => "FOO"],
                 None,
             ),
             (
                 "getFooStringable",
                 "Stringable",
-                php_value::php_array!["env" => "FOO"],
+                php2rs_compatibility_tools::value::php_array!["env" => "FOO"],
                 None,
             ),
             (
                 "getMissingWithDefault",
                 "string|Stringable",
-                php_value::php_array!["env" => "MISSING"],
+                php2rs_compatibility_tools::value::php_array!["env" => "MISSING"],
                 Some(Value::from("fallback")),
             ),
             (
                 "getDsn",
                 "?Stringable",
-                php_value::php_array!["redis://%env(HOST)%:%env(PORT)%"],
+                php2rs_compatibility_tools::value::php_array!["redis://%env(HOST)%:%env(PORT)%"],
                 Some(Value::Null),
             ),
             (
                 "getDsnFromParam",
                 "?Stringable",
-                php_value::php_array!["%dsn_template%"],
+                php2rs_compatibility_tools::value::php_array!["%dsn_template%"],
                 Some(Value::Null),
             ),
         ],
@@ -5309,7 +5389,7 @@ fn testEnvClosureAutowire() {
         .unwrap()
         .unwrap();
     let property = |name: &str| {
-        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+        php2rs_rustfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
             .unwrap()
             .property(name)
             .unwrap_or_default()
@@ -5351,19 +5431,21 @@ fn testEnvClosureAutowireRefreshesAcrossEnvCacheReset() {
             (
                 "host",
                 "Closure",
-                php_value::php_array!["env" => "SYMFONY_TEST_HOST"],
+                php2rs_compatibility_tools::value::php_array!["env" => "SYMFONY_TEST_HOST"],
                 None,
             ),
             (
                 "dsn",
                 "?Stringable",
-                php_value::php_array!["redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%"],
+                php2rs_compatibility_tools::value::php_array![
+                    "redis://%env(SYMFONY_TEST_HOST)%:%env(SYMFONY_TEST_PORT)%"
+                ],
                 Some(Value::Null),
             ),
             (
                 "dsnFromParam",
                 "?Stringable",
-                php_value::php_array!["%dsn_template%"],
+                php2rs_compatibility_tools::value::php_array!["%dsn_template%"],
                 Some(Value::Null),
             ),
         ],
@@ -5399,7 +5481,7 @@ fn testEnvClosureAutowireRefreshesAcrossEnvCacheReset() {
         .unwrap()
         .unwrap();
     let property = |name: &str| {
-        symfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+        php2rs_rustfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
             .unwrap()
             .property(name)
             .unwrap_or_default()

@@ -8,10 +8,10 @@ Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_notifier::channel::{Kind, MessageChannel};
-use symfony_notifier::notifier::Channels;
-use symfony_notifier::transport::NullTransport;
-use symfony_notifier::{Notification, Notifier, NotifierInterface};
+use php2rs_rustfony_notifier::channel::{Kind, MessageChannel};
+use php2rs_rustfony_notifier::notifier::Channels;
+use php2rs_rustfony_notifier::transport::NullTransport;
+use php2rs_rustfony_notifier::{Notification, Notifier, NotifierInterface};
 
 let chat = MessageChannel::new(Kind::Chat, Some(Arc::new(NullTransport::new(None))), None).unwrap();
 let notifier = Notifier::new(Channels::Map(vec![("chat".to_owned(), Arc::new(chat))]), None);

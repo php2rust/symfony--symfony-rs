@@ -9,14 +9,14 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::attribute::{Route as RouteAttribute, RouteArguments, RoutePath};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::loader::attribute_class_loader::AttributeConstructor;
+use php2rs_rustfony_routing::loader::{AttributeClassLoader, AttributeClassLoaderSubclass};
+use php2rs_rustfony_routing::route::Route;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::recorded_classes;
-use symfony_routing::attribute::{Route as RouteAttribute, RouteArguments, RoutePath};
-use symfony_routing::exception::Error;
-use symfony_routing::loader::attribute_class_loader::AttributeConstructor;
-use symfony_routing::loader::{AttributeClassLoader, AttributeClassLoaderSubclass};
-use symfony_routing::route::Route;
 
 /// `Symfony\Component\Routing\Tests\Fixtures\AttributeFixtures\`.
 pub const FIXTURES: &str = "Symfony\\Component\\Routing\\Tests\\Fixtures\\AttributeFixtures\\";
@@ -46,8 +46,10 @@ pub fn classes() -> Arc<ClassRegistry> {
 fn extended_route(arguments: &PhpArray) -> Result<RouteAttribute, Error> {
     let get = |position: i64, name: &str| {
         arguments
-            .get(&php_value::array::Key::Int(position))
-            .or_else(|| arguments.get(&php_value::array::Key::from(name)))
+            .get(&php2rs_compatibility_tools::value::array::Key::Int(
+                position,
+            ))
+            .or_else(|| arguments.get(&php2rs_compatibility_tools::value::array::Key::from(name)))
             .cloned()
     };
     let path = match get(0, "path") {

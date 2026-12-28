@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/ClientSecretPost.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_security_core::Error;
 
 use super::{ClientAuthenticationInterface, check_secret};

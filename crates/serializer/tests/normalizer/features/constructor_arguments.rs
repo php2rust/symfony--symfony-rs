@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/ConstructorArgumentsTestTrait.php
 
-use php_value::{Value, php_array};
-use symfony_serializer::Component;
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::abstract_normalizer::ErrorCollector;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::Component;
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::ErrorCollector;
 
 use super::class;
 use crate::declared::{self, assert_equals};

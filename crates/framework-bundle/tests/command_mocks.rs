@@ -5,7 +5,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_framework_bundle::console::Application;
 use symfony_console::command::command::Command;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
@@ -13,7 +14,6 @@ use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface as BaseKernel};
 use symfony_dependency_injection::{Error, Result as DiResult};
-use symfony_framework_bundle::console::Application;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;

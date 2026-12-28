@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_microsoft_graph_mailer::{SharedTokenManager, TokenManagerInterface};
 use symfony_mailer::exception::Result;
-use symfony_microsoft_graph_mailer::{SharedTokenManager, TokenManagerInterface};
 
 /// `class TokenManagerMock extends TokenManager`: always the same token.
 #[derive(Debug)]

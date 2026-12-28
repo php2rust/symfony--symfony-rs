@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/Passport/Badge/AuthenticationMethodBadgeTest.php
 
-use symfony_security_core::authentication::authentication_method::{ONE_TIME_PASSWORD, PASSWORD};
-use symfony_security_http::authenticator::passport::badge::{
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
     AuthenticationMethodBadge, BadgeInterface,
 };
+use symfony_security_core::authentication::authentication_method::{ONE_TIME_PASSWORD, PASSWORD};
 
 #[test]
 fn testItListsEachMethodOnce() {

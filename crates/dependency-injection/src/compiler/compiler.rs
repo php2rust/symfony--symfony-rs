@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/Compiler.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::compiler_pass_interface::Pass;
 use super::pass_config::{PassConfig, PassType};
@@ -58,8 +58,10 @@ impl Compiler {
     /// `log($pass, $message)`; `pass_class` is `$pass::class`.
     pub fn log(&mut self, pass_class: &str, message: &str) {
         let message = if message.contains('\n') {
-            String::from_utf8_lossy(php_value::string::trim(message.as_bytes()))
-                .replace('\n', &format!("\n{pass_class}: "))
+            String::from_utf8_lossy(php2rs_compatibility_tools::value::string::trim(
+                message.as_bytes(),
+            ))
+            .replace('\n', &format!("\n{pass_class}: "))
         } else {
             message.to_string()
         };

@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/LazyProxyArgumentTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::LazyProxyArgument;
-use symfony_dependency_injection::{ErrorKind, Reference};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::LazyProxyArgument;
+use php2rs_rustfony_dependency_injection::{ErrorKind, Reference};
 
 fn none() -> Value {
     Value::from(PhpArray::new())

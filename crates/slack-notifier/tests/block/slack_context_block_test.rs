@@ -1,7 +1,7 @@
 //! Upstream: symfony/slack-notifier Tests/Block/SlackContextBlockTest.php
 
+use php2rs_rustfony_slack_notifier::block::{SlackBlockInterface, SlackContextBlock};
 use symfony_notifier::test::assert_same_array;
-use symfony_slack_notifier::block::{SlackBlockInterface, SlackContextBlock};
 
 use super::{arr, assert_php_logic_exception};
 

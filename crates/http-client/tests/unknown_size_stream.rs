@@ -7,8 +7,8 @@
 use std::sync::Arc;
 
 use nyholm_psr7::Stream;
-use php_value::stream::Resource;
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 
 /// `Tests\Fixtures\UnknownSizeStream`: a stream whose size is unknown,

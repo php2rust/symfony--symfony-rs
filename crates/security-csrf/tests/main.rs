@@ -7,10 +7,10 @@
 
 /// A PHP array literal: `arr!["k" => v, ...]`.
 macro_rules! arr {
-    () => { php_value::PhpArray::new() };
+    () => { php2rs_compatibility_tools::value::PhpArray::new() };
     ($($k:expr => $v:expr),+ $(,)?) => {{
-        let mut array = php_value::PhpArray::new();
-        $(array.insert(php_value::Key::from($k), php_value::Value::from($v));)+
+        let mut array = php2rs_compatibility_tools::value::PhpArray::new();
+        $(array.insert(php2rs_compatibility_tools::value::Key::from($k), php2rs_compatibility_tools::value::Value::from($v));)+
         array
     }};
 }

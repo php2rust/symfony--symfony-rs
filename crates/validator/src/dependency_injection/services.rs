@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass};
 
@@ -32,15 +32,18 @@ pub struct ConstraintValidatorObject {
 
 impl ConstraintValidatorObject {
     /// The validator `validator` of class `class`, as a value.
-    pub fn value(class: impl Into<String>, validator: ConstraintValidatorRef) -> php_value::Value {
-        php_value::Value::Object(Arc::new(Self {
+    pub fn value(
+        class: impl Into<String>,
+        validator: ConstraintValidatorRef,
+    ) -> php2rs_compatibility_tools::value::Value {
+        php2rs_compatibility_tools::value::Value::Object(Arc::new(Self {
             class: class.into(),
             validator,
         }))
     }
 
     /// The validator a value holds ([`Self::value`]).
-    pub fn of(value: &php_value::Value) -> Option<ConstraintValidatorRef> {
+    pub fn of(value: &php2rs_compatibility_tools::value::Value) -> Option<ConstraintValidatorRef> {
         let object = value.as_object()?.downcast_ref::<Self>()?;
         Some(Arc::clone(&object.validator))
     }

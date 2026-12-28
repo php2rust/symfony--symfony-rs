@@ -10,13 +10,13 @@ use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
-use symfony_event_dispatcher::debug::{ListenerInfo, Options, TraceableEventDispatcher};
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::debug::{ListenerInfo, Options, TraceableEventDispatcher};
+use php2rs_rustfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
     EventObject, EventSubscriber, Listener, ListenerIntrospectionInterface, ScopedEventDispatcher,
     Subscription, Throwable, UndefinedMethod,
 };
+use psr_log::{ContextValue, LogLevel, LoggerInterface, context};
 use symfony_stopwatch::Stopwatch;
 
 type Traceable = TraceableEventDispatcher<Arc<EventDispatcher>>;
@@ -186,7 +186,7 @@ fn testAddRemoveSubscriber() -> TestResult {
     tdispatcher.add_subscriber(subscriber.clone())?;
     let listeners = dispatcher.get_listeners("foo");
     assert_eq!(1, listeners.len());
-    let object: symfony_event_dispatcher::Object = subscriber.clone();
+    let object: php2rs_rustfony_event_dispatcher::Object = subscriber.clone();
     assert_eq!(Listener::Method(object, "call"), listeners[0]);
 
     tdispatcher.remove_subscriber(&subscriber)?;
@@ -232,7 +232,7 @@ fn testGetNotCalledClosureListeners() -> TestResult {
     tdispatcher.add_listener(
         "foo",
         Listener::lazy(
-            move || -> symfony_event_dispatcher::Object {
+            move || -> php2rs_rustfony_event_dispatcher::Object {
                 count.fetch_add(1, SeqCst);
                 Arc::new(TestSubscriber)
             },

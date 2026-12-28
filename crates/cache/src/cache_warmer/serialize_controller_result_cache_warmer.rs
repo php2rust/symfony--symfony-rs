@@ -12,9 +12,9 @@
 
 use std::sync::Arc;
 
-use php_value::url::rawurlencode;
-use php_value::value::Thrown;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use symfony_dependency_injection::bundle_support::attribute_argument;
 use symfony_dependency_injection::class_metadata::{

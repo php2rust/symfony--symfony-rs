@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/html-sanitizer Tests/HtmlSanitizerAllTest.php
 
+use php2rs_rustfony_html_sanitizer::{HtmlSanitizer, HtmlSanitizerAction, HtmlSanitizerConfig};
 use rstest::{fixture, rstest};
-use symfony_html_sanitizer::{HtmlSanitizer, HtmlSanitizerAction, HtmlSanitizerConfig};
 
 /// `createSanitizer()`.
 #[fixture]

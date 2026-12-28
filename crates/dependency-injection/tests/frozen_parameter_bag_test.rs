@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/FrozenParameterBagTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::ParameterBag;
-use symfony_dependency_injection::parameter_bag::ParameterDeprecation;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::ParameterBag;
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterDeprecation;
 use symfony_deprecation_contracts::collect;
 
 #[test]

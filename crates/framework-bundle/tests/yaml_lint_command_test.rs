@@ -9,14 +9,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::yaml_lint_command::YamlLintCommand;
+use php2rs_rustfony_framework_bundle::command::yaml_lint_schema_resolver::YamlLintSchemaResolver;
 use rstest::{fixture, rstest};
 use symfony_console::application::Application as BaseApplication;
 use symfony_console::command::command::Command;
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::yaml_lint_command::YamlLintCommand;
-use symfony_framework_bundle::command::yaml_lint_schema_resolver::YamlLintSchemaResolver;
 use symfony_yaml::schema::FileHeaderSchemaResolver;
 
 use crate::command_mocks::MockKernel;

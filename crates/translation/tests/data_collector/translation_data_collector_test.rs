@@ -5,17 +5,17 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::data_collector::TranslationDataCollector;
+use php2rs_rustfony_translation::data_collector_translator::{
+    DataCollectorTranslator, MESSAGE_DEFINED, MESSAGE_EQUALS_FALLBACK, MESSAGE_MISSING,
+};
+use php2rs_rustfony_translation::{ArrayLoader, Translator};
 use rstest::rstest;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
-use symfony_translation::data_collector::TranslationDataCollector;
-use symfony_translation::data_collector_translator::{
-    DataCollectorTranslator, MESSAGE_DEFINED, MESSAGE_EQUALS_FALLBACK, MESSAGE_MISSING,
-};
-use symfony_translation::{ArrayLoader, Translator};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_var_dumper::Data;
 

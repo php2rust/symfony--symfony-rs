@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
-use symfony_http_kernel::data_collector::LateDataCollectorInterface as _;
-use symfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
-use symfony_key_management::debug::TraceableEnvelopeEncrypter;
-use symfony_key_management::exception::DECRYPTION_FAILED;
-use symfony_key_management::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_key_management::data_collector::{KeyManagementDataCollector, Layer};
+use php2rs_rustfony_key_management::debug::TraceableEnvelopeEncrypter;
+use php2rs_rustfony_key_management::exception::DECRYPTION_FAILED;
+use php2rs_rustfony_key_management::{
     Envelope, EnvelopeCrypter, EnvelopeDecrypterInterface as _, EnvelopeEncrypter,
     EnvelopeEncrypterInterface as _, StoredEnvelopeEncrypter,
 };
+use symfony_http_kernel::data_collector::LateDataCollectorInterface as _;
 
 use super::assert_not_collected;
 use crate::fixtures::{default_store, in_memory};

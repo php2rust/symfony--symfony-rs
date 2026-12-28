@@ -1,9 +1,9 @@
 //! Upstream: symfony/tui Tests/Style/BorderPatternTest.php
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::style::border_pattern::{self, BorderPattern};
+use php2rs_rustfony_tui::style::{Color, Style};
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::style::border_pattern::{self, BorderPattern};
-use symfony_tui::style::{Color, Style};
 
 use crate::support::{assert_contains, assert_not_contains};
 

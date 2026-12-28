@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 #[cfg(feature = "rate-limiter")]
@@ -217,7 +217,9 @@ impl Transport {
                         break;
                     }
                 }
-                let query = php_value::vars::parse_str(dsn.get(offset + 1..).unwrap_or_default());
+                let query = php2rs_compatibility_tools::value::vars::parse_str(
+                    dsn.get(offset + 1..).unwrap_or_default(),
+                );
                 let period = query
                     .get(&Key::from("retry_period"))
                     .cloned()
@@ -228,7 +230,11 @@ impl Transport {
                     let length = period
                         .to_php_string()
                         .map_or("Array".len(), |text| text.len());
-                    let transport = Self::group(kind, args, Some(php_value::ops::to_int(&period)))?;
+                    let transport = Self::group(
+                        kind,
+                        args,
+                        Some(php2rs_compatibility_tools::value::ops::to_int(&period)),
+                    )?;
                     (transport, offset + "retry_period=".len() + length + 1)
                 } else {
                     (Self::group(kind, args, None)?, offset)

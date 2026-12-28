@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset_mapper::command::CompressAssetsCommand;
-use symfony_asset_mapper::compressor::CompressorInterface;
+use php2rs_rustfony_asset_mapper::command::CompressAssetsCommand;
+use php2rs_rustfony_asset_mapper::compressor::CompressorInterface;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 
@@ -15,7 +15,7 @@ use crate::common::TestResult;
 struct StubCompressor;
 
 impl CompressorInterface for StubCompressor {
-    fn compress(&self, _path: &[u8]) -> symfony_asset_mapper::Result<()> {
+    fn compress(&self, _path: &[u8]) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 }

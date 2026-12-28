@@ -7,17 +7,17 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_json_streamer::mapping::write::AttributePropertyMetadataLoader;
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_streamer::mapping::write::AttributePropertyMetadataLoader;
+use php2rs_rustfony_json_streamer::mapping::{
     Context, GenericTypePropertyMetadataLoader, Metadata, PropertyMetadata, PropertyMetadataLoader,
     PropertyMetadataLoaderInterface, ValueTransformerRef,
 };
-use symfony_json_streamer::php::Closure;
-use symfony_json_streamer::transformer::DateTimeValueObjectTransformer;
-use symfony_json_streamer::write::StreamWriterGenerator;
-use symfony_json_streamer::{Error, Result};
+use php2rs_rustfony_json_streamer::php::Closure;
+use php2rs_rustfony_json_streamer::transformer::DateTimeValueObjectTransformer;
+use php2rs_rustfony_json_streamer::write::StreamWriterGenerator;
+use php2rs_rustfony_json_streamer::{Error, Result};
+use rstest::rstest;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::StringTypeResolver;
 use symfony_type_info::{IsList, Type};
@@ -330,7 +330,9 @@ fn testThrowWhenStreamedNameCannotBeEncoded() {
     let streamed_name = b"invalid\xB1name".to_vec();
     let generator = plain_generator(
         stub(vec![(
-            Key::from(php_value::PhpString::from(streamed_name)),
+            Key::from(php2rs_compatibility_tools::value::PhpString::from(
+                streamed_name,
+            )),
             PropertyMetadata::new(Some("id".to_owned()), Type::int(), Vec::new()),
         )]),
         "invalid_name",
@@ -396,7 +398,9 @@ fn testGenerateRepeatedNullableObjectsOnlyOnce() {
 fn testCallPropertyMetadataLoaderWithProperContext() {
     declare();
     let class = "Symfony\\Component\\JsonStreamer\\Tests\\Write\\StreamWriterGeneratorTest";
-    symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(class));
+    symfony_type_info::class_table::declare_class(
+        php2rs_compatibility_tools::value::reflection::ClassInfo::new(class),
+    );
     let ty = Type::object_of(class);
     let loader = Arc::new(Recording {
         calls: Mutex::new(Vec::new()),
@@ -415,10 +419,12 @@ fn testCallPropertyMetadataLoaderWithProperContext() {
 
 pub(crate) fn callable(parts: &[&str]) -> Closure {
     let value = if let [name] = parts {
-        php_value::Value::string(*name)
+        php2rs_compatibility_tools::value::Value::string(*name)
     } else {
-        php_value::Value::Array(PhpArray::list(
-            parts.iter().map(|p| php_value::Value::string(*p)),
+        php2rs_compatibility_tools::value::Value::Array(PhpArray::list(
+            parts
+                .iter()
+                .map(|p| php2rs_compatibility_tools::value::Value::string(*p)),
         ))
     };
     Closure::from_callable(&value).unwrap()
@@ -428,10 +434,10 @@ pub(crate) fn callable(parts: &[&str]) -> Closure {
 fn testAcceptsClosureFromNamedCallable() {
     declare();
     symfony_php_classes::register_function("strval", |arguments| {
-        Ok(php_value::Value::string(
+        Ok(php2rs_compatibility_tools::value::Value::string(
             arguments
                 .first()
-                .and_then(php_value::Value::to_php_string)
+                .and_then(php2rs_compatibility_tools::value::Value::to_php_string)
                 .unwrap_or_default(),
         ))
     });
@@ -471,10 +477,14 @@ fn testAcceptsClosureFromNamedCallable() {
 #[test]
 fn testRejectsAnonymousClosureValueTransformer() {
     declare();
-    let closure = Closure::from_callable(&php_value::Value::new_object(
+    let closure = Closure::from_callable(&php2rs_compatibility_tools::value::Value::new_object(
         symfony_php_classes::Callback::new(|arguments| {
-            Ok(php_value::Value::Int(
-                php_value::ops::to_int(arguments.first().unwrap_or(&php_value::Value::Null)) + 1,
+            Ok(php2rs_compatibility_tools::value::Value::Int(
+                php2rs_compatibility_tools::value::ops::to_int(
+                    arguments
+                        .first()
+                        .unwrap_or(&php2rs_compatibility_tools::value::Value::Null),
+                ) + 1,
             ))
         }),
     ))
@@ -514,7 +524,7 @@ impl PropertyMetadataLoaderInterface for ExtraLoader {
         _class_name: &str,
         options: &PhpArray,
         _context: &Context,
-    ) -> symfony_json_streamer::Result<Metadata> {
+    ) -> php2rs_rustfony_json_streamer::Result<Metadata> {
         let mut properties = Metadata::default();
         properties.set(
             "id",

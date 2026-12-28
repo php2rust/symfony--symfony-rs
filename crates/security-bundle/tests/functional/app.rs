@@ -19,7 +19,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use md5::{Digest as _, Md5};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_bundle::SecurityBundle;
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{
@@ -39,7 +40,6 @@ use symfony_framework_bundle::test::{
     KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
 };
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
-use symfony_security_bundle::SecurityBundle;
 
 use super::bundles;
 
@@ -366,7 +366,7 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     let run_time_classes = symfony_framework_bundle::run_time_classes();
     registry.adopt_implementations(&run_time_classes);
     symfony_bundle_test::declare_later_classes(&mut registry, &run_time_classes);
-    let security_classes = symfony_security_bundle::run_time_classes();
+    let security_classes = php2rs_rustfony_security_bundle::run_time_classes();
     registry.adopt_implementations(&security_classes);
     symfony_bundle_test::declare_later_classes(&mut registry, &security_classes);
     // web-token/jwt-library is installed; PHP loads its classes only when

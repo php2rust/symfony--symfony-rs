@@ -99,7 +99,7 @@ impl FilesystemCommon {
         let mut input = self.class.as_bytes().to_vec();
         input.extend_from_slice(id);
         let hash = twox_hash::XxHash3_128::oneshot(&input).to_be_bytes();
-        let hash: Vec<u8> = php_value::base64::encode(&hash)
+        let hash: Vec<u8> = php2rs_compatibility_tools::value::base64::encode(&hash)
             .into_bytes()
             .into_iter()
             .map(|c| if c == b'/' { b'-' } else { c })
@@ -142,7 +142,7 @@ impl FilesystemCommon {
                 if !finder::is_dir(&dir) {
                     continue;
                 }
-                let Some(path) = php_value::path::to_path(&dir) else {
+                let Some(path) = php2rs_compatibility_tools::value::path::to_path(&dir) else {
                     continue;
                 };
                 let Ok(entries) = std::fs::read_dir(path) else {
@@ -151,7 +151,9 @@ impl FilesystemCommon {
                 for entry in entries.flatten() {
                     let mut file = dir.clone();
                     file.push(b'/');
-                    file.extend(php_value::path::from_os_string(entry.file_name()));
+                    file.extend(php2rs_compatibility_tools::value::path::from_os_string(
+                        entry.file_name(),
+                    ));
                     files.push(file);
                 }
             }
@@ -191,7 +193,7 @@ impl FilesystemCommon {
         let mut random = [0u8; 6];
         getrandom::fill(&mut random)
             .map_err(|e| Exception::new(Kind::Cache, e.to_string()).thrown())?;
-        Ok(php_value::base64::encode(&random)
+        Ok(php2rs_compatibility_tools::value::base64::encode(&random)
             .into_bytes()
             .into_iter()
             .map(|c| if c == b'/' { b'-' } else { c })
@@ -220,7 +222,7 @@ impl FilesystemCommon {
     ) -> Result<bool, Throwable> {
         let thrown = |message: String| Exception::new(Kind::Cache, message).thrown();
         let open = |tmp: &[u8]| -> Result<std::fs::File, std::io::Error> {
-            let path = php_value::path::to_path(tmp).ok_or_else(|| {
+            let path = php2rs_compatibility_tools::value::path::to_path(tmp).ok_or_else(|| {
                 std::io::Error::new(std::io::ErrorKind::NotFound, "No such file or directory")
             })?;
             std::fs::OpenOptions::new()
@@ -261,7 +263,7 @@ impl FilesystemCommon {
         }
         if let Some(expires_at) = expires_at {
             let time = if expires_at == 0 {
-                php_value::clock::time() + 31_556_952 // 1 year in seconds
+                php2rs_compatibility_tools::value::clock::time() + 31_556_952 // 1 year in seconds
             } else {
                 expires_at
             };

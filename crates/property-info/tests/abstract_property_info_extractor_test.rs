@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/property-info Tests/AbstractPropertyInfoExtractorTest.php
 
-use symfony_property_info::{
+use php2rs_rustfony_property_info::{
     Context, PropertyAccessExtractor, PropertyDescriptionExtractor, PropertyInfoExtractorInterface,
     PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
     PropertyTypeExtractor,

@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{DataCollector, DataCollectorInterface};
@@ -135,7 +135,7 @@ impl MessageDataCollector {
 
     /// `base64Encode($data)`.
     pub fn base64_encode(data: &[u8]) -> String {
-        php_value::base64::encode(data)
+        php2rs_compatibility_tools::value::base64::encode(data)
     }
 }
 
@@ -181,12 +181,12 @@ impl ProfiledCollector for MessageDataCollector {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getevents" => {
                 let stored = match &self.base.data {
                     Value::Array(data) => data
-                        .get(&php_value::Key::from("events"))
+                        .get(&php2rs_compatibility_tools::value::Key::from("events"))
                         .cloned()
                         .unwrap_or_default(),
                     _ => Value::Null,

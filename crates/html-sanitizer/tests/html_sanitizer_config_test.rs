@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use symfony_html_sanitizer::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
-use symfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizerConfig};
+use php2rs_rustfony_html_sanitizer::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
+use php2rs_rustfony_html_sanitizer::{AttributeSanitizer, HtmlSanitizerConfig};
 
 /// `getAllowedElements()` as `[element => [attribute, ...]]`.
 fn allowed(config: &HtmlSanitizerConfig) -> Vec<(String, Vec<String>)> {

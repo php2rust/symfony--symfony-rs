@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/MongoDbTagAwareAdapterTest.php Tests/Adapter/MongoDbAdapterTest.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::TagAwareAdapterInterface;
+use php2rs_rustfony_cache::cache_item::SharedPsrClock;
+use php2rs_rustfony_cache::mongo_db_adapter::{Mongo, Options};
+use php2rs_rustfony_cache::mongo_db_tag_aware_adapter::MongoDbTagAwareAdapter;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
-use symfony_cache::TagAwareAdapterInterface;
-use symfony_cache::cache_item::SharedPsrClock;
-use symfony_cache::mongo_db_adapter::{Mongo, Options};
-use symfony_cache::mongo_db_tag_aware_adapter::MongoDbTagAwareAdapter;
 use symfony_cache_contracts::ItemInterface;
 
 use crate::mongo_db_adapter_test::{self as mongo_cases, MongoCase};

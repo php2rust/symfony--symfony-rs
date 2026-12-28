@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/YamlTest.php
 
-use symfony_validator::constraints::yaml::Yaml;
+use php2rs_rustfony_validator::constraints::yaml::Yaml;
 use symfony_yaml::Flags;
 
 use crate::common::{

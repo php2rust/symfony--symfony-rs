@@ -10,7 +10,7 @@
 
 use std::sync::Mutex;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_var_dumper::caster::reflection_caster::unset_closure_file_info_casters;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;

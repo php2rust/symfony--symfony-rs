@@ -10,8 +10,8 @@ by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_asset::version_strategy::StaticVersionStrategy;
-use symfony_asset::{PackageInterface, PathPackage};
+use php2rs_rustfony_asset::version_strategy::StaticVersionStrategy;
+use php2rs_rustfony_asset::{PackageInterface, PathPackage};
 
 let package = PathPackage::new(b"/static", Arc::new(StaticVersionStrategy::new("v1", None)), None);
 assert_eq!(package.get_url(b"app.css").ok(), Some(b"/static/app.css?v1".to_vec()));
@@ -26,7 +26,7 @@ assert_eq!(package.get_url(b"app.css").ok(), Some(b"/static/app.css?v1".to_vec()
 | `EmptyVersionStrategy`, `StaticVersionStrategy` (a `sprintf()` format, `%s?%s` by default; a leading slash kept) | `VersionStrategy/EmptyVersionStrategy.php`, `VersionStrategy/StaticVersionStrategy.php`, `VersionStrategy/VersionStrategyInterface.php` | EmptyVersionStrategyTest (2), StaticVersionStrategyTest (2) |
 | `JsonManifestVersionStrategy`: a local or remote (HTTP client) manifest read once; strict mode's messages for a missing file, a missing key (with the alternatives, closest first) and a failed request; upstream's messages for bad JSON and a remote manifest without a client | `VersionStrategy/JsonManifestVersionStrategy.php`, `Exception/*.php` | JsonManifestVersionStrategyTest (8, local and `MockHttpClient` manifests) |
 | `NullContext`, `RequestStackContext` (the main request's base path and scheme, or the defaults without a request) | `Context/*.php` | NullContextTest (2), RequestStackContextTest (5) |
-| `AssetBundle` and its `Resources/config/assets.php` (feature `dependency-injection`), with the container constructors of the packages, the version strategies and the contexts | `AssetBundle.php` | AssetBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `AssetBundle` and its `Resources/config/assets.php` (feature `dependency-injection`), with the container constructors of the packages, the version strategies and the contexts | `AssetBundle.php` | AssetBundleTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 Known differences:
 

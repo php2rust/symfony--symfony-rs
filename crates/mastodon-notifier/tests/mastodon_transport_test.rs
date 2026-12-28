@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php2rs_rustfony_mastodon_notifier::{MastodonOptions, MastodonTransport};
 use rstest::rstest;
-use symfony_mastodon_notifier::{MastodonOptions, MastodonTransport};
 use symfony_mime::part::File;
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
@@ -30,7 +30,7 @@ fn create_transport(client: Option<SharedHttpClient>) -> MastodonTransport {
 }
 
 /// `$this->assertArrayHasKey('authorization', $options['normalized_headers'])`.
-fn assert_authorization(options: &php_value::PhpArray) {
+fn assert_authorization(options: &php2rs_compatibility_tools::value::PhpArray) {
     assert!(!get(at(options, "normalized_headers"), "authorization").is_null());
 }
 
@@ -134,7 +134,11 @@ impl FixtureGif {
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fixtures.gif");
-        std::fs::write(&path, php_value::base64::decode(FIXTURE_GIF.as_bytes())).unwrap();
+        std::fs::write(
+            &path,
+            php2rs_compatibility_tools::value::base64::decode(FIXTURE_GIF.as_bytes()),
+        )
+        .unwrap();
         Self(path)
     }
 }

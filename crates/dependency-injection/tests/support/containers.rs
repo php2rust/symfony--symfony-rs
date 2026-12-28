@@ -16,8 +16,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::object::{EnumCase, StdClass, StringableObject};
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::{
     AbstractArgument, EnvClosureArgument, IteratorArgument, ServiceClosureArgument,
     ServiceLocatorArgument,
@@ -67,7 +67,9 @@ pub fn recorded(case: &str) -> Result<Vec<u8>, (String, String)> {
         .unwrap_or_else(|| panic!("no recording {case}"));
     let text = |i: usize| entry[i].as_str().unwrap().to_string();
     if text(0) == "ok" {
-        Ok(php_value::base64::decode(text(1).as_bytes()))
+        Ok(php2rs_compatibility_tools::value::base64::decode(
+            text(1).as_bytes(),
+        ))
     } else {
         Err((text(1), text(2)))
     }

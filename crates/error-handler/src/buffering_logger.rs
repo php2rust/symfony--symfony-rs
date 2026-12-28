@@ -54,7 +54,8 @@ impl Drop for BufferingLogger {
                     message = message.replace(&format!("{{{key}}}"), &text);
                 }
             }
-            let date = php_date::DateTimeImmutable::now().format("Y-m-d\\TH:i:sP");
+            let date =
+                php2rs_compatibility_tools::date::DateTimeImmutable::now().format("Y-m-d\\TH:i:sP");
             crate::engine::error_log(format!("{date} [{level}] {message}").as_bytes(), 0);
         }
     }
@@ -62,7 +63,7 @@ impl Drop for BufferingLogger {
 
 /// `get_debug_type()` of a logged exception.
 fn exception_class(e: &(dyn std::error::Error + Send + Sync + 'static)) -> String {
-    if let Some(thrown) = e.downcast_ref::<php_value::Thrown>() {
+    if let Some(thrown) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
         return thrown.class.clone();
     }
     if e.is::<crate::exception::silenced_error_context::SilencedErrorContext>() {
@@ -73,12 +74,12 @@ fn exception_class(e: &(dyn std::error::Error + Send + Sync + 'static)) -> Strin
 
 /// A context value as `__destruct()` puts it in the message: scalars as
 /// strings, `[object Class]`, or `[type]`.
-fn value_text(value: &php_value::Value) -> String {
-    use php_value::Value;
+fn value_text(value: &php2rs_compatibility_tools::value::Value) -> String {
+    use php2rs_compatibility_tools::value::Value;
     match value {
         Value::Null | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
             String::from_utf8_lossy(
-                php_value::ops::to_string(value)
+                php2rs_compatibility_tools::value::ops::to_string(value)
                     .unwrap_or_default()
                     .as_bytes(),
             )

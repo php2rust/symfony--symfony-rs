@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php2rust_doctrine_dbal::schema::Schema;
-use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::{
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
     MessengerTransportDoctrineSchemaListener, SchemaConfigurable,
 };
+use php2rust_doctrine_dbal::schema::Schema;
+use rstest::rstest;
 
 use super::{
     ConfiguratorMock, OtherClass, add_table, connection, event, has_sequence, has_table,

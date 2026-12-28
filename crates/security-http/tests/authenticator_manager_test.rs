@@ -5,8 +5,20 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_security_http::authentication::{
+    AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
+    AuthenticatorObject, ExposeSecurityLevel, UserAuthenticatorInterface,
+};
+use php2rs_rustfony_security_http::authenticator::debug::TraceableAuthenticator;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    BadgeRef, CsrfTokenBadge, UserBadge,
+};
+use php2rs_rustfony_security_http::authenticator::passport::credentials::PasswordCredentials;
+use php2rs_rustfony_security_http::event::{AuthenticationTokenCreatedEvent, CheckPassportEvent};
+use php2rs_rustfony_security_http::event_listener::UserCheckerListener;
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 use rstest::{fixture, rstest};
 use symfony_deprecation_contracts::collect;
@@ -23,16 +35,6 @@ use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authentication::{
-    AuthenticatorInterface, AuthenticatorManager, AuthenticatorManagerInterface,
-    AuthenticatorObject, ExposeSecurityLevel, UserAuthenticatorInterface,
-};
-use symfony_security_http::authenticator::debug::TraceableAuthenticator;
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{BadgeRef, CsrfTokenBadge, UserBadge};
-use symfony_security_http::authenticator::passport::credentials::PasswordCredentials;
-use symfony_security_http::event::{AuthenticationTokenCreatedEvent, CheckPassportEvent};
-use symfony_security_http::event_listener::UserCheckerListener;
 
 use crate::common::{RecordingLogger, request};
 
@@ -468,7 +470,7 @@ fn testRequiredBadgeMissing(setup: Setup) {
         vec![AuthenticatorObject::value(&dyn_authenticator(
             &authenticator,
         ))],
-        &[symfony_security_http::authenticator::passport::badge::csrf_token_badge::CLASS],
+        &[php2rs_rustfony_security_http::authenticator::passport::badge::csrf_token_badge::CLASS],
         None,
         ExposeSecurityLevel::None,
     );
@@ -506,7 +508,7 @@ fn testAllRequiredBadgesPresent(setup: Setup) {
         vec![AuthenticatorObject::value(&dyn_authenticator(
             &authenticator,
         ))],
-        &[symfony_security_http::authenticator::passport::badge::csrf_token_badge::CLASS],
+        &[php2rs_rustfony_security_http::authenticator::passport::badge::csrf_token_badge::CLASS],
         None,
         ExposeSecurityLevel::None,
     );
@@ -591,7 +593,7 @@ fn testAuthenticateUser(setup: Setup) {
             let badges = passport.get_badges();
             assert_eq!(1, badges.len());
             assert_eq!(
-                symfony_security_http::authenticator::passport::badge::user_badge::CLASS,
+                php2rs_rustfony_security_http::authenticator::passport::badge::user_badge::CLASS,
                 badges[0].0
             );
             assert!(Arc::ptr_eq(&badges[0].1, &expected_badge));

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/UuidToStringTransformer.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{Uuid, uuid};
 

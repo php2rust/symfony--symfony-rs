@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/NumberToLocalizedStringTransformer.php
 
-use php_intl_format::{Number as IntlNumber, NumberFormatter};
-use php_value::Value;
-use php_value::numeric::{Number, numeric_value};
+use php2rs_compatibility_tools::intl_format::{Number as IntlNumber, NumberFormatter};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -45,7 +45,7 @@ impl NumberToLocalizedStringTransformer {
         let locale = self
             .locale
             .clone()
-            .unwrap_or_else(php_intl::Locale::get_default);
+            .unwrap_or_else(php2rs_compatibility_tools::intl::Locale::get_default);
         let mut formatter = NumberFormatter::new(Some(&locale), NumberFormatter::DECIMAL)
             .map_err(php::intl_error)?;
         if let Some(scale) = self.scale {
@@ -181,9 +181,9 @@ pub(crate) fn round_scaled(number: Number, coef: Number, rounding_mode: i32) -> 
     // a float has 15 significant digits, so a shifted number of 1e15 or more has no decimals left to round
     if shifted.abs() >= 1e15 {
         return match (coef, number) {
-            (Number::Int(1), Number::Float(float)) => {
-                Number::Int(php_value::numeric::float_to_int(float))
-            }
+            (Number::Int(1), Number::Float(float)) => Number::Int(
+                php2rs_compatibility_tools::value::numeric::float_to_int(float),
+            ),
             _ => number,
         };
     }
@@ -206,7 +206,9 @@ pub(crate) fn round_scaled(number: Number, coef: Number, rounding_mode: i32) -> 
         _ => php::round_half(shifted, php::PHP_ROUND_HALF_UP),
     };
     match coef {
-        Number::Int(1) => Number::Int(php_value::numeric::float_to_int(rounded)),
+        Number::Int(1) => Number::Int(php2rs_compatibility_tools::value::numeric::float_to_int(
+            rounded,
+        )),
         coef => Number::Float(rounded / coef.as_f64()),
     }
 }

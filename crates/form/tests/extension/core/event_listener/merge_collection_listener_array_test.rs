@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/EventListener/MergeCollectionListenerArrayTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
 
 use super::merge_collection_listener_test_case as base;
 

@@ -3,12 +3,14 @@
 //! Upstream: symfony/validator Tests/Constraints/LessThanOrEqualValidatorTest.php
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::Value;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::comparisons::{LessThanOrEqual, LessThanOrEqualValidator};
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::comparisons::{
+    LessThanOrEqual, LessThanOrEqualValidator,
+};
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case::{
     self as case, Arg, InvalidRow, NULL, Spec,

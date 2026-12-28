@@ -8,7 +8,7 @@
 use std::io::Write as _;
 use std::process::{Command, Output, Stdio};
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 
 use crate::support::random;
 

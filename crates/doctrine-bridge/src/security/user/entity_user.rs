@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::{
     EQUATABLE_INTERFACE, EquatableInterface, LEGACY_PASSWORD_AUTHENTICATED_USER_INTERFACE,
@@ -82,7 +82,7 @@ fn string(value: &Value) -> Option<String> {
         .map(|s| s.to_string_lossy().into_owned())
 }
 
-impl php_value::PhpObject for EntityUser {
+impl php2rs_compatibility_tools::value::PhpObject for EntityUser {
     fn class(&self) -> &str {
         self.0.class()
     }

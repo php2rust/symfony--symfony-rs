@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/FileDumperTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_translation::dumper::{DumperInterface, FileDumper};
-use symfony_translation::{Error, MessageCatalogue};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::dumper::{DumperInterface, FileDumper};
+use php2rs_rustfony_translation::{Error, MessageCatalogue};
 
 use crate::common::{TmpDir, messages};
 

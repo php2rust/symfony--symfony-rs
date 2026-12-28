@@ -7,12 +7,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::RegisterEntryPointPass;
 use symfony_dependency_injection::argument::AbstractArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_security_bundle::dependency_injection::compiler::RegisterEntryPointPass;
 
 const ENTRY_POINT_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\EntryPoint\\AuthenticationEntryPointInterface";

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/serializer Mapping/Loader/AccessorCollisionResolverTrait.php
 
-use php_value::reflection::{ClassInfo, MethodInfo, Type, Visibility};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, Type, Visibility};
 
 use crate::attribute::NAMESPACE;
 use crate::php::{self, attribute};

@@ -2,15 +2,17 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::command::StatsCommand;
+use php2rs_rustfony_messenger::container::ContainerInterface;
+use php2rs_rustfony_messenger::exception::Result;
+use php2rs_rustfony_messenger::transport::TransportInterface;
+use php2rs_rustfony_messenger::transport::receiver::{
+    MessageCountAwareInterface, ReceiverInterface,
+};
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_messenger::Envelope;
-use symfony_messenger::command::StatsCommand;
-use symfony_messenger::container::ContainerInterface;
-use symfony_messenger::exception::Result;
-use symfony_messenger::transport::TransportInterface;
-use symfony_messenger::transport::receiver::{MessageCountAwareInterface, ReceiverInterface};
-use symfony_messenger::transport::sender::SenderInterface;
 
 /// `createStub(MessageCountAwareInterface::class)` answering `count`, or
 /// `createStub(TransportInterface::class)` without one.

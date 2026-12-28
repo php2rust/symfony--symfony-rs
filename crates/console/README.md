@@ -221,4 +221,4 @@ refer to the symfony-rs plan, where this crate came from.
 
 - The truecolor row of `testInlineStyleOptions` runs only when `COLORTERM`
   is `truecolor`, as upstream's does; it is skipped elsewhere.
-- Graphemes, NFC and widths come from `symfony-string`; see its README.
+- Graphemes, NFC and widths come from `php2rs-rustfony-string`; see its README.

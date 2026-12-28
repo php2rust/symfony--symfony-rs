@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_var_exporter::php_file::{Returned, evaluate};
 
 use super::file_loader::{FileLoader, contents, file_loader_interface};

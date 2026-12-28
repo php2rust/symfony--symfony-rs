@@ -7,8 +7,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php2rs_rustfony_cache::{AdapterInterface, CacheItem};
 use psr_cache::{CacheItemPoolInterface, Throwable};
-use symfony_cache::{AdapterInterface, CacheItem};
 
 /// A PHPUnit mock of a pool: `createMock(PrunableAdapter::class)` with
 /// `prune()` giving `prune`, or `createStub(AdapterInterface::class)`

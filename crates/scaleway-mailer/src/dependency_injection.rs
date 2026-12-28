@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_cache::proxy_adapter::ProxyAdapter;
 use symfony_clock::object::clock_of;
@@ -44,7 +44,7 @@ fn construct_parser(arguments: &PhpArray) -> Arc<dyn RequestParserInterface> {
         }
     }
     if let Some(trust_chain) = string_argument(arguments, 3, "trustChain")
-        .and_then(|path| php_value::path::to_path(path.as_bytes()))
+        .and_then(|path| php2rs_compatibility_tools::value::path::to_path(path.as_bytes()))
     {
         parser = parser.with_trust_chain(trust_chain);
     }

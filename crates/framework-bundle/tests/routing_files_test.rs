@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, vectors};
+use php2rs_compatibility_tools::value::{Value, vectors};
+use php2rs_rustfony_framework_bundle::resources::config::embed_files;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_config::file_locator::FileLocator;
-use symfony_framework_bundle::resources::config::embed_files;
 use symfony_routing::loader::PhpFileLoader;
 
 /// `[name, serialize($route)]` of the routes PHP loads from `file`.

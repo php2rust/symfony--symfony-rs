@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/asset-mapper ImportMap/ImportMapEntries.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 
 use super::ImportMapEntry;
 use crate::exception::{Class, Error, Result};

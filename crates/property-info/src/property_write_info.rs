@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/property-info PropertyWriteInfo.php
 
-use php_value::Thrown;
-use php_value::reflection::{Binding, Visibility};
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::reflection::{Binding, Visibility};
 
 /// `PropertyWriteInfo::TYPE_*`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

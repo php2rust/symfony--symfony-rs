@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_filesystem::Filesystem;
 use symfony_finder::fs;
 
@@ -171,7 +171,7 @@ impl MappedAssetFactory {
                 .assets_path_resolver
                 .resolve_public_path(&asset.logical_path));
         }
-        let encoded = php_value::base64::encode(&hex2bin(&digest));
+        let encoded = php2rs_compatibility_tools::value::base64::encode(&hex2bin(&digest));
         let digest: Vec<u8> = encoded
             .bytes()
             .take(PUBLIC_DIGEST_LENGTH)
@@ -198,8 +198,8 @@ impl MappedAssetFactory {
     fn is_vendor(&self, source_path: &[u8]) -> bool {
         let source_path = fs::realpath(source_path).unwrap_or_default();
         let vendor_dir = fs::realpath(&self.vendor_dir).unwrap_or_default();
-        php_value::string::truthy(&source_path)
-            && php_value::string::truthy(&vendor_dir)
+        php2rs_compatibility_tools::value::string::truthy(&source_path)
+            && php2rs_compatibility_tools::value::string::truthy(&vendor_dir)
             && source_path.starts_with(&vendor_dir)
     }
 }

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/json-schema Tests/SchemaTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_json_schema::{Dialect, NullSyntax, Schema};
 use rstest::rstest;
-use symfony_json_schema::{Dialect, NullSyntax, Schema};
 
 use crate::support::{assert_same, at, json, json_with, keys};
 

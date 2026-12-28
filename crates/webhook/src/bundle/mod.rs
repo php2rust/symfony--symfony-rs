@@ -7,7 +7,7 @@
 pub mod services;
 mod webhook_config;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::bundle_support::{BundleFiles, Classes, config, import};

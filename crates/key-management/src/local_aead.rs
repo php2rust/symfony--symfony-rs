@@ -28,7 +28,7 @@ pub(crate) fn seal(
 /// `open($envelope, $dataKey, $aad)`.
 pub(crate) fn open(envelope: &Envelope, data_key: &[u8], aad: &[u8]) -> Result<Vec<u8>> {
     check_key_length(data_key)?;
-    let empty = php_value::PhpString::default();
+    let empty = php2rs_compatibility_tools::value::PhpString::default();
     let fields = match &envelope.reference {
         Some(reference) => [reference, &envelope.salt],
         None => [
@@ -44,7 +44,7 @@ pub(crate) fn open(envelope: &Envelope, data_key: &[u8], aad: &[u8]) -> Result<V
         &bind(
             envelope.format,
             aad,
-            &fields.map(php_value::PhpString::as_bytes),
+            &fields.map(php2rs_compatibility_tools::value::PhpString::as_bytes),
         ),
     )
     .ok_or_else(|| decryption_failed(None))

@@ -9,7 +9,6 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/ReflectionCasterTest.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::types::Type;
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility,
@@ -90,7 +89,9 @@ fn testNullableUnionReturnType() {
 
 #[test]
 fn testNewInInitializer() {
-    let default = Value::Object(new_object(php_value::object::StdClass::default()));
+    let default = Value::Object(new_object(
+        php2rs_compatibility_tools::value::object::StdClass::default(),
+    ));
     let f = closure(
         MethodInfo::new("{closure}").parameter(ParameterInfo::new("a").optional(default)),
         515,

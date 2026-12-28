@@ -116,7 +116,7 @@ impl SMimeSigner {
             &others,
             &input,
             flags,
-            php_value::clock::time(),
+            php2rs_compatibility_tools::value::clock::time(),
         )
         .and_then(|der| pkcs7::smime_write(&der, Some(&input), "signed-data", flags))
         .map_err(|e| failed(Some(&e)))?;

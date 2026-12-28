@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::service_object::call_method;
 
 use crate::address::AddressArg;
@@ -54,7 +54,7 @@ fn optional_text(value: &Value) -> Option<String> {
 
 /// `None` for `null`, else the integer.
 fn optional_int(value: &Value) -> Option<i64> {
-    (!value.is_null()).then(|| php_value::ops::to_int(value))
+    (!value.is_null()).then(|| php2rs_compatibility_tools::value::ops::to_int(value))
 }
 
 fn container_error(error: &Error) -> DiError {
@@ -237,7 +237,7 @@ fn pgp_options(options: &Value) -> PgpOptions {
         cipher_algorithm: string("cipher_algorithm", default.cipher_algorithm),
         digest_algorithm: string("digest_algorithm", default.digest_algorithm),
         timeout: option("timeout").map_or(default.timeout, |timeout| {
-            (!timeout.is_null()).then(|| php_value::ops::to_float(timeout))
+            (!timeout.is_null()).then(|| php2rs_compatibility_tools::value::ops::to_float(timeout))
         }),
         hide_recipients: option("hide_recipients")
             .map_or(default.hide_recipients, Value::is_truthy),

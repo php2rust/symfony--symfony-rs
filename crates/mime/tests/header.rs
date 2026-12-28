@@ -17,6 +17,6 @@ pub fn text(bytes: impl AsRef<[u8]>) -> String {
 }
 
 /// `$header->toString()` as text.
-pub fn to_string(result: symfony_mime::Result<Vec<u8>>) -> String {
+pub fn to_string(result: php2rs_rustfony_mime::Result<Vec<u8>>) -> String {
     text(result.unwrap())
 }

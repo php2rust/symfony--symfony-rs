@@ -6,50 +6,56 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, Once, OnceLock, Weak};
 
-use php_value::object::StdClass;
-use php_value::reflection::{ClassInfo, PropertyStore};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64,
+};
+use php2rs_rustfony_messenger::container::{ContainerInterface, ServiceMap};
+use php2rs_rustfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerRunningEvent,
+};
+use php2rs_rustfony_messenger::event_listener::{
+    AddErrorDetailsStampListener, SendFailedMessageForRetryListener,
+    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
+};
+use php2rs_rustfony_messenger::exception::{
+    DelayedMessageHandlingException, ExceptionClass, HandlerFailedException, MessengerException,
+    Result, Throwable, ValidationFailedException, thrown,
+};
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::message::{
+    DefaultStampsProviderInterface, register_default_stamps_provider,
+};
+use php2rs_rustfony_messenger::middleware::{
+    AddBusNameStampMiddleware, AddDefaultStampsMiddleware, DecodeFailedMessageMiddleware,
+    DispatchAfterCurrentBusMiddleware, FailedMessageProcessingMiddleware, HandleMessageMiddleware,
+    Middleware, SendMessageMiddleware, ValidationMiddleware,
+};
+use php2rs_rustfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_messenger::stamp::{
+    BusNameStamp, DispatchAfterCurrentBusStamp, ErrorDetailsStamp, HandledStamp,
+    HandlerArgumentsStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
+use php2rs_rustfony_messenger::transport::serialization::php_serializer::{
+    addslashes, stripslashes,
+};
+use php2rs_rustfony_messenger::transport::serialization::{
+    PhpSerializer, Serializer, SerializerInterface, SigningSerializer, classes,
+};
+use php2rs_rustfony_messenger::worker::{RunOptions, WorkerOptions};
+use php2rs_rustfony_messenger::{
+    Envelope, MessageBus, MessageBusInterface, RoutableMessageBus, Worker,
+};
 use symfony_clock::{ClockInterface, MockClock};
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
-use symfony_messenger::container::{ContainerInterface, ServiceMap};
-use symfony_messenger::event::{
-    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerRunningEvent,
-};
-use symfony_messenger::event_listener::{
-    AddErrorDetailsStampListener, SendFailedMessageForRetryListener,
-    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
-};
-use symfony_messenger::exception::{
-    DelayedMessageHandlingException, ExceptionClass, HandlerFailedException, MessengerException,
-    Result, Throwable, ValidationFailedException, thrown,
-};
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::message::{
-    DefaultStampsProviderInterface, register_default_stamps_provider,
-};
-use symfony_messenger::middleware::{
-    AddBusNameStampMiddleware, AddDefaultStampsMiddleware, DecodeFailedMessageMiddleware,
-    DispatchAfterCurrentBusMiddleware, FailedMessageProcessingMiddleware, HandleMessageMiddleware,
-    Middleware, SendMessageMiddleware, ValidationMiddleware,
-};
-use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
-use symfony_messenger::stamp::{
-    BusNameStamp, DispatchAfterCurrentBusStamp, ErrorDetailsStamp, HandledStamp,
-    HandlerArgumentsStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
-use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
-use symfony_messenger::transport::serialization::php_serializer::{addslashes, stripslashes};
-use symfony_messenger::transport::serialization::{
-    PhpSerializer, Serializer, SerializerInterface, SigningSerializer, classes,
-};
-use symfony_messenger::worker::{RunOptions, WorkerOptions};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessageBus, Worker};
 use symfony_validator::validator::ValidatorInterface;
 use symfony_validator::{ConstraintViolation, ConstraintViolationList};
 
@@ -1736,7 +1742,7 @@ fn testRetryThroughTransportSkipsTheHandlerWhoseResultCannotBeEncoded() {
     let handler_names: Vec<String> = acknowledged[1]
         .all_of(HandledStamp::CLASS)
         .iter()
-        .filter_map(|stamp| symfony_messenger::stamp::stamp_as::<HandledStamp>(stamp))
+        .filter_map(|stamp| php2rs_rustfony_messenger::stamp::stamp_as::<HandledStamp>(stamp))
         .map(|stamp| stamp.get_handler_name().to_owned())
         .collect();
     assert_eq!(vec!["Closure@a", "Closure@b"], handler_names);

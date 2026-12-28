@@ -2,19 +2,21 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::thrown;
-use symfony_messenger::middleware::{ChainMiddleware, MiddlewareInterface as _, StackMiddleware};
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::thrown;
+use php2rs_rustfony_messenger::middleware::{
+    ChainMiddleware, MiddlewareInterface as _, StackMiddleware,
+};
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, ChainStamp, DelayStamp, DispatchAfterCurrentBusStamp, DispatchOnFailureStamp,
     HandledStamp, HandlerArgumentsStamp, NoAutoAckStamp, ReceivedStamp, SentStamp, Stamp,
     TransportNamesStamp, TrustStamp, stamp, stamp_as,
 };
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use rstest::rstest;
 
 use crate::support::{
     CallbackMiddleware, RecordingBus, SECOND_MESSAGE, dummy_message, enveloped, get_stack_mock,

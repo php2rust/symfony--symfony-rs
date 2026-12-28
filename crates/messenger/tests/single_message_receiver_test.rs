@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::Envelope;
-use symfony_messenger::transport::receiver::{ReceiverInterface, SingleMessageReceiver};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::transport::receiver::{ReceiverInterface, SingleMessageReceiver};
 
 use crate::support::{MockReceiver, same_envelope, std_class};
 

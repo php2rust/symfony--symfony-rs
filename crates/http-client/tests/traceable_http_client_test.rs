@@ -10,11 +10,11 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::stream_get_contents;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use symfony_http_client::response::TraceableResponse;
-use symfony_http_client::response::stream_wrapper::StreamWrapper;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::stream::stream_get_contents;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_client::response::TraceableResponse;
+use php2rs_rustfony_http_client::response::stream_wrapper::StreamWrapper;
+use php2rs_rustfony_http_client::{
     CurlHttpClient, Exception, HttpClientInterface, MockBody, MockHttpClient, MockResponse,
     NativeHttpClient, Response, ResponseFactory, ResponseInterface, ResponseStream, Returned,
     ScopingHttpClient, TraceableHttpClient,

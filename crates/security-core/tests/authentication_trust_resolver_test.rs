@@ -4,18 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_clock::MockClock;
-use symfony_deprecation_contracts::collect;
-use symfony_security_core::authentication::token::remember_me_token::REMEMBER_ME_TOKEN;
-use symfony_security_core::authentication::token::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_security_core::authentication::token::remember_me_token::REMEMBER_ME_TOKEN;
+use php2rs_rustfony_security_core::authentication::token::{
     RememberMeToken, SwitchUserToken, TokenInterface, TokenRef, UsernamePasswordToken,
 };
-use symfony_security_core::authentication::{
+use php2rs_rustfony_security_core::authentication::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface, authentication_method,
 };
-use symfony_security_core::exception::Error;
-use symfony_security_core::user::UserRef;
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::user::UserRef;
+use symfony_clock::MockClock;
+use symfony_deprecation_contracts::collect;
 
 use crate::common::{ConcreteToken, proofs, roles, user, user_token};
 use crate::mocks::CustomTrustResolver;
@@ -252,7 +252,7 @@ fn testRememberMeIsNeverAuthenticatedRecently() {
     let resolver = AuthenticationTrustResolver::default();
 
     let token = get_remember_me_token();
-    let now = php_value::clock::time();
+    let now = php2rs_compatibility_tools::value::clock::time();
     proofs(&token, &[(authentication_method::UNSPECIFIED, now)]);
 
     assert_eq!(

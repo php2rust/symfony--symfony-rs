@@ -37,10 +37,10 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::json::JsonFlags;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::json::JsonFlags;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_filesystem::{Filesystem, php as fsphp};
 use symfony_finder::fs;
 
@@ -552,8 +552,8 @@ fn add_to_digits(digits: &[u8], delta: i64) -> Vec<u8> {
     if let Some(n) = text.parse::<i64>().ok().and_then(|n| n.checked_add(delta)) {
         n.to_string().into_bytes()
     } else {
-        let f = php_value::numeric::string_to_float(digits) + delta as f64;
-        php_value::numeric::float_to_string(f).into_bytes()
+        let f = php2rs_compatibility_tools::value::numeric::string_to_float(digits) + delta as f64;
+        php2rs_compatibility_tools::value::numeric::float_to_string(f).into_bytes()
     }
 }
 
@@ -683,7 +683,9 @@ fn scan_int(data: &[u8], pos: &mut usize, end: u8) -> Option<i64> {
         return None;
     }
     *pos = i + digits + 1;
-    Some(php_value::numeric::string_to_int(&data[start..i + digits]))
+    Some(php2rs_compatibility_tools::value::numeric::string_to_int(
+        &data[start..i + digits],
+    ))
 }
 
 fn scan_len(data: &[u8], pos: &mut usize, end: u8) -> Option<usize> {

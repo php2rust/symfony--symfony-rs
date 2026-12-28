@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/uid Resources/config/uid.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, param, service,

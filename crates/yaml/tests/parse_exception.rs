@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/yaml Tests/ParseExceptionTest.php
 
-use symfony_yaml::ParseException;
+use php2rs_rustfony_yaml::ParseException;
 
 fn message(exception: &ParseException) -> String {
     exception.get_message().to_string()

@@ -7,7 +7,7 @@
 mod property_access;
 mod remove_property_access_cache_pass;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_cache::ArrayAdapter;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};

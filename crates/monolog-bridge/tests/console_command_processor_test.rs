@@ -15,7 +15,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use monolog::LogRecord;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_monolog_bridge::processor::ConsoleCommandProcessor;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::{Code, Command};
 use symfony_console::console_events;
@@ -31,7 +32,6 @@ use symfony_console::output::null_output::NullOutput;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, EventSubscriber, Listener,
 };
-use symfony_monolog_bridge::processor::ConsoleCommandProcessor;
 
 use crate::record_factory::create;
 

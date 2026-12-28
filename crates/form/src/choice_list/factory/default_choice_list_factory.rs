@@ -11,8 +11,8 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, ops};
 
 use crate::callable::Callable;
 use crate::choice_list::factory::choice_list_factory_interface::{

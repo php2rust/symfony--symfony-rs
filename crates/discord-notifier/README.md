@@ -2,7 +2,7 @@
 
 Port of [symfony/discord-notifier](https://github.com/symfony/discord-notifier)
 (pin in `parity/packages.tsv`): the [Discord](https://discord.com) webhook
-and bot chat transports of `symfony-notifier`.
+and bot chat transports of `php2rs-rustfony-notifier`.
 
 ```text
 discord://TOKEN@default?webhook_id=ID

@@ -9,9 +9,9 @@ mod slack_plain_text_input_block_test;
 mod slack_section_block_test;
 
 /// A PHP array from its JSON text (`json_decode($json, true)`).
-pub fn arr(json: &str) -> php_value::PhpArray {
-    match php_value::json::decode_assoc(json.as_bytes(), 512, false) {
-        Ok(php_value::Value::Array(array)) => array,
+pub fn arr(json: &str) -> php2rs_compatibility_tools::value::PhpArray {
+    match php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false) {
+        Ok(php2rs_compatibility_tools::value::Value::Array(array)) => array,
         other => panic!("not a JSON array: {other:?}"),
     }
 }

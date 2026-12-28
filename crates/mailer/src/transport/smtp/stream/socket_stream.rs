@@ -17,10 +17,10 @@ use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
-use php_value::array::Key;
-use php_value::stream::{StreamError, stream_context_create};
-use php_value::{PhpArray, Value, error_handler};
 use php2rs_compatibility_tools::http_stream::{TlsStream, enable_crypto};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::stream::{StreamError, stream_context_create};
+use php2rs_compatibility_tools::value::{PhpArray, Value, error_handler};
 use socket2::{Domain, Socket, Type};
 
 use super::abstract_stream::{AbstractStream, Stream, StreamIo, error_text, socket_readable};

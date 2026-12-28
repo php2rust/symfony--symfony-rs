@@ -14,15 +14,17 @@
 
 use std::time::{Duration, Instant};
 
-use rstest::rstest;
-use symfony_css_selector::node::{
+use php2rs_rustfony_css_selector::node::{
     ClassNode, CombinedSelectorNode, ElementNode, FunctionNode, MatchingNode, NegationNode, Node,
     PseudoNode, SelectorNode,
 };
-use symfony_css_selector::parser::{Parser, ParserInterface};
-use symfony_css_selector::xpath::extension::HtmlExtension;
-use symfony_css_selector::xpath::{DEFAULT_PREFIX, Translator, TranslatorInterface, XPathExpr};
-use symfony_css_selector::{Exception, Kind};
+use php2rs_rustfony_css_selector::parser::{Parser, ParserInterface};
+use php2rs_rustfony_css_selector::xpath::extension::HtmlExtension;
+use php2rs_rustfony_css_selector::xpath::{
+    DEFAULT_PREFIX, Translator, TranslatorInterface, XPathExpr,
+};
+use php2rs_rustfony_css_selector::{Exception, Kind};
+use rstest::rstest;
 
 use super::common::{data, decode, provider, show};
 

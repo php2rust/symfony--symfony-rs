@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/web-profiler-bundle Tests/Controller/RouterControllerTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollectionObject;

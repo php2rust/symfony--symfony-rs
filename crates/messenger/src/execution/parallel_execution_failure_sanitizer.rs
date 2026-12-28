@@ -61,7 +61,7 @@ pub fn sanitize_error(error: &Throwable, envelope: &Envelope) -> Throwable {
 
 /// `sanitizeWrappedExceptions($exceptions, $envelope)`.
 fn sanitize_wrapped_exceptions(
-    exceptions: &[(php_value::Key, Throwable)],
+    exceptions: &[(php2rs_compatibility_tools::value::Key, Throwable)],
     envelope: &Envelope,
 ) -> WrappedList {
     exceptions

@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/http-client Recorder/Redactor/DefaultRedactor.php
 
-use php_value::json::decode_assoc;
-use php_value::{PhpArray, Value, url as php_url};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{PhpArray, Value, url as php_url};
 
 use crate::recorder::redactor::RedactorInterface;
 

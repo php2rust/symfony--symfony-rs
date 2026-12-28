@@ -5,12 +5,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::Translator;
+use php2rs_rustfony_translation::data_collector_translator::{
+    DataCollectorTranslator, TranslatorBag,
+};
+use php2rs_rustfony_translation::logging_translator::LoggingTranslator;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_translation::Translator;
-use symfony_translation::data_collector_translator::{DataCollectorTranslator, TranslatorBag};
-use symfony_translation::logging_translator::LoggingTranslator;
 use symfony_translation_contracts::TranslatorInterface;
 
 /// `createMock(LoggerInterface::class)`: the level and message of each

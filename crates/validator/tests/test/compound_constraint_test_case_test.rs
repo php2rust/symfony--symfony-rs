@@ -2,13 +2,15 @@
 //!
 //! Upstream: symfony/validator Tests/Test/CompoundConstraintTestCaseTest.php
 
-use php_value::Value;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::exception::Error;
-use symfony_validator::test::compound_constraint_test_case::{CompoundConstraintTestCase, Failure};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::compound_constraint_test_case::{
+    CompoundConstraintTestCase, Failure,
+};
 
 use crate::common::shared;
 use crate::fixtures::dummy_compound_constraint;

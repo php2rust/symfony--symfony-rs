@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::DefaultMessageBusPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::ErrorKind;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_framework_bundle::dependency_injection::compiler::DefaultMessageBusPass;
 
 use super::{none, reference, register};
 

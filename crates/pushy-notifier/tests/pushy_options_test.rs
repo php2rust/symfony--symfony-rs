@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_pushy_notifier::{InterruptionLevel, PushyOptions};
 use symfony_clock::MockClock;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_pushy_notifier::{InterruptionLevel, PushyOptions};
 
 const INVALID_ARGUMENT: &str = "Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException";
 
@@ -15,7 +15,7 @@ const INVALID_ARGUMENT: &str = "Symfony\\Component\\Notifier\\Exception\\Invalid
 fn testPushyOptions() {
     // the global clock that the other tests mock
     let _guard = ClockSensitiveTrait::before_test();
-    let schedule = php_value::clock::time() + 3600;
+    let schedule = php2rs_compatibility_tools::value::clock::time() + 3600;
     let options = PushyOptions::default()
         .to("device")
         .collapse_key("key")
@@ -69,7 +69,7 @@ fn testScheduleTooBig() {
     // the global clock that the other tests mock
     let _guard = ClockSensitiveTrait::before_test();
     let error = PushyOptions::default()
-        .schedule(php_value::clock::time() + 86_400 * 400)
+        .schedule(php2rs_compatibility_tools::value::clock::time() + 86_400 * 400)
         .unwrap_err();
     assert!(error.is_a(INVALID_ARGUMENT));
     assert!(

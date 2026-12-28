@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/YamlFileDumperTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_translation::dumper::YamlFileDumper;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::dumper::YamlFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 

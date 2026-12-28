@@ -1,6 +1,7 @@
 //! Upstream: symfony/plivo-notifier Tests/PlivoTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_plivo_notifier::{PlivoOptions, PlivoTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -9,7 +10,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_plivo_notifier::{PlivoOptions, PlivoTransport};
 
 fn create_transport(client: Option<SharedHttpClient>, from: &str) -> PlivoTransport {
     PlivoTransport::new(

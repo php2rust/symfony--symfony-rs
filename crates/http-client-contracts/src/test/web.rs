@@ -13,8 +13,10 @@ use std::io;
 use std::thread::sleep;
 use std::time::Duration;
 
-use php_value::json::{self, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{
+    self, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use super::server::{Output, Request};
 
@@ -89,7 +91,7 @@ fn header(
 }
 
 fn path(target: &[u8]) -> Vec<u8> {
-    php_value::url::parse_url(target)
+    php2rs_compatibility_tools::value::url::parse_url(target)
         .and_then(|url| url.path)
         .unwrap_or_default()
 }
@@ -307,7 +309,9 @@ pub fn index(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
 
         b"/custom" => {
             if let Some(status) = request.get().get(&Key::from("status")) {
-                output.http_response_code(php_value::numeric::int_cast(status));
+                output.http_response_code(php2rs_compatibility_tools::value::numeric::int_cast(
+                    status,
+                ));
             }
             if let Some(Value::Array(headers)) = request.get().get(&Key::from("headers")) {
                 for header in headers.values() {

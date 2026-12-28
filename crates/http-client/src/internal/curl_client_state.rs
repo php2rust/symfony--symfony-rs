@@ -31,7 +31,7 @@ use std::time::Duration;
 
 use curl::easy::Easy2;
 use curl::multi::{Easy2Handle, Multi as CurlMulti};
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use psr_log::LoggerInterface;
 
 use crate::exception::Exception;

@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType};

@@ -1,8 +1,8 @@
 //! Upstream: symfony/novu-notifier Tests/NovuTransportFactoryTest.php
 
+use php2rs_rustfony_novu_notifier::NovuTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_novu_notifier::NovuTransportFactory;
 
 #[fixture]
 fn factory() -> NovuTransportFactory {

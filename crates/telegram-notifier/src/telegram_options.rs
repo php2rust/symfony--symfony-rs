@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/telegram-notifier TelegramOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::reply::markup::AbstractTelegramReplyMarkup;
 use crate::reply::markup::button::inline_keyboard_button::set_nested;

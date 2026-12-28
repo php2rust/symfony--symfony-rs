@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_type_info::Type;
+use php2rs_rustfony_type_info::bundle::TypeInfoBundle;
+use php2rs_rustfony_type_info::reflection::Subject;
+use php2rs_rustfony_type_info::services::{self, TYPE_RESOLVER_INTERFACE, resolver_of};
+use php2rs_rustfony_type_info::type_resolver::TypeResolverInterface;
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 use symfony_dependency_injection::class_metadata::ClassMetadata;
-use symfony_type_info::Type;
-use symfony_type_info::bundle::TypeInfoBundle;
-use symfony_type_info::reflection::Subject;
-use symfony_type_info::services::{self, TYPE_RESOLVER_INTERFACE, resolver_of};
-use symfony_type_info::type_resolver::TypeResolverInterface;
 
 use crate::common::{TestResult, class};
 

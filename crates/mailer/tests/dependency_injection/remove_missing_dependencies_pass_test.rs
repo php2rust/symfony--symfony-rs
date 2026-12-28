@@ -7,15 +7,17 @@
 //!
 //! Upstream: symfony/mailer Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_mailer::bundle::MailerBundle;
+use php2rs_rustfony_mailer::dependency_injection::{
+    RemoveMissingDependenciesPass, register_classes,
+};
 use symfony_bundle_test::{assert_equals, container, load, registry};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface as _,
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_mailer::bundle::MailerBundle;
-use symfony_mailer::dependency_injection::{RemoveMissingDependenciesPass, register_classes};
 
 fn create_container() -> ContainerBuilder {
     let temp_dir = std::env::temp_dir().to_string_lossy().into_owned();

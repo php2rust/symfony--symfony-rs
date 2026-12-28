@@ -18,14 +18,16 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
-use php_value::object::EnumCase;
-use php_value::serialize::serialize;
-use php_value::vectors::decode;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_yaml::inline::is_hash;
+use php2rs_rustfony_yaml::{
+    Environment, Flags, Inline, ParseException, Parser, References, TaggedValue,
+};
 use serde_json::Value as Json;
-use symfony_yaml::inline::is_hash;
-use symfony_yaml::{Environment, Flags, Inline, ParseException, Parser, References, TaggedValue};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -555,12 +557,15 @@ fn dates_of_all_classes_are_dumped() -> TestResult {
         ..Fields::default()
     };
     let date = DateTimeImmutable::from_fields(fields, TimeZone::Utc);
-    let other = php_date::object::date_of(&Value::new_object(date.clone())).ok_or("a date")?;
+    let other = php2rs_compatibility_tools::date::object::date_of(&Value::new_object(date.clone()))
+        .ok_or("a date")?;
     let dates = [
         Value::new_object(date.clone()),
         DateTime::object(date),
         Value::new_object(other.clone()),
-        Value::new_object(php_date::object::DateTime::new(other)),
+        Value::new_object(php2rs_compatibility_tools::date::object::DateTime::new(
+            other,
+        )),
     ];
     for date in dates {
         assert_eq!("2001-12-15T00:00:00.120+00:00", dump(&date, Flags::NONE)?);

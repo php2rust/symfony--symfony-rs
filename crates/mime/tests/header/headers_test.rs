@@ -3,13 +3,13 @@
 //!
 //! Upstream: symfony/mime Tests/Header/HeadersTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_mime::group::AddressListArg;
-use symfony_mime::header::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_mime::group::AddressListArg;
+use php2rs_rustfony_mime::header::{
     Header, HeaderBody, HeaderType, Headers, IdentificationHeader, MailboxListHeader,
     UnstructuredHeader,
 };
-use symfony_mime::{Address, AddressListEntry, Group};
+use php2rs_rustfony_mime::{Address, AddressListEntry, Group};
 
 use super::{text, to_string};
 
@@ -27,7 +27,7 @@ fn text_header(name: &str, value: &str) -> Header {
     UnstructuredHeader::new(name, value).unwrap().into()
 }
 
-fn is_logic_exception(error: &symfony_mime::Error) -> bool {
+fn is_logic_exception(error: &php2rs_rustfony_mime::Error) -> bool {
     error.is_a("LogicException")
 }
 
@@ -530,7 +530,7 @@ fn testPathHeaderHasNoName() {
 fn testInvalidHeaderNameIsRejected() {
     const NAME: &str = "X-A\r\nX-Injected: value";
     // provideHeaderMethods()
-    let results: [(&str, symfony_mime::Result<()>); 8] = [
+    let results: [(&str, php2rs_rustfony_mime::Result<()>); 8] = [
         (
             "addTextHeader",
             Headers::default().add_text_header(NAME, "value").map(drop),

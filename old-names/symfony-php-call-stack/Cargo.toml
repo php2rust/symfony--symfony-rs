@@ -1,0 +1,13 @@
+[package]
+name = "symfony-php-call-stack"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-call-stack; use that crate instead"
+
+[dependencies]
+php2rs-call-stack = { path = "../../crates/php-call-stack" }
+
+[lints]
+workspace = true

@@ -9,7 +9,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::ContainerBuilderDebugDumpPass;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::definition::{ConfigurationInterface, Processor};
 use symfony_dependency_injection::compiler::{Pass, PassType};
@@ -17,7 +18,6 @@ use symfony_dependency_injection::container_builder::{EnvFormat, GlobalsEnvVarRe
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::loader::from_config_error;
 use symfony_dependency_injection::{ContainerBuilder, Result};
-use symfony_framework_bundle::dependency_injection::compiler::ContainerBuilderDebugDumpPass;
 
 use super::{reference, register};
 

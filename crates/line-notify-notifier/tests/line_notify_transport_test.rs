@@ -1,9 +1,9 @@
 //! Upstream: symfony/line-notify-notifier Tests/LineNotifyTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_line_notify_notifier::LineNotifyTransport;
 use rstest::rstest;
 use symfony_http_client::{MockResponse, Response};
-use symfony_line_notify_notifier::LineNotifyTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_encode, mock_client, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};

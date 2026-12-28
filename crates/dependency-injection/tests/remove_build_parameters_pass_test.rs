@@ -4,9 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/RemoveBuildParametersPassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, RemoveBuildParametersPass};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, RemoveBuildParametersPass,
+};
 
 fn array(entries: &[(&str, Value)]) -> PhpArray {
     let mut array = PhpArray::new();

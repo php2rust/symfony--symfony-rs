@@ -2,21 +2,21 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/ClassMetadataTest.php
 
-use php_value::Value;
-use symfony_type_info::class_table;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint::constraints_eq;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::cascade::Cascade;
-use symfony_validator::constraints::group_sequence::GroupSequence;
-use symfony_validator::constraints::traverse::Traverse;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::serialization::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint::constraints_eq;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::cascade::Cascade;
+use php2rs_rustfony_validator::constraints::group_sequence::GroupSequence;
+use php2rs_rustfony_validator::constraints::traverse::Traverse;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::serialization::{
     serialize_class_metadata, unserialize_class_metadata,
 };
-use symfony_validator::mapping::{CascadingStrategy, MetadataInterface, TraversalStrategy};
+use php2rs_rustfony_validator::mapping::{CascadingStrategy, MetadataInterface, TraversalStrategy};
+use symfony_type_info::class_table;
 
 use crate::class_def::{declare_fixtures, fixture};
 use crate::common::{TestResult, shared};
@@ -320,7 +320,7 @@ fn testGroupSequencesFailIfContainingDefault() {
     let result = metadata.set_group_sequence(GroupSequence::new([
         "Foo",
         default_group.as_str(),
-        symfony_validator::DEFAULT_GROUP,
+        php2rs_rustfony_validator::DEFAULT_GROUP,
     ]));
     assert!(matches!(result, Err(e) if e.class == Class::GroupDefinition));
 }
@@ -380,7 +380,7 @@ fn testMergeConstraintsMergesGroupSequenceProvider() -> TestResult {
 
 /// `new ClassMetadata(self::PROVIDERCLASS)` with the group provider
 /// `parent_provider`.
-fn parent_with_group_provider() -> Result<ClassMetadata, symfony_validator::Error> {
+fn parent_with_group_provider() -> Result<ClassMetadata, php2rs_rustfony_validator::Error> {
     declare_fixtures();
     let mut parent = ClassMetadata::new(&provider_class());
     parent.set_group_provider(Some("parent_provider".to_owned()));

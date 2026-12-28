@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/UploadedFileDenormalizerTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::uploaded_file_reference::UploadedFileReference;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_http_kernel::uploaded_file_reference::UploadedFileReference;
 use symfony_serializer::exception::Class;
 use symfony_serializer::http_kernel::UploadedFileDenormalizer;
 use symfony_serializer::normalizer::DenormalizerInterface;

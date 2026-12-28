@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -132,7 +132,7 @@ impl ClickatellTransport {
 
         let content = to_array(&response)?;
         let error = at(&content, "error");
-        let error_code = php_value::ops::to_int(get(error, "code"));
+        let error_code = php2rs_compatibility_tools::value::ops::to_int(get(error, "code"));
         let error_info = text(get(error, "description"));
         let error_documentation = text(get(error, "documentation"));
         Err(Error::http_transport(

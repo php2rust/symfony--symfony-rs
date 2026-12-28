@@ -24,8 +24,8 @@
 //!
 //! Upstream: none
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::datetime::TimeZone;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::datetime::TimeZone;
 
 /// A date this port cannot read as PHP would.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -162,7 +162,7 @@ fn zone(text: &str) -> Result<Option<(Zone, usize)>, Unsupported> {
     }
     match DateTimeZone::new(name) {
         Ok(zone) => Ok(Some((Zone::Named(zone), name_end))),
-        Err(php_date::DateError::InvalidTimeZone(_)) => Ok(None),
+        Err(php2rs_compatibility_tools::date::DateError::InvalidTimeZone(_)) => Ok(None),
         Err(_) => Err(Unsupported(name.to_owned())),
     }
 }
@@ -244,12 +244,18 @@ pub fn create_from_format(format: &str, text: &str) -> Result<Option<String>, Un
 ///
 /// A text this port does not read.
 pub fn date_create(text: &str) -> Result<Option<String>, Unsupported> {
-    match php_value::date_create::date_create(text.as_bytes(), Some(TimeZone::Utc)) {
+    match php2rs_compatibility_tools::value::date_create::date_create(
+        text.as_bytes(),
+        Some(TimeZone::Utc),
+    ) {
         Ok(Ok(date)) => return Ok(Some(date.timestamp().to_string())),
         Ok(Err(_)) => return Ok(None),
         Err(_) => {}
     }
-    if let Ok(found) = php_value::dateparse::strtotime(text.as_bytes(), php_value::clock::time()) {
+    if let Ok(found) = php2rs_compatibility_tools::value::dateparse::strtotime(
+        text.as_bytes(),
+        php2rs_compatibility_tools::value::clock::time(),
+    ) {
         return Ok(found.map(|t| t.to_string()));
     }
     match textual_date(text)? {

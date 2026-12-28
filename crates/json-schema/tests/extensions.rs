@@ -4,17 +4,17 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_json_schema::class_schema_resolver::ClassSchemaResolverInterface;
-use symfony_json_schema::definition_policy::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_json_schema::class_schema_resolver::ClassSchemaResolverInterface;
+use php2rs_rustfony_json_schema::definition_policy::{
     DefinitionPolicyInterface, ShortNameDefinitionPolicy,
 };
-use symfony_json_schema::definition_processor::DefinitionProcessorInterface;
-use symfony_json_schema::property_schema_enricher::{
+use php2rs_rustfony_json_schema::definition_processor::DefinitionProcessorInterface;
+use php2rs_rustfony_json_schema::property_schema_enricher::{
     PropertySchema, PropertySchemaEnricherInterface,
 };
-use symfony_json_schema::property_schema_provider::PropertySchemaProviderInterface;
-use symfony_json_schema::{
+use php2rs_rustfony_json_schema::property_schema_provider::PropertySchemaProviderInterface;
+use php2rs_rustfony_json_schema::{
     Configuration, DefinitionParent, Error, Result, SchemaDocument, class_name,
 };
 use symfony_property_info::extractor::ReflectionExtractor;

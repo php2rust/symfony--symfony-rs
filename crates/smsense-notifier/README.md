@@ -2,7 +2,7 @@
 
 Port of [symfony/smsense-notifier](https://github.com/symfony/smsense-notifier)
 (pin in `parity/packages.tsv`): the [SMSense](https://smsense.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 smsense://AUTH_TOKEN@default?from=FROM

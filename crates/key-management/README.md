@@ -10,9 +10,9 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::SodiumKms;
-use symfony_key_management::{DecrypterInterface, EncrypterInterface};
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::SodiumKms;
+use php2rs_rustfony_key_management::{DecrypterInterface, EncrypterInterface};
 
 let kms = SodiumKms::new(Arc::new(InMemoryKeyLoader::new([("app", [7u8; 32])])));
 let ciphertext = kms.encrypt(b"app", b"a secret", b"").unwrap();

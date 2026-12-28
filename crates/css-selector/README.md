@@ -7,7 +7,7 @@ cssselect (copyright Ian Bicking). No PHP source code is used. Unofficial,
 not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_css_selector::CssSelectorConverter;
+use php2rs_rustfony_css_selector::CssSelectorConverter;
 
 let converter = CssSelectorConverter::new(true); // false for XML documents
 assert_eq!(

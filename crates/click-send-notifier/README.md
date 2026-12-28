@@ -2,7 +2,7 @@
 
 Port of [symfony/click-send-notifier](https://github.com/symfony/click-send-notifier)
 (pin in `parity/packages.tsv`): the [ClickSend](https://www.clicksend.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 clicksend://API_USERNAME:API_KEY@default[?from=FROM&source=SOURCE&list_id=LIST_ID&from_email=FROM_EMAIL]

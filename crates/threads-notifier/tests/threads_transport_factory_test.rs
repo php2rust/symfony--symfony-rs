@@ -1,10 +1,10 @@
 //! Upstream: symfony/threads-notifier Tests/ThreadsTransportFactoryTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_threads_notifier::ThreadsTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::Dsn;
-use symfony_threads_notifier::ThreadsTransportFactory;
 
 #[fixture]
 fn factory() -> ThreadsTransportFactory {

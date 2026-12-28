@@ -9,14 +9,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::expression_language_provider::ExpressionLanguageProvider;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::request_context_object::RequestContextObject;
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_expression_language::ExpressionLanguage;
-use symfony_routing::expression_language_provider::ExpressionLanguageProvider;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::request_context_object::RequestContextObject;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -41,7 +41,7 @@ fn set_up() -> SetUp {
                 .first()
                 .and_then(Value::to_php_string)
                 .as_ref()
-                .map(php_value::PhpString::as_bytes)
+                .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
             {
                 Some(b"APP_ENV") => Value::from("test"),
                 Some(b"PHP_VERSION") => Value::from("7.2"),

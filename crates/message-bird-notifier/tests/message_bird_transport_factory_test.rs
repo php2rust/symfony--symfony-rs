@@ -1,7 +1,7 @@
 //! Upstream: symfony/message-bird-notifier Tests/MessageBirdTransportFactoryTest.php
 
+use php2rs_rustfony_message_bird_notifier::MessageBirdTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_message_bird_notifier::MessageBirdTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

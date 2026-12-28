@@ -10,8 +10,8 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Compiler/JsonPathPass.php
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
 
@@ -108,15 +108,17 @@ impl CompilerPassInterface for JsonPathPass {
                 );
                 entry.insert("return_type", return_type);
                 metadata.insert(
-                    php_value::array::Key::from_value(name).ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::Other("TypeError".to_owned()),
-                            format!(
-                                "Cannot access offset of type {} on array",
-                                name.debug_type()
-                            ),
-                        )
-                    })?,
+                    php2rs_compatibility_tools::value::array::Key::from_value(name).ok_or_else(
+                        || {
+                            Error::new(
+                                ErrorKind::Other("TypeError".to_owned()),
+                                format!(
+                                    "Cannot access offset of type {} on array",
+                                    name.debug_type()
+                                ),
+                            )
+                        },
+                    )?,
                     Value::Array(entry),
                 );
             }

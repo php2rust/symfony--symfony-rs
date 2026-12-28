@@ -5,12 +5,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::EntityLoaderRef;
+use php2rs_rustfony_doctrine_bridge::form::types::doctrine_type::{
+    DoctrineType, DoctrineTypeLoader,
+};
+use php2rs_rustfony_doctrine_bridge::form::values::{ObjectManagerObject, ObjectRepositoryObject};
 use php2rust_doctrine_orm::mapping::class_metadata::ClassMetadata;
 use php2rust_doctrine_persistence::ObjectManager;
-use symfony_doctrine_bridge::form::choice_list::EntityLoaderRef;
-use symfony_doctrine_bridge::form::types::doctrine_type::{DoctrineType, DoctrineTypeLoader};
-use symfony_doctrine_bridge::form::values::{ObjectManagerObject, ObjectRepositoryObject};
 use symfony_form::callable::Callable;
 use symfony_form::exception::Error;
 use symfony_options_resolver::OptionsResolver;
@@ -59,7 +61,7 @@ impl DoctrineTypeLoader for Loader {
 #[derive(Debug)]
 struct DocumentRepository;
 
-impl php_value::value::PhpObject for DocumentRepository {
+impl php2rs_compatibility_tools::value::value::PhpObject for DocumentRepository {
     fn class(&self) -> &'static str {
         "DocumentRepository"
     }
@@ -103,7 +105,8 @@ fn loaded_query_builder(repository: Option<Value>, query_builder: Value) -> Valu
 
 #[test]
 fn a_query_builder_reaches_the_loader() {
-    let query_builder = php_value::object::StdClass::object(PhpArray::new());
+    let query_builder =
+        php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     assert_eq!(
         query_builder,
         loaded_query_builder(None, query_builder.clone())

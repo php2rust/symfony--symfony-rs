@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, type_error,
 };
@@ -206,7 +206,9 @@ impl LockFactoryObject {
         let ttl = match arguments.get(1) {
             None => crate::lock_factory::DEFAULT_TTL,
             Some(Value::Null) => None,
-            Some(ttl @ (Value::Int(_) | Value::Float(_))) => Some(php_value::ops::to_float(ttl)),
+            Some(ttl @ (Value::Int(_) | Value::Float(_))) => {
+                Some(php2rs_compatibility_tools::value::ops::to_float(ttl))
+            }
             Some(other) => return Err(refused(2, "ttl", "?float", other)),
         };
         let auto_release = arguments.get(2).is_none_or(Value::is_truthy);

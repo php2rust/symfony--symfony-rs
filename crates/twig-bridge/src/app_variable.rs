@@ -16,8 +16,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;

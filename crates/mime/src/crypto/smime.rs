@@ -7,7 +7,7 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_finder::fs;
 
 use crate::address::trim;

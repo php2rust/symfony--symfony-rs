@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/ExpressionConfigurator.php
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::dumper::EXPRESSION;
 use crate::object::object_value;

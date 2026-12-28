@@ -17,7 +17,6 @@ use std::io::{IsTerminal, Read, Write};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// PHP's `$argv[0]` for `php -r`.
@@ -100,10 +99,10 @@ fn var_export(value: Option<&str>) -> String {
 fn server() -> PhpArray {
     let mut server = PhpArray::new();
     for (name, value) in std::env::vars_os() {
-        let name = php_value::path::from_os_string(name);
-        let value = php_value::path::from_os_string(value);
+        let name = php2rs_compatibility_tools::value::path::from_os_string(name);
+        let value = php2rs_compatibility_tools::value::path::from_os_string(value);
         server.insert(
-            Key::from(php_value::PhpString::from(name)),
+            Key::from(php2rs_compatibility_tools::value::PhpString::from(name)),
             Value::string(value),
         );
     }
@@ -278,11 +277,16 @@ fn run_code(code: &str, args: &[String]) -> ExitCode {
         }
         "echo getenv('new_test_var');" => {
             if let Some(value) = std::env::var_os("new_test_var") {
-                echo(&php_value::path::from_os_string(value));
+                echo(&php2rs_compatibility_tools::value::path::from_os_string(
+                    value,
+                ));
             }
         }
         "echo serialize($_SERVER);" => {
-            echo(php_value::serialize::serialize(&Value::Array(server())).as_bytes());
+            echo(
+                php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(server()))
+                    .as_bytes(),
+            );
         }
         "echo var_export(getenv(\"SYMFONY_DOTENV_VARS\"), true);" => {
             let value = std::env::var("SYMFONY_DOTENV_VARS").ok();
@@ -414,7 +418,7 @@ fn pipe_stdin_to_stdout_and_stderr() -> ExitCode {
 
 /// The fixture scripts, by file name.
 fn run_script(script: &str, args: &[String]) -> ExitCode {
-    let name = php_value::path::basename_str(script);
+    let name = php2rs_compatibility_tools::value::path::basename_str(script);
     match name {
         "KillableProcessWithOutput.php" => {
             let mut iteration_time = 10000;

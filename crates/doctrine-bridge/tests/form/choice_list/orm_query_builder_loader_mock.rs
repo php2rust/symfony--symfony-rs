@@ -8,13 +8,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::{
+    EntityLoaderInterface, EntityQuery, OrmQueryBuilderLoader,
+};
 use php2rust_doctrine_dbal::ArrayParameterType;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
-use symfony_doctrine_bridge::form::choice_list::{
-    EntityLoaderInterface, EntityQuery, OrmQueryBuilderLoader,
-};
 
 use crate::doctrine_test_helper::create_test_entity_manager;
 

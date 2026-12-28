@@ -5,7 +5,10 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_http_kernel::debug::error_handler_configurator::{
+    ConfigurableErrorHandler, ErrorHandlerConfigurator,
+};
 use psr_log::{LogLevel, NullLogger};
 use rstest::rstest;
 use symfony_error_handler::buffering_logger::BufferingLogger;
@@ -15,9 +18,6 @@ use symfony_error_handler::engine::{
 };
 use symfony_error_handler::error_handler::{
     ErrorHandler, Levels, Logger, LoggerEntry, LoggerSpec, same_logger,
-};
-use symfony_http_kernel::debug::error_handler_configurator::{
-    ConfigurableErrorHandler, ErrorHandlerConfigurator,
 };
 
 const FILE: &[u8] = file!().as_bytes();

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/AbstractTlsClientAuth.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `authenticate($clientId, $tokenEndpoint, $options)`: nothing is added to
 /// the request. The provider reads the certificate from the handshake, and

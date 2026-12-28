@@ -7,7 +7,7 @@ mod throwable;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::exception::thrown;
 use symfony_messenger::handler::handler_descriptor::HandlerDescriptor;
 use symfony_remote_event::RemoteEvent;

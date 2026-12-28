@@ -57,7 +57,6 @@ use std::fmt::Write as _;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError, Weak};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
@@ -473,13 +472,13 @@ impl SharedCommand {
 }
 
 /// A command as a PHP object: its class, and an instance of `Command`.
-impl php_value::PhpObject for SharedCommand {
+impl php2rs_compatibility_tools::value::PhpObject for SharedCommand {
     fn class(&self) -> &str {
         &self.0.class
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -501,7 +500,7 @@ impl php_value::PhpObject for SharedCommand {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let method = COMMAND_SETTERS
             .iter()
             .find(|m| m.eq_ignore_ascii_case(name))?;
@@ -1285,7 +1284,7 @@ impl Application {
         if input.has_parameter_option(&["--help", "-h"], true) {
             if is_falsy(name.as_deref()) {
                 name = Some("help".to_owned());
-                let mut parameters = php_value::PhpArray::new();
+                let mut parameters = php2rs_compatibility_tools::value::PhpArray::new();
                 parameters.insert("command_name", self.default_command().into());
                 help_input = Input::array(parameters, None)?;
                 input = &mut help_input;
@@ -1844,7 +1843,7 @@ impl Application {
             if !e.is_console_exception() || verbose {
                 let file = file
                     .as_deref()
-                    .map(php_value::path::basename_str)
+                    .map(php2rs_compatibility_tools::value::path::basename_str)
                     .filter(|f| !f.is_empty())
                     .unwrap_or("n/a");
                 let line = line
@@ -1941,7 +1940,7 @@ impl Application {
                 .or_else(|| env::server("SHELL_VERBOSITY"))
                 .or_else(|| env::getenv("SHELL_VERBOSITY"))
                 .unwrap_or_default();
-            php_value::ops::to_int(&Value::from(value.as_str()))
+            php2rs_compatibility_tools::value::ops::to_int(&Value::from(value.as_str()))
         };
 
         let verbosity = match shell_verbosity {
@@ -2216,7 +2215,7 @@ impl Application {
         input
             .get_first_argument()?
             .map(|v| {
-                php_value::ops::to_string(&v)
+                php2rs_compatibility_tools::value::ops::to_string(&v)
                     .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned())
             })
             .transpose()

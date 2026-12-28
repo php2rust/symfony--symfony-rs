@@ -6,10 +6,10 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
-use symfony_messenger::transport::CloseableTransportInterface;
-use symfony_messenger::transport::receiver::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
+use php2rs_rustfony_messenger::transport::CloseableTransportInterface;
+use php2rs_rustfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, QueueReceiverInterface, Receiver, ReceiverInterface,
 };
 
@@ -292,7 +292,7 @@ impl std::fmt::Debug for DummyReceiver {
 
 /// The receiver as a service object: a `ResettableDummyReceiver` has
 /// `reset()`.
-impl php_value::value::PhpObject for DummyReceiver {
+impl php2rs_compatibility_tools::value::value::PhpObject for DummyReceiver {
     fn class(&self) -> &str {
         if self.resettable {
             "Symfony\\Component\\Messenger\\Tests\\Fixtures\\ResettableDummyReceiver"
@@ -301,8 +301,8 @@ impl php_value::value::PhpObject for DummyReceiver {
         }
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn methods(&self) -> Vec<String> {
@@ -316,11 +316,16 @@ impl php_value::value::PhpObject for DummyReceiver {
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[php_value::Value],
-    ) -> Option<std::result::Result<php_value::Value, php_value::Thrown>> {
+        _arguments: &[php2rs_compatibility_tools::value::Value],
+    ) -> Option<
+        std::result::Result<
+            php2rs_compatibility_tools::value::Value,
+            php2rs_compatibility_tools::value::Thrown,
+        >,
+    > {
         (self.resettable && name == "reset").then(|| {
             self.reset();
-            Ok(php_value::Value::Null)
+            Ok(php2rs_compatibility_tools::value::Value::Null)
         })
     }
 }

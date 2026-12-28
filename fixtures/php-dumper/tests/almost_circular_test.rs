@@ -14,9 +14,9 @@
 
 use php_dumper_fixture::classes::registry;
 use php_dumper_fixture::{almost_circular_private, almost_circular_public};
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::InvalidBehavior;
 use symfony_dependency_injection::service_object::call_method;

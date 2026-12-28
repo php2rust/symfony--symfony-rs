@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
@@ -77,7 +77,7 @@ impl AmpSqlReceiver {
                     ExceptionClass::MessageDecodingFailed(encoded_envelope),
                     e.message(),
                 )
-                .with_code(php_value::ops::to_int(&e.code()))
+                .with_code(php2rs_compatibility_tools::value::ops::to_int(&e.code()))
                 .with_previous(e);
                 Ok(Envelope::new(Arc::new(exception), stamps))
             }

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/web-link Tests/LinkTemplateHeaderSerializerTest.php
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
-use symfony_web_link::{Link, LinkTemplateHeaderSerializer};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_web_link::exception::INVALID_ARGUMENT_EXCEPTION;
+use php2rs_rustfony_web_link::{Link, LinkTemplateHeaderSerializer};
 
 fn serialize(links: &[Link]) -> Result<Option<String>, Thrown> {
     LinkTemplateHeaderSerializer::new().serialize(links)

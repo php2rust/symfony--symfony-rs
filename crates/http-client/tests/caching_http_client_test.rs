@@ -11,22 +11,22 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use php_value::clock::{MockClock, mock, sleep, time};
-use php_value::datetime::{self, gmdate};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::clock::{MockClock, mock, sleep, time};
+use php2rs_compatibility_tools::value::datetime::{self, gmdate};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::callback::Callback;
+use php2rs_rustfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
+use php2rs_rustfony_http_client::retry::GenericRetryStrategy;
+use php2rs_rustfony_http_client::{
+    CachePolicy, CachingHttpClient, Chunk, FactoryItem, HttpClientInterface, MockBody,
+    MockHttpClient, MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream,
+    Result, RetryableHttpClient, Returned, TraceableHttpClient,
+};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_cache::array_adapter::StoredValue;
 use symfony_cache::{ArrayAdapter, TagAwareAdapter, TagAwareAdapterInterface as _};
-use symfony_http_client::callback::Callback;
-use symfony_http_client::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
-use symfony_http_client::retry::GenericRetryStrategy;
-use symfony_http_client::{
-    CachePolicy, CachingHttpClient, Chunk, FactoryItem, HttpClientInterface, MockBody,
-    MockHttpClient, MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream,
-    Result, RetryableHttpClient, Returned, TraceableHttpClient,
-};
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
@@ -294,7 +294,7 @@ fn has_header(response: &Response, name: &str) -> bool {
 fn http_date(timestamp: i64) -> String {
     format!(
         "{} GMT",
-        php_value::datetime::gmdate("D, d M Y H:i:s", timestamp)
+        php2rs_compatibility_tools::value::datetime::gmdate("D, d M Y H:i:s", timestamp)
     )
 }
 
@@ -2356,7 +2356,7 @@ fn testRevalidationUsesUpdatedMetadataImmediately() {
 
     let response = get(&client, "http://example.com/etag-metadata");
     assert_eq!("foo", content(&response));
-    let age = php_value::ops::to_int(&s(&header_list(&response, "age")[0]));
+    let age = php2rs_compatibility_tools::value::ops::to_int(&s(&header_list(&response, "age")[0]));
     assert!(age >= 10, "{age} >= 10");
 }
 
@@ -2444,7 +2444,8 @@ fn testExcludedHeadersAreNotCached() {
 #[test]
 fn testHeuristicFreshnessWithLastModified() {
     let t = set_up();
-    let last_modified = php_value::datetime::gmdate("D, d M Y H:i:s T", time() - 3600); // 1 hour ago
+    let last_modified =
+        php2rs_compatibility_tools::value::datetime::gmdate("D, d M Y H:i:s T", time() - 3600); // 1 hour ago
     let client = t.build_client(vec![
         response(
             "foo",
@@ -3531,7 +3532,10 @@ fn testRfc850TwoDigitYearMoreThan50YearsAheadIsInThePastCentury() {
     let t = set_up();
     let year: i32 = gmdate("Y", time()).parse().unwrap();
     let new_year = |year: i32| {
-        let date = php_date::DateTimeImmutable::new(&format!("{year}-01-01 00:00:00 UTC"), None);
+        let date = php2rs_compatibility_tools::date::DateTimeImmutable::new(
+            &format!("{year}-01-01 00:00:00 UTC"),
+            None,
+        );
         gmdate("l, d-M-y H:i:s \\G\\M\\T", date.unwrap().get_timestamp())
     };
     let expiring = |body: &str, expires: &str| {
@@ -3955,7 +3959,7 @@ impl HttpClientInterface for Canceling {
     }
 
     fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
-        symfony_http_client::async_decorator_trait::stream(responses, timeout, "Canceling")
+        php2rs_rustfony_http_client::async_decorator_trait::stream(responses, timeout, "Canceling")
     }
 
     fn with_options(&self, options: PhpArray) -> Result<Self> {
@@ -4602,15 +4606,16 @@ fn testTagsCanBeDerivedFromTheBody() {
         cacheable("{\"id\":9}"),
         response("miss", PhpArray::new()),
     ]);
-    let options = tag_from_body(
-        |body| match php_value::json::decode_assoc(body, 512, false) {
-            Ok(Value::Array(data)) => {
-                let id = data.get(&Key::from("id")).unwrap().to_php_string().unwrap();
-                php_array![format!("item-{id}")]
+    let options =
+        tag_from_body(|body| {
+            match php2rs_compatibility_tools::value::json::decode_assoc(body, 512, false) {
+                Ok(Value::Array(data)) => {
+                    let id = data.get(&Key::from("id")).unwrap().to_php_string().unwrap();
+                    php_array![format!("item-{id}")]
+                }
+                _ => PhpArray::new(),
             }
-            _ => PhpArray::new(),
-        },
-    );
+        });
 
     assert_eq!("{\"id\":9}", get_p(&client, &options));
 

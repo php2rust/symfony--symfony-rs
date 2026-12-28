@@ -7,20 +7,20 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value};
-use php2rust_test_support::assert::assert_string_contains_string;
+use php2rs_compatibility_tools::test_support::assert::assert_string_contains_string;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::command::translation_pull_command::TranslationPullCommand;
+use php2rs_rustfony_translation::dumper::xliff_file_dumper::XliffFileDumper;
+use php2rs_rustfony_translation::dumper::yaml_file_dumper::YamlFileDumper;
+use php2rs_rustfony_translation::reader::TranslationReader;
+use php2rs_rustfony_translation::writer::TranslationWriter;
+use php2rs_rustfony_translation::{XliffFileLoader, YamlFileLoader};
 use rstest::rstest;
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::command::translation_pull_command::TranslationPullCommand;
-use symfony_translation::dumper::xliff_file_dumper::XliffFileDumper;
-use symfony_translation::dumper::yaml_file_dumper::YamlFileDumper;
-use symfony_translation::reader::TranslationReader;
-use symfony_translation::writer::TranslationWriter;
-use symfony_translation::{XliffFileLoader, YamlFileLoader};
 
 use crate::translation_provider_test_case::{
     MockProvider, TestCase, array_load, assert_xml_string_equals_xml_string, bag, list,

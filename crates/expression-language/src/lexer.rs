@@ -19,8 +19,8 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::numeric::numeric_value;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::numeric_value;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::php;
 use crate::syntax_error::Error;
@@ -114,7 +114,7 @@ pub fn operator_regex() -> String {
         if bytes[0].is_ascii_alphabetic() {
             part.push_str(r"(?<=^|[\s(])");
         }
-        let quoted = php_pcre::preg_quote(bytes, Some(b'/'));
+        let quoted = php2rs_compatibility_tools::regex::preg_quote(bytes, Some(b'/'));
         part.push_str(&String::from_utf8_lossy(&quoted));
         if bytes[bytes.len() - 1].is_ascii_alphabetic() {
             part.push_str(r"(?=[\s(])");
@@ -173,8 +173,8 @@ impl Lexer {
                     .filter(|&b| b != b'_')
                     .collect();
                 let value = match numeric_value(&text) {
-                    Some(php_value::Number::Int(i)) => Value::Int(i),
-                    Some(php_value::Number::Float(f)) => Value::Float(f),
+                    Some(php2rs_compatibility_tools::value::Number::Int(i)) => Value::Int(i),
+                    Some(php2rs_compatibility_tools::value::Number::Float(f)) => Value::Float(f),
                     None => Value::Int(0),
                 };
                 tokens.push(Token::new(TokenType::Number, value, cursor + 1));

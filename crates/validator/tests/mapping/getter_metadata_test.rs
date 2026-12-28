@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/GetterMetadataTest.php
 
-use php_value::Value;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::member_metadata::MemberMetadata;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::member_metadata::MemberMetadata;
 
 use crate::class_def::{declare_fixtures, entity, fixture};
 use crate::common::TestResult;

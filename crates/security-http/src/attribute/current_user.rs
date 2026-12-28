@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http Attribute/CurrentUser.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_kernel::argument_resolver::ValueResolver;
 
 use crate::controller::user_value_resolver::USER_VALUE_RESOLVER;

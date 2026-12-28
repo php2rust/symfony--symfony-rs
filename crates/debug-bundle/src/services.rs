@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
@@ -305,7 +305,7 @@ fn output(class: &str, given: &Value) -> Result<Option<Output>> {
             let _ = std::io::stderr().lock().write_all(&text);
         })),
         _ => {
-            let stream = php_value::stream::fopen(&name, b"w")
+            let stream = php2rs_compatibility_tools::value::stream::fopen(&name, b"w")
                 .ok()
                 .flatten()
                 .ok_or_else(|| {
@@ -352,7 +352,7 @@ fn set_cli_display_options(dumper: &SharedCliDumper, options: &PhpArray) {
 fn construct_cli_dumper(arguments: &PhpArray) -> Result<Value> {
     let output = output(CLI_DUMPER, &argument(arguments, 0, "output"))?;
     let charset = optional_string(arguments, 1, "charset");
-    let flags = php_value::ops::to_int(&argument(arguments, 2, "flags"));
+    let flags = php2rs_compatibility_tools::value::ops::to_int(&argument(arguments, 2, "flags"));
     let dumper = CliDumper::new(output, charset.as_deref(), flags);
     Ok(Value::new_object(
         ServiceObject {
@@ -651,7 +651,11 @@ fn var_cloner_method(
     arguments: &[Value],
 ) -> std::result::Result<Value, Thrown> {
     let mut cloner = cloner.lock().unwrap_or_else(PoisonError::into_inner);
-    let int = || arguments.first().map_or(0, php_value::ops::to_int);
+    let int = || {
+        arguments
+            .first()
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
+    };
     match method {
         "setMaxItems" => cloner.set_max_items(int()),
         "setMinDepth" => cloner.set_min_depth(int()),

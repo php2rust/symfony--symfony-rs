@@ -6,7 +6,7 @@
 use std::hint::black_box;
 use std::thread::{self, ThreadId};
 
-use symfony_php_call_stack::with_room;
+use php2rs_call_stack::with_room;
 
 /// The stack of a thread that Rust starts with no size given.
 const THREAD_STACK: usize = 2 * 1024 * 1024;

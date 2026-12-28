@@ -5,8 +5,8 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use symfony_scheduler::trigger::{JitterTrigger, PeriodicalTrigger, TriggerInterface};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_scheduler::trigger::{JitterTrigger, PeriodicalTrigger, TriggerInterface};
 
 use crate::support::{StubTrigger, date};
 

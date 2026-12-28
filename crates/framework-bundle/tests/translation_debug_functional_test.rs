@@ -8,10 +8,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/TranslationDebugCommandTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::KernelTestCaseHooks as _;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::KernelTestCaseHooks as _;
 use symfony_translation::command::translation_debug_command::{
     EXIT_CODE_MISSING, EXIT_CODE_UNUSED,
 };

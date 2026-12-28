@@ -15,9 +15,11 @@
 use std::cell::{Cell, RefCell};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{Handle, Key, Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_expression_language::expression::Expression;

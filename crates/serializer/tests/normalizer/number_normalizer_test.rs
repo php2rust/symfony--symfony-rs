@@ -1,15 +1,15 @@
 //! NumberNormalizerTest.php at symfony/serializer, with `\GMP` objects
-//! of `symfony_serializer::php::gmp` (as PHP with the gmp extension).
+//! of `php2rs_rustfony_serializer::php::gmp` (as PHP with the gmp extension).
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/NumberNormalizerTest.php
 
-use php_value::bcmath::BcNumber;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::{
     DenormalizerInterface, NormalizerInterface, NumberNormalizer,
 };
-use symfony_serializer::php::gmp::Gmp;
+use php2rs_rustfony_serializer::php::gmp::Gmp;
 
 const NUMBER: &str = "BcMath\\Number";
 const GMP: &str = "GMP";

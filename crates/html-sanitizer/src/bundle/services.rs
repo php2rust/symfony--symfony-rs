@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 
@@ -201,7 +201,9 @@ impl HtmlSanitizerConfigObject {
                 Err(error) => return Some(Err(error)),
             },
             "withmaxinputlength" => {
-                match config.with_max_input_length(php_value::ops::to_int(&argument(0))) {
+                match config.with_max_input_length(php2rs_compatibility_tools::value::ops::to_int(
+                    &argument(0),
+                )) {
                     Ok(config) => config,
                     Err(error) => {
                         return Some(Err(Thrown::new("InvalidArgumentException", error.0, 0)));

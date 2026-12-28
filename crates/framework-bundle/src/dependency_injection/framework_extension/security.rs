@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{Error, Result};
 
@@ -75,10 +75,11 @@ impl FrameworkExtension {
 
         if get(&config, "decryption_env_var").is_truthy() {
             let decryption_env_var = string(get(&config, "decryption_env_var"));
-            let valid = php_pcre::Pcre::new(br"/^(?:[-.\w\\]*+:)*+[\w.]++$/")
-                .ok()
-                .and_then(|r| r.is_match(decryption_env_var.as_bytes()).ok())
-                .unwrap_or(false);
+            let valid =
+                php2rs_compatibility_tools::regex::Pcre::new(br"/^(?:[-.\w\\]*+:)*+[\w.]++$/")
+                    .ok()
+                    .and_then(|r| r.is_match(decryption_env_var.as_bytes()).ok())
+                    .unwrap_or(false);
             if !valid {
                 return Err(Error::invalid_argument(format!(
                     "Invalid value \"{decryption_env_var}\" set as \"decryption_env_var\": only \"word\" and dot characters are allowed."

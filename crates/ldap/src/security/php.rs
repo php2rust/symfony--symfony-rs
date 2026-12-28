@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::Classes;
-use php_value::{Object, PhpArray, Thrown};
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown};
 
 use super::ldap_user::{CLASS as LDAP_USER, LdapUser};
 use crate::entry::{CLASS as ENTRY, Entry};

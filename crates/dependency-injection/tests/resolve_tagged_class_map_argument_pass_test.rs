@@ -7,16 +7,16 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::TaggedClassMapArgument;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::TaggedClassMapArgument;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AS_TAGGED_ITEM, CompilerPassInterface, ResolveTaggedClassMapArgumentPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error, ErrorKind};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, Error, ErrorKind};
 
 const BAR: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BarTagClass";
 const BAZ: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\BazTagClass";

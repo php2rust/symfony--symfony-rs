@@ -11,7 +11,7 @@
 
 use std::sync::OnceLock;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::php_redis::{Command, Redis};
 use symfony_cache::redis_trait::RedisConnection;
@@ -222,7 +222,7 @@ fn milliseconds(ttl: f64) -> Value {
 /// `(int) $float` (and `%d`): towards zero, `0` for NaN and out-of-range
 /// values, as PHP 8 casts them on 64-bit.
 fn php_int(value: f64) -> i64 {
-    php_value::ops::to_int(&Value::Float(value))
+    php2rs_compatibility_tools::value::ops::to_int(&Value::Float(value))
 }
 
 /// An argument as the clients send it: PHP's string form.

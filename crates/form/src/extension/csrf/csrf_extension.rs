@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::abstract_extension::{AbstractExtension, ExtensionLoader};

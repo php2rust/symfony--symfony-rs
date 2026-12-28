@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
+use php2rs_compatibility_tools::value::constants::Registry;
 
 use crate::controller_resolver::ClassRegistry;
 

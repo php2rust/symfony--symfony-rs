@@ -13,9 +13,15 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, PoisonError};
 
-use php_value::array::Key;
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::{
+    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass,
+};
+use php2rs_rustfony_framework_bundle::test::{
+    KernelTestCase, KernelTestCaseHooks, TestContainer, TestKernel,
+};
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::Reference;
@@ -29,12 +35,6 @@ use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::loader::{SharedContainer, YamlFileLoader};
-use symfony_framework_bundle::dependency_injection::compiler::{
-    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass,
-};
-use symfony_framework_bundle::test::{
-    KernelTestCase, KernelTestCaseHooks, TestContainer, TestKernel,
-};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 const NS: &str = "Symfony\\Bundle\\FrameworkBundle\\Tests\\Functional\\Bundle\\TestBundle\\TestServiceContainer\\";
@@ -75,7 +75,7 @@ impl PhpObject for PublicService {
 fn classes() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
-    symfony_framework_bundle::test::register_classes(&mut registry);
+    php2rs_rustfony_framework_bundle::test::register_classes(&mut registry);
     registry.add_class(ClassMetadata::interface(
         "Symfony\\Component\\HttpKernel\\KernelInterface",
     ));

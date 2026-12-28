@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/messenger Stamp/DeduplicateStamp.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_lock::Key;
 
 use super::{StampInterface, private_properties, stamp_instance_of};

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/http-client Tests/DependencyInjection/HttpClientPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::dependency_injection::HttpClientPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_http_client::dependency_injection::HttpClientPass;
 
 const HTTP_CLIENT_DATA_COLLECTOR: &str =
     "Symfony\\Component\\HttpClient\\DataCollector\\HttpClientDataCollector";

@@ -5,18 +5,18 @@
 
 use std::cell::Cell;
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_intl::Locale;
-use php_intl_format::{IntlCalendar, IntlDateFormatter};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::{IntlCalendar, IntlDateFormatter};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::date_type;
+use php2rs_rustfony_form::extension::core::types::intl_date_formatter_object::IntlCalendarObject;
+use php2rs_rustfony_form::form_interface::form_of;
+use php2rs_rustfony_form::{FormRef, FormViewRef};
 use symfony_clock::DatePoint;
-use symfony_form::callable::Callable;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::date_type;
-use symfony_form::extension::core::types::intl_date_formatter_object::IntlCalendarObject;
-use symfony_form::form_interface::form_of;
-use symfony_form::{FormRef, FormViewRef};
 
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{
@@ -1092,7 +1092,9 @@ pub fn testSubmitNullUsesDateEmptyData() -> Result<(), Error> {
         form.submit(Value::Null, true)?;
 
         let empty_data = match Callable::from_value(&empty_data) {
-            Some(closure) => closure.call(&[symfony_form::form_interface::form_object(&form)])?,
+            Some(closure) => {
+                closure.call(&[php2rs_rustfony_form::form_interface::form_object(&form)])?
+            }
             None => empty_data,
         };
         assert!(empty_data.identical(&form.get_view_data()?), "{name}");
@@ -1171,7 +1173,9 @@ pub fn testSubmitWithCustomCalendarOption() -> Result<(), Error> {
 
     let data = form.get_data()?;
     let part = |name: &str| match &data {
-        Value::Array(data) => data.get(&php_value::Key::from(name)).cloned(),
+        Value::Array(data) => data
+            .get(&php2rs_compatibility_tools::value::Key::from(name))
+            .cloned(),
         _ => None,
     };
     // The year should be converted to the default locale (en)

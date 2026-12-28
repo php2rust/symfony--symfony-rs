@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::id_generator::{UuidFactoryInterface, UuidGenerator};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::id_generator::{UuidFactoryInterface, UuidGenerator};
 use symfony_uid::factory::{
     NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg, UuidFactory,
 };

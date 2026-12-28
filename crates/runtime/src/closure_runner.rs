@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/runtime Runner/ClosureRunner.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_foundation::php::{OutputCall, with_output};
 
 use crate::runtime_interface::{

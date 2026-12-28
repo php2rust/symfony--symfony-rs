@@ -1,8 +1,8 @@
 //! Upstream: symfony/rate-limiter Tests/Policy/NoLimiterTest.php
 
-use php_date::{date_default_timezone_get, date_default_timezone_set};
-use symfony_rate_limiter::LimiterInterface;
-use symfony_rate_limiter::policy::no_limiter::NoLimiter;
+use php2rs_compatibility_tools::date::{date_default_timezone_get, date_default_timezone_set};
+use php2rs_rustfony_rate_limiter::LimiterInterface;
+use php2rs_rustfony_rate_limiter::policy::no_limiter::NoLimiter;
 
 use crate::support::{default_timezone_lock, with_clock_mock};
 

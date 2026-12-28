@@ -1,6 +1,6 @@
 //! Upstream: symfony/tui Tests/Widget/Editor/EditorViewportTest.php
 
-use symfony_tui::widget::editor::editor_viewport::EditorViewport;
+use php2rs_rustfony_tui::widget::editor::editor_viewport::EditorViewport;
 
 fn numbered_lines(count: usize) -> Vec<Vec<u8>> {
     (0..count)

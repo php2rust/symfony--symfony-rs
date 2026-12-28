@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/QpEncoderTest.php
 
-use symfony_mime::encoder::{EncoderInterface, QpEncoder};
+use php2rs_rustfony_mime::encoder::{EncoderInterface, QpEncoder};
 
 fn encode(input: &[u8]) -> Vec<u8> {
     QpEncoder.encode_string(input, Some("utf-8"), 0, 0).unwrap()

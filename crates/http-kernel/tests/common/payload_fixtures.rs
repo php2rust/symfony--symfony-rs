@@ -14,10 +14,10 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore, Visibility,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};
 use symfony_validator::php::attribute::{self, Argument, Attribute, ClassAttributes};
 

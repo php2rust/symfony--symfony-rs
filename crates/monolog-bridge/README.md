@@ -8,8 +8,8 @@ is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 ```rust
 use monolog::processor::ProcessorInterface;
 use monolog::{JsonSerializableDateTimeImmutable, Level, LogRecord};
-use php_value::PhpArray;
-use symfony_monolog_bridge::processor::DebugProcessor;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_monolog_bridge::processor::DebugProcessor;
 
 let processor = DebugProcessor::new(None);
 let record = LogRecord::new(

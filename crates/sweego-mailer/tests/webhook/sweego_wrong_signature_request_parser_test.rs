@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/sweego-mailer Tests/Webhook/SweegoWrongSignatureRequestParserTest.php
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_rustfony_sweego_mailer::remote_event::SweegoPayloadConverter;
+use php2rs_rustfony_sweego_mailer::webhook::SweegoRequestParser;
 use symfony_http_foundation::request::Request;
-use symfony_sweego_mailer::remote_event::SweegoPayloadConverter;
-use symfony_sweego_mailer::webhook::SweegoRequestParser;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::{AbstractRequestParserTestCase, recorded_fixture};
 use symfony_webhook::{ExceptionClass, Result};

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/CurrencyTypeTest.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::Value;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::currency_type;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::currency_type;
 
 use super::base_type_test_case::{self as base, Case};
 use super::intl_type_test_case::{
@@ -15,7 +15,7 @@ use super::intl_type_test_case::{
 /// `setUp()`: `IntlTestHelper::requireIntl($this)`, which sets the
 /// default locale to `en`.
 fn set_up() {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
 }
 
 const CASE: Case = Case::new(currency_type::CLASS);
@@ -84,7 +84,7 @@ fn testAnActiveAndLegalTenderCurrencyIn2006() -> Result<(), Error> {
 fn testActiveAtDefaultsToToday() -> Result<(), Error> {
     set_up();
     // 2006-01-01 12:00:00 UTC
-    let _clock = php_value::clock::mock(1_136_116_800);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_136_116_800);
 
     let values = values(&choices(&CASE, arr![])?);
 
@@ -145,7 +145,7 @@ fn testActiveAtAndNotActiveAtDoNotShareTheirChoiceListForTheSameDate() -> Result
             .create_view(None)?;
         Ok(match view.var("choices") {
             Value::Array(choices) => choices,
-            _ => php_value::PhpArray::new(),
+            _ => php2rs_compatibility_tools::value::PhpArray::new(),
         })
     };
 

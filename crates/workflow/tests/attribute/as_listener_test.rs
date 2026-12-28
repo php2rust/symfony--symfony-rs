@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/workflow Tests/Attribute/AsListenerTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_workflow::attribute::{AsListener, AsWorkflow, Kind};
 use rstest::rstest;
-use symfony_workflow::attribute::{AsListener, AsWorkflow, Kind};
 
 /// `provideOkTests()`.
 #[rstest]

@@ -6,9 +6,9 @@ No PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use php_value::PhpArray;
-use symfony_remote_event::Event;
-use symfony_remote_event::event::SmsEvent;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_remote_event::Event;
+use php2rs_rustfony_remote_event::event::SmsEvent;
 
 let mut sms = SmsEvent::new(SmsEvent::DELIVERED, "id-1", PhpArray::new());
 sms.set_recipient_phone("0102030405");
@@ -22,4 +22,4 @@ assert_eq!("delivered", event.get_name());
 | `ConsumerInterface`, `PayloadConverterInterface`, `#[AsRemoteEventConsumer]` | `Consumer/ConsumerInterface.php`, `PayloadConverterInterface.php`, `Attribute/AsRemoteEventConsumer.php` | symfony/webhook WebhookControllerTest |
 | `ConsumeRemoteEventMessage` (a message-bus object) and `ConsumeRemoteEventHandler` (consumers from a PSR-11 locator, the `LogicException`s of a missing or wrong consumer) | `Messenger/*.php` | tests/messenger.rs |
 | Exceptions and their classes | `Exception/*.php` | the tests above |
-| `RemoteEventBundle` and its `Resources/config/remote_event.php` (feature `dependency-injection`), with the container constructor of `ConsumeRemoteEventHandler` | `RemoteEventBundle.php` | RemoteEventBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `RemoteEventBundle` and its `Resources/config/remote_event.php` (feature `dependency-injection`), with the container constructor of `ConsumeRemoteEventHandler` | `RemoteEventBundle.php` | RemoteEventBundleTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |

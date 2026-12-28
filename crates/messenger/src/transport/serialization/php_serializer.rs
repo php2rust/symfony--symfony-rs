@@ -13,9 +13,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::error_handler::{self, E_ALL, ErrorLevel};
-use php_value::serialize::{self, Unserializer};
-use php_value::{PhpArray, PhpString, Thrown, Value, base64};
+use php2rs_compatibility_tools::value::error_handler::{self, E_ALL, ErrorLevel};
+use php2rs_compatibility_tools::value::serialize::{self, Unserializer};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, base64};
 
 use super::{MessageTypeAwareSerializerInterface, SerializerInterface, classes};
 use crate::Envelope;
@@ -58,7 +58,7 @@ impl PhpSerializer {
     fn safely_unserialize(
         &self,
         contents: &[u8],
-    ) -> std::result::Result<Option<php_value::Value>, Thrown> {
+    ) -> std::result::Result<Option<php2rs_compatibility_tools::value::Value>, Thrown> {
         let table = classes::table(None);
         let enums = classes::enums();
         let callback = |class: &str| Err(handle_unserialize_callback(class));

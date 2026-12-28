@@ -10,7 +10,7 @@ pub mod native_class_schema_resolver;
 use std::sync::Arc;
 
 pub use native_class_schema_resolver::NativeClassSchemaResolver;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::Type;
 
 use crate::{Configuration, DefinitionParent, Result, SchemaDocument};

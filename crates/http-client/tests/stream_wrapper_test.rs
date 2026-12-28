@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/http-client Tests/Response/StreamWrapperTest.php
 
-use php_value::stream::fstat;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::stream::fstat;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::response::stream_wrapper::StreamWrapper;
+use php2rs_rustfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 use rstest::rstest;
-use symfony_http_client::response::stream_wrapper::StreamWrapper;
-use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 use crate::http_client_test_case::request;
 

@@ -5,9 +5,9 @@
 
 use common::TestResult;
 use common::configuration::ExampleConfiguration;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_config::definition::dumper::YamlReferenceDumper;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::TreeBuilder;
+use php2rs_rustfony_config::definition::dumper::YamlReferenceDumper;
 
 use crate::common;
 

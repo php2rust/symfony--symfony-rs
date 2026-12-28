@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/RepeatedTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::FormRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{repeated_type, text_type};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{repeated_type, text_type};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::assert_exception;
@@ -99,7 +99,7 @@ fn testNotMappedInnerIsOverridden() -> Result<(), Error> {
     for configuration_key in ["first_options", "second_options"] {
         let mut options = arr!["type" => text_type::CLASS];
         options.insert(
-            php_value::Key::from(configuration_key),
+            php2rs_compatibility_tools::value::Key::from(configuration_key),
             Value::from(arr!["mapped" => false]),
         );
         let form = create(options)?;
@@ -231,7 +231,10 @@ fn empty_data_provider() -> Vec<(Value, Value, Value)> {
 fn testSubmitNullForTextTypeWithEmptyDataOptionSetToEmptyString() -> Result<(), Error> {
     for (empty_data, submitted_data, expected) in empty_data_provider() {
         let mut options = PhpArray::new();
-        options.insert(php_value::Key::from("empty_data"), empty_data);
+        options.insert(
+            php2rs_compatibility_tools::value::Key::from("empty_data"),
+            empty_data,
+        );
         let form = create(arr!["type" => text_type::CLASS, "options" => options])?;
         form.submit(submitted_data, true)?;
 

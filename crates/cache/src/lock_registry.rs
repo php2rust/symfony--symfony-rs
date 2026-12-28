@@ -35,7 +35,7 @@ use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::{LoggerInterface, context};
 use symfony_cache_contracts::{CacheInterface, Callback};
@@ -254,7 +254,7 @@ where
     let key_context = || context([("key", Value::String(PhpString::from(key)))]);
     let mut signaling_callback =
         |_: &mut CacheItem, _: &mut bool| -> Result<Value, Throwable> { Err(Arc::new(Signal)) };
-    let mut metadata = php_value::PhpArray::new();
+    let mut metadata = php2rs_compatibility_tools::value::PhpArray::new();
     match pool.get(key, &mut signaling_callback, Some(0.0), &mut metadata) {
         Ok(value) => {
             if let Some(logger) = logger {
@@ -341,7 +341,7 @@ fn open(state: &mut State, file: &PhpString) -> Option<LockFile> {
     if let Some(handle) = state.opened_files.get(file) {
         return handle.clone();
     }
-    let opened = php_value::path::to_path(file.as_bytes())
+    let opened = php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
         .and_then(|path| open_file(&path))
         .map(LockFile::new);
     state.opened_files.insert(file.clone(), opened.clone());

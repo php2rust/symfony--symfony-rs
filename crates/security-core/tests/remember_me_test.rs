@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use rstest::{fixture, rstest};
-use symfony_cache::array_adapter::ArrayAdapter;
-use symfony_security_core::authentication::remember_me::{
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_rustfony_security_core::authentication::remember_me::{
     CacheTokenVerifier, InMemoryTokenProvider, PersistentToken, PersistentTokenInterface,
     PersistentTokenRef, TokenProviderInterface, TokenVerifierInterface,
 };
+use rstest::{fixture, rstest};
+use symfony_cache::array_adapter::ArrayAdapter;
 
 const TOKEN_NOT_FOUND: &str =
     "Symfony\\Component\\Security\\Core\\Exception\\TokenNotFoundException";
@@ -122,7 +122,7 @@ fn testConstructor(now: DateTimeImmutable) {
 /// the immutable copy `DateTimeImmutable::createFromInterface()` makes).
 #[rstest]
 fn testDateTime(now: DateTimeImmutable) {
-    let last_used = php_value::datetime::DateTime::new(now);
+    let last_used = php2rs_compatibility_tools::value::datetime::DateTime::new(now);
     let token = token("fooname", "fooseries", "footokenvalue", &last_used.get());
 
     assert_eq!(last_used.get(), token.get_last_used());

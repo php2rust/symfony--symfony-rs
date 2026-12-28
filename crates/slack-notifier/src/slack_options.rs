@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier SlackOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::text;
 use symfony_notifier::{Error, Notification, Result};
@@ -128,7 +128,7 @@ impl SlackOptions {
 
     /// `postAt($timestamp)`.
     #[must_use]
-    pub fn post_at(self, timestamp: &php_date::object::DateTime) -> Self {
+    pub fn post_at(self, timestamp: &php2rs_compatibility_tools::date::object::DateTime) -> Self {
         self.set("post_at", Value::Int(timestamp.get().get_timestamp()))
     }
 

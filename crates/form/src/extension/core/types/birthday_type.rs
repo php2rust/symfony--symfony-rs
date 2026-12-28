@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use super::date_type::{self, current_year, range};
@@ -25,7 +25,9 @@ pub struct BirthdayType;
 
 /// `min($values)` or `max($values)` of the years, as integers.
 fn year_bound(years: &PhpArray, max: bool) -> i64 {
-    let years = years.values().map(php_value::ops::to_int);
+    let years = years
+        .values()
+        .map(php2rs_compatibility_tools::value::ops::to_int);
     if max { years.max() } else { years.min() }.unwrap_or(0)
 }
 

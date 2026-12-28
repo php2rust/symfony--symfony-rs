@@ -5,8 +5,10 @@
 //!
 //! Upstream: symfony/form Console/Descriptor/JsonDescriptor.php
 
-use php_value::json::{self, EncodeFailure, JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{
+    self, EncodeFailure, JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::output::output::OUTPUT_RAW;
 use symfony_console::style::symfony_style::SymfonyStyle;

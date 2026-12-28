@@ -11,7 +11,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_rustfony_security_http::login_link::LoginLinkDetails;
+use php2rs_rustfony_security_http::login_link::login_link_notification::{
+    self, NotificationEmailParts,
+};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_clock::Clock;
@@ -19,8 +23,6 @@ use symfony_clock::test::{ClockSensitiveGuard, ClockSensitiveTrait};
 use symfony_mime::Email;
 use symfony_notifier::notification::SharedNotification;
 use symfony_notifier::recipient::Recipient;
-use symfony_security_http::login_link::LoginLinkDetails;
-use symfony_security_http::login_link::login_link_notification::{self, NotificationEmailParts};
 
 /// The e-mail parts: to, subject, content, action text and URL.
 type Parts = Vec<(String, String, String, String, String)>;

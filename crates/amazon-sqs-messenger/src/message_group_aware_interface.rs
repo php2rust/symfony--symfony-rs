@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger MessageGroupAwareInterface.php
 
-use php_value::{Object, Value, ops};
+use php2rs_compatibility_tools::value::{Object, Value, ops};
 
 /// A message that names its FIFO message group.
 pub trait MessageGroupAwareInterface {

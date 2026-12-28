@@ -9,12 +9,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::psr16_adapter::Psr16Adapter;
+use php2rs_rustfony_cache::psr16_cache::Psr16Cache;
+use php2rs_rustfony_cache::{ArrayAdapter, FilesystemAdapter, ResettableInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_simple_cache::{CacheInterface, Ttl};
-use symfony_cache::psr16_adapter::Psr16Adapter;
-use symfony_cache::psr16_cache::Psr16Cache;
-use symfony_cache::{ArrayAdapter, FilesystemAdapter, ResettableInterface};
 
 use crate::adapter_test_case as cases;
 use crate::reset_adapters::ResetPool;

@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Attribute/AttributeBagTest.php
 
-use php_value::object::StdClass;
-use php_value::value::same_object;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use symfony_http_foundation::php::Reference;
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
-use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::value::same_object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_foundation::php::Reference;
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

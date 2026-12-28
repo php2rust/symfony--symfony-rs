@@ -6,12 +6,12 @@
 
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_dom_crawler::dom::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dom_crawler::dom::{
     DomDocument, DomNode, XPathValue, libxml_clear_errors, libxml_get_errors,
 };
-use symfony_dom_crawler::field::{ChoiceFormField, FormField};
-use symfony_dom_crawler::{
+use php2rs_rustfony_dom_crawler::field::{ChoiceFormField, FormField};
+use php2rs_rustfony_dom_crawler::{
     Crawler, CrawlerInput, Error, Evaluation, Extracted, Form, NodeType, UriElement,
 };
 

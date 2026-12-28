@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::json::{self, JSON_UNESCAPED_SLASHES};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, base64};
+use php2rs_compatibility_tools::value::json::{self, JSON_UNESCAPED_SLASHES};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, base64};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::Parameter;
@@ -94,7 +94,7 @@ impl GenerateDataKeyCommand {
 
 fn generate(clients: &Clients, invocation: &mut Invocation<'_>) -> Step<i64> {
     let key_id = string_at(invocation, 2);
-    let length = php_value::ops::to_int(&invocation.value(3));
+    let length = php2rs_compatibility_tools::value::ops::to_int(&invocation.value(3));
     let client = string_at(invocation, 4);
     let aad = string_at(invocation, 5);
 

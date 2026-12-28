@@ -2,7 +2,7 @@
 
 Port of [symfony/mobyt-notifier](https://github.com/symfony/mobyt-notifier)
 (pin in `parity/packages.tsv`): the [Mobyt](https://www.mobyt.fr) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 mobyt://USER_KEY:ACCESS_TOKEN@default?from=FROM&type_quality=LL

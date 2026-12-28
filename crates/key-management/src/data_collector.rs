@@ -25,8 +25,8 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::url::bin2hex;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -617,7 +617,7 @@ impl KeyManagementDataCollector {
     /// `enter()`: marks the start of a traced call and gives it. A
     /// [`Self::collect_call`] must follow.
     pub fn enter(&self) -> f64 {
-        let start = php_value::clock::microtime();
+        let start = php2rs_compatibility_tools::value::clock::microtime();
         let mut state = self.state();
         state.depth += 1;
         if state.depth == 1 {
@@ -648,7 +648,8 @@ impl KeyManagementDataCollector {
     }
 
     fn total_int(&self, key: &str) -> i64 {
-        self.total(key).map_or(0, php_value::ops::to_int)
+        self.total(key)
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
     }
 
     fn total_time(&self, key: &str) -> f64 {
@@ -664,7 +665,7 @@ impl KeyManagementDataCollector {
         self.total("layers")
             .and_then(Value::as_array)
             .and_then(|layers| layers.get(&Key::from(layer.name())))
-            .map_or(0, php_value::ops::to_int)
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
     }
 
     /// `getCallers()`: the call sites, the most expensive one first.

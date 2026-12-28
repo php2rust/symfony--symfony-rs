@@ -6,8 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, PhpObject, Value, url};
-use symfony_amp_sql_messenger::sql::{SqlConnectionPool, SqliteConfig, SqliteTransactionMode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, url};
+use php2rs_rustfony_amp_sql_messenger::sql::{
+    SqlConnectionPool, SqliteConfig, SqliteTransactionMode,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp};
@@ -91,7 +93,9 @@ impl SerializerInterface for StubSerializer {
 pub fn encoded_body(body: &[u8]) -> PhpArray {
     std::iter::once((
         Key::from("body"),
-        Value::String(php_value::PhpString::from(body.to_vec())),
+        Value::String(php2rs_compatibility_tools::value::PhpString::from(
+            body.to_vec(),
+        )),
     ))
     .collect()
 }

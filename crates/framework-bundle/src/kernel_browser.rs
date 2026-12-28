@@ -18,8 +18,8 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::serialize::try_serialize;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::serialize::try_serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_browser_kit::{
     AbstractBrowser, Client, Cookie, CookieJar, Error, History, Request, RequestOptions, Response,
 };
@@ -164,7 +164,7 @@ impl KernelBrowser {
     pub fn browser(
         class: &str,
         kernel: Arc<dyn KernelInterface>,
-        server: &php_value::PhpArray,
+        server: &php2rs_compatibility_tools::value::PhpArray,
         history: Option<History>,
         cookie_jar: Option<CookieJar>,
     ) -> AbstractBrowser<Self> {

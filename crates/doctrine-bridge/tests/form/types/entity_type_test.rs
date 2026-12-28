@@ -15,8 +15,15 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::object::StdClass;
-use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
+use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
+use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_type_guesser::DoctrineOrmTypeGuesser;
+use php2rs_rustfony_doctrine_bridge::form::types::entity_type::{self, EntityType};
+use php2rs_rustfony_doctrine_bridge::form::values::{
+    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
+};
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
@@ -25,13 +32,6 @@ use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
-use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
-use symfony_doctrine_bridge::form::doctrine_orm_type_guesser::DoctrineOrmTypeGuesser;
-use symfony_doctrine_bridge::form::types::entity_type::{self, EntityType};
-use symfony_doctrine_bridge::form::values::{
-    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
-};
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::LazyChoiceList;
 use symfony_form::choice_list::values::choice_list_of;
@@ -521,7 +521,7 @@ fn equals(expected: &Value, actual: &Value) -> bool {
                     && equals(&Value::from(a.properties()), &Value::from(b.properties())))
         }
         (Value::Array(_) | Value::Object(_), _) | (_, Value::Array(_) | Value::Object(_)) => false,
-        _ => php_value::compare::loose_equals(expected, actual),
+        _ => php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
     }
 }
 

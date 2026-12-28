@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/EnvClosureArgumentTest.php
 
-use php_value::Value;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_rustfony_dependency_injection::argument::EnvClosureArgument;
 use rstest::{fixture, rstest};
-use symfony_dependency_injection::argument::EnvClosureArgument;
 
 #[fixture]
 fn classes() -> Classes {

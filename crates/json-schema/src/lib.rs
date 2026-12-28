@@ -1,7 +1,7 @@
 //! Port of symfony/json-schema: generates the JSON Schema of the types of
 //! an application, for JSON Schema 2020-12 and `OpenAPI` 3.0 and 3.1.
 //!
-//! A schema is a [`PhpArray`](php_value::PhpArray). The classes, their
+//! A schema is a [`PhpArray`](php2rs_compatibility_tools::value::PhpArray). The classes, their
 //! doc comments and their attributes come from the class table of
 //! `symfony-type-info`; the cases of enums from the registry of
 //! `symfony-php-classes`.

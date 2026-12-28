@@ -7,9 +7,9 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{Object, PhpObject, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, PhpObject, Value};
 
 /// `ExposeSecurityLevel::class`.
 pub const EXPOSE_SECURITY_LEVEL: &str =

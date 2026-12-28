@@ -8,13 +8,13 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use symfony_lock::persisting_store_interface::{
+use php2rs_rustfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
 };
-use symfony_lock::store::CombinedStore;
-use symfony_lock::store::combined_store::Strategy;
-use symfony_lock::strategy::UnanimousStrategy;
-use symfony_lock::{Exception, Key};
+use php2rs_rustfony_lock::store::CombinedStore;
+use php2rs_rustfony_lock::store::combined_store::Strategy;
+use php2rs_rustfony_lock::strategy::UnanimousStrategy;
+use php2rs_rustfony_lock::{Exception, Key};
 
 use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY};
 use crate::support::{Kind, MockStore, MockStrategy, method};
@@ -31,7 +31,7 @@ const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\CombinedStoreTest";
 /// strategy.
 fn get_store() -> CombinedStore {
     let redis = symfony_cache::redis_trait::RedisConnection::Predis(redis::predis(Some(false)));
-    let store = symfony_lock::store::RedisStore::with_connection(redis).unwrap();
+    let store = php2rs_rustfony_lock::store::RedisStore::with_connection(redis).unwrap();
     CombinedStore::new(vec![Arc::new(store)], Arc::new(UnanimousStrategy))
 }
 
@@ -117,7 +117,7 @@ fn testSaveAbortWhenStrategyCantBeMet() {
 /// `random_int(1, 10)`.
 fn ttl() -> f64 {
     #[expect(clippy::cast_precision_loss, reason = "a small integer")]
-    let ttl = symfony_lock::php::random_int(1, 10) as f64;
+    let ttl = php2rs_rustfony_lock::php::random_int(1, 10) as f64;
     ttl
 }
 
@@ -273,7 +273,7 @@ fn testDeleteDontStopOnFailure() {
     let key = key("testDeleteDontStopOnFailure");
     let store1 = Arc::new(blocking().throws(
         "delete",
-        Exception::new(symfony_lock::ExceptionClass::exception(), ""),
+        Exception::new(php2rs_rustfony_lock::ExceptionClass::exception(), ""),
     ));
     let store2 = Arc::new(blocking());
     let strategy = Arc::new(MockStrategy::new(false, false));
@@ -293,7 +293,7 @@ fn testExistsDontStopOnFailure() {
     let strategy = Arc::new(MockStrategy::new(true, false));
     let store1 = Arc::new(blocking().throws(
         "exists",
-        Exception::new(symfony_lock::ExceptionClass::exception(), ""),
+        Exception::new(php2rs_rustfony_lock::ExceptionClass::exception(), ""),
     ));
     let store2 = Arc::new(blocking().returns("exists", &[false]));
 

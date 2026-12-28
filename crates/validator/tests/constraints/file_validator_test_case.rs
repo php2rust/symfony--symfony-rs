@@ -16,14 +16,16 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::numeric::Number;
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, path};
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, path};
+use php2rs_rustfony_validator::constraints::file::{
+    File, FileOptions, FileValidator, factorize_sizes,
+};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 use symfony_http_foundation::file::{CLASS as FILE_CLASS, File as FileObject};
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_validator::constraints::file::{File, FileOptions, FileValidator, factorize_sizes};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
 
 /// `getFile($filename)`.
 pub type GetFile = fn(&[u8]) -> Value;

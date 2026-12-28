@@ -9,7 +9,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::path::from_path;
+use php2rs_compatibility_tools::value::path::from_path;
 use symfony_http_foundation::php_session::{ini_set, session_write_close};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;

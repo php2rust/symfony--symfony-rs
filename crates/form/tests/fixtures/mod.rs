@@ -27,8 +27,8 @@ pub mod user;
 /// An options resolver error, as a form error.
 fn resolver_error(
     error: &symfony_options_resolver::exception::Error,
-) -> symfony_form::exception::Error {
-    symfony_form::exception::Error::php(php_value::Thrown::new(
+) -> php2rs_rustfony_form::exception::Error {
+    php2rs_rustfony_form::exception::Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,

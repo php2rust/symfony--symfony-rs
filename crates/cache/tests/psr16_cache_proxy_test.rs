@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::psr16_cache::Psr16Cache;
+use php2rs_rustfony_cache::{ArrayAdapter, ProxyAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_simple_cache::CacheInterface;
-use symfony_cache::psr16_cache::Psr16Cache;
-use symfony_cache::{ArrayAdapter, ProxyAdapter};
 use symfony_cache_contracts::NamespacedPoolInterface;
 
 #[test]
@@ -18,7 +18,7 @@ fn testProxy() {
     let pool = Arc::new(ArrayAdapter::new());
     let cache = Psr16Cache::new(Arc::new(
         ProxyAdapter::new(
-            Arc::clone(&pool) as Arc<dyn symfony_cache::AdapterInterface>,
+            Arc::clone(&pool) as Arc<dyn php2rs_rustfony_cache::AdapterInterface>,
             b"my-namespace",
             0,
         )

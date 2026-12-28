@@ -2,15 +2,15 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::handler::MessageClass;
-use symfony_messenger::stamp::{TransportNamesStamp, stamp};
-use symfony_messenger::transport::sender::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::handler::MessageClass;
+use php2rs_rustfony_messenger::stamp::{TransportNamesStamp, stamp};
+use php2rs_rustfony_messenger::transport::sender::{
     AsMessage, AsMessageMap, Sender, SenderInterface, Senders, SendersLocator,
     SendersLocatorInterface,
 };
+use rstest::rstest;
 
 use crate::support::{
     DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, MockSender, dummy_message, fixture_message,
@@ -82,7 +82,7 @@ fn attributes() -> AsMessageMap {
     ])
 }
 
-fn dummy_message_with_attribute(message: &str) -> php_value::Object {
+fn dummy_message_with_attribute(message: &str) -> php2rs_compatibility_tools::value::Object {
     fixture_message(
         &fixture("DummyMessageWithAttribute"),
         &[],
@@ -206,7 +206,7 @@ fn testItReturnsTheSenderBasedOnTransportNamesStamp() {
 #[test]
 fn testItReturnsTheSenderBasedOnAsMessageAttribute() {
     let with_attribute = fixture("DummyMessageWithAttribute");
-    let cases: [(php_value::Object, &[&str]); 3] = [
+    let cases: [(php2rs_compatibility_tools::value::Object, &[&str]); 3] = [
         (
             dummy_message_with_attribute("a"),
             &["first_sender", "second_sender"],

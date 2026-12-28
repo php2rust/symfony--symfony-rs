@@ -8,12 +8,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::DateTimeImmutable;
-use rstest::rstest;
-use symfony_http_foundation::rate_limiter::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_http_foundation::rate_limiter::{
     AbstractRequestRateLimiter, Error, RequestRateLimiterInterface,
 };
-use symfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::request::Request;
+use rstest::rstest;
 use symfony_rate_limiter::exception::Error as LimiterError;
 use symfony_rate_limiter::reservation::Reservation;
 use symfony_rate_limiter::{LimiterInterface, RateLimit};

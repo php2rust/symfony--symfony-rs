@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_error_handler::error_renderer::html_error_renderer::{Debug, DebugLogger};
+use php2rs_rustfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
+use php2rs_rustfony_error_handler::{FlattenException, HtmlErrorRenderer};
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
-use symfony_error_handler::error_renderer::html_error_renderer::{Debug, DebugLogger};
-use symfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
-use symfony_error_handler::{FlattenException, HtmlErrorRenderer};
 
 #[fixture]
 fn data() -> Json {

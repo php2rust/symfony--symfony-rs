@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, clock};
-use symfony_clock::MockClock;
-use symfony_http_foundation::php::Reference;
-use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
-use symfony_http_foundation::session::storage::metadata_bag::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_http_foundation::php::Reference;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use php2rs_rustfony_http_foundation::session::storage::metadata_bag::{
     CREATED, LIFETIME, MetadataBag, UPDATED,
 };
+use symfony_clock::MockClock;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -33,7 +33,9 @@ fn set_up() -> Result<MetadataBag, Box<dyn std::error::Error>> {
 fn updated(reference: &Reference) -> Value {
     match reference.get() {
         Value::Array(a) => a
-            .get(&php_value::Key::from_bytes(UPDATED.as_bytes()))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(
+                UPDATED.as_bytes(),
+            ))
             .cloned()
             .unwrap_or(Value::Null),
         _ => Value::Null,

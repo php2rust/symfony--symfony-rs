@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 
@@ -30,7 +30,10 @@ impl HeaderAccessTokenExtractor {
     pub fn new(header_parameter: &str, token_type: &str) -> Self {
         let mut pattern = b"/^".to_vec();
         if !token_type.is_empty() {
-            pattern.extend(php_pcre::preg_quote(token_type.as_bytes(), None));
+            pattern.extend(php2rs_compatibility_tools::regex::preg_quote(
+                token_type.as_bytes(),
+                None,
+            ));
             pattern.extend_from_slice(b"\\s+");
         }
         pattern.extend_from_slice(b"([a-zA-Z0-9\\-_\\+~\\/\\.]+=*)$/");

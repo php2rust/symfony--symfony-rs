@@ -3,22 +3,24 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility, engine};
-use php_value::value::same_object;
-use php_value::{Key, Object, PhpArray, Thrown, Value};
-use psr_container::{ContainerInterface, Throwable};
-use rstest::rstest;
-use symfony_object_mapper::attribute::map;
-use symfony_object_mapper::condition::{ClassRule, ClassRuleList};
-use symfony_object_mapper::exception::{Error, Result};
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility, engine,
+};
+use php2rs_compatibility_tools::value::value::same_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_rustfony_object_mapper::attribute::map;
+use php2rs_rustfony_object_mapper::condition::{ClassRule, ClassRuleList};
+use php2rs_rustfony_object_mapper::exception::{Error, Result};
+use php2rs_rustfony_object_mapper::metadata::{
     Mapping, ObjectMapperMetadataFactoryInterface, ReflectionObjectMapperMetadataFactory,
     ReverseClassObjectMapperMetadataFactory,
 };
-use symfony_object_mapper::object_mapper::{Config, PropertyAccessor};
-use symfony_object_mapper::object_mapper_interface::mapper_value;
-use symfony_object_mapper::php::{self, Attribute, Attributes, Body, Callback, UserClass};
-use symfony_object_mapper::{ObjectMapper, ObjectMapperInterface, Target};
+use php2rs_rustfony_object_mapper::object_mapper::{Config, PropertyAccessor};
+use php2rs_rustfony_object_mapper::object_mapper_interface::mapper_value;
+use php2rs_rustfony_object_mapper::php::{self, Attribute, Attributes, Body, Callback, UserClass};
+use php2rs_rustfony_object_mapper::{ObjectMapper, ObjectMapperInterface, Target};
+use psr_container::{ContainerInterface, Throwable};
+use rstest::rstest;
 use symfony_property_access::PropertyAccess;
 
 use crate::bodies::{READS, TRANSFORMS, date, date_text};
@@ -39,7 +41,7 @@ impl std::fmt::Debug for FactoryObject {
     }
 }
 
-impl php_value::PhpObject for FactoryObject {
+impl php2rs_compatibility_tools::value::PhpObject for FactoryObject {
     #[expect(clippy::unnecessary_literal_bound, reason = "the trait's signature")]
     fn class(&self) -> &str {
         "Symfony\\Component\\ObjectMapper\\Metadata\\ReflectionObjectMapperMetadataFactory"
@@ -58,7 +60,9 @@ impl php_value::PhpObject for FactoryObject {
 }
 
 fn factory_value(factory: Arc<dyn ObjectMapperMetadataFactoryInterface>) -> Value {
-    Value::Object(php_value::value::new_object(FactoryObject(factory)))
+    Value::Object(php2rs_compatibility_tools::value::value::new_object(
+        FactoryObject(factory),
+    ))
 }
 
 /// `getServiceLocator($factories)`: an anonymous container over an array.
@@ -177,7 +181,7 @@ pub fn assert_same(expected: &Value, actual: &Value) {
     let same = match (expected, actual) {
         (Value::Object(e), Value::Object(a)) => same_object(e, a),
         _ => {
-            php_value::vectors::phpunit_equals(expected, actual)
+            php2rs_compatibility_tools::value::vectors::phpunit_equals(expected, actual)
                 && std::mem::discriminant(expected) == std::mem::discriminant(actual)
         }
     };
@@ -434,7 +438,7 @@ impl MapStructMapperMetadataFactory {
         assert!(
             php::is_a(
                 mapper,
-                symfony_object_mapper::object_mapper_interface::INTERFACE
+                php2rs_rustfony_object_mapper::object_mapper_interface::INTERFACE
             ),
             "Mapper should implement \"Symfony\\Component\\ObjectMapper\\ObjectMapperInterface\"."
         );
@@ -461,7 +465,7 @@ impl ObjectMapperMetadataFactoryInterface for MapStructMapperMetadataFactory {
             .iter()
             .filter(|a| a.name == fixture("MapStruct\\Map"))
         {
-            let map = symfony_object_mapper::attribute::Map::from_attribute(attribute)?;
+            let map = php2rs_rustfony_object_mapper::attribute::Map::from_attribute(attribute)?;
             if map.source.as_deref() == Some(source.as_str()) {
                 map_to.push(Mapping::new(
                     map.target.as_deref(),
@@ -1608,7 +1612,9 @@ fn alice_and_bob() -> PhpArray {
 #[test]
 fn testTargetPropertyMapWithoutSourceAppliesItsTransform() {
     for (_, mapper) in provide_talk_mappers() {
-        let speakers = Value::new_object(php_value::object::ArrayIterator::new(alice_and_bob()));
+        let speakers = Value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayIterator::new(alice_and_bob()),
+        );
         let talk = new(
             &fixture("ClassMap\\Talk"),
             &[s("Symfony"), speakers, s("draft")],
@@ -2093,9 +2099,9 @@ fn testClassRuleConditionInvokedOnce() {
     let mut info = ClassInfo::new(&rule_class);
     // PHP lists the interface and the interface it extends.
     info.interfaces = vec![
-        symfony_object_mapper::condition::class_rule_condition_callable_interface::INTERFACE
+        php2rs_rustfony_object_mapper::condition::class_rule_condition_callable_interface::INTERFACE
             .to_owned(),
-        symfony_object_mapper::condition_callable_interface::INTERFACE.to_owned(),
+        php2rs_rustfony_object_mapper::condition_callable_interface::INTERFACE.to_owned(),
     ];
     info.methods = vec![method_info(
         &rule_class,

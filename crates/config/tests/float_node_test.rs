@@ -6,11 +6,11 @@
 use std::sync::Arc;
 
 use common::{TestResult, expect_class, expect_exception};
-use php_value::object::StdClass;
-use php_value::{Number, PhpArray, Value, php_array};
-use symfony_config::definition::builder::FloatNodeDefinition;
-use symfony_config::definition::{FloatNode, reset_placeholders, set_placeholder};
-use symfony_config::{Class, Error};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Number, PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::builder::FloatNodeDefinition;
+use php2rs_rustfony_config::definition::{FloatNode, reset_placeholders, set_placeholder};
+use php2rs_rustfony_config::{Class, Error};
 
 use crate::common;
 

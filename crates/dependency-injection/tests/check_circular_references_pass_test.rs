@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckCircularReferencesPassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArgument};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArgument};
+use php2rs_rustfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CheckCircularReferencesPass, Compiler, CompilerPassInterface,
     Pass, ServiceLocatorTagPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference, Result};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference, Result};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     let mut compiler = Compiler::new();

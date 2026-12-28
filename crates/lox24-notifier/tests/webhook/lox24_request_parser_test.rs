@@ -1,9 +1,9 @@
 //! Upstream: symfony/lox24-notifier Tests/Webhook/Lox24RequestParserTest.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_lox24_notifier::webhook::Lox24RequestParser;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Create, Request};
-use symfony_lox24_notifier::webhook::Lox24RequestParser;
 use symfony_notifier::test::http::json_encode;
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;

@@ -22,10 +22,10 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_pcre::{Pcre, PcreError, preg_quote};
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError, preg_quote};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::Exception;
 use crate::expression_function::{ExpressionFunction, ExpressionFunctionProvider, constant};

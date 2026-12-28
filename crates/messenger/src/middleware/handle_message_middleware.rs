@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, Object, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpString, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_clock::SharedClock;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};

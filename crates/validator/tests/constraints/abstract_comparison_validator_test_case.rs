@@ -7,15 +7,15 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/AbstractComparisonValidatorTestCase.php Tests/Constraints/ValidComparisonToValueTrait.php Tests/Constraints/InvalidComparisonToValueTestTrait.php Tests/Constraints/CompareWithNullValueAtPropertyAtTestTrait.php Tests/Constraints/ThrowsOnInvalidStringDatesTestTrait.php Tests/IcuCompatibilityTrait.php
 
-use php_date::DateTimeImmutable;
-use php_date::object::DateTime;
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint_validator_factory::ConstraintValidatorRef;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::class_def::{ClassDef, first, getter};
 

@@ -2,7 +2,7 @@
 
 Port of [symfony/twilio-notifier](https://github.com/symfony/twilio-notifier)
 (pin in `parity/packages.tsv`): the [Twilio](https://www.twilio.com) SMS
-transport of `symfony-notifier`, and its webhook request parser.
+transport of `php2rs-rustfony-notifier`, and its webhook request parser.
 
 ```text
 twilio://ACCOUNT_SID:AUTH_TOKEN@default?from=FROM

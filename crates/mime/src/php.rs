@@ -202,11 +202,11 @@ pub fn strip_tags(string: &[u8]) -> Vec<u8> {
 
 /// `Clock::get()->now()`; the current time without the Clock component
 /// (feature `clock`, PHP's `class_exists(Clock::class)`).
-pub(crate) fn clock_now() -> php_date::DateTimeImmutable {
+pub(crate) fn clock_now() -> php2rs_compatibility_tools::date::DateTimeImmutable {
     #[cfg(feature = "clock")]
     return php2rs_rustfony_clock::Clock::get().now();
     #[cfg(not(feature = "clock"))]
-    php_date::DateTimeImmutable::now()
+    php2rs_compatibility_tools::date::DateTimeImmutable::now()
 }
 
 /// `Clock::get()->now()->getTimestamp()`; `time()` without the Clock
@@ -215,5 +215,5 @@ pub(crate) fn clock_time() -> i64 {
     #[cfg(feature = "clock")]
     return clock_now().get_timestamp();
     #[cfg(not(feature = "clock"))]
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }

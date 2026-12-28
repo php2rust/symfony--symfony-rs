@@ -31,7 +31,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// The whitespace `FILTER_VALIDATE_FLOAT` ignores around a value.
 const fn is_filter_space(byte: u8) -> bool {

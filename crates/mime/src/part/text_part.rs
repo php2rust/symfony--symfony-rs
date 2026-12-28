@@ -13,7 +13,7 @@
 use std::io;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::path;
+use php2rs_compatibility_tools::value::path;
 
 use super::File;
 use crate::encoder::{

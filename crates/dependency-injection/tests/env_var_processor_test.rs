@@ -23,13 +23,13 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::constants::Registry;
-use php_value::object::{EnumCase, StringableObject};
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::container::{EnvProcessor, EnvProcessorObject};
-use symfony_dependency_injection::exception::ParameterNotFound;
-use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{EnumCase, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::container::{EnvProcessor, EnvProcessorObject};
+use php2rs_rustfony_dependency_injection::exception::ParameterNotFound;
+use php2rs_rustfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
+use php2rs_rustfony_dependency_injection::{
     Container, ContainerInterface, EnvVarLoaderInterface, EnvVarLoaders, EnvVarProcessor,
     EnvVarProcessorInterface, Error, ErrorKind, InvalidBehavior, Result,
 };
@@ -860,7 +860,7 @@ fn testGetEnvCsv() {
 #[test]
 fn testGetEnvShuffle() {
     // to set seed for `shuffle`
-    symfony_dependency_injection::env_var_processor::mt_rand::mt_srand(2);
+    php2rs_rustfony_dependency_injection::env_var_processor::mt_rand::mt_srand(2);
 
     assert_eq!(
         list(&["bar", "foo"]),

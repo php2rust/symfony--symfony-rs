@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/json-schema SchemaGenerator.php
 
-use php_value::object::EnumCase;
-use php_value::reflection::{ParameterInfo, ParameterKind, Type};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{ParameterInfo, ParameterKind, Type};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_type_info::reflection::named;
 

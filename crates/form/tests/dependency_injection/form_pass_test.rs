@@ -16,17 +16,17 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_form::data_class_type;
+use php2rs_rustfony_form::dependency_injection::FormPass;
+use php2rs_rustfony_form::extension::core::types::textarea_type;
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceClosureArgument};
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_form::data_class_type;
-use symfony_form::dependency_injection::FormPass;
-use symfony_form::extension::core::types::textarea_type;
 
 use crate::common::assert_same;
 use crate::fixtures::as_form_type::{

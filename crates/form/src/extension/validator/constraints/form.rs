@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Validator/Constraints/Form.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_validator::constraint::{ConstraintBase, Target, Targets};
 use symfony_validator::constraints::{ClassName, Common};
 

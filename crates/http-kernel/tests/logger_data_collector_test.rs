@@ -9,16 +9,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_http_kernel::data_collector::{
+    DataCollectorInterface, LateDataCollectorInterface, LoggerDataCollector,
+};
+use php2rs_rustfony_http_kernel::log::DebugLoggerInterface;
 use rstest::rstest;
 use symfony_error_handler::exception::silenced_error_context::SilencedErrorContext;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::{
-    DataCollectorInterface, LateDataCollectorInterface, LoggerDataCollector,
-};
-use symfony_http_kernel::log::DebugLoggerInterface;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 use symfony_var_dumper::{CliDumper, Data, DataDumperInterface as _};
 
@@ -238,7 +238,8 @@ fn testCollectFromDeprecationsLog() {
     entry.insert("count", Value::Int(1));
     std::fs::write(
         &path,
-        php_value::serialize::serialize(&list(&[Value::Array(entry)])).as_bytes(),
+        php2rs_compatibility_tools::value::serialize::serialize(&list(&[Value::Array(entry)]))
+            .as_bytes(),
     )
     .unwrap();
 
@@ -254,7 +255,7 @@ fn testCollectFromDeprecationsLog() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
-    let expected_time = php_date::DateTimeImmutable::new("now", None)
+    let expected_time = php2rs_compatibility_tools::date::DateTimeImmutable::new("now", None)
         .unwrap()
         .set_timestamp(i64::try_from(mtime).unwrap())
         .format("Y-m-d\\TH:i:s.vP");

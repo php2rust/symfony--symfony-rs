@@ -8,7 +8,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// `NonceGenerator::class`.
 pub const CLASS: &str = "Symfony\\Bundle\\WebProfilerBundle\\Csp\\NonceGenerator";

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/Encoder/Base64MimeHeaderEncoderTest.php
 
-use symfony_mime::encoder::{Base64MimeHeaderEncoder, MimeHeaderEncoderInterface};
+use php2rs_rustfony_mime::encoder::{Base64MimeHeaderEncoder, MimeHeaderEncoderInterface};
 
 #[test]
 fn testNameIsB() {

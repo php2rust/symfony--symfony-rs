@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/NotIdenticalToTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::comparisons::NotIdenticalTo;
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::comparisons::NotIdenticalTo;
+use php2rs_rustfony_validator::exception::Error;
 
 #[test]
 fn testArrayValueDoesNotTriggerDeprecation() -> Result<(), Error> {

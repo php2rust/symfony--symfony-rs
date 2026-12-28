@@ -4,12 +4,12 @@
 //! importmap renderer's escaping (`htmlspecialchars()` with flags,
 //! `addslashes()`, `addcslashes()`, `strtr()`), `var_export()` of
 //! data (the downloader's `installed.php`), and `version_compare()` (the update
-//! checker and the auditor), which `php_value::version` gives. Written
+//! checker and the auditor), which `php2rs_compatibility_tools::value::version` gives. Written
 //! from PHP's documentation; no PHP source is used.
 //!
 //! Upstream: none
 
-use php_pcre::{Groups, Pcre};
+use php2rs_compatibility_tools::regex::{Groups, Pcre};
 
 use crate::exception::{Class, Error, Result};
 
@@ -179,7 +179,7 @@ pub fn strtr_bytes(text: &[u8], pairs: &[(u8, &[u8])]) -> Vec<u8> {
 /// `var_export($value, true)` of data: arrays, strings, integers,
 /// floats, booleans and null (objects and resources are not data and
 /// are written as `NULL`, which `installed.php` never holds).
-pub fn var_export(value: &php_value::Value) -> Vec<u8> {
+pub fn var_export(value: &php2rs_compatibility_tools::value::Value) -> Vec<u8> {
     let mut out = Vec::new();
     var_export_at(value, 1, &mut out);
     out
@@ -203,8 +203,12 @@ fn export_string(text: &[u8], out: &mut Vec<u8>) {
     out.push(b'\'');
 }
 
-fn var_export_at(value: &php_value::Value, level: usize, out: &mut Vec<u8>) {
-    use php_value::{Key, Value};
+fn var_export_at(
+    value: &php2rs_compatibility_tools::value::Value,
+    level: usize,
+    out: &mut Vec<u8>,
+) {
+    use php2rs_compatibility_tools::value::{Key, Value};
     match value {
         Value::Null | Value::Object(_) | Value::Resource(_) => out.extend_from_slice(b"NULL"),
         Value::Bool(true) => out.extend_from_slice(b"true"),
@@ -212,7 +216,9 @@ fn var_export_at(value: &php_value::Value, level: usize, out: &mut Vec<u8>) {
         Value::Int(i64::MIN) => out.extend_from_slice(b"-9223372036854775807-1"),
         Value::Int(n) => out.extend_from_slice(n.to_string().as_bytes()),
         Value::Float(f) => {
-            out.extend_from_slice(php_value::numeric::var_export_float(*f).as_bytes());
+            out.extend_from_slice(
+                php2rs_compatibility_tools::value::numeric::var_export_float(*f).as_bytes(),
+            );
         }
         Value::String(text) => export_string(text.as_bytes(), out),
         Value::Array(array) => {
@@ -241,8 +247,8 @@ fn var_export_at(value: &php_value::Value, level: usize, out: &mut Vec<u8>) {
 
 /// `get_debug_type($value)` for data (decoded JSON, a data file's
 /// return value), which holds no objects or resources.
-pub fn debug_type(value: &php_value::Value) -> &'static str {
-    use php_value::Value;
+pub fn debug_type(value: &php2rs_compatibility_tools::value::Value) -> &'static str {
+    use php2rs_compatibility_tools::value::Value;
     match value {
         Value::Null => "null",
         Value::Bool(_) => "bool",
@@ -255,11 +261,11 @@ pub fn debug_type(value: &php_value::Value) -> &'static str {
     }
 }
 
-pub use php_value::version::version_compare;
+pub use php2rs_compatibility_tools::value::version::version_compare;
 
 #[cfg(test)]
 mod tests {
-    use php_value::{Key, PhpArray, PhpString, Value};
+    use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
     use super::var_export;
 
@@ -284,7 +290,7 @@ mod tests {
             serde_json::from_str(include_str!("../tests/data/downloader.json"))
                 .unwrap_or_else(|e| panic!("downloader.json: {e}"));
         let encoded = json["var_export"]["base64"].as_str().unwrap_or_default();
-        let expected = php_value::base64::decode(encoded.as_bytes());
+        let expected = php2rs_compatibility_tools::value::base64::decode(encoded.as_bytes());
 
         let list = PhpArray::list([
             string(b"a"),

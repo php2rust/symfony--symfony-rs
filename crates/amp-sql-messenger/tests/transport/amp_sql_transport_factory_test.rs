@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/amp-sql-messenger Tests/Transport/AmpSqlTransportFactoryTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_amp_sql_messenger::transport::AmpSqlTransportFactory;
 use rstest::rstest;
-use symfony_amp_sql_messenger::transport::AmpSqlTransportFactory;
 use symfony_messenger::exception::Throwable;
 use symfony_messenger::transport::receiver::MessageCountAwareInterface;
 use symfony_messenger::transport::sender::SenderInterface;

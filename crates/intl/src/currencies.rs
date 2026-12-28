@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/intl Currencies.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::Error;
 use crate::intl::Intl;

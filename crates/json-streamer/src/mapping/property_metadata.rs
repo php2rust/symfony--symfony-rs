@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/json-streamer Mapping/PropertyMetadata.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_type_info::Type;
 
 use crate::php::Closure;

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path Test/JsonPathNotSame.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{Constraint, find, list};
 use crate::json_path::JsonPath;

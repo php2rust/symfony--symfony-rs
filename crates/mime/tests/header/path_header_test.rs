@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Header/PathHeaderTest.php
 
-use symfony_mime::Address;
-use symfony_mime::header::{HeaderBody, PathHeader};
+use php2rs_rustfony_mime::Address;
+use php2rs_rustfony_mime::header::{HeaderBody, PathHeader};
 
 use super::to_string;
 

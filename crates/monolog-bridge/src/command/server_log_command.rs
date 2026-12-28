@@ -34,10 +34,10 @@ use std::time::Duration;
 
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface};
 use monolog::{JsonSerializableDateTimeImmutable, Level, LogRecord, SharedFormatter};
-use php_date::DateTimeImmutable;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, Unserializer};
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::{ConsoleError, Result};
@@ -120,7 +120,8 @@ fn expression_error(error: &ExpressionError) -> ConsoleError {
 /// `$input->getOption($name)` as a string.
 fn string_option(input: &Input, name: &str) -> Result<String> {
     let value = input.get_option(name)?;
-    let text = php_value::ops::to_string(&value).map_err(ConsoleError::Thrown)?;
+    let text =
+        php2rs_compatibility_tools::value::ops::to_string(&value).map_err(ConsoleError::Thrown)?;
     Ok(String::from_utf8_lossy(text.as_bytes()).into_owned())
 }
 
@@ -258,7 +259,7 @@ impl CommandHandler for ServerLogCommand {
         let classes = classes();
         let registry = Registry::default();
         let mut display = |client_id: i64, message: &[u8]| -> Result<()> {
-            let decoded = php_value::base64::decode(message);
+            let decoded = php2rs_compatibility_tools::value::base64::decode(message);
             let record = Unserializer::new(&classes, &registry)
                 .unserialize(&decoded)
                 .ok()
@@ -375,7 +376,7 @@ fn text(value: Option<&Value>, argument: &str) -> std::result::Result<String, Th
     let value = value.cloned().unwrap_or_default();
     match value {
         Value::String(_) | Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
-            let text = php_value::ops::to_string(&value)?;
+            let text = php2rs_compatibility_tools::value::ops::to_string(&value)?;
             Ok(String::from_utf8_lossy(text.as_bytes()).into_owned())
         }
         other => Err(type_error(argument, "string", &other)),
@@ -406,7 +407,8 @@ fn display_log(
     // hex digits as a number.
     let client_id = match record.get(&Key::from("log_id")).filter(|v| !v.is_null()) {
         Some(log_id) => {
-            let bytes = php_value::ops::to_string(log_id).map_err(ConsoleError::Thrown)?;
+            let bytes = php2rs_compatibility_tools::value::ops::to_string(log_id)
+                .map_err(ConsoleError::Thrown)?;
             let hex = bytes.as_bytes().iter().fold(String::new(), |mut hex, b| {
                 let _ = write!(hex, "{b:02x}");
                 hex
@@ -415,8 +417,9 @@ fn display_log(
         }
         None => Value::Int(client_id),
     };
-    let index = php_value::ops::modulo(&client_id, &Value::Int(8)).map_err(ConsoleError::Thrown)?;
-    let color = usize::try_from(php_value::ops::to_int(&index))
+    let index = php2rs_compatibility_tools::value::ops::modulo(&client_id, &Value::Int(8))
+        .map_err(ConsoleError::Thrown)?;
+    let color = usize::try_from(php2rs_compatibility_tools::value::ops::to_int(&index))
         .ok()
         .and_then(|i| BG_COLOR.get(i))
         .copied()

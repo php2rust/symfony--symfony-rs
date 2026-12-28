@@ -1,8 +1,8 @@
 //! Upstream: symfony/zulip-notifier Tests/ZulipTransportFactoryTest.php
 
+use php2rs_rustfony_zulip_notifier::ZulipTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_zulip_notifier::ZulipTransportFactory;
 
 #[fixture]
 fn factory() -> ZulipTransportFactory {

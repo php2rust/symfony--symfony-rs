@@ -10,7 +10,7 @@
 use std::thread;
 use std::time::Duration;
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
 use sha2::{Digest, Sha256};
 
 /// `microtime(true)`.
@@ -111,14 +111,14 @@ pub fn time() -> i64 {
 
 /// A float as PHP's string conversion writes it (`10`, `0.1`).
 pub fn float_to_string(value: f64) -> String {
-    php_value::Value::Float(value)
+    php2rs_compatibility_tools::value::Value::Float(value)
         .to_php_string()
         .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
 }
 
 /// `base64_encode($bytes)`.
 pub fn base64_encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
 }
 
 /// `sys_get_temp_dir()`: `$TMPDIR` (without a trailing slash) or `/tmp`;

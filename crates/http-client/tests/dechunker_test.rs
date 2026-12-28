@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/http-client Tests/Internal/DechunkerTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_http_client::internal::dechunker::Dechunker;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_http_client::internal::dechunker::Dechunker;
 
 /// `provideValidChunkedData()`.
 const VALID: &[(&str, &[u8], &[u8])] = &[

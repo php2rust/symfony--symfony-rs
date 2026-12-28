@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::Result;
 
 use super::autoconfiguration::configurator;
@@ -100,8 +100,12 @@ fn form_csrf_protection(config: &mut Value) -> Option<&mut Value> {
     let Value::Array(config) = config else {
         return None;
     };
-    let Some(Value::Array(form)) = config.get_mut(&php_value::Key::from("form")) else {
+    let Some(Value::Array(form)) =
+        config.get_mut(&php2rs_compatibility_tools::value::Key::from("form"))
+    else {
         return None;
     };
-    form.get_mut(&php_value::Key::from("csrf_protection"))
+    form.get_mut(&php2rs_compatibility_tools::value::Key::from(
+        "csrf_protection",
+    ))
 }

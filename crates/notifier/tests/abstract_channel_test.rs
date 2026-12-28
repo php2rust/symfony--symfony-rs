@@ -1,6 +1,6 @@
 //! Upstream: symfony/notifier Tests/Channel/AbstractChannelTest.php
 
-use symfony_notifier::channel::AbstractChannel;
+use php2rs_rustfony_notifier::channel::AbstractChannel;
 
 #[test]
 fn testChannelCannotBeConstructedWithoutTransportAndBus() {

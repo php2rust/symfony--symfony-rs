@@ -4,14 +4,14 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/ProblemNormalizerTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::exception::{Error, ErrorObject};
+use php2rs_rustfony_serializer::normalizer::{NormalizerInterface, ProblemNormalizer};
+use php2rs_rustfony_serializer::serializer::Serializer;
+use php2rs_rustfony_serializer::{Component, Link, SerializerAwareInterface};
 use symfony_error_handler::Throwable;
 use symfony_error_handler::exception::flatten_exception::FlattenException;
-use symfony_serializer::exception::{Error, ErrorObject};
-use symfony_serializer::normalizer::{NormalizerInterface, ProblemNormalizer};
-use symfony_serializer::serializer::Serializer;
-use symfony_serializer::{Component, Link, SerializerAwareInterface};
 
 /// `new HttpException($statusCode, $message, $previous)`.
 #[derive(Debug, Clone)]
@@ -278,7 +278,7 @@ impl PhpObject for ValidationFailedException {
 fn normalize_validation_failed(class: &'static str) -> PhpArray {
     use std::sync::Arc;
 
-    use symfony_serializer::normalizer::ConstraintViolationListNormalizer;
+    use php2rs_rustfony_serializer::normalizer::ConstraintViolationListNormalizer;
     use symfony_validator::constraint_violation_list::ListObject;
     use symfony_validator::{ConstraintViolation, ConstraintViolationList};
 

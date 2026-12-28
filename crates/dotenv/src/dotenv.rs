@@ -14,8 +14,8 @@
 //!
 //! Upstream: symfony/dotenv Dotenv.php
 
-use php_value::numeric::string_to_int;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::string_to_int;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Error, FormatException, FormatExceptionContext, PathException};
 use crate::globals::{Globals, get, isset, key, string};

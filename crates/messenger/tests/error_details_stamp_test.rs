@@ -8,16 +8,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::event::WorkerMessageFailedEvent;
+use php2rs_rustfony_messenger::event_listener::AddErrorDetailsStampListener;
+use php2rs_rustfony_messenger::exception::{HandlerFailedException, Throwable, ThrowableInterface};
+use php2rs_rustfony_messenger::stamp::{ErrorDetailsStamp, STAMP_INTERFACE, Stamp, StampInterface};
+use php2rs_rustfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use rstest::rstest;
 use symfony_error_handler::FlattenException;
 use symfony_error_handler::throwable::Throwable as FlattenThrowable;
-use symfony_messenger::Envelope;
-use symfony_messenger::event::WorkerMessageFailedEvent;
-use symfony_messenger::event_listener::AddErrorDetailsStampListener;
-use symfony_messenger::exception::{HandlerFailedException, Throwable, ThrowableInterface};
-use symfony_messenger::stamp::{ErrorDetailsStamp, STAMP_INTERFACE, Stamp, StampInterface};
-use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 
 use crate::support::std_class;
 
@@ -243,7 +243,7 @@ fn error_details_survive_the_php_serializer() {
         .all_of(ErrorDetailsStamp::CLASS)
         .iter()
         .map(|stamp| {
-            symfony_messenger::stamp::stamp_as::<ErrorDetailsStamp>(stamp)
+            php2rs_rustfony_messenger::stamp::stamp_as::<ErrorDetailsStamp>(stamp)
                 .unwrap()
                 .clone()
         })
@@ -251,7 +251,7 @@ fn error_details_survive_the_php_serializer() {
     let expected: Vec<ErrorDetailsStamp> = stamps
         .iter()
         .map(|stamp| {
-            symfony_messenger::stamp::stamp_as::<ErrorDetailsStamp>(stamp)
+            php2rs_rustfony_messenger::stamp::stamp_as::<ErrorDetailsStamp>(stamp)
                 .unwrap()
                 .clone()
         })
@@ -439,8 +439,12 @@ fn serialized_stamps_match_php() {
     assert_eq!(recorded.len(), cases.len());
     for (case, (name, stamp)) in recorded.iter().zip(cases) {
         assert_eq!(case["name"].as_str(), Some(name));
-        let expected = php_value::base64::decode(case["serialized"].as_str().unwrap().as_bytes());
-        let serialized = php_value::serialize::serialize(&Value::Object(Arc::new(stamp.clone())));
+        let expected = php2rs_compatibility_tools::value::base64::decode(
+            case["serialized"].as_str().unwrap().as_bytes(),
+        );
+        let serialized = php2rs_compatibility_tools::value::serialize::serialize(&Value::Object(
+            Arc::new(stamp.clone()),
+        ));
         assert_eq!(
             String::from_utf8_lossy(&expected),
             serialized.to_string_lossy(),
@@ -468,8 +472,10 @@ fn serialized_stamps_match_php() {
         encoded.insert(
             "body",
             Value::String(
-                symfony_messenger::transport::serialization::php_serializer::addslashes(&body)
-                    .into(),
+                php2rs_rustfony_messenger::transport::serialization::php_serializer::addslashes(
+                    &body,
+                )
+                .into(),
             ),
         );
         let decoded = PhpSerializer::new().decode(&encoded).unwrap();
@@ -480,8 +486,8 @@ fn serialized_stamps_match_php() {
 /// `new Serializer(new SymfonySerializer([new ArrayDenormalizer(), new
 /// FlattenExceptionNormalizer(), new ObjectNormalizer()], [new
 /// JsonEncoder()]))`.
-fn json_serializer() -> symfony_messenger::transport::serialization::Serializer {
-    use symfony_messenger::transport::serialization::normalizer::FlattenExceptionNormalizer;
+fn json_serializer() -> php2rs_rustfony_messenger::transport::serialization::Serializer {
+    use php2rs_rustfony_messenger::transport::serialization::normalizer::FlattenExceptionNormalizer;
     use symfony_serializer::encoder::JsonEncoder;
     use symfony_serializer::normalizer::{
         ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,
@@ -497,7 +503,7 @@ fn json_serializer() -> symfony_messenger::transport::serialization::Serializer 
         PhpArray::new(),
     )
     .unwrap();
-    symfony_messenger::transport::serialization::Serializer::new(
+    php2rs_rustfony_messenger::transport::serialization::Serializer::new(
         Some(symfony),
         "json",
         PhpArray::new(),
@@ -623,7 +629,7 @@ fn testDeserialization() {
 
 #[test]
 fn testEqualsAfterXmlRoundTrip() {
-    let serializer = symfony_messenger::transport::serialization::Serializer::new(
+    let serializer = php2rs_rustfony_messenger::transport::serialization::Serializer::new(
         None,
         "xml",
         PhpArray::new(),

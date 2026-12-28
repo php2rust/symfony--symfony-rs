@@ -4,6 +4,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_resend_mailer::transport::{
+    ResendApiTransport, ResendSmtpTransport, ResendTransportFactory,
+};
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
@@ -11,9 +14,6 @@ use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
 };
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
-use symfony_resend_mailer::transport::{
-    ResendApiTransport, ResendSmtpTransport, ResendTransportFactory,
-};
 
 struct ResendTransportFactoryTest;
 

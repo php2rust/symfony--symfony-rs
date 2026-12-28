@@ -18,7 +18,6 @@ use std::sync::{Arc, Mutex};
 pub use objects::{DomImplementation, DomList, DomNode, DomXPath, read_property};
 use objects::{lock, node_value, xpath};
 use php2rs_compatibility_tools::value::Value;
-use php2rs_compatibility_tools::{dom as php_dom, value as php_value};
 pub use tree::Flavor;
 use tree::{Kind, NodeData, Tree};
 
@@ -27,7 +26,10 @@ use tree::{Kind, NodeData, Tree};
 fn string_load_uri() -> String {
     let cwd = std::env::current_dir().map_or_else(
         |_| String::new(),
-        |d| String::from_utf8_lossy(&php_value::path::from_path(&d)).into_owned(),
+        |d| {
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&d))
+                .into_owned()
+        },
     );
     if cwd.ends_with('/') {
         cwd
@@ -118,8 +120,11 @@ pub fn new_object(class: &str, arguments: &[Value]) -> Option<Value> {
 /// # Errors
 ///
 /// What `loadXML()` refuses.
-pub fn load_xml(source: &[u8]) -> Result<Value, php_dom::LoadError> {
-    let loaded = php_dom::load_xml(source, php_dom::LoadOptions::default())?;
+pub fn load_xml(source: &[u8]) -> Result<Value, php2rs_compatibility_tools::dom::LoadError> {
+    let loaded = php2rs_compatibility_tools::dom::load_xml(
+        source,
+        php2rs_compatibility_tools::dom::LoadOptions::default(),
+    )?;
     let mut tree = Tree::with_document(Flavor::Legacy);
     tree.uri = Some(string_load_uri());
     if let Some(parsed) = &loaded.document {
@@ -131,7 +136,7 @@ pub fn load_xml(source: &[u8]) -> Result<Value, php_dom::LoadError> {
 }
 
 /// Copies the nodes of a `loadXML()` parse below the tree's document.
-fn copy_legacy(parsed: &php_dom::Document, tree: &mut Tree) {
+fn copy_legacy(parsed: &php2rs_compatibility_tools::dom::Document, tree: &mut Tree) {
     use php2rs_compatibility_tools::dom::NodeType;
     let (Some(root), Some(document)) = (
         parsed.document_element().and_then(|e| parsed.parent(e)),
@@ -201,7 +206,10 @@ fn copy_legacy(parsed: &php_dom::Document, tree: &mut Tree) {
 
 /// The prefixes (`None` for the default namespace) the elements and
 /// attributes below `root` use, in document order.
-fn used_prefixes(parsed: &php_dom::Document, root: php_dom::NodeId) -> Vec<Option<String>> {
+fn used_prefixes(
+    parsed: &php2rs_compatibility_tools::dom::Document,
+    root: php2rs_compatibility_tools::dom::NodeId,
+) -> Vec<Option<String>> {
     let mut prefixes: Vec<Option<String>> = Vec::new();
     let mut add = |p: Option<&str>| {
         let p = p.map(str::to_owned);
@@ -211,7 +219,7 @@ fn used_prefixes(parsed: &php_dom::Document, root: php_dom::NodeId) -> Vec<Optio
     };
     let mut stack = vec![root];
     while let Some(at) = stack.pop() {
-        if parsed.node_type(at) == php_dom::NodeType::Element {
+        if parsed.node_type(at) == php2rs_compatibility_tools::dom::NodeType::Element {
             add(parsed.prefix(at));
             for a in parsed.attributes(at) {
                 if a.prefix.is_some() {
@@ -229,13 +237,13 @@ fn used_prefixes(parsed: &php_dom::Document, root: php_dom::NodeId) -> Vec<Optio
 /// does not list the declarations themselves, so one whose prefix no
 /// node uses is lost.
 fn declarations(
-    parsed: &php_dom::Document,
-    id: php_dom::NodeId,
+    parsed: &php2rs_compatibility_tools::dom::Document,
+    id: php2rs_compatibility_tools::dom::NodeId,
     prefixes: &[Option<String>],
 ) -> Vec<(Option<String>, String)> {
     let parent = parsed
         .parent(id)
-        .filter(|p| parsed.node_type(*p) == php_dom::NodeType::Element);
+        .filter(|p| parsed.node_type(*p) == php2rs_compatibility_tools::dom::NodeType::Element);
     prefixes
         .iter()
         .filter_map(|prefix| {
@@ -246,7 +254,7 @@ fn declarations(
         .collect()
 }
 
-fn attribute_node(a: &php_dom::Attribute) -> NodeData {
+fn attribute_node(a: &php2rs_compatibility_tools::dom::Attribute) -> NodeData {
     let mut node = NodeData::new(Kind::Attr, &a.name);
     a.local_name.clone_into(&mut node.local_name);
     node.prefix.clone_from(&a.prefix);
@@ -259,11 +267,13 @@ fn attribute_node(a: &php_dom::Attribute) -> NodeData {
 /// # Errors
 ///
 /// What `createFromString()` refuses.
-pub fn xml_document_from_string(source: &[u8]) -> Result<Value, php_dom::modern::CreateError> {
+pub fn xml_document_from_string(
+    source: &[u8],
+) -> Result<Value, php2rs_compatibility_tools::dom::modern::CreateError> {
     use php2rs_compatibility_tools::dom::NodeType;
-    let parsed = php_dom::modern::XmlDocument::create_from_string(
+    let parsed = php2rs_compatibility_tools::dom::modern::XmlDocument::create_from_string(
         source,
-        php_dom::modern::XmlOptions::default(),
+        php2rs_compatibility_tools::dom::modern::XmlOptions::default(),
     )?;
     let mut tree = Tree::with_document(Flavor::Modern);
     tree.uri = Some(string_load_uri());

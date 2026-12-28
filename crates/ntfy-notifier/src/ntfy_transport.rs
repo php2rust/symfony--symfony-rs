@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{
     MessageInterface, MessageOptionsInterface, PushMessage, SentMessage, SharedMessage,
@@ -146,8 +146,9 @@ impl NtfyTransport {
 
         match (&self.user, &self.password) {
             (Some(user), Some(password)) => {
-                let credentials =
-                    php_value::base64::encode(format!("{user}:{password}").as_bytes());
+                let credentials = php2rs_compatibility_tools::value::base64::encode(
+                    format!("{user}:{password}").as_bytes(),
+                );
                 headers.insert("Authorization", Value::from(format!("Basic {credentials}")));
             }
             (None, Some(password)) => {

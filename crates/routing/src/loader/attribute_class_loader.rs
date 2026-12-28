@@ -25,11 +25,11 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_pcre::{Pcre, preg_quote};
-use php_value::array::Key;
-use php_value::object::EnumCase;
-use php_value::value::PhpObject as _;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, preg_quote};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::value::PhpObject as _;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::{LoaderInterface, LoaderResolverInterface};
 use symfony_dependency_injection::class_metadata::{

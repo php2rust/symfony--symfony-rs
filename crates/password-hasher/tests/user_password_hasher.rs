@@ -9,7 +9,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use symfony_password_hasher::{
+use php2rs_rustfony_password_hasher::{
     Error, HasherConfig, HasherSubject, LegacyPasswordAuthenticatedUserInterface,
     NativePasswordHasher, PasswordAuthenticatedUserInterface, PasswordHasherFactory,
     PasswordHasherFactoryInterface, PasswordHasherInterface, PhpClass, UserObject,

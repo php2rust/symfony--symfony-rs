@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use symfony_key_management::exception::{Result, UNSUPPORTED_SCHEME};
-use symfony_key_management::factory::{Factory, FactoryRegistry, KmsFactoryInterface};
-use symfony_key_management::{Dsn, KmsInterface};
+use php2rs_rustfony_key_management::exception::{Result, UNSUPPORTED_SCHEME};
+use php2rs_rustfony_key_management::factory::{Factory, FactoryRegistry, KmsFactoryInterface};
+use php2rs_rustfony_key_management::{Dsn, KmsInterface};
 
 use crate::fixtures::in_memory;
 use crate::support::{assert_throws, assert_throws_message};

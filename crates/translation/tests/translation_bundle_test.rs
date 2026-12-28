@@ -11,7 +11,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_translation::bundle::TranslationBundle;
+use php2rs_rustfony_translation::dependency_injection::{
+    RemoveMissingDependenciesPass, register_classes,
+};
 use rstest::rstest;
 use symfony_bundle_test::{process, reference_id};
 use symfony_config::config_cache::{ConfigCache, ConfigCacheInterface as _};
@@ -31,8 +35,6 @@ use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, InvalidBehavior, ParameterBag, Reference, Result,
 };
-use symfony_translation::bundle::TranslationBundle;
-use symfony_translation::dependency_injection::{RemoveMissingDependenciesPass, register_classes};
 
 use crate::dependency_injection::vendor_dir;
 

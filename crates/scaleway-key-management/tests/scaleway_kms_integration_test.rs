@@ -10,8 +10,9 @@
 
 use std::sync::Arc;
 
-use php_value::base64;
-use php_value::url::rawurlencode;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_rustfony_scaleway_key_management::{ScalewayKms, ScalewayKmsFactory};
 use symfony_key_management::crypto::random_bytes;
 use symfony_key_management::exception::{DECRYPTION_FAILED, KEY_NOT_FOUND, RUNTIME};
 use symfony_key_management::{
@@ -19,7 +20,6 @@ use symfony_key_management::{
     EncrypterInterface as _, Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypter,
     EnvelopeEncrypterInterface as _,
 };
-use symfony_scaleway_key_management::{ScalewayKms, ScalewayKmsFactory};
 
 use crate::support::{assert_throws, plaintext};
 

@@ -4,11 +4,11 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::arguments::{Arguments, new_constraint};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::arguments::{Arguments, new_constraint};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::common::TestResult;
 

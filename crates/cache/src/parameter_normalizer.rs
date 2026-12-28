@@ -7,10 +7,10 @@
 //!
 //! Upstream: symfony/cache Adapter/ParameterNormalizer.php
 
-use php_value::date_interval::DateInterval;
-use php_value::dateparse::strtotime;
-use php_value::numeric::is_numeric;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::dateparse::strtotime;
+use php2rs_compatibility_tools::value::numeric::is_numeric;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::cache_item::interval_seconds;
 
@@ -33,7 +33,9 @@ pub fn normalize_duration(duration: &PhpString) -> Result<i64, String> {
     // `return $duration;` with an `int` return type: a numeric string is
     // converted.
     if is_numeric(duration.as_bytes()) {
-        return Ok(php_value::ops::to_int(&Value::String(duration.clone())));
+        return Ok(php2rs_compatibility_tools::value::ops::to_int(
+            &Value::String(duration.clone()),
+        ));
     }
 
     if let Ok(Some(time)) = strtotime(duration.as_bytes(), 0) {

@@ -12,7 +12,7 @@
 
 use std::sync::{PoisonError, RwLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 /// `RecoverableAttribute::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\Attribute\\RecoverableAttribute";

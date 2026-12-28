@@ -19,9 +19,13 @@
 
 use std::sync::{Arc, LazyLock, PoisonError};
 
-use php_value::object::EnumCase;
-use php_value::vectors::decode;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::{
+    DefaultMessageBusPass, ReportMissingDependenciesPass,
+};
+use php2rs_rustfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use serde_json::Value as Json;
 use symfony_asset_mapper::bundle::AssetMapperBundle;
 use symfony_cache::bundle::CacheBundle;
@@ -41,10 +45,6 @@ use symfony_dependency_injection::loader::{
 use symfony_dependency_injection::{
     ContainerBuilder, Error, ParameterBag, Result, recorded_classes,
 };
-use symfony_framework_bundle::dependency_injection::compiler::{
-    DefaultMessageBusPass, ReportMissingDependenciesPass,
-};
-use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use symfony_http_client::bundle::HttpClientBundle;
 use symfony_http_kernel::dependency_injection::LoggerPass;
 use symfony_json_streamer::bundle::JsonStreamerBundle;
@@ -117,7 +117,7 @@ static YAML_ENVIRONMENT: LazyLock<Arc<Environment>> = LazyLock::new(|| {
 static CLASSES: LazyLock<Option<Arc<ClassRegistry>>> = LazyLock::new(|| {
     let root = ROOT.as_ref()?;
     let mut registry = recorded_classes::registry(&DATA["classes"], root);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    registry.adopt_implementations(&php2rs_rustfony_framework_bundle::run_time_classes());
     // `$container->get()` of a compiled container (testValidationService).
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
@@ -371,12 +371,12 @@ fn bundle_passes() -> Vec<Pass> {
 /// that `FrameworkBundle` requires registered.
 pub fn create_container(data: &PhpArray) -> ContainerBuilder {
     let dir = dir().expect("upstream/");
-    let mut parameters = php_value::php_array! {
-        "kernel.bundles" => php_value::php_array! {
+    let mut parameters = php2rs_compatibility_tools::value::php_array! {
+        "kernel.bundles" => php2rs_compatibility_tools::value::php_array! {
             "FrameworkBundle" => "Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle",
         },
-        "kernel.bundles_metadata" => php_value::php_array! {
-            "FrameworkBundle" => php_value::php_array! {
+        "kernel.bundles_metadata" => php2rs_compatibility_tools::value::php_array! {
+            "FrameworkBundle" => php2rs_compatibility_tools::value::php_array! {
                 "namespace" => "Symfony\\Bundle\\FrameworkBundle",
                 "path" => format!("{dir}/../.."),
             },

@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/serializer Normalizer/AbstractObjectNormalizer.php
 
-use php_value::reflection::{ParameterKind, Type as ReflectionType};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{ParameterKind, Type as ReflectionType};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_property_info::TypeValue;
 use symfony_type_info::ty::IsList;
 use symfony_type_info::{Identifier, Type, TypeIdentifier};

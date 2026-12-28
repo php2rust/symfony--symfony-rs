@@ -23,7 +23,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::{
     CacheInterface, Callback, METADATA_EXPIRY, METADATA_SAVE_FAILED, NamespacedPoolInterface,
@@ -60,7 +60,7 @@ fn sync_item(
 
     match metadata.get(&Key::from(METADATA_EXPIRY)) {
         Some(expiry) if !expiry.is_null() => {
-            let date = expiry_date(php_value::ops::to_float(expiry));
+            let date = expiry_date(php2rs_compatibility_tools::value::ops::to_float(expiry));
             item.expires_at(date.as_ref());
         }
         _ if 0 < default_lifetime => {
@@ -423,7 +423,10 @@ impl CacheInterface for ChainAdapter {
                 let expiry = item_metadata
                     .get(&Key::from(METADATA_EXPIRY))
                     .filter(|expiry| !expiry.is_null())
-                    .map_or(f64::INFINITY, php_value::ops::to_float);
+                    .map_or(
+                        f64::INFINITY,
+                        php2rs_compatibility_tools::value::ops::to_float,
+                    );
                 if expiry > microtime() {
                     *metadata = item_metadata;
                     return Ok(item.get());
@@ -519,7 +522,7 @@ const CHAIN_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct ChainAdapterObject(pub Arc<ChainAdapter>);
 
-impl php_value::PhpObject for ChainAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for ChainAdapterObject {
     fn class(&self) -> &str {
         ChainAdapter::CLASS
     }
@@ -545,7 +548,7 @@ impl php_value::PhpObject for ChainAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         if name.eq_ignore_ascii_case("setCallbackWrapper") {
             return Some(contracts_trait::call_set_callback_wrapper(
                 ChainAdapter::CLASS,

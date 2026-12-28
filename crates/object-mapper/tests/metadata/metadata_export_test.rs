@@ -3,13 +3,13 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, Once};
 
-use php_value::{Key, Object, PhpArray, Value};
-use rstest::rstest;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
+use php2rs_rustfony_object_mapper::metadata::{
     ClassMetadata, ClassMetadataFactoryInterface, Mapping, PropertyMetadata,
     PropertyMetadataFactoryInterface, PropertyNameCollectionFactoryInterface,
     ReflectionPropertyNameCollectionFactory, mapping,
 };
+use rstest::rstest;
 use symfony_var_exporter::VarExporter;
 use symfony_var_exporter::deep_clone::{self, Property, Restored, State};
 use symfony_var_exporter::php_file::include_exported;
@@ -53,13 +53,15 @@ fn register_mapping() {
                         .as_string()
                         .map(|text| text.to_string_lossy().into_owned())
                 };
-                Ok(php_value::value::new_object(Mapping::new(
-                    text("target").as_deref(),
-                    text("source").as_deref(),
-                    at("if"),
-                    at("transform"),
-                    text("targetClass").as_deref(),
-                )))
+                Ok(php2rs_compatibility_tools::value::value::new_object(
+                    Mapping::new(
+                        text("target").as_deref(),
+                        text("source").as_deref(),
+                        at("if"),
+                        at("transform"),
+                        text("targetClass").as_deref(),
+                    ),
+                ))
             }),
         );
     });
@@ -154,7 +156,7 @@ fn testMetadataIsStaticExceptForTheMappingsItCarries(
 ) -> TestResult {
     register_mapping();
     let names = ReflectionPropertyNameCollectionFactory::new();
-    let text = |e: symfony_object_mapper::exception::Error| e.message();
+    let text = |e: php2rs_rustfony_object_mapper::exception::Error| e.message();
 
     let class_metadata = class_factory().create(&source, &target).map_err(text)?;
     assert_only_mappings_are_objects(&class_metadata.to_value(), "class metadata");
@@ -185,7 +187,7 @@ fn testMetadataSurvivesAVarExporterRoundTrip(
     #[case] (source, target): (Object, Object),
 ) -> TestResult {
     register_mapping();
-    let text = |e: symfony_object_mapper::exception::Error| e.message();
+    let text = |e: php2rs_rustfony_object_mapper::exception::Error| e.message();
 
     let class_metadata = class_factory().create(&source, &target).map_err(text)?;
     assert_eq!(

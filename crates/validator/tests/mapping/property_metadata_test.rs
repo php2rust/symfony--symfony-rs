@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/PropertyMetadataTest.php
 
-use php_value::Value;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::member_metadata::MemberMetadata;
-use symfony_validator::mapping::serialization::unserialize_member_metadata;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::member_metadata::MemberMetadata;
+use php2rs_rustfony_validator::mapping::serialization::unserialize_member_metadata;
 
 use crate::class_def::{
     declare_fixtures, entity, entity_74, entity_74_proxy, entity_with_hook, fixture,
@@ -77,7 +77,11 @@ fn testGetPropertyValueFromUninitializedPropertyShouldNotReturnNullIfMagicGetIsP
 #[test]
 fn testGetPropertyValueFromUninitializedPropertyShouldUseHookIfPresent() -> TestResult {
     let entity = entity_with_hook().new_object(&[])?;
-    php_value::reflection::engine::write_property(&entity, "name", Value::string("FOOBAR"))?;
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        &entity,
+        "name",
+        Value::string("FOOBAR"),
+    )?;
     let metadata = MemberMetadata::property(&fixture("EntityWithHook"), "withHook")?;
 
     assert_eq!(

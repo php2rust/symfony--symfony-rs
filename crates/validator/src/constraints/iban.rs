@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Iban.php Constraints/IbanValidator.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::constraint::Constraint;
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

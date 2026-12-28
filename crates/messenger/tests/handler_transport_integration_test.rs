@@ -2,19 +2,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_messenger::MessageBusInterface;
+use php2rs_rustfony_messenger::attribute::AsMessageHandler;
+use php2rs_rustfony_messenger::dependency_injection::MessengerPass;
+use php2rs_rustfony_messenger::dependency_injection::services::{
+    HandlerObject, TransportObject, bus_of, register_classes, transport_of,
+};
+use php2rs_rustfony_messenger::event_listener::StopWorkerOnMessageLimitListener;
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType, ServiceLocatorTagPass};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_messenger::MessageBusInterface;
-use symfony_messenger::attribute::AsMessageHandler;
-use symfony_messenger::dependency_injection::MessengerPass;
-use symfony_messenger::dependency_injection::services::{
-    HandlerObject, TransportObject, bus_of, register_classes, transport_of,
-};
-use symfony_messenger::event_listener::StopWorkerOnMessageLimitListener;
-use symfony_messenger::transport::in_memory::InMemoryTransport;
 
 use crate::harness::{run_worker, subscribe};
 use crate::messenger_pass_test::{as_message_handler, handler, map, register_configurator, s};

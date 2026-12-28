@@ -14,13 +14,13 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::compare::loose_equals;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
-use symfony_amqp_messenger::ext_amqp::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{
     AckCallback, AmqpChannel, AmqpConnection, AmqpEnvelope, AmqpException, AmqpExceptionClass,
     AmqpExchange, AmqpQueue, ConsumeCallback, NackCallback,
 };
-use symfony_amqp_messenger::transport::{
+use php2rs_rustfony_amqp_messenger::transport::{
     AmqpFactory, AmqpStamp, BatchMessage, ConnectionInterface,
 };
 use symfony_messenger::Envelope;
@@ -248,7 +248,7 @@ pub fn empty() -> Value {
 
 /// `(float) $value`.
 fn float(value: &Value) -> f64 {
-    php_value::ops::to_float(value)
+    php2rs_compatibility_tools::value::ops::to_float(value)
 }
 
 /// `new $class($message)` of ext-amqp.
@@ -481,7 +481,7 @@ impl AmqpQueue for MockQueue {
         match self.mock.call("getName", &[]) {
             Ok(Value::Null) | Err(_) => None,
             Ok(v) => Some(
-                php_value::ops::to_string(&v)
+                php2rs_compatibility_tools::value::ops::to_string(&v)
                     .unwrap_or_default()
                     .to_string_lossy()
                     .into_owned(),
@@ -504,7 +504,7 @@ impl AmqpQueue for MockQueue {
     fn declare_queue(&self) -> Result<i64> {
         self.mock
             .call("declareQueue", &[])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn bind(
@@ -569,7 +569,7 @@ impl AmqpQueue for MockQueue {
     fn purge(&self) -> Result<i64> {
         self.mock
             .call("purge", &[])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn get_connection(&self) -> Arc<dyn AmqpConnection> {
@@ -884,7 +884,7 @@ impl ConnectionInterface for MockTransportConnection {
     fn get_prefetch_count(&self) -> i64 {
         self.mock
             .call("getPrefetchCount", &[])
-            .map_or(0, |v| php_value::ops::to_int(&v))
+            .map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn keepalive(&self) -> Result<()> {
@@ -898,7 +898,7 @@ impl ConnectionInterface for MockTransportConnection {
     fn count_messages_in_queues(&self) -> Result<i64> {
         self.mock
             .call("countMessagesInQueues", &[])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn get(&self, queue_name: &str) -> Result<Option<AmqpEnvelope>> {
@@ -957,7 +957,7 @@ impl ConnectionInterface for MockTransportConnection {
 pub static DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
     let dummy = ClassModel::new(DUMMY_MESSAGE)
         .promoted(
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
             "string",
             "message",
         )

@@ -5,15 +5,17 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
-use symfony_form::FormViewRef;
-use symfony_form::exception::{Class, Error};
-use symfony_form::form_builder_interface::{FormBuilderInterface, FormBuilderRef};
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::FormRef;
-use symfony_form::form_type_extension_interface::FormTypeExtensionRef;
-use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
-use symfony_form::resolved_form_type_interface::{ResolvedFormTypeInterface, ResolvedFormTypeRef};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_form::FormViewRef;
+use php2rs_rustfony_form::exception::{Class, Error};
+use php2rs_rustfony_form::form_builder_interface::{FormBuilderInterface, FormBuilderRef};
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::FormRef;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionRef;
+use php2rs_rustfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use php2rs_rustfony_form::resolved_form_type_interface::{
+    ResolvedFormTypeInterface, ResolvedFormTypeRef,
+};
 use symfony_options_resolver::OptionsResolver;
 
 /// The inner type of [`MockType`].

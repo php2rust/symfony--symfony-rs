@@ -23,7 +23,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::controller::{ArgumentResolverInterface, Controller, Parameter};
@@ -118,7 +118,7 @@ impl ValueResolver {
     }
 }
 
-impl php_value::PhpObject for ValueResolver {
+impl php2rs_compatibility_tools::value::PhpObject for ValueResolver {
     fn class(&self) -> &str {
         &self.class
     }
@@ -482,11 +482,11 @@ fn value_resolver(attribute: &Value) -> Option<ValueResolver> {
     Some(ValueResolver {
         class: o.class().to_owned(),
         resolver: properties
-            .get(&php_value::Key::from("resolver"))
+            .get(&php2rs_compatibility_tools::value::Key::from("resolver"))
             .and_then(Value::to_php_string)
             .map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
         disabled: properties
-            .get(&php_value::Key::from("disabled"))
+            .get(&php2rs_compatibility_tools::value::Key::from("disabled"))
             .is_some_and(Value::is_truthy),
     })
 }

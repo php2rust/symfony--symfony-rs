@@ -13,8 +13,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::value::PhpObject;
-use php_value::{Key, Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 
 use crate::argument::RewindableGenerator;
 use crate::exception::{Error, Result};
@@ -226,14 +226,20 @@ impl PhpObject for ServicesResetter {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         if !name.eq_ignore_ascii_case("reset") {
             return None;
         }
         Some(
             self.do_reset(arguments.first().is_some_and(Value::is_truthy))
                 .map(|()| Value::Null)
-                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
+                .map_err(|e| {
+                    php2rs_compatibility_tools::value::value::Thrown::new(
+                        e.class(),
+                        e.message(),
+                        e.code(),
+                    )
+                }),
         )
     }
 }
@@ -406,8 +412,8 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
     registry.add_class(class.with_constructor(|arguments| {
         let argument = |position: i64, name: &str| {
             arguments
-                .get(&php_value::Key::Int(position))
-                .or_else(|| arguments.get(&php_value::Key::from(name)))
+                .get(&php2rs_compatibility_tools::value::Key::Int(position))
+                .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from(name)))
                 .cloned()
                 .unwrap_or_default()
         };

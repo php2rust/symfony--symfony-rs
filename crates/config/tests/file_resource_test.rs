@@ -7,9 +7,9 @@
 
 use common::fs::{SourceDateEpoch, TempDir, os, text, time, touch, unlink};
 use common::{TestResult, expect_class};
-use php_value::serialize;
-use symfony_config::Class;
-use symfony_config::resource::{FileResource, ResourceInterface};
+use php2rs_compatibility_tools::value::serialize;
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::resource::{FileResource, ResourceInterface};
 use symfony_finder::fs::realpath;
 
 use crate::common;
@@ -21,7 +21,7 @@ struct SetUp {
     resource: FileResource,
 }
 
-fn set_up() -> Result<SetUp, symfony_config::Error> {
+fn set_up() -> Result<SetUp, php2rs_rustfony_config::Error> {
     let dir = TempDir::new();
     let file = dir.join("/tmp.xml");
     let time = time();
@@ -80,7 +80,7 @@ fn testResourceDoesNotExist() {
 
 #[test]
 fn testIsFresh() -> TestResult {
-    let _clock = php_value::clock::mock(time());
+    let _clock = php2rs_compatibility_tools::value::clock::mock(time());
     let t = set_up()?;
     assert!(
         t.resource.is_fresh_at(t.time)?,
@@ -113,7 +113,9 @@ fn testIsFreshForDeletedResources() -> TestResult {
 fn testSerializeUnserialize() -> TestResult {
     let t = set_up()?;
     let data = t.resource.serialize()?;
-    let _ = serialize::serialize(&php_value::Value::Array(data.clone()));
+    let _ = serialize::serialize(&php2rs_compatibility_tools::value::Value::Array(
+        data.clone(),
+    ));
     let _ = FileResource::from_serialized(&data)?;
 
     assert_eq!(realpath(&t.file), Some(t.resource.get_resource().to_vec()));
@@ -121,11 +123,11 @@ fn testSerializeUnserialize() -> TestResult {
 }
 
 trait FreshAt {
-    fn is_fresh_at(&self, timestamp: i64) -> Result<bool, symfony_config::Error>;
+    fn is_fresh_at(&self, timestamp: i64) -> Result<bool, php2rs_rustfony_config::Error>;
 }
 
 impl<T: ResourceInterface> FreshAt for T {
-    fn is_fresh_at(&self, timestamp: i64) -> Result<bool, symfony_config::Error> {
+    fn is_fresh_at(&self, timestamp: i64) -> Result<bool, php2rs_rustfony_config::Error> {
         match self.as_self_checking() {
             Some(r) => r.is_fresh(timestamp),
             None => Ok(false),

@@ -12,8 +12,10 @@ use std::time::{Duration, Instant};
 use async_aws_core::Configuration;
 use async_aws_sqs::SqsClient;
 use async_aws_sqs::input::{GetQueueUrlRequest, PurgeQueueRequest};
-use php_value::{Key, PhpArray, PhpString, Value, url};
-use symfony_amazon_sqs_messenger::transport::{Connection, ConnectionInterface, SqsMessage};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, url};
+use php2rs_rustfony_amazon_sqs_messenger::transport::{
+    Connection, ConnectionInterface, SqsMessage,
+};
 
 use crate::support::{DUMMY_MESSAGE, map};
 

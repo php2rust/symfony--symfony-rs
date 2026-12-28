@@ -2,7 +2,7 @@
 //! when the session was created and last used, and its cookie's lifetime
 //! (`c`, `u` and `l` under `_sf2_meta`).
 //!
-//! Without a clock the time is `php_value::clock::time()`, which tests mock.
+//! Without a clock the time is `php2rs_compatibility_tools::value::clock::time()`, which tests mock.
 //! The lifetime defaults to `(int) ini_get('session.cookie_lifetime')`
 //! ([`crate::php_session`]). The getters' `int`
 //! return types and the `int $lastUsed` property convert as PHP does in
@@ -16,8 +16,8 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::time;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 
 use crate::exception::{Class, Error, Result};
@@ -78,7 +78,7 @@ fn minus(now: i64, value: &Value) -> Result<i64> {
         Value::Int(i) => Ok(now.saturating_sub(*i)),
         Value::Null => Ok(now),
         Value::Bool(b) => Ok(now - i64::from(*b)),
-        Value::String(s) => php_value::numeric::int_argument(s.as_bytes())
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::int_argument(s.as_bytes())
             .map(|i| now.saturating_sub(i))
             .ok_or_else(|| {
                 Error::new(

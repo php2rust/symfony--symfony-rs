@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/Factory/OidcLoginFactoryTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
+    AuthenticatorFactoryInterface as _, OidcLoginFactory,
+};
 use rstest::rstest;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::reference::Reference;
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
-use symfony_security_bundle::dependency_injection::security::factory::{
-    AuthenticatorFactoryInterface as _, OidcLoginFactory,
-};
 
 use crate::definitions::{
     Failure, INVALID_CONFIGURATION_EXCEPTION, assert_fails, at, create, definition, id, item, norm,

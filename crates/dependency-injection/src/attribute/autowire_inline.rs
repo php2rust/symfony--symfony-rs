@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::file_locator::FileLocator;
 
 use super::autowire::{normalize_lazy, with_value};

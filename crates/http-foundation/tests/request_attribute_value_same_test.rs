@@ -4,9 +4,11 @@
 //! Upstream: symfony/http-foundation Tests/Test/Constraint/RequestAttributeValueSameTest.php
 #![allow(clippy::unwrap_used, reason = "test code; a panic is a test failure")]
 
-use php_value::Value;
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::test::constraint::{Constraint, Error, RequestAttributeValueSame};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::test::constraint::{
+    Constraint, Error, RequestAttributeValueSame,
+};
 
 #[test]
 fn testConstraint() {

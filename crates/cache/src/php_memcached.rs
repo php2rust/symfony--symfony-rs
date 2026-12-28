@@ -33,7 +33,7 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use indexmap::IndexMap;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::fastlz;
 use crate::marshaller::{DefaultMarshaller, MarshallerInterface};
@@ -387,7 +387,9 @@ impl State {
     }
 
     fn int(&self, option: i64) -> i64 {
-        self.options.get(&option).map_or(0, php_value::ops::to_int)
+        self.options
+            .get(&option)
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
     }
 }
 
@@ -496,7 +498,7 @@ impl Memcached {
     /// The extension's warning when the option or its value is refused.
     pub fn set_option(&self, option: i64, value: &Value) -> Result<(), OptionError> {
         let mut state = self.state();
-        let int = php_value::ops::to_int(value);
+        let int = php2rs_compatibility_tools::value::ops::to_int(value);
         match option {
             OPT_COMPRESSION => {
                 state.options.insert(option, Value::Bool(value.is_truthy()));
@@ -986,8 +988,8 @@ fn open(server: &Server, connect_timeout: Duration, timeout: Duration) -> std::i
     if server.is_socket() {
         #[cfg(unix)]
         {
-            let path =
-                php_value::path::to_path(&server.host).ok_or(std::io::ErrorKind::InvalidInput)?;
+            let path = php2rs_compatibility_tools::value::path::to_path(&server.host)
+                .ok_or(std::io::ErrorKind::InvalidInput)?;
             let stream = std::os::unix::net::UnixStream::connect(path)?;
             stream.set_read_timeout(Some(timeout))?;
             stream.set_write_timeout(Some(timeout))?;
@@ -1265,12 +1267,14 @@ fn encode(state: &State, value: &Value) -> (Vec<u8>, u32) {
         Value::String(s) => (s.as_bytes().to_vec(), TYPE_STRING),
         Value::Int(i) => (i.to_string().into_bytes(), TYPE_LONG),
         Value::Float(f) => (
-            php_value::numeric::serialize_float(*f).into_bytes(),
+            php2rs_compatibility_tools::value::numeric::serialize_float(*f).into_bytes(),
             TYPE_DOUBLE,
         ),
         Value::Bool(b) => (if *b { b"1".to_vec() } else { Vec::new() }, TYPE_BOOL),
         other => (
-            php_value::serialize::serialize(other).as_bytes().to_vec(),
+            php2rs_compatibility_tools::value::serialize::serialize(other)
+                .as_bytes()
+                .to_vec(),
             TYPE_SERIALIZED,
         ),
     };

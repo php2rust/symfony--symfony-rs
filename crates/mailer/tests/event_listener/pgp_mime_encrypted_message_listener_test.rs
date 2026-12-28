@@ -2,12 +2,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::pgp_mime_encrypted_message_listener::PgpEncrypterClosure;
-use symfony_mailer::event_listener::{
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::pgp_mime_encrypted_message_listener::PgpEncrypterClosure;
+use php2rs_rustfony_mailer::event_listener::{
     OnMissingKey, PgpMimeEncryptedMessageListener, PgpPublicKeyRepositoryInterface,
 };
-use symfony_mailer::{Error, SharedMessage};
+use php2rs_rustfony_mailer::{Error, SharedMessage};
 use symfony_mime::Message;
 use symfony_mime::crypto::{MessageRef, PgpEncrypter, PgpOptions};
 use symfony_mime::part::{MultipartPart, Part, TextPart};
@@ -35,7 +35,7 @@ impl PgpPublicKeyRepositoryInterface for Repository {
     fn find_public_key_path_for(
         &self,
         email: &str,
-    ) -> symfony_mailer::exception::Result<Option<String>> {
+    ) -> php2rs_rustfony_mailer::exception::Result<Option<String>> {
         let known = match self {
             Self::Of(address) => *address == email,
             Self::All => true,

@@ -13,7 +13,7 @@ use std::fmt;
 use std::panic::Location;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Object, clock};
+use php2rs_compatibility_tools::value::{Object, clock};
 
 use crate::Envelope;
 use crate::exception::{Result, Throwable};

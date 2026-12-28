@@ -7,9 +7,9 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::{self, Error, base64};
+use php2rs_compatibility_tools::value::vectors::{self, Error, base64};
+use php2rs_rustfony_http_foundation::header_utils::{parse_query, quote, split, unquote};
 use serde_json::Value as Json;
-use symfony_http_foundation::header_utils::{parse_query, quote, split, unquote};
 
 fn data() -> Result<Json, Error> {
     Ok(serde_json::from_str(include_str!(
@@ -30,7 +30,7 @@ fn split_matches_php() -> Result<(), Error> {
         let (header, separators) = (bytes(&case[0])?, bytes(&case[1])?);
         let expected = vectors::decode(&case[2])?;
         let actual = split(&header, &separators)?;
-        if expected != php_value::Value::Array(actual.clone()) {
+        if expected != php2rs_compatibility_tools::value::Value::Array(actual.clone()) {
             failures.push(format!(
                 "{:?} {:?}: PHP {expected:?}, Rust {actual:?}",
                 String::from_utf8_lossy(&header),
@@ -81,7 +81,7 @@ fn quote_and_unquote_match_php() -> Result<(), Error> {
 
 #[test]
 fn make_disposition_matches_php() -> Result<(), Error> {
-    use symfony_http_foundation::header_utils::make_disposition;
+    use php2rs_rustfony_http_foundation::header_utils::make_disposition;
     let data = data()?;
     let cases = data["disposition"].as_array().ok_or("disposition")?;
     let mut failures = Vec::new();
@@ -126,7 +126,7 @@ fn parse_query_matches_php() -> Result<(), Error> {
         let separator = case[2].as_str().ok_or("separator")?;
         let expected = vectors::decode(&case[3])?;
         let actual = parse_query(&query, ignore_brackets, separator.as_bytes())?;
-        if expected != php_value::Value::Array(actual.clone()) {
+        if expected != php2rs_compatibility_tools::value::Value::Array(actual.clone()) {
             failures.push(format!(
                 "{:?} {ignore_brackets} {separator:?}: PHP {expected:?}, Rust {actual:?}",
                 String::from_utf8_lossy(&query)

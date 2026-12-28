@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/turbo-smtp-mailer Tests/Transport/TurboSmtpSmtpTransportTest.php
 
+use php2rs_rustfony_turbo_smtp_mailer::transport::TurboSmtpSmtpTransport;
 use rstest::rstest;
-use symfony_turbo_smtp_mailer::transport::TurboSmtpSmtpTransport;
 
 #[rstest]
 #[case::default(

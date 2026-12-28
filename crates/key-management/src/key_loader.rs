@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Mutex;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown};
 use symfony_filesystem::{Filesystem, Path};
 use zeroize::Zeroizing;
 

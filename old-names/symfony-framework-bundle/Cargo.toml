@@ -1,0 +1,16 @@
+[package]
+name = "symfony-framework-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-framework-bundle; use that crate instead"
+
+[features]
+pdo = ["php2rs-rustfony-framework-bundle/pdo"]
+
+[dependencies]
+php2rs-rustfony-framework-bundle = { path = "../../crates/framework-bundle" }
+
+[lints]
+workspace = true

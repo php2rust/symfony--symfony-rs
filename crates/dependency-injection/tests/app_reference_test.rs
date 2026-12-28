@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Loader/Configurator/AppReferenceTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::loader::configurator::AppReference;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::loader::configurator::AppReference;
 
 /// `array_replace_recursive($base, $replacement)`.
 fn array_replace_recursive(base: &PhpArray, replacement: &PhpArray) -> PhpArray {

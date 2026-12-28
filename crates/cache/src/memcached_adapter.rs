@@ -16,10 +16,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 
 use crate::abstract_adapter::{AbstractAdapter, Backend};
@@ -75,7 +75,9 @@ impl AbstractAdapter<MemcachedBackend> {
         default_lifetime: i64,
         marshaller: Option<Arc<dyn MarshallerInterface>>,
     ) -> Result<Self, Throwable> {
-        let serializer = php_value::ops::to_int(&client.get_option(memcached::OPT_SERIALIZER));
+        let serializer = php2rs_compatibility_tools::value::ops::to_int(
+            &client.get_option(memcached::OPT_SERIALIZER),
+        );
         if serializer != memcached::SERIALIZER_PHP && serializer != memcached::SERIALIZER_IGBINARY {
             return Err(cache_exception(
                 "MemcachedAdapter: \"serializer\" option must be \"php\" or \"igbinary\".",
@@ -255,8 +257,10 @@ fn parse_dsn(dsn: &str) -> Result<PhpArray, Throwable> {
     // `(?:([^@]*+)@)?`: the credentials (no SASL here: they are dropped,
     // as an extension without SASL support cannot use them).
     let rest = rest.find('@').map_or(rest, |at| &rest[at + 1..]);
-    let url = php_value::url::parse_url(format!("file:{slashes}{rest}").as_bytes())
-        .ok_or_else(|| invalid("Invalid Memcached DSN."))?;
+    let url = php2rs_compatibility_tools::value::url::parse_url(
+        format!("file:{slashes}{rest}").as_bytes(),
+    )
+    .ok_or_else(|| invalid("Invalid Memcached DSN."))?;
     Ok(url.to_array())
 }
 
@@ -266,12 +270,14 @@ fn query_host(host: &Key, weight: &Value) -> Vec<Value> {
         Key::Int(i) => i.to_string(),
         Key::Str(s) => s.to_string_lossy().into_owned(),
     };
-    let weight = Value::Int(php_value::ops::to_int(weight));
+    let weight = Value::Int(php2rs_compatibility_tools::value::ops::to_int(weight));
     match host.rfind(':') {
         None => vec![Value::from(host.as_str()), Value::Int(11211), weight],
         Some(i) => vec![
             Value::from(&host[..i]),
-            Value::Int(php_value::ops::to_int(&Value::from(&host[i + 1..]))),
+            Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+                &Value::from(&host[i + 1..]),
+            )),
             weight,
         ],
     }
@@ -288,7 +294,9 @@ fn dsn_servers(dsn: &str) -> Result<(Vec<Vec<Value>>, PhpArray), Throwable> {
     let mut query = PhpArray::new();
     let mut hosts = Vec::new();
     if let Some(q) = params.get(&Key::from("query")).cloned() {
-        query = php_value::vars::parse_str(q.to_php_string().unwrap_or_default().as_bytes());
+        query = php2rs_compatibility_tools::value::vars::parse_str(
+            q.to_php_string().unwrap_or_default().as_bytes(),
+        );
         if let Some(host_param) = query.remove(&Key::from("host")) {
             let Value::Array(host_param) = host_param else {
                 return Err(invalid(
@@ -532,8 +540,12 @@ fn use_servers(client: &Memcached, list: &[Vec<Value>]) {
                 .first()
                 .and_then(Value::to_php_string)
                 .map_or_else(Vec::new, |s| s.as_bytes().to_vec()),
-            port: server.get(1).map_or(0, php_value::ops::to_int),
-            weight: server.get(2).map_or(0, php_value::ops::to_int),
+            port: server
+                .get(1)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int),
+            weight: server
+                .get(2)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int),
         })
         .collect();
     if client.is_pristine() {
@@ -558,7 +570,7 @@ fn use_servers(client: &Memcached, list: &[Vec<Value>]) {
 fn expiration(lifetime: i64) -> i64 {
     if lifetime > 30 * 86400 {
         lifetime
-            .saturating_add(php_value::clock::time())
+            .saturating_add(php2rs_compatibility_tools::value::clock::time())
             .min(i64::from(i32::MAX))
     } else {
         lifetime
@@ -574,7 +586,7 @@ mod tests {
     #[test]
     #[expect(non_snake_case, reason = "the test name is PHPUnit's")]
     fn testLifetimeEndingAfter2038() {
-        let _clock = php_value::clock::mock(1_700_000_000);
+        let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
         assert_eq!(2_147_483_647, expiration(100 * 365 * 86400));
         assert_eq!(1_702_592_001, expiration(30 * 86400 + 1));
         assert_eq!(30 * 86400, expiration(30 * 86400));

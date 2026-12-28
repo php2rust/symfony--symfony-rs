@@ -1,8 +1,10 @@
 //! Upstream: symfony/intl Tests/TimezonesTest.php
 #![allow(clippy::expect_used)]
 
-use php_date::{DateTimeImmutable, DateTimeZone, date_default_timezone_set};
-use symfony_intl::{Error, Timezones};
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_set,
+};
+use php2rs_rustfony_intl::{Error, Timezones};
 
 use crate::resource_bundle_test_case::{
     assert_missing, constant, diff, entries, for_each_locale, json, keys, list, locale_aliases,
@@ -32,7 +34,7 @@ fn testGetNames() {
 #[test]
 fn testGetNamesDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     assert_eq!(
         json(&Timezones::get_names(Some("de_AT")).expect("names")),
         json(&Timezones::get_names(None).expect("names"))
@@ -73,7 +75,7 @@ fn testGetName() {
 #[test]
 fn testGetNameDefaultLocale() {
     set_up();
-    php_intl::Locale::set_default("de_AT");
+    php2rs_compatibility_tools::intl::Locale::set_default("de_AT");
     let names = Timezones::get_names(Some("de_AT")).expect("names");
     for (zone, name) in keys(&names).into_iter().zip(values(&names)) {
         assert_eq!(name, Timezones::get_name(&zone, None).expect("name"));

@@ -2,7 +2,7 @@
 
 Port of [symfony/smsmode-notifier](https://github.com/symfony/smsmode-notifier)
 (pin in `parity/packages.tsv`): the [Smsmode](https://www.smsmode.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 smsmode://API_KEY@default?from=FROM

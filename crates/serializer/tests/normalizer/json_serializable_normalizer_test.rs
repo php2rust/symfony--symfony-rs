@@ -5,17 +5,19 @@
 
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::object::StdClass;
-use php_value::reflection::ClassInfo;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::abstract_normalizer::CIRCULAR_REFERENCE_LIMIT;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::CIRCULAR_REFERENCE_LIMIT;
+use php2rs_rustfony_serializer::normalizer::{
     JsonSerializableNormalizer, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::php::{ArrayExt, Callback};
-use symfony_serializer::serializer::Serializer;
-use symfony_serializer::{Component, Context, Link, SerializerAwareInterface, SerializerComponent};
+use php2rs_rustfony_serializer::php::{ArrayExt, Callback};
+use php2rs_rustfony_serializer::serializer::Serializer;
+use php2rs_rustfony_serializer::{
+    Component, Context, Link, SerializerAwareInterface, SerializerComponent,
+};
 use symfony_type_info::class_table;
 
 const JSON_SERIALIZABLE_DUMMY: &str =
@@ -116,7 +118,7 @@ impl NormalizerInterface for SerializerNormalizer {
         data: &Value,
         format: Option<&str>,
         context: &Context,
-    ) -> symfony_serializer::Result<Value> {
+    ) -> php2rs_rustfony_serializer::Result<Value> {
         *self.calls.lock().unwrap() += 1;
         Ok((self.normalize)(data, format, context))
     }
@@ -126,7 +128,7 @@ impl NormalizerInterface for SerializerNormalizer {
         _data: &Value,
         _format: Option<&str>,
         _context: &Context,
-    ) -> symfony_serializer::Result<bool> {
+    ) -> php2rs_rustfony_serializer::Result<bool> {
         Ok(false)
     }
 }

@@ -6,17 +6,19 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::count::{Count, CountOptions, CountValidator, php_count};
-use symfony_validator::constraints::divisible_by::DivisibleBy;
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::groups::Groups;
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validation::create_validator;
-use symfony_validator::validator::{Constraints, ValidatorInterface as _};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::count::{
+    Count, CountOptions, CountValidator, php_count,
+};
+use php2rs_rustfony_validator::constraints::divisible_by::DivisibleBy;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::groups::Groups;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validation::create_validator;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface as _};
 
 use crate::class_def::{ClassDef, first, fixture};
 

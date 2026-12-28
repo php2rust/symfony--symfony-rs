@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/cache CacheBundle.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_dependency_injection::bundle_support::config::{
     self, array, get, isset, string, strings,

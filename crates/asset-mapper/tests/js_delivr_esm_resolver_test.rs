@@ -8,13 +8,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
-use symfony_asset_mapper::import_map::resolver::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_asset_mapper::import_map::resolver::{
     IMPORT_REGEX, JsDelivrEsmResolver, PackageResolverInterface,
 };
-use symfony_asset_mapper::import_map::{ImportMapEntry, ImportMapType, PackageRequireOptions};
-use symfony_asset_mapper::{Class, Error};
+use php2rs_rustfony_asset_mapper::import_map::{
+    ImportMapEntry, ImportMapType, PackageRequireOptions,
+};
+use php2rs_rustfony_asset_mapper::{Class, Error};
 use symfony_http_client::{FactoryItem, MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::common::{TestResult, bytes, opt_bytes, provider, s};
@@ -158,7 +160,7 @@ fn testResolvePackages() -> TestResult {
             let body = get(&get(expected_request, "response"), "body");
             bodies.push(match body {
                 Value::Null => b"any body".to_vec(),
-                Value::Array(_) => php_value::json::encode(&body, 0, 512)
+                Value::Array(_) => php2rs_compatibility_tools::value::json::encode(&body, 0, 512)
                     .ok()
                     .and_then(|encoded| encoded.json)
                     .unwrap_or_else(|| panic!("{name}: json_encode() failed"))
@@ -432,7 +434,7 @@ fn testImportRegex() -> TestResult {
             offset = if end > start { end } else { end + 1 };
             matches.push(groups);
         }
-        let part = |groups: &php_pcre::Groups, n: usize| {
+        let part = |groups: &php2rs_compatibility_tools::regex::Groups, n: usize| {
             groups
                 .get(n)
                 .copied()

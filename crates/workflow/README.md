@@ -8,7 +8,7 @@ PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_workflow::{Definition, InitialPlaces, Transition, Workflow, WorkflowInterface as _};
+use php2rs_rustfony_workflow::{Definition, InitialPlaces, Transition, Workflow, WorkflowInterface as _};
 
 let definition = Definition::new(
     ["draft", "published"],
@@ -21,7 +21,7 @@ let workflow = Workflow::new(Arc::new(definition), None, None, "post", None).unw
 assert_eq!("post", workflow.get_name());
 ```
 
-The subject is a PHP object (`php_value::Object`): `MethodMarkingStore`
+The subject is a PHP object (`php2rs_compatibility_tools::value::Object`): `MethodMarkingStore`
 reads and writes it as PHP code would (a public getter and setter, or a
 public property; typed properties and backed enums). A workflow is an
 `Arc` (`Workflow::new` and `Workflow::state_machine`), so its events and

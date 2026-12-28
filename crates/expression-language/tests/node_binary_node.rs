@@ -6,10 +6,10 @@
 //! Upstream: symfony/expression-language Tests/Node/BinaryNodeTest.php
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, message, no_functions, no_values};
-use php_value::{Value, php_array};
-use symfony_expression_language::node::binary_node::MATCHES_FUNCTION;
-use symfony_expression_language::node::{ArrayNode, BinaryNode, NameNode, Node};
-use symfony_expression_language::{Class, Compiler, Exception, Functions};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_expression_language::node::binary_node::MATCHES_FUNCTION;
+use php2rs_rustfony_expression_language::node::{ArrayNode, BinaryNode, NameNode, Node};
+use php2rs_rustfony_expression_language::{Class, Compiler, Exception, Functions};
 
 use crate::common;
 
@@ -198,7 +198,7 @@ fn testDump() {
 
 const INVALID: &str = "Regexp \"this is not a regexp\" passed to \"matches\" is not valid: Delimiter must not be alphanumeric";
 
-fn assert_syntax_error(error: &symfony_expression_language::Error, expected: &str) {
+fn assert_syntax_error(error: &php2rs_rustfony_expression_language::Error, expected: &str) {
     assert_eq!(error.class(), &Class::SyntaxError, "{error}");
     assert!(message(error).contains(expected), "{error}");
 }
@@ -233,13 +233,13 @@ fn testEvaluateMatchesWhenPcreFails() {
             Node::Name(NameNode::new("str")),
             c(regexp),
         ));
-        let previous = php_pcre::ini_get("pcre.backtrack_limit").unwrap();
-        php_pcre::ini_set("pcre.backtrack_limit", backtrack_limit);
+        let previous = php2rs_compatibility_tools::regex::ini_get("pcre.backtrack_limit").unwrap();
+        php2rs_compatibility_tools::regex::ini_set("pcre.backtrack_limit", backtrack_limit);
         let result = node.evaluate(
             &Functions::new(),
-            &php_array!["str" => php_value::PhpString::from(subject)],
+            &php_array!["str" => php2rs_compatibility_tools::value::PhpString::from(subject)],
         );
-        php_pcre::ini_set("pcre.backtrack_limit", &previous);
+        php2rs_compatibility_tools::regex::ini_set("pcre.backtrack_limit", &previous);
         let error = result.unwrap_err();
         assert_eq!(
             error.class(),

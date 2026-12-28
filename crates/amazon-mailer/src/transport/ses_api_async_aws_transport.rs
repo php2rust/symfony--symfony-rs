@@ -14,7 +14,7 @@ use async_aws_ses::input::SendEmailRequest;
 use async_aws_ses::value_object::{
     Body, Content, Destination, EmailContent, Message as SesMessage, MessageHeader, Template,
 };
-use php_value::{PhpArray, base64};
+use php2rs_compatibility_tools::value::{PhpArray, base64};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::{Class, Error, Result};

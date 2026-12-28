@@ -5,7 +5,6 @@
 //!
 //! Upstream: symfony/console Completion/CompletionInput.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::exception::{ConsoleError, Result};
@@ -295,13 +294,13 @@ pub const COMPLETION_INPUT_CLASS: &str = "Symfony\\Component\\Console\\Completio
 #[derive(Debug, Clone)]
 pub struct CompletionInputObject(pub CompletionInput);
 
-impl php_value::PhpObject for CompletionInputObject {
+impl php2rs_compatibility_tools::value::PhpObject for CompletionInputObject {
     fn class(&self) -> &str {
         COMPLETION_INPUT_CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn methods(&self) -> Vec<String> {
@@ -317,15 +316,24 @@ impl php_value::PhpObject for CompletionInputObject {
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[php_value::Value],
-    ) -> Option<std::result::Result<php_value::Value, php_value::value::Thrown>> {
+        _arguments: &[php2rs_compatibility_tools::value::Value],
+    ) -> Option<
+        std::result::Result<
+            php2rs_compatibility_tools::value::Value,
+            php2rs_compatibility_tools::value::value::Thrown,
+        >,
+    > {
         let value = match name.to_ascii_lowercase().as_str() {
-            "getcompletiontype" => php_value::Value::from(self.0.get_completion_type()),
-            "getcompletionname" => self
-                .0
-                .get_completion_name()
-                .map_or(php_value::Value::Null, php_value::Value::from),
-            "getcompletionvalue" => php_value::Value::from(self.0.get_completion_value()),
+            "getcompletiontype" => {
+                php2rs_compatibility_tools::value::Value::from(self.0.get_completion_type())
+            }
+            "getcompletionname" => self.0.get_completion_name().map_or(
+                php2rs_compatibility_tools::value::Value::Null,
+                php2rs_compatibility_tools::value::Value::from,
+            ),
+            "getcompletionvalue" => {
+                php2rs_compatibility_tools::value::Value::from(self.0.get_completion_value())
+            }
             _ => return None,
         };
         Some(Ok(value))
@@ -333,6 +341,8 @@ impl php_value::PhpObject for CompletionInputObject {
 }
 
 /// `$input` as a PHP value.
-pub fn completion_input_value(input: &CompletionInput) -> php_value::Value {
-    php_value::Value::Object(std::sync::Arc::new(CompletionInputObject(input.clone())))
+pub fn completion_input_value(input: &CompletionInput) -> php2rs_compatibility_tools::value::Value {
+    php2rs_compatibility_tools::value::Value::Object(std::sync::Arc::new(CompletionInputObject(
+        input.clone(),
+    )))
 }

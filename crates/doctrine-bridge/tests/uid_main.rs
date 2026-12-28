@@ -15,9 +15,9 @@
 
 use std::sync::{Arc, Once};
 
+use php2rs_rustfony_doctrine_bridge::types::abstract_uid_type::{self, AbstractUidType, UidClass};
+use php2rs_rustfony_doctrine_bridge::types::{UidDbalType, ulid_type, uuid_type};
 use php2rust_doctrine_dbal::types::{TypeArgument, add_type, has_type};
-use symfony_doctrine_bridge::types::abstract_uid_type::{self, AbstractUidType, UidClass};
-use symfony_doctrine_bridge::types::{UidDbalType, ulid_type, uuid_type};
 
 /// `CustomUuidIdType::class` (a test fixture).
 const CUSTOM_UUID_ID_TYPE: &str = "Symfony\\Bridge\\Doctrine\\Tests\\Fixtures\\CustomUuidIdType";

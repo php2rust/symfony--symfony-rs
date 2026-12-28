@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::exception::Exception as HttpClientException;
 use symfony_http_foundation::exception::Error as HttpError;
@@ -81,7 +81,7 @@ impl Cas2Handler {
                 Vec::new()
             } else {
                 let mut q = b"?".to_vec();
-                q.extend(php_value::url::http_build_query(&query, b"&").unwrap_or_default());
+                q.extend(php2rs_compatibility_tools::value::url::http_build_query(&query, b"&").unwrap_or_default());
                 q
             };
 
@@ -113,9 +113,9 @@ impl Cas2Handler {
 
             let mut url = self.validation_url.as_bytes().to_vec();
             url.extend_from_slice(b"?ticket=");
-            url.extend(php_value::url::urlencode(access_token.as_bytes()));
+            url.extend(php2rs_compatibility_tools::value::url::urlencode(access_token.as_bytes()));
             url.extend_from_slice(b"&service=");
-            url.extend(php_value::url::urlencode(&service));
+            url.extend(php2rs_compatibility_tools::value::url::urlencode(&service));
             Ok(url)
         })
     }

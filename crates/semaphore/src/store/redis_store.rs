@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/semaphore Store/RedisStore.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::php_redis::{Command, Redis};
 use symfony_cache::redis_trait::RedisConnection;
@@ -289,11 +289,13 @@ fn positive(value: &Value) -> bool {
         Value::Int(n) => *n > 0,
         Value::Float(n) => *n > 0.0,
         Value::Bool(b) => *b,
-        Value::String(text) => match php_value::numeric::numeric_value(text.as_bytes()) {
-            Some(php_value::Number::Int(n)) => n > 0,
-            Some(php_value::Number::Float(n)) => n > 0.0,
-            None => false,
-        },
+        Value::String(text) => {
+            match php2rs_compatibility_tools::value::numeric::numeric_value(text.as_bytes()) {
+                Some(php2rs_compatibility_tools::value::Number::Int(n)) => n > 0,
+                Some(php2rs_compatibility_tools::value::Number::Float(n)) => n > 0.0,
+                None => false,
+            }
+        }
         _ => false,
     }
 }

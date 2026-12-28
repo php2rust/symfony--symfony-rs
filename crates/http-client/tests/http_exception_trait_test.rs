@@ -8,8 +8,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_client::{
     Exception, HttpClientInterface, Kind, MockBody, MockHttpClient, MockResponse, ResponseFactory,
     ResponseInterface,
 };
@@ -25,19 +25,19 @@ struct StubResponse {
 }
 
 impl ResponseInterface for StubResponse {
-    fn get_status_code(&self) -> symfony_http_client::Result<i64> {
+    fn get_status_code(&self) -> php2rs_rustfony_http_client::Result<i64> {
         Ok(0)
     }
 
-    fn get_headers(&self, _throw: bool) -> symfony_http_client::Result<PhpArray> {
+    fn get_headers(&self, _throw: bool) -> php2rs_rustfony_http_client::Result<PhpArray> {
         Ok(PhpArray::new())
     }
 
-    fn get_content(&self, _throw: bool) -> symfony_http_client::Result<PhpString> {
+    fn get_content(&self, _throw: bool) -> php2rs_rustfony_http_client::Result<PhpString> {
         Ok(PhpString::from(self.json.as_bytes()))
     }
 
-    fn to_array(&self, _throw: bool) -> symfony_http_client::Result<PhpArray> {
+    fn to_array(&self, _throw: bool) -> php2rs_rustfony_http_client::Result<PhpArray> {
         Ok(PhpArray::new())
     }
 

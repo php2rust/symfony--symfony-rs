@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/CompleteConfigurationTestCase.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::{Definition, Reference};
 

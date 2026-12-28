@@ -2,7 +2,7 @@
 
 Port of [symfony/postmark-mailer](https://github.com/symfony/postmark-mailer)
 (pin in `parity/packages.tsv`): the Postmark transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 postmark+api://KEY@default[?message_stream=STREAM]

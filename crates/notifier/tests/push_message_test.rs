@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_notifier::Notification;
-use symfony_notifier::message::{MessageInterface, PushMessage};
+use php2rs_rustfony_notifier::Notification;
+use php2rs_rustfony_notifier::message::{MessageInterface, PushMessage};
 
 #[test]
 fn testCanBeConstructed() {

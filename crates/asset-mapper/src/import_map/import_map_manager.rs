@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use super::resolver::PackageResolverInterface;
 use super::{
@@ -298,8 +298,10 @@ impl ImportMapManager {
                 .convert_filesystem_path_to_path(asset.source_path()?)
                 .unwrap_or_else(|| asset.logical_path.clone());
 
-            let r#type = ImportMapType::try_from_value(php_value::path::pathinfo_extension(&path))
-                .unwrap_or(ImportMapType::Js);
+            let r#type = ImportMapType::try_from_value(
+                php2rs_compatibility_tools::value::path::pathinfo_extension(&path),
+            )
+            .unwrap_or(ImportMapType::Js);
             let new_entry = ImportMapEntry::create_local(
                 require_options.import_name.clone(),
                 r#type,
@@ -340,7 +342,7 @@ impl ImportMapManager {
         if let Some(asset) = self.find_asset(&entry.path)? {
             let source_path = asset.source_path()?;
             if symfony_finder::fs::is_file(source_path)
-                && let Some(path) = php_value::path::to_path(source_path)
+                && let Some(path) = php2rs_compatibility_tools::value::path::to_path(source_path)
             {
                 // @unlink(): a failure is silenced
                 let _ = std::fs::remove_file(path);

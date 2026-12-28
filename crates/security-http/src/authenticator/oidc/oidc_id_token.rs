@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_security_core::Error;
 
@@ -33,15 +33,19 @@ fn text(value: &Value) -> Vec<u8> {
 pub(crate) fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(text) => php_value::numeric::is_numeric(text.as_bytes()),
+        Value::String(text) => {
+            php2rs_compatibility_tools::value::numeric::is_numeric(text.as_bytes())
+        }
         _ => false,
     }
 }
 
 /// The claims that a JWT payload holds.
-pub(crate) fn claims_of(payload: Option<&php_value::PhpString>) -> Result<PhpArray, Error> {
+pub(crate) fn claims_of(
+    payload: Option<&php2rs_compatibility_tools::value::PhpString>,
+) -> Result<PhpArray, Error> {
     let payload = payload.map_or(b"".as_slice(), |payload| payload.as_bytes());
-    match php_value::json::decode_assoc(payload, 512, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(payload, 512, false) {
         Ok(Value::Array(claims)) => Ok(claims),
         _ => Err(authentication("Invalid ID token payload.")),
     }
@@ -146,7 +150,7 @@ impl OidcIdToken {
                 "ID token is missing the \"auth_time\" claim required when \"max_age\" is requested.",
             ));
         };
-        if now.saturating_sub(php_value::ops::to_int(auth_time))
+        if now.saturating_sub(php2rs_compatibility_tools::value::ops::to_int(auth_time))
             > max_age.saturating_add(self.allowed_time_drift)
         {
             return Err(authentication(

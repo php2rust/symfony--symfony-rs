@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsRevealCommandTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::Vault;
+use php2rs_rustfony_framework_bundle::command::secrets_reveal_command::SecretsRevealCommand;
 use symfony_console::command::command::{INVALID, SUCCESS};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::Vault;
-use symfony_framework_bundle::command::secrets_reveal_command::SecretsRevealCommand;
 
 use super::{StubVault, dotenv_vault, shared};
 

@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireMethodOf.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AUTOWIRE_METHOD_OF, arg, autowire_callable, string_arg};
 use crate::class_metadata::AttributeMetadata;

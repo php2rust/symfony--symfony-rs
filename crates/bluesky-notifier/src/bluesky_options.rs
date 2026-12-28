@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/bluesky-notifier BlueskyOptions.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_mime::part::File;
 use symfony_notifier::message::MessageOptionsInterface;
 

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DataCollector/MemoryDataCollectorTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_http_kernel::data_collector::{DataCollectorInterface, MemoryDataCollector};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::{DataCollectorInterface, MemoryDataCollector};
 
 #[rstest]
 fn testCollect() {

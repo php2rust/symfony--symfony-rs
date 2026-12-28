@@ -12,8 +12,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::Visibility;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Visibility;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use symfony_validator::constraints::length::{Length, LengthOptions};
 use symfony_validator::constraints::valid::Valid;

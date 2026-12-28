@@ -15,7 +15,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_error_handler::engine::{E_ALL, E_DEPRECATED, E_USER_DEPRECATED};
 use symfony_error_handler::error_handler::{
     ErrorHandler, Levels, Logger, LoggerEntry, LoggerSpec, same_logger,

@@ -18,7 +18,7 @@ pub use finish_flow_type::FinishFlowType;
 pub use form_flow_type::FormFlowType;
 pub use navigator_flow_type::NavigatorFlowType;
 pub use next_flow_type::NextFlowType;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 pub use previous_flow_type::PreviousFlowType;
 pub use reset_flow_type::ResetFlowType;
 

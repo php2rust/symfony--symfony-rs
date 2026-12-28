@@ -13,11 +13,13 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, engine};
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, engine,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::test::WebTestCase;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::test::WebTestCase;
 use symfony_json_streamer::Result;
 use symfony_json_streamer::dependency_injection::services::JsonStreamerObject;
 use symfony_json_streamer::dependency_injection::{
@@ -150,7 +152,11 @@ struct StringToRangeValueTransformer;
 impl PropertyValueTransformerInterface for StringToRangeValueTransformer {
     fn transform(&self, value: &Value, _options: &PhpArray) -> Result<Value> {
         Ok(Value::Array(PhpArray::list(text(value).split("..").map(
-            |v| Value::Int(php_value::ops::to_int(&Value::from(v))),
+            |v| {
+                Value::Int(php2rs_compatibility_tools::value::ops::to_int(
+                    &Value::from(v),
+                ))
+            },
         ))))
     }
 
@@ -167,7 +173,7 @@ impl PropertyValueTransformerInterface for RangeToStringValueTransformer {
         let at = |i: i64| {
             value
                 .as_array()
-                .and_then(|a| a.get(&php_value::Key::Int(i)))
+                .and_then(|a| a.get(&php2rs_compatibility_tools::value::Key::Int(i)))
                 .map_or_else(String::new, text)
         };
         Ok(Value::from(format!("{}..{}", at(0), at(1))))
@@ -342,11 +348,11 @@ fn testRead() {
                 .as_array()
                 .expect("an array")
                 .values()
-                .map(php_value::ops::to_int)
+                .map(php2rs_compatibility_tools::value::ops::to_int)
                 .collect::<Vec<i64>>(),
             "height": [
                 height.class(),
-                php_value::ops::to_int(&engine::read_property(height, "value").expect("value")),
+                php2rs_compatibility_tools::value::ops::to_int(&engine::read_property(height, "value").expect("value")),
                 text(&engine::read_property(height, "unit").expect("unit")),
             ],
         });

@@ -4,9 +4,11 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use symfony_scheduler::trigger::abstract_decorated_trigger::{decorators, inner};
-use symfony_scheduler::trigger::{ExcludeTimeTrigger, JitterTrigger, Trigger, same_trigger};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_scheduler::trigger::abstract_decorated_trigger::{decorators, inner};
+use php2rs_rustfony_scheduler::trigger::{
+    ExcludeTimeTrigger, JitterTrigger, Trigger, same_trigger,
+};
 
 use crate::support::StubTrigger;
 

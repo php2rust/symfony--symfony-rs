@@ -10,7 +10,7 @@
 use std::any::Any;
 use std::collections::HashMap;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_intl::Locales;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 

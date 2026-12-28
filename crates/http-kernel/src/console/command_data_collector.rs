@@ -20,8 +20,8 @@
 
 use std::any::Any;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_console::output::output::{
     VERBOSITY_DEBUG, VERBOSITY_QUIET, VERBOSITY_SILENT, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
@@ -142,7 +142,7 @@ impl CommandDataCollector {
     pub fn get_signalable(&self) -> Vec<String> {
         self.array("signalable")
             .values()
-            .map(|signal| signal_label(php_value::ops::to_int(signal)))
+            .map(|signal| signal_label(php2rs_compatibility_tools::value::ops::to_int(signal)))
             .collect()
     }
 
@@ -165,7 +165,7 @@ impl CommandDataCollector {
     pub fn get_interrupted_by_signal(&self) -> Option<String> {
         self.data("interrupted_by_signal")
             .filter(|signal| !signal.is_null())
-            .map(|signal| signal_label(php_value::ops::to_int(signal)))
+            .map(|signal| signal_label(php2rs_compatibility_tools::value::ops::to_int(signal)))
     }
 
     /// `getCommand()`: `executor` (or `class`, for a command without an

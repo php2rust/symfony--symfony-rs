@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/HostnameTest.php
 
-use symfony_validator::constraints::hostname::Hostname;
+use php2rs_rustfony_validator::constraints::hostname::Hostname;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

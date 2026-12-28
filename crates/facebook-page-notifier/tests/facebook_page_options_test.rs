@@ -1,7 +1,7 @@
 //! Upstream: symfony/facebook-page-notifier Tests/FacebookPageOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_facebook_page_notifier::FacebookPageOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_facebook_page_notifier::FacebookPageOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

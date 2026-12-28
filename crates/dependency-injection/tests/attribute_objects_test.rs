@@ -6,13 +6,13 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_rustfony_dependency_injection::attribute::new_instance;
+use php2rs_rustfony_dependency_injection::class_metadata::AttributeMetadata;
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
-use symfony_dependency_injection::attribute::new_instance;
-use symfony_dependency_injection::class_metadata::AttributeMetadata;
 
 /// The recorded cases.
 #[fixture]

@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use php2rust_doctrine_collections::ArrayCollection;
 use php2rust_doctrine_orm::decorator::entity_manager_decorator::{
     Decorated, EntityManagerDecorator,

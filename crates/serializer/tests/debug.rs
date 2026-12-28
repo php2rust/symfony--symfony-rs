@@ -12,14 +12,14 @@ mod traceable_serializer_test;
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_serializer::data_collector::TraceCollector;
-use symfony_serializer::debug::DEBUG_TRACE_ID;
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_serializer::data_collector::TraceCollector;
+use php2rs_rustfony_serializer::debug::DEBUG_TRACE_ID;
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_rustfony_serializer::normalizer::{
     DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::{Context, Result, SerializerComponent, SerializerInterface};
+use php2rs_rustfony_serializer::{Context, Result, SerializerComponent, SerializerInterface};
 
 /// One call a double received: the method and its arguments (the context
 /// last).

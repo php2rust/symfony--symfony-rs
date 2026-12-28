@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/UidNormalizer.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
@@ -91,12 +91,12 @@ impl NormalizerInterface for UidNormalizer {
         };
         let Some(method) = method else {
             // `(string) $data`
-            return php_value::ops::to_string(data)
+            return php2rs_compatibility_tools::value::ops::to_string(data)
                 .map(Value::String)
                 .map_err(Error::php);
         };
         let Some(object) = data.as_object() else {
-            return Err(Error::php(php_value::Thrown::new(
+            return Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "Error",
                 format!(
                     "Call to a member function {method}() on {}",
@@ -108,7 +108,7 @@ impl NormalizerInterface for UidNormalizer {
         object
             .call_method(method, &[])
             .unwrap_or_else(|| {
-                Err(php_value::Thrown::new(
+                Err(php2rs_compatibility_tools::value::Thrown::new(
                     "Error",
                     format!("Call to undefined method {}::{method}()", object.class()),
                     0,
@@ -129,7 +129,7 @@ impl NormalizerInterface for UidNormalizer {
 
 /// `The "%s" format is not valid.`
 fn invalid_format(format: &Value) -> Error {
-    let format = php_value::ops::to_string(format)
+    let format = php2rs_compatibility_tools::value::ops::to_string(format)
         .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned());
     Error::logic(format!("The \"{format}\" format is not valid."))
 }

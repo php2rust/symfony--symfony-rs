@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use php_value::{Key, Value, base64};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::{Key, Value, base64};
 use psr_log::LoggerInterface;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
@@ -112,8 +112,8 @@ fn hash_equals(known: &str, user: &str) -> bool {
 }
 
 /// `$value->format('c')` of a `DateTimeImmutable` or `DateTime`.
-fn date_format_c(object: &dyn php_value::PhpObject) -> Option<String> {
-    use php_value::datetime::DateTime;
+fn date_format_c(object: &dyn php2rs_compatibility_tools::value::PhpObject) -> Option<String> {
+    use php2rs_compatibility_tools::value::datetime::DateTime;
     if let Some(date) = object.downcast_ref::<DateTimeImmutable>() {
         return Some(date.format("c"));
     }
@@ -197,7 +197,7 @@ impl PersistentRememberMeHandler {
         let last_used = DateTimeImmutable::from_timestamp(
             last_used.parse().unwrap_or_default(),
             0,
-            php_value::datetime::TimeZone::Utc,
+            php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
         );
         let token = PersistentToken::new(
             remember_me_details.get_user_identifier(),
@@ -236,7 +236,7 @@ impl PersistentRememberMeHandler {
         // need to regenerate it; if multiple concurrent requests
         // reauthenticate a user we do not want to update the token several
         // times
-        if last_used.timestamp() + 60 >= php_value::clock::time()
+        if last_used.timestamp() + 60 >= php2rs_compatibility_tools::value::clock::time()
             && (self.realm.is_none() || stored_digest.is_some_and(matches_digest))
         {
             return Ok(());
@@ -313,14 +313,17 @@ impl PersistentRememberMeHandler {
             }
             let text = match &value {
                 Value::Object(object) if object.instance_of("DateTimeInterface") => {
-                    date_format_c(object.as_ref()).map(php_value::PhpString::from)
+                    date_format_c(object.as_ref())
+                        .map(php2rs_compatibility_tools::value::PhpString::from)
                 }
-                Value::Object(object) if object.is_stringable() => {
-                    Some(php_value::ops::to_string(&value).map_err(Error::thrown)?)
-                }
-                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
-                    Some(php_value::ops::to_string(&value).map_err(Error::thrown)?)
-                }
+                Value::Object(object) if object.is_stringable() => Some(
+                    php2rs_compatibility_tools::value::ops::to_string(&value)
+                        .map_err(Error::thrown)?,
+                ),
+                Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => Some(
+                    php2rs_compatibility_tools::value::ops::to_string(&value)
+                        .map_err(Error::thrown)?,
+                ),
                 _ => None,
             };
             let Some(text) = text else {
@@ -371,7 +374,7 @@ impl RememberMeHandlerInterface for PersistentRememberMeHandler {
         self.parent
             .create_cookie(Some(&RememberMeDetails::from_persistent_token(
                 token.as_ref(),
-                php_value::clock::time() + self.parent.options().lifetime,
+                php2rs_compatibility_tools::value::clock::time() + self.parent.options().lifetime,
             )))
     }
 
@@ -410,7 +413,7 @@ impl RememberMeHandlerInterface for PersistentRememberMeHandler {
 
         let last_used = token.get_last_used().timestamp();
         let expires = last_used + self.parent.options().lifetime;
-        if expires < php_value::clock::time() {
+        if expires < php2rs_compatibility_tools::value::clock::time() {
             return Err(Error::new(Class::Authentication, "The cookie has expired."));
         }
 

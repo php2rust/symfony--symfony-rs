@@ -22,7 +22,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_twig_bridge::php;
 use symfony_var_dumper::cloner::data::Data;
 use symfony_var_dumper::dumper::abstract_dumper::Output;
@@ -137,7 +137,7 @@ impl WebProfilerExtension {
     #[must_use]
     pub fn format_bytes(bytes: &Value) -> String {
         const UNITS: [&str; 5] = ["kB", "MB", "GB", "TB", "PB"];
-        let number = php_value::ops::to_float(bytes);
+        let number = php2rs_compatibility_tools::value::ops::to_float(bytes);
         if number < 1000.0 {
             return format!(
                 "{} bytes",
@@ -203,7 +203,7 @@ impl WebProfilerExtension {
         context: Option<&Data>,
     ) -> Result<PhpString, Thrown> {
         let message = escape(env, message)?;
-        let message = php_pcre::Pcre::new(b"/&quot;(.*?)&quot;/")
+        let message = php2rs_compatibility_tools::regex::Pcre::new(b"/&quot;(.*?)&quot;/")
             .ok()
             .and_then(|p| p.replace(&message, b"&quot;<b>$1</b>&quot;").ok())
             .unwrap_or(message);
@@ -377,7 +377,10 @@ fn not_data(method: &str, position: usize, name: &str, value: &Value) -> Error {
 
 /// `number_format($number, 2)`.
 fn number_format(number: f64) -> String {
-    let text = format!("{:.2}", php_value::numeric::round(number, 2));
+    let text = format!(
+        "{:.2}",
+        php2rs_compatibility_tools::value::numeric::round(number, 2)
+    );
     let (integer, decimals) = text.split_once('.').unwrap_or((&text, "00"));
     let mut out = String::with_capacity(text.len() + 2);
     for (i, digit) in integer.chars().enumerate() {
@@ -406,8 +409,10 @@ pub fn profiler_format_bytes(_call: &Call<'_>, arguments: Vec<Value>) -> R {
         Value::Int(_) | Value::Float(_) => bytes,
         // the weak mode of PHP's type declarations
         Value::Bool(b) => Value::Int(i64::from(*b)),
-        Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()) => {
-            Value::Float(php_value::ops::to_float(&bytes))
+        Value::String(s)
+            if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
+        {
+            Value::Float(php2rs_compatibility_tools::value::ops::to_float(&bytes))
         }
         _ => {
             return Err(php::type_error(

@@ -13,19 +13,19 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::time;
-use php_value::path::from_path;
-use php_value::{Key, PhpString, Value};
-use php2rust_doctrine_dbal::schema::{Schema, Table};
-use rstest::rstest;
-use symfony_http_foundation::php_session::ini_set;
-use symfony_http_foundation::session::storage::handler::pdo_session_handler::{
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
+use php2rs_rustfony_http_foundation::php_session::ini_set;
+use php2rs_rustfony_http_foundation::session::storage::handler::pdo_session_handler::{
     LOCK_NONE, LOCK_TRANSACTIONAL, Options, PdoOrDsn, PdoSessionHandler, Ttl,
 };
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     ClearableSessionHandlerInterface, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface,
 };
+use php2rust_doctrine_dbal::schema::{Schema, Table};
+use rstest::rstest;
 use symfony_php_pdo::{
     ERRMODE_EXCEPTION, ERRMODE_SILENT, PARAM_LOB, Pdo, PdoException, PdoInterface, PdoResult,
     PdoStatementInterface,
@@ -72,7 +72,7 @@ fn read(storage: &PdoSessionHandler, id: &str) -> Result<String, Box<dyn std::er
 }
 
 fn count(pdo: &Pdo) -> Result<i64, Box<dyn std::error::Error>> {
-    Ok(php_value::numeric::int_cast(
+    Ok(php2rs_compatibility_tools::value::numeric::int_cast(
         &pdo.query_column("SELECT COUNT(*) FROM sessions")?,
     ))
 }
@@ -317,9 +317,9 @@ impl PdoInterface for MockPdo {
 
 /// `createStream($content)`: a `tmpfile()` holding it, rewound.
 fn create_stream(content: &[u8]) -> Result<Value, Box<dyn std::error::Error>> {
-    let stream = php_value::stream::tmpfile().ok_or("tmpfile()")?;
-    php_value::stream::fwrite(&stream, content)?;
-    php_value::stream::fseek(&stream, 0, 0)?;
+    let stream = php2rs_compatibility_tools::value::stream::tmpfile().ok_or("tmpfile()")?;
+    php2rs_compatibility_tools::value::stream::fwrite(&stream, content)?;
+    php2rs_compatibility_tools::value::stream::fseek(&stream, 0, 0)?;
     Ok(Value::Resource(stream))
 }
 
@@ -768,8 +768,9 @@ fn testTtl() -> TestResult {
         storage.write(b"id", b"data")?;
         storage.close()?;
 
-        let lifetime =
-            php_value::numeric::int_cast(&pdo.query_column("SELECT sess_lifetime FROM sessions")?);
+        let lifetime = php2rs_compatibility_tools::value::numeric::int_cast(
+            &pdo.query_column("SELECT sess_lifetime FROM sessions")?,
+        );
         assert!((time() + 60 - lifetime).abs() <= 5);
     }
     Ok(())
@@ -810,10 +811,10 @@ fn testSqlsrvDataBindingUsesStream() -> TestResult {
             return Err("not a resource".into());
         };
         assert_eq!(PARAM_LOB, param_type);
-        php_value::stream::rewind(&stream)?;
+        php2rs_compatibility_tools::value::stream::rewind(&stream)?;
         assert_eq!(
             Some(PhpString::from("test_data")),
-            php_value::stream::stream_get_contents(&stream, None, -1)?
+            php2rs_compatibility_tools::value::stream::stream_get_contents(&stream, None, -1)?
         );
     }
     Ok(())

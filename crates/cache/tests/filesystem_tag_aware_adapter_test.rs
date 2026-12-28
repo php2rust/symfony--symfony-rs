@@ -10,14 +10,14 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::FilesystemTagAwareAdapter;
+use php2rs_rustfony_cache::abstract_adapter::{AbstractAdapter, Backend};
+use php2rs_rustfony_cache::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::filesystem_tag_aware_adapter::FilesystemTagAware;
+use php2rs_rustfony_cache::value_wrapper::Packed;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
-use symfony_cache::FilesystemTagAwareAdapter;
-use symfony_cache::abstract_adapter::{AbstractAdapter, Backend};
-use symfony_cache::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
-use symfony_cache::exception::{Exception, Kind};
-use symfony_cache::filesystem_tag_aware_adapter::FilesystemTagAware;
-use symfony_cache::value_wrapper::Packed;
 use symfony_cache_contracts::ItemInterface;
 
 use crate::adapter_test_case::{self as cases, time_sensitive};

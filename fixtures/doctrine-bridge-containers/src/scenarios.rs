@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 
 use crate::classes::{DUMMY_MANAGER, OBJECT_MANAGER, registry};

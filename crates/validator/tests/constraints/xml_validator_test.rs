@@ -5,11 +5,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::object::StringableObject;
-use php_value::{PhpString, Value};
-use symfony_validator::constraints::xml::{LIBXML_NONET, Xml, XmlOptions, XmlValidator};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_validator::constraints::xml::{LIBXML_NONET, Xml, XmlOptions, XmlValidator};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(XmlValidator))
@@ -28,7 +28,7 @@ fn fixture(name: &str) -> Option<PathBuf> {
 }
 
 fn path_string(path: &std::path::Path) -> String {
-    String::from_utf8_lossy(&php_value::path::from_path(path)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(path)).into_owned()
 }
 
 fn file_contents(name: &str) -> Option<Value> {
@@ -244,8 +244,10 @@ fn testInvalidSchemaThrowsException() -> Result<(), Error> {
     ) else {
         return Ok(());
     };
-    let real_path = php_value::path::realpath(&php_value::path::from_path(&path))
-        .ok_or_else(|| Error::new(Class::Runtime, "realpath"))?;
+    let real_path = php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&path),
+    )
+    .ok_or_else(|| Error::new(Class::Runtime, "realpath"))?;
 
     let mut test = test_case();
     let result = test.validate(&xml, &constraint?);

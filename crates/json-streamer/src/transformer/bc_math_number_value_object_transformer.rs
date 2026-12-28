@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/BcMathNumberValueObjectTransformer.php
 
-use php_value::bcmath::BcNumber;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_type_info::Type;
 
 use super::ValueObjectTransformerInterface;

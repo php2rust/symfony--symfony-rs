@@ -39,6 +39,11 @@ use twig::{Environment, compiler};
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    // The published crate has no tests, so it has no fixtures.
+    if !Path::new("tests/fixtures").exists() {
+        return;
+    }
     // What the compiler reads of the extensions is their functions: the
     // generators are never called.
     let generator = UrlGenerator::new(

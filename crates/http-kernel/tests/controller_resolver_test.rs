@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
 use psr_log::LoggerInterface;
-use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
 
 use crate::test_class;
 

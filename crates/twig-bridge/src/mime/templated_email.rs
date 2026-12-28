@@ -16,7 +16,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_mime::header::Headers;
 use symfony_mime::part::Part;
 use symfony_mime::{Class, Email, EmailSubclass, Error, Result};

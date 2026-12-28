@@ -4,13 +4,13 @@
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use php_value::{PhpArray, Value};
-use symfony_http_client::http_options::HttpOptions;
-use symfony_remote_event::RemoteEvent;
-use symfony_webhook::ExceptionClass;
-use symfony_webhook::server::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_webhook::ExceptionClass;
+use php2rs_rustfony_webhook::server::{
     HeaderSignatureConfigurator, RequestConfiguratorInterface, SignatureFormat,
 };
+use symfony_http_client::http_options::HttpOptions;
+use symfony_remote_event::RemoteEvent;
 
 use crate::signatures::{legacy, standard};
 
@@ -116,7 +116,9 @@ fn test_standard_format_requires_timestamp_header() {
 
     assert_eq!(
         Some(ExceptionClass::Logic),
-        error.as_webhook().map(symfony_webhook::Exception::class)
+        error
+            .as_webhook()
+            .map(php2rs_rustfony_webhook::Exception::class)
     );
     assert!(
         error

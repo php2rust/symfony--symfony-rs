@@ -8,12 +8,12 @@ use monolog::handler::fingers_crossed::{
     ActivationStrategyInterface, ErrorLevelActivationStrategy,
 };
 use monolog::{Level, LogRecord};
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_monolog_bridge::handler::fingers_crossed::HttpCodeActivationStrategy;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::exception::HTTP_EXCEPTION_INTERFACE;
-use symfony_monolog_bridge::handler::fingers_crossed::HttpCodeActivationStrategy;
 
 use crate::record_factory::RecordFactory;
 

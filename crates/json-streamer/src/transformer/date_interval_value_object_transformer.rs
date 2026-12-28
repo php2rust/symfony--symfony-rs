@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/DateIntervalValueObjectTransformer.php
 
-use php_pcre::Pcre;
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_type_info::Type;
 
 use super::ValueObjectTransformerInterface;

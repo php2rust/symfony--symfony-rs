@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/twig-bundle Tests/DependencyInjection/Compiler/TwigEnvironmentPassTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::TwigEnvironmentPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_twig_bundle::dependency_injection::compiler::TwigEnvironmentPass;
 
 const FORM_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\FormExtension";
 

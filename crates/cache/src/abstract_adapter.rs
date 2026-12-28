@@ -21,7 +21,7 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, NamespacedPoolInterface};
@@ -152,7 +152,7 @@ fn mt_rand() -> i64 {
     // without a source of randomness the version is still new enough
     // for clear(): it only has to differ from the last one
     if getrandom::fill(&mut buf).is_err() {
-        return php_value::clock::time() & 0x7fff_ffff;
+        return php2rs_compatibility_tools::value::clock::time() & 0x7fff_ffff;
     }
     i64::from(u32::from_le_bytes(buf) & 0x7fff_ffff)
 }
@@ -275,7 +275,7 @@ impl<B: Backend> AbstractAdapter<B> {
             reason = "pack('V') keeps the low 32 bits"
         )]
         let packed = (value as u32).to_le_bytes();
-        let mut encoded = php_value::base64::encode(&packed).into_bytes();
+        let mut encoded = php2rs_compatibility_tools::value::base64::encode(&packed).into_bytes();
         // substr_replace(..., NS_SEPARATOR, 5): the rest from offset 5
         encoded.truncate(5);
         encoded.push(B::NS_SEPARATOR);
@@ -333,8 +333,9 @@ impl<B: Backend> AbstractAdapter<B> {
                     state.namespace_version = version;
                 }
                 if state.namespace_version == [b'1', B::NS_SEPARATOR] {
-                    state.namespace_version =
-                        Self::format_namespace_version(php_value::clock::time());
+                    state.namespace_version = Self::format_namespace_version(
+                        php2rs_compatibility_tools::value::clock::time(),
+                    );
                     return self.save_namespace_version(&root, &state.namespace_version);
                 }
                 Ok(true)
@@ -370,7 +371,7 @@ impl<B: Backend> AbstractAdapter<B> {
                 return Ok(full);
             }
             let hash = twox_hash::XxHash3_128::oneshot(key).to_be_bytes();
-            let mut id = php_value::base64::encode(&hash).into_bytes();
+            let mut id = php2rs_compatibility_tools::value::base64::encode(&hash).into_bytes();
             let cut = id.len().saturating_sub(state.namespace_version.len() + 2);
             id.truncate(cut);
             id.push(B::NS_SEPARATOR);
@@ -382,7 +383,7 @@ impl<B: Backend> AbstractAdapter<B> {
             && namespace.len() > max
         {
             let hash = twox_hash::XxHash3_128::oneshot(&namespace).to_be_bytes();
-            return Ok(php_value::base64::encode(&hash).into_bytes());
+            return Ok(php2rs_compatibility_tools::value::base64::encode(&hash).into_bytes());
         }
         Ok(namespace)
     }
@@ -914,7 +915,7 @@ impl<B: Backend + PruneableInterface> PruneableInterface for AbstractAdapter<B> 
 
 /// A logger given as a PHP object (a container service): its
 /// `log($level, $message, $context)`.
-pub struct ObjectLogger(pub php_value::value::Object);
+pub struct ObjectLogger(pub php2rs_compatibility_tools::value::value::Object);
 
 impl LoggerInterface for ObjectLogger {
     fn log(&self, level: psr_log::LogLevel, message: &str, context: psr_log::Context) {
@@ -960,12 +961,12 @@ pub fn object_methods() -> Vec<String> {
 }
 
 /// A cache error as a PHP throwable.
-pub fn to_thrown(e: &Throwable) -> php_value::value::Thrown {
+pub fn to_thrown(e: &Throwable) -> php2rs_compatibility_tools::value::value::Thrown {
     let (class, message) = Exception::of(&**e).map_or_else(
         || ("Exception".to_owned(), e.to_string()),
         |e| (e.class().to_owned(), e.message.clone()),
     );
-    php_value::value::Thrown::new(class, message, 0)
+    php2rs_compatibility_tools::value::value::Thrown::new(class, message, 0)
 }
 
 /// `$adapter->$name(...$arguments)` on a pool that is a PHP object (a
@@ -977,7 +978,7 @@ pub fn call_object_method<B: Backend + PruneableInterface>(
     adapter: &AbstractAdapter<B>,
     name: &str,
     arguments: &[Value],
-) -> Option<Result<Value, php_value::value::Thrown>> {
+) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
     if name.eq_ignore_ascii_case("prune") {
         return Some(Ok(Value::Bool(adapter.prune())));
     }
@@ -997,7 +998,7 @@ pub fn call_unpruneable_object_method<B: Backend>(
     adapter: &AbstractAdapter<B>,
     name: &str,
     arguments: &[Value],
-) -> Option<Result<Value, php_value::value::Thrown>> {
+) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
     use psr_cache::CacheItemPoolInterface as _;
 
     use crate::ResettableInterface as _;

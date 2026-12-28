@@ -17,7 +17,7 @@ pub mod compound_constraint_test_case;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value};
 use symfony_translation_contracts::TranslatorInterface;
 
 use crate::constraint::{Constraint, ConstraintRef};
@@ -311,8 +311,8 @@ impl ConstraintValidatorTestCase {
         let expected_violations = Arc::new(Mutex::new(Vec::new()));
         let call = Arc::new(Mutex::new(0));
         let expectations = Arc::new(Mutex::new(Expectations::new()));
-        let default_locale = php_intl::Locale::get_default();
-        php_intl::Locale::set_default("en");
+        let default_locale = php2rs_compatibility_tools::intl::Locale::get_default();
+        php2rs_compatibility_tools::intl::Locale::set_default("en");
         let mut test = Self {
             context: placeholder_context(),
             validator: create_validator(),
@@ -606,7 +606,7 @@ impl ConstraintValidatorTestCase {
 /// `tearDown()` and `__destruct()`: every expected nested call was made.
 impl Drop for ConstraintValidatorTestCase {
     fn drop(&mut self) {
-        php_intl::Locale::set_default(&self.default_locale);
+        php2rs_compatibility_tools::intl::Locale::set_default(&self.default_locale);
         if std::thread::panicking() {
             return;
         }

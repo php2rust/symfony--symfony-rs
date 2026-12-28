@@ -3,18 +3,18 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/BirthdayTypeTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
-use symfony_form::FormViewRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::birthday_type;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::FormViewRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::birthday_type;
 
 use super::base_type_test_case::{self as base, assert_identical, var};
 use super::date_type_test::{self as date, with_tested};
 use super::date_types_common::assert_invalid_options;
 
 /// `$this->factory->create(static::TESTED_TYPE, null, $options)`.
-fn create(options: PhpArray) -> Result<symfony_form::FormRef, Error> {
+fn create(options: PhpArray) -> Result<php2rs_rustfony_form::FormRef, Error> {
     base::factory().create(birthday_type::CLASS, Value::Null, options)
 }
 
@@ -40,7 +40,10 @@ fn testWidgetSingleTextHasDefaultAttrMinMax() -> Result<(), Error> {
     let form_view = form.create_view(None)?;
     let options = form.get_config().get_options();
     let years: Vec<i64> = match options.get(&Key::from("years")) {
-        Some(Value::Array(years)) => years.values().map(php_value::ops::to_int).collect(),
+        Some(Value::Array(years)) => years
+            .values()
+            .map(php2rs_compatibility_tools::value::ops::to_int)
+            .collect(),
         _ => Vec::new(),
     };
     let expected_min = format!("{}-01-01", years.iter().min().copied().unwrap_or(0));

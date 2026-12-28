@@ -9,10 +9,10 @@
 
 use std::cmp::Ordering;
 
-use php_value::Value;
-use php_value::bcmath::BcNumber;
-use php_value::compare::loose_equals;
-use php_value::numeric::{float_to_int, is_numeric};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::numeric::{float_to_int, is_numeric};
 
 /// The most digits a plain notation can have: PHP's default memory limit.
 const MAX_LENGTH: i64 = 128 << 20;

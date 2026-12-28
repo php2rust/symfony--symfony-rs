@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 
 use crate::cloner::stub::{Kind, Stub, StubObject};
@@ -21,7 +20,9 @@ pub fn stub(value: &Value) -> Stub {
     match value {
         Value::Object(object) => {
             stub.r#type = Stub::TYPE_OBJECT;
-            stub.class = Value::from(php_value::value::debug_class_name(object.class()));
+            stub.class = Value::from(php2rs_compatibility_tools::value::value::debug_class_name(
+                object.class(),
+            ));
             stub.cut = -1;
         }
         Value::Array(array) => {

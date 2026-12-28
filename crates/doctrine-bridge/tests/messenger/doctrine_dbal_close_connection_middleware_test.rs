@@ -5,8 +5,8 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
+use php2rs_rustfony_doctrine_bridge::messenger::DoctrineDbalCloseConnectionMiddleware;
 use rstest::rstest;
-use symfony_doctrine_bridge::messenger::DoctrineDbalCloseConnectionMiddleware;
 use symfony_messenger::middleware::{AddBusNameStampMiddleware, Middleware, MiddlewareInterface};
 use symfony_messenger::{MessageBus, MessageBusInterface};
 

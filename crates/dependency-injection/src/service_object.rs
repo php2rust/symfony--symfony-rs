@@ -23,7 +23,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container::Container;
 use crate::container_builder::CONTAINER_CLASS;
@@ -193,11 +193,15 @@ impl ServiceObject {
             return real
                 .as_object()?
                 .properties()
-                .get(&php_value::Key::from_bytes(name.as_bytes()))
+                .get(&php2rs_compatibility_tools::value::Key::from_bytes(
+                    name.as_bytes(),
+                ))
                 .cloned();
         }
         lock(&self.properties)
-            .get(&php_value::Key::from_bytes(name.as_bytes()))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(
+                name.as_bytes(),
+            ))
             .cloned()
     }
 
@@ -209,7 +213,10 @@ impl ServiceObject {
             real.set_property(name, value);
             return;
         }
-        lock(&self.properties).insert(php_value::Key::from_bytes(name.as_bytes()), value);
+        lock(&self.properties).insert(
+            php2rs_compatibility_tools::value::Key::from_bytes(name.as_bytes()),
+            value,
+        );
     }
 
     /// `$object->$name` as PHP reads it: a lazy object is initialized
@@ -306,7 +313,7 @@ impl ServiceObject {
     }
 }
 
-impl php_value::value::PhpObject for ServiceObject {
+impl php2rs_compatibility_tools::value::value::PhpObject for ServiceObject {
     fn class(&self) -> &str {
         &self.class
     }
@@ -337,14 +344,13 @@ impl php_value::value::PhpObject for ServiceObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         if !self.method_exists(name) {
             return None;
         }
-        Some(
-            self.call(name, arguments)
-                .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
-        )
+        Some(self.call(name, arguments).map_err(|e| {
+            php2rs_compatibility_tools::value::value::Thrown::new(e.class(), e.message(), e.code())
+        }))
     }
 }
 

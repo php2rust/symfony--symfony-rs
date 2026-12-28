@@ -5,13 +5,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::messenger::DoctrineClearEntityManagerWorkerSubscriber;
 use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
 use php2rust_doctrine_persistence::{
     Connection, ConnectionRegistry, ManagerRegistry, ObjectManager, ObjectRepository,
 };
 use rstest::rstest;
-use symfony_doctrine_bridge::messenger::DoctrineClearEntityManagerWorkerSubscriber;
 
 /// `createMock(EntityManagerInterface::class)`: counts the `clear()`
 /// calls.

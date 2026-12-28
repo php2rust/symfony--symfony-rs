@@ -6,10 +6,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use php_value::object::GenericObject;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_scheduler::{Handler, RecurringMessage, Schedule, Scheduler, Stopper};
 use symfony_clock::{ClockInterface, MockClock, SharedClock};
-use symfony_scheduler::{Handler, RecurringMessage, Schedule, Scheduler, Stopper};
 
 const MESSAGE: &str = "Symfony\\Component\\Scheduler\\Tests\\Message";
 

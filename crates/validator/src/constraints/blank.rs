@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Blank.php Constraints/BlankValidator.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::constraint::Constraint;
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_routing::request_context::{
     RequestContext, RequestContextAwareInterface, RunWith, run_with,
 };

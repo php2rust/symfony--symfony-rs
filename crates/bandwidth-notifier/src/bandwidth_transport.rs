@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -163,7 +163,9 @@ impl BandwidthTransport {
             "{}://{}/api/v2/users/{}/messages",
             self.base.http_scheme(),
             self.get_endpoint(),
-            String::from_utf8_lossy(&php_value::url::rawurlencode(text(&account_id).as_bytes()))
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+                text(&account_id).as_bytes()
+            ))
         );
         options.remove(&Key::from("accountId"));
 

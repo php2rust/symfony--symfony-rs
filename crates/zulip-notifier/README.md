@@ -2,7 +2,7 @@
 
 Port of [symfony/zulip-notifier](https://github.com/symfony/zulip-notifier)
 (pin in `parity/packages.tsv`): the [Zulip](https://zulip.com) chat
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 zulip://EMAIL:TOKEN@HOST?channel=CHANNEL

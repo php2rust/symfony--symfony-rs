@@ -16,7 +16,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::TypeProvider;
 use php2rust_doctrine_dbal::{ArrayParameterType, Configuration, WrapperParameterType};
@@ -145,7 +145,7 @@ fn is_integer_like(value: &Value) -> bool {
     let Some(text) = value.to_php_string() else {
         return false;
     };
-    let int = php_value::ops::to_int(value);
+    let int = php2rs_compatibility_tools::value::ops::to_int(value);
     text.as_bytes() == int.to_string().as_bytes()
 }
 

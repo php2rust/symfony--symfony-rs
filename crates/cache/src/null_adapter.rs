@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{
     CacheInterface, Callback, NamespacedPoolInterface, TagAwareCacheInterface,
@@ -156,7 +156,7 @@ const NULL_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NullAdapterObject;
 
-impl php_value::PhpObject for NullAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for NullAdapterObject {
     fn class(&self) -> &str {
         NullAdapter::CLASS
     }
@@ -189,7 +189,7 @@ impl php_value::PhpObject for NullAdapterObject {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         match name.to_ascii_lowercase().as_str() {
             // every write succeeds, every lookup misses
             "clear" | "commit" | "deleteitem" | "deleteitems" | "invalidatetags" => {

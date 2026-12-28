@@ -1,10 +1,17 @@
 [package]
-name = "symfony-security-bundle"
-version = "0.1.0"
+name = "php2rs-rustfony-security-bundle"
+# This crate's own version, then the version of symfony/security-bundle it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/security-bundle (configuration, extension, service files)"
+description = "Unofficial Rust port of symfony/security-bundle (configuration, extension, service files). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "security-bundle"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs).
 autotests = false
 
@@ -27,110 +34,108 @@ oidc = ["http-client", "symfony-security-http/oidc"]
 
 [dependencies]
 # PHP values: the processed configuration and service arguments.
-php-value = { workspace = true }
-# The firewall pattern check of `check_path` (preg_match()).
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # The deprecations of 8.2.
 symfony-deprecation-contracts = { workspace = true }
 # The loggers that the run-time service constructors pass on.
 psr-log = { workspace = true }
 # The `security` configuration tree.
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # Service definitions, the extension and the compiler passes.
-symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
 # The router behind HttpUtils (generated URLs, matched paths); the logout
 # routes' ContainerParametersResource (`config`).
-symfony-routing = { path = "../routing", features = ["config"] }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing", features = ["config"] }
 # The embedded service files (vendor:// URLs).
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # AddEventAliasesPass.
-symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection"] }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection"] }
 # Requests and request matchers of the firewall map.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # Bundle and BundleSubclass; kernel events of the firewall listener.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The data collector's ClassStubs and cloned data.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 # ExpressionCacheWarmer: the security expressions parsed ahead.
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # The commands (debug:firewall, debug:security:role-hierarchy).
 symfony-console = { workspace = true, optional = true }
 # The token storage of the lazy firewall context; the traceable access
 # decision manager and its votes.
-symfony-security-core = { path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation", "string", "validator"] }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core", features = ["event-dispatcher", "expression-language", "http-foundation", "string", "validator"] }
 # The security.validator.user_password service (a constraint validator).
-symfony-validator = { path = "../validator", features = ["dependency-injection"] }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", features = ["dependency-injection"] }
 # ExposeSecurityLevel; the firewall and its listeners.
-symfony-security-http = { path = "../security-http" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", version = "0.1.0", path = "../security-http" }
 # The Security helper: the logout CSRF check.
-symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", version = "0.1.0", path = "../security-csrf" }
 # The Security helper's container (`Psr\Container\ContainerInterface`).
 psr-container = { workspace = true }
 # The services of password_hasher.php (password hasher, form
 # PasswordHasher extension) and templating_twig.php (twig-bridge's
 # LogoutUrlExtension and SecurityExtension).
-symfony-password-hasher = { path = "../password-hasher" }
-symfony-form = { path = "../form", features = ["dependency-injection"] }
-symfony-property-access = { path = "../property-access", features = ["dependency-injection"] }
-symfony-twig-bridge = { path = "../twig-bridge" }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", version = "0.1.0", path = "../password-hasher" }
+symfony-form = { package = "php2rs-rustfony-form", version = "0.1.0", path = "../form", features = ["dependency-injection"] }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access", features = ["dependency-injection"] }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", version = "0.1.0", path = "../twig-bridge" }
 # The login throttling services.
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
 # The pool of the expired login link storage (`cache.app`'s child).
-symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["dependency-injection"] }
 twig = { workspace = true }
 # The CAS token handler's client service (feature `http-client`).
-symfony-http-client = { path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true, features = ["dependency-injection", "data-collector"] }
 # The LDAP services (feature `ldap`).
-symfony-ldap = { path = "../ldap", optional = true, features = ["security"] }
+symfony-ldap = { package = "php2rs-rustfony-ldap", version = "0.1.0", path = "../ldap", optional = true, features = ["security"] }
 # The clock of the run-time OidcTokenHandler (feature `oidc`).
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 
 [build-dependencies]
 # Compiles the templates of the functional tests (tests/fixtures/form_login,
 # tests/fixtures/csrf_form_login) with twig-bridge's RoutingExtension,
 # LogoutUrlExtension and FormExtension.
 twig = { workspace = true }
-symfony-twig-bridge = { path = "../twig-bridge" }
-symfony-routing = { path = "../routing" }
-symfony-security-http = { path = "../security-http" }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", version = "0.1.0", path = "../twig-bridge" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", version = "0.1.0", path = "../security-http" }
 
 [dev-dependencies]
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # CsrfFormLoginBundle's UserLoginType::configureOptions().
-symfony-options-resolver = { path = "../options-resolver" }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", path = "../options-resolver" }
 # SecurityTest's mock event dispatcher.
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
 rstest = "0.26.1"
 # The command tests.
-symfony-security-bundle = { path = ".", features = ["console", "http-client", "ldap", "oidc"] }
+symfony-security-bundle = { package = "php2rs-rustfony-security-bundle", path = ".", features = ["console", "http-client", "ldap", "oidc"] }
 # JsonLoginLdapTest's stub LDAP adapter and DummyRoleFetcher.
-symfony-ldap = { path = "../ldap", features = ["security"] }
+symfony-ldap = { package = "php2rs-rustfony-ldap", path = "../ldap", features = ["security"] }
 # Reading the oracle's vectors (tests/data/extension.json).
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 # The recorded classes of the compiler-pass tests (tests/data/passes.json).
-symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection", features = ["vectors"] }
 # YamlReferenceDumper, for the reference of the tree.
-symfony-config = { path = "../config", features = ["yaml"] }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config", features = ["yaml"] }
 # AccessTokenFactoryTest calls OidcTokenHandler::enableDiscovery() with
 # a cache and an HTTP client.
-symfony-security-http = { path = "../security-http", features = ["oidc"] }
-symfony-http-client = { path = "../http-client", features = ["dependency-injection", "data-collector"] }
+symfony-security-http = { package = "php2rs-rustfony-security-http", path = "../security-http", features = ["oidc"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = "../http-client", features = ["dependency-injection", "data-collector"] }
 # RememberMeFactoryTest registers FrameworkExtension.
-symfony-framework-bundle = { path = "../framework-bundle" }
+symfony-framework-bundle = { package = "php2rs-rustfony-framework-bundle", path = "../framework-bundle" }
 # The functional tests' kernel (tests/functional): its container class
 # hash, test client and globals.
 md-5 = "0.11.0"
 # The `ath` claim of AccessTokenTest's DPoP proof.
 sha2 = { version = "0.11.2", default-features = false }
 # IsGrantedTest's class that the request's content is mapped to.
-symfony-serializer = { path = "../serializer" }
-symfony-type-info = { path = "../type-info" }
-symfony-browser-kit = { path = "../browser-kit" }
-symfony-dotenv = { path = "../dotenv" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
+symfony-browser-kit = { package = "php2rs-rustfony-browser-kit", path = "../browser-kit" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
 # The StandardFormLogin test case's TwigBundle, and the crawler of its pages.
-symfony-twig-bundle = { path = "../twig-bundle" }
-symfony-dom-crawler = { path = "../dom-crawler" }
+symfony-twig-bundle = { package = "php2rs-rustfony-twig-bundle", path = "../twig-bundle" }
+symfony-dom-crawler = { package = "php2rs-rustfony-dom-crawler", path = "../dom-crawler" }
 
 [lints]
 workspace = true

@@ -3,7 +3,11 @@
 //!
 //! Upstream: symfony/security-http Tests/RememberMe/ResponseListenerTest.php
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_security_http::remember_me::ResponseListener;
+use php2rs_rustfony_security_http::remember_me::response_listener::{
+    COOKIE_ATTR_NAME, COOKIES_ATTR_NAME,
+};
 use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::cookie_object::CookieObject;
@@ -13,8 +17,6 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_security_http::remember_me::ResponseListener;
-use symfony_security_http::remember_me::response_listener::{COOKIE_ATTR_NAME, COOKIES_ATTR_NAME};
 
 use crate::common::{kernel, request};
 

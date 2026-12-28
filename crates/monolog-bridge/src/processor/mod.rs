@@ -13,7 +13,7 @@ pub mod web_processor;
 pub use abstract_token_processor::AbstractTokenProcessor;
 pub use console_command_processor::ConsoleCommandProcessor;
 pub use debug_processor::DebugProcessor;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 pub use route_processor::RouteProcessor;
 pub use switch_user_token_processor::SwitchUserTokenProcessor;
 use symfony_event_dispatcher::Throwable;

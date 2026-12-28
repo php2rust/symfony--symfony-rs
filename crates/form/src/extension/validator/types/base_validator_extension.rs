@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Validator/Type/BaseValidatorExtension.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::{OptionClosure, OptionsResolver};
 use symfony_validator::constraints::group_sequence::GroupSequence;
 
