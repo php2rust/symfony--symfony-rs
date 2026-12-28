@@ -68,7 +68,7 @@ fn skipped(
     inline: &mut InlineServices,
 ) -> Result<bool> {
     for id in ContainerBuilder::get_service_conditionals(value) {
-        if !builder.has(&id) {
+        if !builder.knows(&id) {
             return Ok(true);
         }
     }

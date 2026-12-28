@@ -525,7 +525,7 @@ impl ContainerBuilder {
         };
         let arguments = call.get(&Key::Int(1)).cloned().unwrap_or_default();
         for s in Self::get_service_conditionals(&arguments) {
-            if !self.has(&s) {
+            if !self.knows(&s) {
                 return Ok(service);
             }
         }
