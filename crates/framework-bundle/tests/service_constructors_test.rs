@@ -19,6 +19,7 @@ use symfony_framework_bundle::filesystem_services::{FILESYSTEM, filesystem_of};
 use symfony_framework_bundle::run_time_classes;
 use symfony_http_foundation::session::storage::handler::{
     identity_marshaller, marshalling_session_handler, native_file_session_handler,
+    strict_session_handler,
 };
 use symfony_http_foundation::session_object::SessionHandlerObject;
 use symfony_http_kernel::services::ErrorRendererObject;
@@ -41,11 +42,13 @@ fn the_filesystem_service_holds_a_filesystem() {
 #[test]
 fn the_marshalling_handler_takes_the_marshallers_of_both_components() {
     let dir = std::env::temp_dir();
-    let handler = construct(
+    let native = construct(
         native_file_session_handler::CLASS,
         &php_array![dir.to_str().unwrap()],
     )
     .unwrap();
+    // `NativeFileSessionHandler` is no `AbstractSessionHandler`.
+    let handler = construct(strict_session_handler::CLASS, &php_array![native]).unwrap();
     for class in [
         identity_marshaller::CLASS,
         "Symfony\\Component\\Cache\\Marshaller\\DefaultMarshaller",
