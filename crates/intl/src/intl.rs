@@ -2,8 +2,6 @@
 //!
 //! Upstream: symfony/intl Intl.php
 
-use std::fs;
-
 use crate::Error;
 
 /// `Intl`.
@@ -46,13 +44,13 @@ impl Intl {
     ///
     /// # Errors
     ///
-    /// `RuntimeException` when the file cannot be read (PHP warns and
-    /// returns `""`).
+    /// None: the file is compiled in. PHP warns and returns `""` when it
+    /// cannot read the file.
+    #[expect(clippy::unnecessary_wraps, reason = "the callers handle an error")]
     pub fn get_icu_data_version() -> Result<String, Error> {
-        let path = format!("{}/version.txt", Self::get_data_directory());
-        fs::read_to_string(&path)
-            .map(|s| s.trim().to_owned())
-            .map_err(|e| Error::Runtime(format!("{path}: {e}")))
+        Ok(include_str!("../Resources/data/version.txt")
+            .trim()
+            .to_owned())
     }
 
     /// `getIcuStubVersion()`.
