@@ -345,7 +345,7 @@ fn the_class_of_an_object_exists() -> TestResult {
     struct Undeclared;
 
     impl PhpObject for Undeclared {
-        fn class(&self) -> &str {
+        fn class(&self) -> &'static str {
             "App\\Undeclared"
         }
 

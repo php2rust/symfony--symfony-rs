@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_translation_contracts::translatable_object::call_trans;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 
 /// `Symfony\Component\Translation\TranslatableMessage`.
@@ -114,16 +115,17 @@ impl PhpObject for TranslatableMessage {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getMessage", "getParameters", "getDomain"]
+        ["getMessage", "getParameters", "getDomain", "trans"]
             .map(str::to_owned)
             .to_vec()
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getmessage" => Value::String(self.message.clone()),
             "getparameters" => Value::Array(self.parameters.clone()),
             "getdomain" => self.domain.clone().map_or(Value::Null, Value::from),
+            "trans" => return Some(call_trans(self, CLASS, arguments)),
             _ => return None,
         }))
     }
