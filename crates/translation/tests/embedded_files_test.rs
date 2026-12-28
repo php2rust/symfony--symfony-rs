@@ -21,7 +21,7 @@ const XLIFF: &str = r#"<?xml version="1.0"?>
 
 #[rstest]
 #[case::xliff(&XliffFileLoader::default(), "xlf", XLIFF)]
-#[case::json(&JsonFileLoader::default(), "json", r#"{"foo": "bar"}"#)]
+#[case::json(&JsonFileLoader, "json", r#"{"foo": "bar"}"#)]
 #[case::yaml(&YamlFileLoader::default(), "yaml", "foo: bar")]
 fn an_embedded_file_is_loaded(
     #[case] loader: &dyn LoaderInterface,
