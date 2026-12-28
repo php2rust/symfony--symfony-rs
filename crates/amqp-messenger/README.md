@@ -32,6 +32,10 @@ symfony-messenger's `RejectRedeliveredMessageMiddleware` reads the
 redelivery flag of an `AmqpReceivedStamp` through
 `StampInterface::is_amqp_redelivery()`.
 
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.
+
 ## Tests
 
 `tests/` holds the upstream tests. The mocks of the ext-amqp classes,

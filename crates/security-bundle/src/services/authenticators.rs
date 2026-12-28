@@ -12,12 +12,15 @@ use std::sync::Arc;
 use php_value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
+use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::HttpKernelObject;
-use symfony_http_kernel::services::argument;
+use symfony_http_kernel::services::{arc_of, argument};
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_http::authentication::authenticator_manager::{
     AuthenticatorEntryPoint, AuthenticatorInterface, AuthenticatorObject,
+    UserAuthenticatorInterface,
 };
 use symfony_security_http::authentication::{
     AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
@@ -40,7 +43,9 @@ use super::{
     add, lazy_handlers, logger, optional, required, string, token_storage_argument,
     user_provider_of,
 };
+use crate::security::FirewallMap;
 use crate::security::test_browser_access_token_authenticator;
+use crate::security::user_authenticator::{USER_AUTHENTICATOR, UserAuthenticator};
 
 const SUCCESS_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
@@ -171,6 +176,48 @@ pub(super) fn authenticator(authenticator: &Arc<dyn AuthenticatorInterface>) -> 
 pub(super) fn register_classes(registry: &mut ClassRegistry) {
     register_handlers(registry);
     register_authenticators(registry);
+    register_user_authenticator(registry);
+}
+
+/// `security.user_authenticator` (`new UserAuthenticator($firewallMap,
+/// $userAuthenticators, $requestStack)`).
+fn register_user_authenticator(registry: &mut ClassRegistry) {
+    add(registry, USER_AUTHENTICATOR, |arguments| {
+        let class = USER_AUTHENTICATOR;
+        let map = required(
+            arguments,
+            class,
+            0,
+            "firewallMap",
+            "Symfony\\Bundle\\SecurityBundle\\Security\\FirewallMap",
+            ServiceObject::<FirewallMap>::of,
+        )?;
+        let locator = required(
+            arguments,
+            class,
+            1,
+            "userAuthenticators",
+            "Psr\\Container\\ContainerInterface",
+            arc_of::<ServiceLocator>,
+        )?;
+        let given = argument(arguments, 2, "requestStack");
+        let stack = RequestStackObject::stack(&given).ok_or_else(|| {
+            super::type_error(
+                class,
+                2,
+                "requestStack",
+                "Symfony\\Component\\HttpFoundation\\RequestStack",
+                &given,
+            )
+        })?;
+        let authenticator: Arc<dyn UserAuthenticatorInterface> =
+            Arc::new(UserAuthenticator::new(map, locator, stack));
+        Ok(ServiceObject::value(
+            class,
+            &["Symfony\\Component\\Security\\Http\\Authentication\\UserAuthenticatorInterface"],
+            authenticator,
+        ))
+    });
 }
 
 /// The success and failure handlers.

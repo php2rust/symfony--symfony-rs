@@ -21,6 +21,10 @@ v8.2.2 (`5c52d041`): the Redis Streams transport of symfony/messenger.
 - `Relay\Relay` is not ported: the 33 tests of `RelayExtIntegrationTest`
   are n/a, as the Relay tests of symfony/cache and symfony/lock.
 
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.
+
 ## Tests
 
 `tests/` holds the other upstream tests. The mocks of `\Redis`,

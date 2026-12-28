@@ -6402,6 +6402,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-http-client",
  "symfony-messenger",
@@ -6416,6 +6417,7 @@ dependencies = [
  "php2rust-doctrine-dbal",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-messenger",
 ]
@@ -6430,6 +6432,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "symfony-amqp-messenger",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-event-dispatcher",
  "symfony-messenger",
@@ -6558,6 +6561,7 @@ dependencies = [
  "pheanstalk",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-error-handler",
  "symfony-messenger",
  "symfony-serializer",
@@ -8324,6 +8328,7 @@ dependencies = [
  "php2rs-rustfony-console",
  "php2rust-value",
  "rstest",
+ "symfony-dependency-injection",
  "symfony-messenger",
  "symfony-mongodb-messenger",
  "symfony-php-mongodb",
@@ -8824,6 +8829,7 @@ dependencies = [
  "php2rust-value",
  "rstest",
  "symfony-cache",
+ "symfony-dependency-injection",
  "symfony-messenger",
  "symfony-serializer",
 ]
@@ -9719,6 +9725,8 @@ dependencies = [
  "symfony-serializer",
  "symfony-translation",
  "symfony-twig-bridge",
+ "symfony-validator",
+ "symfony-workflow",
 ]
 
 [[package]]

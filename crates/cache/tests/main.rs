@@ -62,6 +62,7 @@ mod php_files_adapter_objects;
 mod php_files_adapter_recorded;
 mod php_files_adapter_test;
 mod php_memcached_test;
+mod pool_services_test;
 mod pool_stub;
 mod predis_adapter_sentinel_test;
 mod predis_adapter_test;

@@ -27,6 +27,10 @@ What differs from PHP: upstream holds and restores PHP's async signal
 dispatch (`pcntl_async_signals()`) while it talks to SQS. Rust has no PHP
 signal handlers, so `Connection` does not do this.
 
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.
+
 ## Tests
 
 `tests/` holds 92 upstream tests. The mocks of `SqsClient`, `Connection`

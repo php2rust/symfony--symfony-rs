@@ -21,6 +21,8 @@ mod event_listener;
 mod generator;
 #[cfg(feature = "messenger")]
 mod messenger;
+#[cfg(all(feature = "dependency-injection", feature = "serializer"))]
+mod normalizer_services_test;
 mod recurring_message_test;
 mod schedule_test;
 #[cfg(feature = "dependency-injection")]

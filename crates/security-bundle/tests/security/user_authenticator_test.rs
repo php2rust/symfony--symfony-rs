@@ -4,15 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray};
+use php_value::{Handle, PhpArray, php_array};
 use rstest::rstest;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
+use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::exception::Throwable;
+use symfony_security_bundle::security::user_authenticator::USER_AUTHENTICATOR;
 use symfony_security_bundle::security::{
     FirewallContextInterface, FirewallContextLocator, FirewallMap, UserAuthenticator,
 };
+use symfony_security_bundle::services::ServiceObject;
 use symfony_security_core::Error;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::{InMemoryUser, UserRef};
@@ -54,4 +57,29 @@ fn testThrowsLogicExceptionIfCurrentRequestIsNull() {
         "Cannot determine the correct Symfony\\Bundle\\SecurityBundle\\Security\\UserAuthenticator to use: there is no active Request and so, the firewall cannot be determined. Try using a specific Symfony\\Bundle\\SecurityBundle\\Security\\UserAuthenticator service.",
         error.message
     );
+}
+
+/// The `security.user_authenticator` service. Not upstream's: PHP's
+/// container runs `new UserAuthenticator(...)`.
+#[test]
+fn the_container_makes_the_user_authenticator() {
+    let registry = symfony_security_bundle::run_time_classes();
+    let class = registry.class(USER_AUTHENTICATOR).unwrap();
+    let constructor = class.constructor.as_ref().unwrap();
+    let map = Arc::new(FirewallMap::new(Arc::new(NoContexts), Vec::new()));
+    let map = ServiceObject::value(
+        "Symfony\\Bundle\\SecurityBundle\\Security\\FirewallMap",
+        &[],
+        map,
+    );
+    let locator = ServiceLocator::new(Vec::new()).into_value();
+    let stack = RequestStackObject::value(RequestStack::default());
+    let service = constructor
+        .call(&php_array![map.clone(), locator.clone(), stack])
+        .unwrap();
+    assert_eq!(service.debug_type(), USER_AUTHENTICATOR);
+    assert!(ServiceObject::<dyn UserAuthenticatorInterface>::of(&service).is_some());
+
+    let refused = constructor.call(&php_array![map, locator, "stack"]);
+    assert_eq!(refused.unwrap_err().class(), "TypeError");
 }

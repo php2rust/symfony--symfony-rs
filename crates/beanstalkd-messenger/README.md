@@ -25,6 +25,10 @@ dispatch (`pcntl_async_signals()`) while a command is in flight. Rust has
 no PHP signal handlers, so `Connection` does not do this. A keepalive that
 comes while a command is in flight is skipped, as upstream does.
 
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.
+
 ## Tests
 
 `tests/` holds 54 upstream tests. The mocks of the Pheanstalk client,

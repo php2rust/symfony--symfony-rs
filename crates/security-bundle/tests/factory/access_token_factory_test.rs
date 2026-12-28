@@ -33,7 +33,8 @@ use symfony_security_http::access_token::oidc::jose::AlgorithmManager;
 use symfony_config::definition::Processor;
 
 use crate::definitions::{
-    Failure, INVALID_CONFIGURATION_EXCEPTION, assert_fails, at, create as create_authenticator, definition, has, id, item, maybe, union,
+    Failure, INVALID_CONFIGURATION_EXCEPTION, assert_fails, at, create as create_authenticator,
+    definition, has, id, item, maybe, union,
 };
 
 const JWKSET: &str = r#"{"keys":[{"kty":"EC","crv":"P-256","x":"FtgMtrsKDboRO-Zo0XC7tDJTATHVmwuf9GK409kkars","y":"rWDE0ERU2SfwGYCo1DWWdgFEbZ0MiAXLRBBOzBgs_jY","d":"4G7bRIiKih0qrFxc0dtvkHUll19tTyctoCR3eIbOrO0"},{"kty":"EC","crv":"P-256","x":"0QEAsI1wGI-dmYatdUZoWSRWggLEpyzopuhwk-YUnA4","y":"KYl-qyZ26HobuYwlQh-r0iHX61thfP82qqEku7i0woo","d":"iA_TV2zvftni_9aFAQwFO_9aypfJFCSpcCyevDvz220"}]}"#;

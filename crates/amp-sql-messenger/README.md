@@ -28,3 +28,7 @@ Differences from PHP:
 `AmpSqlDatabaseIntegrationTest` runs against servers at
 `AMP_SQL_MYSQL_DSN` and `AMP_SQL_POSTGRES_DSN` (by default on this
 computer) and skips without them.
+
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.

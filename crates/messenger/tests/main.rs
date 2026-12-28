@@ -64,6 +64,7 @@ mod message_stamp_normalizer_test;
 mod messenger_data_collector_test;
 mod messenger_pass_test;
 mod multiplier_cooldown_strategy_test;
+mod normalizer_services_test;
 mod outbox_integration_test;
 mod outbox_sender_test;
 mod parallel_app;

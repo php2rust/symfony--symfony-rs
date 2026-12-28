@@ -7,8 +7,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
+use php_value::{Key, PhpArray, Value};
+use symfony_dependency_injection::ErrorKind;
+use symfony_dependency_injection::bundle_support::service::{Service, add_class, typed_argument};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry as DiRegistry, MethodMetadata, ParameterMetadata,
+};
+use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
+use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::Parameter;
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry};
@@ -18,7 +24,7 @@ use symfony_http_kernel::controller_services::{
 };
 use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program;
-use symfony_http_kernel::services::argument;
+use symfony_http_kernel::services::{arc_of, argument};
 use symfony_routing::controller::redirect_controller::{
     self, IgnoreAttributes, RedirectController,
 };
@@ -27,6 +33,7 @@ use symfony_webhook::controller::WebhookController;
 use symfony_webhook::exception::ExceptionClass;
 
 use super::abstract_controller::Error;
+use super::controller_helper::{self, ControllerHelper};
 
 fn throwable(error: Error) -> Throwable {
     match error {
@@ -183,4 +190,115 @@ pub fn register_classes(registry: &mut DiRegistry) {
             }))
         });
     registry.add_class(metadata);
+    register_controller_helper(registry);
+}
+
+/// The `controller.helper` service, which holds its [`ControllerHelper`]:
+/// Rust code reads it with [`controller_helper_of`].
+fn register_controller_helper(registry: &mut DiRegistry) {
+    let class = controller_helper::CLASS;
+    let container = "Psr\\Container\\ContainerInterface";
+    let interface = "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";
+    add_class(registry, class, &[interface], move |arguments| {
+        let locator = typed_argument(
+            arguments,
+            class,
+            (0, "container"),
+            container,
+            arc_of::<ServiceLocator>,
+        )?;
+        Ok(
+            Service::new(class, ControllerHelper::new(controller_container(locator)))
+                .implementing(&["Symfony\\Contracts\\Service\\ServiceSubscriberInterface"])
+                .into_value(),
+        )
+    });
+    let Some(metadata) = registry.class(class) else {
+        return;
+    };
+    if metadata.declared_method("__construct").is_some() {
+        return;
+    }
+    let services = ControllerHelper::get_subscribed_services()
+        .into_iter()
+        .map(|(id, service)| (Key::from(id), Value::from(service)))
+        .collect::<PhpArray>();
+    registry.add_class(
+        (*metadata)
+            .clone()
+            .with_method(
+                MethodMetadata::public("__construct")
+                    .with_parameters(vec![ParameterMetadata::new("container", Some(container))]),
+            )
+            .with_method(
+                MethodMetadata::public("getSubscribedServices")
+                    .with_static(true)
+                    .with_return_type("array")
+                    .with_returns(Value::Array(services)),
+            ),
+    );
+}
+
+/// The service locator of a controller, as the container that
+/// `AbstractController::set_container()` takes: PHP's property is a PSR-11
+/// container, so only `get()` and `has()` do something.
+struct LocatorContainer(Arc<ServiceLocator>);
+
+/// The container of a controller whose services are in `locator`.
+#[must_use]
+pub fn controller_container(locator: Arc<ServiceLocator>) -> Arc<dyn ContainerInterface> {
+    Arc::new(LocatorContainer(locator))
+}
+
+fn undefined(method: &str) -> symfony_dependency_injection::Error {
+    symfony_dependency_injection::Error::new(
+        ErrorKind::Other("Error".to_owned()),
+        format!(
+            "Call to undefined method Symfony\\Component\\DependencyInjection\\ServiceLocator::{method}()"
+        ),
+    )
+}
+
+impl ContainerInterface for LocatorContainer {
+    fn set(&self, _id: &str, _service: Option<Value>) -> symfony_dependency_injection::Result<()> {
+        Err(undefined("set"))
+    }
+
+    fn get(
+        &self,
+        id: &str,
+        _invalid_behavior: InvalidBehavior,
+    ) -> symfony_dependency_injection::Result<Option<Value>> {
+        self.0.get(id).map(Some)
+    }
+
+    fn has(&self, id: &str) -> bool {
+        self.0.has(id)
+    }
+
+    fn initialized(&self, _id: &str) -> bool {
+        false
+    }
+
+    fn get_parameter(&self, _name: &str) -> symfony_dependency_injection::Result<Value> {
+        Err(undefined("getParameter"))
+    }
+
+    fn has_parameter(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn set_parameter(
+        &self,
+        _name: &str,
+        _value: Value,
+    ) -> symfony_dependency_injection::Result<()> {
+        Err(undefined("setParameter"))
+    }
+}
+
+/// The helper that a `controller.helper` service value holds.
+#[must_use]
+pub fn controller_helper_of(value: &Value) -> Option<ControllerHelper> {
+    Service::<ControllerHelper>::of(value).cloned()
 }

@@ -29,3 +29,7 @@ Differences from PHP:
 
 `MongoDbTransportIntegrationTest` runs against the server at `MONGODB_URI`
 (`mongodb://localhost:27017` by default) and skips without one.
+
+The feature `dependency-injection` has
+`dependency_injection::register_classes()`, which gives the constructor of
+the transport factory to a container.

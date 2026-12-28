@@ -20,7 +20,12 @@ php-value = { workspace = true }
 # The `\Redis`, `\RedisCluster` and `\RedisSentinel` clients of ext-redis,
 # as symfony/cache ports them (PLAN.md: the lock crate's RedisStore row).
 symfony-cache = { path = "../cache", features = ["redis"] }
+symfony-dependency-injection = { path = "../dependency-injection", optional = true }
 symfony-messenger = { path = "../messenger" }
+
+[features]
+# The constructor of the transport factory of `MessengerBundle`.
+dependency-injection = ["dep:symfony-dependency-injection"]
 
 [dev-dependencies]
 rstest = "0.26.1"

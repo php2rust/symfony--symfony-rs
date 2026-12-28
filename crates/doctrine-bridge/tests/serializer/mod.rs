@@ -3,3 +3,4 @@
 //! Upstream: none
 
 mod normalizer;
+mod services_test;

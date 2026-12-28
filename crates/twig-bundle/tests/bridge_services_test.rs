@@ -10,6 +10,7 @@ use std::sync::Arc;
 use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use symfony_dependency_injection::bundle_support::service::Service;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_http_foundation::request_stack::RequestStack;
@@ -19,13 +20,14 @@ use symfony_http_foundation::url_helper_object::UrlHelperObject;
 use symfony_twig_bridge::command::debug_command;
 use symfony_twig_bridge::event_listener::template_attribute_listener;
 use symfony_twig_bridge::extension::{
-    HttpFoundationExtension, HttpKernelExtension, ProfilerExtension, RoutingExtension,
-    TranslationExtension,
+    EmojiExtension, HttpFoundationExtension, HttpKernelExtension, ProfilerExtension,
+    RoutingExtension, TranslationExtension, WorkflowExtension,
 };
 use symfony_twig_bridge::service::EnvironmentObject;
 use symfony_twig_bundle::bridge_services::PROFILE;
 use symfony_twig_bundle::command::lint_command;
 use symfony_twig_bundle::register_classes;
+use symfony_workflow::Registry;
 
 fn registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
@@ -332,4 +334,67 @@ fn the_container_makes_the_commands() {
     let command = construct(&registry, lint_command::CLASS, &arguments).unwrap();
     let command = SharedCommand::from_value(&command).unwrap();
     assert_eq!(Some("lint:twig"), command.lock().get_name());
+}
+
+#[test]
+fn the_emoji_and_workflow_extensions_are_added_to_the_environment() {
+    let registry = registry();
+    let workflows = Service::new(
+        "Symfony\\Component\\Workflow\\Registry",
+        Arc::new(Registry::new()),
+    )
+    .into_value();
+    let workflow = construct(&registry, WorkflowExtension::CLASS, &php_array![workflows]).unwrap();
+    let mut extensions = vec![workflow];
+    if cfg!(feature = "emoji") {
+        extensions.push(construct(&registry, EmojiExtension::CLASS, &PhpArray::new()).unwrap());
+        assert!(registry.class("Transliterator").is_some());
+    }
+    let twig = twig(&registry, extensions);
+    let found = twig
+        .with_environment(|environment| {
+            Ok([WorkflowExtension::CLASS, EmojiExtension::CLASS]
+                .map(|class| environment.extension(class).is_ok()))
+        })
+        .unwrap();
+    assert_eq!([true, cfg!(feature = "emoji")], found);
+
+    let refused = construct(&registry, WorkflowExtension::CLASS, &php_array!["registry"]);
+    assert_eq!(refused.unwrap_err().class(), "TypeError");
+}
+
+#[test]
+fn the_extractor_takes_the_environment() {
+    let registry = registry();
+    let class = "Symfony\\Bridge\\Twig\\Translation\\TwigExtractor";
+    let loader = construct(
+        &registry,
+        "Twig\\Loader\\FilesystemLoader",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let twig = construct(&registry, "Twig\\Environment", &php_array![loader]).unwrap();
+    let extractor = construct(&registry, class, &php_array![twig]).unwrap();
+    assert_eq!(extractor.debug_type(), class);
+    let refused = construct(&registry, class, &php_array!["twig"]);
+    assert_eq!(refused.unwrap_err().class(), "TypeError");
+}
+
+#[cfg(feature = "validator")]
+#[test]
+fn the_twig_validator_takes_the_environment() {
+    let registry = registry();
+    let class = "Symfony\\Bridge\\Twig\\Validator\\Constraints\\TwigValidator";
+    let loader = construct(
+        &registry,
+        "Twig\\Loader\\FilesystemLoader",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let twig = construct(&registry, "Twig\\Environment", &php_array![loader]).unwrap();
+    let validator = construct(&registry, class, &php_array![twig]).unwrap();
+    assert!(
+        symfony_validator::dependency_injection::ConstraintValidatorObject::of(&validator)
+            .is_some()
+    );
 }

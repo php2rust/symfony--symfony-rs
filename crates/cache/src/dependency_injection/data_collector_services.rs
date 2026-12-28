@@ -201,8 +201,7 @@ fn new_traceable_adapter(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// `new TraceableTagAwareAdapter($pool, $disabled)`: the pool a
-/// `FilesystemTagAwareAdapter` or a `TagAwareAdapter` made here (another
-/// tag-aware pool is not ported).
+/// tag-aware one made here.
 fn new_traceable_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
     let class = TraceableTagAwareAdapter::CLASS;
     let pool_value = argument(arguments, 0, "pool");
@@ -212,6 +211,9 @@ fn new_traceable_tag_aware_adapter(arguments: &PhpArray) -> Result<Value> {
             .and_then(|object| -> Option<Arc<dyn TagAwareAdapterInterface>> {
                 if let Some(pool) = object.downcast_ref::<FilesystemTagAwareAdapterObject>() {
                     return Some(pool.0.clone());
+                }
+                if let Some(pool) = super::pool_services::other_tag_aware_adapter_of(object) {
+                    return Some(pool);
                 }
                 object
                     .downcast_ref::<TagAwareAdapterObject>()

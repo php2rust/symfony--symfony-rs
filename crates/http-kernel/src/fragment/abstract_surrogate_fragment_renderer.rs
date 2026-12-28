@@ -22,7 +22,7 @@ use symfony_http_foundation::uri_signer::UriSigner;
 
 use super::{
     FragmentRendererInterface, FragmentUri, FragmentUriGenerator, FragmentUriGeneratorInterface,
-    RoutableFragmentRenderer, php_string,
+    LazyUriSigner, RoutableFragmentRenderer, php_string,
 };
 use crate::controller::ResponseHandle;
 use crate::controller_reference::ControllerReference;
@@ -34,7 +34,7 @@ pub struct AbstractSurrogateFragmentRenderer {
     routable: RoutableFragmentRenderer,
     surrogate: Option<Arc<dyn SurrogateInterface>>,
     inline_strategy: Arc<dyn FragmentRendererInterface>,
-    signer: Option<UriSigner>,
+    signer: Option<LazyUriSigner>,
 }
 
 /// `containsNonScalars($values)`.
@@ -64,6 +64,17 @@ impl AbstractSurrogateFragmentRenderer {
         inline_strategy: Arc<dyn FragmentRendererInterface>,
         signer: Option<UriSigner>,
     ) -> Self {
+        let signer = signer.map(|signer| LazyUriSigner::ready(Arc::new(signer)));
+        Self::with_lazy_signer(surrogate, inline_strategy, signer)
+    }
+
+    /// [`Self::new`] with a signer that a lazy service gives at its first
+    /// use.
+    pub fn with_lazy_signer(
+        surrogate: Option<Arc<dyn SurrogateInterface>>,
+        inline_strategy: Arc<dyn FragmentRendererInterface>,
+        signer: Option<LazyUriSigner>,
+    ) -> Self {
         Self {
             routable: RoutableFragmentRenderer::default(),
             surrogate,
@@ -84,8 +95,12 @@ impl AbstractSurrogateFragmentRenderer {
         request: &RequestHandle,
         absolute: bool,
     ) -> Result<PhpString, Throwable> {
-        FragmentUriGenerator::new(self.routable.fragment_path(), self.signer.clone(), None)
-            .generate(&mut uri, Some(request), absolute, true, true)
+        FragmentUriGenerator::with_lazy_signer(
+            self.routable.fragment_path(),
+            self.signer.clone(),
+            None,
+        )
+        .generate(&mut uri, Some(request), absolute, true, true)
     }
 
     /// `render($uri, $request, $options)`. Options: `alt` (a URI or a
@@ -178,6 +193,20 @@ macro_rules! surrogate_renderer {
                 signer: Option<UriSigner>,
             ) -> Self {
                 Self(AbstractSurrogateFragmentRenderer::new(surrogate, inline_strategy, signer))
+            }
+
+            /// [`Self::new`] with a signer that a lazy service gives at
+            /// its first use.
+            pub fn with_lazy_signer(
+                surrogate: Option<Arc<dyn SurrogateInterface>>,
+                inline_strategy: Arc<dyn FragmentRendererInterface>,
+                signer: Option<LazyUriSigner>,
+            ) -> Self {
+                Self(AbstractSurrogateFragmentRenderer::with_lazy_signer(
+                    surrogate,
+                    inline_strategy,
+                    signer,
+                ))
             }
         }
 

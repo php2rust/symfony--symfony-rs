@@ -27,6 +27,7 @@ pub mod event_listener;
 pub mod framework_bundle;
 pub use symfony_html_sanitizer::bundle::services as html_sanitizer_services;
 pub mod expression_services;
+pub mod filesystem_services;
 pub mod http_cache;
 mod http_cache_services;
 pub mod http_services;
@@ -146,6 +147,7 @@ pub fn run_time_classes() -> symfony_dependency_injection::class_metadata::Class
     symfony_routing::dependency_injection::register_classes(&mut registry);
     controller::services::register_classes(&mut registry);
     html_sanitizer_services::register_classes(&mut registry);
+    filesystem_services::register_classes(&mut registry);
     lock_services::register_classes(&mut registry);
     expression_services::register_classes(&mut registry);
     http_services::register_classes(&mut registry);

@@ -30,7 +30,7 @@ use php_value::{PhpArray, PhpObject, Value};
 use symfony_asset::service_object::{PACKAGES, PackagesObject};
 use symfony_asset_mapper::import_map::ImportMapRenderer;
 use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
@@ -51,6 +51,7 @@ use symfony_mime::dependency_injection::mailer_objects::{
     BodyRendererObject, HTML_TO_TEXT_CONVERTER_INTERFACE, converter_of,
 };
 pub use symfony_routing::service_url_generator::ServiceUrlGenerator;
+use symfony_translation::dependency_injection::extractor_services::ExtractorObject;
 use symfony_translation::locale_switcher::LocaleSwitcherObject;
 use symfony_twig_bridge::AppVariable;
 use symfony_twig_bridge::data_collector::TwigDataCollector;
@@ -58,15 +59,17 @@ use symfony_twig_bridge::error_renderer::{TwigErrorRenderer, twig_error_renderer
 use symfony_twig_bridge::event_listener::{TemplateAttributeListener, template_attribute_listener};
 use symfony_twig_bridge::extension::http_kernel_extension::HttpKernelRuntime;
 use symfony_twig_bridge::extension::{
-    AssetExtension, CsrfExtension, CsrfRuntime, ExpressionExtension, HtmlSanitizerExtension,
-    HttpFoundationExtension, HttpKernelExtension, ImportMapExtension, ImportMapRuntime,
-    ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
-    StopwatchExtension, TranslationExtension, WebLinkExtension, YamlExtension,
+    AssetExtension, CsrfExtension, CsrfRuntime, EmojiExtension, ExpressionExtension,
+    HtmlSanitizerExtension, HttpFoundationExtension, HttpKernelExtension, ImportMapExtension,
+    ImportMapRuntime, ProfilerExtension, RoutingExtension, SerializerExtension, SerializerRuntime,
+    StopwatchExtension, TranslationExtension, WebLinkExtension, WorkflowExtension, YamlExtension,
 };
 use symfony_twig_bridge::mime::BodyRenderer;
 use symfony_twig_bridge::service::{
     ENVIRONMENT, EnvironmentObject, ExtensionObject, RuntimeObject,
 };
+use symfony_twig_bridge::translation::TwigExtractor;
+use symfony_workflow::dependency_injection::workflow_services::registry_of;
 use twig::extension::Extension;
 use twig::profiler::profile::Profile;
 
@@ -74,6 +77,9 @@ use crate::services::{add, argument, translator};
 
 /// `BodyRenderer::class`.
 const BODY_RENDERER: &str = "Symfony\\Bridge\\Twig\\Mime\\BodyRenderer";
+
+/// `TwigExtractor::class`.
+const TWIG_EXTRACTOR: &str = "Symfony\\Bridge\\Twig\\Translation\\TwigExtractor";
 
 /// `Twig\Profiler\Profile`.
 pub const PROFILE: &str = "Twig\\Profiler\\Profile";
@@ -182,6 +188,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     register_error_renderer(registry);
     register_template_listener(registry);
     register_html_sanitizer(registry);
+    register_emoji(registry);
+    register_workflow(registry);
+    register_extractor(registry);
+    #[cfg(feature = "validator")]
+    register_validator(registry);
     add(registry, PROFILE, |_| {
         Ok(Value::Object(Arc::new(ProfileObject::default())))
     });
@@ -477,13 +488,99 @@ fn register_html_sanitizer(registry: &mut ClassRegistry) {
     });
 }
 
+/// `new EmojiExtension()`: the `twig.extension.emoji` service. Its
+/// `container.remove_if_missing` tags look for the classes that the
+/// transliterator needs, which are there with the feature `emoji`.
+fn register_emoji(registry: &mut ClassRegistry) {
+    if cfg!(feature = "emoji") {
+        for class in [
+            "Transliterator",
+            "Symfony\\Component\\Emoji\\EmojiTransliterator",
+        ] {
+            if registry.class(class).is_none() {
+                registry.add_class(ClassMetadata::class(class));
+            }
+        }
+    }
+    add(registry, EmojiExtension::CLASS, |arguments| {
+        let catalog = argument(arguments, 0, "defaultCatalog")
+            .and_then(Value::as_string)
+            .map(|catalog| catalog.to_string_lossy().into_owned());
+        Ok(ExtensionObject::value(EmojiExtension::CLASS, move || {
+            let extension: Rc<dyn Extension> = Rc::new(EmojiExtension::new(catalog.as_deref())?);
+            Ok(extension)
+        }))
+    });
+}
+
+/// `new WorkflowExtension($workflowRegistry)`: the
+/// `workflow.twig_extension` service.
+fn register_workflow(registry: &mut ClassRegistry) {
+    add(registry, WorkflowExtension::CLASS, |arguments| {
+        let given = argument(arguments, 0, "workflowRegistry")
+            .cloned()
+            .unwrap_or_default();
+        let workflows = registry_of(&given).ok_or_else(|| {
+            type_error(
+                WorkflowExtension::CLASS,
+                0,
+                "workflowRegistry",
+                "Symfony\\Component\\Workflow\\Registry",
+                &given,
+            )
+        })?;
+        Ok(ExtensionObject::value(
+            WorkflowExtension::CLASS,
+            move || {
+                let extension: Rc<dyn Extension> =
+                    Rc::new(WorkflowExtension::new(Arc::clone(&workflows)));
+                Ok(extension)
+            },
+        ))
+    });
+}
+
+/// `new TwigExtractor($twig)`: the `twig.translation.extractor` service.
+fn register_extractor(registry: &mut ClassRegistry) {
+    add(registry, TWIG_EXTRACTOR, |arguments| {
+        let twig = environment(arguments, TWIG_EXTRACTOR)?;
+        Ok(ExtractorObject::value(
+            TWIG_EXTRACTOR,
+            Arc::new(TwigExtractor::new(twig)),
+        ))
+    });
+}
+
+/// `new TwigValidator($twig)`: the `twig.validator` service.
+#[cfg(feature = "validator")]
+fn register_validator(registry: &mut ClassRegistry) {
+    use symfony_twig_bridge::validator::constraints::twig_validator::TwigValidator;
+    use symfony_validator::dependency_injection::ConstraintValidatorObject;
+
+    add(registry, TwigValidator::CLASS, |arguments| {
+        let twig = environment(arguments, TwigValidator::CLASS)?;
+        Ok(ConstraintValidatorObject::value(
+            TwigValidator::CLASS,
+            Arc::new(TwigValidator::new(twig)),
+        ))
+    });
+}
+
+/// The `Environment $twig` argument, the first of `class`.
+fn environment(
+    arguments: &PhpArray,
+    class: &str,
+) -> symfony_dependency_injection::exception::Result<Arc<EnvironmentObject>> {
+    let given = argument(arguments, 0, "twig").cloned().unwrap_or_default();
+    EnvironmentObject::of(&given)
+        .ok_or_else(|| type_error(class, 0, "twig", "Twig\\Environment", &given))
+}
+
 /// `new TemplateAttributeListener($twig)`.
 fn register_template_listener(registry: &mut ClassRegistry) {
     let class = template_attribute_listener::CLASS;
     add(registry, class, move |arguments| {
-        let given = argument(arguments, 0, "twig").cloned().unwrap_or_default();
-        let twig = EnvironmentObject::of(&given)
-            .ok_or_else(|| type_error(class, 0, "twig", "Twig\\Environment", &given))?;
+        let twig = environment(arguments, class)?;
         let listener = Arc::new(TemplateAttributeListener::new(twig));
         Ok(CallableObject::subscriber(listener).into_value())
     });
