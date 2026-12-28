@@ -457,6 +457,16 @@ fn dump_is_fresh(dump: &str) {
         .expect("modification time");
 }
 
+/// The kernel of an entry of [`RECORDED_KERNELS`], with a fresh dump if it
+/// has one.
+fn boot_recorded_kernel(case: &Case, debug: bool, root_config: &str) -> TestKernel {
+    let kernel = boot_kernel(case, root_config, Some(debug));
+    if debug && root_config != "no_dump.yml" {
+        dump_is_fresh(&parameter(&kernel, "debug.container.dump"));
+    }
+    kernel
+}
+
 #[test]
 fn testDescribeServiceWithEnvClosureArguments() {
     with_test_case(
@@ -676,7 +686,7 @@ fn deprecations_log(kernel: &TestKernel) -> String {
 fn testDescribeParameterWithPercentSigns(#[case] debug: bool, #[case] root_config: &str) {
     let name = format!("testDescribeParameterWithPercentSigns-{debug}-{root_config}");
     with_test_case(CLASS, &name, |case| {
-        let kernel = boot_kernel(case, root_config, Some(debug));
+        let kernel = boot_recorded_kernel(case, debug, root_config);
         let mut tester = application_tester(&kernel);
 
         run(
@@ -1038,7 +1048,7 @@ fn the_runs_are_php_s() {
         with_test_case(CLASS, &format!("recorded-{key}"), |case| {
             assert_eq!(runs.len(), recorded_runs().len());
             for (input, expected) in recorded_runs().into_iter().zip(runs) {
-                let kernel = boot_kernel(case, root_config, Some(debug));
+                let kernel = boot_recorded_kernel(case, debug, root_config);
                 let mut application = Application::new(kernel).expect("new Application");
                 let mut tester = CommandTester::new(
                     application.get("debug:container").expect("debug:container"),
@@ -1070,7 +1080,7 @@ fn the_completions_are_php_s() {
         let recorded = &data("ContainerDebug").expect("recorded")["kernels"][key];
         let expected = recorded["completions"]["debug:container"].clone();
         with_test_case(CLASS, &format!("recorded-completions-{key}"), |case| {
-            let kernel = boot_kernel(case, root_config, Some(debug));
+            let kernel = boot_recorded_kernel(case, debug, root_config);
             let mut application = Application::new(kernel).expect("new Application");
             let tester =
                 CommandCompletionTester::new(application.get("debug:container").expect("command"));
