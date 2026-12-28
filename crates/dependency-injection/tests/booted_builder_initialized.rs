@@ -3,7 +3,8 @@
 //! `initialized()` of an alias is that of the service the alias names, as
 //! the dumped container's `$aliases` resolve it (`Container::initialized()`).
 //! A builder that is not run so keeps `ContainerBuilder`'s own, which knows
-//! no alias there, and its iterators keep a service that is not shared. The services it holds (`$services`,
+//! no alias there, and its iterators keep a service that is not shared.
+//! `has()` of a private service is `false` in the dumped container. The services it holds (`$services`,
 //! `ContainerProtected::has_service()`) are no aliases.
 //!
 //! Upstream: none
@@ -66,6 +67,30 @@ fn the_services_it_holds_are_no_aliases() {
     assert!(container.has_service("foo"));
     assert!(!container.has_service("bar"));
     assert!(!container.has_service("service_container"));
+}
+
+/// `foo` is private and two public services take it, so it is not inlined.
+#[rstest]
+#[case::the_dumped_container(true, false)]
+#[case::a_builder(false, true)]
+fn a_private_service_is_known_to_a_builder_only(#[case] dumped: bool, #[case] has: bool) {
+    let mut builder = ContainerBuilder::new();
+    builder.register("foo", Some("stdClass")).unwrap();
+    for id in ["bar", "baz"] {
+        builder
+            .register(id, Some("stdClass"))
+            .unwrap()
+            .set_public(true)
+            .set_property("foo", Value::from(Reference::new("foo")));
+    }
+    builder.compile(false).unwrap();
+    if dumped {
+        builder.run_as_dumped_container();
+    }
+
+    assert_eq!(has, builder.has("foo"));
+    assert!(builder.has("bar"));
+    assert!(builder.get("foo", InvalidBehavior::Exception).is_err());
 }
 
 /// The iterator of the service `holder`.

@@ -1295,8 +1295,13 @@ impl ContainerBuilder {
         }
     }
 
-    /// `has($id)`.
+    /// `has($id)`: of a private service, `false` when the builder runs as
+    /// the dumped container ([`Self::run_as_dumped_container`]), which has
+    /// no method for it.
     pub fn has(&self, id: &str) -> bool {
+        if self.dumped && self.removed_ids.contains_key(id) {
+            return false;
+        }
         self.definitions.contains_key(id)
             || self.alias_definitions.contains_key(id)
             || self.container_has(id)
