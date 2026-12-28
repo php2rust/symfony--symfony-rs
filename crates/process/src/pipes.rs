@@ -35,7 +35,6 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-#[cfg(unix)]
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::stream::{Resource, feof, fread};
 

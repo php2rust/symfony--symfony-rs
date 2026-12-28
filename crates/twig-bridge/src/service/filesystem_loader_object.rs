@@ -523,8 +523,8 @@ impl PhpObject for FilesystemLoaderObject {
                     .first()
                     .and_then(Value::to_php_string)
                     .unwrap_or_default();
-                self.filesystem_loader()
-                    .map(|loader| Value::Bool(Loader::exists(&loader, name.as_bytes())))
+                self.files()
+                    .map(|loader| Value::Bool(loader.exists(name.as_bytes())))
             }
             _ => return None,
         };

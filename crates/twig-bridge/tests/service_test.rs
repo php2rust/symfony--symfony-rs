@@ -14,6 +14,7 @@ use std::sync::{Arc, Once};
 use std::thread;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use symfony_finder::embedded;
 use symfony_twig_bridge::service::{
     ContainerRuntimeLoader, EnvironmentObject, ExtensionObject, FilesystemLoaderObject,
     RuntimeObject, new_filesystem_loader, register_templates,
@@ -374,4 +375,29 @@ fn undefined_filter_callbacks_are_asked_for_an_unknown_filter() {
             .unwrap()
             .is_none()
     );
+}
+
+/// The object's `exists()` (which ux-twig-component's template finder
+/// calls) knows the templates of an embedded directory, as the
+/// environment does.
+#[test]
+fn an_embedded_template_exists() {
+    embedded::embed("acme/twig-exists/templates/card.html.twig", b"card");
+    let loader = new_filesystem_loader(&PhpArray::new()).unwrap();
+    call(
+        &loader,
+        "addPath",
+        &[
+            Value::from("vendor://acme/twig-exists/templates"),
+            Value::from("Acme"),
+        ],
+    )
+    .unwrap();
+
+    for (name, exists) in [("@Acme/card.html.twig", true), ("@Acme/none.twig", false)] {
+        assert_eq!(
+            Value::Bool(exists),
+            call(&loader, "exists", &[Value::from(name)]).unwrap()
+        );
+    }
 }

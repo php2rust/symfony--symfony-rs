@@ -1295,8 +1295,19 @@ impl ContainerBuilder {
         }
     }
 
-    /// `has($id)`.
+    /// `has($id)`: of a private service, `false` when the builder runs as
+    /// the dumped container ([`Self::run_as_dumped_container`]), which has
+    /// no method for it.
     pub fn has(&self, id: &str) -> bool {
+        if self.dumped && self.removed_ids.contains_key(id) {
+            return false;
+        }
+        self.knows(id)
+    }
+
+    /// Whether the builder has the service, private or not: what the
+    /// references of the definitions it builds can name.
+    pub(crate) fn knows(&self, id: &str) -> bool {
         self.definitions.contains_key(id)
             || self.alias_definitions.contains_key(id)
             || self.container_has(id)
@@ -2671,7 +2682,7 @@ impl ContainerBuilder {
         let Some(shared) = self.shared.as_ref().and_then(Shared::container) else {
             return Ok(None);
         };
-        if !self.has(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
+        if !self.knows(crate::container::ENV_VAR_PROCESSORS_LOCATOR) {
             return Ok(None);
         }
         let (prefix, local_name, has_prefix) = match name.find(':') {
