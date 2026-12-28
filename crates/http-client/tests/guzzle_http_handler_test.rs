@@ -1286,7 +1286,7 @@ fn testCancelRemovesPendingRequest() {
         .invoke(&request("GET", "https://example.com/2"), &PhpArray::new())
         .unwrap();
 
-    p1.cancel();
+    p1.cancel().unwrap();
 
     assert_eq!(State::Rejected, p1.get_state());
 

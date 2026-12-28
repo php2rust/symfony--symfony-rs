@@ -46,8 +46,12 @@ impl HttplugPromise {
     }
 
     /// `cancel()`.
-    pub fn cancel(&self) {
-        self.promise.cancel();
+    ///
+    /// # Errors
+    ///
+    /// What the cancel function of the promise throws.
+    pub fn cancel(&self) -> Throws<()> {
+        self.promise.cancel()
     }
 
     /// `wrapThenCallback($callback)`: `Create::promiseFor($callback($value))`.
