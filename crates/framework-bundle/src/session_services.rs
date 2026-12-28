@@ -27,7 +27,6 @@ use symfony_http_foundation::session::UsageReporter;
 use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
 use symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface;
 use symfony_http_foundation::session::session_factory::{AttributeBagFactory, SessionFactory};
-use symfony_http_foundation::session::storage::handler::HandlerResult;
 use symfony_http_foundation::session::storage::handler::identity_marshaller::{
     self, IdentityMarshaller,
 };
@@ -43,7 +42,9 @@ use symfony_http_foundation::session::storage::handler::pdo_session_handler;
 use symfony_http_foundation::session::storage::handler::strict_session_handler::{
     self, StrictSessionHandler,
 };
-use symfony_http_foundation::session::storage::handler::{session_handler_factory, thrown};
+use symfony_http_foundation::session::storage::handler::{
+    HandlerResult, session_handler_factory, thrown,
+};
 use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
 use symfony_http_foundation::session::storage::mock_file_session_storage_factory::MockFileSessionStorageFactory;
 use symfony_http_foundation::session::storage::native_session_storage::SaveHandler;

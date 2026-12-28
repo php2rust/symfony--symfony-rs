@@ -43,9 +43,8 @@ use super::{
     add, lazy_handlers, logger, optional, required, string, token_storage_argument,
     user_provider_of,
 };
-use crate::security::FirewallMap;
-use crate::security::test_browser_access_token_authenticator;
 use crate::security::user_authenticator::{USER_AUTHENTICATOR, UserAuthenticator};
+use crate::security::{FirewallMap, test_browser_access_token_authenticator};
 
 const SUCCESS_HANDLER: &str =
     "Symfony\\Component\\Security\\Http\\Authentication\\DefaultAuthenticationSuccessHandler";
