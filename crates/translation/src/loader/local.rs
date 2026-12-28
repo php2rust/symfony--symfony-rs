@@ -5,10 +5,15 @@
 //! `php`, `glob` and `compress.zlib` URLs do not exist; a `file://` URL
 //! names its path; an unknown scheme is a plain path. A `phar://` URL into
 //! an existing archive is refused; one without an archive does not exist.
+//! A URL of a registered stream wrapper (`vendor://`, the files of an
+//! embedded package) is read through it.
 //!
 //! Upstream: none
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+use php2rs_compatibility_tools::value::path::from_path;
+use symfony_finder::fs;
 
 /// What a resource string that is not XML stands for.
 pub(crate) enum Location {
@@ -72,6 +77,36 @@ fn phar_archive(rest: &[u8]) -> bool {
         (end == rest.len() || rest[end] == b'/')
             && bytes_to_path(&rest[..end]).is_some_and(|p| p.is_file())
     })
+}
+
+/// Whether a located path is a file of a registered stream wrapper (an
+/// unknown scheme is a plain path).
+pub(crate) fn is_wrapped(path: &Path) -> bool {
+    let url = from_path(path);
+    fs::is_url(&url) && fs::file_exists(&url)
+}
+
+/// `file_exists()` of a located path.
+pub(crate) fn exists(path: &Path) -> bool {
+    is_wrapped(path) || std::fs::metadata(path).is_ok()
+}
+
+/// `is_file()` of a located path.
+pub(crate) fn is_file(path: &Path) -> bool {
+    if is_wrapped(path) {
+        fs::is_file(&from_path(path))
+    } else {
+        path.is_file()
+    }
+}
+
+/// `file_get_contents()` of a located path; `None` for a read error.
+pub(crate) fn read(path: &Path) -> Option<Vec<u8>> {
+    if is_wrapped(path) {
+        fs::read(&from_path(path)).ok()
+    } else {
+        std::fs::read(path).ok()
+    }
 }
 
 pub(crate) fn quoted(before: &str, resource: &[u8], after: &str) -> Vec<u8> {

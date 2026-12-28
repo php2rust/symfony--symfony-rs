@@ -17,7 +17,7 @@ use php2rs_compatibility_tools::value::Value;
 use symfony_config::resource::FileResource;
 
 use super::array_loader::ArrayLoader;
-use super::local::{Location, locate, quoted};
+use super::local::{Location, exists, locate, quoted, read};
 use crate::exception::{Class, Error};
 use crate::message_catalogue::MessageCatalogue;
 
@@ -41,7 +41,7 @@ pub(crate) fn local_path(resource: &[u8]) -> Result<PathBuf, Error> {
             quoted("phar archive \"", resource, "\" is not read"),
         )),
         Location::Path(p) => {
-            if std::fs::metadata(&p).is_err() {
+            if !exists(&p) {
                 return Err(not_found(resource));
             }
             Ok(p)
@@ -104,5 +104,5 @@ pub(crate) use file_loader_interface;
 /// `file_get_contents()` of a checked path; a read error is PHP's warning
 /// and `false`, which the loaders treat as an empty file.
 pub(crate) fn contents(path: &Path) -> Vec<u8> {
-    std::fs::read(path).unwrap_or_default()
+    read(path).unwrap_or_default()
 }

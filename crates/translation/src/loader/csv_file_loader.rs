@@ -12,7 +12,7 @@ use std::path::Path;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::file_loader::{FileLoader, file_loader_interface};
-use super::local::quoted;
+use super::local::{quoted, read};
 use crate::exception::{Class, Error};
 use crate::php::csv::CsvReader;
 
@@ -46,7 +46,7 @@ impl CsvFileLoader {
 
 impl FileLoader for CsvFileLoader {
     fn load_resource(&self, resource: &[u8], path: &Path) -> Result<Value, Error> {
-        let data = std::fs::read(path).map_err(|_| {
+        let data = read(path).ok_or_else(|| {
             Error::new(
                 Class::NotFoundResource,
                 quoted("Error opening file \"", resource, "\"."),

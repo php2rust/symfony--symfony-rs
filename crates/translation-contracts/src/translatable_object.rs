@@ -13,6 +13,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::TranslatableInterface;
+use crate::translator_object::TranslatorObject;
 
 /// `Symfony\Contracts\Translation\TranslatableInterface`.
 pub const TRANSLATABLE_INTERFACE: &str = "Symfony\\Contracts\\Translation\\TranslatableInterface";
@@ -71,6 +72,34 @@ impl TranslatableObject {
     }
 }
 
+/// `$translatable->trans(...$arguments)`, for the `call_method()` of an
+/// object of `class`.
+pub fn call_trans(
+    translatable: &dyn TranslatableInterface,
+    class: &str,
+    arguments: &[Value],
+) -> Result<Value, Thrown> {
+    let translator = arguments.first().unwrap_or(&Value::Null);
+    let Some(translator) = TranslatorObject::of(translator) else {
+        return Err(Thrown::new(
+            "TypeError",
+            format!(
+                "{class}::trans(): Argument #1 ($translator) must be of type Symfony\\Contracts\\Translation\\TranslatorInterface, {} given",
+                translator.debug_type()
+            ),
+            0,
+        ));
+    };
+    let locale = arguments
+        .get(1)
+        .filter(|locale| !locale.is_null())
+        .and_then(Value::to_php_string)
+        .map(|locale| locale.to_string_lossy().into_owned());
+    translatable
+        .trans(&*translator, locale.as_deref())
+        .map(Value::String)
+}
+
 impl PhpObject for TranslatableObject {
     fn class(&self) -> &str {
         &self.class
@@ -87,13 +116,27 @@ impl PhpObject for TranslatableObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        self.object
+        let mut methods = self
+            .object
             .as_ref()
-            .map_or_default(|object| object.methods())
+            .map_or_default(|object| object.methods());
+        if !methods
+            .iter()
+            .any(|name| name.eq_ignore_ascii_case("trans"))
+        {
+            methods.push("trans".to_owned());
+        }
+        methods
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        self.object.as_ref()?.call_method(name, arguments)
+        if let Some(object) = &self.object
+            && let Some(result) = object.call_method(name, arguments)
+        {
+            return Some(result);
+        }
+        name.eq_ignore_ascii_case("trans")
+            .then(|| call_trans(&*self.translatable, &self.class, arguments))
     }
 
     fn instance_of(&self, class: &str) -> bool {
