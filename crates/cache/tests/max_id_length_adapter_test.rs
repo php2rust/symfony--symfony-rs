@@ -10,12 +10,12 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::abstract_adapter::Backend;
+use php2rs_rustfony_cache::exception::Kind;
+use php2rs_rustfony_cache::value_wrapper::Packed;
+use php2rs_rustfony_cache::{AbstractAdapter, Exception};
 use psr_cache::{CacheItemPoolInterface, Throwable};
-use symfony_cache::abstract_adapter::Backend;
-use symfony_cache::exception::Kind;
-use symfony_cache::value_wrapper::Packed;
-use symfony_cache::{AbstractAdapter, Exception};
 
 /// `abstract class MaxIdLengthAdapter extends AbstractAdapter`, with
 /// `doHave()` checking the ids it is given against `series` (`None`:

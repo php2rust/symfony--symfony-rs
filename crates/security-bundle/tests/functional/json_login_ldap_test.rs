@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
@@ -52,8 +52,12 @@ fn testDefaultJsonLdapLoginSuccess() {
         );
         let response = &outcomes[1];
         assert_eq!(200, response.status());
-        let decoded = php_value::json::decode_assoc(response.content().as_bytes(), 512, false)
-            .expect("JSON content");
+        let decoded = php2rs_compatibility_tools::value::json::decode_assoc(
+            response.content().as_bytes(),
+            512,
+            false,
+        )
+        .expect("JSON content");
         assert_eq!(
             Value::Array(php_array![
                 "message" => "Welcome @spomky!",

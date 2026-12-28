@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/zoho-cpaas-mailer Tests/Transport/ZohoCpaasSmtpTransportTest.php
 
+use php2rs_rustfony_zoho_cpaas_mailer::transport::{Server, ZohoCpaasSmtpTransport};
 use rstest::rstest;
 use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{NativeTracking, native_line};
 use symfony_mime::Email;
-use symfony_zoho_cpaas_mailer::transport::{Server, ZohoCpaasSmtpTransport};
 
 /// `new ZohoCpaasSmtpTransport('emailapikey', 'PASSWORD', $host, $port, $tls)`.
 fn transport(host: Option<&str>, port: Option<i64>, tls: Option<bool>) -> ZohoCpaasSmtpTransport {

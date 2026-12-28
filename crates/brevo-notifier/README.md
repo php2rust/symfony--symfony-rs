@@ -2,7 +2,7 @@
 
 Port of [symfony/brevo-notifier](https://github.com/symfony/brevo-notifier)
 (pin in `parity/packages.tsv`): the [Brevo](https://www.brevo.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 brevo://API_KEY@default?sender=SENDER

@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_messenger::stamp::FlattenExceptionObject;
+use php2rs_rustfony_messenger::transport::serialization::MESSENGER_SERIALIZATION_CONTEXT;
+use php2rs_rustfony_messenger::transport::serialization::normalizer::FlattenExceptionNormalizer;
 use symfony_error_handler::FlattenException;
-use symfony_messenger::stamp::FlattenExceptionObject;
-use symfony_messenger::transport::serialization::MESSENGER_SERIALIZATION_CONTEXT;
-use symfony_messenger::transport::serialization::normalizer::FlattenExceptionNormalizer;
 use symfony_serializer::Context;
 use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 
@@ -222,8 +222,12 @@ fn testNormalizeStripsTraceArgs() {
     }
 
     assert!(
-        php_value::json::encode(&Value::Array(normalized.clone()), JSON_THROW_ON_ERROR, 512)
-            .is_ok()
+        php2rs_compatibility_tools::value::json::encode(
+            &Value::Array(normalized.clone()),
+            JSON_THROW_ON_ERROR,
+            512
+        )
+        .is_ok()
     );
 }
 

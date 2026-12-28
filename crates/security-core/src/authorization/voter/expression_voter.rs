@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_expression_language::expression::Expression;
 
 use super::voter_interface::{
@@ -111,9 +111,9 @@ impl ExpressionVoter {
         variables.insert("token", token_value(token));
         variables.insert(
             "user",
-            token
-                .get_user()
-                .map_or(Value::Null, |user| Value::Object(user as php_value::Object)),
+            token.get_user().map_or(Value::Null, |user| {
+                Value::Object(user as php2rs_compatibility_tools::value::Object)
+            }),
         );
         variables.insert("object", subject.clone());
         variables.insert("subject", subject.clone());

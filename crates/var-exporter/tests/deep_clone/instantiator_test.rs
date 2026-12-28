@@ -5,12 +5,12 @@
 
 use std::sync::{Arc, LazyLock, Once};
 
-use php_value::compare::loose_equals;
-use php_value::object::{ArrayObject, StdClass};
-use php_value::value::new_object;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_var_exporter::{Exception, Instantiator};
 use rstest::rstest;
-use symfony_var_exporter::{Exception, Instantiator};
 
 use crate::user_class::{UserClass, Visibility};
 
@@ -71,7 +71,9 @@ fn testFailingInstantiation(#[case] class: &str) {
 }
 
 /// `ksort((array) $object)`.
-fn sorted_properties(object: &php_value::value::Object) -> Vec<(Vec<u8>, Value)> {
+fn sorted_properties(
+    object: &php2rs_compatibility_tools::value::value::Object,
+) -> Vec<(Vec<u8>, Value)> {
     let mut properties: Vec<(Vec<u8>, Value)> = object
         .properties()
         .iter()
@@ -129,7 +131,10 @@ fn testInstantiate() -> TestResult {
 
     let mut mangled = PhpArray::new();
     for (key, value) in &expected {
-        mangled.insert(php_value::Key::from_bytes(key), value.clone());
+        mangled.insert(
+            php2rs_compatibility_tools::value::Key::from_bytes(key),
+            value.clone(),
+        );
     }
     let actual = Instantiator::instantiate(BAR.name.as_str(), &mangled, &[])?;
     assert!(same(&sorted_properties(&actual)));

@@ -19,8 +19,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 
 use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
 use super::autowire_required_methods_pass::class_methods;
@@ -324,7 +324,7 @@ impl AbstractRecursivePass for AttributeAutoconfigurationPass {
         }
 
         if !has_existing
-            && !php_value::compare::loose_equals(
+            && !php2rs_compatibility_tools::value::compare::loose_equals(
                 &Definition::child("").to_value(),
                 &conditionals.to_value(),
             )

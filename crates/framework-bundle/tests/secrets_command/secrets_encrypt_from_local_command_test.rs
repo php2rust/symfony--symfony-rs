@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsEncryptFromLocalCommandTest.php
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_framework_bundle::command::secrets_encrypt_from_local_command::SecretsEncryptFromLocalCommand;
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::secrets_encrypt_from_local_command::SecretsEncryptFromLocalCommand;
-use symfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 
 use super::{SecretsDir, StubVault, shared};
 

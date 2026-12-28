@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/http-foundation Test/Constraint/SessionHasFlashMessage.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::Constraint;
 use crate::exception::{Class, Error};

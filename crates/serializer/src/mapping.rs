@@ -16,8 +16,8 @@ pub use class_discriminator::{
     ClassDiscriminatorFromClassMetadata, ClassDiscriminatorMapping,
     ClassDiscriminatorResolverInterface,
 };
-use php_value::reflection::ClassInfo;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::php::ArrayExt;

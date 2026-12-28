@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/ldap Entry.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 /// `Entry::class`.
 pub const CLASS: &str = "Symfony\\Component\\Ldap\\Entry";

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterDatePointTypePass;
 use php2rust_doctrine_orm::mapping::typed_field_mapper::DefaultTypedFieldMapper;
 use symfony_dependency_injection::Definition;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterDatePointTypePass;
 
 use super::register_date_point_type_pass_test::{create_container, typed_field_mappers};
 use crate::doctrine_test_helper::{

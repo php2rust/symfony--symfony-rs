@@ -1,0 +1,16 @@
+[package]
+name = "symfony-slack-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-slack-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-slack-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-slack-notifier = { path = "../../crates/slack-notifier" }
+
+[lints]
+workspace = true

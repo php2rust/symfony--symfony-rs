@@ -22,7 +22,7 @@ pub use ini_file_dumper::IniFileDumper;
 pub use json_file_dumper::JsonFileDumper;
 pub use mo_file_dumper::MoFileDumper;
 pub use php_file_dumper::PhpFileDumper;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 pub use po_file_dumper::PoFileDumper;
 pub use qt_file_dumper::QtFileDumper;
 pub use xliff_file_dumper::XliffFileDumper;

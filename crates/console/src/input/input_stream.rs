@@ -16,7 +16,6 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::stream::{self, Resource};
 use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
@@ -48,7 +47,7 @@ impl From<Resource> for InputStream {
 }
 
 /// A PHP error a stream function threw (a closed stream's `TypeError`).
-fn thrown(error: &php_value::Thrown) -> ConsoleError {
+fn thrown(error: &php2rs_compatibility_tools::value::Thrown) -> ConsoleError {
     ConsoleError::Other {
         class: error.class.clone(),
         message: String::from_utf8_lossy(error.message.as_bytes()).into_owned(),

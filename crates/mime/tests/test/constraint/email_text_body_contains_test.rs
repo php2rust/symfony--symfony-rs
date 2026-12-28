@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Test/Constraint/EmailTextBodyContainsTest.php
 
-use symfony_mime::Email;
-use symfony_mime::test::constraint::{Constraint, EmailTextBodyContains};
+use php2rs_rustfony_mime::Email;
+use php2rs_rustfony_mime::test::constraint::{Constraint, EmailTextBodyContains};
 
 use super::failure;
 

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/html-sanitizer Tests/Reference/W3CReferenceTest.php
 
-use symfony_html_sanitizer::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
+use php2rs_rustfony_html_sanitizer::reference::{ATTRIBUTES, BODY_ELEMENTS, HEAD_ELEMENTS};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

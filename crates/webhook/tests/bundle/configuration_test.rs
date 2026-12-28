@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/webhook Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_webhook::bundle::WebhookBundle;
 use symfony_bundle_test::assert_invalid_configuration;
 use symfony_dependency_injection::bundle_support::config;
-use symfony_webhook::bundle::WebhookBundle;
 
 fn try_process(config: PhpArray) -> Result<PhpArray, symfony_config::Error> {
     symfony_bundle_test::process(WebhookBundle, "webhook", vec![Value::Array(config)])

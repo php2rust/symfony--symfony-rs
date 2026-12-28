@@ -8,7 +8,7 @@
 
 use std::sync::OnceLock;
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 
 use super::multipart::form_data_part::{self, FormKey, FormValue};
 use super::{MessagePart, Part, random_bytes, random_hex};

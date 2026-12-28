@@ -6,18 +6,18 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/DkimSignerTest.php
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::base64;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::base64;
 use php2rs_rustfony_clock::test::ClockSensitiveTrait;
+use php2rs_rustfony_mime::crypto::{DkimOptions, DkimSigner};
+use php2rs_rustfony_mime::header::HeaderBody;
+use php2rs_rustfony_mime::{Address, Email, Message};
 use rsa::PrivateKey;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs1v15::{Signature, VerifyingKey};
 use rsa::signature::Verifier;
 use rstest::rstest;
 use sha2::{Digest, Sha256};
-use symfony_mime::crypto::{DkimOptions, DkimSigner};
-use symfony_mime::header::HeaderBody;
-use symfony_mime::{Address, Email, Message};
 
 const PK: &str = "-----BEGIN RSA PRIVATE KEY-----
 MIICXAIBAAKBgQC6lQYNOMaboSOE/c2KNl8Rwk61zoMXrEmXC926an3/jHrtj9wB

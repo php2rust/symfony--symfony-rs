@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{array, at, get, random_hex, request, text};
@@ -159,7 +159,7 @@ impl IsendproTransport {
                 let details = get(get(at(&result, "etat"), "etat"), 0);
                 let details_code = match get(details, "code") {
                     Value::Null => -1,
-                    code => php_value::ops::to_int(code),
+                    code => php2rs_compatibility_tools::value::ops::to_int(code),
                 };
                 if 200 == status_code && 0 == details_code {
                     let sent_message =

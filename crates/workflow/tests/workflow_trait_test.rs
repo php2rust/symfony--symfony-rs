@@ -4,15 +4,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
-use symfony_workflow::event::EnteredEvent;
-use symfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
-use symfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
-use symfony_workflow::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::event::EnteredEvent;
+use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
+use php2rs_rustfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
+use php2rs_rustfony_workflow::{
     Definition, InitialPlaces, InjectedWorkflow, Marking, Transition, TransitionBlockerList,
     Workflow, WorkflowInterface, WorkflowTrait,
 };
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 
 use crate::fixtures::{Subject, places_array};
 use crate::workflow_builder::transition;
@@ -51,12 +51,12 @@ fn definition(metadata_store: Option<Arc<dyn MetadataStoreInterface>>) -> Arc<De
     reason = "the signatures of the methods, as the test compares them"
 )]
 fn methods<T: WorkflowInterface>() -> (
-    fn(&T, &Object, &PhpArray) -> symfony_workflow::Result<Marking>,
-    fn(&T, &Object, &str) -> symfony_workflow::Result<bool>,
-    fn(&T, &Object, &str) -> symfony_workflow::Result<TransitionBlockerList>,
-    fn(&T, &Object, &str, PhpArray) -> symfony_workflow::Result<Marking>,
-    fn(&T, &Object) -> symfony_workflow::Result<Vec<Arc<Transition>>>,
-    fn(&T, &Object, &str) -> symfony_workflow::Result<Option<Arc<Transition>>>,
+    fn(&T, &Object, &PhpArray) -> php2rs_rustfony_workflow::Result<Marking>,
+    fn(&T, &Object, &str) -> php2rs_rustfony_workflow::Result<bool>,
+    fn(&T, &Object, &str) -> php2rs_rustfony_workflow::Result<TransitionBlockerList>,
+    fn(&T, &Object, &str, PhpArray) -> php2rs_rustfony_workflow::Result<Marking>,
+    fn(&T, &Object) -> php2rs_rustfony_workflow::Result<Vec<Arc<Transition>>>,
+    fn(&T, &Object, &str) -> php2rs_rustfony_workflow::Result<Option<Arc<Transition>>>,
     fn(&T) -> &str,
     fn(&T) -> &Arc<Definition>,
     fn(&T) -> &Arc<dyn MarkingStoreInterface>,

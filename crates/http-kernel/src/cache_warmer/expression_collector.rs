@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassRegistry, Visibility};
 use symfony_dependency_injection::compiler::{attribute_is_a, class_methods};
 use symfony_dependency_injection::{Error, attribute};

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use sha2::Digest as _;
 use symfony_clock::PsrClockInterface;
 use symfony_security_core::Error;

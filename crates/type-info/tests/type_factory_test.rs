@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/type-info Tests/TypeFactoryTest.php
 
-use php_value::iteration::Generator;
-use php_value::object::{ArrayIterator, Closure, GenericObject, StdClass};
-use php_value::{PhpArray, Value, stream};
-use symfony_type_info::ty::{
+use php2rs_compatibility_tools::value::iteration::Generator;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, Closure, GenericObject, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
+use php2rs_rustfony_type_info::ty::{
     ArrayShapeType, BackedEnumType, BuiltinType, CollectionType, EnumType, GenericType,
     IntersectionType, NullableType, ObjectShapeType, ObjectType, TemplateType, UnionType,
 };
-use symfony_type_info::{Exception, IsList, Type, TypeIdentifier};
+use php2rs_rustfony_type_info::{Exception, IsList, Type, TypeIdentifier};
 
 use crate::common::{
     ARRAY_ACCESS_CLASS, DUMMY_BACKED_ENUM, DUMMY_ENUM, Entries, TestResult, arr,

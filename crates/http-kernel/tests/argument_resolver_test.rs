@@ -13,31 +13,35 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::object::date_of;
-use php_value::constants::Registry;
-use php_value::object::{GenericObject, StdClass};
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{GenericObject, StdClass};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::{
+    ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
+};
+use php2rs_rustfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, as_request,
+};
+use php2rs_rustfony_http_kernel::controller_metadata::{ArgumentMetadata, ArgumentMetadataFactory};
+use php2rs_rustfony_http_kernel::date_time_value_resolver::{DateTimeValueResolver, MapDateTime};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
+};
+use php2rs_rustfony_http_kernel::query_parameter_value_resolver::{
+    MapQueryParameter, QueryParameterValueResolver,
+};
+use php2rs_rustfony_http_kernel::request_header_value_resolver::{
+    MapRequestHeader, RequestHeaderValueResolver,
+};
+use php2rs_rustfony_http_kernel::traceable_value_resolver::TraceableValueResolver;
+use php2rs_rustfony_http_kernel::value_resolver::{
+    DefaultValueResolver, RequestAttributeValueResolver,
+};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_foundation::session_object::{SESSION, SESSION_INTERFACE, declare_session_class};
-use symfony_http_kernel::argument_resolver::{
-    ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
-};
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
-use symfony_http_kernel::controller_metadata::{ArgumentMetadata, ArgumentMetadataFactory};
-use symfony_http_kernel::date_time_value_resolver::{DateTimeValueResolver, MapDateTime};
-use symfony_http_kernel::exception::{
-    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
-};
-use symfony_http_kernel::query_parameter_value_resolver::{
-    MapQueryParameter, QueryParameterValueResolver,
-};
-use symfony_http_kernel::request_header_value_resolver::{
-    MapRequestHeader, RequestHeaderValueResolver,
-};
-use symfony_http_kernel::traceable_value_resolver::TraceableValueResolver;
-use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
 use symfony_stopwatch::Stopwatch;
 
 use crate::sessions::{self, EXTENDING_SESSION, ExtendingSession, is_same_session};

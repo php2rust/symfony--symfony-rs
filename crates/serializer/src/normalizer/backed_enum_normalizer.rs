@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/serializer Normalizer/BackedEnumNormalizer.php
 
-use php_value::object::{EnumCase, EnumFromError, backed_enum_from};
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::object::{EnumCase, EnumFromError, backed_enum_from};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_type_info::{TypeIdentifier, class_table};
 
 use super::date_time_zone_normalizer::deserialization_path;
@@ -47,7 +47,7 @@ fn backed_value(data: &Value) -> Option<&Value> {
 fn print_case_value(value: &Value) -> String {
     match value {
         Value::String(s) => format!("\"{}\"", s.to_string_lossy()),
-        other => php_value::ops::to_string(other)
+        other => php2rs_compatibility_tools::value::ops::to_string(other)
             .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
     }
 }
@@ -111,7 +111,7 @@ impl DenormalizerInterface for BackedEnumNormalizer {
         let cases = php::enum_cases(ty).unwrap_or_default();
         let is_fractional = matches!(data, Value::String(_))
             && php::is_numeric(&data)
-            && php_value::ops::to_float(&data).fract() != 0.0
+            && php2rs_compatibility_tools::value::ops::to_float(&data).fract() != 0.0
             && class_table::enum_backing_type(ty) == Some(TypeIdentifier::Int);
         let error = match backed_enum_from(ty, &cases, &data) {
             _ if is_fractional => EnumFromError::TypeError(String::new()),

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/SessionLogoutListenerTest.php
 
-use php_value::Value;
-use symfony_security_http::event::LogoutEvent;
-use symfony_security_http::event_listener::SessionLogoutListener;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_http::event::LogoutEvent;
+use php2rs_rustfony_security_http::event_listener::SessionLogoutListener;
 
 use crate::common::{RecordingSession, native_session, request, request_with_session};
 use crate::native_session::SavePath;

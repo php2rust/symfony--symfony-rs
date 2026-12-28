@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/translation Tests/Catalogue/MessageCatalogueTest.php
 use common::{catalogue, messages};
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::common;
 #[test]

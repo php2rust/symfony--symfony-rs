@@ -1,7 +1,7 @@
 //! Upstream: symfony/line-notify-notifier Tests/LineNotifyTransportFactoryTest.php
 
+use php2rs_rustfony_line_notify_notifier::LineNotifyTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_line_notify_notifier::LineNotifyTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::Dsn;
 

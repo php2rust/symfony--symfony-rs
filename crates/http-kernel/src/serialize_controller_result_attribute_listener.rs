@@ -22,10 +22,10 @@
 
 use std::sync::{Arc, LazyLock, OnceLock};
 
-use php_value::iteration::{Generator, Keys, foreach};
-use php_value::reflection::MethodInfo;
-use php_value::url::rawurlencode;
-use php_value::{Handle, Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::iteration::{Generator, Keys, foreach};
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Handle, Key, Object, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -541,7 +541,7 @@ fn foreach_pairs(object: &Object) -> Pairs {
     }
 }
 
-type Pairs = Vec<Result<(Value, Value), php_value::Thrown>>;
+type Pairs = Vec<Result<(Value, Value), php2rs_compatibility_tools::value::Thrown>>;
 
 /// `mergeHeaders($attribute, $request, $format)`: the attribute's headers
 /// with lowercase names, and a `content-type` for the format when they

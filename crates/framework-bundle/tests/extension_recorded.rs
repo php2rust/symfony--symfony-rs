@@ -16,8 +16,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::vectors::decode;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use serde_json::{Value as Json, json};
 use symfony_dependency_injection::class_metadata::{
     ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
@@ -25,7 +26,6 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
-use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 
 use crate::dump::{deprecation, difference, dump_definition, key, value};
 

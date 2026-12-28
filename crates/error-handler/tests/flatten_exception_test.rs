@@ -10,9 +10,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use symfony_error_handler::engine::{self, ClassEntry};
-use symfony_error_handler::{FlattenException, Throwable};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_error_handler::engine::{self, ClassEntry};
+use php2rs_rustfony_error_handler::{FlattenException, Throwable};
 
 fn thrown(class: &str, message: &str, code: i64) -> Thrown {
     let mut thrown = Thrown::new(class, message, code);

@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::reflection::{Binding, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{Binding, Visibility};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::class_table;
 
 use crate::constraint::{Constraint, ConstraintBase, Target, Targets};
@@ -320,7 +320,9 @@ impl ConstraintValidatorInterface for CallbackValidator {
                         Class::ConstraintDefinition,
                         format!(
                             "Method \"{method}\" targeted by Callback constraint does not exist in class \"{}\".",
-                            php_value::value::debug_class_name(instance.class())
+                            php2rs_compatibility_tools::value::value::debug_class_name(
+                                instance.class()
+                            )
                         ),
                     ));
                 };

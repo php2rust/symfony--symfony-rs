@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/mailtrap-mailer Tests/Transport/MailtrapApiTransportTest.php
 
-use php_value::{Key, PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
+use php2rs_rustfony_mailtrap_mailer::transport::MailtrapApiTransport;
 use rstest::rstest;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
@@ -10,7 +11,6 @@ use symfony_mailer::test::api::{at, callback_client, json_body, json_response, t
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
-use symfony_mailtrap_mailer::transport::MailtrapApiTransport;
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
 

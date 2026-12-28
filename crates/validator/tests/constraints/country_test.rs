@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CountryTest.php
 
-use symfony_validator::constraints::country::Country;
+use php2rs_rustfony_validator::constraints::country::Country;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

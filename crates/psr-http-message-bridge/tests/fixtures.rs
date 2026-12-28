@@ -9,9 +9,9 @@ use std::fs;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::stream::{Resource, temp_stream};
-use php_value::url::parse_url;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::{Resource, temp_stream};
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, ResponseInterface,
     ServerRequestInterface, Stream as PsrStream, StreamInterface, UploadedFileInterface,
@@ -339,7 +339,9 @@ impl ServerRequestInterface for ServerRequest {
 
     fn get_attribute(&self, name: &[u8], default: Value) -> Value {
         self.attributes
-            .get(&php_value::Key::from(PhpString::from(name)))
+            .get(&php2rs_compatibility_tools::value::Key::from(
+                PhpString::from(name),
+            ))
             .cloned()
             .unwrap_or(default)
     }
@@ -612,10 +614,10 @@ impl UriInterface for Uri {
     }
 }
 
-impl symfony_psr_http_message_bridge::MessageClass for ServerRequest {
+impl php2rs_rustfony_psr_http_message_bridge::MessageClass for ServerRequest {
     const CLASS: &'static str = "Symfony\\Bridge\\PsrHttpMessage\\Tests\\Fixtures\\ServerRequest";
 }
 
-impl symfony_psr_http_message_bridge::MessageClass for Response {
+impl php2rs_rustfony_psr_http_message_bridge::MessageClass for Response {
     const CLASS: &'static str = "Symfony\\Bridge\\PsrHttpMessage\\Tests\\Fixtures\\Response";
 }

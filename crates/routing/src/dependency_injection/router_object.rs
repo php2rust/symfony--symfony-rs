@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::router::{CLASS, Router};
 use crate::request_context_object::RequestContextObject;
@@ -154,7 +154,10 @@ impl PhpObject for RouterObject {
                     Some(Value::Array(parameters)) => parameters.clone(),
                     _ => PhpArray::new(),
                 };
-                let reference_type = match arguments.get(2).map(php_value::ops::to_int) {
+                let reference_type = match arguments
+                    .get(2)
+                    .map(php2rs_compatibility_tools::value::ops::to_int)
+                {
                     Some(0) => ReferenceType::AbsoluteUrl,
                     Some(2) => ReferenceType::RelativePath,
                     Some(3) => ReferenceType::NetworkPath,

@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::Throwable;
 
 use crate::abstract_adapter::{AbstractAdapter, Backend};
@@ -204,7 +204,7 @@ fn lossy(bytes: &[u8]) -> String {
 /// when connecting.
 pub fn create_connection(
     dsn: &Value,
-    options: &php_value::PhpArray,
+    options: &php2rs_compatibility_tools::value::PhpArray,
 ) -> Result<Collection, Throwable> {
     let dsns: Vec<Value> = match dsn {
         Value::Array(list) => list.values().cloned().collect(),
@@ -212,7 +212,7 @@ pub fn create_connection(
     };
     let option = |name: &str| {
         options
-            .get(&php_value::Key::from(name))
+            .get(&php2rs_compatibility_tools::value::Key::from(name))
             .and_then(Value::to_php_string)
             .map_or_else(String::new, |s| lossy(s.as_bytes()))
     };
@@ -229,14 +229,14 @@ pub fn create_connection(
                 "Invalid Couchbase DSN: it does not start with \"couchbase:\".",
             ));
         }
-        let Some(params) = php_value::url::parse_url(server) else {
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(server) else {
             return Err(error_exception("Trying to access array offset on false"));
         };
         if let Some(user) = &params.user {
-            username = lossy(&php_value::url::rawurldecode(user));
+            username = lossy(&php2rs_compatibility_tools::value::url::rawurldecode(user));
         }
         if let Some(pass) = &params.pass {
-            password = lossy(&php_value::url::rawurldecode(pass));
+            password = lossy(&php2rs_compatibility_tools::value::url::rawurldecode(pass));
         }
         if let Some(scheme) = &params.scheme {
             protocol = lossy(scheme);

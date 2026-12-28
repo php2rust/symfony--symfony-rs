@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use symfony_workflow::{Definition, InitialPlaces};
+use php2rs_rustfony_workflow::{Definition, InitialPlaces};
 
 use crate::workflow_builder::{range, transition};
 

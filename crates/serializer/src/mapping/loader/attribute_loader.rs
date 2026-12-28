@@ -10,8 +10,8 @@ use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError, RwLock};
 use std::thread::ThreadId;
 
-use php_value::Thrown;
-use php_value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
 
 use crate::attribute::{self, SerializerAttribute};
 use crate::exception::{Class, Error};
@@ -574,7 +574,7 @@ impl LoaderInterface for AttributeLoader {
                 php::class_info(source_class)
             };
             let Some(reflection_class) = reflection_class else {
-                return Err(Error::php(php_value::Thrown::new(
+                return Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                     "ReflectionException",
                     format!("Class \"{source_class}\" does not exist"),
                     -1,

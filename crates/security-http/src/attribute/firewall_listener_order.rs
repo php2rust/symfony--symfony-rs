@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `FirewallListenerOrder::class`.
 pub const FIREWALL_LISTENER_ORDER: &str =

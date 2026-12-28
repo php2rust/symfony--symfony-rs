@@ -11,7 +11,6 @@
 
 use std::fmt::Write as _;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_var_dumper::{Data, HtmlDumper};
 
@@ -77,7 +76,10 @@ impl HtmlDescriptor {
 
     /// `htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')`.
     fn escape(value: &str) -> String {
-        String::from_utf8_lossy(&php_value::html::htmlspecialchars(value.as_bytes())).into_owned()
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::html::htmlspecialchars(
+            value.as_bytes(),
+        ))
+        .into_owned()
     }
 
     /// `renderTags($tags)`.
@@ -160,7 +162,8 @@ impl DumpDescriptorInterface for HtmlDescriptor {
             if isset(&source, "project_dir").is_some() {
                 project_dir = Some(Self::escape(&string_at(&source, "project_dir")));
             }
-            let line = isset(&source, "line").map_or(0, php_value::ops::to_int);
+            let line =
+                isset(&source, "line").map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             source_description = format!(
                 "{} on line {line}",
                 Self::escape(&string_at(&source, "name"))

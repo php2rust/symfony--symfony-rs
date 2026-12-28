@@ -7,15 +7,15 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis, RedisClient,
+    RedisReceivedStamp, RedisReceiver,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::TransportMessageIdStamp;
 use symfony_messenger::transport::receiver::{ListableReceiverInterface, ReceiverInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
-use symfony_redis_messenger::transport::{
-    Client, ConnectArgs, Connection, ConnectionInterface, Message, PhpRedis, RedisClient,
-    RedisReceivedStamp, RedisReceiver,
-};
 
 use crate::support::{assert_object_equals, dummy, object_serializer, serial, string_of};
 
@@ -152,7 +152,12 @@ fn listed_text(message: &Message) -> String {
         _ => Value::Null,
     };
     let decode = |json: &Value| {
-        php_value::json::decode_assoc(string_of(json).as_bytes(), 512, false).unwrap()
+        php2rs_compatibility_tools::value::json::decode_assoc(
+            string_of(json).as_bytes(),
+            512,
+            false,
+        )
+        .unwrap()
     };
     let entry = decode(&field(&message.data, "message"));
     string_of(&field(&decode(&field(&entry, "body")), "message"))

@@ -7,7 +7,11 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_security_http::event::SwitchUserEvent;
+use php2rs_rustfony_security_http::firewall::{FirewallListenerInterface, SwitchUserListener};
+use php2rs_rustfony_security_http::http_utils::UrlGenerator;
+use php2rs_rustfony_security_http::security_events::SWITCH_USER;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -29,10 +33,6 @@ use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::user_interface::{EquatableInterface, user_of};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::event::SwitchUserEvent;
-use symfony_security_http::firewall::{FirewallListenerInterface, SwitchUserListener};
-use symfony_security_http::http_utils::UrlGenerator;
-use symfony_security_http::security_events::SWITCH_USER;
 
 use crate::common::{
     MockCsrfTokenManager, create_request, http_utils, kernel, post_request, request,
@@ -544,7 +544,7 @@ fn testSwitchUser(mut case: Case) {
 /// `assertInstanceOf(UsernamePasswordToken::class, $tokenStorage->getToken())`.
 fn is_username_password_token(token_storage: &TokenStorage) -> bool {
     token_storage.get_token().unwrap().is_some_and(|token| {
-        let object = &*token as &dyn php_value::PhpObject;
+        let object = &*token as &dyn php2rs_compatibility_tools::value::PhpObject;
         object.downcast_ref::<UsernamePasswordToken>().is_some()
             || object.downcast_ref::<SwitchUserToken>().is_some()
     })
@@ -605,7 +605,7 @@ fn testSwitchUserAlreadySwitched(mut case: Case) {
     assert_eq!(user_checker.once().get_user_identifier(), "kuba");
     assert_eq!(case.query_string(), (0, Value::from("")));
     let token = token_storage.get_token().unwrap().unwrap();
-    let switched = (&*token as &dyn php_value::PhpObject)
+    let switched = (&*token as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<SwitchUserToken>()
         .expect("a SwitchUserToken");
     assert_eq!(switched.get_user_identifier(), "kuba");
@@ -633,7 +633,7 @@ fn testSwitchUserWorksWithFalsyUsernames(mut case: Case) {
     let (decided_token, attributes, _) = access_decision_manager.once();
     assert!(Arc::ptr_eq(&decided_token, &token));
     assert_eq!(attributes, vec![Value::from("ROLE_ALLOWED_TO_SWITCH")]);
-    let falsy = (&*falsy_user as &dyn php_value::PhpObject)
+    let falsy = (&*falsy_user as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<InMemoryUser>()
         .unwrap();
     assert!(falsy.is_equal_to(&*user_checker.once()));
@@ -840,7 +840,7 @@ impl Case {
     fn assert_impersonating(&self) {
         let token = self.token_storage.get_token().unwrap().unwrap();
         assert!(
-            (&*token as &dyn php_value::PhpObject)
+            (&*token as &dyn php2rs_compatibility_tools::value::PhpObject)
                 .downcast_ref::<SwitchUserToken>()
                 .is_some()
         );

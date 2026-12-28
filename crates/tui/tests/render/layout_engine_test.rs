@@ -2,10 +2,10 @@
 
 use std::rc::Rc;
 
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::Renderer;
-use symfony_tui::style::{Border, Direction, Padding, Style};
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::Renderer;
+use php2rs_rustfony_tui::style::{Border, Direction, Padding, Style};
+use php2rs_rustfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
 
 use crate::support::assert_contains;
 

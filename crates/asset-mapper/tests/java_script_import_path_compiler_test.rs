@@ -8,12 +8,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::Value;
-use symfony_asset_mapper::compiler::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_asset_mapper::compiler::{
     AssetCompilerInterface, JavaScriptImportPathCompiler, MissingImportMode,
 };
-use symfony_asset_mapper::import_map::{ImportMapEntry, ImportMapType};
-use symfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::import_map::{ImportMapEntry, ImportMapType};
+use php2rs_rustfony_asset_mapper::{Class, Error, MappedAsset, MappedAssetArgs};
 
 use crate::common::{FnAssetMapper, FnImportMapConfig, TestResult, bytes, opt_bytes, provider, s};
 
@@ -73,7 +73,7 @@ fn expected_imports(v: &Value) -> Vec<(String, bool, String, bool)> {
                 panic!("not an array: {row:?}");
             };
             let field = |k: &str| {
-                row.get(&php_value::Key::from(k))
+                row.get(&php2rs_compatibility_tools::value::Key::from(k))
                     .cloned()
                     .unwrap_or(Value::Null)
             };

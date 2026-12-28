@@ -11,8 +11,8 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::numeric::{float_to_string, numeric_value};
-pub use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::{float_to_string, numeric_value};
+pub use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 /// The render context (`$context`).
 pub type Context = PhpArray;
@@ -224,7 +224,9 @@ fn number(value: &Value) -> Option<f64> {
     match value {
         Value::Int(i) => Some(*i as f64),
         Value::Float(f) => Some(*f),
-        Value::String(s) => numeric_value(s.as_bytes()).map(php_value::Number::as_f64),
+        Value::String(s) => {
+            numeric_value(s.as_bytes()).map(php2rs_compatibility_tools::value::Number::as_f64)
+        }
         _ => None,
     }
 }

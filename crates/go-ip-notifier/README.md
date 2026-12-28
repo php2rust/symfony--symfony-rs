@@ -2,7 +2,7 @@
 
 Port of [symfony/go-ip-notifier](https://github.com/symfony/go-ip-notifier)
 (pin in `parity/packages.tsv`): the GoIP SMS gateway transport of
-`symfony-notifier`.
+`php2rs-rustfony-notifier`.
 
 ```text
 goip://USERNAME:PASSWORD@HOST:PORT?sim_slot=SIM_SLOT

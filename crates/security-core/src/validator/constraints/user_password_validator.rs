@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_password_hasher::hasher::password_hasher_factory_interface::HasherSubject;
 use symfony_validator::constraint::Constraint;

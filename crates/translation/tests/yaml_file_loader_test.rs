@@ -6,9 +6,9 @@
 
 use std::path::Path;
 
-use php_value::Value;
-use symfony_translation::loader::file_loader::{FileLoader, load_file};
-use symfony_translation::{Class, Error, LoaderInterface, YamlFileLoader};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_translation::loader::file_loader::{FileLoader, load_file};
+use php2rs_rustfony_translation::{Class, Error, LoaderInterface, YamlFileLoader};
 
 use crate::common::{assert_file_resource, fixture, load_error, messages, resource_file};
 
@@ -82,12 +82,13 @@ fn testFileIsTrackedBeforeItIsRead() {
     let catalogue = load_file(&loader, &path, b"en", b"messages").expect("load");
 
     assert_eq!(b"v1", catalogue.get(b"key", b"messages").as_bytes());
-    let modified = std::fs::metadata(php_value::path::to_path(&path).expect("a path"))
-        .and_then(|file| file.modified())
-        .expect("filemtime()")
-        .duration_since(std::time::UNIX_EPOCH)
-        .expect("a time after 1970")
-        .as_secs();
+    let modified =
+        std::fs::metadata(php2rs_compatibility_tools::value::path::to_path(&path).expect("a path"))
+            .and_then(|file| file.modified())
+            .expect("filemtime()")
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("a time after 1970")
+            .as_secs();
     let resources = catalogue.get_resources();
     let resource = resources[0]
         .as_self_checking()

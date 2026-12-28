@@ -11,14 +11,14 @@ use std::sync::Arc;
 
 use common::TestResult;
 use common::fs::TempDir;
-use php_value::{Key, Value};
-use symfony_config::FileLocator;
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_config::definition::builder::tree_builder::CLASS as TREE_BUILDER;
-use symfony_config::definition::loader::{
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_config::FileLocator;
+use php2rs_rustfony_config::definition::builder::TreeBuilder;
+use php2rs_rustfony_config::definition::builder::tree_builder::CLASS as TREE_BUILDER;
+use php2rs_rustfony_config::definition::loader::{
     DefinitionCallable, DefinitionFile, DefinitionFileLoader,
 };
-use symfony_config::loader::LoaderInterface;
+use php2rs_rustfony_config::loader::LoaderInterface;
 
 use crate::common;
 

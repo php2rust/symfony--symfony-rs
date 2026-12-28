@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{
     ChatMessage, MessageInterface, MessageOptionsInterface, SentMessage, SharedMessage,
@@ -48,7 +48,10 @@ impl std::fmt::Debug for GoogleChatTransport {
 
 /// `urlencode($value)`.
 fn urlencode(value: &str) -> String {
-    String::from_utf8_lossy(&php_value::url::urlencode(value.as_bytes())).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+        value.as_bytes(),
+    ))
+    .into_owned()
 }
 
 /// A truthy string (`'' !== $s && '0' !== $s`).
@@ -189,7 +192,7 @@ impl GoogleChatTransport {
             };
             let code = match get(error, "code") {
                 Value::Null => status_code,
-                code => php_value::ops::to_int(code),
+                code => php2rs_compatibility_tools::value::ops::to_int(code),
             };
             return Err(Error::http_transport(
                 format!("Unable to post the Google Chat message: \"{error_message}\"."),

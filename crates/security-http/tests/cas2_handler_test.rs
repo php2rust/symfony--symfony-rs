@@ -6,16 +6,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
+use php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface;
+use php2rs_rustfony_security_http::access_token::cas::Cas2Handler;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::cas::Cas2Handler;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
 
 const SUCCESS: &str = "        <cas:serviceResponse xmlns:cas='http://www.yale.edu/tp/cas'>
             <cas:authenticationSuccess>
@@ -175,7 +175,9 @@ fn testServiceUrlIsBuiltFromCurrentRequest() {
             assert_eq!("GET", method);
             let expected = [
                 b"service=".as_slice(),
-                &php_value::url::urlencode(b"https://app.example/sub/path?foo=bar"),
+                &php2rs_compatibility_tools::value::url::urlencode(
+                    b"https://app.example/sub/path?foo=bar",
+                ),
             ]
             .concat();
             assert!(url.windows(expected.len()).any(|w| w == expected));

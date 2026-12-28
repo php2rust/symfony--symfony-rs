@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Argument/TaggedClassMapArgument.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::iterator_argument::last_segment;
 use crate::object::{ObjectData, Shared};

@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_validator::constraint_violation::{ConstraintViolation, Message};
-use symfony_validator::constraint_violation_list::{ConstraintViolationList, ViolationRef};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::constraint_violation::{ConstraintViolation, Message};
+use php2rs_rustfony_validator::constraint_violation_list::{ConstraintViolationList, ViolationRef};
 
 /// `getViolation()`.
 fn violation(

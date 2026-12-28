@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/json-streamer Tests/DependencyInjection/DeprecateValueTransformerTagPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_json_streamer::dependency_injection::DeprecateValueTransformerTagPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_json_streamer::dependency_injection::DeprecateValueTransformerTagPass;
 
 #[test]
 fn testAddPropertyValueTransformerTagToLegacyValueTransformers() {

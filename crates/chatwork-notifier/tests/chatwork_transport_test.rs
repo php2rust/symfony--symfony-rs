@@ -1,8 +1,8 @@
 //! Upstream: symfony/chatwork-notifier Tests/ChatworkTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_chatwork_notifier::ChatworkTransport;
 use rstest::rstest;
-use symfony_chatwork_notifier::ChatworkTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};

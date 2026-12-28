@@ -10,8 +10,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_amqp_messenger::transport::{AmqpTransport, AmqpTransportFactory, Connection};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_amqp_messenger::transport::{AmqpTransport, AmqpTransportFactory, Connection};
 use symfony_messenger::transport::TransportFactoryInterface;
 
 use crate::support::{MockSerializer, map};

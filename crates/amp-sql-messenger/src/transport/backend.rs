@@ -9,7 +9,7 @@ mod postgres_backend;
 mod sqlite_backend;
 
 pub use mysql_backend::MysqlBackend;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 pub use postgres_backend::PostgresBackend;
 pub use sqlite_backend::SqliteBackend;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};

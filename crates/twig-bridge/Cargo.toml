@@ -1,10 +1,17 @@
 [package]
-name = "symfony-twig-bridge"
-version = "0.1.0"
+name = "php2rs-rustfony-twig-bridge"
+# This crate's own version, then the version of symfony/twig-bridge it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/twig-bridge (the Twig extensions, nodes and helpers Symfony adds to Twig)"
+description = "Unofficial Rust port of symfony/twig-bridge (the Twig extensions, nodes and helpers Symfony adds to Twig). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "twig-bridge"]
+include = ["/src", "/build.rs", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs).
 autotests = false
 
@@ -27,7 +34,7 @@ validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-cont
 emoji = ["dep:symfony-emoji"]
 
 [dependencies]
-symfony-emoji = { package = "php2rs-rustfony-emoji", path = "../emoji", optional = true }
+symfony-emoji = { package = "php2rs-rustfony-emoji", version = "0.1.0", path = "../emoji", optional = true }
 # `iconv()` to the environment's charset in `form_encode_currency`.
 encoding_rs = "0.8.44"
 # hash('xxh128') of a template name: TranslationDefaultDomainNodeVisitor's
@@ -36,56 +43,55 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 # random_bytes(): the placeholders of the `trans_html` filter.
 getrandom = "0.4"
 twig = { workspace = true }
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 # FormExtension and TwigRendererEngine.
-symfony-form = { path = "../form" }
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-form = { package = "php2rs-rustfony-form", version = "0.1.0", path = "../form" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # The `vendor://` directories of the files compiled into the program.
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # The ExpressionExtension's Expression.
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # The AssetExtension's packages.
-symfony-asset = { path = "../asset" }
+symfony-asset = { package = "php2rs-rustfony-asset", version = "0.1.0", path = "../asset" }
 # The ImportMapExtension's runtime (ImportMapRenderer).
-symfony-asset-mapper = { path = "../asset-mapper" }
+symfony-asset-mapper = { package = "php2rs-rustfony-asset-mapper", version = "0.1.0", path = "../asset-mapper" }
 # The fragment handler of the HttpKernel extension.
-symfony-http-kernel = { path = "../http-kernel" }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-routing = { path = "../routing" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing" }
 # The SecurityExtension and LogoutUrlExtension.
-symfony-security-core = { path = "../security-core" }
-symfony-security-http = { path = "../security-http" }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", version = "0.1.0", path = "../security-http" }
 # The CsrfExtension's runtime.
-symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", version = "0.1.0", path = "../security-csrf" }
 # The SerializerExtension's runtime; `mime`: MimeMessageNormalizer reads
 # and writes TemplatedEmail objects.
-symfony-serializer = { path = "../serializer", features = ["mime"] }
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", features = ["mime"] }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # Command/*.
 symfony-console = { workspace = true, optional = true }
 regex = { version = "1.13.2", optional = true }
 # The deprecations lint:twig and TwigValidator collect.
 symfony-deprecation-contracts = { workspace = true, optional = true }
 # The DumpExtension's cloner and HTML dumper.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 # The WebLinkExtension's links.
-symfony-web-link = { path = "../web-link" }
+symfony-web-link = { package = "php2rs-rustfony-web-link", version = "0.1.0", path = "../web-link" }
 # The WorkflowExtension's registry.
-symfony-workflow = { path = "../workflow" }
+symfony-workflow = { package = "php2rs-rustfony-workflow", version = "0.1.0", path = "../workflow" }
 # The TranslationExtension.
-symfony-translation = { path = "../translation" }
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation = { package = "php2rs-rustfony-translation", version = "0.1.0", path = "../translation" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # The YamlExtension's dumper.
-symfony-yaml = { path = "../yaml" }
-php-value = { workspace = true }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml" }
 # The Mime namespace: TemplatedEmail, BodyRenderer (league/html-to-markdown
 # is installed with the bridge's tests, so the renderer's default
 # converter is League's).
-symfony-mime = { path = "../mime", features = ["html-to-markdown"] }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime", features = ["html-to-markdown"] }
 # NotificationEmail::exception(): FlattenException::getAsString().
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # The Twig constraint and its validator.
-symfony-validator = { path = "../validator", optional = true }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", optional = true }
 
 [build-dependencies]
 # The translation definitions (`hash('xxh128')`), as in [dependencies].
@@ -94,28 +100,26 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 twig = { workspace = true }
 serde_json = "1.0.154"
 # The translation definitions (the value of `constant()`).
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [dev-dependencies]
-symfony-twig-bridge = { path = ".", features = ["console", "validator"] }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", path = ".", features = ["console", "validator"] }
 symfony-console = { workspace = true }
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"
 serde_json = "1.0.154"
 # The form layout tests: assertMatchesXpath() (\DOMDocument, \DOMXPath),
 # the CSRF extension and token manager, \Locale::setDefault('en').
-symfony-dom-crawler = { path = "../dom-crawler" }
-php-intl = { workspace = true }
-# The percent layout tests: `\NumberFormatter::ROUND_*`.
-php-intl-format = { workspace = true }
+symfony-dom-crawler = { package = "php2rs-rustfony-dom-crawler", path = "../dom-crawler" }
+php2rs-compatibility-tools = { workspace = true, features = ["intl", "intl-format"] }
 # SerializerExtensionTest: the YAML encoder.
-symfony-serializer = { path = "../serializer", features = ["yaml"] }
-symfony-type-info = { path = "../type-info" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer", features = ["yaml"] }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
 # SecurityExtensionTest's data provider.
 rstest = "0.26.1"
-symfony-options-resolver = { path = "../options-resolver" }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", path = "../options-resolver" }
 # TemplatedEmailTest::testSymfonySerialize: the PhpDocExtractor.
-symfony-property-info = { path = "../property-info" }
+symfony-property-info = { package = "php2rs-rustfony-property-info", path = "../property-info" }
 
 [lints]
 workspace = true

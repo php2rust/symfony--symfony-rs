@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Mutex;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_error_handler::FileLinkFormatter;
 use symfony_web_profiler_bundle::profiler::CodeExtension;
@@ -234,7 +234,10 @@ fn testFileExcerptIntegration(
     };
     let html = render("file_excerpt", data);
 
-    let html = String::from_utf8(php_value::html::html_entity_decode(html.as_bytes())).unwrap();
+    let html = String::from_utf8(php2rs_compatibility_tools::value::html::html_entity_decode(
+        html.as_bytes(),
+    ))
+    .unwrap();
 
     assert_eq!(expected, html);
 }

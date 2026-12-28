@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_dependency_injection::bundle_support::service::add_class;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::Pass;

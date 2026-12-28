@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{MethodInfo, ParameterKind, PropertyInfo};
-use php_value::{Object, PhpArray};
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterKind, PropertyInfo};
+use php2rs_compatibility_tools::value::{Object, PhpArray};
 
 use crate::class_hierarchy::get_all_properties;
 use crate::exception::Result;

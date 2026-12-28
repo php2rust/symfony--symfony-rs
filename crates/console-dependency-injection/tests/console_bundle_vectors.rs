@@ -15,13 +15,13 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_console_dependency_injection::console_config::DOTENV_DEBUG_COMMAND;
-use symfony_console_dependency_injection::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_console_dependency_injection::console_config::DOTENV_DEBUG_COMMAND;
+use php2rs_rustfony_console_dependency_injection::{
     AS_COMMAND, COMMAND, ConsoleBundle, VALUE_RESOLVER_INTERFACE, register_classes,
 };
+use serde_json::{Value as Json, json};
 use symfony_dependency_injection::argument::AbstractArgument;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,

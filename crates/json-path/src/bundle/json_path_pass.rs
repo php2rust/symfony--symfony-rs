@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/json-path DependencyInjection/JsonPathPass.php
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, ErrorKind, Result};
 

@@ -1,0 +1,13 @@
+[package]
+name = "symfony-var-exporter"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-var-exporter; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-var-exporter = { path = "../../crates/var-exporter" }
+
+[lints]
+workspace = true

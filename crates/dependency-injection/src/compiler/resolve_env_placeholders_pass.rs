@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveEnvPlaceholdersPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -47,7 +47,7 @@ fn combine_key(value: &Value) -> Key {
         other => Key::from(
             other
                 .to_php_string_or_stringable()
-                .unwrap_or_else(|| php_value::PhpString::from("Array")),
+                .unwrap_or_else(|| php2rs_compatibility_tools::value::PhpString::from("Array")),
         ),
     }
 }

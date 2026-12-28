@@ -12,16 +12,16 @@ use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_mailer::event::FailedMessageEvent;
+use php2rs_rustfony_mailer::event_listener::MessageListener;
+use php2rs_rustfony_mailer::transport::{AbstractTransport, NullTransport, TransportInterface};
+use php2rs_rustfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt, SharedMessage};
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mailer::event::FailedMessageEvent;
-use symfony_mailer::event_listener::MessageListener;
-use symfony_mailer::transport::{AbstractTransport, NullTransport, TransportInterface};
-use symfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt, SharedMessage};
 use symfony_mime::raw_message::RawMessage;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{RateLimit, RateLimiterFactory};
@@ -50,7 +50,9 @@ fn testThrottling() {
     let message = SharedMessage::from(RawMessage::new(""));
     let envelope = envelope("fabien@example.com", "helene@example.com");
     // `$clock->now()->getTimestamp()`
-    let time = || php_value::ops::to_float(&Value::Int(clock.now().get_timestamp()));
+    let time = || {
+        php2rs_compatibility_tools::value::ops::to_float(&Value::Int(clock.now().get_timestamp()))
+    };
 
     let start = time();
     for expected in [0.0, 5.0, 10.0, 15.0] {
@@ -119,7 +121,8 @@ fn rate_limit_dispatches_a_failed_message_event() {
         )
         .expect("listener");
     let transport = CountingTransport::new(Some(dispatcher));
-    let retry_after = php_date::DateTimeImmutable::new("+30 seconds", None).expect("a date");
+    let retry_after = php2rs_compatibility_tools::date::DateTimeImmutable::new("+30 seconds", None)
+        .expect("a date");
     transport
         .base
         .set_rate_limiter_factory(Arc::new(NeverLimiter::new(RateLimit::new(
@@ -232,7 +235,7 @@ fn testRenderedTemplatedEmail() {
     });
     let renderer = Arc::new(BodyRenderer::new(
         twig,
-        php_value::PhpArray::new(),
+        php2rs_compatibility_tools::value::PhpArray::new(),
         None,
         None,
     ));

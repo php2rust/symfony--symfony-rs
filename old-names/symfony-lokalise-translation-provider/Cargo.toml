@@ -1,0 +1,16 @@
+[package]
+name = "symfony-lokalise-translation-provider"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-lokalise-translation-provider; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-lokalise-translation-provider/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-lokalise-translation-provider = { path = "../../crates/lokalise-translation-provider" }
+
+[lints]
+workspace = true

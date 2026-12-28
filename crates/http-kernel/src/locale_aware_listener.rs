@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpString, Thrown, Value, WeakHandle};
+use php2rs_compatibility_tools::value::{Key, PhpString, Thrown, Value, WeakHandle};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
     Subscription, UndefinedMethod,

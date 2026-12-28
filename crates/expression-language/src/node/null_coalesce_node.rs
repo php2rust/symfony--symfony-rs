@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/NullCoalesceNode.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{GetAttrType, Node};
 use crate::compiler::Compiler;

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mime Tests/GroupTest.php
 
+use php2rs_rustfony_mime::address::AddressArg;
+use php2rs_rustfony_mime::{Address, Group};
 use rstest::rstest;
-use symfony_mime::address::AddressArg;
-use symfony_mime::{Address, Group};
 
 fn address(address: &str) -> Address {
     Address::new(address, "").unwrap()

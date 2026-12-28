@@ -10,7 +10,7 @@
 
 use std::cmp::Ordering;
 
-use php_value::{Value, ops};
+use php2rs_compatibility_tools::value::{Value, ops};
 
 use crate::constraints::abstract_comparison::{
     comparison_constraint, comparison_validator, zero_comparison_constraint,

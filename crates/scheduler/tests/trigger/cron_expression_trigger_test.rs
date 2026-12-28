@@ -4,10 +4,10 @@
 
 use std::collections::BTreeSet;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::{CronExpressionTrigger, TimeZone, TriggerInterface};
 use rstest::rstest;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::{CronExpressionTrigger, TimeZone, TriggerInterface};
 
 use crate::support::date;
 

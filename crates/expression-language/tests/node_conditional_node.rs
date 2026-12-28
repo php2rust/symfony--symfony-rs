@@ -4,7 +4,7 @@
 //! Upstream: symfony/expression-language Tests/Node/ConditionalNodeTest.php
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
-use symfony_expression_language::node::{ConditionalNode, Node};
+use php2rs_rustfony_expression_language::node::{ConditionalNode, Node};
 
 use crate::common;
 

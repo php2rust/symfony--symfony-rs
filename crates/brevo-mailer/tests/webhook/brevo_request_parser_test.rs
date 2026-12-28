@@ -4,10 +4,10 @@
 
 use std::path::Path;
 
-use php_value::{PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64};
+use php2rs_rustfony_brevo_mailer::remote_event::BrevoPayloadConverter;
+use php2rs_rustfony_brevo_mailer::webhook::BrevoRequestParser;
 use rstest::rstest;
-use symfony_brevo_mailer::remote_event::BrevoPayloadConverter;
-use symfony_brevo_mailer::webhook::BrevoRequestParser;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};

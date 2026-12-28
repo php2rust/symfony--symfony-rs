@@ -1,0 +1,20 @@
+[package]
+name = "symfony-http-client"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-http-client; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-http-client/dependency-injection"]
+cache = ["php2rs-rustfony-http-client/cache"]
+data-collector = ["php2rs-rustfony-http-client/data-collector"]
+var-dumper = ["php2rs-rustfony-http-client/var-dumper"]
+http-kernel = ["php2rs-rustfony-http-client/http-kernel"]
+
+[dependencies]
+php2rs-rustfony-http-client = { path = "../../crates/http-client" }
+
+[lints]
+workspace = true

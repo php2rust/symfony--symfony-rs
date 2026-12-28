@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Compiler/AddSessionDomainConstraintPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 
@@ -52,7 +52,7 @@ impl CompilerPassInterface for AddSessionDomainConstraintPass {
             // `sprintf('(?:%%%%s|(?:.+\.)?%s)', ...)`: `%%%%` is `%%`.
             format!(
                 "(?:%%s|(?:.+\\.)?{})",
-                String::from_utf8_lossy(&php_pcre::preg_quote(
+                String::from_utf8_lossy(&php2rs_compatibility_tools::regex::preg_quote(
                     domain.trim_matches('.').as_bytes(),
                     None
                 ))

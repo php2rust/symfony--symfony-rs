@@ -14,17 +14,17 @@
 use std::sync::Arc;
 
 use common::configuration::CustomNode;
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::vectors::{Outcome, decode, outcome};
-use php_value::{Number, PhpString, Value};
-use serde_json::Value as Json;
-use symfony_config::definition::dumper::{XmlReferenceDumper, YamlReferenceDumper};
-use symfony_config::definition::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome};
+use php2rs_compatibility_tools::value::{Number, PhpString, Value};
+use php2rs_rustfony_config::definition::dumper::{XmlReferenceDumper, YamlReferenceDumper};
+use php2rs_rustfony_config::definition::{
     ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode, NumericNode,
     PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
 };
-use symfony_config::{Error, Node};
+use php2rs_rustfony_config::{Error, Node};
+use serde_json::Value as Json;
 
 use crate::common;
 

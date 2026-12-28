@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/zoho-cpaas-mailer Tests/Transport/ZohoCpaasApiTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_zoho_cpaas_mailer::transport::ZohoCpaasApiTransport;
 use rstest::rstest;
 use symfony_http_client::MockHttpClient;
 use symfony_http_client::mock_http_client::{ResponseFactory, Returned};
@@ -17,7 +18,6 @@ use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::stream::Stream;
 use symfony_mime::{Address, Email};
-use symfony_zoho_cpaas_mailer::transport::ZohoCpaasApiTransport;
 
 const OK: (&str, i64) = (r#"{"data":[],"message":"OK","request_id":"req-1234"}"#, 200);
 

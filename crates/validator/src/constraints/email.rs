@@ -11,8 +11,8 @@
 //!
 //! Upstream: symfony/validator Constraints/Email.php Constraints/EmailValidator.php
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

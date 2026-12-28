@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::ty::{Identifier, base_accepts};
 use crate::{Exception, Type, TypeIdentifier, php};

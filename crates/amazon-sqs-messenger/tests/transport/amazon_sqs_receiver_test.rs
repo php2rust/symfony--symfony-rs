@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use async_aws_core::exception::Error as AwsError;
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_amazon_sqs_messenger::transport::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_amazon_sqs_messenger::transport::{
     AmazonSqsReceivedStamp, AmazonSqsReceiver, SqsEnvelope,
 };
 use symfony_messenger::Envelope;

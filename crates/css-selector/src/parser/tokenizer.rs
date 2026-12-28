@@ -6,7 +6,7 @@
 
 use std::sync::OnceLock;
 
-use php_value::numeric::{Number, hexdec};
+use php2rs_compatibility_tools::value::numeric::{Number, hexdec};
 use regex::bytes::{Captures, Regex};
 
 use super::handler::{

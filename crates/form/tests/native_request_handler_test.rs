@@ -6,12 +6,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::form_builder_interface::FormBuilderInterface;
-use symfony_form::native_request_handler::NativeRequestHandler;
-use symfony_form::request_handler_interface::RequestHandlerRef;
-use symfony_form::util::server_params::ServerParams;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_builder_interface::FormBuilderInterface;
+use php2rs_rustfony_form::native_request_handler::NativeRequestHandler;
+use php2rs_rustfony_form::request_handler_interface::RequestHandlerRef;
+use php2rs_rustfony_form::util::server_params::ServerParams;
 use symfony_http_foundation::php::{Globals, set_globals, with_globals};
 
 use crate::abstract_request_handler_test_case::{self as base, Test};
@@ -85,7 +85,7 @@ impl base::Subject for Subject {
 fn override_method(method: &str) {
     with_globals(|globals| {
         globals.server.insert(
-            php_value::Key::from("HTTP_X_HTTP_METHOD_OVERRIDE"),
+            php2rs_compatibility_tools::value::Key::from("HTTP_X_HTTP_METHOD_OVERRIDE"),
             Value::from(method),
         );
     });
@@ -151,7 +151,7 @@ fn testFixBuggyFilesArray() -> Result<(), Error> {
         .create_builder("field", false, arr!["allow_file_upload" => true])?
         .get_form()?;
     form.add(
-        symfony_form::form_interface::Child::Form(Arc::clone(&field_form)),
+        php2rs_rustfony_form::form_interface::Child::Form(Arc::clone(&field_form)),
         None,
         &PhpArray::new(),
     )?;
@@ -192,7 +192,7 @@ fn testFixBuggyNestedFilesArray() -> Result<(), Error> {
     let form = test.create_form("param1", Some("POST"), true)?;
     let field_form = test.create_form("field", None, true)?;
     form.add(
-        symfony_form::form_interface::Child::Form(Arc::clone(&field_form)),
+        php2rs_rustfony_form::form_interface::Child::Form(Arc::clone(&field_form)),
         None,
         &PhpArray::new(),
     )?;
@@ -200,7 +200,7 @@ fn testFixBuggyNestedFilesArray() -> Result<(), Error> {
         .create_builder("subfield", false, arr!["allow_file_upload" => true])?
         .get_form()?;
     field_form.add(
-        symfony_form::form_interface::Child::Form(Arc::clone(&subfield_form)),
+        php2rs_rustfony_form::form_interface::Child::Form(Arc::clone(&subfield_form)),
         None,
         &PhpArray::new(),
     )?;
@@ -253,7 +253,7 @@ fn testMethodOverrideHeaderIgnoredIfNotPost() -> Result<(), Error> {
 fn submit_method_field(
     method_child: bool,
     submitted_method: &str,
-) -> Result<symfony_form::form_interface::FormRef, Error> {
+) -> Result<php2rs_rustfony_form::form_interface::FormRef, Error> {
     let mut test = Test::<Subject>::set_up();
     let form = test.create_form("foo", Some("PUT"), true)?;
     let mut children = vec![];
@@ -263,7 +263,7 @@ fn submit_method_field(
     children.push(test.create_form("bar", None, false)?);
     for child in children {
         form.add(
-            symfony_form::form_interface::Child::Form(child),
+            php2rs_rustfony_form::form_interface::Child::Form(child),
             None,
             &PhpArray::new(),
         )?;

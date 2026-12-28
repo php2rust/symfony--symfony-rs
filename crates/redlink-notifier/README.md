@@ -2,7 +2,7 @@
 
 Port of [symfony/redlink-notifier](https://github.com/symfony/redlink-notifier)
 (pin in `parity/packages.tsv`): the [Redlink](https://redlink.pl) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 redlink://API_TOKEN:APP_TOKEN@default?from=SENDER&version=API_VERSION

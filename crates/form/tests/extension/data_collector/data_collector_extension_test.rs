@@ -6,13 +6,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::form_type;
-use symfony_form::extension::data_collector::types::DataCollectorTypeExtension;
-use symfony_form::extension::data_collector::{
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::form_type;
+use php2rs_rustfony_form::extension::data_collector::types::DataCollectorTypeExtension;
+use php2rs_rustfony_form::extension::data_collector::{
     DataCollectorExtension, FormDataCollector, FormDataExtractor, data_collector_extension,
 };
-use symfony_form::form_extension_interface::FormExtensionInterface;
+use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
 
 /// `setUp()`.
 fn extension() -> DataCollectorExtension {

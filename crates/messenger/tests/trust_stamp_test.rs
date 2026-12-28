@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{ReceivedStamp, Stamp, TrustStamp};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{ReceivedStamp, Stamp, TrustStamp};
 
 use crate::support::{assert_unserializable, std_class};
 
@@ -35,8 +35,8 @@ fn testAnUnserializedStampIsNotTrusted() {
 #[cfg(feature = "serializer")]
 #[test]
 fn testADenormalizedStampIsNotTrusted() {
-    use php_value::{PhpArray, Value};
-    use symfony_messenger::transport::serialization::stamp_models;
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
+    use php2rs_rustfony_messenger::transport::serialization::stamp_models;
     use symfony_serializer::normalizer::{
         DenormalizerInterface as _, ObjectNormalizer, ObjectNormalizerArgs,
     };
@@ -51,7 +51,7 @@ fn testADenormalizedStampIsNotTrusted() {
         .unwrap()
         .unwrap();
     assert!(
-        !symfony_messenger::stamp::stamp_as::<TrustStamp>(&stamp)
+        !php2rs_rustfony_messenger::stamp::stamp_as::<TrustStamp>(&stamp)
             .unwrap()
             .is_trusted()
     );

@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_pushy_notifier::{PushyOptions, PushyTransport};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
@@ -15,7 +16,6 @@ use symfony_notifier::test::messages::{chat, dummy, options, push};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_pushy_notifier::{PushyOptions, PushyTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> PushyTransport {
     PushyTransport::new("apiKey", Some(client.unwrap_or_else(mock_client)), None).unwrap()

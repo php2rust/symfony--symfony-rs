@@ -7,11 +7,11 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_date::object::date_of;
-use php_intl::Locale;
-use php_intl_format::{Calendar, IntlDateFormatter};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::{Calendar, IntlDateFormatter};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::exception::{Class as ResolverClass, Error as ResolverError};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
@@ -787,7 +787,7 @@ fn utc_timestamp(year: i64, month: i64, day: i64) -> Result<i64, Error> {
     DateTimeImmutable::new("@0", None)
         .and_then(|epoch| epoch.set_date(year, month, day))
         .map(|date| date.get_timestamp())
-        .map_err(|e| Error::php(php_date::object::thrown(&e)))
+        .map_err(|e| Error::php(php2rs_compatibility_tools::date::object::thrown(&e)))
 }
 
 /// `gmmktime(0, 0, 0, $month, $day)`: a day of this year.
@@ -801,7 +801,7 @@ fn list_years(years: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
         .values()
         .map(|year| {
             Ok((
-                utc_timestamp(php_value::ops::to_int(year), 6, 15)?,
+                utc_timestamp(php2rs_compatibility_tools::value::ops::to_int(year), 6, 15)?,
                 year.clone(),
             ))
         })
@@ -812,13 +812,23 @@ fn list_years(years: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
 fn list_months(months: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
     months
         .values()
-        .map(|month| Ok((gmmktime(php_value::ops::to_int(month), 15)?, month.clone())))
+        .map(|month| {
+            Ok((
+                gmmktime(php2rs_compatibility_tools::value::ops::to_int(month), 15)?,
+                month.clone(),
+            ))
+        })
         .collect()
 }
 
 /// `listDays($days)`.
 fn list_days(days: &PhpArray) -> Result<Vec<(i64, Value)>, Error> {
     days.values()
-        .map(|day| Ok((gmmktime(5, php_value::ops::to_int(day))?, day.clone())))
+        .map(|day| {
+            Ok((
+                gmmktime(5, php2rs_compatibility_tools::value::ops::to_int(day))?,
+                day.clone(),
+            ))
+        })
         .collect()
 }

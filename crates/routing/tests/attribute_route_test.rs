@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/routing Tests/Attribute/RouteTest.php
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_routing::attribute::{Route, RouteAlias, RoutePath};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::attribute::{Route, RouteAlias, RoutePath};
 
 use crate::attribute_fixtures::{FIXTURES, classes};
 use crate::common::{list, strings};

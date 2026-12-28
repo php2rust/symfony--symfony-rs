@@ -18,7 +18,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, string};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_string::{AbstractString, UnicodeString};
@@ -713,11 +712,13 @@ impl QuestionHelper {
         }
 
         let Some(validator) = CONSTRAINT_VALIDATOR.get() else {
-            return Err(ConsoleError::Thrown(php_value::value::Thrown::new(
-                "Error",
-                "Class \"Symfony\\Component\\Validator\\Validation\" not found",
-                0,
-            )));
+            return Err(ConsoleError::Thrown(
+                php2rs_compatibility_tools::value::value::Thrown::new(
+                    "Error",
+                    "Class \"Symfony\\Component\\Validator\\Validation\" not found",
+                    0,
+                ),
+            ));
         };
         if let Some(violation) = validator(value, constraints)?.into_iter().next() {
             return Err(ConsoleError::InvalidArgument(violation));

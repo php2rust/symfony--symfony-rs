@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{EventSubscriber, Listener};
 use symfony_property_access::PropertyPath;
 
@@ -147,7 +147,7 @@ fn first_non_group_step(steps: &[(String, StepRef)]) -> Option<String> {
 
 /// PHP's `Error` for a typed property read before it is set.
 fn uninitialized(property: &str) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         "Error",
         format!("Typed property {property} must not be accessed before initialization"),
         0,
@@ -206,7 +206,7 @@ impl FormFlowBuilder {
         class: &str,
     ) -> Result<&'a Self, Error> {
         Self::of(builder).ok_or_else(|| {
-            Error::php(php_value::Thrown::new(
+            Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "InvalidArgumentException",
                 format!("The \"{class}\" can only be used with FormFlowType."),
                 0,

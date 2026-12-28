@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::file_loader::{FileLoader, contents, file_loader_interface, unable_to_load};
 use crate::exception::{Class, Error};

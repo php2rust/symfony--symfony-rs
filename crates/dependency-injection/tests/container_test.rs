@@ -32,15 +32,15 @@ use std::marker::PhantomData;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_dependency_injection::container::{ContainerClass, EnvProcessor};
-use symfony_dependency_injection::container_builder::CONTAINER_CLASS;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::RewindableGenerator;
+use php2rs_rustfony_dependency_injection::container::{ContainerClass, EnvProcessor};
+use php2rs_rustfony_dependency_injection::container_builder::CONTAINER_CLASS;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_object::{
     RESET_INTERFACE, SHUTDOWN_INTERFACE, call_method, is_uninitialized_lazy_object,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     Container, Error, ErrorKind, InvalidBehavior, ParameterBag, ResetMethod, ServiceFactory,
     ServiceObject, ServicesResetter,
 };
@@ -71,7 +71,10 @@ struct Project {
 }
 
 fn method(
-    f: impl Fn(&Container) -> symfony_dependency_injection::Result<Value> + Send + Sync + 'static,
+    f: impl Fn(&Container) -> php2rs_rustfony_dependency_injection::Result<Value>
+    + Send
+    + Sync
+    + 'static,
 ) -> ServiceFactory {
     Arc::new(f)
 }
@@ -722,7 +725,10 @@ fn shutdown_aware(calls: &Calls, result: Result<(), &'static str>) -> Value {
 }
 
 /// `$container->reset($shutdown)`.
-fn reset(container: &Container, shutdown: bool) -> symfony_dependency_injection::Result<()> {
+fn reset(
+    container: &Container,
+    shutdown: bool,
+) -> php2rs_rustfony_dependency_injection::Result<()> {
     if shutdown {
         container.shutdown()
     } else {
@@ -959,8 +965,8 @@ impl EnvProcessor for EnvStandIn {
         &self,
         _prefix: &str,
         name: &str,
-        _get_env: &dyn Fn(&str) -> symfony_dependency_injection::Result<Value>,
-    ) -> symfony_dependency_injection::Result<Value> {
+        _get_env: &dyn Fn(&str) -> php2rs_rustfony_dependency_injection::Result<Value>,
+    ) -> php2rs_rustfony_dependency_injection::Result<Value> {
         self.0
             .get(name)
             .map(|v| Value::from(v.as_str()))
@@ -1143,9 +1149,9 @@ fn testGetEnvDoesNotAutoCastNullWithDefaultEnvVarProcessor() {
 
 #[test]
 fn testGetEnvDoesNotAutoCastNullWithEnvVarProcessorsLocatorReturningDefaultEnvVarProcessor() {
-    use symfony_dependency_injection::container::EnvProcessorObject;
-    use symfony_dependency_injection::env_var_processor::EnvVarProcessor;
-    use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
+    use php2rs_rustfony_dependency_injection::container::EnvProcessorObject;
+    use php2rs_rustfony_dependency_injection::env_var_processor::EnvVarProcessor;
+    use php2rs_rustfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 
     let container = Container::new(None);
     container.set_parameter("env(FOO)", Value::Null).unwrap();
@@ -1176,8 +1182,8 @@ static LAZY_RESETTABLE_INSTANCES: AtomicI64 = AtomicI64::new(0);
 
 #[test]
 fn testResetDoesNotInitializeLazyServices() {
-    use symfony_dependency_injection::ContainerBuilder;
-    use symfony_dependency_injection::class_metadata::{
+    use php2rs_rustfony_dependency_injection::ContainerBuilder;
+    use php2rs_rustfony_dependency_injection::class_metadata::{
         ClassMetadata, ClassRegistry, MethodMetadata,
     };
 

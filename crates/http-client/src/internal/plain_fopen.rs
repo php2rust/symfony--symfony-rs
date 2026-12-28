@@ -1,7 +1,7 @@
 //! PHP's `http://` and `https://` stream wrapper as plain code opens it:
 //! `fopen($url, 'r')` with no context, then blocking reads. Registered
 //! with php-value's `fopen()` by [`register()`]; the stream is a
-//! php-value resource ([`php_value::stream::CustomStream`]).
+//! php-value resource ([`php2rs_compatibility_tools::value::stream::CustomStream`]).
 //!
 //! Written from PHP 8.4.27's answers (`tests/data/plain_fopen.json`,
 //! recorded by `scripts/record.sh http-client-plain-fopen` from
@@ -55,9 +55,9 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use php_value::dateparse::Unsupported;
-use php_value::stream::{self, CustomStream, Resource};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::dateparse::Unsupported;
+use php2rs_compatibility_tools::value::stream::{self, CustomStream, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::dechunker::Dechunker;
 use super::http_wrapper::{self, Failure, HttpContext, HttpStream, Notification, SslOptions};

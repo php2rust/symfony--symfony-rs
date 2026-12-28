@@ -15,15 +15,15 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_config::definition::{Configuration, ConfigurationInterface, Processor};
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::extension::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::extension::{
     AbstractExtension, ExtensionInterface, PrependExtensionInterface,
 };
-use symfony_dependency_injection::loader::from_config_error;
-use symfony_dependency_injection::parameter_bag::ParameterBag;
+use php2rs_rustfony_dependency_injection::loader::from_config_error;
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterBag;
+use serde_json::{Value as Json, json};
+use symfony_config::definition::{Configuration, ConfigurationInterface, Processor};
 
 use crate::abstract_extension_test::{TestSubject, import, scalar};
 use crate::loader_support;
@@ -233,7 +233,7 @@ fn abstract_extensions_as_in_php() {
         let class = scenario["class"].as_str().unwrap();
         let extension = subclass(&root, class);
         let mut record = serde_json::Map::new();
-        let result: symfony_dependency_injection::exception::Result<()> =
+        let result: php2rs_rustfony_dependency_injection::exception::Result<()> =
             match scenario["what"].as_str().unwrap() {
                 "configuration" => {
                     // new Configuration($extension, null, 'micro')

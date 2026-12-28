@@ -10,11 +10,11 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/RedisTagAwareAdapterTest.php Tests/Adapter/RedisAdapterTest.php Tests/Adapter/AbstractRedisAdapterTestCase.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Adapter/RedisTagAwarePruneTestTrait.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
+use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
+use php2rs_rustfony_cache::{TagAwareAdapterInterface, php_redis};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::redis_tag_aware_adapter::RedisTagAwareAdapter;
-use symfony_cache::redis_trait::{self, RedisConnection};
-use symfony_cache::{TagAwareAdapterInterface, php_redis};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::redis_adapter_test::{
@@ -387,9 +387,11 @@ fn testInvalidateTagsOnlyAccessesDeclaredKeys() {
     let zero = Value::from("0");
     let invalidate = include_str!("../src/redis_tag_aware_adapter/invalidate.lua");
     let next = include_str!("../src/redis_tag_aware_adapter/invalidate_next.lua");
-    let foo = Value::Array(php_value::PhpArray::list([Value::from("strict:foo")]));
+    let foo = Value::Array(php2rs_compatibility_tools::value::PhpArray::list([
+        Value::from("strict:foo"),
+    ]));
     assert_eq!((zero.clone(), foo), eval(invalidate, &[b"", b"1"]));
-    let none = Value::Array(php_value::PhpArray::new());
+    let none = Value::Array(php2rs_compatibility_tools::value::PhpArray::new());
     assert_eq!((zero, none), eval(next, &[b"strict:foo", b"0"]));
 
     pool.save(&item);

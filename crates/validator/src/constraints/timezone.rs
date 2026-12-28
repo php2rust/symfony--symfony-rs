@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/validator Constraints/Timezone.php Constraints/TimezoneValidator.php
 
-use php_date::DateTimeZone;
-use php_intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_intl::timezones::Timezones;
 
 use crate::constraint::{Constraint, ConstraintBase};

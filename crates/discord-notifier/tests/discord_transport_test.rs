@@ -1,8 +1,8 @@
 //! Upstream: symfony/discord-notifier Tests/DiscordTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_discord_notifier::DiscordTransport;
 use rstest::rstest;
-use symfony_discord_notifier::DiscordTransport;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::SharedMessage;

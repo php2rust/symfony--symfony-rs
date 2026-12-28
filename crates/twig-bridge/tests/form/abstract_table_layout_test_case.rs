@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractTableLayoutTestCase.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::form_builder_interface::BuilderChild;
 use symfony_form::form_error::FormError;
 use symfony_form::form_interface::Child;

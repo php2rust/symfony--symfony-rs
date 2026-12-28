@@ -1,10 +1,17 @@
 [package]
-name = "symfony-dotenv"
-version = "0.1.0"
+name = "php2rs-rustfony-dotenv"
+# This crate's own version, then the version of symfony/dotenv it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/dotenv component"
+description = "Unofficial Rust port of the symfony/dotenv component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "dotenv"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -19,15 +26,15 @@ path = "tests/main.rs"
 console = ["dep:symfony-console", "dep:serde_json"]
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 symfony-console = { workspace = true, optional = true }
 serde_json = { version = "1.0.154", optional = true }
 
 [dev-dependencies]
 rstest = "0.26.1"
 # The tests cover the commands too.
-symfony-dotenv = { path = ".", features = ["console"] }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = ".", features = ["console"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 
 [lints]

@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::exception::to_thrown;
 

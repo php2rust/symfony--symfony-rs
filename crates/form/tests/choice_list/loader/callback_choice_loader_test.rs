@@ -6,11 +6,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value};
-use symfony_form::Callable;
-use symfony_form::choice_list::loader::{CallbackChoiceLoader, ChoiceLoaderInterface};
-use symfony_form::choice_list::{ChoiceListInterface, LazyChoiceList};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::choice_list::loader::{CallbackChoiceLoader, ChoiceLoaderInterface};
+use php2rs_rustfony_form::choice_list::{ChoiceListInterface, LazyChoiceList};
+use php2rs_rustfony_form::exception::Error;
 
 use crate::common::{assert_same, object, property};
 

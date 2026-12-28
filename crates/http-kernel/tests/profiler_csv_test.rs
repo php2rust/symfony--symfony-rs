@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_http_kernel::profiler::{fputcsv, str_getcsv};
 use rstest::rstest;
-use symfony_http_kernel::profiler::{fputcsv, str_getcsv};
 
 fn fields(values: &[&str]) -> Vec<Option<Vec<u8>>> {
     values.iter().map(|v| Some(v.as_bytes().to_vec())).collect()

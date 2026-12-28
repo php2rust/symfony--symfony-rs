@@ -2,14 +2,16 @@
 //!
 //! Upstream: symfony/scheduler Tests/Trigger/PeriodicalTriggerTest.php
 
-use php_date::{DateTimeImmutable, RelativeInterval};
-use php_value::date_interval::DateInterval;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, RelativeInterval};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::{
+    DateInput, Frequency, PeriodicalTrigger, TriggerInterface,
+};
 use rstest::rstest;
 use symfony_clock::Clock;
 use symfony_clock::php::date_default_timezone_get;
 use symfony_clock::test::ClockSensitiveTrait;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::{DateInput, Frequency, PeriodicalTrigger, TriggerInterface};
 
 use crate::support::{date, date_in};
 

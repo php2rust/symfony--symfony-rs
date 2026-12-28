@@ -41,18 +41,18 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::compare::loose_equals;
-use php_value::html::html_entity_decode;
-use php_value::json::decode_assoc;
-use php_value::numeric::{float_to_string, string_to_int};
-use php_value::ops::to_int;
-use php_value::path::{basename, dirname};
-use php_value::url::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::html::html_entity_decode;
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::numeric::{float_to_string, string_to_int};
+use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::path::{basename, dirname};
+use php2rs_compatibility_tools::value::url::{
     QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode,
 };
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::accept_header::AcceptHeader;
 use crate::exception::{Class, Error, Result};
@@ -299,10 +299,13 @@ fn create_defaults() -> PhpArray {
         ("SCRIPT_NAME", Value::string("")),
         ("SCRIPT_FILENAME", Value::string("")),
         ("SERVER_PROTOCOL", Value::string("HTTP/1.1")),
-        ("REQUEST_TIME", Value::Int(php_value::clock::time())),
+        (
+            "REQUEST_TIME",
+            Value::Int(php2rs_compatibility_tools::value::clock::time()),
+        ),
         (
             "REQUEST_TIME_FLOAT",
-            Value::Float(php_value::clock::microtime()),
+            Value::Float(php2rs_compatibility_tools::value::clock::microtime()),
         ),
     ] {
         server.insert(key, value);
@@ -333,7 +336,7 @@ fn nullable_string_of(value: &Value) -> Result<Option<PhpString>> {
 }
 
 fn truthy(s: &[u8]) -> bool {
-    php_value::string::truthy(s)
+    php2rs_compatibility_tools::value::string::truthy(s)
 }
 
 fn strtolower(s: &[u8]) -> Vec<u8> {
@@ -410,7 +413,7 @@ fn substr(s: &[u8], start: i64, length: Option<i64>) -> &[u8] {
     reason = "mirrors the upstream PHP signature's bool parameters"
 )]
 fn validate_ip(value: &[u8], v4: bool, v6: bool) -> bool {
-    php_value::net::validate_ip(value, v4, v6)
+    php2rs_compatibility_tools::value::net::validate_ip(value, v4, v6)
 }
 
 fn check_ip(ip: &[u8], proxies: &[PhpString]) -> Result<bool> {
@@ -488,9 +491,12 @@ fn host_matches(regex: &Pcre, host: &[u8]) -> bool {
     regex.is_match(host).unwrap_or(false)
 }
 
-static LANGUAGE: LazyLock<std::result::Result<Pcre, php_pcre::PcreError>> = LazyLock::new(|| {
-    Pcre::new(b"/^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}))?(?:-(.+))?$/")
-});
+static LANGUAGE: LazyLock<std::result::Result<Pcre, php2rs_compatibility_tools::regex::PcreError>> =
+    LazyLock::new(|| {
+        Pcre::new(
+            b"/^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}))?(?:-(.+))?$/",
+        )
+    });
 
 /// `getLanguageComponents()`: language, script and region.
 /// `preg_match('#^/(?!/)[^\s\\\\?\#]*+$#D', $prefix)`, or an empty prefix.
@@ -1737,7 +1743,7 @@ impl Request {
                 }
             }
         };
-        let host = php_value::string::trim(host.as_bytes());
+        let host = php2rs_compatibility_tools::value::string::trim(host.as_bytes());
         // preg_replace('/:\d+$/', '', ...): trim() left no final newline
         let digits = host.iter().rev().take_while(|c| c.is_ascii_digit()).count();
         let host = if digits > 0 && host.len() > digits && host[host.len() - digits - 1] == b':' {
@@ -1880,7 +1886,7 @@ impl Request {
         let canonical = if let Some(mime) = mime_type.filter(|m| truthy(m))
             && let Some(pos) = mime.iter().position(|&c| c == b';')
         {
-            Some(php_value::string::trim(&mime[..pos]).to_vec())
+            Some(php2rs_compatibility_tools::value::string::trim(&mime[..pos]).to_vec())
         } else {
             None
         };
@@ -1934,7 +1940,7 @@ impl Request {
     pub fn get_structured_suffix_format(mime_type: Option<&[u8]>) -> Option<&'static str> {
         let mime_type = mime_type.filter(|m| truthy(m))?;
         let mime_type = match mime_type.iter().position(|&c| c == b';') {
-            Some(pos) => php_value::string::trim(&mime_type[..pos]),
+            Some(pos) => php2rs_compatibility_tools::value::string::trim(&mime_type[..pos]),
             None => mime_type,
         }
         .to_ascii_lowercase();
@@ -2691,7 +2697,9 @@ impl Request {
             PhpArray::new()
         };
         // a header that can't be parsed must not let another trusted header stand in for it
-        if parts.is_empty() && !php_value::string::trim(forwarded_header).is_empty() {
+        if parts.is_empty()
+            && !php2rs_compatibility_tools::value::string::trim(forwarded_header).is_empty()
+        {
             return Ok(None);
         }
         for sub_parts in parts.values() {
@@ -2755,7 +2763,10 @@ impl Request {
                 } else {
                     b""
                 };
-                client.push(Value::String(concat(&[prefix, php_value::string::trim(v)])));
+                client.push(Value::String(concat(&[
+                    prefix,
+                    php2rs_compatibility_tools::value::string::trim(v),
+                ])));
             }
         }
         let mut forwarded = if set & Self::HEADER_FORWARDED != 0 && self.headers.has("FORWARDED") {
@@ -2917,7 +2928,7 @@ fn port_type_error(value: &Value) -> Error {
 /// the intl extension is there (feature `intl`), else nothing.
 #[cfg(feature = "intl")]
 pub fn set_php_default_locale(locale: &PhpString) {
-    php_intl::Locale::set_default(&locale.to_string_lossy());
+    php2rs_compatibility_tools::intl::Locale::set_default(&locale.to_string_lossy());
 }
 
 /// `setPhpDefaultLocale($locale)` without the intl extension: nothing.

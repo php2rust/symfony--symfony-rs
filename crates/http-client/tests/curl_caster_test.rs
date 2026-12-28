@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_http_client::curl_handle::{CurlHandleObject, install_var_dumper_caster};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_http_client::curl_handle::{CurlHandleObject, install_var_dumper_caster};
 use symfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 #[test]

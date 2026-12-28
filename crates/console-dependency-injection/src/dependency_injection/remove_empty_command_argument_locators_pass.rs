@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/console DependencyInjection/RemoveEmptyCommandArgumentLocatorsPass.php
 
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, ErrorKind, Result};

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateIntervalToArrayTransformerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::DateIntervalToArrayTransformer;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::DateIntervalToArrayTransformer;
 
 use super::date_interval_test_case::{assert_date_interval_equals, interval, interval_value};
 use super::date_time_test_case::{TRANSFORMATION_FAILED, assert_failure};

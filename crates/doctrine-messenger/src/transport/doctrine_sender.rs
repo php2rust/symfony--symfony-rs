@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;
 use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp};
@@ -54,7 +54,7 @@ fn new_message(serializer: &dyn SerializerInterface, envelope: &Envelope) -> Res
     };
     let body = encoded_message
         .get(&Key::from("body"))
-        .and_then(|body| php_value::ops::to_string(body).ok())
+        .and_then(|body| php2rs_compatibility_tools::value::ops::to_string(body).ok())
         .unwrap_or_else(PhpString::default);
 
     Ok(NewMessage {

@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::bundle_support::service::{add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};

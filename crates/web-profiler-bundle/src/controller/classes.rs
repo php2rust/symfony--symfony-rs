@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};

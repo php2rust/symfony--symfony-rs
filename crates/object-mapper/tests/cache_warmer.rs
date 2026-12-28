@@ -5,18 +5,18 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{Key, Object, Value};
+use php2rs_compatibility_tools::value::{Key, Object, Value};
+use php2rs_rustfony_object_mapper::cache_warmer::ObjectMapperCacheWarmer;
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
+    Mapping, ObjectMapperMetadataFactoryInterface, PropertyReadability,
+    ReflectionObjectMapperMetadataFactory,
+};
+use php2rs_rustfony_object_mapper::php::Callback;
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use symfony_bundle_test::VarDir;
 use symfony_cache::null_adapter::NullAdapter;
 use symfony_cache::php_array_adapter::PhpArrayAdapter;
-use symfony_object_mapper::cache_warmer::ObjectMapperCacheWarmer;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
-    Mapping, ObjectMapperMetadataFactoryInterface, PropertyReadability,
-    ReflectionObjectMapperMetadataFactory,
-};
-use symfony_object_mapper::php::Callback;
 use symfony_property_access::PropertyAccessor;
 use symfony_property_access::property_accessor::{
     MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_PROPERTY_PATH,
@@ -51,7 +51,7 @@ fn warm_up(dir: &VarDir, warmer: &ObjectMapperCacheWarmer) {
 
 fn encode(class: &str) -> String {
     let class = fixture(class).replace('\\', "_");
-    let encoded = php_value::url::rawurlencode(class.as_bytes());
+    let encoded = php2rs_compatibility_tools::value::url::rawurlencode(class.as_bytes());
     String::from_utf8(encoded).unwrap()
 }
 
@@ -117,7 +117,8 @@ fn testWarmUpLeavesToThePropertyAccessorOnlyThePropertiesItDoesNotAccessAsPublic
     let metadata = item(&dir, &property_metadata_key("A", "B")).unwrap();
     let readability = |property: &str| {
         let value = at(&metadata, property, "readability");
-        PropertyReadability::from_value(php_value::ops::to_int(&value)).unwrap()
+        PropertyReadability::from_value(php2rs_compatibility_tools::value::ops::to_int(&value))
+            .unwrap()
     };
     assert_eq!(PropertyReadability::Initialized, readability("baz"));
     assert_eq!(Value::Bool(true), at(&metadata, "baz", "targetWritable"));
@@ -133,7 +134,7 @@ impl ObjectMapperMetadataFactoryInterface for ClosureTransformFactory {
         &self,
         object: &Object,
         property: Option<&str>,
-        context: &php_value::PhpArray,
+        context: &php2rs_compatibility_tools::value::PhpArray,
     ) -> Result<Vec<Mapping>> {
         let is_source = object.class() == fixture("CacheWarmer\\ClosureTransformSource");
         if is_source && property == Some("name") {

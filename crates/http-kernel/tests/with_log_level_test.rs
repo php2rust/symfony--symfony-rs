@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Attribute/WithLogLevelTest.php
 
+use php2rs_rustfony_http_kernel::attribute::WithLogLevel;
+use php2rs_rustfony_http_kernel::exception::{PhpClass, instance_of};
 use psr_log::LogLevel;
-use symfony_http_kernel::attribute::WithLogLevel;
-use symfony_http_kernel::exception::{PhpClass, instance_of};
 
 #[test]
 fn testWithValidLogLevel() {

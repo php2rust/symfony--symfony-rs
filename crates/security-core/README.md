@@ -8,16 +8,16 @@ endorsed by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_security_core::authentication::token::UsernamePasswordToken;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authorization::voter::RoleVoter;
-use symfony_security_core::authorization::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::token::UsernamePasswordToken;
+use php2rs_rustfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
+use php2rs_rustfony_security_core::authorization::voter::RoleVoter;
+use php2rs_rustfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
 };
-use symfony_security_core::user::InMemoryUser;
+use php2rs_rustfony_security_core::user::InMemoryUser;
 
-# fn main() -> Result<(), symfony_security_core::Error> {
+# fn main() -> Result<(), php2rs_rustfony_security_core::Error> {
 let user = InMemoryUser::new(Some("kevin"), Some("pass"), vec!["ROLE_USER".into()], true)?;
 let roles = vec!["ROLE_USER".to_owned()];
 let token = UsernamePasswordToken::new(user.into_ref(), "main", roles)?;

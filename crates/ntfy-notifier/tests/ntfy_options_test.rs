@@ -1,10 +1,10 @@
 //! Upstream: symfony/ntfy-notifier Tests/NtfyOptionsTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ntfy_notifier::NtfyOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_ntfy_notifier::NtfyOptions;
 
 fn action(action: &str, label: &str, url: &str) -> PhpArray {
     PhpArray::from_iter([

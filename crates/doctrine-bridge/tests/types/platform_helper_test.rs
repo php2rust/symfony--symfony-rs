@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Types/PlatformHelperTest.php
 
+use php2rs_rustfony_doctrine_bridge::types::platform_helper::has_native_guid_type;
 use php2rust_doctrine_dbal::platforms::{
     AbstractPlatform, MariaDBPlatform, MySQLPlatform, PostgreSQLPlatform, SQLServerPlatform,
     SQLitePlatform,
 };
 use rstest::rstest;
-use symfony_doctrine_bridge::types::platform_helper::has_native_guid_type;
 
 #[rstest]
 #[case::postgresql(&PostgreSQLPlatform::new(), true)]

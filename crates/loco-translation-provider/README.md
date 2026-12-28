@@ -3,7 +3,7 @@
 Port of
 [symfony/loco-translation-provider](https://github.com/symfony/loco-translation-provider)
 (pin in `parity/packages.tsv`): the [Loco](https://localise.biz)
-translation provider of `symfony-translation`.
+translation provider of `php2rs-rustfony-translation`.
 
 ```text
 loco://API_KEY@default

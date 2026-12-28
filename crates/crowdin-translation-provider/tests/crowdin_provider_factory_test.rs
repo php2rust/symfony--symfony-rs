@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_crowdin_translation_provider::CrowdinProviderFactory;
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_crowdin_translation_provider::CrowdinProviderFactory;
 use symfony_http_client::{MockHttpClient, ResponseFactory};
 use symfony_translation::dumper::XliffFileDumper;
 use symfony_translation::loader::ArrayLoader;

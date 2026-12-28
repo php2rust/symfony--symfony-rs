@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/DataCollector/FormDataExtractorInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::exception::Error;
 use crate::form_interface::FormRef;

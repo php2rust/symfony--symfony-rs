@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_persistence::php_reflection::ReflectionClass;
 use symfony_cache::adapter::SharedAdapter;

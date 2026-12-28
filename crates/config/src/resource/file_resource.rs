@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/config Resource/FileResource.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_finder::fs;
 
 use super::{

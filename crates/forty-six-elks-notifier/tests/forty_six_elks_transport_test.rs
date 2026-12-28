@@ -1,7 +1,7 @@
 //! Upstream: symfony/forty-six-elks-notifier Tests/FortySixElksTransportTest.php
 
+use php2rs_rustfony_forty_six_elks_notifier::FortySixElksTransport;
 use rstest::rstest;
-use symfony_forty_six_elks_notifier::FortySixElksTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};

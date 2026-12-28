@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use symfony_config::definition::ArrayNode;
-use symfony_config::definition::builder::{
+use php2rs_rustfony_config::definition::ArrayNode;
+use php2rs_rustfony_config::definition::builder::{
     Builtin, CustomDefinition, IntoName, NodeBuilder, NodeBuilderClass, NodeClass, NodeDefinition,
 };
-use symfony_config::{Error, Node};
+use php2rs_rustfony_config::{Error, Node};
 
 pub const BAR_NODE: &str = "Symfony\\Component\\Config\\Tests\\Fixtures\\BarNode";
 pub const BAR_NODE_DEFINITION: &str =

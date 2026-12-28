@@ -12,7 +12,7 @@
 
 use std::ops::{Deref, DerefMut};
 
-use php_value::{Key, PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
 
 use crate::exception::{Class, Error, Result};
 use crate::parameter_bag::ParameterBag;

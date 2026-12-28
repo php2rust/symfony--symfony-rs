@@ -4,21 +4,25 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_expression_language::application_constants;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::token_interface::token_value;
-use symfony_security_core::authentication::token::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::authentication::token::token_interface::token_value;
+use php2rs_rustfony_security_core::authentication::token::{
     RememberMeToken, TokenRef, UsernamePasswordToken,
 };
-use symfony_security_core::authentication::{AuthenticationTrustResolver, authentication_method};
-use symfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
-use symfony_security_core::authorization::authorization_checker::{
+use php2rs_rustfony_security_core::authentication::{
+    AuthenticationTrustResolver, authentication_method,
+};
+use php2rs_rustfony_security_core::authorization::access_decision_manager::AccessDecisionManager;
+use php2rs_rustfony_security_core::authorization::authorization_checker::{
     AuthorizationChecker, AuthorizationCheckerObject,
 };
-use symfony_security_core::authorization::expression_language::expression_language;
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use php2rs_rustfony_security_core::authorization::expression_language::expression_language;
+use php2rs_rustfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use rstest::rstest;
+use symfony_expression_language::application_constants;
 
 use crate::common::{proofs, roles, user};
 
@@ -41,7 +45,7 @@ impl Token {
     fn token(self) -> Option<TokenRef> {
         let roles = roles(&["ROLE_USER", "ROLE_ADMIN"]);
         let user = user("username", Some("password"), &["ROLE_USER", "ROLE_ADMIN"]);
-        let now = php_value::clock::time();
+        let now = php2rs_compatibility_tools::value::clock::time();
         let token = match self {
             Self::None => return None,
             Self::RememberMe | Self::StaleRememberMe => RememberMeToken::new(user, "firewall-name")

@@ -4,11 +4,13 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::serializer::normalizer::CollectionDenormalizer;
 use php2rust_doctrine_collections::object::{ARRAY_COLLECTION, ArrayCollectionObject};
 use rstest::rstest;
-use symfony_doctrine_bridge::serializer::normalizer::CollectionDenormalizer;
 use symfony_object_mapper::php::{Body, This, UserClass};
 use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor, ReflectionExtractor};
 use symfony_property_info::{PropertyInfoExtractor, PropertyTypeExtractor, TypeValue};
@@ -637,7 +639,7 @@ fn testDenormalizeEntityWithACollectionProperty() {
 
 /// `$owner->$method(...$arguments)`.
 fn call(owner: &Object, method: &str, arguments: &[Value]) -> Value {
-    php_value::reflection::engine::call(owner, method, arguments).unwrap()
+    php2rs_compatibility_tools::value::reflection::engine::call(owner, method, arguments).unwrap()
 }
 
 #[test]
@@ -647,8 +649,12 @@ fn testDeepPopulateReplacesTheElementsThroughTheAdderAndTheRemover() {
     let (foo, bar) = (item("foo"), item("bar"));
     call(&owner, "addItem", std::slice::from_ref(&foo));
     call(&owner, "addItem", std::slice::from_ref(&bar));
-    php_value::reflection::engine::write_property(&owner, "calls", Value::Array(PhpArray::new()))
-        .unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        &owner,
+        "calls",
+        Value::Array(PhpArray::new()),
+    )
+    .unwrap();
     let items = call(&owner, "getItems", &[]);
 
     let context = php_array![

@@ -61,7 +61,7 @@ impl TokenBucketLimiter {
         available_tokens: i64,
         now: f64,
         timer: f64,
-    ) -> Result<php_date::DateTimeImmutable, Error> {
+    ) -> Result<php2rs_compatibility_tools::date::DateTimeImmutable, Error> {
         if available_tokens >= self.max_burst {
             return Ok(Self::date(now));
         }
@@ -73,7 +73,7 @@ impl TokenBucketLimiter {
         Ok(Self::date((timer + php::float(missing)).ceil()))
     }
 
-    fn date(seconds: f64) -> php_date::DateTimeImmutable {
+    fn date(seconds: f64) -> php2rs_compatibility_tools::date::DateTimeImmutable {
         php::date_from_seconds(seconds)
     }
 }

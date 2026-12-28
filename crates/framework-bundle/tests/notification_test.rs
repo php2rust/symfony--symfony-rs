@@ -9,16 +9,16 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/NotificationTest.php
 #![allow(non_snake_case)]
 
-use php_value::{PhpArray, php_array};
-use serde_json::Value as Json;
-use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_framework_bundle::test::notification_assertions::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::test::notification_assertions::{
     assert_notification_is_not_queued, assert_notification_subject_contains,
     assert_notification_subject_not_contains, assert_notification_transport_is_equal,
     assert_notification_transport_is_not_equal,
 };
-use symfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
-use symfony_framework_bundle::test::web_test_case::SharedClient;
+use php2rs_rustfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
+use serde_json::Value as Json;
+use symfony_browser_kit::abstract_browser::RequestOptions;
 
 use super::functional_app::{Case, data, with_test_case};
 use super::functional_client::{client, follow_redirect, request};
@@ -95,7 +95,7 @@ fn testNotifierAssertion() {
             .map(|e| {
                 serde_json::json!({
                     "queued": e.is_queued(),
-                    "message_class": php_value::PhpObject::class(&**e.get_message()),
+                    "message_class": php2rs_compatibility_tools::value::PhpObject::class(&**e.get_message()),
                 })
             })
             .collect();
@@ -106,7 +106,7 @@ fn testNotifierAssertion() {
             .iter()
             .map(|m| {
                 serde_json::json!({
-                    "class": php_value::PhpObject::class(&**m),
+                    "class": php2rs_compatibility_tools::value::PhpObject::class(&**m),
                     "subject": m.subject(),
                     "transport": m.transport(),
                 })

@@ -21,8 +21,8 @@ use std::fmt;
 use std::ops::Deref;
 use std::sync::Arc;
 
-use php_value::numeric::string_to_int;
-use php_value::{Number, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::numeric::string_to_int;
+use php2rs_compatibility_tools::value::{Number, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_mime::MimeTypes;
 
 use crate::exception::{Class, Error, Result};

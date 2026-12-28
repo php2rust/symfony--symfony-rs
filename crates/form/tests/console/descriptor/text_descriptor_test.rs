@@ -8,10 +8,10 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use symfony_form::console::descriptor::TextDescriptor;
-use symfony_form::exception::Error;
-use symfony_form::form_type_interface::FormTypeInterface;
-use symfony_form::resolved_form_type::ResolvedFormType;
+use php2rs_rustfony_form::console::descriptor::TextDescriptor;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::resolved_form_type::ResolvedFormType;
 use symfony_options_resolver::OptionsResolver;
 
 use super::abstract_descriptor_test_case::{

@@ -5,10 +5,12 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Validator/Constraints/UniqueEntityTest.php
 
-use php_value::reflection::{ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::validator::constraints::UniqueEntity;
 use rstest::rstest;
-use symfony_doctrine_bridge::validator::constraints::UniqueEntity;
 use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::constraint::Constraint;
 use symfony_validator::mapping::MetadataInterface;

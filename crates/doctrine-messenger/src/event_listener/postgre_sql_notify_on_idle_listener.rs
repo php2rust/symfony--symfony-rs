@@ -7,9 +7,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::date_create::date_create;
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::date_create::date_create;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::types::Types;
 use php2rust_doctrine_dbal::{ArrayParameterType, ParameterTypes, WrapperParameterType};
 use psr_log::{ContextValue, LoggerInterface};
@@ -201,7 +201,8 @@ impl PostgreSqlNotifyOnIdleListener {
 
         let config = active_connection.get_configuration();
 
-        let mut timeout = get(&config, "get_notify_timeout").map_or(0.0, php_value::ops::to_float);
+        let mut timeout = get(&config, "get_notify_timeout")
+            .map_or(0.0, php2rs_compatibility_tools::value::ops::to_float);
         if timeout <= 0.0 {
             return Ok(());
         }
@@ -400,7 +401,8 @@ impl PostgreSqlNotifyOnIdleListener {
 }
 
 fn utc() -> TimeZone {
-    TimeZone::identifier("UTC").unwrap_or_else(php_value::datetime::date_default_timezone_get)
+    TimeZone::identifier("UTC")
+        .unwrap_or_else(php2rs_compatibility_tools::value::datetime::date_default_timezone_get)
 }
 
 impl Callable for PostgreSqlNotifyOnIdleListener {

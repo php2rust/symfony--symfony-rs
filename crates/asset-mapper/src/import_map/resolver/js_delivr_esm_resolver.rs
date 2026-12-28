@@ -11,9 +11,9 @@ use std::collections::HashSet;
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::{Groups, Pcre};
-use php_value::url::rawurldecode;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::{Groups, Pcre};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_filesystem::Path;
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
@@ -227,7 +227,7 @@ impl JsDelivrEsmResolver {
             }
 
             let source_file_path = [b"/".as_slice(), source_file_path].concat();
-            let directory = php_value::path::dirname(&source_file_path);
+            let directory = php2rs_compatibility_tools::value::path::dirname(&source_file_path);
             extra_files.push(Path::join(&[&directory, path])?);
         }
 
@@ -293,7 +293,9 @@ impl JsDelivrEsmResolver {
             let mut version_url = url(URL_PATTERN_VERSION, &[&package_name]);
             if let Some(constraint) = &options.version_constraint {
                 version_url.extend_from_slice(b"?specifier=");
-                version_url.extend_from_slice(&php_value::url::urlencode(constraint));
+                version_url.extend_from_slice(&php2rs_compatibility_tools::value::url::urlencode(
+                    constraint,
+                ));
             }
             let response = self.get(&version_url)?;
             required_packages.push(RequiredPackage {
@@ -593,7 +595,7 @@ fn resolve_relative_package_path(source_file_path: &[u8], path: &[u8]) -> Result
         .position(|c| matches!(c, b'?' | b'#'))
         .unwrap_or(path.len());
     let source_file_path = [b"/".as_slice(), source_file_path].concat();
-    let directory = php_value::path::dirname(&source_file_path);
+    let directory = php2rs_compatibility_tools::value::path::dirname(&source_file_path);
     // Path::join() gives a canonical path
     Ok(Path::join(&[&directory, &path[..end]])?)
 }

@@ -1,13 +1,13 @@
 //! Upstream: symfony/smsbox-notifier Tests/SmsboxOptionsTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_smsbox_notifier::SmsboxOptions;
+use php2rs_rustfony_smsbox_notifier::enums::{Charset, Day, Mode, Strategy, Udh};
 use rstest::rstest;
 use symfony_notifier::Result;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_smsbox_notifier::SmsboxOptions;
-use symfony_smsbox_notifier::enums::{Charset, Day, Mode, Strategy, Udh};
 
 const INVALID_ARGUMENT: &str = "Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException";
 

@@ -14,8 +14,8 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 
 use super::amqp_factory::{AmqpFactory, DefaultAmqpFactory};
@@ -358,12 +358,12 @@ impl Connection {
         let auto_setup = get(&connection_options, "auto_setup").is_none_or(Value::is_truthy);
         let mut connection_options = array_replace_recursive(&defaults, &[&connection_options]);
         let prefetch_count = get(&connection_options, "prefetch_count")
-            .map_or(0, php_value::ops::to_int)
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
             .max(0);
         if 0 < prefetch_count {
             // a consumer that never returns cannot be stopped, so an unlimited read timeout is not an option here
-            let read_timeout =
-                get(&connection_options, "read_timeout").map_or(0.0, php_value::ops::to_float);
+            let read_timeout = get(&connection_options, "read_timeout")
+                .map_or(0.0, php2rs_compatibility_tools::value::ops::to_float);
             connection_options.insert(
                 "read_timeout",
                 Value::Float(if read_timeout == 0.0 {
@@ -517,15 +517,16 @@ impl Connection {
         options: &PhpArray,
         amqp_factory: Option<Arc<dyn AmqpFactory>>,
     ) -> Result<Self> {
-        let params = if let Some(url) = php_value::url::parse_url(dsn.as_bytes()) {
-            url.to_array()
-        } else {
-            // this is a valid URI that parse_url cannot handle when you want to pass all parameters as options
-            if !["amqp://", "amqps://"].contains(&dsn) {
-                return Err(invalid_argument("The given AMQP DSN is invalid."));
-            }
-            PhpArray::new()
-        };
+        let params =
+            if let Some(url) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) {
+                url.to_array()
+            } else {
+                // this is a valid URI that parse_url cannot handle when you want to pass all parameters as options
+                if !["amqp://", "amqps://"].contains(&dsn) {
+                    return Err(invalid_argument("The given AMQP DSN is invalid."));
+                }
+                PhpArray::new()
+            };
 
         let use_amqps = dsn.starts_with("amqps://");
         let path_parts = trim_slashes(get(&params, "path"));
@@ -533,8 +534,9 @@ impl Connection {
             .get(1)
             .cloned()
             .unwrap_or_else(|| PhpString::from("messages"));
-        let parsed_query =
-            php_value::vars::parse_str(get(&params, "query").map_or_default(string_of).as_bytes());
+        let parsed_query = php2rs_compatibility_tools::value::vars::parse_str(
+            get(&params, "query").map_or_default(string_of).as_bytes(),
+        );
         let port = if use_amqps { 5671 } else { 5672 };
 
         let mut base = PhpArray::new();
@@ -553,9 +555,9 @@ impl Connection {
             path_parts.first().map_or_else(
                 || Value::from("/"),
                 |vhost| {
-                    Value::String(PhpString::from(php_value::url::rawurldecode(
-                        vhost.as_bytes(),
-                    )))
+                    Value::String(PhpString::from(
+                        php2rs_compatibility_tools::value::url::rawurldecode(vhost.as_bytes()),
+                    ))
                 },
             ),
         );
@@ -569,18 +571,22 @@ impl Connection {
         if let Some(user) = get(&params, "user") {
             amqp_options.insert(
                 "login",
-                Value::String(PhpString::from(php_value::url::rawurldecode(
-                    string_of(user).as_bytes(),
-                ))),
+                Value::String(PhpString::from(
+                    php2rs_compatibility_tools::value::url::rawurldecode(
+                        string_of(user).as_bytes(),
+                    ),
+                )),
             );
         }
 
         if let Some(pass) = get(&params, "pass") {
             amqp_options.insert(
                 "password",
-                Value::String(PhpString::from(php_value::url::rawurldecode(
-                    string_of(pass).as_bytes(),
-                ))),
+                Value::String(PhpString::from(
+                    php2rs_compatibility_tools::value::url::rawurldecode(
+                        string_of(pass).as_bytes(),
+                    ),
+                )),
             );
         }
 
@@ -845,7 +851,8 @@ impl Connection {
 
     /// `confirm_timeout`, when it is set.
     fn confirm_timeout(&self) -> Option<f64> {
-        given(&self.connection_options, "confirm_timeout").map(|t| php_value::ops::to_float(&t))
+        given(&self.connection_options, "confirm_timeout")
+            .map(|t| php2rs_compatibility_tools::value::ops::to_float(&t))
     }
 
     fn publish_message(
@@ -924,7 +931,7 @@ impl Connection {
         // keeps two significant digits, which bounds that number whatever the magnitude of the delay is.
         let granularity = self.delay_option("granularity").map_or_else(
             || 10_i64.pow(delay.checked_ilog10().unwrap_or_default().saturating_sub(1)),
-            |g| php_value::ops::to_int(&g),
+            |g| php2rs_compatibility_tools::value::ops::to_int(&g),
         );
         let delay = if 1 < granularity {
             delay
@@ -1510,8 +1517,9 @@ impl Connection {
             clippy::cast_precision_loss,
             reason = "PHP compares the int time with the int or float heartbeat sum as numbers"
         )]
-        let expired = time() as f64 > since as f64 + 2.0 * php_value::ops::to_float(&heartbeat);
-        php_value::ops::less(&Value::Int(0), &heartbeat) && expired
+        let expired = time() as f64
+            > since as f64 + 2.0 * php2rs_compatibility_tools::value::ops::to_float(&heartbeat);
+        php2rs_compatibility_tools::value::ops::less(&Value::Int(0), &heartbeat) && expired
     }
 
     /// Returns the channel messages are published on.
@@ -1602,7 +1610,8 @@ impl Connection {
         let amqp_queue = self.amqp_factory.create_queue(&self.channel()?)?;
         amqp_queue.set_name(queue_name);
         amqp_queue.set_flags(Some(
-            get(&queue_config, "flags").map_or(AMQP_DURABLE, php_value::ops::to_int),
+            get(&queue_config, "flags")
+                .map_or(AMQP_DURABLE, php2rs_compatibility_tools::value::ops::to_int),
         ));
 
         if let Some(arguments) = get(&queue_config, "arguments") {
@@ -1650,7 +1659,8 @@ impl Connection {
         ));
         if self.uses_named_exchange() {
             exchange.set_flags(Some(
-                get(&self.exchange_options, "flags").map_or(AMQP_DURABLE, php_value::ops::to_int),
+                get(&self.exchange_options, "flags")
+                    .map_or(AMQP_DURABLE, php2rs_compatibility_tools::value::ops::to_int),
             ));
 
             if let Some(arguments) = get(&self.exchange_options, "arguments") {
@@ -1894,7 +1904,10 @@ fn normalize_queue_arguments(arguments: &PhpArray) -> Result<PhpArray> {
             )));
         }
 
-        arguments.insert(key, Value::Int(php_value::ops::to_int(&value)));
+        arguments.insert(
+            key,
+            Value::Int(php2rs_compatibility_tools::value::ops::to_int(&value)),
+        );
     }
 
     Ok(arguments)

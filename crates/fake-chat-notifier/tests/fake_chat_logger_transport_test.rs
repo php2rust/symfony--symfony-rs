@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_fake_chat_notifier::FakeChatLoggerTransport;
 use psr_log::{LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
-use symfony_fake_chat_notifier::FakeChatLoggerTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};

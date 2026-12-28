@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::EventDispatcherInterface;
 use symfony_http_foundation::redirect_response::RedirectResponse;
@@ -71,7 +71,7 @@ fn security(e: Error) -> Throwable {
 
 /// `$token instanceof SwitchUserToken ? $token->getOriginalToken() : null`.
 fn get_original_token(token: &TokenRef) -> Option<TokenRef> {
-    (&**token as &dyn php_value::PhpObject)
+    (&**token as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<SwitchUserToken>()
         .map(|token| Arc::clone(token.get_original_token()))
 }
@@ -352,7 +352,8 @@ impl SwitchUserListener {
                 }
 
                 let query =
-                    php_value::url::http_build_query(r.query().all(), b"&").unwrap_or_default();
+                    php2rs_compatibility_tools::value::url::http_build_query(r.query().all(), b"&")
+                        .unwrap_or_default();
                 r.server_mut()
                     .set("QUERY_STRING", Value::String(PhpString::from(query)));
 

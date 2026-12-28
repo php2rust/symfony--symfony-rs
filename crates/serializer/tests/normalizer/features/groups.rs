@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/GroupsTestTrait.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::Component;
 
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::{denormalize, normalize, serializer};
@@ -256,8 +256,12 @@ pub fn test_normalize_nested_objects_with_default_groups_and_custom_groups(norma
         &declared::fixture("Attributes\\DefaultGroupsTalkDummy"),
         &[],
     );
-    php_value::reflection::engine::write_property(&conference, "talks", php_array![talk].into())
-        .unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        &conference,
+        "talks",
+        php_array![talk].into(),
+    )
+    .unwrap();
     let conference = Value::Object(conference);
 
     let data = normalize(

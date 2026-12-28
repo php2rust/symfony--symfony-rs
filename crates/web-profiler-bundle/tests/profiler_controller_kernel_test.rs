@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};

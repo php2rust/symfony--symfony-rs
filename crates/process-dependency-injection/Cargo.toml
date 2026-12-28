@@ -1,10 +1,16 @@
 [package]
-name = "symfony-process-dependency-injection"
+name = "php2rs-rustfony-process-dependency-injection"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/process's ProcessBundle (the handler of the messages that run a process, as a service)"
+description = "Port of symfony/process's ProcessBundle (the handler of the messages that run a process, as a service). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,13 +20,13 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-symfony-process = { package = "php2rs-rustfony-process", path = "../process" }
-symfony-config = { path = "../config" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-php-value = { workspace = true }
+symfony-process = { package = "php2rs-rustfony-process", version = "0.1.0", path = "../process" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [dev-dependencies]
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 
 [lints]
 workspace = true

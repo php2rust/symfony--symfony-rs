@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/console Tests/DependencyInjection/RemoveEmptyCommandArgumentLocatorsPassTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_console_dependency_injection::RemoveEmptyCommandArgumentLocatorsPass;
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::RemoveEmptyCommandArgumentLocatorsPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};

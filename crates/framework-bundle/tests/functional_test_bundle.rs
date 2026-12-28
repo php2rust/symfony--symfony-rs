@@ -12,8 +12,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::compiler::{CheckTypeDeclarationsPass, Pass, PassType};
@@ -103,8 +103,8 @@ impl StatefulEnvVarLoader {
 /// `new VaultEnvVarPrimer($value)`: the public `value`.
 pub fn vault_env_var_primer(arguments: &PhpArray) -> Value {
     let value = arguments
-        .get(&php_value::Key::Int(0))
-        .or_else(|| arguments.get(&php_value::Key::from("value")))
+        .get(&php2rs_compatibility_tools::value::Key::Int(0))
+        .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("value")))
         .cloned()
         .unwrap_or_default();
     ServiceObject::new(VAULT_ENV_VAR_PRIMER)
@@ -283,7 +283,10 @@ impl BundleSubclass for TestBundle {
 
         if !container.get_parameter_bag().is_frozen() {
             container.set_parameter("container.build_hash", "test_bundle")?;
-            container.set_parameter("container.build_time", php_value::clock::time())?;
+            container.set_parameter(
+                "container.build_time",
+                php2rs_compatibility_tools::value::clock::time(),
+            )?;
             container.set_parameter("container.build_id", "test_bundle")?;
         }
 

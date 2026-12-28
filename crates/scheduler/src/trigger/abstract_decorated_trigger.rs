@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use super::trigger_interface::Trigger;
 

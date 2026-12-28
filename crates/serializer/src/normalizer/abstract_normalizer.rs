@@ -14,8 +14,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Type};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Type,
+};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::{Class, Error};
@@ -134,7 +136,8 @@ pub fn has_enough_errors(context: &Context) -> bool {
     php::non_null(context, MAX_COLLECTED_DENORMALIZATION_ERRORS).is_some_and(|max| {
         let collected =
             count(NOT_NORMALIZABLE_VALUE_EXCEPTIONS) + count(EXTRA_ATTRIBUTES_EXCEPTIONS);
-        i64::try_from(collected).unwrap_or(i64::MAX) >= php_value::ops::to_int(max)
+        i64::try_from(collected).unwrap_or(i64::MAX)
+            >= php2rs_compatibility_tools::value::ops::to_int(max)
     })
 }
 
@@ -216,14 +219,14 @@ impl AbstractNormalizer {
         let object_id = Key::Int(object_id(object));
         let limit = self
             .option(context, CIRCULAR_REFERENCE_LIMIT)
-            .map_or(1, php_value::ops::to_int);
+            .map_or(1, php2rs_compatibility_tools::value::ops::to_int);
         let mut counters = match context.get_str(CIRCULAR_REFERENCE_LIMIT_COUNTERS) {
             Some(Value::Array(counters)) => counters.clone(),
             _ => PhpArray::new(),
         };
         let circular = match counters.get(&object_id) {
             Some(count) if !matches!(count, Value::Null) => {
-                let count = php_value::ops::to_int(count);
+                let count = php2rs_compatibility_tools::value::ops::to_int(count);
                 if count >= limit {
                     counters.remove(&object_id);
                     true
@@ -272,7 +275,7 @@ impl AbstractNormalizer {
                 "A circular reference has been detected when serializing the object of class \"{}\" (configured limit: {}).",
                 Value::Object(object.clone()).debug_type(),
                 self.option(context, CIRCULAR_REFERENCE_LIMIT)
-                    .map_or(1, php_value::ops::to_int)
+                    .map_or(1, php2rs_compatibility_tools::value::ops::to_int)
             ),
         ))
     }
@@ -828,7 +831,9 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
     let constructor =
         this.get_constructor(data, class, context, reflection_class, allowed_attributes)?;
     if let Some(constructor) = constructor {
-        if constructor.visibility != php_value::reflection::Visibility::Public {
+        if constructor.visibility
+            != php2rs_compatibility_tools::value::reflection::Visibility::Public
+        {
             return php::new_instance_without_constructor(class).map_err(Error::php);
         }
         let mut missing_constructor_arguments = Vec::new();

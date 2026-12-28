@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/form Tests/DataClassTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::data_class_type::DataClassType;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::form_type;
-use symfony_form::form_type_interface::FormTypeInterface;
-use symfony_form::forms;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::data_class_type::DataClassType;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::form_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::forms;
 use symfony_options_resolver::OptionsResolver;
 
 use crate::common::assert_same;

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Exception/PartialDenormalizationExceptionTest.php
 
-use php_value::Value;
-use symfony_serializer::Error;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_serializer::Error;
 
 /// The port keeps the errors as a list, which has no string keys.
 #[test]

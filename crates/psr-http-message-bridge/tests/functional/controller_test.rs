@@ -11,7 +11,12 @@
 use std::sync::Arc;
 
 use nyholm_psr7::Psr17Factory;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_psr_http_message_bridge::argument_value_resolver::psr_server_request_resolver::PsrServerRequestResolver;
+use php2rs_rustfony_psr_http_message_bridge::event_listener::psr_response_listener::PsrResponseListener;
+use php2rs_rustfony_psr_http_message_bridge::{
+    PsrHttpFactory, ResponseObject, ServerRequestObject,
+};
 use psr_http_factory::{ResponseFactoryInterface, StreamFactoryInterface};
 use psr_http_message::{
     MESSAGE_INTERFACE, MessageInterface, REQUEST_INTERFACE, ResponseInterface,
@@ -29,14 +34,11 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::{HttpKernel, Options};
 use symfony_http_kernel::http_kernel_browser::HttpKernelBrowser;
 use symfony_http_kernel::kernel::HttpKernelObject;
-use symfony_psr_http_message_bridge::argument_value_resolver::psr_server_request_resolver::PsrServerRequestResolver;
-use symfony_psr_http_message_bridge::event_listener::psr_response_listener::PsrResponseListener;
-use symfony_psr_http_message_bridge::{PsrHttpFactory, ResponseObject, ServerRequestObject};
 
 const CONTROLLER: &str =
     "Symfony\\Bridge\\PsrHttpMessage\\Tests\\Fixtures\\App\\Controller\\PsrRequestController";
 
-fn thrown(e: php_value::Thrown) -> Throwable {
+fn thrown(e: php2rs_compatibility_tools::value::Thrown) -> Throwable {
     Arc::new(PhpException::new(PhpClass::Exception, e.message))
 }
 

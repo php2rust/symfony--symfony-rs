@@ -15,8 +15,12 @@ use crate::exception::{PhpClass, PhpException, Throwable};
 ///
 /// The `\RuntimeException` when the file could not be written.
 pub fn write_cache_file(file: &[u8], content: &[u8]) -> Result<(), Throwable> {
-    let dir = php_value::path::dirname(file);
-    if let Some(tmp_file) = fsphp::tempnam(&dir, php_value::path::basename(file)).value
+    let dir = php2rs_compatibility_tools::value::path::dirname(file);
+    if let Some(tmp_file) = fsphp::tempnam(
+        &dir,
+        php2rs_compatibility_tools::value::path::basename(file),
+    )
+    .value
         && fsphp::file_put_contents(&tmp_file, content).value.is_some()
         && fsphp::rename(&tmp_file, file).value
     {

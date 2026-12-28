@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/IntegerToLocalizedStringTransformer.php
 
-use php_intl_format::NumberFormatter;
-use php_value::Value;
-use php_value::numeric::{Number, float_to_string};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::{Number, float_to_string};
 
 use super::number_to_localized_string_transformer::{NumberToLocalizedStringTransformer, symbol};
 use crate::data_transformer_interface::DataTransformerInterface;

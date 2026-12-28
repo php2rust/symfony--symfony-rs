@@ -6,42 +6,44 @@
 
 use std::sync::Arc;
 
-use php_value::object::ArrayIterator;
-use php_value::reflection::engine;
-use php_value::{PhpArray, Value};
-use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint::{Constraint, ConstraintBase};
-use symfony_validator::constraint_validator::ConstraintValidatorInterface;
-use symfony_validator::constraint_validator_factory::{
+use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintBase};
+use php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface;
+use php2rs_rustfony_validator::constraint_validator_factory::{
     ConstraintValidatorFactory, ConstraintValidatorRef,
 };
-use symfony_validator::constraint_violation::ConstraintViolation;
-use symfony_validator::constraint_violation_list::ConstraintViolationList;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::arguments::{self, Signature};
-use symfony_validator::constraints::comparisons::{GreaterThan, NotEqualTo};
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::compound::Compound;
-use symfony_validator::constraints::group_sequence::GroupSequence;
-use symfony_validator::constraints::not_blank::NotBlank;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::constraints::sequentially::{Sequentially, SequentiallyValidator};
-use symfony_validator::constraints::type_constraint::Type;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::context::execution_context_factory::ExecutionContextFactory;
-use symfony_validator::exception::Class;
-use symfony_validator::groups::{Group, Groups};
-use symfony_validator::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
-use symfony_validator::mapping::serialization::{serialize_constraint, unserialize_constraint};
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validation::create_validator_builder;
-use symfony_validator::validator::recursive_validator::RecursiveValidator;
-use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
-use symfony_validator::{ConstraintRef, Error};
+use php2rs_rustfony_validator::constraint_violation::ConstraintViolation;
+use php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::arguments::{self, Signature};
+use php2rs_rustfony_validator::constraints::comparisons::{GreaterThan, NotEqualTo};
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::compound::Compound;
+use php2rs_rustfony_validator::constraints::group_sequence::GroupSequence;
+use php2rs_rustfony_validator::constraints::not_blank::NotBlank;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::constraints::sequentially::{Sequentially, SequentiallyValidator};
+use php2rs_rustfony_validator::constraints::type_constraint::Type;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::context::execution_context_factory::ExecutionContextFactory;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::groups::{Group, Groups};
+use php2rs_rustfony_validator::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
+use php2rs_rustfony_validator::mapping::serialization::{
+    serialize_constraint, unserialize_constraint,
+};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validation::create_validator_builder;
+use php2rs_rustfony_validator::validator::recursive_validator::RecursiveValidator;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_rustfony_validator::violation::constraint_violation_builder::TranslationDomain;
+use php2rs_rustfony_validator::{ConstraintRef, Error};
+use symfony_translation_contracts::translator_trait::TranslatorTrait;
 
 use crate::class_def::{ClassDef, declare_fixtures};
 use crate::common::CONSTRAINTS_TESTS;
@@ -171,9 +173,9 @@ fn testNestedConstraintsAreNotExecutedWhenGroupDoesNotMatch() -> Result<(), Erro
 
     let violations = validator.validate(
         &Value::Int(50),
-        Some(symfony_validator::validator::Constraints::One(Arc::new(
-            sequentially(&constraints, groups(&["adult", "senior"])),
-        ))),
+        Some(php2rs_rustfony_validator::validator::Constraints::One(
+            Arc::new(sequentially(&constraints, groups(&["adult", "senior"]))),
+        )),
         Some(Groups::from("adult")),
     )?;
 
@@ -218,7 +220,7 @@ impl ContextualValid {
     }
 }
 
-symfony_validator::constraint!(ContextualValid {});
+php2rs_rustfony_validator::constraint!(ContextualValid {});
 
 /// `ContextualValidValidator`.
 struct ContextualValidValidator;

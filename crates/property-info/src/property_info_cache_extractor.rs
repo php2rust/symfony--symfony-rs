@@ -20,9 +20,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::serialize::serialize;
-use php_value::url::rawurlencode;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 pub use symfony_type_info::TypeValue;
 use symfony_type_info::{Exception, Type};

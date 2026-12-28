@@ -19,16 +19,16 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::vectors::{Outcome, decode, outcome};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_bundle::dependency_injection::security::user_provider::InMemoryFactory;
+use php2rs_rustfony_security_bundle::dependency_injection::{MainConfiguration, SecurityExtension};
 use serde_json::{Value as Json, json};
 use symfony_config::Processor;
 use symfony_config::definition::dumper::yaml_reference_dumper::YamlReferenceDumper;
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, ParameterBag};
-use symfony_security_bundle::dependency_injection::security::user_provider::InMemoryFactory;
-use symfony_security_bundle::dependency_injection::{MainConfiguration, SecurityExtension};
 
 use crate::dump::{deprecation, difference, dump_definition, key, value};
 

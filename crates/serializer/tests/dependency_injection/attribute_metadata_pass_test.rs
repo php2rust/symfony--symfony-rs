@@ -8,8 +8,14 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility as PropertyVisibility};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, Visibility as PropertyVisibility,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::dependency_injection::AttributeMetadataPass;
+use php2rs_rustfony_serializer::mapping::ClassMetadata as SerializerClassMetadata;
+use php2rs_rustfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
+use php2rs_rustfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
@@ -19,10 +25,6 @@ use symfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface, ResolveInstanceofConditionalsPass,
 };
 use symfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
-use symfony_serializer::dependency_injection::AttributeMetadataPass;
-use symfony_serializer::mapping::ClassMetadata as SerializerClassMetadata;
-use symfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface};
-use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 
 const NAMESPACE: &str = "Symfony\\Component\\Serializer\\Tests\\DependencyInjection\\";
 const GROUPS: &str = "Symfony\\Component\\Serializer\\Attribute\\Groups";
@@ -42,8 +44,11 @@ fn file_of(relative: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../upstream/symfony/serializer/Tests")
         .join(relative);
-    let path = php_value::path::from_path(&path);
-    String::from_utf8_lossy(&php_value::path::realpath(&path).unwrap_or(path)).into_owned()
+    let path = php2rs_compatibility_tools::value::path::from_path(&path);
+    String::from_utf8_lossy(
+        &php2rs_compatibility_tools::value::path::realpath(&path).unwrap_or(path),
+    )
+    .into_owned()
 }
 
 fn groups() -> AttributeMetadata {

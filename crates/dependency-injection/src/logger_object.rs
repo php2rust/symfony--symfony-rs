@@ -11,9 +11,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
 
 /// `Psr\Log\LoggerInterface`.

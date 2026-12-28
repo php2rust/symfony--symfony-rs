@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/mailer EventListener/EnvelopeListener.php
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventSubscriber, Subscription, Throwable, UndefinedMethod,
 };

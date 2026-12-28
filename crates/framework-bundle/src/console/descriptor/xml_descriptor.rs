@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/framework-bundle Console/Descriptor/XmlDescriptor.php
 
-use php_value::array::Key;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::descriptor::xml_writer::{Document, Element};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::{

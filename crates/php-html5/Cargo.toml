@@ -1,10 +1,16 @@
 [package]
-name = "symfony-php-html5"
+name = "php2rs-dom-html5"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "The parse tree of PHP 8.4's Dom\\HTMLDocument (HTML5 tree construction), for the Symfony ports"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "php-html5"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
 # The HTML5 tree construction of Dom\HTMLDocument (PLAN.md stack row

@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::message::{
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::message::{
     DefaultStampsProviderInterface, register_default_stamps_provider,
 };
-use symfony_messenger::middleware::{AddDefaultStampsMiddleware, MiddlewareInterface};
-use symfony_messenger::stamp::{DelayStamp, Stamp};
+use php2rs_rustfony_messenger::middleware::{AddDefaultStampsMiddleware, MiddlewareInterface};
+use php2rs_rustfony_messenger::stamp::{DelayStamp, Stamp};
 
 use crate::support::{DUMMY_MESSAGE_INTERFACE, get_stack_mock};
 
@@ -51,7 +51,7 @@ impl DefaultStampsProviderInterface for DefaultStampsProviderDummyMessage {
     }
 }
 
-fn message() -> php_value::Object {
+fn message() -> php2rs_compatibility_tools::value::Object {
     register_default_stamps_provider::<DefaultStampsProviderDummyMessage>();
     Arc::new(DefaultStampsProviderDummyMessage {
         message: String::new(),

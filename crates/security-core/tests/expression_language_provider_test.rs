@@ -4,23 +4,25 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::authentication::token::token_interface::token_value;
+use php2rs_rustfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use php2rs_rustfony_security_core::authorization::access_decision::AccessDecision;
+use php2rs_rustfony_security_core::authorization::authorization_checker::{
+    AuthorizationCheckerInterface, AuthorizationCheckerObject,
+};
+use php2rs_rustfony_security_core::authorization::expression_language::ExpressionLanguageProvider;
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::user::UserRef;
+use php2rs_rustfony_security_core::user::user_interface::user_of;
 use rstest::rstest;
 use symfony_expression_language::ExpressionLanguage;
 use symfony_expression_language::syntax_error::Error as ExpressionError;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::token_interface::token_value;
-use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
-use symfony_security_core::authorization::access_decision::AccessDecision;
-use symfony_security_core::authorization::authorization_checker::{
-    AuthorizationCheckerInterface, AuthorizationCheckerObject,
-};
-use symfony_security_core::authorization::expression_language::ExpressionLanguageProvider;
-use symfony_security_core::exception::Error;
-use symfony_security_core::user::UserRef;
-use symfony_security_core::user::user_interface::user_of;
 
 use crate::common::{same, user};
 

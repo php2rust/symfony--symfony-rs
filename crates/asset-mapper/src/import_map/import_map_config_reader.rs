@@ -16,7 +16,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_filesystem::{Filesystem, Path};
 use symfony_finder::fs;
 use symfony_var_exporter::VarExporter;
@@ -115,7 +115,7 @@ impl ImportMapConfigReader {
     }
 
     fn get_root_directory(&self) -> Vec<u8> {
-        php_value::path::dirname(&self.import_map_config_path)
+        php2rs_compatibility_tools::value::path::dirname(&self.import_map_config_path)
     }
 
     /// `include $configPath`, or `[]` when there is no file.
@@ -291,12 +291,17 @@ impl ImportMapConfig for ImportMapConfigReader {
             let mut config = PhpArray::new();
             if entry.is_remote_package() {
                 let version = entry.version.clone().unwrap_or_default();
-                config.insert("version", Value::from(php_value::PhpString::from(version)));
+                config.insert(
+                    "version",
+                    Value::from(php2rs_compatibility_tools::value::PhpString::from(version)),
+                );
                 let specifier = entry.package_module_specifier.clone().unwrap_or_default();
                 if specifier != entry.import_name {
                     config.insert(
                         "package_specifier",
-                        Value::from(php_value::PhpString::from(specifier)),
+                        Value::from(php2rs_compatibility_tools::value::PhpString::from(
+                            specifier,
+                        )),
                     );
                 }
                 if !entry.use_esm {
@@ -305,7 +310,9 @@ impl ImportMapConfig for ImportMapConfigReader {
             } else {
                 config.insert(
                     "path",
-                    Value::from(php_value::PhpString::from(entry.path.clone())),
+                    Value::from(php2rs_compatibility_tools::value::PhpString::from(
+                        entry.path.clone(),
+                    )),
                 );
             }
             if entry.r#type != ImportMapType::Js {

@@ -2,7 +2,7 @@
 
 Port of [symfony/mattermost-notifier](https://github.com/symfony/mattermost-notifier)
 (pin in `parity/packages.tsv`): the [Mattermost](https://api.mattermost.com)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 mattermost://ACCESS_TOKEN@HOST/PATH?channel=CHANNEL

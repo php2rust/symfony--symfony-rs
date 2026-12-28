@@ -46,8 +46,8 @@ use std::time::Duration;
 
 use flate2::Compression;
 use flate2::write::{GzEncoder, ZlibEncoder};
-use php_value::vars::{Duplicate, register};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::vars::{Duplicate, register};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// A router script: answers one request.
 pub type Router = fn(&Request, &mut Output) -> io::Result<()>;
@@ -247,7 +247,7 @@ impl Request {
             .iter()
             .position(|b| *b == b'?')
             .map_or(&[][..], |q| &request.target[q + 1..]);
-        request.get = php_value::vars::parse_str(query);
+        request.get = php2rs_compatibility_tools::value::vars::parse_str(query);
         request.post = request.post_vars();
         Ok(Some(request))
     }
@@ -291,7 +291,7 @@ impl Request {
     fn basic_auth(&self) -> Option<(Vec<u8>, Vec<u8>)> {
         let value = self.header("authorization")?;
         let encoded = value.strip_prefix(b"Basic ")?;
-        let decoded = php_value::base64::decode(encoded);
+        let decoded = php2rs_compatibility_tools::value::base64::decode(encoded);
         let colon = decoded.iter().position(|b| *b == b':')?;
         Some((decoded[..colon].to_vec(), decoded[colon + 1..].to_vec()))
     }
@@ -306,7 +306,7 @@ impl Request {
         };
         let lower = content_type.to_ascii_lowercase();
         if lower.starts_with(b"application/x-www-form-urlencoded") {
-            return php_value::vars::parse_str(&self.body);
+            return php2rs_compatibility_tools::value::vars::parse_str(&self.body);
         }
         if lower.starts_with(b"multipart/form-data") {
             let parsed = symfony_http_foundation::multipart::parse(&content_type, &self.body);
@@ -613,7 +613,7 @@ impl<'a> Output<'a> {
         head.extend_from_slice(
             format!(
                 "Date: {} GMT\r\nConnection: close\r\nX-Powered-By: PHP/8.4.27\r\n",
-                php_value::datetime::gmdate("D, d M Y H:i:s", now)
+                php2rs_compatibility_tools::value::datetime::gmdate("D, d M Y H:i:s", now)
             )
             .as_bytes(),
         );

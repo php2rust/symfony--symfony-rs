@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
 

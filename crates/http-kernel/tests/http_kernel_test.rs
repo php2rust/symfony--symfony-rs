@@ -17,8 +17,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::event::{
+    ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, RequestEvent,
+    ResponseEvent, TerminateEvent, ViewEvent,
+};
+use php2rs_rustfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of, same,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options, TerminableInterface,
+    same_kernel,
+};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, EventObject, Listener};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
@@ -26,21 +41,6 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
-use symfony_http_kernel::controller::{
-    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-    Parameter, ResponseHandle,
-};
-use symfony_http_kernel::event::{
-    ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, RequestEvent,
-    ResponseEvent, TerminateEvent, ViewEvent,
-};
-use symfony_http_kernel::exception::{
-    HttpArgs, HttpException, PhpClass, PhpException, Throwable, class_of, message_of, same,
-};
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options, TerminableInterface,
-    same_kernel,
-};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -1022,7 +1022,7 @@ fn testResponseEventCanAccessControllerAttributes() {
     kernel.handle(&new_request(), MAIN_REQUEST, false).unwrap();
 
     let captured = captured_attributes.lock().unwrap().clone().unwrap();
-    assert!(php_value::vectors::phpunit_equals(
+    assert!(php2rs_compatibility_tools::value::vectors::phpunit_equals(
         &Value::Array(PhpArray::list([bar("test")])),
         &Value::Array(captured)
     ));

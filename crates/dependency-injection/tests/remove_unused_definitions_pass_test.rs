@@ -6,12 +6,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, RemoveUnusedDefinitionsPass, ResolveParameterPlaceHoldersPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, DefinitionError, Reference};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, DefinitionError, Reference,
+};
 
 fn process(container: &mut ContainerBuilder) {
     RemoveUnusedDefinitionsPass::new()

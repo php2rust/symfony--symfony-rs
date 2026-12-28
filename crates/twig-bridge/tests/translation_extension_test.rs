@@ -17,8 +17,8 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StringableObject;
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_translation::identity_translator::IdentityTranslator;
 use symfony_translation::pseudo_localization_translator::{Options, PseudoLocalizationTranslator};

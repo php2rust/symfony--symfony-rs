@@ -4,8 +4,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckReferenceValidityPassTest.php
 
-use symfony_dependency_injection::compiler::{CheckReferenceValidityPass, CompilerPassInterface};
-use symfony_dependency_injection::{ContainerBuilder, Reference, Result};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CheckReferenceValidityPass, CompilerPassInterface,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference, Result};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     CheckReferenceValidityPass::new().process(container)

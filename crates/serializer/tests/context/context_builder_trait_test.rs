@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/ContextBuilderTraitTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
 
 /// The anonymous classes of the test: `ContextBuilderTrait` and nothing
 /// else, or a `withFoo()` wither.

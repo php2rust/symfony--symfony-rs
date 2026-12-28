@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/remote-event Event/Sms/SmsEvent.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::remote_event::RemoteEvent;
 

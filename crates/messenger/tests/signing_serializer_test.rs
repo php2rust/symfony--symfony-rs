@@ -9,18 +9,22 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Once};
 
-use php_value::constants::Registry;
-use php_value::reflection::ClassInfo;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
-use symfony_messenger::stamp::{BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp, Stamp};
-use symfony_messenger::transport::serialization::classes::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, base64,
+};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
+use php2rs_rustfony_messenger::stamp::{
+    BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp, Stamp,
+};
+use php2rs_rustfony_messenger::transport::serialization::classes::{
     self, declared, spl_autoload_register, spl_autoload_unregister,
 };
-use symfony_messenger::transport::serialization::php_serializer::addslashes;
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::php_serializer::addslashes;
+use php2rs_rustfony_messenger::transport::serialization::{
     MessageTypeAwareSerializerInterface, PhpSerializer, SerializerInterface, SigningSerializer,
 };
 
@@ -916,24 +920,26 @@ mod with_symfony_serializer {
     use std::sync::{Arc, LazyLock, Mutex};
 
     use hmac::{Hmac, KeyInit, Mac};
-    use php_value::serialize::serialize;
-    use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
-    use rstest::rstest;
-    use symfony_messenger::Envelope;
-    use symfony_messenger::exception::{
+    use php2rs_compatibility_tools::value::serialize::serialize;
+    use php2rs_compatibility_tools::value::{
+        Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+    };
+    use php2rs_rustfony_messenger::Envelope;
+    use php2rs_rustfony_messenger::exception::{
         ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface as _,
     };
-    use symfony_messenger::stamp::{
+    use php2rs_rustfony_messenger::stamp::{
         BusNameStamp, DelayStamp, ReceivedStamp, RedeliveryStamp, RedispatchStamp,
         SentToFailureTransportStamp, Stamp, TrustStamp,
     };
-    use symfony_messenger::transport::serialization::classes::{
+    use php2rs_rustfony_messenger::transport::serialization::classes::{
         spl_autoload_register, spl_autoload_unregister,
     };
-    use symfony_messenger::transport::serialization::{
+    use php2rs_rustfony_messenger::transport::serialization::{
         MessageTypeAwareSerializerInterface, PhpSerializer, Serializer, SerializerInterface,
         SigningKeys, SigningSerializer,
     };
+    use rstest::rstest;
 
     use super::{
         Inner, accepting_unverified, assert_invalid_signature, headers, load, sign_all, throwing,

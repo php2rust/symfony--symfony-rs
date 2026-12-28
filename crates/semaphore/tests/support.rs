@@ -5,10 +5,10 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::clock::{self, MockClock};
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_rustfony_semaphore::exception::Result;
+use php2rs_rustfony_semaphore::{Exception, Key, PersistingStoreInterface, Store};
 use rstest::fixture;
-use symfony_semaphore::exception::Result;
-use symfony_semaphore::{Exception, Key, PersistingStoreInterface, Store};
 
 /// `#[Group('time-sensitive')]`: phpunit-bridge mocks the clock for the
 /// test, starting from the real time; `sleep()` moves it.

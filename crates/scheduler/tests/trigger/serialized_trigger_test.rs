@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/scheduler Tests/Trigger/SerializedTriggerTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::{SerializedTrigger, TriggerInterface};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::{SerializedTrigger, TriggerInterface};
 
 #[test]
 fn testToString() {

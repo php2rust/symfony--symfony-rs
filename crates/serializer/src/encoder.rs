@@ -15,8 +15,10 @@ pub mod yaml_encoder;
 use std::collections::HashMap;
 use std::sync::{PoisonError, RwLock};
 
-use php_value::json::{self, EncodeFailure, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::json::{
+    self, EncodeFailure, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 #[cfg(not(feature = "jsonlint"))]
 use crate::exception::Class;
@@ -270,7 +272,7 @@ fn context_option<'a>(context: &'a Context, default: &'a Context, key: &str) -> 
 
 /// `$value` as an int option (PHP passes it to an `int` parameter).
 fn int_option(value: Option<&Value>) -> i64 {
-    value.map_or(0, php_value::ops::to_int)
+    value.map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 /// `new \JsonException($error->message(), $error->code())`.

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/RegisterCsrfFeaturesPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::RegisterCsrfFeaturesPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Parameter, Reference};
-use symfony_security_bundle::dependency_injection::compiler::RegisterCsrfFeaturesPass;
 
 /// The services with a button, and the argument of its attributes.
 const BUTTONS: [(&str, i64); 3] = [

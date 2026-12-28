@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/Types/AbstractUidTypeDatabaseValueTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_doctrine_bridge::types::abstract_uid_type::UidClass;
+use php2rs_rustfony_doctrine_bridge::types::ulid_type::ulid_type;
+use php2rs_rustfony_doctrine_bridge::types::uuid_type::uuid_type;
+use php2rs_rustfony_doctrine_bridge::types::{AbstractUidType, UidDbalType};
 use php2rust_doctrine_dbal::platforms::{
     AbstractPlatform, MariaDBPlatform, MySQLPlatform, PostgreSQLPlatform, SQLitePlatform,
 };
 use php2rust_doctrine_dbal::types::{ConversionError, Type};
 use rstest::rstest;
-use symfony_doctrine_bridge::types::abstract_uid_type::UidClass;
-use symfony_doctrine_bridge::types::ulid_type::ulid_type;
-use symfony_doctrine_bridge::types::uuid_type::uuid_type;
-use symfony_doctrine_bridge::types::{AbstractUidType, UidDbalType};
 use symfony_uid::uuid::{Static, UuidClass};
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{AbstractUid, Ulid, Uuid};

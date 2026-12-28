@@ -9,9 +9,9 @@
 //!
 //! Upstream: symfony/validator Constraints/Audio.php Constraints/AudioValidator.php
 
-use php_value::json::decode_assoc;
-use php_value::numeric::{Number, float_cast, int_cast, is_numeric};
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::numeric::{Number, float_cast, int_cast, is_numeric};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_stopwatch::php::round;
 
 use super::image::{as_f64, definition, number, number_value};

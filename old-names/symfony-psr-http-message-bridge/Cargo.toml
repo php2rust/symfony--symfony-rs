@@ -1,0 +1,16 @@
+[package]
+name = "symfony-psr-http-message-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-psr-http-message-bridge; use that crate instead"
+
+[features]
+http-kernel = ["php2rs-rustfony-psr-http-message-bridge/http-kernel"]
+
+[dependencies]
+php2rs-rustfony-psr-http-message-bridge = { path = "../../crates/psr-http-message-bridge" }
+
+[lints]
+workspace = true

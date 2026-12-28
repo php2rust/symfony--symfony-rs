@@ -7,7 +7,13 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_property_access::bundle::PropertyAccessBundle;
+use php2rs_rustfony_property_access::dependency_injection::{CLASS, register_classes};
+use php2rs_rustfony_property_access::property_accessor::{
+    DISALLOW_MAGIC_METHODS, DO_NOT_THROW, MAGIC_CALL, MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_INDEX,
+    THROW_ON_INVALID_PROPERTY_PATH,
+};
 use symfony_bundle_test::{Passes, container, container_from, registry};
 use symfony_cache::ArrayAdapter;
 use symfony_dependency_injection::compiler::{
@@ -17,12 +23,6 @@ use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_dependency_injection::loader::lock;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_property_access::bundle::PropertyAccessBundle;
-use symfony_property_access::dependency_injection::{CLASS, register_classes};
-use symfony_property_access::property_accessor::{
-    DISALLOW_MAGIC_METHODS, DO_NOT_THROW, MAGIC_CALL, MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_INDEX,
-    THROW_ON_INVALID_PROPERTY_PATH,
-};
 
 /// `$this->createContainerFromFile($file, $debug)`.
 fn create_container(config: Option<PhpArray>, debug: bool) -> ContainerBuilder {

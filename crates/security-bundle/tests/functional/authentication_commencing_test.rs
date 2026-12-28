@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AuthenticationCommencingTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::form_login_test::{assert_redirect, scenario};
 use super::scenario::Step;

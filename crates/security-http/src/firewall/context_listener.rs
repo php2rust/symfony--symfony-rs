@@ -17,8 +17,8 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::serialize::{Classes, serialize};
-use php_value::{Key, PhpObject, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
+use php2rs_compatibility_tools::value::{Key, PhpObject, Value};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
 use symfony_http_foundation::request::Request;

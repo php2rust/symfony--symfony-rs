@@ -9,7 +9,7 @@
 //! between them. `\Traversable` and `\JsonSerializable` are what
 //! [`PhpObject::instance_of`] answers; another `\Traversable` is read
 //! with [`PhpObject::traverse`]. `json_encode()` is php-value's
-//! (`php_value::json`), at its default depth.
+//! (`php2rs_compatibility_tools::value::json`), at its default depth.
 //!
 //! The output is PHP's, quirks included: the structure around the objects
 //! is encoded with each object replaced by the placeholder
@@ -30,10 +30,10 @@
 
 use std::sync::Arc;
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     EncodeFailure, JSON_FORCE_OBJECT, JSON_NUMERIC_CHECK, JSON_THROW_ON_ERROR, JsonError, encode,
 };
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::generator::Generator;

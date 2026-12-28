@@ -8,8 +8,10 @@
 
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyStore};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, PropertyInfo, PropertyStore,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
@@ -171,8 +173,10 @@ pub fn register_services(registry: &mut ClassRegistry) {
     registry.add_implementation(
         ClassMetadata::class(AUTOWIRED_NESTED_NORMALIZER).with_constructor(|arguments| {
             let normalizer = arguments
-                .get(&php_value::Key::Int(0))
-                .or_else(|| arguments.get(&php_value::Key::from("normalizer")))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                .or_else(|| {
+                    arguments.get(&php2rs_compatibility_tools::value::Key::from("normalizer"))
+                })
                 .cloned()
                 .unwrap_or(Value::Null);
             let component: Component = Arc::new(AutowiredNestedNormalizer {

@@ -15,7 +15,7 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Thrown, Value};
 
 /// An element of an [`OrderedHashMap`].
 pub trait MapValue: Clone + Send {

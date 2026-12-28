@@ -20,7 +20,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::AddConsoleCommandPass;
+use php2rs_rustfony_console_dependency_injection::command_loader::command_loader_of;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::attribute::argument::Argument;
 use symfony_console::attribute::as_command::AsCommand;
@@ -39,8 +41,6 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_REQUIRED};
 use symfony_console::output::output::BufferedOutput;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_console_dependency_injection::AddConsoleCommandPass;
-use symfony_console_dependency_injection::command_loader::command_loader_of;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
@@ -157,7 +157,7 @@ fn service_class(class: ClassMetadata, interfaces: &'static [&'static str]) -> C
 /// The test file's fixture classes.
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
     symfony_dependency_injection::service_locator::register_classes(&mut r);
     symfony_dependency_injection::closure::register_classes(&mut r);
     r.add_class(ClassMetadata::interface(SIGNALABLE_COMMAND_INTERFACE));

@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_google_chat_notifier::{GoogleChatOptions, GoogleChatTransport};
 use rstest::rstest;
-use symfony_google_chat_notifier::{GoogleChatOptions, GoogleChatTransport};
 use symfony_http_client::{MockBody, MockResponse, Response};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;

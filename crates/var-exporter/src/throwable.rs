@@ -11,8 +11,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::value::{Object, Thrown, new_object};
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::{Object, Thrown, new_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 
 use crate::deep_clone::{MutableClass, Property, State};
 use crate::var_exporter::Error;

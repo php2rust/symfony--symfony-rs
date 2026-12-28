@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Encoder/CsvEncoderContextBuilderTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::encoder::CsvEncoderContextBuilder;
-use symfony_serializer::encoder::csv_encoder::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::encoder::CsvEncoderContextBuilder;
+use php2rs_rustfony_serializer::encoder::csv_encoder::{
     AS_COLLECTION_KEY, DELIMITER_KEY, ENCLOSURE_KEY, END_OF_LINE, ESCAPE_FORMULAS_KEY, HEADERS_KEY,
     KEY_SEPARATOR_KEY, NO_HEADERS_KEY, OUTPUT_UTF8_BOM_KEY,
 };
+use rstest::rstest;
 
 use crate::normalizer::support::expect_error;
 

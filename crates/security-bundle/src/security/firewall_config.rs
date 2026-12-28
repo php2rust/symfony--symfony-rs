@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Security/FirewallConfig.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `FirewallConfig::class`.
 pub const FIREWALL_CONFIG: &str = "Symfony\\Bundle\\SecurityBundle\\Security\\FirewallConfig";

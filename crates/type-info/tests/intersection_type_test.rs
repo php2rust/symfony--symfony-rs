@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/IntersectionTypeTest.php
 
-use php_value::object::{ArrayIterator, ArrayObject};
-use php_value::{PhpArray, Value};
-use symfony_type_info::ty::{CollectionType, IntersectionType, UnionType};
-use symfony_type_info::{Exception, IsList, Type};
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_type_info::ty::{CollectionType, IntersectionType, UnionType};
+use php2rs_rustfony_type_info::{Exception, IsList, Type};
 
 use crate::common::{
     COUNTABLE_CLASS, TestResult, fixtures, instance, object_types_with_the_same_string, s,

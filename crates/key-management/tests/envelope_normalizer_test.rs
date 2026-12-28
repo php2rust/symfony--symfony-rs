@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/key-management Tests/Serializer/EnvelopeNormalizerTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, base64, php_array};
-use symfony_key_management::Envelope;
-use symfony_key_management::serializer::EnvelopeNormalizer;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, php_array};
+use php2rs_rustfony_key_management::Envelope;
+use php2rs_rustfony_key_management::serializer::EnvelopeNormalizer;
 use symfony_serializer::Result;
 use symfony_serializer::normalizer::{
     DenormalizerInterface as _, NormalizerInterface as _, SupportedTypesInterface as _,

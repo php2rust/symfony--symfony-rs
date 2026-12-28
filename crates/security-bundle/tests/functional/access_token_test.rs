@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_http_kernel::program;
 use symfony_security_http::access_token::oidc::jose::{
@@ -61,7 +61,8 @@ pub fn server(name: &str, value: &str) -> PhpArray {
 
 /// `json_decode($content, true)`.
 pub fn decoded(outcome: &Outcome) -> Value {
-    php_value::json::decode_assoc(outcome.content().as_bytes(), 512, false).expect("JSON content")
+    php2rs_compatibility_tools::value::json::decode_assoc(outcome.content().as_bytes(), 512, false)
+        .expect("JSON content")
 }
 
 /// `['message' => $message]`.
@@ -474,7 +475,7 @@ fn oidc_scenario(name: &str, root_config: &str, token: &str) -> Option<(Outcome,
 
 /// `time()`.
 fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 /// The claims of `validAccessTokens()`.

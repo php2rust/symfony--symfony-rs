@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CountTest.php
 
-use symfony_validator::constraints::count::Count;
+use php2rs_rustfony_validator::constraints::count::Count;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

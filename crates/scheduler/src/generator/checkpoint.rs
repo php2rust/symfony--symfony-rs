@@ -12,9 +12,9 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::{CacheItemInterface, Ttl};
 use symfony_cache::CacheItem;
 use symfony_cache::adapter::AdapterInterface;

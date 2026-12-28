@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel Attribute/Lock.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::attribute::http_methods;
 use crate::exception::{PhpClass, PhpException, Throwable};

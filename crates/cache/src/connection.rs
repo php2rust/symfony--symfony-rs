@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 
 use crate::adapter::AdapterInterface;
@@ -106,7 +106,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<Connection, Th
         #[cfg(feature = "pdo")]
         _ if is_pdo_dsn(dsn) => {
             let lazy = options
-                .get(&php_value::Key::from("lazy"))
+                .get(&php2rs_compatibility_tools::value::Key::from("lazy"))
                 .is_none_or(|lazy| lazy.is_null() || lazy.is_truthy());
             crate::pdo_adapter::create_connection(dsn, lazy).map(Connection::Pdo)
         }
@@ -116,7 +116,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<Connection, Th
         "mongodb" | "mongodb+srv" => {
             let option = |name: &str| {
                 options
-                    .get(&php_value::Key::from(name))
+                    .get(&php2rs_compatibility_tools::value::Key::from(name))
                     .and_then(Value::to_php_string)
                     .map(|value| value.to_string_lossy().into_owned())
             };

@@ -13,8 +13,8 @@ use std::fmt::Write;
 use std::thread;
 use std::time::Duration;
 
-use php_date::{DateTimeImmutable, date_default_timezone_get};
-use php_value::clock;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::clock;
 use sha1::{Digest, Sha1};
 
 /// `microtime(true)`.

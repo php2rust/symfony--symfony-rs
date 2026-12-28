@@ -1,10 +1,10 @@
 //! Upstream: symfony/tui Tests/Ansi/AnsiUtilsTest.php
 
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::ansi::ansi_utils::{Slice, TAB_WIDTH};
+use php2rs_rustfony_tui::ansi::text_wrapper::TextWrapper;
+use php2rs_rustfony_tui::style::CursorShape;
 use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::ansi::ansi_utils::{Slice, TAB_WIDTH};
-use symfony_tui::ansi::text_wrapper::TextWrapper;
-use symfony_tui::style::CursorShape;
 
 use crate::support::{cat, position};
 

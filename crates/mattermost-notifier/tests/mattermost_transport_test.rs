@@ -1,7 +1,7 @@
 //! Upstream: symfony/mattermost-notifier Tests/MattermostTransportTest.php
 
+use php2rs_rustfony_mattermost_notifier::MattermostTransport;
 use rstest::rstest;
-use symfony_mattermost_notifier::MattermostTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

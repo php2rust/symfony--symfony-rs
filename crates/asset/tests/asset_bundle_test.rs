@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/asset Tests/AssetBundleTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_asset::bundle::AssetBundle;
 use rstest::rstest;
-use symfony_asset::bundle::AssetBundle;
 use symfony_bundle_test::{assert_invalid_configuration, process, reference_id};
 use symfony_dependency_injection::bundle_support::config::array;
 use symfony_dependency_injection::compiler::{

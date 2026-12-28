@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{
     MessageInterface, MessageOptionsInterface, SentMessage, SharedMessage, SmsMessage,
@@ -71,7 +71,9 @@ impl SmsProximaTransport {
         format!(
             "sms-proxima://{}?from={}",
             self.get_endpoint(),
-            String::from_utf8_lossy(&php_value::url::urlencode(self.from.as_bytes()))
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+                self.from.as_bytes()
+            ))
         )
     }
 

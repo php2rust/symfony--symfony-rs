@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::helper::table::Row;
@@ -62,7 +62,7 @@ fn truthy(text: Option<&[u8]>) -> bool {
 
 /// `$a <=> $b` on lists of values.
 fn compare_lists(a: Vec<Value>, b: Vec<Value>) -> std::cmp::Ordering {
-    php_value::ops::compare(
+    php2rs_compatibility_tools::value::ops::compare(
         &Value::Array(PhpArray::list(a)),
         &Value::Array(PhpArray::list(b)),
     )

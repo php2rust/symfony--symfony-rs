@@ -93,7 +93,7 @@ impl Source {
 /// ICU finds for the locale.
 pub(crate) fn open(locale: &str, bundle_name: &Path) -> Result<Vec<(Key, Item)>, Failure> {
     let source = Source::open(bundle_name)?;
-    let default = php_intl::Locale::get_default();
+    let default = php2rs_compatibility_tools::intl::Locale::get_default();
     let mut tried: Vec<String> = Vec::new();
     for start in [locale, default.as_str()] {
         let mut name = start.replace('-', "_");

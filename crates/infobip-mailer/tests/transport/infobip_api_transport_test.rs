@@ -7,12 +7,12 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_infobip_mailer::transport::InfobipApiTransport;
 use rstest::{fixture, rstest};
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
-use symfony_infobip_mailer::transport::InfobipApiTransport;
 use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{at, callback_client, string_of};
 use symfony_mailer::transport::TransportInterface;

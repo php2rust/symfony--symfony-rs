@@ -13,8 +13,6 @@
 use std::cmp::Ordering;
 use std::sync::{Arc, LazyLock, RwLock};
 
-use php2rs_compatibility_tools::value as php_value;
-
 use crate::comparator::{DateComparator, NumberComparator, Operator};
 use crate::exception::Error;
 use crate::iterator::{
@@ -135,9 +133,9 @@ impl Default for Finder {
 fn target_plus(target: &[u8], n: i64) -> i64 {
     let integer_form = !target.iter().any(|&c| matches!(c, b'.' | b'e' | b'E'));
     if integer_form {
-        php_value::numeric::string_to_int(target).saturating_add(n)
+        php2rs_compatibility_tools::value::numeric::string_to_int(target).saturating_add(n)
     } else {
-        let f = php_value::numeric::string_to_float(target) + n as f64;
+        let f = php2rs_compatibility_tools::value::numeric::string_to_float(target) + n as f64;
         f as i64
     }
 }

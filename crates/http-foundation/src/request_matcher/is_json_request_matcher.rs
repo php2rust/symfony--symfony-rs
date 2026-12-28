@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::json::decode_assoc;
+use php2rs_compatibility_tools::value::json::decode_assoc;
 
 use crate::request::{ContentValue, Request};
 use crate::request_matcher_interface::RequestMatcherInterface;

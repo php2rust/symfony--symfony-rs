@@ -20,9 +20,9 @@ use std::any::Any;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::json::{JSON_PRETTY_PRINT, decode_object, encode};
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{JSON_PRETTY_PRINT, decode_object, encode};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::cookie::{Cookie, Expire, Options};
 use symfony_http_foundation::header_bag::{ClearCookie, Values};
@@ -952,7 +952,12 @@ impl RequestDataCollector {
         {
             data.insert(
                 "redirect",
-                php_value::json::decode_assoc(cookie.as_bytes(), 512, false).unwrap_or(Value::Null),
+                php2rs_compatibility_tools::value::json::decode_assoc(
+                    cookie.as_bytes(),
+                    512,
+                    false,
+                )
+                .unwrap_or(Value::Null),
             );
         }
 
@@ -1025,9 +1030,10 @@ fn session_data(request: &mut Request) -> SessionData {
     let bag = session.get_metadata_bag();
     // date(DATE_RFC822, $timestamp)
     let rfc822 = |ts: i64| {
-        php_date::DateTimeImmutable::new("now", None).map_or(Value::Null, |d| {
-            Value::string(d.set_timestamp(ts).format("D, d M y H:i:s O"))
-        })
+        php2rs_compatibility_tools::date::DateTimeImmutable::new("now", None)
+            .map_or(Value::Null, |d| {
+                Value::string(d.set_timestamp(ts).format("D, d M y H:i:s O"))
+            })
     };
     let mut metadata = PhpArray::new();
     metadata.insert("Created", rfc822(bag.get_created().unwrap_or(0)));
@@ -1248,7 +1254,7 @@ impl ProfiledCollector for RequestDataCollector {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         use super::parameter_bag_object::ParameterBagObject;
 
         let bag = ParameterBagObject::value;

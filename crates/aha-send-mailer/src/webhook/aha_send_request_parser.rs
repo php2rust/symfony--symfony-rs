@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::numeric::{Number, numeric_value};
-use php_value::{PhpString, Value, base64};
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value};
+use php2rs_compatibility_tools::value::{PhpString, Value, base64};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;

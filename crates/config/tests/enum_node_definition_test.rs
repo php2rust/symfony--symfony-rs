@@ -5,10 +5,10 @@
 //! Upstream: symfony/config Tests/Definition/Builder/EnumNodeDefinitionTest.php
 
 use common::{TestResult, enums, expect_exception, fixture};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_config::Class;
-use symfony_config::definition::builder::EnumNodeDefinition;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::builder::EnumNodeDefinition;
 
 use crate::common;
 

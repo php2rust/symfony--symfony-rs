@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/amazon-mailer Tests/Transport/SesApiAsyncAwsTransportTest.php
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_amazon_mailer::transport::SesApiAsyncAwsTransport;
 use rstest::rstest;
-use symfony_amazon_mailer::transport::SesApiAsyncAwsTransport;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::test::api::{

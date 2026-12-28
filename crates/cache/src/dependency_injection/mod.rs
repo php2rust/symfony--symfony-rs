@@ -26,7 +26,7 @@ pub use cache_pool_pass::CachePoolPass;
 pub use cache_pool_pruner_pass::CachePoolPrunerPass;
 #[cfg(feature = "data-collector")]
 pub use data_collector_services::{TraceableAdapterObject, TraceableTagAwareAdapterObject};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use system_cache::{TagAwarePool, pool_of, register_classes, tag_aware_pool_of};
 
 /// `PruneableInterface::class`.

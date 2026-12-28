@@ -1,7 +1,7 @@
 //! Upstream: symfony/go-ip-notifier Tests/GoIpTransportFactoryTest.php
 
+use php2rs_rustfony_go_ip_notifier::GoIpTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_go_ip_notifier::GoIpTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

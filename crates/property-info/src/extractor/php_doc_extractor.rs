@@ -15,8 +15,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Thrown;
-use php_value::reflection::{MethodInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, PropertyInfo};
 use reflection_docblock::doc_block::tag::Tag;
 use reflection_docblock::doc_block::tags::{InvalidTag, Param};
 use reflection_docblock::exception::{is_invalid_argument, is_runtime_exception};
@@ -192,11 +192,9 @@ fn reflection_class(entry: &ClassEntry) -> ReflectionClass {
             .rsplit_once('\\')
             .map_or("", |(namespace, _)| namespace)
             .to_owned(),
-        file_name: entry
-            .source
-            .file_name
-            .as_deref()
-            .and_then(|file_name| php_value::path::to_path(file_name.as_bytes())),
+        file_name: entry.source.file_name.as_deref().and_then(|file_name| {
+            php2rs_compatibility_tools::value::path::to_path(file_name.as_bytes())
+        }),
     }
 }
 
@@ -1079,7 +1077,7 @@ impl PropertyDocBlockExtractor for PhpDocExtractor {
 
 #[cfg(test)]
 mod tests {
-    use php_value::reflection::ClassInfo;
+    use php2rs_compatibility_tools::value::reflection::ClassInfo;
 
     use super::*;
 

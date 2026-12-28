@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::transport_interface::TransportInterface;

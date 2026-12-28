@@ -2,9 +2,11 @@
 
 use std::sync::Arc;
 
-use symfony_serializer::ClassOrObject;
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::{AttributeLoader, LoaderChain};
+use php2rs_rustfony_serializer::ClassOrObject;
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::{AttributeLoader, LoaderChain};
 
 use crate::declared;
 use crate::mapping::test_class_metadata_factory::create_class_metadata;

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Url.php Constraints/UrlValidator.php
 
-use php_value::{PhpArray, PhpString, Value, net, url};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, net, url};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};

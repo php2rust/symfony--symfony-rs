@@ -17,7 +17,7 @@ pub mod exception;
 #[cfg(feature = "test-server")]
 pub mod test;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `Symfony\Contracts\HttpClient\HttpClientInterface`.
 pub const HTTP_CLIENT_INTERFACE: &str = "Symfony\\Contracts\\HttpClient\\HttpClientInterface";

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/ValueToDuplicatesTransformerTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::ValueToDuplicatesTransformer;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::ValueToDuplicatesTransformer;
 
 use crate::common::{array, assert_exception};
 

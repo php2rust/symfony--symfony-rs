@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_doctrine_messenger::transport::{
     ConnectionInterface, DbalConnection, PostgreSqlConnection,
 };
 

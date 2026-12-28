@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Debug/DebugRoleHierarchyTest.php
 
-use symfony_security_bundle::debug::DebugRoleHierarchy;
-use symfony_security_bundle::debug::debug_role_hierarchy::RoleTree;
+use php2rs_rustfony_security_bundle::debug::DebugRoleHierarchy;
+use php2rs_rustfony_security_bundle::debug::debug_role_hierarchy::RoleTree;
 
 fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|&value| value.to_owned()).collect()

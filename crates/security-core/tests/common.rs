@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
-use symfony_security_core::authentication::token::abstract_token::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_security_core::authentication::token::abstract_token::{
     ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass, call_token_method, token_methods,
 };
-use symfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
-use symfony_security_core::authentication::token::{
+use php2rs_rustfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
+use php2rs_rustfony_security_core::authentication::token::{
     TokenInterface, TokenRef, UsernamePasswordToken,
 };
-use symfony_security_core::user::{InMemoryUser, UserRef};
+use php2rs_rustfony_security_core::user::{InMemoryUser, UserRef};
 
 /// `new InMemoryUser($username, $password, $roles)`.
 pub fn user(username: &str, password: Option<&str>, roles: &[&str]) -> UserRef {

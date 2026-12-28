@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_orm::collection_object::{ArrayCollectionObject, CollectionRef, to_array};
 use php2rust_doctrine_orm::run_now::run_now;
 use symfony_object_mapper::object_mapper_interface::mapper_of;

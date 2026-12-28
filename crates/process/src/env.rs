@@ -15,7 +15,6 @@
 
 use std::cell::RefCell;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::path::from_os_string;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
@@ -85,7 +84,7 @@ pub fn getenv_all() -> PhpArray {
     let mut array = PhpArray::new();
     for (name, value) in all {
         array.insert(
-            Key::from(php_value::PhpString::from(name)),
+            Key::from(php2rs_compatibility_tools::value::PhpString::from(name)),
             Value::string(value),
         );
     }
@@ -97,8 +96,11 @@ pub fn getenv_all_os() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
     getenv_all()
         .iter()
         .filter_map(|(k, v)| {
-            let name = php_value::path::to_os_str(&key_bytes(k))?.to_os_string();
-            let value = php_value::path::to_os_str(v.to_php_string()?.as_bytes())?.to_os_string();
+            let name =
+                php2rs_compatibility_tools::value::path::to_os_str(&key_bytes(k))?.to_os_string();
+            let value =
+                php2rs_compatibility_tools::value::path::to_os_str(v.to_php_string()?.as_bytes())?
+                    .to_os_string();
             Some((name, value))
         })
         .collect()
@@ -126,7 +128,7 @@ fn superglobal(changes: &[(Key, Option<Value>)]) -> PhpArray {
     let mut array = PhpArray::new();
     for (name, value) in process_environment() {
         array.insert(
-            Key::from(php_value::PhpString::from(name)),
+            Key::from(php2rs_compatibility_tools::value::PhpString::from(name)),
             Value::string(value),
         );
     }

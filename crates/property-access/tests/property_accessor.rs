@@ -9,23 +9,27 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::constants::Registry;
-use php_value::datetime::{DateTime, DateTimeImmutable, TimeZone};
-use php_value::object::{ArrayIterator, ArrayObject, StdClass, is_instance};
-use php_value::reflection::{Binding, ClassInfo, PropertyKind, Visibility, engine};
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
-use rstest::rstest;
-use symfony_cache::ArrayAdapter;
-use symfony_cache::array_adapter::StoredValue;
-use symfony_property_access::exception::Class;
-use symfony_property_access::property_accessor::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::object::{
+    ArrayIterator, ArrayObject, StdClass, is_instance,
+};
+use php2rs_compatibility_tools::value::reflection::{
+    Binding, ClassInfo, PropertyKind, Visibility, engine,
+};
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_property_access::exception::Class;
+use php2rs_rustfony_property_access::property_accessor::{
     DISALLOW_MAGIC_METHODS, DO_NOT_THROW, MAGIC_CALL, MAGIC_GET, MAGIC_SET, THROW_ON_INVALID_INDEX,
     THROW_ON_INVALID_PROPERTY_PATH,
 };
-use symfony_property_access::{
+use php2rs_rustfony_property_access::{
     Error, PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
+use rstest::rstest;
+use symfony_cache::ArrayAdapter;
+use symfony_cache::array_adapter::StoredValue;
 use symfony_property_info::{
     Context, PropertyReadInfo, PropertyReadInfoExtractor, PropertyWriteInfo,
     PropertyWriteInfoExtractor, ReadType, WriteType,
@@ -626,7 +630,12 @@ fn testSetValueUpdatesMagicSet() {
     let Value::Object(o) = &author else {
         unreachable!()
     };
-    let value = php_value::reflection::engine::call(o, "__get", &[s("magicProperty")]).unwrap();
+    let value = php2rs_compatibility_tools::value::reflection::engine::call(
+        o,
+        "__get",
+        &[s("magicProperty")],
+    )
+    .unwrap();
     assert_same(&s("Updated"), &value);
 }
 
@@ -679,7 +688,7 @@ fn testSetValueUpdatesMagicCallIfEnabled() {
     let Value::Object(o) = &author else {
         unreachable!()
     };
-    let value = php_value::reflection::engine::call(
+    let value = php2rs_compatibility_tools::value::reflection::engine::call(
         o,
         "__call",
         &[s("getMagicCallProperty"), Value::Array(PhpArray::new())],
@@ -1103,7 +1112,7 @@ fn call(object: &Value, method: &str) -> Value {
     let Value::Object(o) = object else {
         panic!("not an object");
     };
-    php_value::reflection::engine::call(o, method, &[]).unwrap()
+    php2rs_compatibility_tools::value::reflection::engine::call(o, method, &[]).unwrap()
 }
 
 #[test]
@@ -1188,7 +1197,7 @@ fn testSetValueForReferenceChainIssue() {
 
         let read = property_accessor.get_value(&object, p(path)).unwrap();
         assert!(
-            php_value::compare::loose_equals(&value, &read),
+            php2rs_compatibility_tools::value::compare::loose_equals(&value, &read),
             "{path}: {read:?}"
         );
     }

@@ -4,9 +4,9 @@ use std::io::Write;
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
+use php2rs_rustfony_mailer::Result;
+use php2rs_rustfony_mailer::transport::smtp::stream::{AbstractStream, Stream, replace};
 use rstest::rstest;
-use symfony_mailer::Result;
-use symfony_mailer::transport::smtp::stream::{AbstractStream, Stream, replace};
 
 #[rstest]
 #[case::split_match("ca", "ab", "c", &["a", "b", "a"])]

@@ -15,7 +15,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
 use symfony_form::extension::core::types::form_type;
 use symfony_form::form_error::FormError;
 use symfony_form::form_interface::form_object;

@@ -17,8 +17,8 @@ use std::fmt::Write as _;
 use std::panic::Location;
 use std::sync::Arc;
 
-use php_value::clock::microtime;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::clock::microtime;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 use crate::data_collector::TraceCollector;
 use crate::encoder::{DecoderInterface, EncoderInterface};

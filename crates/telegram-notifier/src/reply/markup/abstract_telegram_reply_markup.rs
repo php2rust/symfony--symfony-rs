@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/telegram-notifier Reply/Markup/AbstractTelegramReplyMarkup.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `abstract class AbstractTelegramReplyMarkup`.
 pub trait AbstractTelegramReplyMarkup {

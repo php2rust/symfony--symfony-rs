@@ -14,7 +14,7 @@ use std::sync::Arc;
 pub use cache_token_verifier::CacheTokenVerifier;
 pub use in_memory_token_provider::InMemoryTokenProvider;
 pub use persistent_token::PersistentToken;
-use php_value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 
 use crate::exception::Error;
 

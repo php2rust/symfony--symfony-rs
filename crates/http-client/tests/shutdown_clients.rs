@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_http_client::{
     Exception, HttpClientInterface, MockHttpClient, Response, ResponseFactory, ResponseStream,
 };
 

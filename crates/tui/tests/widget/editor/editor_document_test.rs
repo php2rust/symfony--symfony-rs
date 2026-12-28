@@ -3,9 +3,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::widget::editor::editor_document::{EditorDocument, PasteMarker};
+use php2rs_rustfony_tui::widget::util::KillRing;
 use rstest::rstest;
-use symfony_tui::widget::editor::editor_document::{EditorDocument, PasteMarker};
-use symfony_tui::widget::util::KillRing;
 
 /// `moveCursorUp()`/`moveCursorDown()` without the `$columns` argument.
 const PHP_INT_MAX: i64 = i64::MAX;

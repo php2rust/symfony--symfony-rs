@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_form::choice_list::factory::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::choice_list::factory::{
     ChoiceListFactoryInterface, DefaultChoiceListFactory, PropertyAccessDecorator, ViewOptions,
 };
-use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
-use symfony_form::choice_list::{ArrayChoiceList, ChoiceListRef};
-use symfony_form::exception::Error;
+use php2rs_rustfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
+use php2rs_rustfony_form::choice_list::{ArrayChoiceList, ChoiceListRef};
+use php2rs_rustfony_form::exception::Error;
 use symfony_property_access::PropertyPath;
 
 use crate::common::{assert_equals, assert_same, object};

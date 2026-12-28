@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/key-management Tests/EnvelopeFormatTest.php
 
+use php2rs_rustfony_key_management::Envelope;
+use php2rs_rustfony_key_management::envelope_format::EnvelopeFormat;
+use php2rs_rustfony_key_management::exception::INVALID_ARGUMENT;
 use rstest::rstest;
-use symfony_key_management::Envelope;
-use symfony_key_management::envelope_format::EnvelopeFormat;
-use symfony_key_management::exception::INVALID_ARGUMENT;
 
 use crate::support::{assert_throws, assert_throws_message};
 

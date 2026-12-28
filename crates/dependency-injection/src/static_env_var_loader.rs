@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::env_var_loader_interface::EnvVarLoaderInterface;
 use crate::exception::Result;

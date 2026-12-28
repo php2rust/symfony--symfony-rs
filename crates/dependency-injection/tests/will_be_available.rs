@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 
 const CLASS: &str = "Acme\\WillBeAvailable\\Thing";
 

@@ -11,8 +11,8 @@
 use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::{Groups, Pcre};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Groups, Pcre};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::generic_link_provider::GenericLinkProvider;
 use crate::link::Link;

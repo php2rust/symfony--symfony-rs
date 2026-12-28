@@ -2,13 +2,15 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyKind, Visibility};
-use php_value::{Object, Value};
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, PropertyKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
     PropertyNameCollectionFactoryInterface, ReflectionPropertyNameCollectionFactory,
 };
-use symfony_object_mapper::php::UserClass;
+use php2rs_rustfony_object_mapper::php::UserClass;
 
 use crate::declared::{anonymous_in, define, new, property_info, std_object};
 use crate::object_mapper_test::{fx, s};

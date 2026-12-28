@@ -11,7 +11,6 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::object::EnumCase;
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, PropertyInfo, PropertyKind, Visibility,
@@ -80,7 +79,10 @@ impl Caster {
 
         if !a.is_empty() {
             let debug_class = debug_class.map_or_else(
-                || php_value::value::debug_class_name(obj.class()).to_owned(),
+                || {
+                    php2rs_compatibility_tools::value::value::debug_class_name(obj.class())
+                        .to_owned()
+                },
                 str::to_owned,
             );
             let mut renamed = false;

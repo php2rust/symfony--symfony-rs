@@ -14,7 +14,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_http_kernel::bundle::{
+    AbstractBundle, Bundle, BundleAdapter, BundleInterface, BundleSubclass,
+};
+use php2rs_rustfony_http_kernel::dependency_injection::{
+    ConfigurableExtension, ConfigurableExtensionSubclass, Extension as DeprecatedExtension,
+    MergeExtensionConfigurationPass,
+};
 use serde_json::{Value as Json, json};
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_config::definition::{
@@ -34,13 +41,6 @@ use symfony_dependency_injection::kernel::{
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::{ClassMetadata, ClassRegistry};
-use symfony_http_kernel::bundle::{
-    AbstractBundle, Bundle, BundleAdapter, BundleInterface, BundleSubclass,
-};
-use symfony_http_kernel::dependency_injection::{
-    ConfigurableExtension, ConfigurableExtensionSubclass, Extension as DeprecatedExtension,
-    MergeExtensionConfigurationPass,
-};
 
 use crate::merge_extension_configuration_pass_test::TestExtension;
 

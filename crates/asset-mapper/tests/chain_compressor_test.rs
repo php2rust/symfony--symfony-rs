@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Compressor/ChainCompressorTest.php
 
-use symfony_asset_mapper::compressor::{
+use php2rs_rustfony_asset_mapper::compressor::{
     BrotliCompressor, ChainCompressor, CompressorInterface, GzipCompressor,
     SupportedCompressorInterface, ZstandardCompressor,
 };

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/browser-kit Tests/RequestTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_browser_kit::Request;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_browser_kit::Request;
 
 use crate::{assert_equals, assert_same};
 

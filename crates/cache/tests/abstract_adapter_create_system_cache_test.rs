@@ -8,11 +8,11 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_cache::{AbstractAdapter, AdapterInterface, PhpFilesAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::{AbstractAdapter, AdapterInterface, PhpFilesAdapter};
 use symfony_cache_contracts::CacheInterface;
 
 /// `$this->directory`, removed on drop.
@@ -31,7 +31,7 @@ impl Directory {
     /// `AbstractAdapter::createSystemCache('ns', 0, $this->version,
     /// $this->directory)`.
     fn create_system_cache(&self) -> PhpFilesAdapter {
-        let directory = php_value::path::from_path(&self.0);
+        let directory = php2rs_compatibility_tools::value::path::from_path(&self.0);
         AbstractAdapter::create_system_cache(b"ns", 0, b"version", &directory, None).unwrap()
     }
 }

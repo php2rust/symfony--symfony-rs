@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::{
@@ -517,7 +517,7 @@ fn re_authentication_attribute(exception: &Error) -> Option<&str> {
         return None;
     };
     let checks_apart = attribute.as_object().is_some_and(|object| {
-        object.class() == php_value::object::Closure::CLASS
+        object.class() == php2rs_compatibility_tools::value::object::Closure::CLASS
             || object.class() == EXPRESSION
             || object.instance_of(EXPRESSION)
     });

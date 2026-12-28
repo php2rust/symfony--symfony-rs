@@ -5,11 +5,13 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveEnvPlaceholdersPassTest.php
 
-use php_value::Value;
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::argument::EnvClosureArgument;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveEnvPlaceholdersPass};
-use symfony_dependency_injection::container_builder::EnvFormat;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::argument::EnvClosureArgument;
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, ResolveEnvPlaceholdersPass,
+};
+use php2rs_rustfony_dependency_injection::container_builder::EnvFormat;
 
 fn env_placeholder(container: &ContainerBuilder, name: &str) -> String {
     container

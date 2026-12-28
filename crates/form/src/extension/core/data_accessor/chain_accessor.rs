@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::data_accessor_interface::{DataAccessorInterface, DataAccessorRef};
 use crate::exception::{Class, Error};

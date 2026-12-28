@@ -83,10 +83,12 @@ fn required(attribute: Option<&[u8]>) -> Result<&[u8], Exception> {
 
 /// `(int) $string` behind `is_numeric()`, as `parseSeries()`'s `$int`.
 fn series_int(string: &[u8]) -> Result<i64, Exception> {
-    if !php_value::numeric::is_numeric(string) {
+    if !php2rs_compatibility_tools::value::numeric::is_numeric(string) {
         return Err(Exception::string_as_function_argument());
     }
-    Ok(php_value::numeric::string_to_int(string))
+    Ok(php2rs_compatibility_tools::value::numeric::string_to_int(
+        string,
+    ))
 }
 
 impl Parser {

@@ -8,8 +8,12 @@
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use php_value::serialize::{Classes, TryConstructor, serialize};
-use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, serialize};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_security_http::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
+use php2rs_rustfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_event_dispatcher::{
@@ -39,8 +43,6 @@ use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::{user_of, user_value};
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
-use symfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 
 use crate::common::kernel;
 use crate::fixtures::{
@@ -339,7 +341,7 @@ fn stored_token(session: &Session) -> TokenRef {
     };
     let value = symfony_security_core::php::unserialize(
         data.as_bytes(),
-        &php_value::serialize::Classes::default(),
+        &php2rs_compatibility_tools::value::serialize::Classes::default(),
     )
     .unwrap()
     .unwrap();
@@ -769,7 +771,7 @@ fn testImpersonatorIsRefreshed() {
         ["admin", "user"]
     );
     let token = token_storage.get_token().unwrap().unwrap();
-    let switch = (&*token as &dyn php_value::PhpObject)
+    let switch = (&*token as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<SwitchUserToken>()
         .unwrap();
     assert_eq!(token.get_user_identifier(), "user");
@@ -1031,7 +1033,7 @@ fn testHashedPasswordInSessionInvalidatesTheTokenWhenThePasswordChanged(
 fn crc32c_is_php_hash_crc32c() {
     // the check value of CRC-32C
     assert_eq!(
-        symfony_security_http::firewall::context_listener::crc32c_hex(b"123456789"),
+        php2rs_rustfony_security_http::firewall::context_listener::crc32c_hex(b"123456789"),
         "e3069283"
     );
     let _: PhpString = PhpString::from("");

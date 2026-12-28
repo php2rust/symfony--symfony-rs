@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset::version_strategy::{EmptyVersionStrategy, StaticVersionStrategy};
-use symfony_asset::{Class, PackageInterface, UrlPackage};
+use php2rs_rustfony_asset::version_strategy::{EmptyVersionStrategy, StaticVersionStrategy};
+use php2rs_rustfony_asset::{Class, PackageInterface, UrlPackage};
 
 use crate::common::{StubContext, StubVersionStrategy, TestResult, s};
 

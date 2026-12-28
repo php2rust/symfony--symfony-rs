@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraints::at_least_one_of::{AtLeastOneOf, AtLeastOneOfOptions};
-use symfony_validator::constraints::composite::Nested;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::at_least_one_of::{AtLeastOneOf, AtLeastOneOfOptions};
+use php2rs_rustfony_validator::constraints::composite::Nested;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn assert_error(result: Result<AtLeastOneOf, Error>, class: fn(&Class) -> bool, message: &str) {
     let Err(error) = result else {

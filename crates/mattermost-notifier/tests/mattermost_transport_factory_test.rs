@@ -1,7 +1,7 @@
 //! Upstream: symfony/mattermost-notifier Tests/MattermostTransportFactoryTest.php
 
+use php2rs_rustfony_mattermost_notifier::MattermostTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_mattermost_notifier::MattermostTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

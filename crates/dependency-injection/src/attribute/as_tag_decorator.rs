@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AsTagDecorator.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AS_TAG_DECORATOR, arg, decoration_arguments, object};
 use crate::class_metadata::AttributeMetadata;

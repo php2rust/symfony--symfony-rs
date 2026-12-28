@@ -15,14 +15,14 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::clock::sleep;
-use php_value::{PhpArray, PhpString, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache::tag_aware_adapter::TAGS_PREFIX;
-use symfony_cache::{
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_cache::tag_aware_adapter::TAGS_PREFIX;
+use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, PruneableInterface,
     ResettableInterface, TagAwareAdapter, TagAwareAdapterInterface,
 };
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::adapter_test_case::{self as cases, Pool, create_cache_pool, time_sensitive};

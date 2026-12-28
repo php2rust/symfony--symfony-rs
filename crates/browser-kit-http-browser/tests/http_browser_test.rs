@@ -14,10 +14,10 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_browser_kit_http_browser::HttpBrowser;
 use rstest::rstest;
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};
-use symfony_browser_kit_http_browser::HttpBrowser;
 use symfony_http_client::contracts::{ResponseInterface, ResponseStream};
 use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::{

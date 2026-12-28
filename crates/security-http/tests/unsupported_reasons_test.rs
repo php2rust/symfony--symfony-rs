@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/security-http Tests/Authenticator/Debug/UnsupportedReasonsTest.php
 
-use symfony_security_http::authenticator::debug::UnsupportedReasons;
+use php2rs_rustfony_security_http::authenticator::debug::UnsupportedReasons;
 
 #[test]
 fn testEmptyByDefault() {

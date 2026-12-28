@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeToArrayTransformerTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::DateTimeToArrayTransformer;
 use rstest::rstest;
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::DateTimeToArrayTransformer;
 
 use super::date_time_test_case::{
     self as base, TRANSFORMATION_FAILED, assert_date_equals, date, date_time, date_time_in,
@@ -28,7 +28,7 @@ fn default() -> Result<DateTimeToArrayTransformer, Error> {
 fn transform(
     transformer: &DateTimeToArrayTransformer,
     input: &Value,
-) -> Result<php_value::PhpArray, Error> {
+) -> Result<php2rs_compatibility_tools::value::PhpArray, Error> {
     match transformer.transform(input)? {
         Value::Array(array) => Ok(array),
         other => panic!("not an array: {other:?}"),
@@ -36,7 +36,9 @@ fn transform(
 }
 
 /// `(string) (int) $dateTime->format($format)` of each field.
-fn unpadded(date_time: &php_date::DateTimeImmutable) -> php_value::PhpArray {
+fn unpadded(
+    date_time: &php2rs_compatibility_tools::date::DateTimeImmutable,
+) -> php2rs_compatibility_tools::value::PhpArray {
     let field = |format: &str| {
         date_time
             .format(format)

@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_google_cloud_key_management::GoogleCloudKms;
 use rstest::rstest;
-use symfony_google_cloud_key_management::GoogleCloudKms;
 use symfony_http_client::{MockHttpClient, MockResponse};
 use symfony_key_management::exception::{DECRYPTION_FAILED, RUNTIME, is_a};
 use symfony_key_management::{

@@ -3,8 +3,10 @@
 //!
 //! Upstream: symfony/messenger Tests/WorkerTest.php
 
-use symfony_messenger::execution::{MessageExecutionStrategyInterface, ParallelExecutionStrategy};
-use symfony_messenger::stamp::TrustStamp;
+use php2rs_rustfony_messenger::execution::{
+    MessageExecutionStrategyInterface, ParallelExecutionStrategy,
+};
+use php2rs_rustfony_messenger::stamp::TrustStamp;
 
 use super::*;
 use crate::parallel_app::{

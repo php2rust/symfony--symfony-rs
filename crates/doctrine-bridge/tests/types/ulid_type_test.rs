@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::types::UidDbalType;
+use php2rs_rustfony_doctrine_bridge::types::ulid_type::ulid_type;
 use php2rust_doctrine_dbal::platforms::{
     AbstractPlatform, MariaDBPlatform, MySQLPlatform, PostgreSQLPlatform, SQLitePlatform,
 };
 use php2rust_doctrine_dbal::types::{ConversionError, Type};
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::types::UidDbalType;
-use symfony_doctrine_bridge::types::ulid_type::ulid_type;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{AbstractUid, Ulid};
 

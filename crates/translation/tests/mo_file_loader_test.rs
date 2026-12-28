@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/MoFileLoaderTest.php
 
-use php_value::PhpArray;
-use symfony_translation::dumper::{FileDumper, MoFileDumper};
-use symfony_translation::{Class, LoaderInterface, MoFileLoader};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::dumper::{FileDumper, MoFileDumper};
+use php2rs_rustfony_translation::{Class, LoaderInterface, MoFileLoader};
 
 use crate::common::{
     assert_file_resource, catalogue, fixture, load_contents, load_error, messages, upstream_fixture,

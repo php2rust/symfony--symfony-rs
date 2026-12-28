@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::callable::Callable;
 use crate::choice_list::ChoiceListRef;
@@ -91,7 +91,7 @@ impl AbstractChoiceLoader for FilterChoiceLoaderDecorator {
                 &list.get_choices_for_values(&PhpArray::list([values.clone()]))?,
                 Some(&self.filter),
             )?;
-            if let Some(choice) = filtered.get(&php_value::Key::Int(0)) {
+            if let Some(choice) = filtered.get(&php2rs_compatibility_tools::value::Key::Int(0)) {
                 choices.insert(group.clone(), choice.clone());
             }
         }

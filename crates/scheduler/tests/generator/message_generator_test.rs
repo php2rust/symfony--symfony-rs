@@ -4,17 +4,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::Object;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_rustfony_scheduler::exception::{Class, Error};
+use php2rs_rustfony_scheduler::generator::{
+    Checkpoint, CheckpointInterface, MessageGenerator, StateCache,
+};
+use php2rs_rustfony_scheduler::trigger::{DateInput, TimeZone, same_trigger};
+use php2rs_rustfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_clock::{MockClock, SharedClock};
 use symfony_lock::store::InMemoryStore;
 use symfony_lock::{Key, Lock, LockInterface, PersistingStoreInterface};
-use symfony_scheduler::exception::{Class, Error};
-use symfony_scheduler::generator::{Checkpoint, CheckpointInterface, MessageGenerator, StateCache};
-use symfony_scheduler::trigger::{DateInput, TimeZone, same_trigger};
-use symfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 
 use crate::support::{FlakyAdapter, StubTrigger, date_in, object, same_objects, std_class};
 

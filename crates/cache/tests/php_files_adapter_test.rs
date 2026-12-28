@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpFilesAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::PhpFilesAdapter;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::PhpFilesAdapter;
 
 use crate::adapter_test_case as cases;
 

@@ -8,7 +8,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::{LoggerInterface, context};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_messenger::Envelope;

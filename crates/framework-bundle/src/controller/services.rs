@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::ErrorKind;
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::{
@@ -178,7 +178,7 @@ pub fn register_classes(registry: &mut DiRegistry) {
         .with_constructor(|arguments| {
             let port = |position, name| {
                 let port = service_argument(arguments, position, name);
-                port.map(|port| php_value::ops::to_int(&port))
+                port.map(|port| php2rs_compatibility_tools::value::ops::to_int(&port))
             };
             Ok(Value::new_object(ControllerObject {
                 class: redirect_controller::CLASS,

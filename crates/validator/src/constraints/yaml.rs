@@ -11,14 +11,14 @@
 //! The classes `!php/object` may create are those of the environment
 //! given to [`YamlValidator::with_environment`] (PHP's defined classes).
 //! An earlier error handler is not asked for the other errors (the
-//! handlers of `php_value::error_handler` are only restored); they are
+//! handlers of `php2rs_compatibility_tools::value::error_handler` are only restored); they are
 //! left to PHP's standard handler, which writes nothing here.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/validator Constraints/Yaml.php Constraints/YamlValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::ConstraintValidatorInterface;
@@ -135,7 +135,7 @@ impl ConstraintValidatorInterface for YamlValidator {
 
         #[cfg(feature = "yaml")]
         {
-            use php_value::error_handler::{self, E_ALL, ErrorLevel};
+            use php2rs_compatibility_tools::value::error_handler::{self, E_ALL, ErrorLevel};
 
             let mut parser = self.environment.clone().map_or_else(
                 symfony_yaml::parser::Parser::new,

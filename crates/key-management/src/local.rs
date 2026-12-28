@@ -57,7 +57,9 @@ fn lookup(keys: &dyn KeyLoaderInterface, key_id: &[u8]) -> Result<Zeroizing<Vec<
 }
 
 /// Hides a `KeyNotFoundException` from who decrypts.
-fn mask_unknown_key(error: php_value::Thrown) -> php_value::Thrown {
+fn mask_unknown_key(
+    error: php2rs_compatibility_tools::value::Thrown,
+) -> php2rs_compatibility_tools::value::Thrown {
     if is_a(&error, KEY_NOT_FOUND) {
         decryption_failed(None)
     } else {
@@ -189,7 +191,13 @@ impl EncrypterInterface for SodiumKms {
                 };
                 cipher.encrypt(&nonce, payload).ok()
             })
-            .ok_or_else(|| php_value::Thrown::new("SodiumException", "internal error", 0))?;
+            .ok_or_else(|| {
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "SodiumException",
+                    "internal error",
+                    0,
+                )
+            })?;
         Ok(Ciphertext::new(
             [&[VERSION], &nonce[..], &sealed].concat(),
             key_id,

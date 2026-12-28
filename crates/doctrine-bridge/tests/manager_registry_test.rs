@@ -11,7 +11,10 @@ use std::sync::Arc;
 
 use doctrine_bridge_containers_fixture::classes::{DUMMY_MANAGER, OBJECT_MANAGER, registry};
 use doctrine_bridge_containers_fixture::{lazy_service, native_lazy_service, non_lazy_service};
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::manager_registry::{
+    ManagerContainer, ManagerRegistry, reset_container_service,
+};
 use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
 use php2rust_doctrine_persistence::{
     ManagerRegistry as _, ManagerRegistryState, ObjectManager, ObjectRepository, Service,
@@ -22,9 +25,6 @@ use symfony_dependency_injection::service_object::{
     ServiceObject, initialize_lazy_object, is_lazy_object, is_uninitialized_lazy_object,
 };
 use symfony_dependency_injection::{Container, InvalidBehavior};
-use symfony_doctrine_bridge::manager_registry::{
-    ManagerContainer, ManagerRegistry, reset_container_service,
-};
 
 /// A manager service as the registry gives it: the container's object.
 struct DummyManagerHandle(Value);

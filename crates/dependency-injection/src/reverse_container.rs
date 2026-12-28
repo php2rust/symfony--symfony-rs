@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::container::{Container, SERVICE_CONTAINER};
 use crate::container_builder::ServiceContainer;
@@ -194,7 +194,7 @@ impl PhpObject for ReverseContainer {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let argument = arguments.first().cloned().unwrap_or_default();
         if name.eq_ignore_ascii_case("getId") {
             return Some(Ok(self.get_id(&argument).map_or(Value::Null, Value::from)));
@@ -203,10 +203,13 @@ impl PhpObject for ReverseContainer {
             let id = argument
                 .to_php_string()
                 .map_or_default(|s| s.to_string_lossy().into_owned());
-            return Some(
-                self.get_service(&id)
-                    .map_err(|e| php_value::value::Thrown::new(e.class(), e.message(), e.code())),
-            );
+            return Some(self.get_service(&id).map_err(|e| {
+                php2rs_compatibility_tools::value::value::Thrown::new(
+                    e.class(),
+                    e.message(),
+                    e.code(),
+                )
+            }));
         }
         None
     }
@@ -225,8 +228,8 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
     registry.add_class(class.with_constructor(|arguments| {
         let argument = |position: i64, name: &str| {
             arguments
-                .get(&php_value::Key::Int(position))
-                .or_else(|| arguments.get(&php_value::Key::from(name)))
+                .get(&php2rs_compatibility_tools::value::Key::Int(position))
+                .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from(name)))
                 .cloned()
         };
         let tag_name = argument(2, "tagName")

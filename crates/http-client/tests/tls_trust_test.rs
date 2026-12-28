@@ -10,13 +10,15 @@ use std::io::{Read as _, Write as _};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use php_value::{PhpArray, Value, stream};
+use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
+use php2rs_rustfony_http_client::internal::http_wrapper::{
+    self, HttpContext, Notification, SslOptions,
+};
+use php2rs_rustfony_http_client::internal::plain_fopen;
+use php2rs_rustfony_http_client::{HttpClientInterface, NativeHttpClient};
 use rstest::rstest;
 use rustls::{ServerConnection, StreamOwned};
 use serde_json::Value as Json;
-use symfony_http_client::internal::http_wrapper::{self, HttpContext, Notification, SslOptions};
-use symfony_http_client::internal::plain_fopen;
-use symfony_http_client::{HttpClientInterface, NativeHttpClient};
 
 use self::tls_server::{Certificates, HOST, recorded};
 

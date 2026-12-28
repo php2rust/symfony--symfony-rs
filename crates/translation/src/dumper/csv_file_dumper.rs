@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/translation Dumper/CsvFileDumper.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
 use super::relative_path_template;

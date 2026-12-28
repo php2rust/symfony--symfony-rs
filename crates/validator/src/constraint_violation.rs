@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator ConstraintViolation.php ConstraintViolationInterface.php
 
-use php_value::{Object, PhpArray, PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Thrown, Value, ops};
 
 use crate::constraint::ConstraintRef;
 
@@ -58,7 +58,9 @@ impl PartialEq for Message {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::String(a), Self::String(b)) => a == b,
-            (Self::Stringable(a), Self::Stringable(b)) => php_value::value::same_object(a, b),
+            (Self::Stringable(a), Self::Stringable(b)) => {
+                php2rs_compatibility_tools::value::value::same_object(a, b)
+            }
             _ => false,
         }
     }
@@ -222,7 +224,7 @@ impl PartialEq for ConstraintViolation {
         self.message == other.message
             && self.message_template == other.message_template
             // PHP's `==` on arrays: the same pairs, in any order
-            && php_value::compare::loose_equals(
+            && php2rs_compatibility_tools::value::compare::loose_equals(
                 &Value::Array(self.parameters.clone()),
                 &Value::Array(other.parameters.clone()),
             )
@@ -231,7 +233,7 @@ impl PartialEq for ConstraintViolation {
             // `assertEquals()`: a `\Stringable` object equals its string,
             // and objects compare by their properties
             && (self.invalid_value == other.invalid_value
-                || php_value::compare::loose_equals(&self.invalid_value, &other.invalid_value))
+                || php2rs_compatibility_tools::value::compare::loose_equals(&self.invalid_value, &other.invalid_value))
             && self.plural == other.plural
             && self.code == other.code
             && match (&self.constraint, &other.constraint) {
@@ -241,7 +243,7 @@ impl PartialEq for ConstraintViolation {
             }
             // `assertEquals()` compares objects by their properties
             && (self.cause == other.cause
-                || php_value::compare::loose_equals(&self.cause, &other.cause))
+                || php2rs_compatibility_tools::value::compare::loose_equals(&self.cause, &other.cause))
     }
 }
 
@@ -268,7 +270,7 @@ impl ViolationObject {
     }
 }
 
-impl php_value::PhpObject for ViolationObject {
+impl php2rs_compatibility_tools::value::PhpObject for ViolationObject {
     fn class(&self) -> &str {
         CLASS
     }
@@ -281,7 +283,9 @@ impl php_value::PhpObject for ViolationObject {
         let mut properties = PhpArray::new();
         let mut set = |name: &str, value: Value| {
             properties.insert(
-                php_value::Key::from_bytes(format!("\0{CLASS}\0{name}").as_bytes()),
+                php2rs_compatibility_tools::value::Key::from_bytes(
+                    format!("\0{CLASS}\0{name}").as_bytes(),
+                ),
                 value,
             );
         };
@@ -329,7 +333,7 @@ impl php_value::PhpObject for ViolationObject {
             || class.eq_ignore_ascii_case("Stringable")
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
         self.0.to_php_string().ok()
     }
 

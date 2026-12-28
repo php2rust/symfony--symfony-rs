@@ -1,7 +1,7 @@
 //! Upstream: symfony/gateway-api-notifier Tests/GatewayApiTransportFactoryTest.php
 
+use php2rs_rustfony_gateway_api_notifier::GatewayApiTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_gateway_api_notifier::GatewayApiTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

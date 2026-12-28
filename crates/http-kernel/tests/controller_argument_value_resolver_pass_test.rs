@@ -6,9 +6,21 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::object::date_of;
-use php_value::vectors::phpunit_equals;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolver;
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::date_time_value_resolver::DateTimeValueResolver;
+use php2rs_rustfony_http_kernel::debug;
+use php2rs_rustfony_http_kernel::dependency_injection::ControllerArgumentValueResolverPass;
+use php2rs_rustfony_http_kernel::query_parameter_value_resolver::{
+    MapQueryParameter, QueryParameterValueResolver,
+};
+use php2rs_rustfony_http_kernel::services::{ArgumentResolverObject, register_classes};
+use php2rs_rustfony_http_kernel::value_resolver::{
+    DefaultValueResolver, RequestAttributeValueResolver,
+};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
@@ -16,16 +28,6 @@ use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolver;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::date_time_value_resolver::DateTimeValueResolver;
-use symfony_http_kernel::debug;
-use symfony_http_kernel::dependency_injection::ControllerArgumentValueResolverPass;
-use symfony_http_kernel::query_parameter_value_resolver::{
-    MapQueryParameter, QueryParameterValueResolver,
-};
-use symfony_http_kernel::services::{ArgumentResolverObject, register_classes};
-use symfony_http_kernel::value_resolver::{DefaultValueResolver, RequestAttributeValueResolver};
 
 const ARGUMENT_RESOLVER: &str = "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver";
 const STOPWATCH: &str = "Symfony\\Component\\Stopwatch\\Stopwatch";

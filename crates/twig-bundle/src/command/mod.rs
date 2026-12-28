@@ -8,7 +8,7 @@ pub mod lint_command;
 use std::sync::Arc;
 
 pub use lint_command::LintCommand;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::exception::ConsoleError;

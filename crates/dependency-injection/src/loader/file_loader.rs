@@ -31,7 +31,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader as BaseFileLoader, GlobResult, LoaderInterface};
@@ -755,12 +755,12 @@ impl FileLoader {
 
         let attributes = match source {
             Some(source) => {
-                let dir = php_value::path::dirname_str(source);
+                let dir = php2rs_compatibility_tools::value::path::dirname_str(source);
                 php_array![
                     "source" => format!(
                         "in \"{}/{}\"",
-                        php_value::path::basename_str(&dir),
-                        php_value::path::basename_str(source)
+                        php2rs_compatibility_tools::value::path::basename_str(&dir),
+                        php2rs_compatibility_tools::value::path::basename_str(source)
                     )
                 ]
             }
@@ -945,7 +945,7 @@ fn needs_deep_clone(value: &Value) -> bool {
         Value::Object(_)
             if Reference::from_value(&value).is_some()
                 || Parameter::from_value(&value).is_some()
-                || crate::object::downcast::<php_value::object::EnumCase>(&value).is_some() =>
+                || crate::object::downcast::<php2rs_compatibility_tools::value::object::EnumCase>(&value).is_some() =>
         {
             false
         }

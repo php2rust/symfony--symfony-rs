@@ -15,7 +15,6 @@
 use std::collections::HashMap;
 use std::sync::{PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::MethodInfo;
 
 /// A class's declaring file and start line.
@@ -134,7 +133,7 @@ pub fn function(class: Option<&str>, function: &str) -> Option<FunctionInfo> {
 
 /// Creates an instance of a compiled Twig template class without its
 /// constructor (`unserialize('O:...:{}')` in PHP).
-pub type TemplateFactory = fn() -> php_value::Object;
+pub type TemplateFactory = fn() -> php2rs_compatibility_tools::value::Object;
 
 static TEMPLATES: RwLock<Option<HashMap<String, TemplateFactory>>> = RwLock::new(None);
 
@@ -151,7 +150,7 @@ pub fn register_twig_template(class: &str, create: TemplateFactory) {
 
 /// A new instance of the Twig template class `class`, when it was
 /// registered.
-pub fn twig_template(class: &str) -> Option<php_value::Object> {
+pub fn twig_template(class: &str) -> Option<php2rs_compatibility_tools::value::Object> {
     let create = *TEMPLATES
         .read()
         .unwrap_or_else(PoisonError::into_inner)
@@ -177,7 +176,7 @@ pub struct ClosureObject {
     /// a method or function, `$object->method(...)`).
     pub name: Option<String>,
     /// `getClosureThis()`.
-    pub this: Option<php_value::Value>,
+    pub this: Option<php2rs_compatibility_tools::value::Value>,
 }
 
 impl ClosureObject {
@@ -202,18 +201,18 @@ impl ClosureObject {
 
     /// The closure bound to the object `this`.
     #[must_use]
-    pub fn bound_to(mut self, this: php_value::Value) -> Self {
+    pub fn bound_to(mut self, this: php2rs_compatibility_tools::value::Value) -> Self {
         self.this = Some(this);
         self
     }
 }
 
-impl php_value::PhpObject for ClosureObject {
+impl php2rs_compatibility_tools::value::PhpObject for ClosureObject {
     fn class(&self) -> &'static str {
         "Closure"
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }

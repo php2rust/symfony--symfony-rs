@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Routing/ProtectedResourceMetadataRouteLoaderTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::routing::ProtectedResourceMetadataRouteLoader;
 use symfony_routing::route::Route;
-use symfony_security_bundle::routing::ProtectedResourceMetadataRouteLoader;
 
 use super::{array, assert_logic_exception, parameters, paths};
 

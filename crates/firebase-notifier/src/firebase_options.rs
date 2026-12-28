@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::at;
 
@@ -204,8 +204,8 @@ macro_rules! firebase_notification {
             #[must_use]
             pub fn new(
                 target: &str,
-                options: php_value::PhpArray,
-                data: php_value::PhpArray,
+                options: php2rs_compatibility_tools::value::PhpArray,
+                data: php2rs_compatibility_tools::value::PhpArray,
             ) -> Self {
                 symfony_deprecation_contracts::trigger_deprecation(
                     b"symfony/firebase-notifier",
@@ -220,9 +220,9 @@ macro_rules! firebase_notification {
 
                 Self($crate::FirebaseOptions::new(
                     target,
-                    php_value::PhpArray::from_iter([(
+                    php2rs_compatibility_tools::value::PhpArray::from_iter([(
                         "notification",
-                        php_value::Value::Array(options),
+                        php2rs_compatibility_tools::value::Value::Array(options),
                     )]),
                     data,
                 ))
@@ -254,37 +254,37 @@ macro_rules! firebase_notification {
 
             /// `data($data)`.
             #[must_use]
-            pub fn data(self, data: php_value::PhpArray) -> Self {
+            pub fn data(self, data: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.data(data))
             }
 
             /// `notification($notification)`.
             #[must_use]
-            pub fn notification(self, notification: php_value::PhpArray) -> Self {
+            pub fn notification(self, notification: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.notification(notification))
             }
 
             /// `android($android)`.
             #[must_use]
-            pub fn android(self, android: php_value::PhpArray) -> Self {
+            pub fn android(self, android: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.android(android))
             }
 
             /// `webpush($webpush)`.
             #[must_use]
-            pub fn webpush(self, webpush: php_value::PhpArray) -> Self {
+            pub fn webpush(self, webpush: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.webpush(webpush))
             }
 
             /// `apns($apns)`.
             #[must_use]
-            pub fn apns(self, apns: php_value::PhpArray) -> Self {
+            pub fn apns(self, apns: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.apns(apns))
             }
 
             /// `fcmOptions($fcmOptions)`.
             #[must_use]
-            pub fn fcm_options(self, fcm_options: php_value::PhpArray) -> Self {
+            pub fn fcm_options(self, fcm_options: php2rs_compatibility_tools::value::PhpArray) -> Self {
                 Self(self.0.fcm_options(fcm_options))
             }
 
@@ -292,13 +292,13 @@ macro_rules! firebase_notification {
                 $(#[$setter_meta])*
                 #[must_use]
                 pub fn $setter(self, value: $ty) -> Self {
-                    Self(self.0.$add($key, php_value::Value::from(value)))
+                    Self(self.0.$add($key, php2rs_compatibility_tools::value::Value::from(value)))
                 }
             )*
         }
 
         impl symfony_notifier::message::MessageOptionsInterface for $name {
-            fn to_array(&self) -> php_value::PhpArray {
+            fn to_array(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 self.0.to_array()
             }
 

@@ -1,7 +1,7 @@
 //! Upstream: symfony/gateway-api-notifier Tests/GatewayApiOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_gateway_api_notifier::GatewayApiOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_gateway_api_notifier::GatewayApiOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

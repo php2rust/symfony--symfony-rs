@@ -28,10 +28,12 @@ use std::error::Error;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Constructor, Unserializer, try_serialize};
-use php_value::{PhpArray, PhpString, Value, error_handler};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{
+    Classes, Constructor, Unserializer, try_serialize,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, error_handler};
 use psr_cache::Throwable;
 
 use crate::exception::{Exception, Kind};
@@ -146,7 +148,7 @@ impl DefaultMarshaller {
 
 /// The exception `serialize()` throws for a value, if any: PHP refuses
 /// closures, generators, `\SplFileInfo` and other built-in classes
-/// (`php_value::serialize::try_serialize()`).
+/// (`php2rs_compatibility_tools::value::serialize::try_serialize()`).
 pub(crate) fn not_serializable(value: &Value) -> Option<String> {
     try_serialize(value)
         .err()
@@ -221,7 +223,9 @@ fn incomplete_class(value: &Value) -> Option<String> {
             if object.class() == "__PHP_Incomplete_Class" {
                 return Some(
                     properties
-                        .get(&php_value::Key::from("__PHP_Incomplete_Class_Name"))
+                        .get(&php2rs_compatibility_tools::value::Key::from(
+                            "__PHP_Incomplete_Class_Name",
+                        ))
                         .and_then(Value::to_php_string)
                         .map_or_else(String::new, |s| {
                             String::from_utf8_lossy(s.as_bytes()).into_owned()
@@ -306,13 +310,13 @@ pub const MARSHALLER_INTERFACE: &str = "Symfony\\Component\\Cache\\Marshaller\\M
 #[derive(Debug, Clone)]
 pub struct MarshallerObject(pub std::sync::Arc<dyn MarshallerInterface>);
 
-impl php_value::PhpObject for MarshallerObject {
+impl php2rs_compatibility_tools::value::PhpObject for MarshallerObject {
     fn class(&self) -> &str {
         DEFAULT_MARSHALLER
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {

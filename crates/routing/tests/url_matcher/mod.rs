@@ -23,14 +23,14 @@
 )]
 #![allow(dead_code, non_snake_case)]
 
-use php_pcre::preg_quote;
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::preg_quote;
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::exception::{Detail, Error};
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_http_foundation::request::{Create, Request};
-use symfony_routing::exception::{Detail, Error};
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 

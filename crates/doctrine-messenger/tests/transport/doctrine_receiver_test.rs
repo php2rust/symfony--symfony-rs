@@ -5,11 +5,11 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::{PhpArray, Value};
-use php2rust_doctrine_dbal::Exception as DbalException;
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::{
     Connection, ConnectionInterface, DbalConnection, DoctrineReceivedStamp, DoctrineReceiver,
 };
+use php2rust_doctrine_dbal::Exception as DbalException;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
@@ -576,7 +576,7 @@ fn lost_connection(
 
 #[test]
 fn testAckIsReplayedOnceTheDatabaseIsBack() {
-    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_000_000_000.0);
     // Lost, still down after one second, back after two.
     let connection = lost_connection(
         "ack",
@@ -588,7 +588,10 @@ fn testAckIsReplayedOnceTheDatabaseIsBack() {
         .ack(&received_envelope())
         .unwrap();
 
-    assert_eq!(1_000_000_002, php_value::clock::time());
+    assert_eq!(
+        1_000_000_002,
+        php2rs_compatibility_tools::value::clock::time()
+    );
 }
 
 #[test]
@@ -626,18 +629,21 @@ fn testAckIsNotReplayedOnAConnectionErrorWhenTheDatabaseStillAnswers() {
 
 #[test]
 fn testAckThrowsWhenTheDatabaseDoesNotComeBack() {
-    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_000_000_000.0);
     assert_ack_throws(
         &transport_exception("Connection lost", create_connection_loss()),
         true,
     );
 
-    assert_eq!(1_000_000_005, php_value::clock::time());
+    assert_eq!(
+        1_000_000_005,
+        php2rs_compatibility_tools::value::clock::time()
+    );
 }
 
 #[test]
 fn testRejectIsReplayedOnceTheDatabaseIsBack() {
-    let _clock = php_value::clock::mock_at(1_000_000_000.0);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_000_000_000.0);
     let connection = lost_connection(
         "reject",
         transport_exception("Connection lost", create_connection_loss()),

@@ -4,9 +4,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_scheduler::exception::Result;
+use php2rs_rustfony_scheduler::generator::{MessageContext, MessageGeneratorInterface};
+use php2rs_rustfony_scheduler::messenger::{
+    ScheduledStamp, SchedulerThrowable, SchedulerTransport,
+};
 use rstest::rstest;
 use symfony_deprecation_contracts::collect;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
@@ -35,9 +40,6 @@ use symfony_messenger::transport::serialization::{
 };
 use symfony_messenger::worker::{RunOptions, Worker, WorkerOptions};
 use symfony_messenger::{Envelope, MessageBus, MessageBusInterface as _};
-use symfony_scheduler::exception::Result;
-use symfony_scheduler::generator::{MessageContext, MessageGeneratorInterface};
-use symfony_scheduler::messenger::{ScheduledStamp, SchedulerThrowable, SchedulerTransport};
 
 use crate::support::{StubTrigger, object, std_class};
 

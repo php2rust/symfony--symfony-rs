@@ -2,7 +2,7 @@
 
 Port of [symfony/one-signal-notifier](https://github.com/symfony/one-signal-notifier)
 (pin in `parity/packages.tsv`): the [OneSignal](https://onesignal.com) push
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 onesignal://APP_ID:API_KEY@default?defaultRecipientId=RECIPIENT_ID

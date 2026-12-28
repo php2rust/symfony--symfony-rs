@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AddBehaviorDescribingTagsPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::container_builder::ContainerBuilder;
@@ -51,10 +51,12 @@ impl CompilerPassInterface for AddBehaviorDescribingTagsPass {
         let mut merged = PhpArray::new();
         for (key, tag) in tags.iter() {
             match key {
-                php_value::array::Key::Int(_) => {
+                php2rs_compatibility_tools::value::array::Key::Int(_) => {
                     let _ = merged.push(tag.clone());
                 }
-                key @ php_value::array::Key::Str(_) => merged.insert(key.clone(), tag.clone()),
+                key @ php2rs_compatibility_tools::value::array::Key::Str(_) => {
+                    merged.insert(key.clone(), tag.clone());
+                }
             }
         }
         for tag in &self.tags {

@@ -3,10 +3,10 @@
 //! Upstream: none
 
 use nyholm_psr7::Psr17Factory;
-use php_value::PhpObject;
+use php2rs_compatibility_tools::value::PhpObject;
+use php2rs_rustfony_psr_http_message_bridge::{ResponseObject, ServerRequestObject};
 use psr_http_factory::{ResponseFactoryInterface, ServerRequestFactoryInterface, UriArg};
 use psr_http_message::{MESSAGE_INTERFACE, REQUEST_INTERFACE, RESPONSE_INTERFACE};
-use symfony_psr_http_message_bridge::{ResponseObject, ServerRequestObject};
 
 #[test]
 fn message_objects_have_the_class_of_their_implementation() {
@@ -14,7 +14,7 @@ fn message_objects_have_the_class_of_their_implementation() {
         .create_server_request(
             b"GET",
             UriArg::String("/".into()),
-            php_value::PhpArray::new(),
+            php2rs_compatibility_tools::value::PhpArray::new(),
         )
         .unwrap();
     let response = Psr17Factory.create_response(200, None).unwrap();

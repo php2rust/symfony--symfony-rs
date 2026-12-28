@@ -1,7 +1,7 @@
 //! Port of the symfony/messenger component: a message bus with
 //! middleware, handlers, stamps and transports.
 //!
-//! Messages are PHP objects ([`php_value::Object`]); handlers are
+//! Messages are PHP objects ([`php2rs_compatibility_tools::value::Object`]); handlers are
 //! closures over PHP values; errors are PHP throwables
 //! ([`exception::Throwable`]).
 //!

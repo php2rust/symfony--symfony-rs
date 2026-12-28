@@ -59,9 +59,9 @@ rstest = "0.26.1"
 # \SplFileInfo and \SplFileObject (SplCasterTest).
 symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # FlattenException and SilencedErrorContext (ExceptionCasterTest).
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", path = "../error-handler" }
 # Uuid and Ulid objects (SymfonyCasterTest).
-symfony-uid = { path = "../uid" }
+symfony-uid = { package = "php2rs-rustfony-uid", path = "../uid" }
 
 [lints]
 workspace = true

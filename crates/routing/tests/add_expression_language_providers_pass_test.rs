@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/routing Tests/DependencyInjection/AddExpressionLanguageProvidersPassTest.php
 
-use php_value::array::Key;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::dependency_injection::AddExpressionLanguageProvidersPass;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_routing::dependency_injection::AddExpressionLanguageProvidersPass;
 
 fn container() -> ContainerBuilder {
     let mut container = ContainerBuilder::new();

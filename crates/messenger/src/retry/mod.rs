@@ -52,7 +52,7 @@ impl Default for MultiplierRetryStrategy {
 
 /// PHP's `%s` of a float (`1.5`, `0.5`, `-1`).
 pub(crate) fn php_float(value: f64) -> String {
-    php_value::numeric::float_to_string(value)
+    php2rs_compatibility_tools::value::numeric::float_to_string(value)
 }
 
 impl MultiplierRetryStrategy {

@@ -10,15 +10,15 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use rstest::rstest;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_asset_mapper::import_map::{
     ENTRIES_ALL, ENTRIES_REACHABLE, ImportMapEntries, ImportMapEntry, ImportMapGenerator,
     ImportMapType, JavaScriptImport,
 };
-use symfony_asset_mapper::{
+use php2rs_rustfony_asset_mapper::{
     Class, CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, MappedAsset, MappedAssetArgs,
 };
+use rstest::rstest;
 use symfony_filesystem::Path;
 
 use crate::common::{
@@ -78,7 +78,7 @@ impl CompiledAssetMapperConfig for CompiledConfig {
         self.file(filename).is_some()
     }
 
-    fn load_config(&self, filename: &[u8]) -> symfony_asset_mapper::Result<Value> {
+    fn load_config(&self, filename: &[u8]) -> php2rs_rustfony_asset_mapper::Result<Value> {
         self.record("loadConfig", filename);
         Ok(self.file(filename).unwrap_or_default())
     }
@@ -87,11 +87,11 @@ impl CompiledAssetMapperConfig for CompiledConfig {
         &self,
         _filename: &[u8],
         _data: &Value,
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         Ok(Vec::new())
     }
 
-    fn remove_config(&self, _filename: &[u8]) -> symfony_asset_mapper::Result<()> {
+    fn remove_config(&self, _filename: &[u8]) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 }

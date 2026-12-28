@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/sweego-mailer Tests/Webhook/SweegoSignedRequestParserTest.php
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_rustfony_sweego_mailer::remote_event::SweegoPayloadConverter;
+use php2rs_rustfony_sweego_mailer::webhook::SweegoRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
-use symfony_sweego_mailer::remote_event::SweegoPayloadConverter;
-use symfony_sweego_mailer::webhook::SweegoRequestParser;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::{
     AbstractRequestParserTestCase, equals_recorded, mock_clock, recorded_fixture,

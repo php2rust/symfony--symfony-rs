@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateIntervalTestCase.php
 
-use php_value::Value;
-use php_value::date_interval::DateInterval;
-use symfony_form::php;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_form::php;
 
 /// `new \DateInterval($duration)`.
 pub fn interval(duration: &str) -> DateInterval {

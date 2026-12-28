@@ -8,7 +8,7 @@
 
 use std::collections::HashSet;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::abstract_recursive_pass::{AbstractRecursivePass, RecursivePassState};
 use super::compiler_pass_interface::CompilerPassInterface;
@@ -88,7 +88,9 @@ impl RemoveUnusedDefinitionsPass {
                 let value = if definition.has_errors() {
                     definition.to_value()
                 } else {
-                    Value::String(php_value::serialize::serialize(&definition.to_value()))
+                    Value::String(php2rs_compatibility_tools::value::serialize::serialize(
+                        &definition.to_value(),
+                    ))
                 };
                 container.resolve_env_placeholders(value, &EnvFormat::Placeholder, None)?;
                 container.log(

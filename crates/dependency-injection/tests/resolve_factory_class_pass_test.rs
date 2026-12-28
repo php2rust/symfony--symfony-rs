@@ -4,10 +4,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveFactoryClassPassTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveFactoryClassPass};
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, ResolveFactoryClassPass,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference};
 
 fn list<const N: usize>(values: [Value; N]) -> Value {
     Value::Array(PhpArray::list(values))

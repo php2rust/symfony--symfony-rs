@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/BaseTypeTestCase.php Test/TypeTestCase.php Test/FormIntegrationTestCase.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::form_type;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::{FormRef, FormViewRef, forms};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::form_type;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::{FormRef, FormViewRef, forms};
 
 use crate::common::assert_equals;
 
@@ -369,10 +369,10 @@ pub fn test_submit_null_uses_default_empty_data(
 /// `TypeTestCase::assertDateIntervalEquals($expected, $actual)`.
 #[track_caller]
 pub fn assert_date_interval_equals(
-    expected: &php_value::date_interval::DateInterval,
+    expected: &php2rs_compatibility_tools::value::date_interval::DateInterval,
     actual: &Value,
 ) {
-    let actual = symfony_form::php::date_interval_of(actual)
+    let actual = php2rs_rustfony_form::php::date_interval_of(actual)
         .unwrap_or_else(|| panic!("not a DateInterval: {actual:?}"));
     assert_eq!(
         expected.format("%RP%yY%mM%dDT%hH%iM%sS"),

@@ -8,7 +8,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;

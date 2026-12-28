@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/uid Tests/Factory/MockUuidFactoryTest.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::factory::{MockUuidFactory, MockValue};
+use php2rs_rustfony_uid::uuid::Static;
+use php2rs_rustfony_uid::{Error, Uuid, UuidClass};
 use rstest::rstest;
-use symfony_uid::factory::{MockUuidFactory, MockValue};
-use symfony_uid::uuid::Static;
-use symfony_uid::{Error, Uuid, UuidClass};
 
 const UUID1: &str = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 const UUID3: &str = "6ba7b810-9dad-31d1-80b4-00c04fd430c8";

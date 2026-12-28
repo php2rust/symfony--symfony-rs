@@ -8,7 +8,7 @@ mod assets;
 mod assets_context_pass;
 pub mod services;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};

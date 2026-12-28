@@ -5,14 +5,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::event::RequestEvent;
+use php2rs_rustfony_http_kernel::exception::{HttpException, instance_of};
+use php2rs_rustfony_http_kernel::fragment_listener::FragmentListener;
+use php2rs_rustfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
-use symfony_http_kernel::event::RequestEvent;
-use symfony_http_kernel::exception::{HttpException, instance_of};
-use symfony_http_kernel::fragment_listener::FragmentListener;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
 
 use crate::event_fixtures::{equals, kernel};
 
@@ -84,7 +84,7 @@ fn testOnlyTriggeredIfControllerWasNotDefinedYet() {
     assert_eq!(expected, attributes(&request));
 }
 
-fn is_access_denied(e: &symfony_http_kernel::exception::Throwable) -> bool {
+fn is_access_denied(e: &php2rs_rustfony_http_kernel::exception::Throwable) -> bool {
     e.downcast_ref::<HttpException>()
         .is_some_and(|e| e.get_status_code() == 403)
         && instance_of(

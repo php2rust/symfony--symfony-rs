@@ -13,7 +13,7 @@
 
 use croner::Cron;
 use croner::parser::{CronParser, Seconds, Year};
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 
 use crate::exception::{Error, Result};
 use crate::trigger::periodical_trigger::date_error;

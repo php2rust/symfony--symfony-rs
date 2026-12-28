@@ -24,7 +24,7 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use php_value::{Handle, Key, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, Value};
 use symfony_http_foundation::php::{Globals, with_globals};
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller::ResponseHandle;

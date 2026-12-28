@@ -40,8 +40,20 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::value::PhpObject;
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_kernel::bundle::{
+    BUNDLE_INTERFACE, Bundle, BundleAdapter, BundleSubclass,
+};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use php2rs_rustfony_http_kernel::http_cache::http_cache::{HttpCache, Options};
+use php2rs_rustfony_http_kernel::http_cache::store::Store;
+use php2rs_rustfony_http_kernel::http_cache::store_interface::StoreInterface;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
+use php2rs_rustfony_http_kernel::kernel::{
+    AppKernel, HttpKernelObject, Kernel, KernelMethods, KernelSubclass,
+};
 use rstest::rstest;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_config::loader::LoaderInterface;
@@ -67,16 +79,6 @@ use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::bundle::{BUNDLE_INTERFACE, Bundle, BundleAdapter, BundleSubclass};
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
-use symfony_http_kernel::http_cache::http_cache::{HttpCache, Options};
-use symfony_http_kernel::http_cache::store::Store;
-use symfony_http_kernel::http_cache::store_interface::StoreInterface;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
-use symfony_http_kernel::kernel::{
-    AppKernel, HttpKernelObject, Kernel, KernelMethods, KernelSubclass,
-};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\";
@@ -702,7 +704,9 @@ fn app(environment: &str, debug: bool, subclass: TestKernel) -> Result<Arc<AppKe
 
 /// `KernelWithoutBundles::__unserialize($data)`, for
 /// `KernelUnserializeTrampolineTest`.
-pub(crate) fn unserialize_kernel_without_bundles(data: &PhpArray) -> Result<php_value::Object> {
+pub(crate) fn unserialize_kernel_without_bundles(
+    data: &PhpArray,
+) -> Result<php2rs_compatibility_tools::value::Object> {
     let kernel = AbstractKernel::unserialize(
         data,
         Kernel::wrap(TestKernel::new(Variant::WithoutBundles, &tests_dir())),
@@ -734,7 +738,7 @@ fn get_kernel(mocks: Mocks, debug: bool, variant: Variant) -> Arc<AppKernel<Test
 /// A `KernelForTest` whose `getBundles()` returns `bundles`.
 pub(crate) fn kernel_with_bundles(
     bundles: Vec<(String, Arc<dyn BaseBundleInterface>)>,
-) -> Arc<dyn symfony_http_kernel::data_collector::config_data_collector::KernelInfo> {
+) -> Arc<dyn php2rs_rustfony_http_kernel::data_collector::config_data_collector::KernelInfo> {
     let mocks = Mocks {
         get_bundles: Some(bundles),
         ..Mocks::default()
@@ -1041,7 +1045,8 @@ fn testSerialize() {
     );
 
     // serialize($kernel): the object's class and what __serialize() gives.
-    let data = php_value::serialize::serialize(&Value::Array(kernel.serialize()));
+    let data =
+        php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(kernel.serialize()));
     let class = PhpObject::class(&*kernel);
     let serialized = format!(
         "O:{}:\"{class}\":{}",
@@ -1884,7 +1889,7 @@ impl PhpObject for ResettableService {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         name.eq_ignore_ascii_case("reset").then(|| {
             self.0.fetch_add(1, Ordering::SeqCst);
             Ok(Value::Null)
@@ -1917,7 +1922,10 @@ fn register_resettable_services(container: &mut ContainerBuilder) -> Result<()> 
     container
         .register("one", Some(RESETTABLE_SERVICE))?
         .set_public(true)
-        .add_tag("kernel.reset", php_value::php_array!["method" => "reset"]);
+        .add_tag(
+            "kernel.reset",
+            php2rs_compatibility_tools::value::php_array!["method" => "reset"],
+        );
     container
         .register("services_resetter", Some(SERVICES_RESETTER_CLASS))?
         .set_public(true);

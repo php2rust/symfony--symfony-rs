@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/uid Tests/Command/GenerateUuidCommandTest.php
 
+use php2rs_rustfony_uid::command::generate_uuid_command::GenerateUuidCommand;
+use php2rs_rustfony_uid::factory::{UuidArg, UuidFactory};
+use php2rs_rustfony_uid::uuid::{self, Static};
+use php2rs_rustfony_uid::{AbstractUid as _, Uuid, UuidClass};
 use rstest::rstest;
 use symfony_console::command::command::Command;
-use symfony_uid::command::generate_uuid_command::GenerateUuidCommand;
-use symfony_uid::factory::{UuidArg, UuidFactory};
-use symfony_uid::uuid::{self, Static};
-use symfony_uid::{AbstractUid as _, Uuid, UuidClass};
 
 use super::Arg::{self, Null, S};
 use super::{complete, execute};

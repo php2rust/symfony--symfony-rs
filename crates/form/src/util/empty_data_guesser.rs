@@ -12,8 +12,8 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::Value;
-use php_value::reflection::Visibility;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Visibility;
 use symfony_property_info::extractor::reflection_extractor::{
     ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PUBLIC, ReflectionExtractor,
 };

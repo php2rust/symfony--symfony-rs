@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_cache::data_collector::{CacheDataCollector, TraceableInstance};
-use symfony_cache::traceable_adapter::TraceableAdapterEvent;
-use symfony_cache::{NullAdapter, TraceableAdapter};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::data_collector::{CacheDataCollector, TraceableInstance};
+use php2rs_rustfony_cache::traceable_adapter::TraceableAdapterEvent;
+use php2rs_rustfony_cache::{NullAdapter, TraceableAdapter};
 use symfony_cache_contracts::CacheInterface;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::response::Response;
@@ -167,7 +167,7 @@ fn testCollectBeforeEnd() {
     });
 
     let stats = instance_stats(&collector);
-    assert!(php_value::ops::to_float(&stat(&stats, "time")) > 0.0);
+    assert!(php2rs_compatibility_tools::value::ops::to_float(&stat(&stats, "time")) > 0.0);
     assert_eq!(Value::Int(0), stat(&stats, "hits"), "hits");
     assert_eq!(Value::Int(1), stat(&stats, "misses"), "misses");
 }
@@ -177,7 +177,7 @@ fn testLateCollect() {
     let collector = get_while_collecting(LateDataCollectorInterface::late_collect);
 
     let stats = instance_stats(&collector);
-    assert!(php_value::ops::to_float(&stat(&stats, "time")) > 0.0);
+    assert!(php2rs_compatibility_tools::value::ops::to_float(&stat(&stats, "time")) > 0.0);
     assert_eq!(Value::Int(0), stat(&stats, "hits"), "hits");
     assert_eq!(Value::Int(1), stat(&stats, "misses"), "misses");
     assert_eq!(Value::Int(1), stat(&stats, "calls"), "calls");

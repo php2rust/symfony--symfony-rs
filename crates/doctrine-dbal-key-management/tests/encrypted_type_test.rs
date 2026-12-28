@@ -4,8 +4,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::{Resource, fopen, fwrite, rewind, stream_get_contents};
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::stream::{
+    Resource, fopen, fwrite, rewind, stream_get_contents,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_doctrine_dbal_key_management::EncryptedType;
 use php2rust_doctrine_dbal::platforms::{
     AbstractPlatform, MySQLPlatform, PostgreSQLPlatform, SQLitePlatform,
 };
@@ -14,7 +17,6 @@ use php2rust_doctrine_dbal::types::{
 };
 use php2rust_doctrine_dbal::{Exception, ParameterType};
 use rstest::rstest;
-use symfony_doctrine_dbal_key_management::EncryptedType;
 use symfony_key_management::exception::{DECRYPTION_FAILED, INVALID_ARGUMENT, Result, is_a};
 use symfony_key_management::key_loader::InMemoryKeyLoader;
 use symfony_key_management::local::SealedBoxKms;

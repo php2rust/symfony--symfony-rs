@@ -1,0 +1,21 @@
+[package]
+name = "symfony-key-management"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-key-management; use that crate instead"
+
+[features]
+console = ["php2rs-rustfony-key-management/console"]
+data-collector = ["php2rs-rustfony-key-management/data-collector"]
+dependency-injection = ["php2rs-rustfony-key-management/dependency-injection"]
+http-client = ["php2rs-rustfony-key-management/http-client"]
+serializer = ["php2rs-rustfony-key-management/serializer"]
+test = ["php2rs-rustfony-key-management/test"]
+
+[dependencies]
+php2rs-rustfony-key-management = { path = "../../crates/key-management" }
+
+[lints]
+workspace = true

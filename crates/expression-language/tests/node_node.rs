@@ -8,9 +8,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common::c;
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_expression_language::node::{FunctionNode, Node};
-use symfony_expression_language::{Compiler, ExpressionFunction, Functions};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_expression_language::node::{FunctionNode, Node};
+use php2rs_rustfony_expression_language::{Compiler, ExpressionFunction, Functions};
 
 use crate::common;
 

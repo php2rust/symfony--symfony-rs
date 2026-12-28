@@ -12,7 +12,7 @@ use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use twig::Environment;
 use twig::extension::Extension;
 use twig::runtime_loader::{Runtime, RuntimeLoaderInterface};
@@ -209,7 +209,7 @@ impl ContainerRuntimeLoader {
         container
             .call_method(method, &[Value::from(class)])
             .unwrap_or_else(|| {
-                Err(php_value::Thrown::new(
+                Err(php2rs_compatibility_tools::value::Thrown::new(
                     "Error",
                     format!("Call to undefined method {}::{method}()", container.class()),
                     0,

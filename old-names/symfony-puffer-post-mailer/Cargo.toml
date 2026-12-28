@@ -1,0 +1,16 @@
+[package]
+name = "symfony-puffer-post-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-puffer-post-mailer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-puffer-post-mailer/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-puffer-post-mailer = { path = "../../crates/puffer-post-mailer" }
+
+[lints]
+workspace = true

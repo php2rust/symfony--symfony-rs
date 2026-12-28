@@ -16,9 +16,9 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::string::levenshtein;
-use php_value::value::Thrown;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::string::levenshtein;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::helper::table::Row;

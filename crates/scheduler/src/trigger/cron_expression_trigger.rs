@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/scheduler Trigger/CronExpressionTrigger.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use sha2::{Digest, Sha256};
 
 use super::cron_expression::CronExpression;
@@ -49,7 +49,7 @@ pub(crate) fn is_hashed(expression: &str) -> bool {
 #[derive(Debug, Clone, PartialEq)]
 pub enum TimeZone {
     Name(String),
-    Zone(php_date::DateTimeZone),
+    Zone(php2rs_compatibility_tools::date::DateTimeZone),
 }
 
 impl From<&str> for TimeZone {
@@ -58,8 +58,8 @@ impl From<&str> for TimeZone {
     }
 }
 
-impl From<php_date::DateTimeZone> for TimeZone {
-    fn from(value: php_date::DateTimeZone) -> Self {
+impl From<php2rs_compatibility_tools::date::DateTimeZone> for TimeZone {
+    fn from(value: php2rs_compatibility_tools::date::DateTimeZone) -> Self {
         Self::Zone(value)
     }
 }

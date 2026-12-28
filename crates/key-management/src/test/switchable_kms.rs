@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::ciphertext::Ciphertext;
 use crate::data_key::DataKey;

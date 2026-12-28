@@ -2,8 +2,8 @@
 //! values of object graphs and arrays at property paths such as
 //! `children[0].name`.
 //!
-//! Objects take part through [`php_value::PhpObject`]: their class
-//! description ([`php_value::reflection::ClassInfo`]) tells the accessor
+//! Objects take part through [`php2rs_compatibility_tools::value::PhpObject`]: their class
+//! description ([`php2rs_compatibility_tools::value::reflection::ClassInfo`]) tells the accessor
 //! which getters, setters, adders, removers and properties they have, as
 //! PHP's reflection does.
 //!

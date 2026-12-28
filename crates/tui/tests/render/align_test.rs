@@ -2,11 +2,13 @@
 
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::Renderer;
+use php2rs_rustfony_tui::style::{
+    Align, Direction, Style, StyleSheet, TailwindStylesheet, VerticalAlign,
+};
+use php2rs_rustfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
 use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::Renderer;
-use symfony_tui::style::{Align, Direction, Style, StyleSheet, TailwindStylesheet, VerticalAlign};
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
 
 use crate::support::{assert_contains, assert_not_contains, show};
 

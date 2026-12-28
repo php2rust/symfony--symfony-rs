@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use psr_log::NullLogger;
-use rstest::rstest;
-use symfony_google_mailer::transport::{
+use php2rs_rustfony_google_mailer::transport::{
     GmailApiTransport, GmailSmtpTransport, GmailTransportFactory,
 };
+use psr_log::NullLogger;
+use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
@@ -57,7 +57,7 @@ fn testCreate(#[case] dsn: Dsn) {
 
 #[test]
 fn testCreateGmailApiTransport() {
-    let private_key = php_value::base64::encode(PRIVATE_KEY.as_bytes());
+    let private_key = php2rs_compatibility_tools::value::base64::encode(PRIVATE_KEY.as_bytes());
     let transport = GmailTransportFactoryTest
         .create::<GmailApiTransport>(&dsn(
             "gmail+api",

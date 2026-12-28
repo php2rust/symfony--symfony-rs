@@ -12,9 +12,11 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{PhpArray, php_array};
-use symfony_asset_mapper::bundle::AssetMapperBundle;
-use symfony_asset_mapper::dependency_injection::{RemoveMissingDependenciesPass, register_classes};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_asset_mapper::bundle::AssetMapperBundle;
+use php2rs_rustfony_asset_mapper::dependency_injection::{
+    RemoveMissingDependenciesPass, register_classes,
+};
 use symfony_bundle_test::{container, load, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{

@@ -1,7 +1,7 @@
 //! Upstream: symfony/brevo-notifier Tests/BrevoTransportFactoryTest.php
 
+use php2rs_rustfony_brevo_notifier::BrevoTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_brevo_notifier::BrevoTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

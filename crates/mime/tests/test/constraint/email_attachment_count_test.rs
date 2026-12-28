@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Test/Constraint/EmailAttachmentCountTest.php
 
-use symfony_mime::Email;
-use symfony_mime::test::constraint::{Constraint, EmailAttachmentCount};
+use php2rs_rustfony_mime::Email;
+use php2rs_rustfony_mime::test::constraint::{Constraint, EmailAttachmentCount};
 
 use super::failure;
 

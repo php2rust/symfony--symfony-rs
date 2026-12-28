@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/asset VersionStrategy/StaticVersionStrategy.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::VersionStrategyInterface;
 use crate::exception::{Class, Error, Result};

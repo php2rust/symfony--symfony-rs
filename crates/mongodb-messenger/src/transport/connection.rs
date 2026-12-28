@@ -6,8 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::url::{bin2hex, parse_url, rawurldecode};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, clock, numeric, ops};
+use php2rs_compatibility_tools::value::url::{bin2hex, parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, clock, numeric, ops,
+};
 use symfony_clock::PsrClockInterface;
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, WrappedList,

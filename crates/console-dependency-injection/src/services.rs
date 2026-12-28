@@ -17,8 +17,8 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_console::argument_resolver::argument_resolver::{
     ArgumentResolver, ArgumentResolverInterface, KeyedResolver, NamedResolvers,
 };

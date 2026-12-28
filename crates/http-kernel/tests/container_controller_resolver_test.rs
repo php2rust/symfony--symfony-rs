@@ -14,17 +14,17 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use psr_container::{ContainerInterface, Throwable as ContainerThrowable};
-use psr_log::LoggerInterface;
-use symfony_http_kernel::container_controller_resolver::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::container_controller_resolver::{
     ContainerControllerResolver, ControllerContainer, DependencyInjectionContainer,
 };
-use symfony_http_kernel::controller::Parameter;
-use symfony_http_kernel::controller_resolver::{
+use php2rs_rustfony_http_kernel::controller::Parameter;
+use php2rs_rustfony_http_kernel::controller_resolver::{
     Class, ClassRegistry, ControllerResolver, Method, ResolvedController,
 };
-use symfony_http_kernel::exception::{instance_of, message_of};
+use php2rs_rustfony_http_kernel::exception::{instance_of, message_of};
+use psr_container::{ContainerInterface, Throwable as ContainerThrowable};
+use psr_log::LoggerInterface;
 use test_class::{
     TestClass, class_of_value, create, get_controller, name, parent_getUndefinedControllers,
     program, returns, set,

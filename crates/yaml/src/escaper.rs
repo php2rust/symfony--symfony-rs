@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/yaml Escaper.php
 
-use php_value::pcre::{is_space_u, is_zs_u};
+use php2rs_compatibility_tools::value::pcre::{is_space_u, is_zs_u};
 
 /// Mapping for escaping a double quoted string, applied one pair after
 /// the other as `str_replace()` does with arrays. The backslash is first.

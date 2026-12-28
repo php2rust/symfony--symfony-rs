@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/security-core Signature/ExpiredSignatureStorage.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 
 use crate::exception::Error;
@@ -102,7 +102,8 @@ impl ExpiredSignatureStorage {
             } else {
                 stored
             };
-            let sum = php_value::ops::add(&stored, &Value::Int(1)).map_err(Error::thrown)?;
+            let sum = php2rs_compatibility_tools::value::ops::add(&stored, &Value::Int(1))
+                .map_err(Error::thrown)?;
             usages = int_value(sum.clone())?;
             Ok(sum)
         })?;
@@ -112,7 +113,7 @@ impl ExpiredSignatureStorage {
 
 /// `rawurlencode($hash)`.
 fn key(hash: &str) -> Vec<u8> {
-    php_value::url::rawurlencode(hash.as_bytes())
+    php2rs_compatibility_tools::value::url::rawurlencode(hash.as_bytes())
 }
 
 /// The `int` return type: an integer, or a `TypeError`.

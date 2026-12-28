@@ -5,17 +5,17 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::dependency_injection::{
+    RegisterControllerArgumentLocatorsPass, RemoveEmptyControllerArgumentLocatorsPass,
+};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveInvalidReferencesPass};
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_http_kernel::dependency_injection::{
-    RegisterControllerArgumentLocatorsPass, RemoveEmptyControllerArgumentLocatorsPass,
-};
 
 const NS: &str = "Symfony\\Component\\HttpKernel\\Tests\\DependencyInjection\\";
 const TEST_CASE: &str = "PHPUnit\\Framework\\TestCase";

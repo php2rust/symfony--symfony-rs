@@ -12,7 +12,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::Security;
+use php2rs_rustfony_security_bundle::security::{
+    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
+    FirewallContextLocator, FirewallMap,
+};
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
 use psr_container::ContainerInterface;
 use rstest::rstest;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
@@ -27,12 +33,6 @@ use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
-use symfony_security_bundle::Security;
-use symfony_security_bundle::security::{
-    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
-    FirewallContextLocator, FirewallMap,
-};
-use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{NullToken, TokenRef, UsernamePasswordToken};
@@ -1022,7 +1022,7 @@ fn testLogoutWithoutRequestContext() {
 #[test]
 fn the_container_makes_the_csrf_attribute_listener() {
     let class = is_csrf_token_valid_attribute_listener::IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER;
-    let registry = symfony_security_bundle::run_time_classes();
+    let registry = php2rs_rustfony_security_bundle::run_time_classes();
     let metadata = registry.class(class).unwrap();
     let constructor = metadata.constructor.as_ref().unwrap();
     let manager = token_manager_value(Arc::new(MockCsrfTokenManager::default()));

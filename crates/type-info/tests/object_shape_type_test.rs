@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/ObjectShapeTypeTest.php
 
-use php_value::Value;
-use php_value::reflection::Visibility;
-use symfony_type_info::ty::ObjectShapeType;
-use symfony_type_info::{Type, TypeIdentifier};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Visibility;
+use php2rs_rustfony_type_info::ty::ObjectShapeType;
+use php2rs_rustfony_type_info::{Type, TypeIdentifier};
 
 use crate::common::{Instance, TestResult, arr, i, item, k, s, std_object};
 

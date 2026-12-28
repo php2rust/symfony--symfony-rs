@@ -14,7 +14,7 @@ pub mod session_handler_factory;
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use psr_cache::Throwable;
 use symfony_http_foundation::exception::{Class, Error};
 
@@ -39,7 +39,10 @@ fn check_options(options: &PhpArray, supported: &[&str]) -> Result<(), Throwable
 }
 
 /// `$options[$name] ?? null`.
-fn option<'a>(options: &'a PhpArray, name: &str) -> Option<&'a php_value::Value> {
+fn option<'a>(
+    options: &'a PhpArray,
+    name: &str,
+) -> Option<&'a php2rs_compatibility_tools::value::Value> {
     options
         .get(&Key::from(name))
         .filter(|value| !value.is_null())

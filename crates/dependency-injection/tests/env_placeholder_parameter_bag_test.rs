@@ -6,10 +6,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/EnvPlaceholderParameterBagTest.php
 
-use php_value::array::Key;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::{ErrorKind, ParameterBag};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::{ErrorKind, ParameterBag};
 
 const STRING_BACKED_ENUM: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\StringBackedEnum";

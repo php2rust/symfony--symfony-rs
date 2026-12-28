@@ -11,13 +11,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
+use php2rs_rustfony_framework_bundle::test::{SharedClient, WebTestCase};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_browser_kit::Error;
 use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
-use symfony_framework_bundle::test::{SharedClient, WebTestCase};
 use symfony_http_kernel::program;
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_core::user::user_interface::{USER_INTERFACE, UserInterface, UserRef};

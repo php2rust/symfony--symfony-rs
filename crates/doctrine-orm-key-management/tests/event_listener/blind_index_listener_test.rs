@@ -4,7 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_orm_key_management::BlindIndexed;
+use php2rs_rustfony_doctrine_orm_key_management::event_listener::{
+    BlindIndexListener, BlindIndexLocator,
+};
 use php2rust_doctrine_dbal::Configuration;
 use php2rust_doctrine_event_manager::{EventListenerRegistry as _, EventManager};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
@@ -12,8 +16,6 @@ use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::event::{ManagerEventArgs, ON_FLUSH_EVENT_ARGS};
 use php2rust_doctrine_orm::events;
 use php2rust_doctrine_orm::run_now::run_now;
-use symfony_doctrine_orm_key_management::BlindIndexed;
-use symfony_doctrine_orm_key_management::event_listener::{BlindIndexListener, BlindIndexLocator};
 use symfony_key_management::blind_index::{
     BlindIndex, BlindIndexInterface, CoveringProjectionInterface, Email, EmailDomain, Projection,
     Verbatim,
@@ -91,13 +93,13 @@ impl Setup {
         }
     }
 
-    fn save(&self, entity: &php_value::Object) {
+    fn save(&self, entity: &php2rs_compatibility_tools::value::Object) {
         support::save(&*self.manager, &[entity]);
     }
 
     /// `persist($entity)` and `flush()`, which throws.
     #[track_caller]
-    fn assert_refused(&self, entity: &php_value::Object, message: &str) {
+    fn assert_refused(&self, entity: &php2rs_compatibility_tools::value::Object, message: &str) {
         self.manager.persist(entity).unwrap();
         assert_throws("LogicException", message, run_now(self.manager.flush()));
     }

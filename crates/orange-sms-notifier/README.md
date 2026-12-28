@@ -2,7 +2,7 @@
 
 Port of [symfony/orange-sms-notifier](https://github.com/symfony/orange-sms-notifier)
 (pin in `parity/packages.tsv`): the [Orange](https://developer.orange.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 orange-sms://CLIENT_ID:CLIENT_SECRET@default?from=FROM&sender_name=SENDER_NAME

@@ -2,20 +2,20 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
-use psr_log::{ContextValue, LogLevel};
-use rstest::rstest;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
     DelayedMessageHandlingException, HandlerFailedException, Throwable, thrown,
 };
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::middleware::{
     DispatchOnFailureMiddleware, Middleware, MiddlewareInterface as _, StackMiddleware,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, DispatchOnFailureStamp, ErrorDetailsStamp, FailedMessageStamp, ReceivedStamp,
     SentToFailureTransportStamp, Stamp, TrustStamp, stamp,
 };
+use psr_log::{ContextValue, LogLevel};
+use rstest::rstest;
 
 use crate::support::{
     CallbackMiddleware, DUMMY_MESSAGE, RecordingBus, RecordingLogger, SECOND_MESSAGE,

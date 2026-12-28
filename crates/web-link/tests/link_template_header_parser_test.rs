@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_web_link::{Link, LinkTemplateHeaderParser, LinkTemplateHeaderSerializer};
 use rstest::rstest;
-use symfony_web_link::{Link, LinkTemplateHeaderParser, LinkTemplateHeaderSerializer};
 
 use crate::assert_time_grows_linearly;
 
@@ -16,10 +16,13 @@ fn parse(header: &str) -> Vec<Arc<Link>> {
 
 #[test]
 fn testParseEmpty() {
-    assert_eq!(parse(""), [] as [std::sync::Arc<symfony_web_link::Link>; 0]);
+    assert_eq!(
+        parse(""),
+        [] as [std::sync::Arc<php2rs_rustfony_web_link::Link>; 0]
+    );
     assert_eq!(
         parse("   "),
-        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+        [] as [std::sync::Arc<php2rs_rustfony_web_link::Link>; 0]
     );
 }
 
@@ -129,7 +132,7 @@ fn testParseParameterTypes(#[case] header: &str, #[case] expected_attributes: Ph
 fn testParseInvalidHeaderIsIgnored(#[case] header: &str) {
     assert_eq!(
         parse(header),
-        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+        [] as [std::sync::Arc<php2rs_rustfony_web_link::Link>; 0]
     );
 }
 
@@ -137,7 +140,7 @@ fn testParseInvalidHeaderIsIgnored(#[case] header: &str) {
 fn testParseIgnoresTheWholeHeaderWhenOneMemberIsInvalid() {
     assert_eq!(
         parse(r#""/{id}"; rel="item", nope"#),
-        [] as [std::sync::Arc<symfony_web_link::Link>; 0]
+        [] as [std::sync::Arc<php2rs_rustfony_web_link::Link>; 0]
     );
 }
 

@@ -17,9 +17,9 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::deep_clone::{deep_clone, is_static};
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::deep_clone::{deep_clone, is_static};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
 use symfony_cache_contracts::{
@@ -700,7 +700,7 @@ impl ArrayAdapterObject {
     }
 }
 
-impl php_value::PhpObject for ArrayAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for ArrayAdapterObject {
     fn class(&self) -> &str {
         ArrayAdapter::CLASS
     }
@@ -734,7 +734,7 @@ impl php_value::PhpObject for ArrayAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let bytes = |value: &Value| {
             value
                 .to_php_string()

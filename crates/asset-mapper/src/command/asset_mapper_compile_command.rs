@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -240,7 +240,7 @@ impl CommandHandler for AssetMapperCompileCommand {
         if self.is_debug {
             io.note(&[&format!(
                 "Debug mode is enabled: the compiled files in \"{}\" are ignored and only used when debug is off (e.g. in production).",
-                self.shorten_path(&php_value::path::dirname(&manifest_path))
+                self.shorten_path(&php2rs_compatibility_tools::value::path::dirname(&manifest_path))
             )])?;
         }
 

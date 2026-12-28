@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use psr_log::LoggerInterface;
 use symfony_filesystem::Path;
 
@@ -123,7 +123,10 @@ impl AssetCompilerInterface for CssAssetUrlCompiler {
             };
 
             let source_path = asset.source_path()?;
-            let resolved_source_path = Path::join(&[&php_value::path::dirname(source_path), path])?;
+            let resolved_source_path = Path::join(&[
+                &php2rs_compatibility_tools::value::path::dirname(source_path),
+                path,
+            ])?;
             let Some(dependent_asset) =
                 asset_mapper.get_asset_from_source_path(&resolved_source_path)?
             else {
@@ -156,7 +159,9 @@ impl AssetCompilerInterface for CssAssetUrlCompiler {
             asset.add_dependency(Arc::clone(&dependent_asset));
             let relative_path = Path::make_relative(
                 dependent_asset.public_path()?,
-                &php_value::path::dirname(asset.public_path_without_digest()?),
+                &php2rs_compatibility_tools::value::path::dirname(
+                    asset.public_path_without_digest()?,
+                ),
             )?;
             Ok([prefix, b"\"", &relative_path, b"\"", suffix].concat())
         });

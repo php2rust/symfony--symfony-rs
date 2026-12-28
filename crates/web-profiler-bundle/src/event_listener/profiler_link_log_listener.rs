@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,

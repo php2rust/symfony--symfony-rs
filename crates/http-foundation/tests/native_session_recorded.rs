@@ -28,33 +28,33 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::path::from_path;
-use php_value::{Key, PhpArray, PhpString, Value};
-use serde_json::{Value as Json, json};
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::php::{OutputCall, html_warning, with_globals, with_output};
-use symfony_http_foundation::php_session::{self, SessionVar, Status};
-use symfony_http_foundation::sapi::SetCookie;
-use symfony_http_foundation::session::Data;
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::flash::flash_bag::FlashBag;
-use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::php::{OutputCall, html_warning, with_globals, with_output};
+use php2rs_rustfony_http_foundation::php_session::{self, SessionVar, Status};
+use php2rs_rustfony_http_foundation::sapi::SetCookie;
+use php2rs_rustfony_http_foundation::session::Data;
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag::FlashBag;
+use php2rs_rustfony_http_foundation::session::storage::handler::abstract_session_handler::{
     AbstractSessionHandler, Backend,
 };
-use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
-use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
-use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
-use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_rustfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     HandlerResult, SessionHandlerInterface, SessionIdInterface,
     SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler,
 };
-use symfony_http_foundation::session::storage::php_bridge_session_storage;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
-use symfony_http_foundation::streamed_response::Throwable;
+use php2rs_rustfony_http_foundation::session::storage::php_bridge_session_storage;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use php2rs_rustfony_http_foundation::streamed_response::Throwable;
+use serde_json::{Value as Json, json};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -318,7 +318,7 @@ impl SessionHandlerInterface for RecorderHandler {
     }
 
     fn write_class(&self) -> String {
-        symfony_http_foundation::session::storage::handler::abstract_session_handler::CLASS
+        php2rs_rustfony_http_foundation::session::storage::handler::abstract_session_handler::CLASS
             .to_owned()
     }
 
@@ -402,7 +402,7 @@ impl SessionUpdateTimestampHandlerInterface for RecorderHandler {
 
 impl SessionIdInterface for RecorderHandler {
     fn create_sid(&self) -> HandlerResult<PhpString> {
-        symfony_http_foundation::session::storage::handler::create_sid()
+        php2rs_rustfony_http_foundation::session::storage::handler::create_sid()
     }
 }
 
@@ -612,7 +612,7 @@ fn session_var() -> Value {
 
 fn php_error(message: &str) -> Throwable {
     Arc::new(Error::new(
-        symfony_http_foundation::exception::Class::PhpError,
+        php2rs_rustfony_http_foundation::exception::Class::PhpError,
         message,
     ))
 }
@@ -662,8 +662,11 @@ fn raw_op(op: &[Json]) -> Result<Json, TestError> {
         ]),
         "tick" => {
             let n = arg(1)?.as_i64().ok_or("tick")?;
-            php_value::clock::sleep(n);
-            json!(["ok", t(&Value::Int(php_value::clock::time()))])
+            php2rs_compatibility_tools::value::clock::sleep(n);
+            json!([
+                "ok",
+                t(&Value::Int(php2rs_compatibility_tools::value::clock::time()))
+            ])
         }
         other => return global_op(other, op),
     })
@@ -746,7 +749,7 @@ fn bag_op(storage: &NativeSessionStorage, op: &[Json]) -> Result<Json, TestError
             .into_attribute_bag()
             .ok_or_else(|| {
                 Error::new(
-                    symfony_http_foundation::exception::Class::NotPorted,
+                    php2rs_rustfony_http_foundation::exception::Class::NotPorted,
                     "not an attribute bag",
                 )
             })
@@ -754,7 +757,7 @@ fn bag_op(storage: &NativeSessionStorage, op: &[Json]) -> Result<Json, TestError
     let flashes = || -> Result<_, Error> {
         storage.get_bag("flashes")?.into_flash_bag().ok_or_else(|| {
             Error::new(
-                symfony_http_foundation::exception::Class::NotPorted,
+                php2rs_rustfony_http_foundation::exception::Class::NotPorted,
                 "not a flash bag",
             )
         })
@@ -839,7 +842,7 @@ fn storage_op(storage: &NativeSessionStorage, op: &[Json]) -> Result<Json, TestE
 fn cookies(header: &str) {
     for pair in header.split("; ") {
         let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
-        let value = php_value::url::urldecode(value.as_bytes());
+        let value = php2rs_compatibility_tools::value::url::urldecode(value.as_bytes());
         with_globals(|g| {
             g.cookie.insert(
                 Key::from_bytes(name.as_bytes()),
@@ -925,7 +928,7 @@ fn transcript(dir: &std::path::Path) -> Result<Json, TestError> {
 }
 
 fn run(scenario: &Json, dir: &std::path::Path) -> Result<Json, TestError> {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let dir_bytes = set_up(scenario, dir)?;
     let mode = text(&scenario["mode"])?;
     let handler = handler(text(&scenario["handler"])?, &dir_bytes);
@@ -933,7 +936,7 @@ fn run(scenario: &Json, dir: &std::path::Path) -> Result<Json, TestError> {
     let build = (|| -> Result<(), Error> {
         let handler = handler.map_err(|e| {
             Error::new(
-                symfony_http_foundation::exception::Class::NotPorted,
+                php2rs_rustfony_http_foundation::exception::Class::NotPorted,
                 e.to_string(),
             )
         })?;

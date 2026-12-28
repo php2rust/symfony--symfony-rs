@@ -13,8 +13,10 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::object::Closure;
-use php_value::{Key, Value, php_array};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
+use php2rs_rustfony_security_http::attribute::{IsGranted, IsGrantedContext};
+use php2rs_rustfony_security_http::event_listener::IsGrantedAttributeListener;
 use rstest::rstest;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::event::ControllerArgumentsEvent;
@@ -27,8 +29,6 @@ use symfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
 };
 use symfony_security_core::exception::Class;
-use symfony_security_http::attribute::{IsGranted, IsGrantedContext};
-use symfony_security_http::event_listener::IsGrantedAttributeListener;
 
 use crate::common::{MockAuthorizationChecker, kernel, request, security_error};
 
@@ -445,7 +445,7 @@ fn testAccessDeniedExceptionWithExceptionCode() {
 
 #[test]
 fn testArgumentsAreMappedBeforeEvaluatingAClosureSubject() {
-    let post = Value::new_object(php_value::object::StdClass::default());
+    let post = Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default());
     let mapped = post.clone();
 
     let auth_checker = MockAuthorizationChecker::returning(true);

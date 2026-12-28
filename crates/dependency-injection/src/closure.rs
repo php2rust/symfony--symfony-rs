@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata};
 use crate::exception::Result;

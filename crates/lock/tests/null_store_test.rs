@@ -1,8 +1,8 @@
 //! Upstream: symfony/lock Tests/Store/NullStoreTest.php
 
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
-use symfony_lock::store::NullStore;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_rustfony_lock::store::NullStore;
 
 #[test]
 fn testExistsAlwaysReturnsFalse() {

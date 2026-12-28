@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/twig-bundle Tests/Routing/TemplateRouteProcessorTest.php
 
-use php_value::{PhpArray, Thrown, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, php_array};
+use php2rs_rustfony_twig_bundle::controller::template_controller;
+use php2rs_rustfony_twig_bundle::routing::TemplateRouteProcessor;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
-use symfony_twig_bundle::controller::template_controller;
-use symfony_twig_bundle::routing::TemplateRouteProcessor;
 
 fn route(path: &str, defaults: &PhpArray) -> Route {
     let mut route = Route::new(path).unwrap();

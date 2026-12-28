@@ -4,13 +4,13 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rstest::rstest;
-use symfony_mailer::transport::round_robin_transport::Kind;
-use symfony_mailer::transport::smtp::EsmtpTransport;
-use symfony_mailer::transport::{
+use php2rs_rustfony_mailer::transport::round_robin_transport::Kind;
+use php2rs_rustfony_mailer::transport::smtp::EsmtpTransport;
+use php2rs_rustfony_mailer::transport::{
     Dsn, RoundRobinTransport, SharedTransport, TransportFactoryInterface, TransportInterface,
 };
-use symfony_mailer::{EnvelopeRef, Result, SentMessage, SharedMessage, Transport};
+use php2rs_rustfony_mailer::{EnvelopeRef, Result, SentMessage, SharedMessage, Transport};
+use rstest::rstest;
 use symfony_rate_limiter::policy::no_limiter::NoLimiter;
 use symfony_rate_limiter::{LimiterInterface, RateLimiterFactoryInterface};
 

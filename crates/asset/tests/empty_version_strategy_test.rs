@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset Tests/VersionStrategy/EmptyVersionStrategyTest.php
 
-use symfony_asset::version_strategy::{EmptyVersionStrategy, VersionStrategyInterface};
+use php2rs_rustfony_asset::version_strategy::{EmptyVersionStrategy, VersionStrategyInterface};
 
 use crate::common::TestResult;
 

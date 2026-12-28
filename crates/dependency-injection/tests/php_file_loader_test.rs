@@ -17,27 +17,27 @@
 
 use std::sync::Arc;
 
-use php_value::object::{EnumCase, StdClass};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::FileLocator;
-use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::argument::{LazyProxyArgument, ServiceLocatorArgument};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{LazyProxyArgument, ServiceLocatorArgument};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::loader::configurator::{
+use php2rs_rustfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::loader::configurator::{
     App, ContainerConfigurator, closure, env, expr, inline_service, lazy_proxy, service,
     service_locator, tagged_iterator, tagged_locator,
 };
-use symfony_dependency_injection::loader::{
+use php2rs_rustfony_dependency_injection::loader::{
     ConfigCallable, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, shared,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
+use symfony_config::FileLocator;
+use symfony_config::loader::LoaderInterface;
 
 use crate::loader_support::{self, assert_error, f};
 
@@ -318,7 +318,7 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
                         Some("bar"),
                         Some("b"),
                         1,
-                        symfony_dependency_injection::InvalidBehavior::Exception,
+                        php2rs_rustfony_dependency_injection::InvalidBehavior::Exception,
                     )?
                     .args(php_array![service("b")])?
                     .class(Some("Class2"))?
@@ -355,7 +355,7 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
                         Some("decorated"),
                         Some("decorator42"),
                         0,
-                        symfony_dependency_injection::InvalidBehavior::Exception,
+                        php2rs_rustfony_dependency_injection::InvalidBehavior::Exception,
                     )?
                     .args(php_array![service("decorator42")])?;
 
@@ -822,7 +822,9 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
                             None,
                             &Value::Null,
                         )
-                        .map_err(|e| symfony_dependency_injection::loader::from_config_error(&e))?;
+                        .map_err(|e| {
+                            php2rs_rustfony_dependency_injection::loader::from_config_error(&e)
+                        })?;
 
                     services.set(Some("service_after"), Some("stdClass"))?;
                     Ok(())
@@ -1532,7 +1534,7 @@ fn testArrayEnvConfigurator() {
     assert!(matches!(
         configs[0]
             .as_array()
-            .and_then(|config| config.get(&php_value::Key::from("color"))),
+            .and_then(|config| config.get(&php2rs_compatibility_tools::value::Key::from("color"))),
         Some(Value::String(_))
     ));
 }
@@ -1558,7 +1560,7 @@ fn testInstanceofStateIsRestoredAfterImport() {
         .unwrap()
         .instanceof_conditionals();
     assert!(
-        conditionals_before.contains_key(&php_value::Key::from("stdClass")),
+        conditionals_before.contains_key(&php2rs_compatibility_tools::value::Key::from("stdClass")),
         "Pre-import definition missing instanceof rule."
     );
 
@@ -1567,7 +1569,7 @@ fn testInstanceofStateIsRestoredAfterImport() {
         .unwrap()
         .instanceof_conditionals();
     assert!(
-        conditionals_after.contains_key(&php_value::Key::from("stdClass")),
+        conditionals_after.contains_key(&php2rs_compatibility_tools::value::Key::from("stdClass")),
         "Post-import definition missing instanceof rule (State corruption detected)."
     );
 }

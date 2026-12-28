@@ -2,8 +2,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/MarkdownDescriptorTest.php
 
-use symfony_framework_bundle::console::descriptor::descriptor::{Describable, DescribeOptions};
-use symfony_framework_bundle::console::descriptor::markdown_descriptor::MarkdownDescriptor;
+use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
+    Describable, DescribeOptions,
+};
+use php2rs_rustfony_framework_bundle::console::descriptor::markdown_descriptor::MarkdownDescriptor;
 
 use super::{
     assert_text_description, fixture, raw_text, route_collections,

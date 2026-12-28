@@ -19,10 +19,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use crypto_box::aead::OsRng;
 use crypto_box::{KEY_SIZE, PublicKey, SecretKey};
 use md5::{Digest as _, Md5};
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
-use php_value::path::{basename, dirname, to_path};
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::path::{basename, dirname, to_path};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use sha2::Sha256;
 use symfony_filesystem::filesystem::Filesystem;
 use symfony_string::lazy_string::{self, Callable, LazyString, Returned};
@@ -159,7 +159,9 @@ fn include(file: &str) -> Result<Value, Thrown> {
 
 /// `(string) $value` of what a file returned.
 fn string_of(value: &Value) -> Result<Vec<u8>, Thrown> {
-    Ok(php_value::ops::to_string(value)?.as_bytes().to_vec())
+    Ok(php2rs_compatibility_tools::value::ops::to_string(value)?
+        .as_bytes()
+        .to_vec())
 }
 
 /// What a `LazyString` cast threw, as PHP sees it.
@@ -178,7 +180,11 @@ fn string_cast(key: &Value) -> Result<PhpString, lazy_string::Thrown> {
     match key {
         Value::Null => Ok(PhpString::from("")),
         Value::Object(object) => {
-            match php_value::reflection::engine::call(object, "__toString", &[]) {
+            match php2rs_compatibility_tools::value::reflection::engine::call(
+                object,
+                "__toString",
+                &[],
+            ) {
                 Ok(Value::String(s)) => Ok(s),
                 Ok(other) => Ok(other.to_php_string().unwrap_or_default()),
                 Err(thrown) => Err(lazy_string::Thrown::callback(thrown)),
@@ -215,7 +221,7 @@ impl SodiumVault {
         let path_prefix = format!(
             "{}{separator}{}.",
             dir.trim_end_matches(separator),
-            php_value::path::basename_str(secrets_dir)
+            php2rs_compatibility_tools::value::path::basename_str(secrets_dir)
         );
         Self(Arc::new(Inner {
             path_prefix,
@@ -277,9 +283,11 @@ impl SodiumVault {
                 if key.as_bytes().is_empty() {
                     return Ok(Returned::from(""));
                 }
-                Ok(Returned::from(php_value::base64::encode(
-                    &<Sha256 as sha2::Digest>::digest(key.as_bytes()),
-                )))
+                Ok(Returned::from(
+                    php2rs_compatibility_tools::value::base64::encode(
+                        &<Sha256 as sha2::Digest>::digest(key.as_bytes()),
+                    ),
+                ))
             });
             envs.insert(
                 derived,
@@ -360,7 +368,7 @@ impl SodiumVault {
         let b64 = if filename == "decrypt.private" {
             format!(
                 "// SYMFONY_DECRYPTION_SECRET={}\n",
-                php_value::base64::encode(data)
+                php2rs_compatibility_tools::value::base64::encode(data)
             )
         } else {
             String::new()
@@ -368,7 +376,8 @@ impl SodiumVault {
         let file = self.path(filename);
         let name = String::from_utf8_lossy(basename(file.as_bytes())).into_owned();
         let encoded =
-            String::from_utf8_lossy(&php_value::url::rawurlencode(data)).replace('%', "\\x");
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(data))
+                .replace('%', "\\x");
         let now = DateTimeImmutable::now(date_default_timezone_get()).format("r");
         let content = format!("<?php // {name} on {now}\n\n{b64}return \"{encoded}\";\n");
 
@@ -537,7 +546,7 @@ impl SodiumVault {
             let mut entries: Vec<(Key, Value)> =
                 list.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
             entries.sort_by(|(a, _), (b, _)| -> Ordering {
-                php_value::string::strnatcmp(&a.bytes(), &b.bytes())
+                php2rs_compatibility_tools::value::string::strnatcmp(&a.bytes(), &b.bytes())
             });
             let mut sorted = PhpArray::new();
             for (k, v) in entries {

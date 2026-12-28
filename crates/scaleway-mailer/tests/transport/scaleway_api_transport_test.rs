@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/scaleway-mailer Tests/Transport/ScalewayApiTransportTest.php
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_scaleway_mailer::transport::ScalewayApiTransport;
 use rstest::rstest;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::test::api::{
@@ -12,7 +13,6 @@ use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_scaleway_mailer::transport::ScalewayApiTransport;
 
 fn transport(region: Option<&str>, client: Option<SharedHttpClient>) -> ScalewayApiTransport {
     ScalewayApiTransport::new(

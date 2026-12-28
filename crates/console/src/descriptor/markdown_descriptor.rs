@@ -5,8 +5,6 @@
 //!
 //! Upstream: symfony/console Descriptor/MarkdownDescriptor.php
 
-use php2rs_compatibility_tools::value as php_value;
-
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{
     Current, Describable, DescribeOptions, Descriptor, DescriptorInterface, describes_something,
@@ -64,7 +62,7 @@ fn description_block(description: &str) -> String {
 }
 
 /// `str_replace("\n", '', var_export($default, true))`.
-pub(crate) fn exported_default(default: &php_value::Value) -> String {
+pub(crate) fn exported_default(default: &php2rs_compatibility_tools::value::Value) -> String {
     var_export(default).replace('\n', "")
 }
 

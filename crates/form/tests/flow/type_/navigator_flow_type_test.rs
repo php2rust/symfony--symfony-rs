@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Flow/Type/NavigatorFlowTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::flow::types::navigator_flow_type;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::forms;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::flow::types::navigator_flow_type;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::forms;
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;
 

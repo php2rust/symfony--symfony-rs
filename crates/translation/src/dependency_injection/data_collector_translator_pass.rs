@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/translation DependencyInjection/DataCollectorTranslatorPass.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 

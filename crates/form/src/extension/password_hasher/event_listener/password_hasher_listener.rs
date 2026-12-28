@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_password_hasher::UserPasswordHasherInterface;
 use symfony_password_hasher::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;

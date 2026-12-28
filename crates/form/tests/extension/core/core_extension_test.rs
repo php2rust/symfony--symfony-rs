@@ -4,18 +4,18 @@
 
 use std::sync::Arc;
 
-use php_intl::Locale;
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::core_extension::core_extension;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::core_extension::core_extension;
+use php2rs_rustfony_form::extension::core::types::{
     country_type, currency_type, date_type, form_type, language_type, locale_type, timezone_type,
 };
-use symfony_form::form_builder_interface::BuilderChild;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryInterface;
-use symfony_form::forms;
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryInterface;
+use php2rs_rustfony_form::forms;
+use rstest::rstest;
 
 use super::types::intl_type_test_case::assert_contains_choice;
 

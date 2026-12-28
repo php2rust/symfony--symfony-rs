@@ -2,15 +2,15 @@
 
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, ThrowableInterface as _, thrown};
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Result, ThrowableInterface as _, thrown};
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, CausationStamp, CorrelationStamp, DelayStamp, ErrorDetailsStamp, HandledStamp,
     MessageIdStamp, ReceivedStamp, RedeliveryStamp, SentToFailureTransportStamp,
     SerializedMessageStamp, Stamp, TrustStamp,
 };
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::{
     InteropSerializer, MessageType, MessageTypeAwareSerializerInterface as _, Serializer,
     SerializerInterface as _, StampHeaderMapperInterface,
 };
@@ -72,7 +72,11 @@ fn assert_message_ids(expected: &[&str], envelope: &Envelope) {
         .collect();
     let expected: Vec<Value> = expected
         .iter()
-        .map(|id| Value::Array(php_value::PhpObject::properties(&MessageIdStamp::new(*id))))
+        .map(|id| {
+            Value::Array(php2rs_compatibility_tools::value::PhpObject::properties(
+                &MessageIdStamp::new(*id),
+            ))
+        })
         .collect();
     assert_eq!(expected, ids);
 }

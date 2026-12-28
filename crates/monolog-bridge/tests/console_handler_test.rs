@@ -16,7 +16,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface, TestHandler};
 use monolog::{Level, LogRecord, Logger, SharedHandler};
-use php_value::{PhpArray, Thrown, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, php_array};
+use php2rs_rustfony_monolog_bridge::formatter::console_formatter;
+use php2rs_rustfony_monolog_bridge::handler::{ConsoleHandler, ConsoleHandlerOptions};
 use rstest::rstest;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::{Command, SUCCESS};
@@ -37,8 +39,6 @@ use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, EventSubscriber,
     Listener,
 };
-use symfony_monolog_bridge::formatter::console_formatter;
-use symfony_monolog_bridge::handler::{ConsoleHandler, ConsoleHandlerOptions};
 
 use crate::record_factory::{RecordFactory, create};
 

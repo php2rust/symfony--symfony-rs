@@ -58,14 +58,16 @@ impl SmscTransportFactory {
             } else {
                 "#2 ($password)"
             };
-            return Err(Error::from_throwable(Box::new(php_value::Thrown::new(
-                "TypeError",
-                format!(
-                    "{}::__construct(): Argument {argument} must be of type string, null given",
-                    SmscTransport::CLASS
+            return Err(Error::from_throwable(Box::new(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{}::__construct(): Argument {argument} must be of type string, null given",
+                        SmscTransport::CLASS
+                    ),
+                    0,
                 ),
-                0,
-            ))));
+            )));
         };
 
         let host = (dsn.get_host() != "default").then(|| dsn.get_host());

@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/ClassMetadataTest.php
 
-use symfony_serializer::mapping::serialization::{
+use php2rs_rustfony_serializer::mapping::serialization::{
     serialize_class_metadata, unserialize_class_metadata,
 };
-use symfony_serializer::mapping::{
+use php2rs_rustfony_serializer::mapping::{
     AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata, ClassMetadataInterface,
 };
 

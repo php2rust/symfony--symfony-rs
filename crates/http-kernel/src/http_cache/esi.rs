@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/http-kernel HttpCache/Esi.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::abstract_surrogate::{

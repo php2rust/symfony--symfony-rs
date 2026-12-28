@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DatePointToDateTimeTransformer.php
 
-use php_date::object::DateTime;
-use php_value::Value;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::Value;
 use symfony_clock::DatePoint;
 use symfony_clock::object::DATE_POINT_CLASS;
 

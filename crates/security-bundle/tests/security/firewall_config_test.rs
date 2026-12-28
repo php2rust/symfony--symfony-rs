@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Security/FirewallConfigTest.php
 
-use php_value::{Value, php_array};
-use symfony_security_bundle::security::{FirewallConfig, FirewallConfigOptions};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_security_bundle::security::{FirewallConfig, FirewallConfigOptions};
 
 #[test]
 fn testGetters() {

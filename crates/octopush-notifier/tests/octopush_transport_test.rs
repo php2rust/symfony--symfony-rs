@@ -1,12 +1,12 @@
 //! Upstream: symfony/octopush-notifier Tests/OctopushTransportTest.php
 
+use php2rs_rustfony_octopush_notifier::OctopushTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_octopush_notifier::OctopushTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> OctopushTransport {
     OctopushTransport::new(

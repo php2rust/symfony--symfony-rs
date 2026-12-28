@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/dom-crawler Tests/LinkTest.php Tests/ImageTest.php Tests/UriResolverTest.php
 
-use symfony_dom_crawler::dom::DomDocument;
-use symfony_dom_crawler::{Error, Image, Link, UriElement, UriResolver};
+use php2rs_rustfony_dom_crawler::dom::DomDocument;
+use php2rs_rustfony_dom_crawler::{Error, Image, Link, UriElement, UriResolver};
 
 fn load_html(html: &str) -> DomDocument {
     let dom = DomDocument::new();

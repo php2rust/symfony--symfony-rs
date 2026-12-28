@@ -9,8 +9,10 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, base64, php_array, serialize};
 use php2rs_compatibility_tools::hash::{Output, hash};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, base64, php_array, serialize,
+};
 use php2rust_doctrine_dbal::Configuration;
 use php2rust_doctrine_dbal::types::{Type, TypesException};
 use php2rust_doctrine_event_manager::{EventArgs, EventListener, ListenerError};

@@ -11,7 +11,7 @@
 //!
 //! Upstream: none (symfony/var-exporter DeepCloner.php is not a DI file)
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::alias::Alias;
 use crate::argument::{

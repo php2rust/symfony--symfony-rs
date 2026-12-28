@@ -1,0 +1,17 @@
+[package]
+name = "symfony-twig-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-twig-bundle; use that crate instead"
+
+[features]
+emoji = ["php2rs-rustfony-twig-bundle/emoji"]
+validator = ["php2rs-rustfony-twig-bundle/validator"]
+
+[dependencies]
+php2rs-rustfony-twig-bundle = { path = "../../crates/twig-bundle" }
+
+[lints]
+workspace = true

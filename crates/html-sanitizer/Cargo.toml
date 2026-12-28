@@ -1,10 +1,17 @@
 [package]
-name = "symfony-html-sanitizer"
-version = "0.1.0"
+name = "php2rs-rustfony-html-sanitizer"
+# This crate's own version, then the version of symfony/html-sanitizer it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/html-sanitizer component"
+description = "Unofficial Rust port of the symfony/html-sanitizer component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "html-sanitizer"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -23,22 +30,26 @@ idna = "1.1.0"
 # as PHP's preg_match() without the u modifier).
 regex = "1.13.2"
 # NativeParser: Dom\HTMLDocument's HTML5 tree.
-symfony-php-html5 = { path = "../php-html5" }
+symfony-php-html5 = { package = "php2rs-dom-html5", version = "0.1.0", path = "../php-html5" }
 
 # The bundle.
-php-value = { workspace = true, optional = true }
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+php2rs-compatibility-tools = { workspace = true, optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 
 [features]
 # The bundle (src/bundle) and the constructors of its services.
-dependency-injection = ["dep:php-value", "dep:symfony-config", "dep:symfony-dependency-injection"]
+dependency-injection = [
+    "php2rs-compatibility-tools/value",
+    "dep:symfony-config",
+    "dep:symfony-dependency-injection",
+]
 
 [dev-dependencies]
-php-value = { workspace = true }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-html-sanitizer = { path = ".", features = ["dependency-injection"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-html-sanitizer = { package = "php2rs-rustfony-html-sanitizer", path = ".", features = ["dependency-injection"] }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 

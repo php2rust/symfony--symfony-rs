@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/intl Data/Util/RecursiveArrayAccess.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::Error;
 

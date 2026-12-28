@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/ClientSecretBasic.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_security_core::Error;
 
 use super::{ClientAuthenticationInterface, check_secret};
@@ -46,9 +46,12 @@ impl ClientAuthenticationInterface for ClientSecretBasic {
     ) -> Result<PhpArray, Error> {
         // each form-urlencoded, so that a colon, a percent sign or a non-ASCII
         // byte in either of them survives
-        let mut credentials = php_value::url::urlencode(client_id.as_bytes());
+        let mut credentials =
+            php2rs_compatibility_tools::value::url::urlencode(client_id.as_bytes());
         credentials.push(b':');
-        credentials.extend(php_value::url::urlencode(self.client_secret.as_bytes()));
+        credentials.extend(php2rs_compatibility_tools::value::url::urlencode(
+            self.client_secret.as_bytes(),
+        ));
         options.insert("auth_basic", Value::string(credentials));
 
         Ok(options)

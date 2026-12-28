@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Render/WidgetRectTest.php
 
+use php2rs_rustfony_tui::render::{RelativePosition, WidgetRect};
 use rstest::rstest;
-use symfony_tui::render::{RelativePosition, WidgetRect};
 
 #[rstest]
 // Inside

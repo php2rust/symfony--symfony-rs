@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/rate-limiter Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_rate_limiter_dependency_injection::RateLimiterBundle;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
 use symfony_dependency_injection::bundle_support::config::{array, at, get, key};
-use symfony_rate_limiter_dependency_injection::RateLimiterBundle;
 
 fn process(config: PhpArray) -> PhpArray {
     process_configs(RateLimiterBundle, "rate_limiter", vec![config.into()]).unwrap()

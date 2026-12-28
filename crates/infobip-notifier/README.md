@@ -2,7 +2,7 @@
 
 Port of [symfony/infobip-notifier](https://github.com/symfony/infobip-notifier)
 (pin in `parity/packages.tsv`): the [Infobip](https://infobip.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 infobip://AUTH_TOKEN@HOST?from=FROM

@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/BeforeAfterSorterTest.php
 
-use symfony_dependency_injection::compiler::before_after_sorter::{
+use php2rs_rustfony_dependency_injection::compiler::before_after_sorter::{
     BeforeAfterSorter, Constraint, Names,
 };
-use symfony_dependency_injection::{ErrorKind, IdMap, Result};
+use php2rs_rustfony_dependency_injection::{ErrorKind, IdMap, Result};
 
 type Constraints<'a> = &'a [(&'a str, &'a [&'a str], &'a [&'a str])];
 
@@ -375,8 +375,8 @@ fn testAnAliasResolvingToTheItemItselfIsIgnored() {
 /// [`Constraint`] has no names, and `constraint_of()` reads them.
 #[test]
 fn testConstraintsCanBeNamedByTheCaller() {
-    use php_value::{PhpArray, php_array};
-    use symfony_dependency_injection::compiler::before_after_sorter::constraint_of;
+    use php2rs_compatibility_tools::value::{PhpArray, php_array};
+    use php2rs_rustfony_dependency_injection::compiler::before_after_sorter::constraint_of;
 
     let sort = |item: &str, attributes: &PhpArray| {
         let seed = ["a", "b", "c"].map(str::to_owned);

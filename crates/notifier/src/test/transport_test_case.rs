@@ -12,7 +12,7 @@
     reason = "test helpers: a panic is a test failure, as PHPUnit's assertions"
 )]
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use crate::message::SharedMessage;
 use crate::transport::{ConfigurableTransport, TransportInterface};

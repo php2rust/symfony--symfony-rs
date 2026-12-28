@@ -1,10 +1,10 @@
 //! Upstream: symfony/tui Tests/Render/CellBufferTest.php
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::ansi::ansi_utils;
+use php2rs_rustfony_tui::render::{CellBuffer, CursorPosition};
+use php2rs_rustfony_tui::style::CursorShape;
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::ansi::ansi_utils;
-use symfony_tui::render::{CellBuffer, CursorPosition};
-use symfony_tui::style::CursorShape;
 
 use crate::support::contains;
 

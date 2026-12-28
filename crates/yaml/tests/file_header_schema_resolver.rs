@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/yaml Tests/Schema/FileHeaderSchemaResolverTest.php
 
-use symfony_yaml::schema::{FileHeaderSchemaResolver, NONE, SchemaResolverInterface};
+use php2rs_rustfony_yaml::schema::{FileHeaderSchemaResolver, NONE, SchemaResolverInterface};
 
 const FILE: &str = "/project/config/routes.yaml";
 
@@ -310,7 +310,9 @@ fn testFragmentOfARelativePathIsResolvedAgainstTheWorkingDirectory()
 -> Result<(), Box<dyn std::error::Error>> {
     let directory = std::env::current_dir()?;
     let name = directory.file_name().ok_or("no name")?.to_string_lossy();
-    let cwd = String::from_utf8(php_value::url::rawurlencode(name.as_bytes()))?;
+    let cwd = String::from_utf8(php2rs_compatibility_tools::value::url::rawurlencode(
+        name.as_bytes(),
+    ))?;
 
     for (file, end) in [
         (None, "/schema.json#/definitions/foo"),

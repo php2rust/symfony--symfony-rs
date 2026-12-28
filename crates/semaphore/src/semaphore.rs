@@ -150,7 +150,7 @@ impl SemaphoreInterface for Semaphore {
                     "Expiration defined for \"{resource}\" semaphore for \"{ttlInSecond}\" seconds.",
                     vec![(
                         "ttlInSecond",
-                        ContextValue::Value(php_value::Value::Float(ttl)),
+                        ContextValue::Value(php2rs_compatibility_tools::value::Value::Float(ttl)),
                     )],
                 );
                 Ok(())

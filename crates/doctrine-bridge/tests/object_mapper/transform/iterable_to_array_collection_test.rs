@@ -5,11 +5,11 @@
 
 use std::sync::{Arc, Mutex, Once, OnceLock};
 
-use php_value::reflection::{ClassInfo, ParameterInfo, PropertyInfo};
-use php_value::value::same_object;
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, ParameterInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::value::same_object;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::object_mapper::transform::IterableToArrayCollection;
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
-use symfony_doctrine_bridge::object_mapper::transform::IterableToArrayCollection;
 use symfony_object_mapper::exception::Result;
 use symfony_object_mapper::php::{self, Attribute, Attributes};
 use symfony_object_mapper::transform::MapCollection;

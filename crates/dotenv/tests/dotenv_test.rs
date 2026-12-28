@@ -16,11 +16,11 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_dotenv::{Dotenv, Error, Globals};
 use rstest::rstest;
 use serde_json::Value as Json;
-use symfony_dotenv::{Dotenv, Error, Globals};
 
 type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 

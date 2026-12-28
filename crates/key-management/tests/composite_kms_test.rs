@@ -6,22 +6,22 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
-use rstest::rstest;
-use symfony_key_management::command::RewrapDataKeysCommand;
-use symfony_key_management::container::{KmsContainerInterface, KmsLocator};
-use symfony_key_management::data_collector::KeyManagementDataCollector;
-use symfony_key_management::debug::TraceableKms;
-use symfony_key_management::exception::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_key_management::command::RewrapDataKeysCommand;
+use php2rs_rustfony_key_management::container::{KmsContainerInterface, KmsLocator};
+use php2rs_rustfony_key_management::data_collector::KeyManagementDataCollector;
+use php2rs_rustfony_key_management::debug::TraceableKms;
+use php2rs_rustfony_key_management::exception::{
     DECRYPTION_FAILED, INVALID_ARGUMENT, LOGIC, Result, logic,
 };
-use symfony_key_management::test::{InMemoryKms, SwitchableKms};
-use symfony_key_management::{
+use php2rs_rustfony_key_management::test::{InMemoryKms, SwitchableKms};
+use php2rs_rustfony_key_management::{
     Ciphertext, CompositeKms, DataKey, DataKeyGeneratorInterface, DataKeyKms, DecrypterInterface,
     EncrypterInterface, Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypter,
     EnvelopeEncrypterInterface as _, KmsInterface, StoredEnvelopeEncrypter,
 };
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use rstest::rstest;
 
 use crate::command::run;
 use crate::fixtures::{
@@ -746,7 +746,7 @@ fn testNoEnvelopeIsWrittenWhileAMemberIsDown() {
 /// Rewraps all rows of a store under the same client.
 #[track_caller]
 fn rewrap(
-    store: &Arc<symfony_key_management::test::InMemoryDataKeyStore>,
+    store: &Arc<php2rs_rustfony_key_management::test::InMemoryDataKeyStore>,
     clients: Arc<KmsLocator>,
     client: &str,
     key_id: &str,

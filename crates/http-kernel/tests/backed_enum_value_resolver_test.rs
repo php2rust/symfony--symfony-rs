@@ -5,16 +5,16 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::backed_enum_value_resolver::BackedEnumValueResolver;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::exception::{HttpException, message_of};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::backed_enum_value_resolver::BackedEnumValueResolver;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{HttpException, message_of};
 
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";
 const INT_ENUM: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\IntEnum";

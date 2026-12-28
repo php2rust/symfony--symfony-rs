@@ -15,10 +15,10 @@
 
 use std::sync::OnceLock;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::couchbase_collection_adapter::{self, CouchbaseCollectionAdapter};
+use php2rs_rustfony_cache::php_couchbase::Collection;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::couchbase_collection_adapter::{self, CouchbaseCollectionAdapter};
-use symfony_cache::php_couchbase::Collection;
 
 use crate::adapter_test_case as cases;
 use crate::redis_adapter_test::namespace;

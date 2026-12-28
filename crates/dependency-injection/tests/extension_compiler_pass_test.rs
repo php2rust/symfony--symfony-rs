@@ -19,12 +19,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ExtensionCompilerPass, Pass, PassType,
 };
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::{ContainerBuilder, Result};
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Result};
 
 use crate::support;
 
@@ -118,7 +118,9 @@ impl CompilerPassInterface for CountingPass {
 
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         let processed = if container.has_parameter("test.processed") {
-            php_value::ops::to_int(&container.get_parameter("test.processed")?) + 1
+            php2rs_compatibility_tools::value::ops::to_int(
+                &container.get_parameter("test.processed")?,
+            ) + 1
         } else {
             1
         };

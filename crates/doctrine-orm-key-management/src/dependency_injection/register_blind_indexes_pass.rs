@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/doctrine-orm-key-management DependencyInjection/RegisterBlindIndexesPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::exception::{Error, from_thrown};

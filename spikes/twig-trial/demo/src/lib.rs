@@ -46,8 +46,8 @@ pub mod ext {
 
     use std::fmt::Write as _;
 
-    use php_value::Key;
-    use php_value::datetime::DateTimeImmutable;
+    use php2rs_compatibility_tools::value::Key;
+    use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
     use twig_trial_runtime::{Env, Error, Value, escape_html, to_string};
 
     fn arg(arguments: &[Value], index: usize) -> Value {
@@ -137,7 +137,7 @@ pub mod model {
 
     use std::sync::Arc;
 
-    use php_value::datetime::DateTimeImmutable;
+    use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
     use twig_trial_runtime::{Error, Obj, PhpString, TwigObject, Value};
 
     #[derive(Debug)]
@@ -319,7 +319,7 @@ pub mod model {
 
     /// Stub of `InputBag`: `get($key, $default = null)` and `all()`.
     #[derive(Debug)]
-    pub struct InputBag(pub php_value::PhpArray);
+    pub struct InputBag(pub php2rs_compatibility_tools::value::PhpArray);
 
     impl TwigObject for InputBag {
         fn class(&self) -> &'static str {
@@ -338,9 +338,13 @@ pub mod model {
                         .map(twig_trial_runtime::to_string)
                         .transpose()?;
                     let default = arguments.get(1).cloned().unwrap_or(Value::Null);
-                    key.and_then(|k| self.0.get(&php_value::Key::from(k)).cloned())
-                        .filter(|v| !v.is_null())
-                        .unwrap_or(default)
+                    key.and_then(|k| {
+                        self.0
+                            .get(&php2rs_compatibility_tools::value::Key::from(k))
+                            .cloned()
+                    })
+                    .filter(|v| !v.is_null())
+                    .unwrap_or(default)
                 }
                 "all" => Value::Array(self.0.clone()),
                 _ => Value::Null,

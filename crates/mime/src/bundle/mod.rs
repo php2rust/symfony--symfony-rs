@@ -8,7 +8,7 @@ mod mime_type;
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::bundle_support::{BundleFiles, import};

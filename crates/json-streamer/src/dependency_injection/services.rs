@@ -14,8 +14,8 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::bundle_support::service::add_class;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;

@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_property_access::exception::Error as AccessError;
 use symfony_property_access::property_path_builder::PathArg;
 use symfony_property_access::{PropertyAccess, PropertyPath};
@@ -114,7 +114,7 @@ impl DataAccessorInterface for PropertyPathAccessor {
         // If the field is of type DateTimeInterface and the data is the
         // same skip the update to keep the original object hash.
         if crate::php::instance_of(&value, "DateTimeInterface")
-            && php_value::compare::loose_equals(&value, &current(data)?)
+            && php2rs_compatibility_tools::value::compare::loose_equals(&value, &current(data)?)
         {
             return Ok(());
         }

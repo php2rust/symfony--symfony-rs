@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Object, PhpArray};
+use php2rs_compatibility_tools::value::{Object, PhpArray};
 
 use crate::attribute::{Map, map};
 use crate::class_hierarchy::get_property_from_hierarchy;

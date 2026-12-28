@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_cache::php_memcached::{self, Memcached};
 
 use crate::exception::{Exception, ExceptionClass, Result};

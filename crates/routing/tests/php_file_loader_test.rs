@@ -10,14 +10,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
+use php2rs_rustfony_routing::loader::{PhpFileLoader, YamlFileLoader};
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::FileResource;
-use symfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
-use symfony_routing::loader::{PhpFileLoader, YamlFileLoader};
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
 use crate::common::{assert_collection_eq, has_glob_resource, loaded, routing_fixtures};
 use crate::loader_fixtures::{self, register_php_fixtures};
@@ -344,13 +344,13 @@ fn testRoutingConfigurator() {
             .unwrap(),
     );
 
-    let id = php_value::php_array!["id" => "\\d+"];
+    let id = php2rs_compatibility_tools::value::php_array!["id" => "\\d+"];
     let mut expected_collection = RouteCollection::new();
 
     expected_collection.add(
         "foo",
         route_with("/foo", |r| {
-            r.set_options(&php_value::php_array!["utf8" => true]);
+            r.set_options(&php2rs_compatibility_tools::value::php_array!["utf8" => true]);
             r.set_condition("abc");
         }),
         0,
@@ -359,7 +359,7 @@ fn testRoutingConfigurator() {
         "buz",
         route_with("/zub", |r| {
             r.set_defaults(
-                &php_value::php_array!["_controller" => "foo:act", "_stateless" => true],
+                &php2rs_compatibility_tools::value::php_array!["_controller" => "foo:act", "_stateless" => true],
             )
             .unwrap();
         }),
@@ -368,7 +368,7 @@ fn testRoutingConfigurator() {
     expected_collection.add(
         "controller_class",
         route_with("/controller", |r| {
-            r.set_defaults(&php_value::php_array![
+            r.set_defaults(&php2rs_compatibility_tools::value::php_array![
                 "_controller" => crate::common::list(&["Acme\\MyApp\\MyController", "myAction"]),
             ])
             .unwrap();
@@ -413,7 +413,7 @@ fn testRoutingConfigurator() {
         route_with("/ouf", |r| {
             r.set_schemes(["https"]);
             r.set_methods(["GET"]);
-            r.set_defaults(&php_value::php_array!["id" => 0_i64])
+            r.set_defaults(&php2rs_compatibility_tools::value::php_array!["id" => 0_i64])
                 .unwrap();
         }),
         0,
@@ -490,7 +490,7 @@ fn testRoutingConfiguratorTracksGlobMatchingNoFiles() {
 fn localized(path: &str, locale: &str, canonical: &str) -> Route {
     route_with(path, |r| {
         r.set_defaults(
-            &php_value::php_array!["_locale" => locale, "_canonical_route" => canonical],
+            &php2rs_compatibility_tools::value::php_array!["_locale" => locale, "_canonical_route" => canonical],
         )
         .unwrap();
         r.set_requirement(b"_locale", locale.as_bytes()).unwrap();
@@ -733,7 +733,8 @@ fn testLoadsArrayRoutesWithHostControllerLocaleConditionRequirementsAndLocalized
     );
     assert_eq!(
         Some(b"[a-z]+".as_slice()),
-        a.requirement(b"slug").map(php_value::PhpString::as_bytes)
+        a.requirement(b"slug")
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
     );
 
     assert_eq!(
@@ -778,8 +779,8 @@ fn testYamlImportsAreResolvedWhenProcessingPhpReturnedArrays() {
 /// `new LoaderResolver([$loader, (new Psr4DirectoryLoader($locator)),
 /// new class extends AttributeClassLoader {...}])`.
 fn attribute_loader(fixtures: &str, psr4: bool) -> Arc<PhpFileLoader> {
+    use php2rs_rustfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
     use symfony_config::FileLocatorInterface;
-    use symfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
 
     use crate::attribute_fixtures::{ControllerLoader, classes};
 
@@ -919,7 +920,10 @@ fn testLoadRoutesWithFluentControllerShortcuts() {
     for (name, route) in expected_routes.all() {
         let actual = routes.get(name.as_bytes()).unwrap().unwrap();
         assert!(
-            php_value::vectors::phpunit_equals(&route.to_value(), &actual.to_value()),
+            php2rs_compatibility_tools::value::vectors::phpunit_equals(
+                &route.to_value(),
+                &actual.to_value()
+            ),
             "route {name:?}: expected {route:#?}, got {actual:#?}"
         );
     }

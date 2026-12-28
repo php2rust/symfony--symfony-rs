@@ -7,11 +7,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Thrown, base64};
 use php2rs_async_aws_core::exception::{Error as AwsError, HttpExceptionClass, Previous};
 use php2rs_async_aws_kms::KmsClient;
 use php2rs_async_aws_kms::exception::{INCORRECT_KEY, INVALID_CIPHERTEXT, NOT_FOUND};
 use php2rs_async_aws_kms::input::{DecryptRequest, EncryptRequest, GenerateDataKeyRequest};
+use php2rs_compatibility_tools::value::{Thrown, base64};
 use symfony_key_management::exception::{
     Result, decryption_failed, invalid_argument, key_not_found, runtime, runtime_from,
 };

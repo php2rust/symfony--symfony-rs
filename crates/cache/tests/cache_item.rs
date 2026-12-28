@@ -6,11 +6,11 @@
 //!
 //! Upstream: symfony/cache Tests/CacheItemTest.php
 
-use php_value::object::{GenericObject, StringableObject};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::{GenericObject, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::{CacheItem, NullAdapter};
 use psr_cache::CacheItemPoolInterface;
-use symfony_cache::exception::{Exception, Kind};
-use symfony_cache::{CacheItem, NullAdapter};
 use symfony_cache_contracts::ItemInterface;
 
 fn provide_invalid_key() -> Vec<Value> {

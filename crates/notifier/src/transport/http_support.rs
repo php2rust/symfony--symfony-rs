@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::Response;
 
 use super::SharedHttpClient;
@@ -84,7 +84,10 @@ pub fn pause(response: &Response, seconds: f64) -> Result<()> {
     }
 
     // `sleep()` takes an integer: the fraction is lost.
-    let seconds = u64::try_from(php_value::ops::float_to_int(seconds)).map_err(|_| {
+    let seconds = u64::try_from(php2rs_compatibility_tools::value::ops::float_to_int(
+        seconds,
+    ))
+    .map_err(|_| {
         Error::other(
             vec!["ValueError".to_owned(), "Error".to_owned()],
             "sleep(): Argument #1 ($seconds) must be greater than or equal to 0",
@@ -116,7 +119,7 @@ pub fn get(value: &Value, key: impl Into<Key>) -> &Value {
 pub fn text(value: &Value) -> String {
     match value {
         Value::Array(_) => "Array".to_owned(),
-        _ => php_value::ops::to_string(value)
+        _ => php2rs_compatibility_tools::value::ops::to_string(value)
             .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
     }
 }
@@ -174,14 +177,15 @@ pub fn auth_basic(user: &str, password: &str) -> Value {
 ///
 /// A `LogicException` when the pattern does not compile (a bug).
 pub fn preg_match(pattern: &str, subject: &str) -> Result<bool> {
-    let regex = php_pcre::Pcre::new(pattern.as_bytes()).map_err(|e| Error::logic(e.to_string()))?;
+    let regex = php2rs_compatibility_tools::regex::Pcre::new(pattern.as_bytes())
+        .map_err(|e| Error::logic(e.to_string()))?;
     Ok(regex.is_match(subject.as_bytes()).unwrap_or(false))
 }
 
 /// `http_build_query($query, '', '&')`.
 #[must_use]
 pub fn http_build_query(query: &PhpArray) -> String {
-    php_value::url::http_build_query(query, b"&")
+    php2rs_compatibility_tools::value::url::http_build_query(query, b"&")
         .map_or_default(|query| String::from_utf8_lossy(&query).into_owned())
 }
 
@@ -206,12 +210,16 @@ pub fn random_bytes(length: usize) -> Result<Vec<u8>> {
 pub fn validate_float(value: &Value) -> Option<f64> {
     match value {
         Value::Float(_) | Value::Int(_) | Value::Bool(true) => {
-            Some(php_value::ops::to_float(value))
+            Some(php2rs_compatibility_tools::value::ops::to_float(value))
         }
         Value::String(string) => {
-            match php_value::numeric::numeric_value(string.as_bytes().trim_ascii())? {
-                php_value::Number::Int(int) => Some(php_value::ops::to_float(&Value::Int(int))),
-                php_value::Number::Float(float) => Some(float),
+            match php2rs_compatibility_tools::value::numeric::numeric_value(
+                string.as_bytes().trim_ascii(),
+            )? {
+                php2rs_compatibility_tools::value::Number::Int(int) => Some(
+                    php2rs_compatibility_tools::value::ops::to_float(&Value::Int(int)),
+                ),
+                php2rs_compatibility_tools::value::Number::Float(float) => Some(float),
             }
         }
         _ => None,
@@ -224,5 +232,10 @@ pub fn validate_float(value: &Value) -> Option<f64> {
 ///
 /// See [`random_bytes`].
 pub fn random_hex(length: usize) -> Result<String> {
-    Ok(String::from_utf8_lossy(&php_value::url::bin2hex(&random_bytes(length)?)).into_owned())
+    Ok(
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::bin2hex(
+            &random_bytes(length)?,
+        ))
+        .into_owned(),
+    )
 }

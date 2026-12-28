@@ -9,8 +9,8 @@
 //!
 //! Upstream: symfony/http-client Retry/GenericRetryStrategy.php
 
-use php_value::numeric::{float_to_string, int_cast};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::numeric::{float_to_string, int_cast};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Exception, Result};
 use crate::response::AsyncContext;

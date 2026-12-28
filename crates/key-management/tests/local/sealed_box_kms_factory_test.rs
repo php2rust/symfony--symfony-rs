@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/key-management Tests/Local/SealedBoxKmsFactoryTest.php
 
+use php2rs_rustfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
+use php2rs_rustfony_key_management::factory::KmsFactoryInterface as _;
+use php2rs_rustfony_key_management::local::{SealedBoxKms, SealedBoxKmsFactory};
+use php2rs_rustfony_key_management::{Dsn, base64_url_safe};
 use rstest::rstest;
-use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
-use symfony_key_management::factory::KmsFactoryInterface as _;
-use symfony_key_management::local::{SealedBoxKms, SealedBoxKmsFactory};
-use symfony_key_management::{Dsn, base64_url_safe};
 
 use super::{keypair, public_key};
 use crate::support::{assert_throws, assert_throws_message};
@@ -53,7 +53,7 @@ fn testCreateOnUnsupportedSchemeThrows() {
 
 #[test]
 fn testInMemoryDsnRejectsAKeyWhosePlusBecameASpace() {
-    let key = php_value::base64::encode(&b"\xfb\xef\xbe".repeat(11));
+    let key = php2rs_compatibility_tools::value::base64::encode(&b"\xfb\xef\xbe".repeat(11));
     assert_throws_message(
         INVALID_ARGUMENT,
         "Key \"app\" in the DSN contains whitespace: inline keys must be base64url-encoded or percent-encoded (\"+\" as \"%2B\").",

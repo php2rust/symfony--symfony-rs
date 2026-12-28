@@ -1,10 +1,17 @@
 [package]
-name = "symfony-security-http"
-version = "0.1.0"
+name = "php2rs-rustfony-security-http"
+# This crate's own version, then the version of symfony/security-http it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/security-http component"
+description = "Unofficial Rust port of the symfony/security-http component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "security-http"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -15,7 +22,7 @@ path = "tests/main.rs"
 # AccessToken/Cas and AccessToken/OAuth2: the token handlers that ask a CAS
 # or an authorization server (symfony/http-client is a dev requirement
 # upstream).
-http-client = ["dep:symfony-http-client", "dep:php-dom"]
+http-client = ["dep:symfony-http-client", "php2rs-compatibility-tools/dom"]
 # AccessToken/Oidc: the OIDC token handlers and generator, with the JOSE
 # subset of web-token/jwt-library they use (JWK, compact JWS, ES256 to
 # ES512, RS256 to PS512 and HS256 to HS512, compact JWE with ECDH-ES and AES).
@@ -29,12 +36,12 @@ notifier = ["dep:symfony-notifier", "dep:symfony-mailer", "dep:symfony-mime"]
 
 [dependencies]
 # Cas2Handler and Oauth2TokenHandler's requests.
-symfony-http-client = { path = "../http-client", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true }
 # Cas2Handler: the CAS answer (`new \SimpleXMLElement(...)`).
-php-dom = { workspace = true, optional = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # DefaultLoginRateLimiter: the usernames normalized and case-folded.
 # Oauth2TokenHandler: the claims' names in camel case (`u($claim)->camel()`).
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
 # OIDC's ES256, ES384 and ES512 signatures and the ECDH-ES key agreement of
 # encrypted tokens (PLAN.md rows "OIDC's JOSE" and "OIDC's JWE").
 p256 = { version = "0.14.0", optional = true, default-features = false, features = ["ecdsa", "ecdh", "std"] }
@@ -49,47 +56,41 @@ aes-gcm = { version = "0.11.1", optional = true, default-features = false, featu
 cbc = { version = "0.2.1", optional = true, features = ["alloc"] }
 # OIDC discovery: the cache of the discovered keys and configuration.
 psr-cache = { workspace = true, optional = true }
-symfony-cache-contracts = { path = "../cache-contracts", optional = true }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts", optional = true }
 # The clock of the authentication proofs, the remember-me and login link
 # lifetimes, and the dates of OIDC tokens.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # The `security:oidc:generate-token` command.
 symfony-console = { workspace = true, optional = true }
 # LoginLinkNotification: the notification, its e-mail and SMS messages.
-symfony-notifier = { path = "../notifier", features = ["mailer"], optional = true }
-symfony-mailer = { path = "../mailer", optional = true }
-symfony-mime = { path = "../mime", optional = true }
+symfony-notifier = { package = "php2rs-rustfony-notifier", version = "0.1.0", path = "../notifier", features = ["mailer"], optional = true }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer", optional = true }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime", optional = true }
 # Remember-me series and token values (random_bytes()), the RSA signatures'
 # randomness.
 getrandom = { version = "0.4.3", features = ["sys_rng"] }
-# The expiry dates of the cached OIDC keys.
-php-date = { workspace = true }
-# HttpUtils' domain patterns.
-php-pcre = { workspace = true }
-# PHP values: attributes, subjects, serialized tokens.
-php-value = { workspace = true }
 # Debug logs of the context listener.
 psr-log = { workspace = true }
 # Listeners and the firewall's subscriptions.
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
 # The deprecation of AuthenticatorManager's $eraseCredentials argument.
 symfony-deprecation-contracts = { workspace = true }
 # CheckCredentialsListener and PasswordMigratingListener.
-symfony-password-hasher = { path = "../password-hasher" }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", version = "0.1.0", path = "../password-hasher" }
 # Requests, sessions and responses.
-symfony-http-foundation = { path = "../http-foundation", features = ["rate-limiter"] }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", features = ["rate-limiter"] }
 # The login throttling limiters.
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
 # Kernel events, value resolvers and HttpException.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # IsGrantedAttributeListener: whether an expression reads an argument.
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # HttpUtils: URL generation and matching.
-symfony-routing = { path = "../routing" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing" }
 # ParameterBagUtils (`_target_path[value]` paths).
-symfony-property-access = { path = "../property-access" }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access" }
 # LogoutUrlGenerator's CSRF tokens.
-symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", version = "0.1.0", path = "../security-csrf" }
 # hash('sha256') and hash_equals() of the persistent remember-me tokens.
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
@@ -99,28 +100,28 @@ hmac = "0.13.0"
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # JsonLoginAuthenticator's translated failure messages (strtr() without
 # a translator).
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # Tokens, users, the authorization checker; remember-me tokens and
 # signatures.
-symfony-security-core = { path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature", "password-hasher"] }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core", features = ["http-foundation", "event-dispatcher", "signature", "password-hasher"] }
 
 [dev-dependencies]
 # The CAS and OAuth2 token handler tests.
-symfony-security-http = { path = ".", features = ["http-client", "oidc", "console", "notifier"] }
-symfony-http-client = { path = "../http-client" }
+symfony-security-http = { package = "php2rs-rustfony-security-http", path = ".", features = ["http-client", "oidc", "console", "notifier"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = "../http-client" }
 # LoginLinkNotificationTest's messages and e-mails.
-symfony-notifier = { path = "../notifier", features = ["mailer"] }
-symfony-mime = { path = "../mime" }
+symfony-notifier = { package = "php2rs-rustfony-notifier", path = "../notifier", features = ["mailer"] }
+symfony-mime = { package = "php2rs-rustfony-mime", path = "../mime" }
 # CacheTokenVerifier's pool in PersistentRememberMeHandlerTest.
-symfony-cache = { path = "../cache" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 # The shared expired login link pool of LoginLinkHandlerTest.
 psr-cache = { workspace = true }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 # The ExpressionVoter of IsGrantedAttributeListenerTest::testAccessDeniedMessages.
-symfony-security-core = { path = "../security-core", features = ["expression-language"] }
+symfony-security-core = { package = "php2rs-rustfony-security-core", path = "../security-core", features = ["expression-language"] }
 # The translator of JsonLoginAuthenticatorTest.
-symfony-translation = { path = "../translation" }
+symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
 symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
 
 [lints]

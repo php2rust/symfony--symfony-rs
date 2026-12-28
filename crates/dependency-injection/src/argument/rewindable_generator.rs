@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::Result;
 
@@ -41,7 +41,7 @@ impl fmt::Debug for RewindableGenerator {
     }
 }
 
-impl php_value::value::PhpObject for RewindableGenerator {
+impl php2rs_compatibility_tools::value::value::PhpObject for RewindableGenerator {
     fn class(&self) -> &str {
         REWINDABLE_GENERATOR_CLASS
     }

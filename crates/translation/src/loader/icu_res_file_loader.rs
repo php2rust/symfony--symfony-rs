@@ -16,7 +16,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_config::resource::ResourceInterface;
 use symfony_config::resource::directory_resource::DirectoryResource;
 use symfony_config::resource::file_resource::FileResource;
@@ -84,19 +84,19 @@ fn flatten(items: &[(Key, Item)], messages: &mut PhpArray, path: Option<&PhpStri
             Item::Bundle(children) => flatten(children, messages, Some(&node_key)),
             Item::String(bytes) => {
                 messages.insert(
-                    php_value::Key::from_bytes(node_key.as_bytes()),
+                    php2rs_compatibility_tools::value::Key::from_bytes(node_key.as_bytes()),
                     Value::string(PhpString::new(bytes.clone())),
                 );
             }
             Item::Int(i) => {
                 messages.insert(
-                    php_value::Key::from_bytes(node_key.as_bytes()),
+                    php2rs_compatibility_tools::value::Key::from_bytes(node_key.as_bytes()),
                     Value::Int(*i),
                 );
             }
             Item::IntVector(values) => {
                 messages.insert(
-                    php_value::Key::from_bytes(node_key.as_bytes()),
+                    php2rs_compatibility_tools::value::Key::from_bytes(node_key.as_bytes()),
                     Value::Array(PhpArray::list(values.iter().map(|&v| Value::Int(v)))),
                 );
             }

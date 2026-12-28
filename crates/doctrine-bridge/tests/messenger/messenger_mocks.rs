@@ -8,12 +8,12 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, PhpObject, Thrown};
-use php2rust_doctrine_dbal::Exception as DbalException;
-use symfony_doctrine_bridge::messenger::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown};
+use php2rs_rustfony_doctrine_bridge::messenger::{
     DbalConnections, EntityManagers, MessengerConnection, MessengerEntityManager,
     RegisteredConnection,
 };
+use php2rust_doctrine_dbal::Exception as DbalException;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable, thrown};
 use symfony_messenger::middleware::{

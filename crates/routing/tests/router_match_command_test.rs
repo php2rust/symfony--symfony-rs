@@ -5,18 +5,18 @@
 //!
 //! Upstream: symfony/routing Tests/Command/RouterMatchCommandTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::request_context_object::RequestContextObject;
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use php2rs_rustfony_routing::router_match_command::RouterMatchCommand;
 use symfony_console::application::Application;
 use symfony_console::command::command::{Code, Command};
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input_argument::OPTIONAL;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::request_context_object::RequestContextObject;
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
-use symfony_routing::router_match_command::RouterMatchCommand;
 
 /// `getRouter()`.
 fn get_router() -> Value {

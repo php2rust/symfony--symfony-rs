@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/BackedEnumTypeTest.php
 
-use symfony_type_info::TypeIdentifier;
-use symfony_type_info::ty::{BackedEnumType, BuiltinType};
+use php2rs_rustfony_type_info::TypeIdentifier;
+use php2rs_rustfony_type_info::ty::{BackedEnumType, BuiltinType};
 
 use crate::common::{DUMMY_BACKED_ENUM, TestResult, dummy_backed_enum_one, s};
 

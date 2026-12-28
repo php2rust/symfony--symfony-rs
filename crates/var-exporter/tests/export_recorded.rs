@@ -6,9 +6,9 @@
 //!
 //! Upstream: none
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use symfony_var_exporter::VarExporter;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_rustfony_var_exporter::VarExporter;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/TagDecoratorPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, DecoratorServicePass, TagDecoratorPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, InvalidBehavior, Result};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind, InvalidBehavior, Result};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     TagDecoratorPass.process(container)?;

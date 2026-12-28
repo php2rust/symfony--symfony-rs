@@ -6,12 +6,12 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_http_foundation::php::Reference;
-use symfony_http_foundation::session::flash::flash_bag::FlashBag;
-use symfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
-use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_foundation::php::Reference;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag::FlashBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag_interface::FlashBagInterface;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

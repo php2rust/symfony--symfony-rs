@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::numeric::int_cast;
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 use symfony_error_handler::Throwable as FlattenThrowable;
 
 use super::messenger_exception::{ExceptionClass, FlattenRef};

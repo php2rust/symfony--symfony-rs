@@ -9,8 +9,23 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::controller_attribute_event::{
+    AttributeKernelEvent, ControllerAttributeEvent,
+};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::{
+    BeforeControllerEvent, ControllerAttributesListener,
+};
+use php2rs_rustfony_http_kernel::event::ControllerArgumentsEvent;
+use php2rs_rustfony_http_kernel::exception::{Throwable, instance_of};
+use php2rs_rustfony_http_kernel::http_kernel::KernelEvents;
+use php2rs_rustfony_http_kernel::is_signature_valid_attribute_listener::{
+    self, IsSignatureValid, IsSignatureValidAttributeListener, RequestVerifier,
+};
+use php2rs_rustfony_http_kernel::services;
+use php2rs_rustfony_http_kernel::throwable_object::throwable_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::callable_of;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
@@ -18,21 +33,6 @@ use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uri_signer::UriSigner;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_attribute_event::{
-    AttributeKernelEvent, ControllerAttributeEvent,
-};
-use symfony_http_kernel::controller_attributes_listener::{
-    BeforeControllerEvent, ControllerAttributesListener,
-};
-use symfony_http_kernel::event::ControllerArgumentsEvent;
-use symfony_http_kernel::exception::{Throwable, instance_of};
-use symfony_http_kernel::http_kernel::KernelEvents;
-use symfony_http_kernel::is_signature_valid_attribute_listener::{
-    self, IsSignatureValid, IsSignatureValidAttributeListener, RequestVerifier,
-};
-use symfony_http_kernel::services;
-use symfony_http_kernel::throwable_object::throwable_of;
 
 use crate::event_fixtures::{MAIN_REQUEST, kernel, request};
 

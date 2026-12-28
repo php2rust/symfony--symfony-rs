@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, RwLock, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
@@ -497,7 +497,7 @@ impl LoaderInterface for PhpFileLoader {
         };
         let path = String::from_utf8_lossy(&path).into_owned();
         self.file
-            .set_current_dir(&php_value::path::dirname_str(&path));
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname_str(&path));
         lock(self.file.container())
             .file_exists(&path, &TrackContents::Yes)
             .map_err(cfg)?;

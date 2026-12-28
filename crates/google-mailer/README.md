@@ -1,7 +1,7 @@
 # symfony-google-mailer
 
 Port of [symfony/google-mailer](https://github.com/symfony/google-mailer)
-(pin in `parity/packages.tsv`): the Gmail transport of `symfony-mailer`.
+(pin in `parity/packages.tsv`): the Gmail transport of `php2rs-rustfony-mailer`.
 
 ```text
 gmail+smtp://USERNAME:APP_PASSWORD@default

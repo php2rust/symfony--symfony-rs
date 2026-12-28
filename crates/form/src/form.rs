@@ -13,7 +13,7 @@ use std::any::Any;
 use std::cmp::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::{Class, Error};
@@ -550,7 +550,8 @@ impl Form {
         let mut indexed: Vec<(usize, (String, FormViewRef))> =
             children.drain(..).enumerate().collect();
         indexed.sort_by(|(a, _), (b, _)| {
-            match php_value::ops::compare(&priorities[*b], &priorities[*a]) {
+            match php2rs_compatibility_tools::value::ops::compare(&priorities[*b], &priorities[*a])
+            {
                 Ordering::Equal => a.cmp(b),
                 order => order,
             }

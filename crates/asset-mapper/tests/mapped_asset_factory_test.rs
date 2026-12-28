@@ -9,13 +9,15 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock, Weak};
 
-use php_pcre::Pcre;
-use symfony_asset_mapper::compiler::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_rustfony_asset_mapper::compiler::{
     AssetCompilerInterface, CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode,
 };
-use symfony_asset_mapper::factory::{MappedAssetFactory, MappedAssetFactoryInterface};
-use symfony_asset_mapper::path::PublicAssetsPathResolverInterface;
-use symfony_asset_mapper::{AssetMapperCompiler, AssetMapperInterface, Class, Error, MappedAsset};
+use php2rs_rustfony_asset_mapper::factory::{MappedAssetFactory, MappedAssetFactoryInterface};
+use php2rs_rustfony_asset_mapper::path::PublicAssetsPathResolverInterface;
+use php2rs_rustfony_asset_mapper::{
+    AssetMapperCompiler, AssetMapperInterface, Class, Error, MappedAsset,
+};
 use symfony_filesystem::Filesystem;
 
 use crate::common::{FnAssetMapper, FnImportMapConfig, TestResult, fixture, s};
@@ -118,7 +120,7 @@ struct FnCompiler<F>(F);
 
 impl<F> AssetCompilerInterface for FnCompiler<F>
 where
-    F: Fn(&[u8], &MappedAsset) -> symfony_asset_mapper::Result<Vec<u8>> + Send + Sync,
+    F: Fn(&[u8], &MappedAsset) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> + Send + Sync,
 {
     fn supports(&self, _asset: &MappedAsset) -> bool {
         true
@@ -129,7 +131,7 @@ where
         content: &[u8],
         asset: &MappedAsset,
         _asset_mapper: &dyn AssetMapperInterface,
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         (self.0)(content, asset)
     }
 }

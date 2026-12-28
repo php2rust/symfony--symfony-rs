@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_console::application::ApplicationHandle;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

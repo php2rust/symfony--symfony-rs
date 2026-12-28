@@ -18,16 +18,16 @@ use common::{
     FOO_ENUM, foo_bar, foo_enum_registry, provide_invalid_filter_array_values,
     provide_valid_filter_array_values,
 };
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FLAG_ALLOW_HEX, FILTER_FLAG_PATH_REQUIRED,
     FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY, FILTER_SANITIZE_NUMBER_INT,
     FILTER_VALIDATE_EMAIL, FILTER_VALIDATE_INT, FILTER_VALIDATE_URL,
 };
-use php_value::object::{Closure, GenericObject, StringableObject};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject, StringableObject};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::parameter_bag::ParameterBag;
 use rstest::rstest;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::parameter_bag::ParameterBag;
 
 use crate::common;
 

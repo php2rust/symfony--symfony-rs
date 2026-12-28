@@ -11,9 +11,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::object::StdClass;
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 use symfony_json_streamer::stream::Stream;
 
 use crate::exception::{Class, Error, Result};
@@ -297,7 +297,9 @@ impl JsonCrawler {
             }
         };
 
-        let Ok(data) = php_value::json::decode_object(&simplified.json, 512, false) else {
+        let Ok(data) =
+            php2rs_compatibility_tools::value::json::decode_object(&simplified.json, 512, false)
+        else {
             // either the document is invalid, or JsonStreamer < 8.2 split an object as a list
             let document = self.get_document()?;
             return self.evaluate_tokens_on_decoded_data(&tokens, &document);
@@ -323,7 +325,7 @@ impl JsonCrawler {
             }
         };
 
-        let document = php_value::json::decode_object(&json, 512, false)
+        let document = php2rs_compatibility_tools::value::json::decode_object(&json, 512, false)
             .map_err(|error| Error::invalid_json_string_input(&error.to_string()))?;
 
         self.document = Some(document.clone());
@@ -815,8 +817,10 @@ impl JsonCrawler {
             return Ok(match &function_result {
                 Value::Int(i) => *i > 0,
                 Value::Float(f) => *f > 0.0,
-                Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()) => {
-                    php_value::ops::to_float(&function_result) > 0.0
+                Value::String(s)
+                    if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
+                {
+                    php2rs_compatibility_tools::value::ops::to_float(&function_result) > 0.0
                 }
                 other => other.is_truthy(),
             });
@@ -1961,7 +1965,8 @@ fn compare_less_than(left: &Value, right: &Value) -> bool {
     match (left, right) {
         (Value::Int(l), Value::Int(r)) => l < r,
         (Value::Int(_) | Value::Float(_), Value::Int(_) | Value::Float(_)) => {
-            php_value::ops::to_float(left) < php_value::ops::to_float(right)
+            php2rs_compatibility_tools::value::ops::to_float(left)
+                < php2rs_compatibility_tools::value::ops::to_float(right)
         }
         (Value::String(l), Value::String(r)) => l.as_bytes() < r.as_bytes(),
         _ => false,

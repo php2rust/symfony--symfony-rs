@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/AbstractArgumentTest.php
 
-use symfony_dependency_injection::argument::AbstractArgument;
+use php2rs_rustfony_dependency_injection::argument::AbstractArgument;
 
 #[test]
 fn testAbstractArgumentGetters() {

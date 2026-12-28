@@ -17,12 +17,12 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::PhpString;
-use php_value::clock::{self, MockClock, time};
-use php_value::dateparse::strtotime;
-use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::clock::{self, MockClock, time};
+use php2rs_compatibility_tools::value::dateparse::strtotime;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php2rs_rustfony_http_foundation::cookie::{Cookie, Expire, Options, SameSite};
 use rstest::rstest;
-use symfony_http_foundation::cookie::{Cookie, Expire, Options, SameSite};
 
 use crate::common;
 
@@ -60,7 +60,7 @@ fn create(
     http_only: bool,
     raw: bool,
     same_site: Option<&str>,
-) -> symfony_http_foundation::exception::Result<Cookie> {
+) -> php2rs_rustfony_http_foundation::exception::Result<Cookie> {
     Cookie::create(
         name,
         Options {
@@ -347,7 +347,7 @@ fn create_prefixed(
     path: &str,
     domain: Option<&str>,
     secure: Option<bool>,
-) -> symfony_http_foundation::exception::Result<Cookie> {
+) -> php2rs_rustfony_http_foundation::exception::Result<Cookie> {
     create(
         name,
         Some("bar"),
@@ -361,7 +361,10 @@ fn create_prefixed(
     )
 }
 
-fn expect_invalid(result: symfony_http_foundation::exception::Result<Cookie>, message: &str) {
+fn expect_invalid(
+    result: php2rs_rustfony_http_foundation::exception::Result<Cookie>,
+    message: &str,
+) {
     let e = result.unwrap_err();
     assert!(e.is_a(INVALID_ARGUMENT));
     assert_eq!(message, e.message().to_string_lossy());
@@ -1501,7 +1504,7 @@ fn testGetExpiresTimeDuringTheRepeatedHourOfADaylightSavingTimeChange(
     #[case] expected: &str,
 ) {
     let _timezone = common::DefaultTimezone::set(timezone);
-    let now = php_date::DateTimeImmutable::new(now, None)
+    let now = php2rs_compatibility_tools::date::DateTimeImmutable::new(now, None)
         .unwrap()
         .get_timestamp();
     let _clock = clock::mock(now);

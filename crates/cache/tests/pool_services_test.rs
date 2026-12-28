@@ -2,9 +2,9 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_cache::dependency_injection::{pool_of, register_classes, tag_aware_pool_of};
 use psr_cache::CacheItemInterface as _;
-use symfony_cache::dependency_injection::{pool_of, register_classes, tag_aware_pool_of};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 
 fn new(class: &str, arguments: &PhpArray) -> Result<Value, String> {

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/AssetsInstallCommandTest.php
 
+use php2rs_rustfony_framework_bundle::command::assets_install_command::AssetsInstallCommand;
 use symfony_console::completion::suggestion::PathSuggestion;
 use symfony_filesystem::Filesystem;
-use symfony_framework_bundle::command::assets_install_command::AssetsInstallCommand;
 
 use crate::command_mocks::path_suggestion;
 

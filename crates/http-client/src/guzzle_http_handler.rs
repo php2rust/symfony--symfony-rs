@@ -24,9 +24,11 @@ use guzzle_promises::promise_interface::{PromiseInterface, PromiseRef, State, th
 use guzzle_promises::{Promise, Throws, task_queue, utils as promise_utils};
 use guzzle_psr7::utils::{self as psr7_utils, StreamSource};
 use guzzle_psr7::{Request, Response as GuzzleResponse, Uri, uri_comparator, uri_resolver};
-use php_value::numeric::{float_cast, float_to_int, int_cast};
-use php_value::ops::compare;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::numeric::{float_cast, float_to_int, int_cast};
+use php2rs_compatibility_tools::value::ops::compare;
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
 use psr_http_message::{
     MessageInterface, RequestInterface, ResponseInterface as _, Stream as PsrStream, Uri as PsrUri,
     Whence,
@@ -1080,7 +1082,9 @@ fn create_request_exception(
 /// `Psr7Utils::streamFor(\is_string($sink) ? fopen($sink, 'w+') : ($sink
 /// ?? fopen('php://temp', 'r+')))`.
 fn sink_stream(sink: Option<&Value>) -> Throws<PsrStream> {
-    let open = |path: &[u8], mode: &[u8]| match php_value::stream::fopen(path, mode) {
+    let open = |path: &[u8], mode: &[u8]| match php2rs_compatibility_tools::value::stream::fopen(
+        path, mode,
+    ) {
         Ok(Some(resource)) => StreamSource::from(resource),
         _ => StreamSource::Value(Value::Bool(false)),
     };

@@ -8,9 +8,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::{Key, PhpArray, Thrown, Value, error_handler, json, ops, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, Thrown, Value, error_handler, json, ops, php_array,
+};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;

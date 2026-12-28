@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::UserRef;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;

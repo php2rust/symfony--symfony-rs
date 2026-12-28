@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::exception::{Error, Result};
 use crate::object_mapper_interface::{ObjectMapperInterface, Target, mapper_of};

@@ -26,10 +26,10 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
 use super::abstract_kernel::{AbstractKernel, BundleClasses, KernelSubclass, global};
@@ -210,7 +210,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         let build_time = {
             let builder = lock(&container);
             if builder.has_parameter("kernel.container_build_time") {
-                php_value::ops::to_int(&builder.get_parameter("kernel.container_build_time")?)
+                php2rs_compatibility_tools::value::ops::to_int(
+                    &builder.get_parameter("kernel.container_build_time")?,
+                )
             } else {
                 // `filter_var($_SERVER['SOURCE_DATE_EPOCH'] ?? null,
                 // \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE) ?? time()`
@@ -580,7 +582,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         }
         kernel_loader
             .file_loader()
-            .set_current_dir(&php_value::path::dirname_str(&file));
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname_str(&file));
 
         // `!is_a(ContainerConfigurator::class, $configuratorClass, true)`:
         // ContainerConfigurator extends AbstractConfigurator.

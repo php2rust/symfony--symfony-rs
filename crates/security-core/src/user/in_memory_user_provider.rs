@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use super::in_memory_user::{IN_MEMORY_USER, InMemoryUser};
 use super::user_interface::{UserInterface, UserRef};
@@ -33,7 +33,7 @@ impl InMemoryUserProvider {
             let password = match attribute("password") {
                 None | Some(Value::Null) => None,
                 Some(password) => Some(
-                    php_value::ops::to_string(&password)?
+                    php2rs_compatibility_tools::value::ops::to_string(&password)?
                         .to_string_lossy()
                         .into_owned(),
                 ),
@@ -43,7 +43,8 @@ impl InMemoryUserProvider {
                 Some(Value::Array(roles)) => roles
                     .values()
                     .map(|role| {
-                        php_value::ops::to_string(role).map(|r| r.to_string_lossy().into_owned())
+                        php2rs_compatibility_tools::value::ops::to_string(role)
+                            .map(|r| r.to_string_lossy().into_owned())
                     })
                     .collect::<Result<Vec<_>, _>>()?,
                 _ => Vec::new(),

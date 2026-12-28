@@ -13,8 +13,8 @@ use async_aws_ses::input::SendEmailRequest;
 use async_aws_ses::value_object::{
     Destination, EmailContent, ListManagementOptions, MessageTag, RawMessage,
 };
-use php_pcre::Pcre;
-use php_value::{Value, url};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Value, url};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;

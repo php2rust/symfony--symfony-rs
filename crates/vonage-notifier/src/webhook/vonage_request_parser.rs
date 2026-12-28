@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, base64, ops};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64, ops};
 use sha2::{Digest, Sha256};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
@@ -95,7 +95,11 @@ impl VonageRequestParser {
                 b => b,
             })
             .collect();
-        let claims = php_value::json::decode_assoc(&base64::decode(&decoded), 512, false);
+        let claims = php2rs_compatibility_tools::value::json::decode_assoc(
+            &base64::decode(&decoded),
+            512,
+            false,
+        );
         let Ok(Value::Array(claims)) = claims else {
             return Err(reject("Signature is wrong."));
         };

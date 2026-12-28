@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 /// PCRE's `\s`: space, `\t`, `\n`, `\v`, `\f`, `\r`.
 const fn is_pcre_space(b: u8) -> bool {
@@ -51,7 +51,7 @@ pub fn split_commas_value(v: &Value) -> Value {
 /// `isset($array[$key])`: the key is there and its value is not `null`.
 pub fn isset(array: &PhpArray, key: &str) -> bool {
     array
-        .get(&php_value::Key::from(key))
+        .get(&php2rs_compatibility_tools::value::Key::from(key))
         .is_some_and(|v| !v.is_null())
 }
 

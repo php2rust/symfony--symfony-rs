@@ -1,6 +1,6 @@
 //! Upstream: symfony/notifier Tests/Exception/MultipleExclusiveOptionsUsedExceptionTest.php
 
-use symfony_notifier::Error;
+use php2rs_rustfony_notifier::Error;
 
 #[test]
 fn testMessage() {

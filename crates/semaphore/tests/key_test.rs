@@ -3,12 +3,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::serialize::{Classes, Constructor, serialize};
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, Constructor, serialize};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_semaphore::key::CLASS;
+use php2rs_rustfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
+use php2rs_rustfony_semaphore::{Key, php};
 use rstest::rstest;
-use symfony_semaphore::key::CLASS;
-use symfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
-use symfony_semaphore::{Key, php};
 
 use crate::support::method;
 

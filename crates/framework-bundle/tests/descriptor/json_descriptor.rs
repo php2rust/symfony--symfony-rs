@@ -3,9 +3,11 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/JsonDescriptorTest.php
 
-use php_value::json::{JSON_PRETTY_PRINT, decode_object, encode};
-use symfony_framework_bundle::console::descriptor::descriptor::{Describable, DescribeOptions};
-use symfony_framework_bundle::console::descriptor::json_descriptor::JsonDescriptor;
+use php2rs_compatibility_tools::value::json::{JSON_PRETTY_PRINT, decode_object, encode};
+use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
+    Describable, DescribeOptions,
+};
+use php2rs_rustfony_framework_bundle::console::descriptor::json_descriptor::JsonDescriptor;
 
 use super::{
     describe_with, fixture, raw_text, route_collections, route_collections_by_http_method, routes,

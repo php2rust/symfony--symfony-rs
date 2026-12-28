@@ -7,7 +7,7 @@
 use std::time::{Duration, Instant};
 
 use indexmap::IndexMap;
-use symfony_html_sanitizer::visitor::node::{NodeKind, Tree};
+use php2rs_rustfony_html_sanitizer::visitor::node::{NodeKind, Tree};
 
 fn element(tag_name: &str) -> NodeKind {
     NodeKind::Element {

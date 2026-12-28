@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Widget/Util/LineTest.php
 
+use php2rs_rustfony_tui::widget::util::Line;
 use rstest::rstest;
-use symfony_tui::widget::util::Line;
 
 // --- bounds clamping ---
 

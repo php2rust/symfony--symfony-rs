@@ -18,7 +18,7 @@
 //!
 //! Upstream: symfony/http-kernel ControllerMetadata/ArgumentMetadata.php ControllerMetadata/ArgumentMetadataFactory.php ControllerMetadata/ArgumentMetadataFactoryInterface.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolver};
 use crate::controller::{Controller, Parameter};
@@ -213,13 +213,13 @@ impl ArgumentMetadata {
 #[derive(Debug)]
 pub(crate) struct MetadataObject(pub ArgumentMetadata);
 
-impl php_value::PhpObject for MetadataObject {
+impl php2rs_compatibility_tools::value::PhpObject for MetadataObject {
     fn class(&self) -> &str {
         CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }
 

@@ -3,8 +3,10 @@
 //!
 //! Upstream: symfony/http-client Tests/Response/JsonMockResponseTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_http_client::{HttpClientInterface, JsonMockResponse, MockHttpClient, ResponseFactory};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_client::{
+    HttpClientInterface, JsonMockResponse, MockHttpClient, ResponseFactory,
+};
 
 use crate::php::{assoc, at, s, strings, upstream_fixture};
 

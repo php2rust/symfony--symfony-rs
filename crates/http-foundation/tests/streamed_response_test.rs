@@ -11,13 +11,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpString, Value};
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::request::{Create, Request};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::streamed_response::{self, Callback, CallbackOrChunks, echo};
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::header_bag::ResponseHeaderBag;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::request::{Create, Request};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::streamed_response::{self, Callback, CallbackOrChunks, echo};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/translation Tests/Util/XliffUtilsTest.php
 
-use php_dom::{LoadOptions, load_xml};
+use php2rs_compatibility_tools::dom::{LoadOptions, load_xml};
+use php2rs_rustfony_translation::XliffUtils;
 use rstest::rstest;
-use symfony_translation::XliffUtils;
 
 /// `providePaths()`
 const PATHS: &[(&str, &str, &str)] = &[

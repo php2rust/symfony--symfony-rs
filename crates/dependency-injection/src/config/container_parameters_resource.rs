@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/dependency-injection Config/ContainerParametersResource.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::resource::{ResourceInterface, xxh128};
 use symfony_config::{Class, Error};
 
@@ -59,7 +59,9 @@ impl ResourceInterface for ContainerParametersResource {
 
     /// `'container_parameters_'.hash('xxh128', serialize($parameters))`.
     fn to_string(&self) -> Vec<u8> {
-        let serialized = php_value::serialize::serialize(&Value::Array(self.parameters.clone()));
+        let serialized = php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(
+            self.parameters.clone(),
+        ));
         [
             b"container_parameters_".as_slice(),
             &xxh128(serialized.as_bytes()),

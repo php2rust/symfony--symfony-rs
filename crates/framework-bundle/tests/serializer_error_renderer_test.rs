@@ -9,11 +9,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_framework_bundle::serializer_error_renderer::{
+    CLASS, Format, SerializerErrorRenderer,
+};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::Implementation;
 use symfony_error_handler::{ErrorRendererInterface, FlattenException};
-use symfony_framework_bundle::serializer_error_renderer::{CLASS, Format, SerializerErrorRenderer};
 use symfony_http_kernel::services::ErrorRendererObject;
 use symfony_serializer::component_object::ComponentObject;
 use symfony_serializer::encoder::JsonEncoder;
@@ -263,7 +265,7 @@ fn the_service_constructor_takes_the_preferred_format_closure_and_a_json_header(
     use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
     use symfony_http_foundation::request_stack_object::RequestStackObject;
 
-    let registry = symfony_framework_bundle::run_time_classes();
+    let registry = php2rs_rustfony_framework_bundle::run_time_classes();
     let class = registry.class(CLASS).unwrap();
     let stack = RequestStack::default();
     let mut request = Request::create("/").unwrap();
@@ -320,7 +322,9 @@ fn the_lazy_fallback_adapter_renders_through_the_default_renderer() {
     use symfony_http_kernel::services::{ERROR_RENDERER_INTERFACE, HTML_ERROR_RENDERER};
 
     let mut builder = ContainerBuilder::new();
-    builder.set_class_registry(Arc::new(symfony_framework_bundle::run_time_classes()));
+    builder.set_class_registry(Arc::new(
+        php2rs_rustfony_framework_bundle::run_time_classes(),
+    ));
     builder
         .register("error_renderer.default", Some(HTML_ERROR_RENDERER))
         .unwrap()

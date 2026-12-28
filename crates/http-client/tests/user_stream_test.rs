@@ -8,10 +8,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_http_client::exception::Result;
+use php2rs_rustfony_http_client::internal::user_stream::{UserStream, UserWrapper};
 use serde_json::{Value as Json, json};
-use symfony_http_client::exception::Result;
-use symfony_http_client::internal::user_stream::{UserStream, UserWrapper};
 
 /// The recorder's `Scripted` wrapper.
 struct Scripted {
@@ -93,7 +93,7 @@ impl UserWrapper for Scripted {
     }
 }
 
-fn string(value: Option<php_value::PhpString>) -> Json {
+fn string(value: Option<php2rs_compatibility_tools::value::PhpString>) -> Json {
     value.map_or(Json::Bool(false), |s| text(s.as_bytes()))
 }
 
@@ -109,14 +109,15 @@ fn run(stream: &mut UserStream<Scripted>, step: &[Json]) -> Json {
         "stream_get_contents" => text(stream.stream_get_contents().unwrap().as_bytes()),
         "stream_set_blocking" => json!(stream.stream_set_blocking(step[1].as_bool().unwrap())),
         "copy" => {
-            let to = php_value::stream::fopen(b"php://temp", b"w+")
+            let to = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"w+")
                 .unwrap()
                 .unwrap();
             let n = stream.stream_copy_to_stream(&to).unwrap();
-            php_value::stream::rewind(&to).unwrap();
-            let copied = php_value::stream::stream_get_contents(&to, None, -1)
-                .unwrap()
-                .unwrap();
+            php2rs_compatibility_tools::value::stream::rewind(&to).unwrap();
+            let copied =
+                php2rs_compatibility_tools::value::stream::stream_get_contents(&to, None, -1)
+                    .unwrap()
+                    .unwrap();
             json!([n, text(copied.as_bytes())])
         }
         other => panic!("unknown step {other}"),

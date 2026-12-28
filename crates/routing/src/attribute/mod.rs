@@ -12,7 +12,7 @@ pub mod route;
 pub use as_route_loader::AsRouteLoader;
 pub use as_routing_condition_service::AsRoutingConditionService;
 pub use deprecated_alias::DeprecatedAlias;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 pub use route::{Route, RouteAlias, RouteArguments, RoutePath};
 
 /// `(string) $value` where PHP converts with a warning at most: an array

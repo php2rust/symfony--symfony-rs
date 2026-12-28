@@ -17,7 +17,7 @@ pub use json_path_assertions_trait::{
     assert_json_path_equals, assert_json_path_not_contains, assert_json_path_not_equals,
     assert_json_path_not_same, assert_json_path_same,
 };
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::json_crawler::JsonCrawler;
 use crate::json_crawler_interface::JsonCrawlerInterface;
@@ -40,5 +40,5 @@ fn find(json_path: &JsonPath, json: &str) -> Option<Vec<Value>> {
 
 /// The nodes as a PHP list.
 fn list(nodes: Vec<Value>) -> Value {
-    Value::Array(php_value::PhpArray::list(nodes))
+    Value::Array(php2rs_compatibility_tools::value::PhpArray::list(nodes))
 }

@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
     EventObject, EventSubscriber, ImmutableEventDispatcher, Listener,
     ListenerIntrospectionInterface, LogicException, Subscription, Throwable, UndefinedMethod,

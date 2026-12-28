@@ -1,10 +1,17 @@
 [package]
-name = "symfony-debug-bundle"
-version = "0.1.0"
+name = "php2rs-rustfony-debug-bundle"
+# This crate's own version, then the version of symfony/debug-bundle it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/debug-bundle package"
+description = "Unofficial Rust port of the symfony/debug-bundle package. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "debug-bundle"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,28 +22,28 @@ path = "tests/main.rs"
 
 [dependencies]
 # Parameter and argument values.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # The configuration tree and the file locator of DebugExtension.
-symfony-config = { path = "../config" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # Compiler passes, the container builder and the service file loader.
-symfony-dependency-injection = { path = "../dependency-injection" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
 # FileLinkFormatter, for the dumpers and the source context provider.
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # ServerDumpPlaceholderCommand: the console command and the var-dumper
 # ServerDumpCommand it copies.
 symfony-console = { workspace = true, features = ["var-dumper"] }
 # The embedded service file (vendor://).
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # The request stack service.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # DumpDataCollector, the stopwatch service and RequestContextProvider.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The dump server, its connection, the CLI dumper and context providers.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 
 [dev-dependencies]
 # phpunit_equals() for assertEquals on objects.
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 

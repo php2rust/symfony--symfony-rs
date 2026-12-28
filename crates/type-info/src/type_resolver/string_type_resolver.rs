@@ -10,7 +10,7 @@
 use std::collections::HashSet;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, Thrown};
+use php2rs_compatibility_tools::value::{Key, Thrown};
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::const_expr::{ConstExprNode, ConstFetchNode};
 use phpdoc_parser::ast::types::{
@@ -607,13 +607,13 @@ impl TypeResolverInterface for StringTypeResolver {
     ) -> Result<Type, Exception> {
         let string = match subject {
             Subject::String(s) => (*s).to_owned(),
-            Subject::Value(value @ php_value::Value::Object(_)) => {
+            Subject::Value(value @ php2rs_compatibility_tools::value::Value::Object(_)) => {
                 match value.to_php_string_or_stringable() {
                     Some(s) => String::from_utf8_lossy(s.as_bytes()).into_owned(),
                     None => return Err(not_a_string(subject)),
                 }
             }
-            Subject::Value(php_value::Value::String(s)) => {
+            Subject::Value(php2rs_compatibility_tools::value::Value::String(s)) => {
                 String::from_utf8_lossy(s.as_bytes()).into_owned()
             }
             _ => return Err(not_a_string(subject)),

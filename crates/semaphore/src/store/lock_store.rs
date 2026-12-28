@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_lock::{Lock, LockFactory, LockInterface as _};
 
 use crate::exception::{Exception, Result};

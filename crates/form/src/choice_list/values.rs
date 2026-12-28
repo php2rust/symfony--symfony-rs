@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::callable::Callable;
 use crate::choice_list::loader::{ChoiceLoaderRef, LazyChoiceLoader};

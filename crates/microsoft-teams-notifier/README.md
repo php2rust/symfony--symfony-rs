@@ -3,7 +3,7 @@
 Port of [symfony/microsoft-teams-notifier](https://github.com/symfony/microsoft-teams-notifier)
 (pin in `parity/packages.tsv`): the
 [Microsoft Teams](https://www.microsoft.com/microsoft-teams) chat transport
-of `symfony-notifier`, and its `MessageCard` builders.
+of `php2rs-rustfony-notifier`, and its `MessageCard` builders.
 
 ```text
 microsoftteams://HOST/PATH?QUERY

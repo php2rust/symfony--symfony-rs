@@ -14,8 +14,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Thrown;
-use php_value::reflection::{MethodInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, PropertyInfo, Visibility};
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::php_doc::{
     ParamTagValueNode, PhpDocChildNode, PhpDocNode, PhpDocTagValueNode,
@@ -944,7 +944,7 @@ impl PropertyDescriptionExtractor for PhpStanExtractor {
 
 #[cfg(test)]
 mod tests {
-    use php_value::reflection::ClassInfo;
+    use php2rs_compatibility_tools::value::reflection::ClassInfo;
 
     use super::*;
 

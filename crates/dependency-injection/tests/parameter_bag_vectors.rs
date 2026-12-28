@@ -10,10 +10,10 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use php_value::Value;
-use php_value::vectors::{base64, decode};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::{base64, decode};
+use php2rs_rustfony_dependency_injection::{ParameterBag, Result};
 use serde_json::Value as Json;
-use symfony_dependency_injection::{ParameterBag, Result};
 
 fn run(bags: &[Json], case: &Json) -> Option<Result<Value>> {
     let bag = usize::try_from(case["bag"].as_u64().unwrap()).unwrap();

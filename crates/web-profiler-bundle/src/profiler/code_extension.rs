@@ -19,7 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_error_handler::FileLinkFormatter;
 use symfony_error_handler::php::{escape, str_replace, strip_tags, trim, var_export_scalar};
 use symfony_error_handler::php_highlight::highlight_string;
@@ -184,7 +184,7 @@ impl CodeExtension {
     /// `fileExcerpt($file, $line, $srcContext)`: `None` when the file is
     /// not a readable file.
     pub fn file_excerpt(&self, file: &[u8], line: i64, src_context: i64) -> Option<Vec<u8>> {
-        let path = php_value::path::to_path(file)?;
+        let path = php2rs_compatibility_tools::value::path::to_path(file)?;
         if !path.is_file() {
             return None;
         }
@@ -210,30 +210,34 @@ impl CodeExtension {
         let code = highlight_string(&contents);
 
         // remove main pre/code tags
-        let code = php_pcre::Pcre::new(br"#^<pre.*?>\s*<code.*?>(.*)</code>\s*</pre>#s")
-            .ok()
-            .and_then(|p| p.replace(&code, br"\1").ok())
-            .unwrap_or(code);
+        let code = php2rs_compatibility_tools::regex::Pcre::new(
+            br"#^<pre.*?>\s*<code.*?>(.*)</code>\s*</pre>#s",
+        )
+        .ok()
+        .and_then(|p| p.replace(&code, br"\1").ok())
+        .unwrap_or(code);
         // split multiline span tags
-        let code = php_pcre::Pcre::new(br"#<span ([^>]++)>((?:[^<\n]*+\n)++[^<]*+)</span>#")
-            .ok()
-            .and_then(|p| {
-                p.replace_callback(&code, |m| {
-                    let attributes = m.get(1).copied().flatten().unwrap_or_default();
-                    let body = m.get(2).copied().flatten().unwrap_or_default();
-                    let mut separator = b"</span>\n<span ".to_vec();
-                    separator.extend_from_slice(attributes);
-                    separator.push(b'>');
-                    let mut out = b"<span ".to_vec();
-                    out.extend_from_slice(attributes);
-                    out.push(b'>');
-                    out.extend(str_replace(body, b"\n", &separator));
-                    out.extend_from_slice(b"</span>");
-                    out
-                })
-                .ok()
+        let code = php2rs_compatibility_tools::regex::Pcre::new(
+            br"#<span ([^>]++)>((?:[^<\n]*+\n)++[^<]*+)</span>#",
+        )
+        .ok()
+        .and_then(|p| {
+            p.replace_callback(&code, |m| {
+                let attributes = m.get(1).copied().flatten().unwrap_or_default();
+                let body = m.get(2).copied().flatten().unwrap_or_default();
+                let mut separator = b"</span>\n<span ".to_vec();
+                separator.extend_from_slice(attributes);
+                separator.push(b'>');
+                let mut out = b"<span ".to_vec();
+                out.extend_from_slice(attributes);
+                out.push(b'>');
+                out.extend(str_replace(body, b"\n", &separator));
+                out.extend_from_slice(b"</span>");
+                out
             })
-            .unwrap_or(code);
+            .ok()
+        })
+        .unwrap_or(code);
         let lines: Vec<Vec<u8>> = code.split(|&b| b == b'\n').map(<[u8]>::to_vec).collect();
 
         let src_context = if src_context < 0 {
@@ -351,9 +355,9 @@ impl CodeExtension {
 
     /// `formatFileFromText($text)`.
     pub fn format_file_from_text(&self, text: &[u8]) -> Vec<u8> {
-        let Ok(pattern) =
-            php_pcre::Pcre::new(br#"/in ("|&quot;)?(.+?)\1(?: +(?:on|at))? +line (\d+)/s"#)
-        else {
+        let Ok(pattern) = php2rs_compatibility_tools::regex::Pcre::new(
+            br#"/in ("|&quot;)?(.+?)\1(?: +(?:on|at))? +line (\d+)/s"#,
+        ) else {
             return text.to_vec();
         };
         pattern
@@ -363,7 +367,7 @@ impl CodeExtension {
                     .get(3)
                     .copied()
                     .flatten()
-                    .and_then(php_value::numeric::int_argument)
+                    .and_then(php2rs_compatibility_tools::value::numeric::int_argument)
                     .unwrap_or(0);
                 let mut out = b"in ".to_vec();
                 out.extend(self.format_file(file, line, None));

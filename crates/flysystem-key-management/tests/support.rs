@@ -5,7 +5,7 @@
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use symfony_flysystem_key_management::{FilesystemReader, ReadError};
+use php2rs_rustfony_flysystem_key_management::{FilesystemReader, ReadError};
 use symfony_key_management::exception::{Result, is_a};
 
 /// The stub of a `FilesystemReader` whose `read()` is a callback.

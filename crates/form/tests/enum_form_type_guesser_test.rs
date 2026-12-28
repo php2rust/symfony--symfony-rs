@@ -5,14 +5,14 @@
 
 use std::sync::Once;
 
-use php_value::object::EnumCase;
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, Value};
-use symfony_form::enum_form_type_guesser::EnumFormTypeGuesser;
-use symfony_form::extension::core::types::enum_type;
-use symfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
-use symfony_form::guess::{HIGH_CONFIDENCE, TypeGuess, ValueGuess};
-use symfony_form::php;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::enum_form_type_guesser::EnumFormTypeGuesser;
+use php2rs_rustfony_form::extension::core::types::enum_type;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
+use php2rs_rustfony_form::guess::{HIGH_CONFIDENCE, TypeGuess, ValueGuess};
+use php2rs_rustfony_form::php;
 use symfony_type_info::class_table;
 
 type Result<T = (), E = Box<dyn std::error::Error>> = std::result::Result<T, E>;

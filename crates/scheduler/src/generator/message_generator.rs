@@ -16,8 +16,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::Object;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::Object;
 use symfony_clock::{Clock, SharedClock};
 use symfony_lock::LockInterface;
 

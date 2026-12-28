@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_workflow::event::GuardEvent;
+use php2rs_rustfony_workflow::{TransitionBlocker, Workflow, WorkflowInterface};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
-use symfony_workflow::event::GuardEvent;
-use symfony_workflow::{TransitionBlocker, Workflow, WorkflowInterface};
 
 use crate::fixtures::Subject;
 use crate::workflow_builder::create_complex_state_machine_definition;

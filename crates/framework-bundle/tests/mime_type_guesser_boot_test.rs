@@ -13,8 +13,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::php_array;
-use symfony_framework_bundle::test::KernelTestCaseHooks as _;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::test::KernelTestCaseHooks as _;
 use symfony_mime::MimeTypeGuesser as _;
 use symfony_mime::mime_types::MimeTypes;
 

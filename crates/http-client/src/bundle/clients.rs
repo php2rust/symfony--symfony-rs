@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/http-client HttpClientBundle.php
 
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::bundle_support::config::{
     Classes, array, at, get, key, merge, string,
 };

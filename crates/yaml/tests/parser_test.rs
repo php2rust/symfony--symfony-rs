@@ -18,9 +18,9 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use common::replay::{self, TestResult, same};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_yaml::{Flags, Parser};
 use serde_json::Value as Json;
-use symfony_yaml::{Flags, Parser};
 
 use crate::common;
 
@@ -1000,14 +1000,16 @@ fn testParsingNotReadableFilesThrowsException() -> TestResult {
     fs::create_dir(directory.0.join("Fixtures"))?;
     let file = directory.0.join("Fixtures/not_readable.yml");
     fs::write(&file, include_bytes!("Fixtures/index.yml"))?;
-    let filename = String::from_utf8(php_value::path::from_path(&file))?;
-    let root = String::from_utf8(php_value::path::from_path(&directory.0))?;
+    let filename = String::from_utf8(php2rs_compatibility_tools::value::path::from_path(&file))?;
+    let root = String::from_utf8(php2rs_compatibility_tools::value::path::from_path(
+        &directory.0,
+    ))?;
     let recorded: Json = serde_json::from_str(include_str!("data/unreadable_file.json"))?;
     let mut parser = Parser::new();
 
     let readable = parser.parse_file(&filename, Flags::NONE)?;
     assert!(same(
-        &php_value::vectors::decode(&recorded["readable"])?,
+        &php2rs_compatibility_tools::value::vectors::decode(&recorded["readable"])?,
         &readable
     ));
     fs::set_permissions(&file, fs::Permissions::from_mode(0o200))?;
@@ -1046,7 +1048,7 @@ fn testParsingNotReadableFilesThrowsException() -> TestResult {
     fs::set_permissions(&file, fs::Permissions::from_mode(0o644))?;
     let restored = parser.parse_file(&filename, Flags::NONE)?;
     assert!(same(
-        &php_value::vectors::decode(&recorded["restored"])?,
+        &php2rs_compatibility_tools::value::vectors::decode(&recorded["restored"])?,
         &restored
     ));
     Ok(())
@@ -1334,7 +1336,7 @@ fn testCanParseVeryLongValue() -> TestResult {
     let long_string_with_spaces = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ".repeat(20000);
     let tricky_val = Value::Array(php_array!["x" => long_string_with_spaces.as_str()]);
 
-    let yaml_string = symfony_yaml::dump(&tricky_val, 2, 4, Flags::NONE)?;
+    let yaml_string = php2rs_rustfony_yaml::dump(&tricky_val, 2, 4, Flags::NONE)?;
     let array_from_yaml = Parser::new().parse(&yaml_string, Flags::NONE)?;
 
     assert!(same(&tricky_val, &array_from_yaml));

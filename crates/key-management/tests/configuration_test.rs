@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_key_management::bundle::KeyManagementBundle;
 use rstest::rstest;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
 use symfony_config::Error;
@@ -12,7 +13,6 @@ use symfony_config::definition::array_shape_generator::ArrayShapeGenerator;
 use symfony_config::definition::configuration::Configuration;
 use symfony_config::definition::dumper::JsonSchemaDumper;
 use symfony_dependency_injection::bundle_support::config;
-use symfony_key_management::bundle::KeyManagementBundle;
 
 fn try_process(config: impl Into<Value>) -> Result<PhpArray, Error> {
     process_configs(KeyManagementBundle, "key_management", vec![config.into()])

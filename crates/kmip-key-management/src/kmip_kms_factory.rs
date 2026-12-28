@@ -21,8 +21,8 @@
 use std::str;
 use std::sync::Arc;
 
-use php_value::filter::{FILTER_FLAG_IPV6, FILTER_VALIDATE_IP, filter_var};
-use php_value::{Key, PhpString, Value, numeric};
+use php2rs_compatibility_tools::value::filter::{FILTER_FLAG_IPV6, FILTER_VALIDATE_IP, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, numeric};
 use symfony_key_management::exception::{Result, invalid_argument, text, unsupported_scheme};
 use symfony_key_management::factory::KmsFactoryInterface;
 use symfony_key_management::{Dsn, KmsInterface};

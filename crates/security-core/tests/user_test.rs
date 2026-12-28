@@ -8,21 +8,25 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::serialize::{Classes, TryConstructor, serialize};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, serialize};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
+use php2rs_rustfony_security_core::authentication::token::token_interface::{
+    token_of, token_value,
+};
+use php2rs_rustfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use php2rs_rustfony_security_core::exception::{Class, Error};
+use php2rs_rustfony_security_core::exception_object::ExceptionObject;
+use php2rs_rustfony_security_core::php::unserialize;
+use php2rs_rustfony_security_core::user::chain_user_checker::ChainUserChecker;
+use php2rs_rustfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
+use php2rs_rustfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
+use php2rs_rustfony_security_core::user::user_checker_interface::UserCheckerInterface;
+use php2rs_rustfony_security_core::user::user_interface::{EquatableInterface, user_value};
+use php2rs_rustfony_security_core::user::user_provider_interface::UserProviderInterface;
+use php2rs_rustfony_security_core::user::{InMemoryUser, UserInterface, UserRef};
 use rstest::rstest;
-use symfony_security_core::authentication::token::token_interface::{token_of, token_value};
-use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
-use symfony_security_core::exception::{Class, Error};
-use symfony_security_core::exception_object::ExceptionObject;
-use symfony_security_core::php::unserialize;
-use symfony_security_core::user::chain_user_checker::ChainUserChecker;
-use symfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
-use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
-use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
-use symfony_security_core::user::user_interface::{EquatableInterface, user_value};
-use symfony_security_core::user::user_provider_interface::UserProviderInterface;
-use symfony_security_core::user::{InMemoryUser, UserInterface, UserRef};
 
 use crate::common::{roles, same, user};
 
@@ -84,7 +88,7 @@ fn testToString() {
     let user = in_memory("fabien", "superpass", &[], true).into_ref();
     assert_eq!(
         "fabien",
-        php_value::ops::to_string(&user_value(&user))
+        php2rs_compatibility_tools::value::ops::to_string(&user_value(&user))
             .unwrap()
             .to_string_lossy()
     );

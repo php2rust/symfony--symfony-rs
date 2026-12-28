@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_notifier::event::SentMessageEvent;
+use php2rs_rustfony_notifier::message::{ChatMessage, SentMessage, SmsMessage};
 use rstest::rstest;
-use symfony_notifier::event::SentMessageEvent;
-use symfony_notifier::message::{ChatMessage, SentMessage, SmsMessage};
 
 fn chat() -> SentMessage {
     SentMessage::new(

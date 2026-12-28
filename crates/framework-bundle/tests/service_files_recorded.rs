@@ -11,14 +11,14 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_framework_bundle::resources::config::{CONFIG_DIR, php_files};
 use serde_json::{Value as Json, json};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::loader::{PhpFileLoader, shared};
-use symfony_framework_bundle::resources::config::{CONFIG_DIR, php_files};
 
 use crate::dump::{deprecation, difference, dump_definition, key, value};
 

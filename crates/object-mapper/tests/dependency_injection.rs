@@ -1,9 +1,9 @@
 //! Upstream: symfony/object-mapper Tests/DependencyInjection/ReverseMappingPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_object_mapper::dependency_injection::ReverseMappingPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_object_mapper::dependency_injection::ReverseMappingPass;
 
 use crate::declared::fixture;
 

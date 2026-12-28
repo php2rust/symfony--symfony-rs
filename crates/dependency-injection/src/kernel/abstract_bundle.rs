@@ -195,7 +195,9 @@ impl<B: AbstractBundleSubclass> BundleInterface for AbstractBundle<B> {
         self.path
             .get_or_init(|| {
                 let file = String::from_utf8_lossy(&self.subject.file_name()).into_owned();
-                php_value::path::dirname_str(&php_value::path::dirname_str(&file))
+                php2rs_compatibility_tools::value::path::dirname_str(
+                    &php2rs_compatibility_tools::value::path::dirname_str(&file),
+                )
             })
             .clone()
     }

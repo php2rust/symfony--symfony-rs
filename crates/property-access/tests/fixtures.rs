@@ -8,14 +8,14 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-use php_value::object::{ArrayIterator, ArrayObject};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, Hooks, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, PropertyStore,
     Visibility, engine,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_property_access::PropertyPathInterface;
-use symfony_property_access::exception::Error;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_property_access::PropertyPathInterface;
+use php2rs_rustfony_property_access::exception::Error;
 
 pub const NS: &str = "Symfony\\Component\\PropertyAccess\\Tests\\Fixtures\\";
 pub const TESTS_NS: &str = "Symfony\\Component\\PropertyAccess\\Tests\\";
@@ -151,7 +151,9 @@ impl This<'_> {
                 "Error",
                 format!(
                     "Typed property {}::${name} must not be accessed before initialization",
-                    php_value::reflection::display_class_name(&property.class)
+                    php2rs_compatibility_tools::value::reflection::display_class_name(
+                        &property.class
+                    )
                 ),
                 0,
             )),
@@ -1044,7 +1046,7 @@ pub fn object(properties: &[(&str, Value)]) -> Value {
     for (name, value) in properties {
         array.insert(*name, value.clone());
     }
-    php_value::object::StdClass::object(array)
+    php2rs_compatibility_tools::value::object::StdClass::object(array)
 }
 
 /// An array with string keys.

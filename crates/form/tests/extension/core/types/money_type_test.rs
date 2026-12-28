@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/MoneyTypeTest.php
 
-use php_intl::Locale;
-use php_intl_format::NumberFormatter;
-use php_value::{Key, PhpArray, Value};
-use symfony_form::FormRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::money_type;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::money_type;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::assert_exception;

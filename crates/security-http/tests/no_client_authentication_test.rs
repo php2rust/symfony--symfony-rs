@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/security-http Tests/OAuth2/ClientAuthentication/NoClientAuthenticationTest.php
 
-use php_value::{Key, PhpArray, php_array};
-use rstest::rstest;
-use symfony_security_core::Error;
-use symfony_security_http::oauth2::client_authentication::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, php_array};
+use php2rs_rustfony_security_http::oauth2::client_authentication::{
     ClientAuthenticationInterface, NoClientAuthentication,
 };
+use rstest::rstest;
+use symfony_security_core::Error;
 
 use crate::oidc_support::{array_at, string_at};
 

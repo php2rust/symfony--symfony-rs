@@ -14,7 +14,7 @@ pub mod service_objects;
 pub use attribute_metadata_pass::AttributeMetadataPass;
 pub use lazy_component::{LazyComponent, component_of};
 pub use named_serializer_nested_normalizers_pass::NamedSerializerNestedNormalizersPass;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use remove_missing_dependencies_pass::RemoveMissingDependenciesPass;
 pub use serializer_pass::SerializerPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -45,7 +45,7 @@ fn as_array(value: &Value) -> PhpArray {
 fn string_of(value: &Value) -> String {
     match value {
         Value::String(string) => string.to_string_lossy().into_owned(),
-        other => php_value::ops::to_string(other)
+        other => php2rs_compatibility_tools::value::ops::to_string(other)
             .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
     }
 }

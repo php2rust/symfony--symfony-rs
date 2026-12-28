@@ -8,15 +8,15 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value};
-use symfony_json_streamer::attribute::{self, ValueTransformer};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_streamer::attribute::{self, ValueTransformer};
 use symfony_php_classes::Body;
 
 use crate::declared::{fixture, model};
 
 fn int(value: &Value) -> i64 {
-    php_value::ops::to_int(value)
+    php2rs_compatibility_tools::value::ops::to_int(value)
 }
 
 fn text(value: &Value) -> String {
@@ -137,7 +137,9 @@ fn typed_transformers(add: &mut impl FnMut(String, &str, Body)) {
         Body::rust(|_, arguments| {
             Ok(match arguments.first() {
                 None | Some(Value::Null) => Value::Float(0.0),
-                Some(value) => Value::Float(php_value::ops::to_float(value)),
+                Some(value) => {
+                    Value::Float(php2rs_compatibility_tools::value::ops::to_float(value))
+                }
             })
         }),
     );

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/XmlTest.php
 
-use symfony_validator::constraints::xml::{
+use php2rs_rustfony_validator::constraints::xml::{
     LIBXML_DTDLOAD, LIBXML_NOENT, LIBXML_NONET, Xml, XmlOptions,
 };
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

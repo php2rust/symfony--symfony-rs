@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/BuiltinTypeTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, stream};
-use symfony_type_info::TypeIdentifier;
-use symfony_type_info::ty::BuiltinType;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
+use php2rs_rustfony_type_info::TypeIdentifier;
+use php2rs_rustfony_type_info::ty::BuiltinType;
 
 use crate::common::s;
 

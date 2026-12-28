@@ -36,7 +36,6 @@ use std::thread;
 use std::time::Duration;
 
 #[cfg(unix)]
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::stream::{Resource, feof, fread};
 
@@ -218,7 +217,7 @@ fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
     grantpt(&master)?;
     unlockpt(&master)?;
     let name = ptsname(&master, Vec::new())?;
-    let path = php_value::path::to_path(name.as_bytes())
+    let path = php2rs_compatibility_tools::value::path::to_path(name.as_bytes())
         .ok_or_else(|| std::io::Error::other("invalid pseudo-terminal name"))?;
     Ok((File::from(master), path))
 }

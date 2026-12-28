@@ -5,7 +5,6 @@
 //!
 //! Upstream: symfony/console Attribute/Option.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::Type;
 
@@ -124,7 +123,7 @@ impl Option {
         }
 
         this.default = if member.is_variadic() {
-            Value::Array(php_value::PhpArray::new())
+            Value::Array(php2rs_compatibility_tools::value::PhpArray::new())
         } else {
             member.get_default_value()
         };

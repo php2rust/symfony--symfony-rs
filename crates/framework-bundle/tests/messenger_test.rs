@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, php_array};
-use symfony_framework_bundle::test::phpunit::AssertionError;
-use symfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
+use php2rs_compatibility_tools::value::{Object, php_array};
+use php2rs_rustfony_framework_bundle::test::phpunit::AssertionError;
+use php2rs_rustfony_framework_bundle::test::web_test_assertions::assert_response_redirects;
 use symfony_messenger::dependency_injection::services::bus_of;
 use symfony_messenger::exception::{ThrowableError, wrapped_exceptions};
 use symfony_messenger::stamp::{DelayStamp, Stamp};
@@ -36,9 +36,9 @@ const SECOND_MESSAGE: &str =
 fn with_messenger(name: &str, test: impl FnOnce(&Case)) {
     RecordingMessageHandler::set_up();
     symfony_http_kernel::program::declare(messenger_program());
-    symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(
-        SECOND_MESSAGE,
-    ));
+    symfony_type_info::class_table::declare_class(
+        php2rs_compatibility_tools::value::reflection::ClassInfo::new(SECOND_MESSAGE),
+    );
     with_test_case(CLASS, name, test);
 }
 

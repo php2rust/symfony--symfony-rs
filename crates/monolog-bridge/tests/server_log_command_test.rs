@@ -14,11 +14,11 @@ use std::net::{TcpListener, TcpStream};
 use std::thread;
 use std::time::Duration;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_monolog_bridge::command::ServerLogCommand;
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_monolog_bridge::command::ServerLogCommand;
 
 /// The recorded cases.
 #[fixture]

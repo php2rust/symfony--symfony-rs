@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/messenger Tests/WorkerTest.php
 
-use symfony_clock::SharedClock;
-use symfony_messenger::cooldown::{
+use php2rs_rustfony_messenger::cooldown::{
     CooldownStatus, CooldownStrategyInterface, MultiplierCooldownStrategy,
 };
-use symfony_messenger::event::WorkerTransportCoolingDownEvent;
-use symfony_messenger::stamp::SentForRetryStamp;
+use php2rs_rustfony_messenger::event::WorkerTransportCoolingDownEvent;
+use php2rs_rustfony_messenger::stamp::SentForRetryStamp;
+use symfony_clock::SharedClock;
 
 use super::*;
 

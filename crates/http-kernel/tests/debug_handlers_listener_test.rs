@@ -17,7 +17,16 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Thrown};
+use php2rs_compatibility_tools::value::{Handle, Thrown};
+use php2rs_rustfony_http_kernel::argument_resolver::ArgumentResolver;
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
+use php2rs_rustfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
+use php2rs_rustfony_http_kernel::event::KernelEvent;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
+};
 use psr_log::{LogLevel, NullLogger};
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::Command;
@@ -43,15 +52,6 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::argument_resolver::ArgumentResolver;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
-use symfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
-use symfony_http_kernel::event::KernelEvent;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
-};
 
 /// `$this->createStub(HttpKernelInterface::class)`: no
 /// `terminateWithException()`.

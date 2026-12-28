@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::event_listener::MergeDoctrineCollectionListener;
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::event_listener::MergeDoctrineCollectionListener;
 use symfony_event_dispatcher::{ContractsEventDispatcherInterface as _, EventDispatcher};
 use symfony_form::form_builder_interface::FormBuilderInterface;
 use symfony_form::form_config_interface::FormConfigBuilderInterface;

@@ -7,9 +7,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
-use symfony_doctrine_messenger::transport::dbal::run;
-use symfony_doctrine_messenger::transport::{Connection, DbalConnection, DoctrineTransport};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
+use php2rs_rustfony_doctrine_messenger::transport::{
+    Connection, DbalConnection, DoctrineTransport,
+};
 use symfony_messenger::container::ServiceMap;
 use symfony_messenger::middleware::SendMessageMiddleware;
 use symfony_messenger::stamp::OutboxStamp;

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, Value};
-use symfony_form::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
-use symfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
-use symfony_form::guess::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
+use php2rs_rustfony_form::guess::{
     Guess, HIGH_CONFIDENCE, LOW_CONFIDENCE, MEDIUM_CONFIDENCE, TypeGuess, ValueGuess,
 };
 use symfony_type_info::class_table;
@@ -222,7 +222,7 @@ fn testGuessMaxLengthForConstraintWithMaxValue() -> Result {
 
     let result = t.guesser.guess_max_length_for_constraint(&constraint)?;
     let result = result.ok_or("no ValueGuess")?;
-    assert!(php_value::compare::loose_equals(
+    assert!(php2rs_compatibility_tools::value::compare::loose_equals(
         &Value::Int(2),
         result.get_value()
     ));

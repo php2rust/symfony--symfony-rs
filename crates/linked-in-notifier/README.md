@@ -2,7 +2,7 @@
 
 Port of [symfony/linked-in-notifier](https://github.com/symfony/linked-in-notifier)
 (pin in `parity/packages.tsv`): the [LinkedIn](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/ugc-post-api)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 linkedin://ACCESS_TOKEN:USER_ID@default?author=organization

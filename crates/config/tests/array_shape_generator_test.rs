@@ -5,17 +5,17 @@
 //! Upstream: symfony/config Tests/Definition/ArrayShapeGeneratorTest.php
 
 use common::{TestResult, enums, fixture};
-use php_value::{Number, Value};
-use symfony_config::Node;
-use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
-use symfony_config::definition::{
+use php2rs_compatibility_tools::value::{Number, Value};
+use php2rs_rustfony_config::Node;
+use php2rs_rustfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
+use php2rs_rustfony_config::definition::{
     ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode,
     PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
 };
 
 use crate::common;
 
-fn generate(node: &Node) -> Result<String, symfony_config::Error> {
+fn generate(node: &Node) -> Result<String, php2rs_rustfony_config::Error> {
     Ok(String::from_utf8_lossy(&ArrayShapeGenerator::generate(node)?).into_owned())
 }
 
@@ -47,7 +47,7 @@ fn assert_string_matches_format(format: &str, string: &str) {
     );
 }
 
-fn provide_nodes() -> Result<Vec<(Node, String)>, symfony_config::Error> {
+fn provide_nodes() -> Result<Vec<(Node, String)>, php2rs_rustfony_config::Error> {
     let registry = enums();
     let nullable_boolean_node = BooleanNode::new("node", None)?;
     nullable_boolean_node.set_default_value(Value::Null)?;
@@ -395,7 +395,7 @@ fn testBeforeNormalizationIfTrueMakesArrayShapeUnsealed() -> TestResult {
         .end()
         .end()
         .before_normalization()
-        .if_true_with(|v| matches!(v, Value::Array(a) if a.get(&php_value::Key::from("extra")).is_some_and(|x| !x.is_null())))
+        .if_true_with(|v| matches!(v, Value::Array(a) if a.get(&php2rs_compatibility_tools::value::Key::from("extra")).is_some_and(|x| !x.is_null())))
         .then(Ok)
         .end()?;
 
@@ -411,7 +411,7 @@ fn testBeforeNormalizationIfTrueMakesArrayShapeUnsealed() -> TestResult {
     Ok(())
 }
 
-fn provide_quoted_nodes() -> Result<Vec<(Node, &'static str)>, symfony_config::Error> {
+fn provide_quoted_nodes() -> Result<Vec<(Node, &'static str)>, php2rs_rustfony_config::Error> {
     Ok(vec![
         (StringNode::new("int", None)?, "'int'"),
         (StringNode::new("float", None)?, "'float'"),
@@ -462,7 +462,7 @@ fn testPhpDocTellsWhichNodesResolveTheirEnvVarsAtCompileTime() -> TestResult {
 fn generate_with_aliases(
     node: &Node,
     resolve_alias: &dyn Fn(&[u8]) -> Option<Vec<u8>>,
-) -> Result<String, symfony_config::Error> {
+) -> Result<String, php2rs_rustfony_config::Error> {
     let shape = ArrayShapeGenerator::generate_with_aliases(node, Some(resolve_alias))?;
     Ok(String::from_utf8_lossy(&shape).into_owned())
 }
@@ -514,7 +514,7 @@ fn testUnresolvedAliasIsDumpedAsMixed() -> TestResult {
 
 /// The node "stores", whose elements its parent accepts, with the scalars
 /// `names` in them.
-fn stores(names: &[&str]) -> Result<ArrayNodeDefinition, symfony_config::Error> {
+fn stores(names: &[&str]) -> Result<ArrayNodeDefinition, php2rs_rustfony_config::Error> {
     let stores = ArrayNodeDefinition::new("stores")
         .use_attribute_as_key("name", true)
         .accept_elements_at_parent_level();
@@ -527,18 +527,18 @@ fn stores(names: &[&str]) -> Result<ArrayNodeDefinition, symfony_config::Error> 
 
 /// `beforeNormalization()` of a parent that rewrites the elements into
 /// `stores`.
-fn root_rewriting_stores() -> Result<ArrayNodeDefinition, symfony_config::Error> {
+fn root_rewriting_stores() -> Result<ArrayNodeDefinition, php2rs_rustfony_config::Error> {
     ArrayNodeDefinition::new("root")
         .before_normalization()
         .if_true_with(|v| {
             v.as_array().is_some_and(|a| {
-                a.get(&php_value::Key::from("stores"))
+                a.get(&php2rs_compatibility_tools::value::Key::from("stores"))
                     .is_none_or(Value::is_null)
             })
         })
         .then(|v| {
-            Ok(Value::Array(php_value::php_array![
-                "stores" => Value::Array(php_value::PhpArray::list([v])),
+            Ok(Value::Array(php2rs_compatibility_tools::value::php_array![
+                "stores" => Value::Array(php2rs_compatibility_tools::value::PhpArray::list([v])),
             ]))
         })
         .end()

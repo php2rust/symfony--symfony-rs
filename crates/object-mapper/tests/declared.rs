@@ -12,18 +12,20 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::args::{self, Parameter};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, PropertyStore, Type as ReflectionType, Visibility, engine,
 };
-use php_value::{Key, Object, PhpArray, Thrown, Value, vectors};
-use serde_json::Value as Json;
-use symfony_object_mapper::condition::{
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, vectors};
+use php2rs_rustfony_object_mapper::condition::{
     ClassRule, ClassRuleList, IsNotNull, SourceClass, TargetClass,
 };
-use symfony_object_mapper::php::{self, Attribute, Attributes, Body, Expr, Stmt, UserClass};
-use symfony_object_mapper::transform::MapCollection;
+use php2rs_rustfony_object_mapper::php::{
+    self, Attribute, Attributes, Body, Expr, Stmt, UserClass,
+};
+use php2rs_rustfony_object_mapper::transform::MapCollection;
+use serde_json::Value as Json;
 
 /// The namespace of `Tests/Fixtures`.
 pub const FIXTURES: &str = "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\";
@@ -293,7 +295,8 @@ fn load(
             }
         }
         if record.is_none() && parent_name.eq_ignore_ascii_case("stdClass") {
-            info.dynamic_properties = php_value::reflection::DynamicProperties::Internal;
+            info.dynamic_properties =
+                php2rs_compatibility_tools::value::reflection::DynamicProperties::Internal;
         }
         parent = record.and_then(|r| r["parent"].as_str());
     }
@@ -309,7 +312,8 @@ fn load(
             .iter()
             .any(|a| a[0] == "AllowDynamicProperties")
         {
-            info.dynamic_properties = php_value::reflection::DynamicProperties::Attribute;
+            info.dynamic_properties =
+                php2rs_compatibility_tools::value::reflection::DynamicProperties::Attribute;
         }
         ancestor = record["parent"].as_str().and_then(by_name);
     }
@@ -581,7 +585,9 @@ pub fn std_object(properties: &[(&str, Value)]) -> Object {
     for (name, value) in properties {
         array.insert(*name, value.clone());
     }
-    php_value::value::new_object(php_value::object::StdClass::from_array(array))
+    php2rs_compatibility_tools::value::value::new_object(
+        php2rs_compatibility_tools::value::object::StdClass::from_array(array),
+    )
 }
 
 /// PHPUnit's `assertEquals()`: arrays by key, objects by class and every

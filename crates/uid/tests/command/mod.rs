@@ -7,7 +7,7 @@ mod generate_uuid_command_test;
 mod inspect_ulid_command_test;
 mod inspect_uuid_command_test;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::application::Application;
 use symfony_console::command::command::Command;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;

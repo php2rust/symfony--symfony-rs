@@ -4,7 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::RememberMeAuthenticator;
+use php2rs_rustfony_security_http::remember_me::RememberMeDetails;
+use php2rs_rustfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::cookie::{Cookie, Options};
 use symfony_http_foundation::cookie_object::CookieObject;
@@ -13,10 +17,6 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::RememberMeAuthenticator;
-use symfony_security_http::remember_me::RememberMeDetails;
-use symfony_security_http::remember_me::response_listener::COOKIE_ATTR_NAME;
 
 use crate::common::{MockRememberMeHandler, collect_unsupported_reasons, security_error};
 
@@ -154,7 +154,9 @@ fn testAuthenticateWithoutToken(setup: Setup) {
 
 #[rstest]
 fn testAuthenticateWithoutOldToken(setup: Setup) {
-    let request = with_cookie(&php_value::base64::encode(b"foo:bar"));
+    let request = with_cookie(&php2rs_compatibility_tools::value::base64::encode(
+        b"foo:bar",
+    ));
 
     let Err(e) = setup.authenticator.authenticate(&request) else {
         panic!("an AuthenticationException");

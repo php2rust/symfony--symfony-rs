@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::UserRef;
 

@@ -154,7 +154,7 @@ impl RecorderSubscriber {
             self.mode,
             Self::resolve_record_path(
                 attribute.record.as_deref(),
-                &php_value::path::dirname(&test.file),
+                &php2rs_compatibility_tools::value::path::dirname(&test.file),
                 &test.class_name,
                 &test.method_name,
                 test.data_set_name.as_deref(),

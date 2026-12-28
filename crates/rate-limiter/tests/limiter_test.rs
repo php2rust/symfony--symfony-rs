@@ -3,13 +3,13 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{Error, RateLimiterFactory, RateLimiterFactoryInterface, State};
 use symfony_lock::LockFactory;
 use symfony_lock::store::InMemoryStore;
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{Error, RateLimiterFactory, RateLimiterFactoryInterface, State};
 
 use crate::support::assert_error;
 

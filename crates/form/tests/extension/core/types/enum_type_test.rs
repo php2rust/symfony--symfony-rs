@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/EnumTypeTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::FormRef;
-use symfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::enum_type;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::choice_list::view::{ChoiceGroupView, ChoiceView};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::enum_type;
 use symfony_translation::identity_translator::IdentityTranslator;
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 
@@ -132,7 +132,7 @@ fn testInvalidClassOptionType() {
                 "name",
                 CASE.tested_type,
                 Value::Null,
-                arr!["class" => php_value::object::StdClass::object(PhpArray::new())],
+                arr!["class" => php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())],
             )
             .map(drop),
     );

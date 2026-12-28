@@ -6,23 +6,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString};
+use php2rs_rustfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::LoginLinkAuthenticator;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    UserBadge, remember_me_badge, user_badge,
+};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
+use php2rs_rustfony_security_http::login_link::exception::{
+    INVALID_LOGIN_LINK_AUTHENTICATION_EXCEPTION, expired_login_link,
+};
+use php2rs_rustfony_security_http::login_link::{LoginLinkDetails, LoginLinkHandlerInterface};
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::instance_of;
 use symfony_security_core::Error;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authentication::authenticator_manager::AuthenticatorInterface;
-use symfony_security_http::authenticator::LoginLinkAuthenticator;
-use symfony_security_http::authenticator::passport::badge::{
-    UserBadge, remember_me_badge, user_badge,
-};
-use symfony_security_http::http_utils::HttpUtils;
-use symfony_security_http::login_link::exception::{
-    INVALID_LOGIN_LINK_AUTHENTICATION_EXCEPTION, expired_login_link,
-};
-use symfony_security_http::login_link::{LoginLinkDetails, LoginLinkHandlerInterface};
 
 use crate::common::{StubFailureHandler, StubSuccessHandler, collect_unsupported_reasons};
 

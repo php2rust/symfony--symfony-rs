@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::definition::DefinitionConfigurator;
 
 use crate::class_metadata::{AttributeMetadata, ClassKind, ClassRegistry};
@@ -185,7 +185,7 @@ impl Classes {
     pub fn dirname(&self, class: &str, levels: usize) -> Option<String> {
         let mut dir = self.0.class(class)?.file.clone()?;
         for _ in 0..levels {
-            dir = php_value::path::dirname_str(&dir);
+            dir = php2rs_compatibility_tools::value::path::dirname_str(&dir);
         }
         Some(dir)
     }

@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::Type;
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::{NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
@@ -121,7 +121,7 @@ fn get(object: &Object, getter: &str) -> Result<Value> {
 
 /// `(string) $value`.
 fn text(value: &Value) -> Result<String> {
-    php_value::ops::to_string(value)
+    php2rs_compatibility_tools::value::ops::to_string(value)
         .map(|s| s.to_string_lossy().into_owned())
         .map_err(Error::php)
 }
@@ -216,7 +216,7 @@ impl NormalizerInterface for ConstraintViolationListNormalizer {
             }
 
             let message = get(violation, "getMessage")?;
-            let mut entry = php_value::php_array![
+            let mut entry = php2rs_compatibility_tools::value::php_array![
                 "propertyPath" => property_path.as_str(),
                 "title" => message.clone(),
                 "template" => get(violation, "getMessageTemplate")?,

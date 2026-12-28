@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_slack_notifier::block::{SlackPlainTextInputBlock, SlackSectionBlock};
+use php2rs_rustfony_slack_notifier::{SlackOptions, SlackSentMessage, SlackTransport};
 use rstest::rstest;
 use symfony_notifier::Notification;
 use symfony_notifier::message::{ChatMessage, MessageOptionsInterface, SentMessage, SharedMessage};
@@ -14,8 +16,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_slack_notifier::block::{SlackPlainTextInputBlock, SlackSectionBlock};
-use symfony_slack_notifier::{SlackOptions, SlackSentMessage, SlackTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> SlackTransport {
     create_transport_for(client, None)
@@ -33,7 +33,9 @@ fn create_transport_for(client: Option<SharedHttpClient>, channel: Option<&str>)
 
 /// `assertJsonStringEqualsJsonString($expected, $options['body'])`.
 fn assert_json_body(expected: &str, options: &PhpArray) {
-    let expected = php_value::json::decode_assoc(expected.as_bytes(), 512, false).unwrap();
+    let expected =
+        php2rs_compatibility_tools::value::json::decode_assoc(expected.as_bytes(), 512, false)
+            .unwrap();
     let actual = json_body(options);
     assert!(
         loose_equals(&expected, &actual),
@@ -162,7 +164,7 @@ fn testSendWithNotification() {
     );
     expected.insert("channel", Value::from("testChannel"));
     expected.insert("text", Value::from("testMessage"));
-    let expected = php_value::json::encode(&Value::Array(expected), 0, 512)
+    let expected = php2rs_compatibility_tools::value::json::encode(&Value::Array(expected), 0, 512)
         .unwrap()
         .json
         .unwrap();

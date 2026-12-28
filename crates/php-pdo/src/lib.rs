@@ -20,7 +20,7 @@ use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rust_doctrine_dbal::ParameterType;
 use php2rust_doctrine_dbal::driver::{
     Connection as DriverConnection, Driver as _, Result as DriverResult,

@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveReferencesToAliasesPassTest.php
 
-use php_value::array::Key;
-use php_value::{Value, php_array};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveReferencesToAliasesPass,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, ErrorKind, Reference, Result,
 };
 use symfony_deprecation_contracts::collect;

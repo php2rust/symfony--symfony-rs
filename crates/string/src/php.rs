@@ -21,7 +21,6 @@
 //!
 //! Upstream: none
 
-use php2rs_compatibility_tools::regex as php_pcre;
 /// `wordwrap($text, $width, $break, $cut)` for a one-byte `brk`. PHP
 /// refuses `$cut` with a width of 0 (`ValueError`); callers never pass it.
 pub fn wordwrap(text: &[u8], width: usize, brk: u8, cut: bool) -> Vec<u8> {
@@ -418,5 +417,5 @@ pub fn str_split(s: &[u8], length: usize) -> Vec<&[u8]> {
 
 /// `preg_quote($s)`, without a delimiter.
 pub fn preg_quote(s: &[u8]) -> Vec<u8> {
-    php_pcre::preg_quote(s, None)
+    php2rs_compatibility_tools::regex::preg_quote(s, None)
 }

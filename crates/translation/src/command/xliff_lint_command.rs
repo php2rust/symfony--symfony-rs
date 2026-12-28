@@ -20,13 +20,15 @@
 
 use std::io::Read;
 
-use php_dom::{Document, LoadError, LoadOptions, libxml_use_internal_errors, load_xml};
-use php_pcre::{Pcre, preg_quote};
-use php_value::json::{
+use php2rs_compatibility_tools::dom::{
+    Document, LoadError, LoadOptions, libxml_use_internal_errors, load_xml,
+};
+use php2rs_compatibility_tools::regex::{Pcre, preg_quote};
+use php2rs_compatibility_tools::value::json::{
     JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode,
 };
-use php_value::path::basename;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::path::basename;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::ci::github_action_reporter::GithubActionReporter;

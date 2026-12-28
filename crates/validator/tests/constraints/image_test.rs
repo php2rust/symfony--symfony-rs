@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ImageTest.php
 
-use php_value::numeric::Number;
-use symfony_validator::constraints::image::Image;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_rustfony_validator::constraints::image::Image;
 
 #[test]
 fn testAttributes() {

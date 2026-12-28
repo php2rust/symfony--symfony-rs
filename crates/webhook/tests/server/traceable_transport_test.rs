@@ -4,11 +4,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_webhook::Subscriber;
+use php2rs_rustfony_webhook::messenger::SendWebhookMessage;
+use php2rs_rustfony_webhook::server::{TraceableTransport, TransportInterface};
 use symfony_remote_event::RemoteEvent;
-use symfony_webhook::Subscriber;
-use symfony_webhook::messenger::SendWebhookMessage;
-use symfony_webhook::server::{TraceableTransport, TransportInterface};
 
 /// `class RecordingTransport`: records what it sends, or fails.
 #[derive(Default)]
@@ -18,7 +18,11 @@ struct RecordingTransport {
 }
 
 impl TransportInterface for RecordingTransport {
-    fn send(&self, subscriber: &Subscriber, event: &RemoteEvent) -> symfony_webhook::Result<()> {
+    fn send(
+        &self,
+        subscriber: &Subscriber,
+        event: &RemoteEvent,
+    ) -> php2rs_rustfony_webhook::Result<()> {
         if let Some(message) = self.failure {
             return Err(Thrown::new("RuntimeException", message, 0).into());
         }

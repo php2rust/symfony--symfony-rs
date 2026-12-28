@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_security_core::Error;
 
 use crate::access_token::oidc::jose::{

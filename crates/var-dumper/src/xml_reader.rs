@@ -9,7 +9,6 @@
 use std::path::Path;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyKind};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
@@ -160,7 +159,9 @@ impl XmlReader {
 }
 
 fn int_argument(arguments: &[Value], at: usize) -> i64 {
-    arguments.get(at).map_or(0, php_value::ops::to_int)
+    arguments
+        .get(at)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 impl PhpObject for XmlReader {

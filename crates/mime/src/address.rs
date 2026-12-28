@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use email_validator::EmailValidator;
 use email_validator::validation::{MessageIdValidation, RfcValidation};
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use crate::encoder::{AddressEncoderInterface, IdnAddressEncoder};
 use crate::exception::{Class, Error, Result};

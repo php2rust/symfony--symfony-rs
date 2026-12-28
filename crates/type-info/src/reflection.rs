@@ -1,11 +1,13 @@
 //! The subjects a type resolver takes (`mixed $subject`): PHP's
-//! reflection objects as views of [`php_value::reflection`]
+//! reflection objects as views of [`php2rs_compatibility_tools::value::reflection`]
 //! declarations, a type string, or any other value.
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Type};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Type,
+};
 
 /// A function or a method (`ReflectionFunctionAbstract`).
 #[derive(Debug, Clone, Copy)]

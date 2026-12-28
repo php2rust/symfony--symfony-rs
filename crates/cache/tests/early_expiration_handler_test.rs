@@ -9,13 +9,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{Key, PhpArray, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache::filesystem_adapter::FilesystemAdapterObject;
-use symfony_cache::messenger::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::filesystem_adapter::FilesystemAdapterObject;
+use php2rs_rustfony_cache::messenger::{
     CallbackObject, EarlyExpirationDispatcher, EarlyExpirationHandler, EarlyExpirationMessage,
 };
-use symfony_cache::{CacheItem, Exception, FilesystemAdapter};
+use php2rs_rustfony_cache::{CacheItem, Exception, FilesystemAdapter};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::{CacheInterface, METADATA_CTIME, METADATA_EXPIRY};
 use symfony_dependency_injection::{Container, ReverseContainer, ServiceLocator};
 
@@ -24,7 +24,7 @@ use crate::early_expiration_dispatcher_test::Pool;
 
 #[test]
 fn testHandle() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let dir = std::env::temp_dir().join(format!("symfony-cache-handler-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let pool = Arc::new(
@@ -37,7 +37,7 @@ fn testHandle() {
     let computation_service = Value::new_object(CallbackObject::new(
         "CallbackInterface@anonymous",
         Arc::new(|item: &mut CacheItem, _: &mut bool| {
-            php_value::clock::usleep(30000);
+            php2rs_compatibility_tools::value::clock::usleep(30000);
             item.expires_after(Some(Ttl::Seconds(3600)));
             Ok(Value::Int(123))
         }),
@@ -76,14 +76,18 @@ fn testHandle() {
         .unwrap();
     assert!(value.identical(&Value::Int(123)));
 
-    let ctime = php_value::ops::to_int(metadata.get(&Key::from(METADATA_CTIME)).unwrap());
+    let ctime = php2rs_compatibility_tools::value::ops::to_int(
+        metadata.get(&Key::from(METADATA_CTIME)).unwrap(),
+    );
     assert!(ctime > 25, "{ctime}");
-    let expiry = php_value::ops::to_float(metadata.get(&Key::from(METADATA_EXPIRY)).unwrap());
+    let expiry = php2rs_compatibility_tools::value::ops::to_float(
+        metadata.get(&Key::from(METADATA_EXPIRY)).unwrap(),
+    );
     #[expect(
         clippy::cast_precision_loss,
         reason = "PHP compares the int time() with a float"
     )]
-    let now = php_value::clock::time() as f64;
+    let now = php2rs_compatibility_tools::value::clock::time() as f64;
     assert!(expiry > now, "{expiry}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -154,7 +158,7 @@ fn compute(pool: &Pool, key: &[u8], lifetime: i64, microseconds: i64, value: i64
             key,
             &mut |item, _| {
                 item.expires_after(Some(Ttl::Seconds(lifetime)));
-                php_value::clock::usleep(microseconds);
+                php2rs_compatibility_tools::value::clock::usleep(microseconds);
                 Ok(Value::Int(value))
             },
             None,
@@ -189,7 +193,7 @@ fn fail_once(call: usize, _: &mut CacheItem) -> Result<Value, Throwable> {
 
 #[test]
 fn testFailureWithoutMetadataCanBeRetried() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let setup = Setup::new("no-metadata", 3600, fail_once);
     let message = message_of(&setup.services(), &setup.callback, &setup.pool, b"uncached");
 
@@ -202,11 +206,11 @@ fn testFailureWithoutMetadataCanBeRetried() {
 
 #[test]
 fn testExpiredMessageIsSkippedAfterFailure() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let setup = Setup::new("expired", 1, fail_once);
 
     assert!(setup.handler.invoke(&setup.message).is_err());
-    php_value::clock::sleep(2);
+    php2rs_compatibility_tools::value::clock::sleep(2);
     assert!(setup.handler.invoke(&setup.message).unwrap().is_none());
 
     assert_eq!(1, setup.calls());
@@ -224,7 +228,7 @@ type Nested = (
 #[test]
 fn testFailureDoesNotClearReplacementComputation() {
     for evict_original in [false, true] {
-        let _clock = php_value::clock::mock(1_700_000_000);
+        let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
         let failure = failure();
         let thrown = failure.clone();
         let nested: Arc<OnceLock<Nested>> = Arc::default();
@@ -314,7 +318,7 @@ fn testFailureDoesNotClearReplacementComputation() {
 fn testWorkerRetriesFailedCallbacks() {
     type Computing = Arc<OnceLock<(Arc<Bus>, EarlyExpirationMessage)>>;
 
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let current_retry = Arc::new(AtomicUsize::new(0));
     let retries: Arc<Mutex<Vec<usize>>> = Arc::default();
     let while_computing: Computing = Arc::default();
@@ -375,7 +379,7 @@ fn testWorkerRetriesFailedCallbacks() {
 
 #[test]
 fn testHandleReturnsValueWithoutSavingWhenCallbackDisablesSaving() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let pool = Pool::new("no-saving");
     let mut item = pool.adapter.get_item(b"bar").unwrap();
     item.set(Value::Int(234));

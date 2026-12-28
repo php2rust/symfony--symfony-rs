@@ -6,8 +6,6 @@
 //!
 //! Upstream: symfony/console Terminal/Image/KittyGraphicsProtocol.php
 
-use php2rs_compatibility_tools::value as php_value;
-
 use super::image_protocol_interface::{Decoded, ImageProtocolInterface, detect_image_format, find};
 
 /// `KittyGraphicsProtocol`.
@@ -85,7 +83,7 @@ impl ImageProtocolInterface for KittyGraphicsProtocol {
             }
         }
 
-        match php_value::base64::decode_strict(&payload) {
+        match php2rs_compatibility_tools::value::base64::decode_strict(&payload) {
             Some(data) => Decoded { data, format },
             None => Decoded::default(),
         }
@@ -103,7 +101,7 @@ impl ImageProtocolInterface for KittyGraphicsProtocol {
         }
 
         let control_data = control_parts.join(",");
-        let payload = php_value::base64::encode(image_data);
+        let payload = php2rs_compatibility_tools::value::base64::encode(image_data);
         let max_chunk_size = 4096;
 
         let mut result = Vec::new();

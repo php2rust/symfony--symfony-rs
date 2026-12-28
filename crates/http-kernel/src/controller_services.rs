@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::fmt::Debug;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
@@ -162,7 +162,7 @@ pub fn is_true(arguments: &[Value], position: usize) -> bool {
 /// An argument as an integer, if it is not null.
 #[must_use]
 pub fn int(arguments: &[Value], position: usize) -> Option<i64> {
-    given(arguments, position).map(php_value::ops::to_int)
+    given(arguments, position).map(php2rs_compatibility_tools::value::ops::to_int)
 }
 
 /// An argument as a string, if it is not null.

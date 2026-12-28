@@ -4,16 +4,18 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use symfony_security_core::authentication::token::{TokenInterface, TokenRef};
-use symfony_security_core::authentication::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::token::{TokenInterface, TokenRef};
+use php2rs_rustfony_security_core::authentication::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
 };
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     CacheableVoterInterface, Vote, VoterInterface,
 };
-use symfony_security_core::authorization::{AccessDecision, AccessDecisionManagerInterface};
-use symfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::authorization::{
+    AccessDecision, AccessDecisionManagerInterface,
+};
+use php2rs_rustfony_security_core::exception::Error;
 
 /// A call a mock recorded.
 #[derive(Debug, Clone)]

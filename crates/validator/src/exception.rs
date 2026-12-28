@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::constraint_violation_list::ConstraintViolationList;
 
@@ -212,7 +212,10 @@ impl Error {
     pub fn unexpected_constraint(given: &str, expected_type: &str) -> Self {
         Self::new(
             Class::UnexpectedType,
-            unexpected_type_message(php_value::value::debug_class_name(given), expected_type),
+            unexpected_type_message(
+                php2rs_compatibility_tools::value::value::debug_class_name(given),
+                expected_type,
+            ),
         )
     }
 

@@ -6,8 +6,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use php_value::url::parse_url;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::url::parse_url;
 use symfony_clock::{Clock, SharedClock};
 use symfony_messenger::container::ContainerInterface;
 use symfony_messenger::exception::Result as MessengerResult;

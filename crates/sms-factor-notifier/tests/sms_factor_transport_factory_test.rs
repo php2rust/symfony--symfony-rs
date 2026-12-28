@@ -1,8 +1,8 @@
 //! Upstream: symfony/sms-factor-notifier Tests/SmsFactorTransportFactoryTest.php
 
+use php2rs_rustfony_sms_factor_notifier::SmsFactorTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_sms_factor_notifier::SmsFactorTransportFactory;
 
 #[fixture]
 fn factory() -> SmsFactorTransportFactory {

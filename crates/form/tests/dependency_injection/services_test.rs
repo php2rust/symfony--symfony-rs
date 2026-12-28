@@ -10,18 +10,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::Result as DiResult;
-use symfony_form::dependency_injection::services::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_form::dependency_injection::services::{
     form_type_extension_of, form_type_guesser_of, form_type_of, register_classes,
 };
-use symfony_form::extension::core::core_extension::core_extension;
-use symfony_form::extension::core::types::{choice_type, color_type, file_type, form_type};
-use symfony_form::flow::types::form_flow_type;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryInterface;
-use symfony_form::preloaded_extension::PreloadedExtension;
+use php2rs_rustfony_form::extension::core::core_extension::core_extension;
+use php2rs_rustfony_form::extension::core::types::{choice_type, color_type, file_type, form_type};
+use php2rs_rustfony_form::flow::types::form_flow_type;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryInterface;
+use php2rs_rustfony_form::preloaded_extension::PreloadedExtension;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::Result as DiResult;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::{TRANSLATOR_INTERFACE, TranslatorObject};
 
@@ -122,7 +122,7 @@ fn the_other_services_take_the_translator() {
 
 #[test]
 fn a_translator_argument_of_another_type_is_a_type_error() {
-    let object = php_value::object::StdClass::object(PhpArray::new());
+    let object = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let error = construct(color_type::CLASS, &php_array![object]).unwrap_err();
     assert!(
         error.message().contains("TranslatorInterface"),

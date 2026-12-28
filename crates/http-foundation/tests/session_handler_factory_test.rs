@@ -6,15 +6,15 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/SessionHandlerFactoryTest.php
 
-use php_value::PhpArray;
-use php_value::path::from_path;
-use rstest::rstest;
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::php_session::ini_get;
-use symfony_http_foundation::session::storage::handler::session_handler_factory::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::php_session::ini_get;
+use php2rs_rustfony_http_foundation::session::storage::handler::session_handler_factory::{
     Connection, create_handler,
 };
-use symfony_http_foundation::session::storage::handler::strict_session_handler;
+use php2rs_rustfony_http_foundation::session::storage::handler::strict_session_handler;
+use rstest::rstest;
 
 use crate::native_session::{SavePath, TestResult};
 

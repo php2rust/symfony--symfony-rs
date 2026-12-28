@@ -23,10 +23,10 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::service_object;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcherInterface;
@@ -417,7 +417,10 @@ impl fmt::Debug for CallableObject {
 }
 
 impl PhpObject for CallableObject {
-    fn deep_clone(&self, _: &mut DeepCloner) -> Result<php_value::value::Object, NotInstantiable> {
+    fn deep_clone(
+        &self,
+        _: &mut DeepCloner,
+    ) -> Result<php2rs_compatibility_tools::value::value::Object, NotInstantiable> {
         self.clone
             .as_ref()
             .and_then(|clone| clone().as_object().cloned())

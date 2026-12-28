@@ -1,8 +1,8 @@
 //! Upstream: symfony/octopush-notifier Tests/OctopushTransportFactoryTest.php
 
+use php2rs_rustfony_octopush_notifier::OctopushTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_octopush_notifier::OctopushTransportFactory;
 
 #[fixture]
 fn factory() -> OctopushTransportFactory {

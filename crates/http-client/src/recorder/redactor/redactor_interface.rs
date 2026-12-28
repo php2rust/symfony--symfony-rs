@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/http-client Recorder/Redactor/RedactorInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `RedactorInterface`: strips sensitive data before it is written to (or
 /// matched against) a recorded HAR file.

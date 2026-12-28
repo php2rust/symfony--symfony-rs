@@ -13,7 +13,7 @@
 //! `flush()` does not reach the SAPI. `getScript()` is not ported: there
 //! is no PHP process to run the request in (see `insulate()`).
 
-use php_value::{Handle, Key, Number, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, Number, PhpArray, PhpString, Value};
 use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History};
 use symfony_http_foundation::file_bag::uploaded_file;
 use symfony_http_foundation::php::{

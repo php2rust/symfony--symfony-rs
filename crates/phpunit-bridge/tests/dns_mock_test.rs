@@ -4,7 +4,7 @@
 //! thread, so `tearDown()` (`DnsMock::withMockedHosts([])`) has nothing to
 //! undo and no lock is needed.
 
-use symfony_phpunit_bridge::dns_mock::{
+use php2rs_rustfony_phpunit_bridge::dns_mock::{
     DNS_A, DNS_ALL, DNS_ANY, DNS_PTR, DnsRecord, DnsValue, checkdnsrr, dns_get_record,
     gethostbyaddr, gethostbyname, gethostbynamel, getmxrr, with_mocked_hosts,
 };

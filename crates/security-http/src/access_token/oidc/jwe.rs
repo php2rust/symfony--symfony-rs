@@ -15,8 +15,8 @@
 
 use std::sync::Arc;
 
-use php_value::json::decode_assoc;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_security_core::Error;
 
 use super::jose::{
@@ -541,7 +541,7 @@ fn create_ec_key(crv: &str) -> Result<Jwk, Error> {
 fn to_public(key: &Jwk) -> Result<Jwk, Error> {
     let mut values = key.all().clone();
     for private in ["p", "d", "q", "dp", "dq", "qi", "priv"] {
-        values.remove(&php_value::Key::from(private));
+        values.remove(&php2rs_compatibility_tools::value::Key::from(private));
     }
     Jwk::new(values)
 }
@@ -1222,10 +1222,9 @@ pub fn check_jwe_header(jwe: &Jwe, algorithms: &[&str], now: i64, drift: i64) ->
         checked.push("alg");
     }
     if let Some(enc) = get(header, "enc") {
-        if !algorithms
-            .iter()
-            .any(|a| php_value::compare::loose_equals(enc, &Value::from(*a)))
-        {
+        if !algorithms.iter().any(|a| {
+            php2rs_compatibility_tools::value::compare::loose_equals(enc, &Value::from(*a))
+        }) {
             return Err(invalid_header("The \"enc\" header is invalid."));
         }
         checked.push("enc");

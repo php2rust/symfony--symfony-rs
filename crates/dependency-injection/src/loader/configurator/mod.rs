@@ -38,8 +38,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::argument::{AbstractArgument, Argument};
 use crate::definition::Definition;
@@ -263,7 +263,7 @@ impl NamedClosure {
     }
 }
 
-impl php_value::value::PhpObject for NamedClosure {
+impl php2rs_compatibility_tools::value::value::PhpObject for NamedClosure {
     fn class(&self) -> &'static str {
         "Closure"
     }

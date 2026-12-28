@@ -6,8 +6,18 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::bundle::ValidationBundle;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::comparisons::{GreaterThan, LessThan};
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::dependency_injection::validator_services::ValidatorObject;
+use php2rs_rustfony_validator::dependency_injection::{
+    RemoveMissingDependenciesPass, register_classes,
+};
+use php2rs_rustfony_validator::validator::Constraints;
 use rstest::rstest;
 use symfony_bundle_test::{VarDir, container, reference_id, registry as bundle_registry};
 use symfony_clock::MockClock;
@@ -28,14 +38,6 @@ use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::{
     ContainerBuilder, ContainerInterface, Definition, InvalidBehavior, Parameter, Reference, Result,
 };
-use symfony_validator::ConstraintRef;
-use symfony_validator::bundle::ValidationBundle;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::comparisons::{GreaterThan, LessThan};
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::dependency_injection::validator_services::ValidatorObject;
-use symfony_validator::dependency_injection::{RemoveMissingDependenciesPass, register_classes};
-use symfony_validator::validator::Constraints;
 use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface as _};
 
 const DATA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data");
@@ -579,7 +581,8 @@ fn testTheJsonSchemaDescribesTheShapesOfAutoMapping(
     let dir = VarDir::new();
     std::fs::create_dir_all(dir.path()).unwrap();
     let schema_file = format!("{}/schema.json", dir.path());
-    let json = php_value::json::encode(&Value::Array(schema), 0, 512).expect("JSON");
+    let json = php2rs_compatibility_tools::value::json::encode(&Value::Array(schema), 0, 512)
+        .expect("JSON");
     std::fs::write(&schema_file, json.json.expect("JSON")).unwrap();
 
     let data = Value::Array(php_array!["auto_mapping" => auto_mapping]);

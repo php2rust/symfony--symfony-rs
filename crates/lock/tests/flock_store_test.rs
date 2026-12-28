@@ -3,11 +3,11 @@
 use std::fs;
 use std::path::Path;
 
-use symfony_lock::persisting_store_interface::{
+use php2rs_rustfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
 };
-use symfony_lock::store::FlockStore;
-use symfony_lock::{Key, php};
+use php2rs_rustfony_lock::store::FlockStore;
+use php2rs_rustfony_lock::{Key, php};
 
 use crate::{
     abstract_store_test_case as base, blocking_store_test_trait as blocking,

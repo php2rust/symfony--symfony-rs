@@ -10,8 +10,8 @@ use std::io::Read as _;
 
 use crypto_box::aead::OsRng;
 use crypto_box::aead::rand_core::RngCore as _;
-use php_value::value::Thrown;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -57,7 +57,7 @@ fn invalid_argument(message: String) -> ConsoleError {
 fn random_value(length: usize) -> String {
     let mut bytes = vec![0; length];
     OsRng.fill_bytes(&mut bytes);
-    php_value::base64::encode(&bytes)
+    php2rs_compatibility_tools::value::base64::encode(&bytes)
         .chars()
         .take(length)
         .map(|c| match c {
@@ -154,7 +154,7 @@ impl CommandHandler for SecretsSetCommand {
         // $input->getOption('random') ?? 16
         let random = match input.get_option("random")? {
             Value::Null => 16,
-            value => php_value::ops::to_int(&value),
+            value => php2rs_compatibility_tools::value::ops::to_int(&value),
         };
         let file = input.get_argument("file")?;
         let vault = if local {
@@ -212,7 +212,8 @@ impl CommandHandler for SecretsSetCommand {
                     })?;
                     value
                 } else {
-                    let path = php_value::path::to_path(file.as_bytes()).unwrap_or_default();
+                    let path = php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
+                        .unwrap_or_default();
                     if !path.is_file() {
                         return Err(invalid_argument(format!("File not found: \"{file}\".")));
                     }

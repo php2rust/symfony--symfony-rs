@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/security-http Tests/Attribute/IsGrantedTest.php
 
-use symfony_security_http::attribute::IsGranted;
+use php2rs_rustfony_security_http::attribute::IsGranted;
 
 #[test]
 fn testCommaSeparatedMethods() {

@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/form Util/FormUtil.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `UploadedFile`.
 const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";

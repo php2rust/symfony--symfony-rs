@@ -10,8 +10,8 @@ copyright Fabien Potencier. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
 ```rust
-use php_value::{PhpArray, Value};
-use symfony_var_exporter::VarExporter;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_var_exporter::VarExporter;
 
 let mut entry = PhpArray::new();
 entry.insert("path", Value::from("./assets/app.js"));
@@ -37,7 +37,7 @@ assert_eq!(
 
 ## Rust shape
 
-- Values are `php_value::Value`. PHP reads an object's state by
+- Values are `php2rs_compatibility_tools::value::Value`. PHP reads an object's state by
   reflection; here its class registers how to describe it (`State`: its
   `__serialize()` array, or its properties by scope) and how to build it
   back (`deep_clone::register_class`). An object of another class is

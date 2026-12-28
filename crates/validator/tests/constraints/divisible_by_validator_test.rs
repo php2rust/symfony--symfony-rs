@@ -3,12 +3,12 @@
 //! Upstream: symfony/validator Tests/Constraints/DivisibleByValidatorTest.php
 use std::sync::Arc;
 
-use php_value::object::{ArrayIterator, StdClass};
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
-use symfony_validator::constraints::divisible_by::{DivisibleBy, DivisibleByValidator};
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::object::{ArrayIterator, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ComparisonOptions;
+use php2rs_rustfony_validator::constraints::divisible_by::{DivisibleBy, DivisibleByValidator};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 use crate::constraints::abstract_comparison_validator_test_case::{
     self as case, Arg, InvalidRow, Spec,

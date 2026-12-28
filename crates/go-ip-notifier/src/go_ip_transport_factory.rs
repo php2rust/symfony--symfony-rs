@@ -52,7 +52,8 @@ impl GoIpTransportFactory {
 
         let username = AbstractTransportFactory::get_user(dsn)?;
         let password = AbstractTransportFactory::get_password(dsn)?;
-        let sim_slot = php_value::ops::to_int(&dsn.get_required_option("sim_slot")?);
+        let sim_slot =
+            php2rs_compatibility_tools::value::ops::to_int(&dsn.get_required_option("sim_slot")?);
         if 0 == sim_slot {
             return Err(Error::invalid_argument(format!(
                 "The provided SIM-Slot: \"{sim_slot}\" is not valid."

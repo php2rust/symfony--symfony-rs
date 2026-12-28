@@ -6,9 +6,9 @@ mod traceable_data_key_store_test;
 mod traceable_envelope_encrypter_test;
 mod traceable_kms_test;
 
-use php_value::Value;
-use php_value::serialize::serialize;
-use symfony_key_management::data_collector::KeyManagementDataCollector;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_rustfony_key_management::data_collector::KeyManagementDataCollector;
 
 /// `assertStringNotContainsString($text, serialize($collector))`.
 #[track_caller]

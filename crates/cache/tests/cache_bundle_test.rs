@@ -8,16 +8,16 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::bundle::CacheBundle;
+use php2rs_rustfony_cache::dependency_injection::pdo_services::PdoAdapterObject;
+use php2rs_rustfony_cache::dependency_injection::{pool_of, register_classes};
+use php2rs_rustfony_cache::pdo_adapter::PdoAdapter;
 use psr_cache::CacheItemInterface as _;
 use symfony_bundle_test::{
     TestKernel, VarDir, assert_instance_of, get, public_aliases, registry as bundle_registry,
 };
-use symfony_cache::bundle::CacheBundle;
-use symfony_cache::dependency_injection::pdo_services::PdoAdapterObject;
-use symfony_cache::dependency_injection::{pool_of, register_classes};
-use symfony_cache::pdo_adapter::PdoAdapter;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{

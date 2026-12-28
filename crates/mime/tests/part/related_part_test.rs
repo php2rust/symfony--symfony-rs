@@ -1,13 +1,13 @@
 //! RelatedPartTest.php at symfony/mime v8.2.2. The parts are moved into
 //! the `RelatedPart`, so the `Content-ID` checks read them from
 //! `getParts()` (PHP's are the same objects). The `serialize()` tests use
-//! `symfony_mime::serialization`.
+//! `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/RelatedPartTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{
     part_object, serialize_part, serialize_payload, unserialize_part,
 };
 

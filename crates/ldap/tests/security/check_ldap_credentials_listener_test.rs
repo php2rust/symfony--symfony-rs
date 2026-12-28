@@ -4,15 +4,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_ldap::exception::Class;
+use php2rs_rustfony_ldap::ldap_interface::ESCAPE_FILTER;
+use php2rs_rustfony_ldap::security::check_ldap_credentials_listener::{
+    LdapFactory, ServiceLocator,
+};
+use php2rs_rustfony_ldap::security::{
+    CheckLdapCredentialsListener, LdapBadge, LdapUser, ldap_badge,
+};
+use php2rs_rustfony_ldap::{Entry, Error as LdapError, LdapInterface};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
-use symfony_ldap::exception::Class;
-use symfony_ldap::ldap_interface::ESCAPE_FILTER;
-use symfony_ldap::security::check_ldap_credentials_listener::{LdapFactory, ServiceLocator};
-use symfony_ldap::security::{CheckLdapCredentialsListener, LdapBadge, LdapUser, ldap_badge};
-use symfony_ldap::{Entry, Error as LdapError, LdapInterface};
 use symfony_password_hasher::{
     Error as HasherError, HasherConfig, PasswordHasherFactory, PasswordHasherInterface,
 };

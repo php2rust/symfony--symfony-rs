@@ -20,8 +20,14 @@ use std::time::Duration;
 
 use axum::body::{Body, HttpBody, to_bytes};
 use axum::http::{Request, StatusCode};
-use php_value::datetime::{date_default_timezone_get, date_default_timezone_set};
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::datetime::{
+    date_default_timezone_get, date_default_timezone_set,
+};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_runtime::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
+use php2rs_rustfony_runtime::server::{
+    FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response,
+};
 use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{
@@ -36,10 +42,6 @@ use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, TerminableInterface};
-use symfony_runtime::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
-use symfony_runtime::server::{
-    FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response,
-};
 use tower::ServiceExt;
 
 fn texts(params: &[(PhpString, PhpString)]) -> Vec<(String, String)> {
@@ -559,7 +561,7 @@ fn a_request_does_not_see_what_another_one_set() {
         .enable_all()
         .build()
         .unwrap();
-    let kernel: symfony_runtime::server::KernelFactory =
+    let kernel: php2rs_rustfony_runtime::server::KernelFactory =
         Arc::new(|| Ok(Arc::new(TimeZoneKernel) as Arc<dyn RunnableKernel>));
     let router = Arc::new(FrontController::new(
         ServerConfig::default(),
@@ -602,7 +604,7 @@ async fn max_children_limits_the_requests_that_run_at_once() {
     let most = Arc::new(AtomicUsize::new(0));
     let running = Arc::new(AtomicUsize::new(0));
     let seen = most.clone();
-    let kernel: symfony_runtime::server::KernelFactory = Arc::new(move || {
+    let kernel: php2rs_rustfony_runtime::server::KernelFactory = Arc::new(move || {
         Ok(Arc::new(CountingKernel {
             running: running.clone(),
             most: most.clone(),

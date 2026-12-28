@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_password_hasher::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_password_hasher::{
     Class, HasherConfig, HasherSubject, MessageDigestPasswordHasher, MigratingPasswordHasher,
     NativePasswordHasher, PASSWORD_BCRYPT, PasswordAuthenticatedUserInterface,
     PasswordHasherAwareInterface, PasswordHasherFactory, PasswordHasherFactoryInterface,
@@ -561,7 +561,7 @@ impl PasswordHasherInterface for CustomLegacyHasher {
         &self,
         plain_password: &str,
         salt: Option<&str>,
-    ) -> Result<String, symfony_password_hasher::Error> {
+    ) -> Result<String, php2rs_rustfony_password_hasher::Error> {
         self.0.hash(plain_password, salt)
     }
 
@@ -570,7 +570,7 @@ impl PasswordHasherInterface for CustomLegacyHasher {
         hashed_password: &str,
         plain_password: &str,
         salt: Option<&str>,
-    ) -> Result<bool, symfony_password_hasher::Error> {
+    ) -> Result<bool, php2rs_rustfony_password_hasher::Error> {
         self.0.verify(hashed_password, plain_password, salt)
     }
 

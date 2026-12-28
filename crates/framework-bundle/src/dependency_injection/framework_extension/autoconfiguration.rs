@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::{AttributeMetadata, Reflector};
 use symfony_dependency_injection::container_builder::{
     AttributeConfigurator, AttributeConfiguratorReflector,

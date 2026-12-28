@@ -10,7 +10,7 @@ mod encrypted_column_listener;
 
 pub use blind_index_listener::{BlindIndexListener, BlindIndexLocator, BlindIndexLocatorInterface};
 pub use encrypted_column_listener::EncryptedColumnListener;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use php2rust_doctrine_event_manager::ListenerError;
 use php2rust_doctrine_persistence::php_reflection::{
     PropertyInfo, ReflectionClass, ReflectionProperty,

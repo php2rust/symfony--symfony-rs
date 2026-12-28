@@ -2,19 +2,24 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/ObjectToPopulateTestTrait.php
 
-use php_value::{Object, Value, php_array};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_serializer::Component;
 
 use super::class;
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::denormalize;
 
 fn set(object: &Object, name: &str, value: impl Into<Value>) {
-    php_value::reflection::engine::write_property(object, name, value.into()).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        object,
+        name,
+        value.into(),
+    )
+    .unwrap();
 }
 
 fn read(object: &Object, name: &str) -> Value {
-    php_value::reflection::engine::read_property(object, name).unwrap()
+    php2rs_compatibility_tools::value::reflection::engine::read_property(object, name).unwrap()
 }
 
 pub fn test_object_to_populate(denormalizer: &Component) {

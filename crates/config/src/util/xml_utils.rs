@@ -6,7 +6,7 @@
 //! `schemaValidateSource()`, with libxml 2.9.14's
 //! errors. libxml's error buffer is the list each call returns; a
 //! validation callable adds to it through the list it is given.
-//! `libxml_use_internal_errors()` is `php_dom::libxml_use_internal_errors`,
+//! `libxml_use_internal_errors()` is `php2rs_compatibility_tools::dom::libxml_use_internal_errors`,
 //! set and restored as upstream does (also where upstream leaves it set:
 //! after `loadXML('')`'s `ValueError` or a callable's `\Error`).
 //!
@@ -21,12 +21,14 @@
 
 use std::path::{Path, PathBuf};
 
-use php_dom::{
+use php2rs_compatibility_tools::dom::{
     Document, ErrorLevel, LibxmlError, LoadError, LoadOptions, NodeId, NodeType, Refusal,
     libxml_use_internal_errors, load_xml, schema_validate_source,
 };
-use php_value::numeric::{hexdec, is_numeric, string_to_float, string_to_int};
-use php_value::{Key, Number, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::{
+    hexdec, is_numeric, string_to_float, string_to_int,
+};
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
 
 use super::exception::{invalid_xml, xml_parsing};
 use crate::php::{bindec, ctype_digit, decoct, intval_octal, trim, truthy};
@@ -565,5 +567,5 @@ fn percent_decode(s: &str) -> Option<String> {
 
 /// A path as the bytes PHP has for it.
 fn path_bytes(path: &Path) -> Vec<u8> {
-    php_value::path::from_path(path)
+    php2rs_compatibility_tools::value::path::from_path(path)
 }

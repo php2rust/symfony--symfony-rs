@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// `Fabpot\Amp\Sqlite\SqliteTransactionMode`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

@@ -1,0 +1,17 @@
+[package]
+name = "symfony-mongodb-messenger"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-mongodb-messenger; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-mongodb-messenger/dependency-injection"]
+console = ["php2rs-rustfony-mongodb-messenger/console"]
+
+[dependencies]
+php2rs-rustfony-mongodb-messenger = { path = "../../crates/mongodb-messenger" }
+
+[lints]
+workspace = true

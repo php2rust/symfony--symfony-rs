@@ -13,10 +13,12 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var};
-use php_value::numeric::{is_numeric, string_to_float};
-use php_value::{PhpArray, Value, ops};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_INT, filter_var,
+};
+use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
 use psr_log::{LoggerInterface, context};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
@@ -322,11 +324,13 @@ impl ConsumeMessagesCommand {
             pattern.extend_from_slice(b"$}");
             let Ok(pcre) = Pcre::new(&pattern) else {
                 // preg_grep() gives false, which array_merge() refuses
-                return Err(ConsoleError::Thrown(php_value::Thrown::new(
-                    "TypeError",
-                    "array_merge(): Argument #2 must be of type array, false given",
-                    0,
-                )));
+                return Err(ConsoleError::Thrown(
+                    php2rs_compatibility_tools::value::Thrown::new(
+                        "TypeError",
+                        "array_merge(): Argument #2 must be of type array, false given",
+                        0,
+                    ),
+                ));
             };
             let before = receiver_names.len();
             for name in &self.options.receiver_names {

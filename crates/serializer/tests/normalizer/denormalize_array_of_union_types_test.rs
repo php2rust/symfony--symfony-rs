@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
 };
-use symfony_serializer::php::ArrayExt;
-use symfony_serializer::{Result, Serializer};
+use php2rs_rustfony_serializer::php::ArrayExt;
+use php2rs_rustfony_serializer::{Result, Serializer};
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared;
 use crate::normalizer::support::{component, ctx, expect_error, serializer};

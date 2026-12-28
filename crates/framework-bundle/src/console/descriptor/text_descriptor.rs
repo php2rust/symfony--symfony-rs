@@ -16,9 +16,9 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{PoisonError, RwLock};
 
-use php_value::array::Key;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;

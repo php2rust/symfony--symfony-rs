@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/sendgrid-mailer Tests/Transport/SendgridSmtpTransportTest.php
 
-use php_value::{Value, json};
+use php2rs_compatibility_tools::value::{Value, json};
+use php2rs_rustfony_sendgrid_mailer::header::SuppressionGroupHeader;
+use php2rs_rustfony_sendgrid_mailer::transport::SendgridSmtpTransport;
 use rstest::rstest;
 use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{at, count_headers, get, has_key, path, tracked_email};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
-use symfony_sendgrid_mailer::header::SuppressionGroupHeader;
-use symfony_sendgrid_mailer::transport::SendgridSmtpTransport;
 
 #[rstest]
 #[case::default(

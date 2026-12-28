@@ -7,7 +7,7 @@
 
 use std::cell::RefCell;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 
 use super::CallbackObject;

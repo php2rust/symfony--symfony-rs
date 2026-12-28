@@ -8,7 +8,7 @@
 /// `OidcDiscovery::isSecureUrl($url)`: whether a URL uses HTTPS or a
 /// loopback host.
 pub fn is_secure_url(url: &str) -> bool {
-    let parts = php_value::url::parse_url(url.as_bytes());
+    let parts = php2rs_compatibility_tools::value::url::parse_url(url.as_bytes());
     let (scheme, host) = parts.map_or((None, None), |parts| (parts.scheme, parts.host));
     // a scheme is case-insensitive
     if scheme.is_some_and(|scheme| scheme.eq_ignore_ascii_case(b"https")) {

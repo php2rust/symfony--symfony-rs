@@ -11,8 +11,8 @@ use std::sync::Arc;
 use guzzle_promises::Promise;
 use guzzle_promises::promise_interface::PromiseInterface as _;
 use php_http_promise::{Promise as _, callback};
-use php_value::Value;
-use symfony_http_client::response::httplug_promise::HttplugPromise;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_http_client::response::httplug_promise::HttplugPromise;
 
 /// `$mkPromise($result)`: an `HttplugPromise` over a Guzzle promise that
 /// resolves with the result when waited on.

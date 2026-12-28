@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/ConstantNode.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use super::{dump_string, is_hash};
 use crate::compiler::Compiler;

@@ -10,7 +10,7 @@
 
 use std::any::Any;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_error_handler::FlattenException;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;

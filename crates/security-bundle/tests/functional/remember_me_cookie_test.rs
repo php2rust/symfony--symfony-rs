@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/RememberMeCookieTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use rstest::rstest;
 
 use super::app::with_test_case;

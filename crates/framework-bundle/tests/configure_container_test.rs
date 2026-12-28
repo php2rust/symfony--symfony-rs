@@ -11,15 +11,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
+use php2rs_rustfony_framework_bundle::test::TestContainer;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
 use symfony_browser_kit::Error as BrowserError;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dom_crawler::crawler::Crawler;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods as _;
-use symfony_framework_bundle::test::TestContainer;
-use symfony_framework_bundle::test::web_test_case::SharedClient;
 
 use super::functional_app::{Case, with_test_case};
 use super::functional_client::{answer, boot, client, request};

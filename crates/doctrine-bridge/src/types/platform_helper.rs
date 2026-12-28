@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Types/PlatformHelper.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use php2rust_doctrine_dbal::exception::Exception;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 

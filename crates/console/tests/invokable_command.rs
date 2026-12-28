@@ -13,7 +13,6 @@
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use php2rs_rustfony_console::application::Application;
 use php2rs_rustfony_console::argument_resolver::argument_resolver::ArgumentResolver;
 use php2rs_rustfony_console::argument_resolver::value_resolver::service_value_resolver::ServiceValueResolver;
@@ -1238,7 +1237,7 @@ pub fn case_name(value: &Value) -> Option<String> {
     };
     object
         .properties()
-        .get(&php_value::Key::from("name"))
+        .get(&php2rs_compatibility_tools::value::Key::from("name"))
         .and_then(Value::to_php_string)
         .map(|s| s.to_string_lossy().into_owned())
 }
@@ -1497,7 +1496,7 @@ fn testAskDefaultIsRejectedForArrayArgument() {
 #[test]
 fn testAskWithInputFileAndConstraints() {
     symfony_validator::console_question::register();
-    let png_data = php_value::base64::decode(
+    let png_data = php2rs_compatibility_tools::value::base64::decode(
         b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
     );
     let temp_file = std::env::temp_dir().join(format!("test_image_{}.png", std::process::id()));
@@ -1733,7 +1732,11 @@ fn testCustomArgumentResolverViaApplication() {
             );
             let value = custom
                 .as_object()
-                .and_then(|o| o.properties().get(&php_value::Key::from("value")).cloned())
+                .and_then(|o| {
+                    o.properties()
+                        .get(&php2rs_compatibility_tools::value::Key::from("value"))
+                        .cloned()
+                })
                 .unwrap_or(Value::Null);
             assert!(value.identical(&Value::from("resolved:from-app-test")));
             assert!(invocation.value(1).identical(&Value::from("app-test")));
@@ -1768,7 +1771,7 @@ fn testDefaultArgumentResolversWithMapDateTimeArgument() {
         |invocation| {
             let date = invocation.value(0);
             assert!(matches!(&date, Value::Object(o) if o.instance_of("DateTimeImmutable")));
-            let formatted = php_date::object::date_of(&date)
+            let formatted = php2rs_compatibility_tools::date::object::date_of(&date)
                 .expect("a date")
                 .format("Y-m-d");
             assert_eq!("2026-01-15", formatted);

@@ -4,11 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_cache::dependency_injection::{
+    doctrine_dbal_services, pool_of, register_classes,
+};
+use php2rs_rustfony_cache::doctrine_dbal_adapter::{self, DoctrineDbalAdapterObject};
 use php2rust_doctrine_dbal::DriverManager;
-use symfony_cache::dependency_injection::{doctrine_dbal_services, pool_of, register_classes};
-use symfony_cache::doctrine_dbal_adapter::{self, DoctrineDbalAdapterObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 
 #[test]

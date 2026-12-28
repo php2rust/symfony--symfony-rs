@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/google-chat-notifier GoogleChatOptions.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::{ChatMessage, MessageInterface, MessageOptionsInterface};
 use symfony_notifier::notification::Notification;
 

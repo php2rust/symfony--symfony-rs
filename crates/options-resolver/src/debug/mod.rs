@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/options-resolver Debug/OptionsResolverIntrospector.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::exception::{Class, Error};
 use crate::options_resolver::{

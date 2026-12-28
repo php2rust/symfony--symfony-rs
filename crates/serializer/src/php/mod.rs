@@ -8,7 +8,7 @@
 //! the class, so a program registers how to create each class that the
 //! serializer denormalizes into ([`register_class`]). The constructor
 //! itself runs as a method call (`__construct`) through
-//! [`php_value::reflection::engine`], with PHP's argument checks.
+//! [`php2rs_compatibility_tools::value::reflection::engine`], with PHP's argument checks.
 //!
 //! Upstream: none
 
@@ -24,12 +24,12 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::args::{self, Parameter};
-use php_value::reflection::types::{self, Scope};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::args::{self, Parameter};
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Visibility, engine,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 
 /// `$object instanceof $class`.
@@ -153,11 +153,12 @@ pub fn is_callable(value: &Value) -> bool {
         Value::Object(object) => {
             object.downcast_ref::<Callback>().is_some()
                 || object
-                    .downcast_ref::<php_value::object::Closure>()
+                    .downcast_ref::<php2rs_compatibility_tools::value::object::Closure>()
                     .is_some()
                 || object.class_info().is_some_and(|info| {
-                    info.get_method("__invoke")
-                        .is_some_and(php_value::reflection::MethodInfo::is_public)
+                    info.get_method("__invoke").is_some_and(
+                        php2rs_compatibility_tools::value::reflection::MethodInfo::is_public,
+                    )
                 })
         }
         Value::String(name) => {
@@ -186,8 +187,9 @@ pub fn is_callable(value: &Value) -> bool {
                             .any(|m| m.eq_ignore_ascii_case(&method))
                     },
                     |info| {
-                        info.get_method(&method)
-                            .is_some_and(php_value::reflection::MethodInfo::is_public)
+                        info.get_method(&method).is_some_and(
+                            php2rs_compatibility_tools::value::reflection::MethodInfo::is_public,
+                        )
                     },
                 ),
                 Value::String(class) => class_info(&class.to_string_lossy()).is_some_and(|info| {
@@ -212,7 +214,9 @@ pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
         if let Some(callback) = object.downcast_ref::<Callback>() {
             return (callback.0)(arguments);
         }
-        if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
+        if let Some(closure) =
+            object.downcast_ref::<php2rs_compatibility_tools::value::object::Closure>()
+        {
             return closure.call(arguments);
         }
         return engine::call(object, "__invoke", arguments);
@@ -285,10 +289,11 @@ pub fn register_enum(
                 _ => None,
             });
     class_table::declare_enum(class, backing, interfaces);
-    let objects: Vec<Object> = php_value::object::EnumCase::declare(class, cases)
-        .into_iter()
-        .map(php_value::object::EnumCase::object)
-        .collect();
+    let objects: Vec<Object> =
+        php2rs_compatibility_tools::value::object::EnumCase::declare(class, cases)
+            .into_iter()
+            .map(php2rs_compatibility_tools::value::object::EnumCase::object)
+            .collect();
     ENUMS
         .write()
         .unwrap_or_else(PoisonError::into_inner)
@@ -356,13 +361,13 @@ pub fn is_instantiable(class: &str) -> bool {
 pub fn new_instance_without_constructor(class: &str) -> Result<Object, Thrown> {
     let class = class.trim_start_matches('\\');
     if class.eq_ignore_ascii_case("stdClass") {
-        return Ok(php_value::value::new_object(
-            php_value::object::StdClass::from_array(PhpArray::new()),
+        return Ok(php2rs_compatibility_tools::value::value::new_object(
+            php2rs_compatibility_tools::value::object::StdClass::from_array(PhpArray::new()),
         ));
     }
     if class.eq_ignore_ascii_case("ArrayObject") {
-        return Ok(php_value::value::new_object(
-            php_value::object::ArrayObject::new(PhpArray::new()),
+        return Ok(php2rs_compatibility_tools::value::value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
         ));
     }
     instantiator(class)
@@ -393,8 +398,8 @@ pub fn new_instance_args(class: &str, arguments: &PhpArray) -> Result<Object, Th
             Some(Value::Object(object)) => object.properties(),
             _ => PhpArray::new(),
         };
-        return Ok(php_value::value::new_object(
-            php_value::object::ArrayObject::new(storage),
+        return Ok(php2rs_compatibility_tools::value::value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayObject::new(storage),
         ));
     }
     let object = new_instance_without_constructor(class)?;
@@ -425,7 +430,7 @@ pub fn new_instance_args(class: &str, arguments: &PhpArray) -> Result<Object, Th
             .collect();
         let function = format!(
             "{}::__construct",
-            php_value::reflection::display_class_name(&constructor.class)
+            php2rs_compatibility_tools::value::reflection::display_class_name(&constructor.class)
         );
         if variadic.is_empty() {
             args::bind(&function, &parameters, arguments)?
@@ -558,17 +563,19 @@ pub fn serialized_hash(prefix: &[u8], value: &Value) -> Option<String> {
         return None;
     }
     let mut data = prefix.to_vec();
-    data.extend_from_slice(php_value::serialize::serialize(value).as_bytes());
+    data.extend_from_slice(
+        php2rs_compatibility_tools::value::serialize::serialize(value).as_bytes(),
+    );
     Some(format!("{:032x}", twox_hash::XxHash3_128::oneshot(&data)))
 }
 
 /// `filter_var($value, \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE)`:
 /// `None` where PHP gives `null`.
 pub fn filter_bool(value: &Value) -> Option<bool> {
-    match php_value::filter::filter_var(
+    match php2rs_compatibility_tools::value::filter::filter_var(
         value,
-        php_value::filter::FILTER_VALIDATE_BOOL,
-        &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
+        php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_BOOL,
+        &Value::Int(php2rs_compatibility_tools::value::filter::FILTER_NULL_ON_FAILURE),
     ) {
         Ok(Value::Bool(b)) => Some(b),
         _ => None,
@@ -579,7 +586,7 @@ pub fn filter_bool(value: &Value) -> Option<bool> {
 pub fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()),
         _ => false,
     }
 }
@@ -679,8 +686,8 @@ pub fn in_array(needle: &str, array: &Value) -> bool {
 /// The name of a type that PHP reflects as `ReflectionNamedType`: a
 /// named type, or `?T` / `T|null` (which PHP reflects as `T` allowing
 /// null); `None` for a union or an intersection.
-pub fn named_type(ty: &php_value::reflection::Type) -> Option<&str> {
-    use php_value::reflection::Type;
+pub fn named_type(ty: &php2rs_compatibility_tools::value::reflection::Type) -> Option<&str> {
+    use php2rs_compatibility_tools::value::reflection::Type;
     match ty {
         Type::Named(name) => Some(name),
         Type::Union(members) if members.len() == 2 => {

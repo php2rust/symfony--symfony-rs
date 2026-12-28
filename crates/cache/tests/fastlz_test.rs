@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use symfony_cache::fastlz;
+use php2rs_rustfony_cache::fastlz;
 
 fn hex(text: &serde_json::Value) -> Vec<u8> {
     let text = text.as_str().unwrap().as_bytes();

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/IssnTest.php
 
-use symfony_validator::constraints::issn::Issn;
+use php2rs_rustfony_validator::constraints::issn::Issn;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

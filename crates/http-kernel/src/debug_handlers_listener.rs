@@ -25,9 +25,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::array::Key;
-use php_value::object::Closure;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_console::application::ApplicationHandle;
 use symfony_console::event::console_alarm_event::ConsoleAlarmEvent;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;

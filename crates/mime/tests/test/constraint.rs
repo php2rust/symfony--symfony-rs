@@ -8,8 +8,8 @@ mod email_has_header_test;
 mod email_html_body_contains_test;
 mod email_text_body_contains_test;
 
-use symfony_mime::test::constraint::{Constraint, Error};
-use symfony_mime::{AnyMessage, Email};
+use php2rs_rustfony_mime::test::constraint::{Constraint, Error};
+use php2rs_rustfony_mime::{AnyMessage, Email};
 
 /// `$constraint->evaluate($email)`: the `ExpectationFailedException`
 /// message.

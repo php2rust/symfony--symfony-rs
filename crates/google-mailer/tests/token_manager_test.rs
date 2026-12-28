@@ -5,12 +5,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, Value, vars};
+use php2rs_compatibility_tools::value::{Key, Value, vars};
+use php2rs_rustfony_google_mailer::TokenManager;
 use rsa::pkcs8::DecodePrivateKey as _;
 use rsa::signature::Verifier as _;
 use symfony_clock::Seconds;
 use symfony_clock::test::ClockSensitiveTrait;
-use symfony_google_mailer::TokenManager;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::exception::{Class, Error};
 use symfony_mailer::test::api::{at, callback_client, get, json_response, mock_client, string_of};
@@ -84,8 +84,9 @@ fn testTokenRetrieved() {
         }
 
         // Rust's own check: the signature is the one of the key
-        let signature =
-            php_value::base64::decode(jwt_parts[2].replace('-', "+").replace('_', "/").as_bytes());
+        let signature = php2rs_compatibility_tools::value::base64::decode(
+            jwt_parts[2].replace('-', "+").replace('_', "/").as_bytes(),
+        );
         let key = rsa::PrivateKey::from_pkcs8_pem(PRIVATE_KEY).expect("a key");
         rsa::pkcs1v15::VerifyingKey::<sha2::Sha256>::new(key.to_public_key())
             .verify(

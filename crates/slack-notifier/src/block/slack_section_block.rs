@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier Block/SlackSectionBlock.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::Result;
 
 use super::{

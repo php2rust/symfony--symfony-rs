@@ -8,8 +8,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Once, PoisonError, RwLock};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_mime::header::{
     DateHeader, Headers, IdentificationHeader, MailboxHeader, MailboxListHeader,
     ParameterizedHeader, PathHeader, UnstructuredHeader,

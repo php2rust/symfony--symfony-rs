@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/config Definition/IntegerNode.php
 
-use php_value::{Number, Value};
+use php2rs_compatibility_tools::value::{Number, Value};
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node, ScalarKind};
 use crate::definition::exception::Error;

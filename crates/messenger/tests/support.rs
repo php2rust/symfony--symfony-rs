@@ -6,26 +6,26 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::reflection::ClassInfo;
-use php_value::serialize::serialize;
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
-use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
-use symfony_error_handler::Throwable as FlattenThrowable;
-use symfony_messenger::container::ContainerInterface;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_messenger::container::ContainerInterface;
+use php2rs_rustfony_messenger::exception::{
     Result as MessengerResult, Throwable, ThrowableError, ThrowableInterface,
 };
-use symfony_messenger::handler::{HandlerDescriptor, HandlerFn, HandlersLocator};
-use symfony_messenger::inbox::InboxInterface;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlerFn, HandlersLocator};
+use php2rs_rustfony_messenger::inbox::InboxInterface;
+use php2rs_rustfony_messenger::middleware::{
     HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface, StackMiddleware,
 };
-use symfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
-use symfony_messenger::transport::receiver::ReceiverInterface;
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::serialization::{SerializerInterface, classes};
-use symfony_messenger::worker::WorkerOptions;
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
+use php2rs_rustfony_messenger::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
+use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::serialization::{SerializerInterface, classes};
+use php2rs_rustfony_messenger::worker::WorkerOptions;
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
+use psr_log::{Context, ContextValue, LogLevel, LoggerInterface};
+use symfony_error_handler::Throwable as FlattenThrowable;
 
 pub const DUMMY_MESSAGE: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyMessage";
 pub const DUMMY_MESSAGE_INTERFACE: &str =

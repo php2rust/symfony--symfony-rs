@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mailer-send-mailer Tests/Webhook/v1/MailerSendSignedRequestParserTest.php
 
+use php2rs_rustfony_mailer_send_mailer::remote_event::MailerSendPayloadConverter;
+use php2rs_rustfony_mailer_send_mailer::webhook::MailerSendRequestParser;
 use symfony_http_foundation::request::Request;
-use symfony_mailer_send_mailer::remote_event::MailerSendPayloadConverter;
-use symfony_mailer_send_mailer::webhook::MailerSendRequestParser;
 use symfony_webhook::Result;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};

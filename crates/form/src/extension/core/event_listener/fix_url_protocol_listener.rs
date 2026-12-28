@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/EventListener/FixUrlProtocolListener.php
 
-use php_pcre::Pcre;
-use php_value::Value;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,
     UndefinedMethod,
@@ -74,7 +74,11 @@ fn truthy_bytes(string: &[u8]) -> bool {
 
 /// `preg_match('~^(?:[/.]|[\w+.-]+://|[^:/?@#]++@)~', $data)`.
 fn has_protocol(data: &[u8]) -> Result<bool, Error> {
-    let error = |message: String| Error::php(php_value::Thrown::new("Error", message, 0));
+    let error = |message: String| {
+        Error::php(php2rs_compatibility_tools::value::Thrown::new(
+            "Error", message, 0,
+        ))
+    };
     Pcre::new(br"~^(?:[/.]|[\w+.-]+://|[^:/?@#]++@)~")
         .map_err(|e| error(e.to_string()))?
         .is_match(data)

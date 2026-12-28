@@ -5,9 +5,9 @@
 //! `ServerException` object (Relay's connection), and the Predis port's
 //! connections return error replies as `Response::Error` only.
 
+use php2rs_rustfony_semaphore::{Key, PersistingStoreInterface as _};
 use rstest::{fixture, rstest};
 use symfony_cache::redis_trait::RedisConnection;
-use symfony_semaphore::{Key, PersistingStoreInterface as _};
 
 use crate::store::abstract_redis_store_test_case::{self as redis, Case};
 use crate::store::abstract_store_test_case::{self as base, uniqid};

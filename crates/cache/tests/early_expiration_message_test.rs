@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::ArrayAdapter;
+use php2rs_rustfony_cache::array_adapter::ArrayAdapterObject;
+use php2rs_rustfony_cache::messenger::{EarlyExpirationMessage, MessageCallback};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::ArrayAdapter;
-use symfony_cache::array_adapter::ArrayAdapterObject;
-use symfony_cache::messenger::{EarlyExpirationMessage, MessageCallback};
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::{Container, ReverseContainer, ServiceLocator};
 
@@ -21,7 +21,7 @@ use symfony_dependency_injection::{Container, ReverseContainer, ServiceLocator};
 #[derive(Debug)]
 struct ComputationService(&'static str);
 
-impl php_value::PhpObject for ComputationService {
+impl php2rs_compatibility_tools::value::PhpObject for ComputationService {
     fn class(&self) -> &str {
         self.0
     }
@@ -43,7 +43,7 @@ fn reverse_container(services: &[(&str, &Value)]) -> ReverseContainer {
 }
 
 /// `new ArrayAdapter()` as a service, and its item `foo` set to 234.
-fn pool_and_item() -> (Value, symfony_cache::CacheItem) {
+fn pool_and_item() -> (Value, php2rs_rustfony_cache::CacheItem) {
     let pool = ArrayAdapter::new();
     let mut item = pool.get_item(b"foo").unwrap();
     item.set(Value::Int(234));

@@ -7,10 +7,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_amp_sql_messenger::transport::backend::SqliteBackend;
-use symfony_amp_sql_messenger::transport::connection::Configuration;
-use symfony_amp_sql_messenger::transport::{AmpSqlTransport, Connection};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amp_sql_messenger::transport::backend::SqliteBackend;
+use php2rs_rustfony_amp_sql_messenger::transport::connection::Configuration;
+use php2rs_rustfony_amp_sql_messenger::transport::{AmpSqlTransport, Connection};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{DelayStamp, Stamp, stamp};
 use symfony_messenger::transport::receiver::{

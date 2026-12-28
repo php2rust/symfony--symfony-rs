@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/http-client Tests/Internal/CurlClientStateTest.php
 
-use symfony_http_client::internal::curl_client_state::CurlClientState;
+use php2rs_rustfony_http_client::internal::curl_client_state::CurlClientState;
 
 #[test]
 fn testOriginKeyFormat() {

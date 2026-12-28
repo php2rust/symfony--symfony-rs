@@ -5,13 +5,15 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::php_array;
-use symfony_property_access::PropertyPath;
-use symfony_serializer::mapping::loader::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_serializer::mapping::loader::{
     AttributeLoader, LoaderChain, LoaderChainAwareInterface, LoaderInterface,
 };
-use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
-use symfony_serializer::{Error, Result};
+use php2rs_rustfony_serializer::mapping::{
+    AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata,
+};
+use php2rs_rustfony_serializer::{Error, Result};
+use symfony_property_access::PropertyPath;
 
 use super::context_mapping::{
     assert_loaded_contexts, assert_loaded_contexts_of, assert_name, assert_path,

@@ -10,7 +10,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_workflow::metadata::MetadataSubject;
 use symfony_workflow::php_object::{transition_of, transition_value};
 use symfony_workflow::{Error as WorkflowError, Registry, Transition, TransitionBlockerList};
@@ -177,7 +177,11 @@ impl WorkflowExtension {
             .get_places();
 
         if places_name_only {
-            return Ok(PhpArray::list(places.keys().map(php_value::Key::to_value)));
+            return Ok(PhpArray::list(
+                places
+                    .keys()
+                    .map(php2rs_compatibility_tools::value::Key::to_value),
+            ));
         }
 
         Ok(places)

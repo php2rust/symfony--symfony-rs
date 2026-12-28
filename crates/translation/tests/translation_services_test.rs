@@ -5,14 +5,14 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_translation::bundle::TranslationBundle;
+use php2rs_rustfony_translation::dependency_injection::provider_services::PROVIDER_FACTORY_INTERFACE;
+use php2rs_rustfony_translation::dependency_injection::register_classes;
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
 use symfony_dependency_injection::logger_object::{self, NULL_LOGGER};
 use symfony_http_client::dependency_injection::services::{
     HTTP_CLIENT_INTERFACE, MOCK_HTTP_CLIENT,
 };
-use symfony_translation::bundle::TranslationBundle;
-use symfony_translation::dependency_injection::provider_services::PROVIDER_FACTORY_INTERFACE;
-use symfony_translation::dependency_injection::register_classes;
 
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const FACTORIES: [&str; 6] = ["crowdin", "loco", "lokalise", "null", "phrase", "poeditor"];
@@ -35,9 +35,10 @@ fn test_the_container_creates_the_provider_factories_of_the_bridges() {
     })
     .with_configuration(|container| {
         container.parameters().set("kernel.default_locale", "en")?;
-        container
-            .parameters()
-            .set("kernel.enabled_locales", php_value::PhpArray::new())?;
+        container.parameters().set(
+            "kernel.enabled_locales",
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        )?;
         let services = container.services()?;
         services.set(Some("logger"), Some(NULL_LOGGER))?;
         services.set(Some("http_client"), Some(MOCK_HTTP_CLIENT))?;

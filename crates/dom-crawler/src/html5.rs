@@ -15,7 +15,7 @@
 //!
 //! Upstream: none
 
-use php2rust_dom_html::{Attribute as DomAttribute, Document, Kind};
+use php2rs_compatibility_tools::dom_html::{Attribute as DomAttribute, Document, Kind};
 use symfony_php_html5::{NodeKind, qualified};
 
 /// Whether `createElement()` and `setAttribute()` accept a name: XML's

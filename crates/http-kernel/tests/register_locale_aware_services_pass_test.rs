@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/RegisterLocaleAwareServicesPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::dependency_injection::RegisterLocaleAwareServicesPass;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_http_kernel::dependency_injection::RegisterLocaleAwareServicesPass;
 
 const LOCALE_AWARE_LISTENER: &str =
     "Symfony\\Component\\HttpKernel\\EventListener\\LocaleAwareListener";

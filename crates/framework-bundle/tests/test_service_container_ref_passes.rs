@@ -5,14 +5,14 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/TestServiceContainerRefPassesTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::{
+    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass,
+};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_framework_bundle::dependency_injection::compiler::{
-    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass,
-};
 
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";
 const KERNEL: &str = "Symfony\\Component\\HttpKernel\\Kernel";

@@ -1,6 +1,6 @@
 //! Upstream: symfony/mailer Tests/Header/TrackingHeaderTest.php
 
-use symfony_mailer::header::TrackingHeader;
+use php2rs_rustfony_mailer::header::TrackingHeader;
 use symfony_mime::header::{Header, Headers};
 
 /// `new TrackingHeader($opens, $clicks)` in new `Headers`.

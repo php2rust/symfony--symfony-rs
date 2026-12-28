@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/config Definition/Builder/EnumNodeDefinition.php
 
-use php_value::Value;
-use php_value::constants::Registry;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
 
 use crate::definition::base_node::Node;
 use crate::definition::builder::node_definition::{Def, Definition, class};

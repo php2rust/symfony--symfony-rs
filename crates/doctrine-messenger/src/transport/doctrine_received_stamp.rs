@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/doctrine-messenger Transport/DoctrineReceivedStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
 
 /// The id of the row a message was read from.

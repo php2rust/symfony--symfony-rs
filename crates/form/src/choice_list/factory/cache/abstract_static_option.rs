@@ -17,8 +17,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::callable::Callable;
 use crate::choice_list::factory::caching_factory_decorator::{CachingFactoryDecorator, object_id};
@@ -104,7 +104,7 @@ pub fn reset() {
 pub(crate) fn properties(option: Value) -> PhpArray {
     let mut properties = PhpArray::new();
     properties.insert(
-        php_value::Key::from_bytes(format!("\0{CLASS}\0option").as_bytes()),
+        php2rs_compatibility_tools::value::Key::from_bytes(format!("\0{CLASS}\0option").as_bytes()),
         option,
     );
     properties
@@ -116,7 +116,7 @@ macro_rules! value_option {
         $(#[$doc])*
         #[derive(Debug, Clone)]
         pub struct $name {
-            option: php_value::Value,
+            option: php2rs_compatibility_tools::value::Value,
         }
 
         impl $name {
@@ -130,8 +130,8 @@ macro_rules! value_option {
             /// form type or type extension object.
             pub fn new<T: ?Sized>(
                 form_type: &T,
-                option: php_value::Value,
-                vary: &php_value::Value,
+                option: php2rs_compatibility_tools::value::Value,
+                vary: &php2rs_compatibility_tools::value::Value,
             ) -> Self {
                 Self {
                     option: $crate::choice_list::factory::cache::abstract_static_option::value(
@@ -144,17 +144,17 @@ macro_rules! value_option {
             }
 
             /// The option as a PHP object.
-            pub fn object(self) -> php_value::Value {
-                php_value::Value::new_object(self)
+            pub fn object(self) -> php2rs_compatibility_tools::value::Value {
+                php2rs_compatibility_tools::value::Value::new_object(self)
             }
 
             /// `getOption()`.
-            pub const fn get_option(&self) -> &php_value::Value {
+            pub const fn get_option(&self) -> &php2rs_compatibility_tools::value::Value {
                 &self.option
             }
 
             /// `$value instanceof self ? $value->getOption() : null`.
-            pub fn option_of(value: &php_value::Value) -> Option<php_value::Value> {
+            pub fn option_of(value: &php2rs_compatibility_tools::value::Value) -> Option<php2rs_compatibility_tools::value::Value> {
                 value
                     .as_object()?
                     .downcast_ref::<Self>()
@@ -162,12 +162,12 @@ macro_rules! value_option {
             }
         }
 
-        impl php_value::PhpObject for $name {
+        impl php2rs_compatibility_tools::value::PhpObject for $name {
             fn class(&self) -> &str {
                 Self::CLASS
             }
 
-            fn properties(&self) -> php_value::PhpArray {
+            fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
                 $crate::choice_list::factory::cache::abstract_static_option::properties(
                     self.option.clone(),
                 )

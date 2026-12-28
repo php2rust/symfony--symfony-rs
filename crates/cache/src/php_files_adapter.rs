@@ -28,7 +28,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 use symfony_filesystem::php as fs;
 use symfony_finder::fs as finder;
@@ -122,7 +122,7 @@ impl AbstractAdapter<PhpFiles> {
         directory: Option<&[u8]>,
         append_only: bool,
     ) -> Result<Self, Throwable> {
-        START_TIME.get_or_init(php_value::clock::time);
+        START_TIME.get_or_init(php2rs_compatibility_tools::value::clock::time);
         let backend = PhpFiles::init(namespace, directory.unwrap_or_default(), append_only)?;
         Self::new(backend, b"", default_lifetime)
     }
@@ -198,7 +198,7 @@ impl PhpFiles {
             .iter()
             .rposition(|c| !b" \t\n\r\0\x0B".contains(c))
             .map_or(0, |i| i + 1);
-        php_value::url::rawurldecode(&encoded[..end])
+        php2rs_compatibility_tools::value::url::rawurldecode(&encoded[..end])
     }
 
     /// `doUnlink($file)`.
@@ -232,7 +232,10 @@ impl PhpFiles {
             Value::String(s) => (var_export_string(s.as_bytes()), s.as_bytes() != b"N;"),
             Value::Resource(_) => return Err(non_serializable()),
             Value::Int(i) => (i.to_string().into_bytes(), true),
-            Value::Float(f) => (php_value::numeric::var_export_float(*f).into_bytes(), true),
+            Value::Float(f) => (
+                php2rs_compatibility_tools::value::numeric::var_export_float(*f).into_bytes(),
+                true,
+            ),
             Value::Bool(true) => (b"true".to_vec(), true),
             Value::Bool(false) => (b"false".to_vec(), true),
         })
@@ -389,7 +392,7 @@ impl Backend for PhpFiles {
         let now = if self.append_only {
             0
         } else {
-            php_value::clock::time()
+            php2rs_compatibility_tools::value::clock::time()
         };
         let mut values = Vec::new();
         let mut missing_ids = Vec::new();
@@ -437,7 +440,7 @@ impl Backend for PhpFiles {
             lock(&self.values).insert(id.to_vec(), entry.value.fetched());
             0
         } else {
-            php_value::clock::time()
+            php2rs_compatibility_tools::value::clock::time()
         };
         Ok(now < entry.expires_at)
     }
@@ -464,16 +467,16 @@ impl Backend for PhpFiles {
         let expiry = if lifetime == 0 {
             b"PHP_INT_MAX".to_vec()
         } else {
-            (php_value::clock::time() + lifetime)
+            (php2rs_compatibility_tools::value::clock::time() + lifetime)
                 .to_string()
                 .into_bytes()
         };
-        let start_time = *START_TIME.get_or_init(php_value::clock::time);
+        let start_time = *START_TIME.get_or_init(php2rs_compatibility_tools::value::clock::time);
 
         for (key, value) in values {
             lock(&self.values).remove(key);
             let (value, is_static_value) = Self::dump(key, value)?;
-            let encoded_key = php_value::url::rawurlencode(key);
+            let encoded_key = php2rs_compatibility_tools::value::url::rawurlencode(key);
 
             let mut code = Vec::new();
             if is_static_value {
@@ -555,7 +558,7 @@ impl PruneableInterface for PhpFiles {
     /// `prune()`: deletes the files that expired (and those that cannot
     /// be read).
     fn prune(&self) -> bool {
-        let time = php_value::clock::time();
+        let time = php2rs_compatibility_tools::value::clock::time();
         let mut pruned = true;
         for file in self.common.scan_hash_dir() {
             let expires_at = Self::include(&file).map_or(time, |entry| entry.expires_at);
@@ -587,7 +590,7 @@ pub const PHP_FILES_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct PhpFilesAdapterObject(pub Arc<PhpFilesAdapter>);
 
-impl php_value::PhpObject for PhpFilesAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for PhpFilesAdapterObject {
     fn class(&self) -> &str {
         CLASS
     }
@@ -611,7 +614,7 @@ impl php_value::PhpObject for PhpFilesAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

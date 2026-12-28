@@ -1,7 +1,8 @@
 //! Upstream: symfony/spot-hit-notifier Tests/SpotHitTransportTest.php
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_spot_hit_notifier::SpotHitTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, json_response, mock_client};
@@ -9,7 +10,6 @@ use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_spot_hit_notifier::SpotHitTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SpotHitTransport {
     let transport = SpotHitTransport::new(

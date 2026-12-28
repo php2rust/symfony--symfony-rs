@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/uid Tests/Factory/UuidFactoryTest.php
 
-use php_date::DateTimeImmutable;
-use symfony_uid::factory::{UuidArg, UuidFactory, uuid_class};
-use symfony_uid::{AbstractUid, Uuid, UuidClass};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::factory::{UuidArg, UuidFactory, uuid_class};
+use php2rs_rustfony_uid::{AbstractUid, Uuid, UuidClass};
 
 const NAMESPACE: &str = "6f80c216-0492-4421-bd82-c10ab929ae84";
 

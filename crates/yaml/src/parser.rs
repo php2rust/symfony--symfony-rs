@@ -28,9 +28,9 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::numeric::string_to_int;
-use php_value::object::{StdClass, to_array};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::string_to_int;
+use php2rs_compatibility_tools::value::object::{StdClass, to_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use regex::bytes::Regex;
 
 use crate::exception::{InvalidArgumentException, ParseException};

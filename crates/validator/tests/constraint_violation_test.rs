@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/ConstraintViolationTest.php
 
-use php_value::object::StringableObject;
-use php_value::{PhpArray, PhpString, Value};
-use symfony_validator::constraint_violation::{ConstraintViolation, Message};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::constraint_violation::{ConstraintViolation, Message};
 
 fn array_root() -> Value {
     let mut root = PhpArray::new();
@@ -129,7 +129,9 @@ fn testMessageCannotBeArray() {
 #[test]
 fn testMessageObjectMustBeStringable() {
     // Fixtures\CustomArrayObject is not \Stringable.
-    let object = Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()));
+    let object = Value::new_object(php2rs_compatibility_tools::value::object::ArrayObject::new(
+        PhpArray::new(),
+    ));
     let thrown = Message::from_value(object).unwrap_err();
     assert_eq!(thrown.class, "TypeError");
 }

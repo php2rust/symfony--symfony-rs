@@ -12,9 +12,9 @@ use std::fmt;
 use std::sync::Arc;
 
 use nyholm_psr7::Psr17Factory;
-use php_value::json::decode_assoc;
-use php_value::stream::temp_stream;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::stream::temp_stream;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use psr_http_factory::{
     ResponseFactoryInterface, ServerRequestFactoryInterface, StreamFactoryInterface,
     UploadedFileFactoryInterface, UriArg,
@@ -132,7 +132,7 @@ where
 }
 
 /// `catch (\InvalidArgumentException)`.
-fn is_invalid_argument(e: &php_value::Thrown) -> bool {
+fn is_invalid_argument(e: &php2rs_compatibility_tools::value::Thrown) -> bool {
     const CLASS: &str = "InvalidArgumentException";
     e.class == CLASS
         || e.object
@@ -159,11 +159,9 @@ fn captured_content(response: &mut Response) -> Result<Vec<u8>> {
     let sent = response.send_content().map(|_| ());
     let calls = with_output(|o| o.calls.split_off(start.min(o.calls.len())));
     if let Err(e) = sent {
-        return Err(crate::error::Error::Php(php_value::Thrown::new(
-            "Exception",
-            e.to_string(),
-            0,
-        )));
+        return Err(crate::error::Error::Php(
+            php2rs_compatibility_tools::value::Thrown::new("Exception", e.to_string(), 0),
+        ));
     }
     let mut content = Vec::new();
     for call in calls {

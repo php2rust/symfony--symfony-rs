@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::Object;
-use php_value::value::debug_class_name;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::value::debug_class_name;
 
 use crate::exception::{Error, Result};
 use crate::support_strategy::WorkflowSupportStrategyInterface;

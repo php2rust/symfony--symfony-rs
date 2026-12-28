@@ -5,16 +5,16 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_property_info::dependency_injection::doc_block_extractor_object::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_property_info::dependency_injection::doc_block_extractor_object::{
     DocBlockExtractorObject, PHP_DOC_EXTRACTOR, PHP_STAN_EXTRACTOR, construct_php_doc_extractor,
     construct_php_stan_extractor,
 };
-use symfony_property_info::dependency_injection::extractor_objects::{
+use php2rs_rustfony_property_info::dependency_injection::extractor_objects::{
     PropertyInfoExtractorObject, construct_property_info_extractor,
 };
-use symfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
-use symfony_property_info::{Context, PropertyDescriptionExtractor, PropertyTypeExtractor};
+use php2rs_rustfony_property_info::extractor::{PhpDocExtractor, PhpStanExtractor};
+use php2rs_rustfony_property_info::{Context, PropertyDescriptionExtractor, PropertyTypeExtractor};
 
 use crate::common::{declare_fixtures, fixture};
 

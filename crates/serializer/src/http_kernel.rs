@@ -12,8 +12,8 @@ mod uploaded_file_denormalizer;
 
 use std::sync::Arc;
 
-use php_value::reflection::Type;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_kernel::request_payload_value_resolver::{
     NotNormalizableError, PayloadError, PayloadSerializer,
 };

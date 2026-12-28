@@ -25,8 +25,8 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use super::HandlerResult;
 use crate::exception::{Class, Error};
@@ -89,7 +89,7 @@ impl AbstractSessionHandler {
             && !Value::String(limiter.clone()).is_truthy()
             && limiter.as_bytes() != b"0"
         {
-            let expire = php_value::numeric::int_argument(
+            let expire = php2rs_compatibility_tools::value::numeric::int_argument(
                 ini_get("cache_expire").unwrap_or_default().as_bytes(),
             )
             .unwrap_or(0);

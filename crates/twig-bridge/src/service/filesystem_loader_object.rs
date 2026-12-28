@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_finder::{embedded, fs};
 use twig::Source;
 use twig::loader::{
@@ -332,7 +332,10 @@ impl FileSystem for EmbeddedFiles {
     fn current_dir(&self) -> String {
         std::env::current_dir().map_or_else(
             |_| String::new(),
-            |dir| String::from_utf8_lossy(&php_value::path::from_path(&dir)).into_owned(),
+            |dir| {
+                String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&dir))
+                    .into_owned()
+            },
         )
     }
 }

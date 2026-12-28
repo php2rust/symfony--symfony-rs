@@ -3,12 +3,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use symfony_cache::array_adapter::ArrayAdapter;
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
     CachePropertyMetadataFactory, PropertyMetadataFactoryInterface,
     PropertyNameCollectionFactoryInterface, ReflectionPropertyNameCollectionFactory,
 };
+use symfony_cache::array_adapter::ArrayAdapter;
 
 use super::{counting_property_factory, pair, property_factory};
 

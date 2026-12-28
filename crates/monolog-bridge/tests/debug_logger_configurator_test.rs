@@ -10,12 +10,12 @@ use std::sync::Arc;
 
 use monolog::handler::TestHandler;
 use monolog::{Level, Logger};
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_monolog_bridge::processor::DebugProcessor;
 use rstest::rstest;
 use symfony_http_kernel::log::debug_logger_configurator::{
     DebugLoggerConfigurator, debug_processor,
 };
-use symfony_monolog_bridge::processor::DebugProcessor;
 
 /// A logger with a handler, so that its processors run.
 fn logger() -> Logger {

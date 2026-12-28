@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/novu-notifier NovuOptions.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 
 /// `class NovuOptions implements MessageOptionsInterface`.

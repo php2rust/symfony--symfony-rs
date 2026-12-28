@@ -1,6 +1,6 @@
 # PHP MongoDB driver
 
-Private workspace crate (`symfony-php-mongodb`): ext-mongodb's
+Private workspace crate (`php2rs-ext-mongodb`): ext-mongodb's
 `MongoDB\Driver\Manager`, the part the Symfony ports call, over MongoDB's
 wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later). It
 ports no PHP file. symfony/lock (`symfony_lock::mongodb`, which re-exports

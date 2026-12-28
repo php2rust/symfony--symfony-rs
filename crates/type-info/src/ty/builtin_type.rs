@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::{Value, stream};
+use php2rs_compatibility_tools::value::{Value, stream};
 
 use crate::ty::Identifier;
 use crate::{TypeIdentifier, php};

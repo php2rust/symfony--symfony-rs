@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/validator Tests/DependencyInjection/AddAutoMappingConfigurationPassTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_validator::dependency_injection::AddAutoMappingConfigurationPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_validator::dependency_injection::AddAutoMappingConfigurationPass;
 
 const VALIDATOR_BUILDER: &str = "Symfony\\Component\\Validator\\ValidatorBuilder";
 const PROPERTY_INFO_LOADER_ENTITY: &str =

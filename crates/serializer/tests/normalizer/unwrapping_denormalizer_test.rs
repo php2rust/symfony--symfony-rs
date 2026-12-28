@@ -6,13 +6,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
+use php2rs_rustfony_serializer::normalizer::{
     DenormalizerInterface, SupportedTypes, SupportedTypesInterface, UnwrappingDenormalizer,
 };
-use symfony_serializer::{Component, Context, Link, SerializerAwareInterface, SerializerComponent};
+use php2rs_rustfony_serializer::{
+    Component, Context, Link, SerializerAwareInterface, SerializerComponent,
+};
 
 const OBJECT_DUMMY: &str = "Symfony\\Component\\Serializer\\Tests\\Fixtures\\ObjectDummy";
 
@@ -46,7 +48,7 @@ impl DenormalizerInterface for MockSerializer {
         _ty: &str,
         _format: Option<&str>,
         _context: &Context,
-    ) -> symfony_serializer::Result<Value> {
+    ) -> php2rs_rustfony_serializer::Result<Value> {
         self.calls.lock().unwrap().push(data);
         Ok(self.result.clone())
     }
@@ -57,7 +59,7 @@ impl DenormalizerInterface for MockSerializer {
         _ty: &str,
         _format: Option<&str>,
         _context: &Context,
-    ) -> symfony_serializer::Result<bool> {
+    ) -> php2rs_rustfony_serializer::Result<bool> {
         Ok(false)
     }
 }

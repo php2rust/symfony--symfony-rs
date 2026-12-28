@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveServiceSubscribersPass.php
 
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,

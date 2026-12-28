@@ -24,8 +24,8 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
     Subscription, UndefinedMethod,

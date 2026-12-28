@@ -3,7 +3,7 @@
 //! parameter bags and, in later stages, the `ContainerBuilder`, compiler
 //! passes, loaders and the Rust emitter that replaces `PhpDumper`.
 //!
-//! Values are php-value [`php_value::Value`]s. The component's mutable
+//! Values are php-value [`php2rs_compatibility_tools::value::Value`]s. The component's mutable
 //! classes (`Definition`, `Alias`, the argument objects) are shared PHP
 //! objects with identity ([`object`]); `Reference`, `Parameter` and
 //! `Variable` are immutable objects. Identifiers (service ids, class

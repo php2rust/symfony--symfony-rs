@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/json-schema DialectKeywords.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 use crate::array::{array, has, has_type, is_text, non_null, types, with};
 

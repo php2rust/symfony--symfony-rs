@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Action/ActionCard.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::action::input::InputInterface;
 use crate::action::{ActionCardCompatibleActionInterface, ActionInterface};

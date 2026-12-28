@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::clock::sleep;
-use symfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{CompoundLimiter, LimiterInterface, RateLimit};
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::{CompoundLimiter, LimiterInterface, RateLimit};
 
 use crate::support::{assert_error, interval, shared, storage, time_sensitive, with_clock_mock};
 

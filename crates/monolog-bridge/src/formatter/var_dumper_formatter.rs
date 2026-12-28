@@ -9,7 +9,7 @@ use std::sync::{Mutex, PoisonError};
 
 use monolog::LogRecord;
 use monolog::formatter::FormatterInterface;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_var_dumper::{ClonerInterface, VarCloner};
 
 /// `VarDumperFormatter`: the record as an array, its context and extra

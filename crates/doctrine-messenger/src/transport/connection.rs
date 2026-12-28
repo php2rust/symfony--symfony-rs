@@ -12,11 +12,11 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::filter::{
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
@@ -250,7 +250,7 @@ pub(crate) fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
 
 /// `(string) $value`.
 pub(crate) fn string_of(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -267,7 +267,7 @@ pub(crate) fn list(values: Vec<Value>) -> PhpArray {
 
 /// `\DateTimeImmutable::createFromTimestamp(microtime(true))`.
 pub(crate) fn now_utc() -> DateTimeImmutable {
-    let now = php_value::clock::microtime();
+    let now = php2rs_compatibility_tools::value::clock::microtime();
     let seconds = now.floor();
     #[expect(
         clippy::cast_possible_truncation,
@@ -281,7 +281,8 @@ pub(crate) fn now_utc() -> DateTimeImmutable {
 }
 
 fn utc() -> TimeZone {
-    TimeZone::identifier("UTC").unwrap_or_else(php_value::datetime::date_default_timezone_get)
+    TimeZone::identifier("UTC")
+        .unwrap_or_else(php2rs_compatibility_tools::value::datetime::date_default_timezone_get)
 }
 
 /// `$date->modify(sprintf('%+d milliseconds', $ms))` in UTC.
@@ -307,14 +308,15 @@ pub(crate) fn add_microseconds(date: &DateTimeImmutable, microseconds: i64) -> D
 
 /// `microtime(true) * 1000`.
 pub(crate) fn now_ms() -> f64 {
-    php_value::clock::microtime() * 1000.0
+    php2rs_compatibility_tools::value::clock::microtime() * 1000.0
 }
 
 /// `json_decode($doctrineEnvelope['headers'], true)`.
 fn decode_envelope_headers(mut doctrine_envelope: PhpArray) -> PhpArray {
     let headers = get(&doctrine_envelope, "headers").map_or_else(String::new, string_of);
     let decoded =
-        php_value::json::decode_assoc(headers.as_bytes(), 512, false).unwrap_or(Value::Null);
+        php2rs_compatibility_tools::value::json::decode_assoc(headers.as_bytes(), 512, false)
+            .unwrap_or(Value::Null);
     doctrine_envelope.insert("headers", decoded);
     doctrine_envelope
 }
@@ -422,7 +424,8 @@ impl Connection {
         options: &PhpArray,
         defaults: &[(&'static str, Value)],
     ) -> Result<PhpArray> {
-        let Some(params) = php_value::url::parse_url(dsn.as_bytes()).map(|url| url.to_array())
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes())
+            .map(|url| url.to_array())
         else {
             return Err(invalid_argument(
                 "The given Doctrine Messenger DSN is invalid.".to_owned(),
@@ -430,7 +433,7 @@ impl Connection {
         };
 
         let query = get(&params, "query").map_or_else(PhpArray::new, |q| {
-            php_value::vars::parse_str(string_of(q).as_bytes())
+            php2rs_compatibility_tools::value::vars::parse_str(string_of(q).as_bytes())
         });
 
         let mut configuration = PhpArray::new();
@@ -522,7 +525,7 @@ impl Connection {
             available_at = add_microseconds(&available_at, 1_000_000);
         }
 
-        let headers = php_value::json::encode(&message.headers, 0, 512)
+        let headers = php2rs_compatibility_tools::value::json::encode(&message.headers, 0, 512)
             .ok()
             .and_then(|e| e.json)
             .map_or(Value::Bool(false), |json| Value::from(json.as_str()));
@@ -782,8 +785,8 @@ impl Connection {
     /// `keepalive()`.
     fn do_keepalive(&self, id: &str, seconds: Option<i64>) -> Result<()> {
         // Check if the redeliver timeout is smaller than the keepalive interval
-        let redeliver_timeout =
-            get(&self.configuration, "redeliver_timeout").map_or(0, php_value::ops::to_int);
+        let redeliver_timeout = get(&self.configuration, "redeliver_timeout")
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
         if let Some(seconds) = seconds
             && redeliver_timeout < seconds
         {
@@ -833,8 +836,8 @@ impl Connection {
 
     /// The date before which a delivery has timed out at `now`.
     fn redeliver_limit(&self, now: &DateTimeImmutable) -> DateTimeImmutable {
-        let redeliver_timeout =
-            get(&self.configuration, "redeliver_timeout").map_or(0, php_value::ops::to_int);
+        let redeliver_timeout = get(&self.configuration, "redeliver_timeout")
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
         add_microseconds(now, -redeliver_timeout.saturating_mul(1_000_000))
     }
 
@@ -1002,7 +1005,7 @@ impl Connection {
                 let id = self
                     .driver_connection
                     .fetch_one(&format!("SELECT {sequence_name}.CURRVAL FROM DUAL"))?
-                    .map_or(0, |v| php_value::ops::to_int(&v));
+                    .map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v));
                 if 0 == id {
                     return Err(transport(
                         format!("no id was returned by Oracle from sequence: {sequence_name}"),
@@ -1053,7 +1056,11 @@ impl Connection {
                 )?
                 .fetch_one()?
                 .map_or_else(String::new, |v| string_of(&v));
-            if php_value::version::version_compare(server_version.as_bytes(), b"12.1.0") >= 0 {
+            if php2rs_compatibility_tools::value::version::version_compare(
+                server_version.as_bytes(),
+                b"12.1.0",
+            ) >= 0
+            {
                 oracle_sequence_name =
                     Some(format!("{}{ORACLE_SEQUENCES_SUFFIX}", self.table_name()));
             }
@@ -1577,7 +1584,7 @@ impl ConnectionInterface for Connection {
                 &query_builder.get_parameter_types(),
             )?
             .fetch_one()?
-            .map_or(0, |v| php_value::ops::to_int(&v)))
+            .map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v)))
     }
 
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<PhpArray>> {

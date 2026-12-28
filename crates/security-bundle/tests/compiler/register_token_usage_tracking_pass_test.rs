@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::RegisterTokenUsageTrackingPass;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_security_bundle::dependency_injection::compiler::RegisterTokenUsageTrackingPass;
 
 const TOKEN_STORAGE: &str =
     "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorage";

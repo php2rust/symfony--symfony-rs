@@ -5,19 +5,19 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_pcre::Pcre;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_scheduler::command::{DebugCommand, Schedules};
+use php2rs_rustfony_scheduler::generator::StateCache;
+use php2rs_rustfony_scheduler::trigger::CallbackTrigger;
+use php2rs_rustfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_cache_contracts::CacheInterface;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_scheduler::command::{DebugCommand, Schedules};
-use symfony_scheduler::generator::StateCache;
-use symfony_scheduler::trigger::CallbackTrigger;
-use symfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 
 use crate::support::{date, std_class};
 
@@ -347,7 +347,8 @@ fn assert_runs_in_one_hour(next_run: &str, display: &str) {
 #[case::now(PhpArray::new(), "2030-01-01 07:00:00")]
 #[case::relative_date(php_array!["--date" => "+1 day"], "2030-01-02 07:00:00")]
 fn testExecuteResolvesTheDateWithTheClock(#[case] input: PhpArray, #[case] next_run: &str) {
-    let _clock = php_value::clock::mock(date("2030-01-01 06:00:00").get_timestamp());
+    let _clock =
+        php2rs_compatibility_tools::value::clock::mock(date("2030-01-01 06:00:00").get_timestamp());
 
     let schedule = Schedule::new(None);
     schedule.add([every("1 hour")]).unwrap();

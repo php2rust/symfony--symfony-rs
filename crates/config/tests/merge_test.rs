@@ -8,10 +8,10 @@
 )]
 
 use common::{TestResult, expect_class};
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::Class;
-use symfony_config::definition::builder::{TreeBuilder, class};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::builder::{TreeBuilder, class};
 
 use crate::common;
 

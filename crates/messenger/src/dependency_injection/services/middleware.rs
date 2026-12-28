@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::exception::Result;
@@ -64,7 +64,7 @@ fn new_flow_context(arguments: &PhpArray) -> Result<Value> {
                     Arc::new(symfony_dependency_injection::exception::to_thrown(e))
                         as crate::exception::Throwable
                 })?;
-            php_value::ops::to_string(&id)
+            php2rs_compatibility_tools::value::ops::to_string(&id)
                 .map(|id| id.to_string_lossy().into_owned())
                 .map_err(|e| Arc::new(e) as crate::exception::Throwable)
         })),
@@ -193,7 +193,7 @@ const VALIDATION: &str = "Symfony\\Component\\Messenger\\Middleware\\ValidationM
 mod router {
     use std::sync::Arc;
 
-    use php_value::{Handle, PhpArray, Value};
+    use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
     use symfony_dependency_injection::exception::Result;
     use symfony_routing::request_context::{RequestContext, RequestContextAwareInterface};
     use symfony_routing::request_context_object::RequestContextObject;

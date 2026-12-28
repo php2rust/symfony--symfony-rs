@@ -6,11 +6,11 @@
 //!
 //! Upstream: symfony/framework-bundle Test/WebhookAssertionsTrait.php
 
-use php_value::compare::loose_equals;
-use php_value::json::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::json::{
     JSON_PARTIAL_OUTPUT_ON_ERROR, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, encode,
 };
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_webhook::bundle::services::traceable_transport_of;
 use symfony_webhook::messenger::SendWebhookMessage;

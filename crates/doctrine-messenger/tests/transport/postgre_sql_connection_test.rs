@@ -8,14 +8,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::{
+    ConnectionInterface, DbalConnection, DoctrineReceiver, PostgreSqlConnection,
+};
 use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use rstest::rstest;
 use symfony_clock::{ClockInterface, MockClock};
-use symfony_doctrine_messenger::transport::{
-    ConnectionInterface, DbalConnection, DoctrineReceiver, PostgreSqlConnection,
-};
 use symfony_messenger::Worker;
 use symfony_messenger::transport::receiver::Receiver;
 use symfony_messenger::worker::{RunOptions, WorkerOptions};
@@ -60,7 +60,7 @@ fn capture_notify_timeouts(driver: &MockDbal) -> Arc<Mutex<Vec<i64>>> {
     driver.on(
         "getNotify",
         Expect::any().callback(move |args| {
-            lock(&captured).push(php_value::ops::to_int(&args[0]));
+            lock(&captured).push(php2rs_compatibility_tools::value::ops::to_int(&args[0]));
             Ok(Value::Null)
         }),
     );
@@ -127,7 +127,7 @@ fn testWaitForNotifyCallsListenAndGetNotify() {
     driver.on(
         "getNotify",
         Expect::once().callback(move |args| {
-            lock(&captured).push(php_value::ops::to_int(&args[0]));
+            lock(&captured).push(php2rs_compatibility_tools::value::ops::to_int(&args[0]));
             Ok(Value::Null)
         }),
     );
@@ -217,7 +217,7 @@ fn testWorkerKeepsPollingItsOtherReceiversWhileThePostgreSqlQueueIsEmpty() {
         "getNotify",
         Expect::any().callback(move |args| {
             #[expect(clippy::cast_precision_loss, reason = "a timeout in milliseconds")]
-            let seconds = php_value::ops::to_int(&args[0]) as f64 / 1000.0;
+            let seconds = php2rs_compatibility_tools::value::ops::to_int(&args[0]) as f64 / 1000.0;
             sleeping_clock.sleep(seconds).unwrap();
             Ok(Value::Null)
         }),

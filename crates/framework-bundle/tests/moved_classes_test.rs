@@ -11,7 +11,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
+use php2rs_rustfony_framework_bundle::moved_classes::{
+    register_aliases, trigger_class_deprecation,
+};
+use php2rs_rustfony_framework_bundle::test::TestContainer;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::InvalidBehavior;
 use symfony_dependency_injection::bundle_support::service::typed_argument;
@@ -27,11 +34,6 @@ use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dotenv::Globals;
 use symfony_event_dispatcher::dependency_injection::declare_subscriber;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
-use symfony_framework_bundle::moved_classes::{register_aliases, trigger_class_deprecation};
-use symfony_framework_bundle::test::TestContainer;
 use symfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
 use symfony_http_kernel::kernel::Kernel;
 use symfony_routing::bundle::RouterBundle;
@@ -152,7 +154,7 @@ fn testMovedClassesSatisfyLegacyTypes() {
 
 #[test]
 fn testLoadingTheLegacyNameFirstTriggersADeprecation() {
-    let mut classes = symfony_framework_bundle::run_time_classes();
+    let mut classes = php2rs_rustfony_framework_bundle::run_time_classes();
     register_aliases(&mut classes);
     for (legacy_class, class) in MOVED_CLASSES {
         let replacement = match legacy_class {
@@ -212,7 +214,7 @@ fn testTheMovedLoaderCanBeInjectedFromADumpedContainer() {
     let Some((mut classes, ..)) = parts() else {
         return;
     };
-    classes.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    classes.adopt_implementations(&php2rs_rustfony_framework_bundle::run_time_classes());
     classes.add_class(consumer(&classes));
     let classes = Arc::new(classes);
     let services = symfony_bundle_test::load(
@@ -361,7 +363,7 @@ fn testAnAppGetsTheMovedServicesAsInstancesOfTheirLegacyTypes() {
             .with_interfaces(&["Symfony\\Component\\HttpKernel\\KernelInterface"]),
     );
     // PHP loads these classes in a kernel with debug
-    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    let run_time_classes = php2rs_rustfony_framework_bundle::run_time_classes();
     for class in [
         "HttpKernel\\CacheClearer\\Psr6CacheClearer",
         "DependencyInjection\\ParameterBag\\ContainerBag",
@@ -403,7 +405,7 @@ fn testAnAppGetsTheMovedServicesAsInstancesOfTheirLegacyTypes() {
         classes.add_class(class);
     }
     let listener = "Symfony\\Component\\HttpKernel\\EventListener\\DisallowRobotsIndexingListener";
-    if let Some(class) = symfony_framework_bundle::run_time_classes().class(listener) {
+    if let Some(class) = php2rs_rustfony_framework_bundle::run_time_classes().class(listener) {
         classes.add_class((*class).clone());
         declare_subscriber(
             &mut classes,

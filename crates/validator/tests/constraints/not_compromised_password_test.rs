@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/NotCompromisedPasswordTest.php
 
-use php_value::Value;
-use symfony_validator::constraints::not_compromised_password::NotCompromisedPassword;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::not_compromised_password::NotCompromisedPassword;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

@@ -2,7 +2,7 @@
 
 Port of [symfony/slack-notifier](https://github.com/symfony/slack-notifier)
 (pin in `parity/packages.tsv`): the [Slack](https://slack.com) chat
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 slack://TOKEN@default?channel=CHANNEL

@@ -1,10 +1,17 @@
 [package]
-name = "symfony-http-client"
-version = "0.1.0"
+name = "php2rs-rustfony-http-client"
+# This crate's own version, then the version of symfony/http-client it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/http-client component"
+description = "Unofficial Rust port of the symfony/http-client component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "http-client"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -54,11 +61,7 @@ idna = "1.1.0"
 # NativeHttpClient's https://: TLS with PHP's `ssl` context options
 # (compatibility-tools' module `http_stream`; PLAN.md stack row "Wire and
 # TLS for HttpClient").
-php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
-# HarFile's startedDateTime, in UTC.
-php-date = { workspace = true }
-php-pcre = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "http-stream", "regex", "value"] }
 # CachingHttpClient's cache items.
 psr-cache = { workspace = true }
 psr-http-message = { workspace = true }
@@ -71,48 +74,48 @@ sha2 = "0.11.2"
 # Decoding gzip answers (PLAN.md stack row "gzip and deflate for HttpClient").
 flate2 = "1.1.11"
 # CachingHttpClient's TagAwareCacheInterface.
-symfony-cache-contracts = { path = "../cache-contracts" }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts" }
 # CachingHttpClient's deprecation of a null $maxTtl.
 symfony-deprecation-contracts = { workspace = true }
 # HarFile's startedDateTime.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
-symfony-http-client-contracts = { path = "../http-client-contracts" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
+symfony-http-client-contracts = { package = "php2rs-rustfony-http-client-contracts", version = "0.1.0", path = "../http-client-contracts" }
 # IpUtils for NoPrivateNetworkHttpClient, as upstream requires symfony/http-foundation.
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-mime = { path = "../mime" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # ThrottlingHttpClient's LimiterInterface.
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
 # TraceableHttpClient's stopwatch events.
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # HarFile's names of its temporary files (xxh128).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
-symfony-cache = { path = "../cache", features = ["dependency-injection"], optional = true }
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["dependency-injection"], optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 
 [dev-dependencies]
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
 # HttpClientTraitTest's fingerprints (hash() with md5 and sha1).
 md-5 = "0.11.0"
 sha1 = "0.11.0"
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 # HttpClientBundleTest.
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # CachingHttpClientTest's TagAwareAdapter over an ArrayAdapter.
-symfony-cache = { path = "../cache" }
-symfony-http-client = { path = ".", features = ["cache", "dependency-injection", "data-collector", "http-kernel"] }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-dotenv = { path = "../dotenv" }
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = ".", features = ["cache", "dependency-injection", "data-collector", "http-kernel"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", path = "../http-kernel" }
 rstest = "0.26.1"
 # The TLS servers of the tests (test_socket_server, tls_trust_test) and
 # the certificates of tls_trust_test.
 rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
-symfony-http-client-contracts = { path = "../http-client-contracts", features = ["test-server"] }
+symfony-http-client-contracts = { package = "php2rs-rustfony-http-client-contracts", path = "../http-client-contracts", features = ["test-server"] }
 
 [lints]
 workspace = true

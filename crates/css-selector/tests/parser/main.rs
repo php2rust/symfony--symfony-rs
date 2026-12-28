@@ -23,8 +23,8 @@ mod token_stream_test;
 mod whitespace_handler_test;
 
 use common::{V, show, token};
-use symfony_css_selector::parser::handler::HandlerInterface;
-use symfony_css_selector::parser::{
+use php2rs_rustfony_css_selector::parser::handler::HandlerInterface;
+use php2rs_rustfony_css_selector::parser::{
     ParserInterface, Reader, TokenStream, TokenizerEscaping, TokenizerPatterns,
 };
 

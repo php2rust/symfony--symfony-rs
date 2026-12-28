@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/routing Tests/Loader/ContainerLoaderTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::container_loader::Services;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::container::Container;
-use symfony_routing::loader::container_loader::Services;
 
 #[test]
 fn testSupports() {

@@ -9,7 +9,7 @@ pub mod bridge;
 mod register_doctrine_dbal_types_pass;
 pub mod services;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::{

@@ -1,6 +1,7 @@
 //! Upstream: symfony/ntfy-notifier Tests/NtfyTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ntfy_notifier::NtfyTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -9,7 +10,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{dummy, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_ntfy_notifier::NtfyTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> NtfyTransport {
     NtfyTransport::new("test", true, Some(client.unwrap_or_else(mock_client)), None).unwrap()
@@ -82,7 +82,7 @@ fn checking_client(expected_authorization: Option<&'static str>) -> SharedHttpCl
         // `assertJsonStringEqualsJsonString()`.
         let sent = json_body(options);
         assert!(
-            php_value::compare::loose_equals(&expected_body, &sent),
+            php2rs_compatibility_tools::value::compare::loose_equals(&expected_body, &sent),
             "{expected_body:?} != {sent:?}"
         );
         if let Some(expected_authorization) = expected_authorization {

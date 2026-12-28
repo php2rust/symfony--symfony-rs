@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown};
 use symfony_key_management::exception::{
     Result, invalid_argument, key_not_found, runtime_from, text,
 };

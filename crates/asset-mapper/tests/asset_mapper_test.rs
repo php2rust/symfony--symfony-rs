@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_asset_mapper::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::{
     AssetMapper, AssetMapperInterface, AssetMapperRepository, CompiledAssetMapperConfig,
     CompiledAssetMapperConfigReader, MappedAsset, MappedAssetArgs,
 };
@@ -24,7 +24,7 @@ impl CompiledAssetMapperConfig for StubConfigReader {
         true
     }
 
-    fn load_config(&self, _filename: &[u8]) -> symfony_asset_mapper::Result<Value> {
+    fn load_config(&self, _filename: &[u8]) -> php2rs_rustfony_asset_mapper::Result<Value> {
         let mut manifest = PhpArray::new();
         manifest.insert(
             "file4.js",
@@ -37,11 +37,11 @@ impl CompiledAssetMapperConfig for StubConfigReader {
         &self,
         _filename: &[u8],
         _data: &Value,
-    ) -> symfony_asset_mapper::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<u8>> {
         Ok(Vec::new())
     }
 
-    fn remove_config(&self, _filename: &[u8]) -> symfony_asset_mapper::Result<()> {
+    fn remove_config(&self, _filename: &[u8]) -> php2rs_rustfony_asset_mapper::Result<()> {
         Ok(())
     }
 }

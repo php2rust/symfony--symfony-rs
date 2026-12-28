@@ -25,12 +25,12 @@
 use std::fmt;
 use std::ops::{Deref, DerefMut, RangeInclusive};
 
-use php_value::array::compare_keys;
-use php_value::clock::time;
-use php_value::dateparse::create_from_format_rfc2822;
-use php_value::datetime::{DateTimeImmutable, TimeZone, gmdate};
-use php_value::string::trim;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::compare_keys;
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::dateparse::create_from_format_rfc2822;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone, gmdate};
+use php2rs_compatibility_tools::value::string::trim;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::cookie::{Cookie, Options};
 use crate::exception::{Class, Error, Result};
@@ -256,7 +256,7 @@ fn parse_http_date(value: &[u8]) -> Option<DateTimeImmutable> {
 /// A date with a zone abbreviation that php-value does not know: php-date
 /// has PHP's table. The date keeps its offset, not its zone's name.
 fn with_zone_abbreviation(text: &str) -> Option<DateTimeImmutable> {
-    let date = php_date::DateTimeImmutable::new(text, None).ok()?;
+    let date = php2rs_compatibility_tools::date::DateTimeImmutable::new(text, None).ok()?;
     Some(DateTimeImmutable::from_timestamp(
         date.get_timestamp(),
         0,

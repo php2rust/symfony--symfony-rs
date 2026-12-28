@@ -14,11 +14,11 @@ pub mod configuration;
 pub mod fs;
 pub mod loaders;
 
-use php_value::Value;
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php2rust_test_support::Thrown;
-use symfony_config::{Class, Error};
+use php2rs_compatibility_tools::test_support::Thrown;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_rustfony_config::{Class, Error};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -28,13 +28,20 @@ pub const FIXTURES: &str = "Symfony\\Component\\Config\\Tests\\Fixtures";
 /// error is an instance of `class` and its message contains `message`.
 #[track_caller]
 pub fn expect_exception<T: std::fmt::Debug>(result: Result<T, Error>, class: Class, message: &str) {
-    php2rust_test_support::expect_exception(thrown(result, &class), class.name(), message);
+    php2rs_compatibility_tools::test_support::expect_exception(
+        thrown(result, &class),
+        class.name(),
+        message,
+    );
 }
 
 /// `expectException($class)` alone.
 #[track_caller]
 pub fn expect_class<T: std::fmt::Debug>(result: Result<T, Error>, class: Class) {
-    php2rust_test_support::expect_exception_class(thrown(result, &class), class.name());
+    php2rs_compatibility_tools::test_support::expect_exception_class(
+        thrown(result, &class),
+        class.name(),
+    );
 }
 
 /// The error as a `Thrown`, an instance of `class` when it `is_a()` one.

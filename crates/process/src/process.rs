@@ -32,7 +32,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::env;
@@ -319,9 +318,10 @@ fn microtime() -> f64 {
 
 /// `getcwd()`.
 fn getcwd() -> Option<String> {
-    std::env::current_dir()
-        .ok()
-        .map(|p| String::from_utf8_lossy(&php_value::path::from_path(&p)).into_owned())
+    std::env::current_dir().ok().map(|p| {
+        String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&p))
+            .into_owned()
+    })
 }
 
 /// `'\\' === \DIRECTORY_SEPARATOR`.
@@ -956,7 +956,7 @@ impl Process {
             let line = substitute_windows_arguments(&line, &mut env, &random_uid());
             let mut arguments = format!("/V:ON /E:ON /D /C ({})", line.replace('\n', " "));
             for (offset, filename) in pipes.files() {
-                let filename = php_value::path::from_path(filename);
+                let filename = php2rs_compatibility_tools::value::path::from_path(filename);
                 arguments.push(' ');
                 arguments.push_str(&offset.to_string());
                 arguments.push_str(">\"");
@@ -1005,7 +1005,9 @@ impl Process {
         }
 
         let cwd = state.cwd.clone().unwrap_or_default();
-        if !php_value::path::to_path(cwd.as_bytes()).is_some_and(|p| p.is_dir()) {
+        if !php2rs_compatibility_tools::value::path::to_path(cwd.as_bytes())
+            .is_some_and(|p| p.is_dir())
+        {
             state.status = Status::Ready;
             return Err(Error::runtime(format!(
                 "The provided cwd \"{cwd}\" does not exist."
@@ -1059,7 +1061,10 @@ impl Process {
                     },
                 };
                 command
-                    .current_dir(php_value::path::to_path(cwd.as_bytes()).unwrap_or_default())
+                    .current_dir(
+                        php2rs_compatibility_tools::value::path::to_path(cwd.as_bytes())
+                            .unwrap_or_default(),
+                    )
                     .env_clear()
                     .envs(env_pairs.iter().map(|(k, v)| (k.as_str(), v.as_str())))
                     .stdin(descriptors.stdin)

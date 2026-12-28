@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/TestStatePassTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::TestStatePass;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::ErrorKind;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_framework_bundle::dependency_injection::compiler::TestStatePass;
 
 use super::{none, reference, register};
 

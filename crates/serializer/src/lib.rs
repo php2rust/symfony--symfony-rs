@@ -6,7 +6,7 @@
 //! interfaces; here each such object is a [`SerializerComponent`] that
 //! answers which interfaces it implements ([`SerializerComponent::as_normalizer`],
 //! ...), so the [`Serializer`] tests them as PHP's `instanceof` does.
-//! Data are PHP values ([`php_value::Value`]) and contexts PHP arrays
+//! Data are PHP values ([`php2rs_compatibility_tools::value::Value`]) and contexts PHP arrays
 //! ([`Context`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -48,7 +48,7 @@ use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
 pub use exception::{Error, Result};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 pub use serializer::Serializer;
 
 use crate::encoder::{DecoderInterface, EncoderInterface};
@@ -226,7 +226,7 @@ pub trait SerializerAwareInterface: Send + Sync {
 #[derive(Debug, Clone, Copy)]
 pub enum ClassOrObject<'a> {
     Class(&'a str),
-    Object(&'a php_value::Object),
+    Object(&'a php2rs_compatibility_tools::value::Object),
 }
 
 impl ClassOrObject<'_> {

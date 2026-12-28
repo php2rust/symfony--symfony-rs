@@ -1,12 +1,12 @@
 //! Upstream: symfony/discord-notifier Tests/DiscordOptionsTest.php
 
-use php_value::datetime::DateTimeImmutable;
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_discord_notifier::DiscordOptions;
-use symfony_discord_notifier::embeds::{
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_discord_notifier::DiscordOptions;
+use php2rs_rustfony_discord_notifier::embeds::{
     DiscordAuthorEmbedObject, DiscordEmbed, DiscordFooterEmbedObject, DiscordMediaEmbedObject,
 };
+use rstest::rstest;
 use symfony_notifier::message::MessageOptionsInterface;
 
 fn strings(entries: &[(&str, &str)]) -> PhpArray {
@@ -14,7 +14,7 @@ fn strings(entries: &[(&str, &str)]) -> PhpArray {
 }
 
 fn date() -> DateTimeImmutable {
-    php_value::date_create::date_create(b"2020-10-12 9:14:15+0000", None)
+    php2rs_compatibility_tools::value::date_create::date_create(b"2020-10-12 9:14:15+0000", None)
         .unwrap()
         .unwrap()
 }

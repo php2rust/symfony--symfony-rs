@@ -10,9 +10,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Once, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::serialize::Classes;
-use php_value::{Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_security_bundle::Security;
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes2};
 use symfony_dependency_injection::{Error as DiError, ErrorKind};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -22,8 +26,6 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program::Program;
-use symfony_security_bundle::Security;
-use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_core::exception::{Class as SecurityClass, Error as SecurityError};
 use symfony_security_core::user::in_memory_user::{IN_MEMORY_USER, InMemoryUser};
 use symfony_security_core::user::user_interface::{
@@ -600,7 +602,7 @@ fn security_argument(class: &str, arguments: &PhpArray) -> Result<Arc<Security>,
 }
 
 /// The methods of `ArrayUserProvider` that the test calls.
-const ARRAY_USER_PROVIDER_METHODS: &[symfony_security_bundle::services::object::Method<
+const ARRAY_USER_PROVIDER_METHODS: &[php2rs_rustfony_security_bundle::services::object::Method<
     dyn UserProviderInterface,
 >] = &[
     ("addUser", ArrayUserProvider::add_user),

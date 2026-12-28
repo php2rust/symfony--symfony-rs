@@ -1,10 +1,17 @@
 [package]
-name = "symfony-password-hasher"
-version = "0.1.0"
+name = "php2rs-rustfony-password-hasher"
+# This crate's own version, then the version of symfony/password-hasher it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/password-hasher component"
+description = "Unofficial Rust port of the symfony/password-hasher component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "password-hasher"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -23,7 +30,7 @@ bcrypt = { version = "0.19.3", default-features = false, features = ["std"] }
 getrandom = "0.4.3"
 hmac = "0.13.0"
 md-5 = { version = "0.11.0", default-features = false }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 sha-crypt = { version = "0.6.0", default-features = false }
 sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
@@ -33,10 +40,10 @@ symfony-deprecation-contracts = { workspace = true }
 
 [dev-dependencies]
 # The command tests.
-symfony-password-hasher = { path = ".", features = ["console"] }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", path = ".", features = ["console"] }
 symfony-console = { workspace = true }
 rstest = "0.26.1"
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 
 [lints]

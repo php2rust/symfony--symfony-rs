@@ -4,18 +4,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::name_converter::MetadataAwareNameConverter;
-use symfony_serializer::normalizer::abstract_normalizer::SKIP_INVALID_ATTRIBUTES;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::name_converter::MetadataAwareNameConverter;
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::SKIP_INVALID_ATTRIBUTES;
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, COLLECT_DENORMALIZATION_ERRORS, DenormalizerInterface,
     ObjectNormalizer, ObjectNormalizerArgs,
 };
-use symfony_serializer::{Result, Serializer};
+use php2rs_rustfony_serializer::{Result, Serializer};
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared;
 use crate::normalizer::support::{expect_error, serializer};
@@ -178,11 +178,14 @@ fn testInvalidVariadicArgumentIsDropped() {
     )
     .unwrap();
     let cases: PhpArray = PhpArray::list(
-        symfony_serializer::php::enum_cases(&declared::fixture("StringBackedEnumDummy"))
+        php2rs_rustfony_serializer::php::enum_cases(&declared::fixture("StringBackedEnumDummy"))
             .unwrap()
             .into_iter()
             .filter(|case| {
-                let name = php_value::reflection::engine::read_property(case, "name").unwrap();
+                let name = php2rs_compatibility_tools::value::reflection::engine::read_property(
+                    case, "name",
+                )
+                .unwrap();
                 name == Value::from("GET") || name == Value::from("OPTIONS")
             })
             .map(Value::Object),
@@ -266,7 +269,7 @@ fn testRemainingErrorsAreStillCollected() {
         .unwrap()
         .not_normalizable_errors
         .iter()
-        .map(symfony_serializer::Error::get_message)
+        .map(php2rs_rustfony_serializer::Error::get_message)
         .collect();
     assert_eq!(
         vec!["Failed to create object because the class misses the \"page\" property."],

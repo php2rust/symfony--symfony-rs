@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_pcre::{Pcre, preg_quote};
-use php_value::Value;
+use php2rs_compatibility_tools::regex::{Pcre, preg_quote};
+use php2rs_compatibility_tools::value::Value;
 
 /// `interface RoleHierarchyInterface`.
 pub trait RoleHierarchyInterface: Send + Sync {

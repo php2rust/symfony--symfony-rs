@@ -1,7 +1,7 @@
 //! Port of Symfony\Component\Security\Core\Authorization\Voter\ClosureVoter.php:
 //! this voter allows using a closure as the attribute being voted on.
 //!
-//! A closure attribute is a `\Closure` object ([`php_value::object::Closure`]).
+//! A closure attribute is a `\Closure` object ([`php2rs_compatibility_tools::value::object::Closure`]).
 //! PHP names a closure in the vote's reasons by reflection
 //! (`(new \ReflectionFunction($attribute))->name`, such as
 //! `{closure:App\Controller::admin():23}`). A Rust closure has no such
@@ -14,8 +14,8 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
-use php_value::object::Closure;
-use php_value::{PhpObject, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpObject, Value};
 
 use super::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,

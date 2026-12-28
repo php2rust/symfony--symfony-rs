@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/json-streamer Read/LazyInstantiator.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Object, Thrown};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Object, Thrown};
 
 use crate::exception::Previous;
 use crate::{Error, Result};
@@ -18,7 +18,7 @@ fn internal_instance(class_name: &str) -> std::result::Result<Object, Thrown> {
     let name = class_name.trim_start_matches('\\');
     if name.eq_ignore_ascii_case("DateTimeImmutable") {
         return DateTimeImmutable::create_from_format("U", "0", None)
-            .map(php_value::value::new_object)
+            .map(php2rs_compatibility_tools::value::value::new_object)
             .map_err(|_| Thrown::new("Error", "Invalid date", 0));
     }
     symfony_php_classes::new_instance_without_constructor(class_name)

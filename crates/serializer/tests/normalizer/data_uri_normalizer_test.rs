@@ -7,18 +7,22 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::normalizer::{
+    ArrayDenormalizer, COLLECT_DENORMALIZATION_ERRORS, DataUriNormalizer, DenormalizerInterface,
+    NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
+};
+use php2rs_rustfony_serializer::{
+    Component, Error, Serializer, SerializerComponent, SerializerInterface,
+};
 use symfony_finder::spl_file::{self, FileInfoObject, FileObject};
 use symfony_http_foundation::file::File;
 use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::normalizer::{
-    ArrayDenormalizer, COLLECT_DENORMALIZATION_ERRORS, DataUriNormalizer, DenormalizerInterface,
-    NormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
-};
-use symfony_serializer::{Component, Error, Serializer, SerializerComponent, SerializerInterface};
 
 use crate::declared;
 
@@ -48,12 +52,12 @@ fn fixture_file(name: &str) -> Option<Vec<u8>> {
         eprintln!("skipped: {} is not fetched", path.display());
         return None;
     }
-    Some(php_value::path::from_path(&path))
+    Some(php2rs_compatibility_tools::value::path::from_path(&path))
 }
 
 /// `__FILE__` of the upstream test.
 fn this_file() -> Vec<u8> {
-    php_value::path::from_path(
+    php2rs_compatibility_tools::value::path::from_path(
         &declared::upstream_tests().join("Normalizer/DataUriNormalizerTest.php"),
     )
 }

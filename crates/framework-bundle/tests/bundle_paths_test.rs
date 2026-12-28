@@ -11,14 +11,14 @@
 
 use std::path::Path;
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::assets_install_command::AssetsInstallCommand;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::WebTestCase;
 use serde_json::Value as Json;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_filesystem::{Filesystem, php};
-use symfony_framework_bundle::command::assets_install_command::AssetsInstallCommand;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::WebTestCase;
 use symfony_serializer::Context;
 use symfony_serializer::component_object::ComponentObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;

@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::application::Application;
 use symfony_console::exception::ConsoleError;
 use symfony_console::input::SuggestedValues;

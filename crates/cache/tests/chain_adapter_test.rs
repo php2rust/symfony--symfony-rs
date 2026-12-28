@@ -14,15 +14,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use php_value::clock::sleep;
-use php_value::{Key, PhpArray, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache::exception::Kind;
-use symfony_cache::{
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::exception::Kind;
+use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, CallbackWrapper, ChainAdapter, Exception,
     FilesystemAdapter, FilesystemTagAwareAdapter, ProxyAdapter, PruneableInterface,
     ResettableInterface as _, TagAwareAdapter,
 };
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::{
     CacheInterface, Callback, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
     METADATA_TAGS,
@@ -422,7 +422,8 @@ impl CacheItemPoolInterface for SaveMock {
             clippy::cast_precision_loss,
             reason = "PHP subtracts an int from a float"
         )]
-        let ttl = item.expiry().unwrap_or(0.0) - php_value::clock::time() as f64;
+        let ttl =
+            item.expiry().unwrap_or(0.0) - php2rs_compatibility_tools::value::clock::time() as f64;
         assert!(
             ttl > 10.0,
             "Item should be saved with the given ttl, not the default for the adapter."
@@ -669,7 +670,11 @@ fn get_foo(
 #[test]
 fn testGetReturnsHitOfFirstAdapterWithItsMetadata() {
     let _clock = time_sensitive();
-    let first = external_with("cached", php_value::clock::time() + 1000, &["bar"]);
+    let first = external_with(
+        "cached",
+        php2rs_compatibility_tools::value::clock::time() + 1000,
+        &["bar"],
+    );
     let cache = ChainAdapter::new(vec![first, Arc::new(ArrayAdapter::new())], 0).unwrap();
     let expected = cache.get_item(b"foo").unwrap().get_metadata();
 
@@ -689,7 +694,11 @@ fn testGetReturnsHitOfFirstAdapterWithItsMetadata() {
 #[test]
 fn testGetRecomputesExpiredHitOfFirstAdapter() {
     let _clock = time_sensitive();
-    let first = external_with("stale", php_value::clock::time() - 1000, &[]);
+    let first = external_with(
+        "stale",
+        php2rs_compatibility_tools::value::clock::time() - 1000,
+        &[],
+    );
     let cache = ChainAdapter::new(vec![first, Arc::new(ArrayAdapter::new())], 0).unwrap();
 
     let mut metadata = PhpArray::new();
@@ -706,7 +715,11 @@ fn testGetRecomputesExpiredHitOfFirstAdapter() {
 #[test]
 fn testGetElectsHitForEarlyExpirationWithSingleAdapter() {
     let _clock = time_sensitive();
-    let first = external_with("stale", php_value::clock::time() + 1000, &[]);
+    let first = external_with(
+        "stale",
+        php2rs_compatibility_tools::value::clock::time() + 1000,
+        &[],
+    );
     let cache = ChainAdapter::new(vec![first], 0).unwrap();
 
     let mut metadata = PhpArray::new();

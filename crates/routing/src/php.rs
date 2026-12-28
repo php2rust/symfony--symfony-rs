@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error};
 
@@ -59,7 +59,7 @@ pub(crate) fn key_bytes(key: &Key) -> Vec<u8> {
 }
 
 /// `trim($s)` with the default characters.
-pub(crate) use php_value::string::trim;
+pub(crate) use php2rs_compatibility_tools::value::string::trim;
 
 /// `trim($s, $c)` / `ltrim($s, $c)` for one character.
 pub(crate) fn trim_char(s: &[u8], c: u8, right: bool) -> &[u8] {
@@ -131,7 +131,7 @@ pub(crate) fn int_argument(
         Value::Bool(b) => Ok(i64::from(*b)),
         Value::Int(i) => Ok(*i),
         Value::Float(f) if f.is_finite() && (-LIMIT..LIMIT).contains(f) => Ok(f.trunc() as i64),
-        Value::String(s) => php_value::numeric::int_argument(s.as_bytes())
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::int_argument(s.as_bytes())
             .ok_or_else(|| typed_argument_error(value, function, position, name, "int")),
         _ => Err(typed_argument_error(value, function, position, name, "int")),
     }

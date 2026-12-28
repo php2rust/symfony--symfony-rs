@@ -7,11 +7,11 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_web_link::bundle::{WebLinkBundle, services};
 use symfony_bundle_test::{Passes, container, container_from, registry};
 use symfony_dependency_injection::loader::lock;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_web_link::bundle::{WebLinkBundle, services};
 
 fn create_container(config: Option<PhpArray>) -> ContainerBuilder {
     let builder = container(

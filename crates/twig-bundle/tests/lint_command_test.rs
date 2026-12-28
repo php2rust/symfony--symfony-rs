@@ -9,7 +9,8 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_twig_bundle::command::LintCommand;
 use serde_json::Value as Json;
 use symfony_console::command::command::Command;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -24,7 +25,6 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::KernelInterface;
 use symfony_twig_bridge::service::{EnvironmentObject, FilesystemLoaderObject};
-use symfony_twig_bundle::command::LintCommand;
 
 fn data() -> Json {
     let text = std::fs::read_to_string(concat!(

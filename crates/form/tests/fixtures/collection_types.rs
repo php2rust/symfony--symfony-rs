@@ -9,16 +9,18 @@
 use std::any::Any;
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{collection_type, text_type, textarea_type};
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_event::listener;
-use symfony_form::form_events;
-use symfony_form::form_interface::Child;
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{collection_type, text_type, textarea_type};
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_event::listener;
+use php2rs_rustfony_form::form_events;
+use php2rs_rustfony_form::form_interface::Child;
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::OptionsResolver;
 use symfony_php_classes::{Body, UserClass};
 
@@ -34,7 +36,7 @@ macro_rules! fixture_class {
 
 /// An options resolver error, as a form error.
 fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,

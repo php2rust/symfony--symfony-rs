@@ -7,7 +7,7 @@ pub mod generate_uuid_command;
 pub mod inspect_ulid_command;
 pub mod inspect_uuid_command;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::ConsoleError;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::OutputInterface;
@@ -48,7 +48,7 @@ fn string_of(value: &Value) -> Option<String> {
 }
 
 /// `str_replace('DateTimeImmutable::__construct(): ', '', $e->getMessage())`.
-fn date_message(e: &php_date::DateError) -> String {
+fn date_message(e: &php2rs_compatibility_tools::date::DateError) -> String {
     e.message()
         .replace("DateTimeImmutable::__construct(): ", "")
 }

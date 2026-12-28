@@ -7,9 +7,9 @@
 use std::any::Any;
 use std::sync::{Arc, LazyLock};
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{Key, Object, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value, php_array};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{checkbox_type, email_type, password_type, text_type};
 use symfony_form::flow::data_storage::{DataStorageObject, InMemoryDataStorage};
@@ -94,7 +94,9 @@ impl PhpObject for Register {
                 store.set_bytes(name.as_bytes(), value.clone());
             }
         }
-        Ok(php_value::value::new_object(Self { store }))
+        Ok(php2rs_compatibility_tools::value::value::new_object(Self {
+            store,
+        }))
     }
 
     fn class(&self) -> &str {
@@ -115,7 +117,7 @@ impl PhpObject for Register {
 }
 
 fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,

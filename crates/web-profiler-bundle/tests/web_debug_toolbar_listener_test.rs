@@ -12,8 +12,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::stream::{stream_get_contents, temp_stream};
-use php_value::{Handle, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::stream::{stream_get_contents, temp_stream};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Thrown, Value, php_array};
 use rstest::rstest;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, EventSubscriber,

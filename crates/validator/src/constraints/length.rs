@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Length.php Constraints/LengthValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_string::{intl, mb};
 
 use crate::constraint::{Constraint, ConstraintBase};

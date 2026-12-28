@@ -1,10 +1,17 @@
 [package]
-name = "symfony-doctrine-orm-key-management"
-version = "0.1.0"
+name = "php2rs-rustfony-doctrine-orm-key-management"
+# This crate's own version, then the version of symfony/doctrine-orm-key-management it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/doctrine-orm-key-management: encrypted columns and blind indexes for Doctrine ORM entities"
+description = "Unofficial Rust port of symfony/doctrine-orm-key-management : encrypted columns and blind indexes for Doctrine ORM entities. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,23 +21,22 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-value = { workspace = true }
-php2rs-compatibility-tools = { workspace = true, features = ["hash"] }
+php2rs-compatibility-tools = { workspace = true, features = ["hash", "value"] }
 php2rust-doctrine-dbal = { workspace = true }
 php2rust-doctrine-event-manager = { workspace = true }
 php2rust-doctrine-orm = { workspace = true }
 php2rust-doctrine-persistence = { workspace = true }
 psr-cache = { workspace = true }
-symfony-cache = { path = "../cache", features = ["dependency-injection"] }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-doctrine-bridge = { path = "../doctrine-bridge" }
-symfony-doctrine-dbal-key-management = { path = "../doctrine-dbal-key-management" }
-symfony-key-management = { path = "../key-management", features = ["dependency-injection"] }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", features = ["dependency-injection"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
+symfony-doctrine-bridge = { package = "php2rs-rustfony-doctrine-bridge", version = "0.1.0", path = "../doctrine-bridge" }
+symfony-doctrine-dbal-key-management = { package = "php2rs-rustfony-doctrine-dbal-key-management", version = "0.1.0", path = "../doctrine-dbal-key-management" }
+symfony-key-management = { package = "php2rs-rustfony-key-management", version = "0.1.0", path = "../key-management", features = ["dependency-injection"] }
 
 [dev-dependencies]
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }
 rstest = "0.26.1"
-symfony-key-management = { path = "../key-management", features = ["test"] }
+symfony-key-management = { package = "php2rs-rustfony-key-management", path = "../key-management", features = ["test"] }
 
 [lints]
 workspace = true

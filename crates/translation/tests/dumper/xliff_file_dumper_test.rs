@@ -3,9 +3,11 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/XliffFileDumperTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_translation::dumper::XliffFileDumper;
-use symfony_translation::{INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_translation::dumper::XliffFileDumper;
+use php2rs_rustfony_translation::{
+    INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader,
+};
 
 use super::{assert_equals_fixture, catalogue_with, format};
 use crate::common::messages;

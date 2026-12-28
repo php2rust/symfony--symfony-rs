@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/security-http Tests/OAuth2/ClientAuthentication/PrivateKeyJwtTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_security_http::access_token::oidc::jose::{Es256, Jwk};
-use symfony_security_http::oauth2::client_authentication::abstract_client_assertion::ASSERTION_TYPE;
-use symfony_security_http::oauth2::client_authentication::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{Es256, Jwk};
+use php2rs_rustfony_security_http::oauth2::client_authentication::abstract_client_assertion::ASSERTION_TYPE;
+use php2rs_rustfony_security_http::oauth2::client_authentication::{
     ClientAuthenticationInterface, PrivateKeyJwt,
 };
+use rstest::rstest;
 
 use crate::oidc_support::{
     array_at, at, decode_header, decode_payload, ec_jwk, foreign_ec_jwk, issuer_discovery, merge,
@@ -139,7 +139,8 @@ fn testDatesTheAssertionWithTheClockAndExpiresItAfterTheGivenLifetime() {
 
 #[rstest]
 fn testDatesTheAssertionWithTheCurrentTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(timestamp("2026-09-08 10:00:00 UTC"));
+    let _clock =
+        php2rs_compatibility_tools::value::clock::mock(timestamp("2026-09-08 10:00:00 UTC"));
 
     assert_dated(&create_assertion(
         &PrivateKeyJwt::new(ec_jwk(), "ES256", 30, None, None).unwrap(),

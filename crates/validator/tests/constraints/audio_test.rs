@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/AudioTest.php
 
-use php_value::Value;
-use php_value::numeric::Number;
-use symfony_validator::constraints::audio::Audio;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::Number;
+use php2rs_rustfony_validator::constraints::audio::Audio;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

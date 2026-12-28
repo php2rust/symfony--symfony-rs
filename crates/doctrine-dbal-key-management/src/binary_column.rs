@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/doctrine-dbal-key-management BinaryColumn.php
 
-use php_value::stream::stream_get_contents;
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::stream_get_contents;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 /// `self::bytes($value)`: a driver can give a binary column as a stream.
 ///

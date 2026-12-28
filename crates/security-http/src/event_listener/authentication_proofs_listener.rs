@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::{
@@ -67,7 +67,7 @@ impl AuthenticationProofsListener {
         // a remember-me login is interactive, but presenting a cookie proves
         // nothing about the credentials, and the entry would outlive the
         // token when it is carried over to the next one
-        let is_remember_me = (&*token as &dyn php_value::PhpObject)
+        let is_remember_me = (&*token as &dyn php2rs_compatibility_tools::value::PhpObject)
             .downcast_ref::<RememberMeToken>()
             .is_some();
         if event.get_authenticator().is_interactive() && !is_remember_me {
@@ -77,7 +77,9 @@ impl AuthenticationProofsListener {
             let now = Value::Int(
                 self.clock
                     .as_ref()
-                    .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp()),
+                    .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                        clock.now().get_timestamp()
+                    }),
             );
 
             // a stated method is a new proof even on a token that already

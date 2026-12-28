@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/Autowire.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_expression_language::Expression;
 
 use super::{arg, non_null_arg, object, string_arg};

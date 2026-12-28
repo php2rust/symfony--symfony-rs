@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use crate::exception::Result;
 use crate::metadata::{ClassMetadata, ClassMetadataFactoryInterface};

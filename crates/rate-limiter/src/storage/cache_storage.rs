@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 
 use crate::exception::Error;

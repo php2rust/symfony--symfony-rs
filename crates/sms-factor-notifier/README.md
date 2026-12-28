@@ -2,7 +2,7 @@
 
 Port of [symfony/sms-factor-notifier](https://github.com/symfony/sms-factor-notifier)
 (pin in `parity/packages.tsv`): the [SMSFactor](https://www.smsfactor.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 sms-factor://TOKEN@default?sender=SENDER&push_type=PUSH_TYPE

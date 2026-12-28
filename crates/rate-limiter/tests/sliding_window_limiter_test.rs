@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::clock::{sleep, usleep};
-use php_value::date_interval::DateInterval;
-use symfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{LimiterInterface, RateLimit, php};
+use php2rs_compatibility_tools::value::clock::{sleep, usleep};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_rate_limiter::policy::sliding_window_limiter::SlidingWindowLimiter;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::{LimiterInterface, RateLimit, php};
 
 use crate::support::{
     assert_delta, assert_error, interval, shared, storage, time_sensitive, with_clock_mock,

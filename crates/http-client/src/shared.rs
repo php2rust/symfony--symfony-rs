@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
@@ -81,12 +81,12 @@ pub struct ResponseValue(pub Response);
 
 impl ResponseValue {
     /// `response` as a PHP object.
-    pub fn object(response: Response) -> php_value::Object {
+    pub fn object(response: Response) -> php2rs_compatibility_tools::value::Object {
         Arc::new(Self(response))
     }
 
     /// The response a PHP object holds, if it is one of these.
-    pub fn of(object: &php_value::Object) -> Option<Response> {
+    pub fn of(object: &php2rs_compatibility_tools::value::Object) -> Option<Response> {
         object
             .downcast_ref::<Self>()
             .map(|value| Arc::clone(&value.0))

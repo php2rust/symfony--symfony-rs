@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireLocatorTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::ServiceLocatorArgument;
-use symfony_dependency_injection::attribute::autowire_locator::with_services;
-use symfony_dependency_injection::attribute::property;
-use symfony_dependency_injection::{InvalidBehavior, Reference};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::ServiceLocatorArgument;
+use php2rs_rustfony_dependency_injection::attribute::autowire_locator::with_services;
+use php2rs_rustfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::{InvalidBehavior, Reference};
 
 fn typed(id: &str, behavior: InvalidBehavior, name: Option<&str>) -> Value {
     Value::from(Reference::typed(

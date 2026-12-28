@@ -6,15 +6,15 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/TimezoneTypeTest.php
 
-use php_date::DateTimeZone;
-use php_intl::IntlTimeZone;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::intl::IntlTimeZone;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::choice_list::values::choice_list_of;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::timezone_type;
+use php2rs_rustfony_form::intl_time_zone::intl_time_zone_value;
 use symfony_deprecation_contracts::collect;
-use symfony_form::FormRef;
-use symfony_form::choice_list::values::choice_list_of;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::timezone_type;
-use symfony_form::intl_time_zone::intl_time_zone_value;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use super::intl_type_test_case::{assert_contains_choice, choices};
@@ -172,7 +172,7 @@ fn testIntlTimeZoneInput() -> Result<(), Error> {
 #[test]
 fn testTimezonesAreSelectableWithIntl() -> Result<(), Error> {
     // IntlTestHelper::requireIntl($this)
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
 
     let choices = choices(&CASE, arr!["intl" => true])?;
 
@@ -201,7 +201,7 @@ fn create_intl(data: impl Into<Value>, intl: bool) -> Result<FormRef, Error> {
 
 #[test]
 fn testIntlTimezonesOfferTheCanonicalIdentifier() -> Result<(), Error> {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
     let values = choice_list_values(&create_intl(Value::Null, true)?)?;
     let offered = |zone: &str| values.contains(&Value::from(zone));
 
@@ -249,7 +249,7 @@ const ALIASED_IDENTIFIERS: [(&str, bool, &str, &str); 5] = [
 
 #[test]
 fn testAnAliasIsResolvedToTheOfferedIdentifier() -> Result<(), Error> {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
     for (name, intl, alias, offered) in ALIASED_IDENTIFIERS {
         let form = create_intl(Value::Null, intl)?;
         form.submit(Value::from(alias), true)?;
@@ -268,7 +268,7 @@ fn testAnAliasIsResolvedToTheOfferedIdentifier() -> Result<(), Error> {
 
 #[test]
 fn testUnknownIdentifierIsNotSubmittable() -> Result<(), Error> {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
     // provideIntlOption()
     for intl in [true, false] {
         let form = create_intl(Value::Null, intl)?;

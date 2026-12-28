@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Widget/Markdown/DarkTerminalThemeTest.php
 
+use php2rs_rustfony_tui::widget::markdown::{DarkTerminalTheme, TerminalTheme, TokenType};
 use rstest::rstest;
-use symfony_tui::widget::markdown::{DarkTerminalTheme, TerminalTheme, TokenType};
 
 #[rstest]
 #[case::no_color(b"plain text", b"plain text")]

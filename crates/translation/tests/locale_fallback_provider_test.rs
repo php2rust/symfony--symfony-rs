@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/translation Tests/LocaleFallbackProviderTest.php
 
-use symfony_translation::{Class, LocaleFallbackProvider};
+use php2rs_rustfony_translation::{Class, LocaleFallbackProvider};
 
 fn compute(provider: &LocaleFallbackProvider, locale: &str) -> Vec<String> {
     provider

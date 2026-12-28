@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_config::resource::FileExistenceResource;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::EnvFormat;
@@ -80,7 +80,7 @@ impl CompilerPassInterface for RemoveSecretsLoaderWithoutVaultPass {
             // The path depends on env vars, like the runtime environment by default: check the directory that holds every vault
             dir.truncate(i);
             dir.push(b'.');
-            dir = php_value::path::dirname(&dir);
+            dir = php2rs_compatibility_tools::value::path::dirname(&dir);
         }
 
         // A vault outside of the project can be a mount that exists only at runtime
@@ -99,7 +99,7 @@ impl CompilerPassInterface for RemoveSecretsLoaderWithoutVaultPass {
             return Ok(());
         }
 
-        if php_value::path::to_path(&dir).is_some_and(|dir| dir.is_dir()) {
+        if php2rs_compatibility_tools::value::path::to_path(&dir).is_some_and(|dir| dir.is_dir()) {
             return Ok(());
         }
 

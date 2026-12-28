@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `$schema[$keyword] ?? null`, `None` for `null`.
 pub fn non_null<'a>(schema: &'a PhpArray, keyword: &str) -> Option<&'a Value> {

@@ -20,7 +20,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_cache::{CacheItemInterface, Throwable};
 use psr_log::context as log_context;
 use symfony_cache_contracts::Callback;

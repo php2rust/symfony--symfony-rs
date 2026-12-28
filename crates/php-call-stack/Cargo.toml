@@ -1,10 +1,16 @@
 [package]
-name = "symfony-php-call-stack"
+name = "php2rs-call-stack"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "PHP's call stack for the Symfony ports: recursion as deep as the data, on stack from the heap"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "php-call-stack"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs).
 autotests = false
 

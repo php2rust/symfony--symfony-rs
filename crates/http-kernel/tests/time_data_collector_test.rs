@@ -7,14 +7,16 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_http_kernel::data_collector::time_data_collector::{
+    Event, StartTime, TimelineEvent,
+};
+use php2rs_rustfony_http_kernel::data_collector::{
+    DataCollectorInterface, LateDataCollectorInterface, TimeDataCollector,
+};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::time_data_collector::{Event, StartTime, TimelineEvent};
-use symfony_http_kernel::data_collector::{
-    DataCollectorInterface, LateDataCollectorInterface, TimeDataCollector,
-};
 use symfony_stopwatch::Stopwatch;
 
 /// The mocked `KernelInterface`: `getStartTime()` gives `123456.0`.

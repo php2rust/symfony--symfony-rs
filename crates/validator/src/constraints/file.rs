@@ -21,8 +21,8 @@
 
 use std::path::Path;
 
-use php_value::numeric::{Number, float_to_string};
-use php_value::{PhpArray, PhpObject, PhpString, Value, path};
+use php2rs_compatibility_tools::value::numeric::{Number, float_to_string};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, path};
 use symfony_http_foundation::uploaded_file::UploadedFile;
 use symfony_mime::{MimeTypeGuesser, MimeTypes};
 use symfony_stopwatch::php::round;
@@ -601,7 +601,7 @@ pub fn validate_file(
     if let Some(uploaded) = uploaded
         && !call(uploaded, "isValid")?.is_truthy()
     {
-        let error = php_value::ops::to_int(&call(uploaded, "getError")?);
+        let error = php2rs_compatibility_tools::value::ops::to_int(&call(uploaded, "getError")?);
         let (message, code) = match error {
             UPLOAD_ERR_INI_SIZE => {
                 let ini_limit_size = UploadedFile::get_max_filesize();

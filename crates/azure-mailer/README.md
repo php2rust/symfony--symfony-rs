@@ -2,7 +2,7 @@
 
 Port of [symfony/azure-mailer](https://github.com/symfony/azure-mailer)
 (pin in `parity/packages.tsv`): the Azure Communication Services email
-transport and webhook of `symfony-mailer`.
+transport and webhook of `php2rs-rustfony-mailer`.
 
 ```text
 azure+api://ACS_RESOURCE_NAME:KEY@default[?api_version=2023-03-31&disable_tracking=1]

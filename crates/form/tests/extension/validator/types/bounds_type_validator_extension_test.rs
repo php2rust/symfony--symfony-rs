@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/BoundsTypeValidatorExtensionTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::extension::core::types::{bounds_type, form_type, integer_type};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::extension::core::types::{bounds_type, form_type, integer_type};
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::callback::{Callback, CallbackTarget};
 use symfony_validator::validator::ConstraintObject;

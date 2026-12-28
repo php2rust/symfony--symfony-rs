@@ -5,12 +5,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_remote_event::consumer::Consumer;
+use php2rs_rustfony_remote_event::messenger::{
+    ConsumeRemoteEventHandler, ConsumeRemoteEventMessage,
+};
+use php2rs_rustfony_remote_event::{ConsumerInterface, Event, RemoteEvent, Result};
 use psr_container::ContainerInterface;
 use rstest::{fixture, rstest};
-use symfony_remote_event::consumer::Consumer;
-use symfony_remote_event::messenger::{ConsumeRemoteEventHandler, ConsumeRemoteEventMessage};
-use symfony_remote_event::{ConsumerInterface, Event, RemoteEvent, Result};
 
 #[derive(Default)]
 struct RecordingConsumer {

@@ -1,10 +1,17 @@
 [package]
-name = "symfony-routing"
-version = "0.1.0"
+name = "php2rs-rustfony-routing"
+# This crate's own version, then the version of symfony/routing it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Typed subset of Symfony routing and URL generation"
+description = "Unofficial Rust port of symfony/routing: Typed subset of Symfony routing and URL generation. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "routing"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -31,34 +38,33 @@ attribute = ["dependency-injection"]
 console = ["dep:symfony-console", "dependency-injection"]
 
 [dependencies]
-php-pcre = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 psr-log = { workspace = true }
 # ContainerLoader's container (psr/container, upstream's require).
 psr-container = { workspace = true, optional = true }
-symfony-config = { path = "../config", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 # The router:match command (the `console` feature).
 symfony-console = { workspace = true, optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 symfony-deprecation-contracts = { workspace = true }
 # Route conditions (upstream's require-dev; http-foundation already
 # depends on it).
-symfony-expression-language = { path = "../expression-language" }
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-yaml = { path = "../yaml", optional = true }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml", optional = true }
 
 [dev-dependencies]
 # The bundle's tests, whose bundle requires ConsoleBundle.
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
-symfony-yaml = { path = "../yaml" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml" }
 # The tests cover RouteCollection's resources too.
-symfony-routing = { path = ".", features = ["console", "dependency-injection"] }
-symfony-dependency-injection = { path = "../dependency-injection", features = ["vectors"] }
-symfony-config = { path = "../config" }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-routing = { package = "php2rs-rustfony-routing", path = ".", features = ["console", "dependency-injection"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection", features = ["vectors"] }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
 rstest = "0.26.1"
 

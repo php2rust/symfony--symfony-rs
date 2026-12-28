@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/routing Tests/Requirement/RequirementTest.php
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::requirement::Requirement;
+use php2rs_rustfony_routing::route::{Arguments, Route};
 use rstest::rstest;
-use symfony_routing::requirement::Requirement;
-use symfony_routing::route::{Arguments, Route};
 
 /// `(new Route('/{$name}', [], [$name => $requirement]))->compile()->getRegex()`
 /// matched against `'/'.$subject`.

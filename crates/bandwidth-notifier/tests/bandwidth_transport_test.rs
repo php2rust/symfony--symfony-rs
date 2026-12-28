@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_bandwidth_notifier::{BandwidthOptions, BandwidthTransport};
 use rstest::rstest;
-use symfony_bandwidth_notifier::{BandwidthOptions, BandwidthTransport};
 use symfony_notifier::message::{ChatMessage, SharedMessage, SmsMessage};
 use symfony_notifier::test::http::{
     Returned, callback_client, json_encode, mock_client, mock_response,

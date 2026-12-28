@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/serializer Tests/NameConverter/CamelCaseToSnakeCaseNameConverterTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_serializer::exception::Class;
-use symfony_serializer::name_converter::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::name_converter::{
     CamelCaseToSnakeCaseNameConverter, NameConverterInterface, REQUIRE_SNAKE_CASE_PROPERTIES,
 };
 

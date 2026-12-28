@@ -9,19 +9,19 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::exception::{
+    HttpException, PhpException, Throwable, class_of, instance_of, message_of,
+};
+use php2rs_rustfony_http_kernel::fragment::{
+    FragmentHandler, FragmentRendererInterface, FragmentRendererObject, FragmentUri,
+};
 use psr_container::ContainerInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::{
-    HttpException, PhpException, Throwable, class_of, instance_of, message_of,
-};
-use symfony_http_kernel::fragment::{
-    FragmentHandler, FragmentRendererInterface, FragmentRendererObject, FragmentUri,
-};
 
 use crate::request_equals::request_equals;
 

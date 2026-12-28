@@ -7,12 +7,12 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::Configuration;
 use rstest::rstest;
 use symfony_config::{Error, Processor};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_framework_bundle::dependency_injection::Configuration;
 
 /// The classes of `FrameworkBundle`'s test environment that the tree asks
 /// for.

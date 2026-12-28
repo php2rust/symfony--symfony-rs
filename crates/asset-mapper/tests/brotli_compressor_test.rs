@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Compressor/BrotliCompressorTest.php
 
-use symfony_asset_mapper::compressor::{
+use php2rs_rustfony_asset_mapper::compressor::{
     BrotliCompressor, CompressorInterface, SupportedCompressorInterface,
 };
 use symfony_filesystem::Filesystem;

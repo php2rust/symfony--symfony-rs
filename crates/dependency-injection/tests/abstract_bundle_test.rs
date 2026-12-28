@@ -7,20 +7,20 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_config::Error as ConfigError;
-use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
-use symfony_dependency_injection::container::Container;
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::extension::ConfigurableExtensionInterface;
-use symfony_dependency_injection::kernel::bundle_extension::CLASS as BUNDLE_EXTENSION;
-use symfony_dependency_injection::kernel::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_dependency_injection::container::Container;
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::exception::Result;
+use php2rs_rustfony_dependency_injection::extension::ConfigurableExtensionInterface;
+use php2rs_rustfony_dependency_injection::kernel::bundle_extension::CLASS as BUNDLE_EXTENSION;
+use php2rs_rustfony_dependency_injection::kernel::{
     AbstractBundle, AbstractBundleSubclass, BundleInterface,
 };
-use symfony_dependency_injection::loader::SharedContainer;
-use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use php2rs_rustfony_dependency_injection::loader::SharedContainer;
+use php2rs_rustfony_dependency_injection::loader::configurator::ContainerConfigurator;
+use symfony_config::Error as ConfigError;
+use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Kernel\\";
 
@@ -115,7 +115,10 @@ fn testGetPath() {
     let bundle = bundle(Fixture::FooBar);
 
     // AbstractBundle assumes modern directory structure: dirname($file, 2)
-    assert_eq!(php_value::path::dirname_str(DIR), bundle.get_path());
+    assert_eq!(
+        php2rs_compatibility_tools::value::path::dirname_str(DIR),
+        bundle.get_path()
+    );
 }
 
 #[test]

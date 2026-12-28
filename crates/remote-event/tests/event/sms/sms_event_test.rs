@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/remote-event Tests/Event/Sms/SmsEventTest.php
 
-use php_value::PhpArray;
-use symfony_remote_event::event::SmsEvent;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_remote_event::event::SmsEvent;
 
 #[test]
 fn test_phone() {

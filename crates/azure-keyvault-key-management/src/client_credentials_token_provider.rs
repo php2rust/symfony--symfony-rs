@@ -7,8 +7,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::url::rawurlencode;
-use php_value::{PhpString, clock};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpString, clock};
 use symfony_http_client::HttpClientInterface;
 use symfony_key_management::exception::Result;
 use symfony_key_management::http::{CachedToken, TokenProviderInterface, TokenRequest};

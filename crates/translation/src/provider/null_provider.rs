@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
 
 use super::ProviderInterface;
 use crate::translator_bag::{TranslatorBag, TranslatorBagInterface};

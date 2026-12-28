@@ -16,7 +16,7 @@ symfony_notifier::array_builder! {
 }
 
 impl super::DiscordEmbedObjectInterface for DiscordFieldEmbedObject {
-    fn to_array(&self) -> php_value::PhpArray {
+    fn to_array(&self) -> php2rs_compatibility_tools::value::PhpArray {
         self.array()
     }
 }

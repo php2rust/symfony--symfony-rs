@@ -1,5 +1,5 @@
 //! The constructors of the bridge's run-time Twig services
-//! ([`symfony_twig_bundle::bridge_services`]): the extensions they add to
+//! ([`php2rs_rustfony_twig_bundle::bridge_services`]): the extensions they add to
 //! the `twig` service, the `router` service behind `path()`, and
 //! `AppVariable::setRequestStack()`.
 //!
@@ -7,7 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_twig_bundle::bridge_services::PROFILE;
+use php2rs_rustfony_twig_bundle::command::lint_command;
+use php2rs_rustfony_twig_bundle::register_classes;
 use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::bundle_support::service::Service;
@@ -24,9 +27,6 @@ use symfony_twig_bridge::extension::{
     RoutingExtension, TranslationExtension, WorkflowExtension,
 };
 use symfony_twig_bridge::service::EnvironmentObject;
-use symfony_twig_bundle::bridge_services::PROFILE;
-use symfony_twig_bundle::command::lint_command;
-use symfony_twig_bundle::register_classes;
 use symfony_workflow::Registry;
 
 fn registry() -> ClassRegistry {
@@ -81,7 +81,7 @@ impl PhpObject for FakeRouter {
                 0,
             )));
         }
-        let reference_type = php_value::ops::to_int(&arguments[2]);
+        let reference_type = php2rs_compatibility_tools::value::ops::to_int(&arguments[2]);
         Some(Ok(Value::String(PhpString::from(format!(
             "/{}#{reference_type}",
             route.to_string_lossy()

@@ -1,0 +1,16 @@
+[package]
+name = "symfony-config"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-config; use that crate instead"
+
+[features]
+yaml = ["php2rs-rustfony-config/yaml"]
+
+[dependencies]
+php2rs-rustfony-config = { path = "../../crates/config" }
+
+[lints]
+workspace = true

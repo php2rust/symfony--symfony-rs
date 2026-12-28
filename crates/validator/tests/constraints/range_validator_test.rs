@@ -5,14 +5,14 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_date::object::DateTime;
-use php_value::bcmath::BcNumber;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions, RangeValidator};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 use symfony_clock::MockClock;
-use symfony_validator::constraints::range::{Range, RangeOptions, RangeValidator};
-use symfony_validator::exception::Class;
-use symfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::class_def::{ClassDef, first, getter};
 use crate::common::TestResult;
@@ -993,8 +993,9 @@ fn testInvalidRelativeRangeWithMockClock() -> TestResult {
         }),
     )?;
     let now = clock.now().into_inner();
-    let format =
-        |date: &DateTimeImmutable| symfony_validator::constraint_validator::pretty_date(date);
+    let format = |date: &DateTimeImmutable| {
+        php2rs_rustfony_validator::constraint_validator::pretty_date(date)
+    };
     test.build_violation("myMessage")
         .set_parameter("{{ value }}", text(&pretty("Feb 1, 2025")))
         .set_parameter("{{ min }}", text(&format(&now.modify("-10 days")?)))

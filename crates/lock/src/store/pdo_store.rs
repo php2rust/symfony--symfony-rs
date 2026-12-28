@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;

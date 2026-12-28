@@ -72,14 +72,14 @@ impl GroupSequence {
 impl GroupSequence {
     /// `new GroupSequence($groups)` from a PHP array of group names and
     /// arrays of group names (what `getGroupSequence()` may return).
-    pub fn from_value(groups: &php_value::Value) -> Option<Self> {
-        let php_value::Value::Array(array) = groups else {
+    pub fn from_value(groups: &php2rs_compatibility_tools::value::Value) -> Option<Self> {
+        let php2rs_compatibility_tools::value::Value::Array(array) = groups else {
             return None;
         };
         let mut steps = Vec::new();
         for (_, item) in array.iter() {
             match item {
-                php_value::Value::Array(inner) => {
+                php2rs_compatibility_tools::value::Value::Array(inner) => {
                     let mut names = Vec::new();
                     for (_, name) in inner.iter() {
                         names.push(name.to_php_string()?.to_string_lossy().into_owned());
@@ -97,42 +97,58 @@ impl GroupSequence {
     /// The sequence whose properties are `properties`, as `unserialize()`
     /// restores it: without `cascadeCurrentGroup` (data written before the
     /// flag existed), the flag keeps its default.
-    pub(crate) fn from_properties(properties: &php_value::PhpArray) -> Option<Self> {
-        let get = |name: &str| properties.get(&php_value::Key::from(name));
+    pub(crate) fn from_properties(
+        properties: &php2rs_compatibility_tools::value::PhpArray,
+    ) -> Option<Self> {
+        let get = |name: &str| properties.get(&php2rs_compatibility_tools::value::Key::from(name));
         let sequence = Self::from_value(get("groups")?)?;
-        Some(sequence.with_cascade_current_group(
-            get("cascadeCurrentGroup").is_some_and(php_value::Value::is_truthy),
-        ))
+        Some(
+            sequence.with_cascade_current_group(
+                get("cascadeCurrentGroup")
+                    .is_some_and(php2rs_compatibility_tools::value::Value::is_truthy),
+            ),
+        )
     }
 }
 
 /// A `GroupSequence` as a PHP object, so that a group sequence provider
 /// can return one.
-impl php_value::PhpObject for GroupSequence {
+impl php2rs_compatibility_tools::value::PhpObject for GroupSequence {
     fn class(&self) -> &str {
         Self::CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        let mut groups = php_value::PhpArray::new();
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        let mut groups = php2rs_compatibility_tools::value::PhpArray::new();
         for step in &self.groups {
             match step {
                 Step::Group(name) => {
-                    groups.push(php_value::Value::string(name.as_str())).ok();
+                    groups
+                        .push(php2rs_compatibility_tools::value::Value::string(
+                            name.as_str(),
+                        ))
+                        .ok();
                 }
                 Step::Groups(names) => {
-                    let list = php_value::PhpArray::list(
-                        names.iter().map(|n| php_value::Value::string(n.as_str())),
+                    let list = php2rs_compatibility_tools::value::PhpArray::list(
+                        names
+                            .iter()
+                            .map(|n| php2rs_compatibility_tools::value::Value::string(n.as_str())),
                     );
-                    groups.push(php_value::Value::Array(list)).ok();
+                    groups
+                        .push(php2rs_compatibility_tools::value::Value::Array(list))
+                        .ok();
                 }
             }
         }
-        let mut properties = php_value::PhpArray::new();
-        properties.insert("groups", php_value::Value::Array(groups));
+        let mut properties = php2rs_compatibility_tools::value::PhpArray::new();
+        properties.insert(
+            "groups",
+            php2rs_compatibility_tools::value::Value::Array(groups),
+        );
         properties.insert(
             "cascadeCurrentGroup",
-            php_value::Value::Bool(self.cascade_current_group),
+            php2rs_compatibility_tools::value::Value::Bool(self.cascade_current_group),
         );
         properties
     }

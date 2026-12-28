@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/config Definition/Dumper/XmlReferenceDumper.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::definition::base_node::undefined_method;
 use crate::definition::exception::Error;
@@ -144,7 +144,10 @@ impl XmlReferenceDumper {
                 if prototype.is_prototyped_array_node() {
                     let key = key.map_or_default(|k| k.to_vec());
                     prototype.set_name(&key)?;
-                    children = vec![(php_value::Key::from_bytes(&key), prototype)];
+                    children = vec![(
+                        php2rs_compatibility_tools::value::Key::from_bytes(&key),
+                        prototype,
+                    )];
                 } else if prototype.is_array_node() {
                     children = prototype.get_children()?;
                 } else {

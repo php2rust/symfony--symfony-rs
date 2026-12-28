@@ -11,8 +11,8 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::Pcre;
-use php_value::Value;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::Value;
 use symfony_error_handler::debug_class_loader::DebugClassLoader;
 use symfony_error_handler::engine::{self, ClassEntry, E_USER_DEPRECATED};
 
@@ -127,7 +127,7 @@ fn caller(trace: &[Frame], message: &str) -> Option<(String, Option<String>)> {
 
 /// `realpath($file) ?: null`.
 fn real_path(file: &str) -> Option<String> {
-    let real = php_value::path::realpath(file.as_bytes())?;
+    let real = php2rs_compatibility_tools::value::path::realpath(file.as_bytes())?;
     Some(String::from_utf8_lossy(&real).into_owned())
 }
 

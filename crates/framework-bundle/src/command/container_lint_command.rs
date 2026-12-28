@@ -21,7 +21,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

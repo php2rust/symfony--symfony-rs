@@ -13,13 +13,13 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     ClearableSessionHandlerInterface, HandlerResult, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::streamed_response::Throwable;
+use php2rs_rustfony_http_foundation::streamed_response::Throwable;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 

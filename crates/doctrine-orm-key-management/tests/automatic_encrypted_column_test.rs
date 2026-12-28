@@ -11,8 +11,10 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{Object, PhpString, Thrown, Value, php_array, serialize};
 use php2rs_compatibility_tools::hash::{Output, hash};
+use php2rs_compatibility_tools::value::{Object, PhpString, Thrown, Value, php_array, serialize};
+use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::ConfigureEncryptedColumns;
+use php2rs_rustfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::{
     ConversionError, StringType, Type, TypeProvider, TypeRegistry,
@@ -38,8 +40,6 @@ use rstest::rstest;
 use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::array_adapter::ArrayAdapter as SymfonyArrayAdapter;
 use symfony_doctrine_dbal_key_management::EncryptedType;
-use symfony_doctrine_orm_key_management::dependency_injection::ConfigureEncryptedColumns;
-use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use symfony_key_management::exception::DECRYPTION_FAILED;
 use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
 use symfony_key_management::{Envelope, EnvelopeCrypter, StoredEnvelopeEncrypter};
@@ -631,7 +631,7 @@ impl Type for StaleType {
 
     fn get_sql_declaration(
         &self,
-        column: &php_value::PhpArray,
+        column: &php2rs_compatibility_tools::value::PhpArray,
         platform: &dyn AbstractPlatform,
     ) -> Result<PhpString, php2rust_doctrine_dbal::Exception> {
         StringType.get_sql_declaration(column, platform)

@@ -8,19 +8,21 @@
 
 use std::sync::Arc;
 
-use php_date::object::date_of;
-use php_date::{DateTimeImmutable, date_default_timezone_get, date_default_timezone_set};
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, date_default_timezone_get, date_default_timezone_set,
+};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::date_time_value_resolver::{
+    DateTimeValueResolver, MapDateTime, ResolverClock,
+};
+use php2rs_rustfony_http_kernel::exception::{HttpException, message_of};
 use rstest::{fixture, rstest};
 use symfony_clock::{MockClock, TimeZoneInput};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::date_time_value_resolver::{
-    DateTimeValueResolver, MapDateTime, ResolverClock,
-};
-use symfony_http_kernel::exception::{HttpException, message_of};
 
 const FOO_DATE_TIME: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\FooDateTime";

@@ -1,8 +1,8 @@
 //! Upstream: symfony/novu-notifier Tests/NovuSubscriberRecipientTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_novu_notifier::NovuSubscriberRecipient;
 use symfony_notifier::test::assert_same_array;
-use symfony_novu_notifier::NovuSubscriberRecipient;
 
 fn recipient(overrides: PhpArray) -> NovuSubscriberRecipient {
     NovuSubscriberRecipient::new("123", None, None, None, None, None, None, overrides)

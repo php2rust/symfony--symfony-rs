@@ -2,7 +2,7 @@
 
 Port of [symfony/turbo-smtp-mailer](https://github.com/symfony/turbo-smtp-mailer)
 (pin in `parity/packages.tsv`): the TurboSMTP transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 turbosmtp+smtp://KEY:SECRET@default

@@ -10,7 +10,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::generic_link_provider::GenericLinkProvider;
 use symfony_web_link::link::Link;

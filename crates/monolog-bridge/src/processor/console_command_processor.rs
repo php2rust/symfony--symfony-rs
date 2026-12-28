@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use monolog::processor::ProcessorInterface;
 use monolog::{LogRecord, ResettableInterface};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_console::console_events;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_event::ConsoleEvent;

@@ -1,8 +1,8 @@
 //! Upstream: symfony/pushover-notifier Tests/PushoverTransportFactoryTest.php
 
+use php2rs_rustfony_pushover_notifier::PushoverTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_pushover_notifier::PushoverTransportFactory;
 
 #[fixture]
 fn factory() -> PushoverTransportFactory {

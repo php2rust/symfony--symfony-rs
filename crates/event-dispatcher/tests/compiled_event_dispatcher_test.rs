@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::{
     Callable, CompiledEventDispatcher, ContractsEventDispatcherInterface, Event, EventDispatcher,
     EventDispatcherInterface, EventObject, EventSubscriber, Listener,
     ListenerIntrospectionInterface, ListenerMap, LogicException, ScopedEventDispatcher,

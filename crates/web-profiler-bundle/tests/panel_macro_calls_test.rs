@@ -15,7 +15,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::extension::core::types::{form_type, text_type};
 use symfony_form::extension::data_collector::proxy::ResolvedTypeFactoryDataCollectorProxy;
 use symfony_form::extension::data_collector::{

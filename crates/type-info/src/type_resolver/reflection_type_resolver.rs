@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/type-info TypeResolver/ReflectionTypeResolver.php
 
-use php_value::Value;
-use php_value::reflection::Type as ReflectionType;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::Type as ReflectionType;
 
 use crate::reflection::{Subject, named};
 use crate::ty::without_equal;
@@ -66,8 +66,13 @@ impl ReflectionTypeResolver {
         }
         if identifier == TypeIdentifier::Null.value() || identifier == TypeIdentifier::Mixed.value()
         {
-            return Type::builtin_named(identifier)
-                .map_err(|e| Exception::Thrown(php_value::Thrown::new("ValueError", e.0, 0)));
+            return Type::builtin_named(identifier).map_err(|e| {
+                Exception::Thrown(php2rs_compatibility_tools::value::Thrown::new(
+                    "ValueError",
+                    e.0,
+                    0,
+                ))
+            });
         }
         if let Some(builtin) = TypeIdentifier::try_from_value(identifier)
             && identifier != "static"

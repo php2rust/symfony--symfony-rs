@@ -14,12 +14,12 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
-use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::server_event::ServerEvent;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_http_foundation::event_stream_response::{self, EventCallback, Events};
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::server_event::ServerEvent;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -282,7 +282,7 @@ fn testStreamEventCannotInjectFieldsThroughIdTypeAndComment() -> TestResult {
 /// (the oracle's CLI cannot record it: `PHP_SAPI` is a constant).
 #[test]
 fn send_event_flushes_each_part_outside_the_cli() -> TestResult {
-    use symfony_http_foundation::php::{Output, OutputBuffer};
+    use php2rs_rustfony_http_foundation::php::{Output, OutputBuffer};
     set_globals(Globals {
         output: Output {
             sapi: PhpString::from("fpm-fcgi"),

@@ -19,8 +19,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value, php_array};
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};

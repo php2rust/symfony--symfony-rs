@@ -8,7 +8,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::dpop::DpopSenderConstraint;
+use php2rs_rustfony_security_http::access_token::dpop::exception::{
+    INVALID_DPOP_PROOF_EXCEPTION, invalid_dpop_proof,
+};
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    AlgorithmManager, Es256, Jwk, Ps256, Rs256, SignatureAlgorithm, base64url_encode,
+};
+use php2rs_rustfony_security_http::access_token::{Challenge, SenderConstraintInterface};
 use psr_cache::{CacheItemPoolInterface, Throwable, Ttl};
 use rstest::rstest;
 use sha2::{Digest, Sha256};
@@ -17,14 +25,6 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::message_of;
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
-use symfony_security_http::access_token::dpop::DpopSenderConstraint;
-use symfony_security_http::access_token::dpop::exception::{
-    INVALID_DPOP_PROOF_EXCEPTION, invalid_dpop_proof,
-};
-use symfony_security_http::access_token::oidc::jose::{
-    AlgorithmManager, Es256, Jwk, Ps256, Rs256, SignatureAlgorithm, base64url_encode,
-};
-use symfony_security_http::access_token::{Challenge, SenderConstraintInterface};
 
 use crate::common::create_request;
 use crate::oidc_support::{
@@ -98,7 +98,9 @@ fn replace(values: &PhpArray, changes: &PhpArray) -> PhpArray {
 /// The claims of a proof made for [`request_with`], with `$claims` replacing
 /// them.
 fn create_claims(claims: &PhpArray) -> PhpArray {
-    let jti = php_value::url::bin2hex(&php_value::random::random_bytes(16).unwrap());
+    let jti = php2rs_compatibility_tools::value::url::bin2hex(
+        &php2rs_compatibility_tools::value::random::random_bytes(16).unwrap(),
+    );
     replace(
         &php_array![
             "jti" => Value::string(jti),
@@ -156,7 +158,7 @@ fn create_unsigned_proof(key: &PhpArray) -> String {
         "{}.{}.{}",
         base64url_encode(json(&header).as_bytes()),
         base64url_encode(json(&create_claims(&PhpArray::new())).as_bytes()),
-        base64url_encode(&php_value::random::random_bytes(256).unwrap()),
+        base64url_encode(&php2rs_compatibility_tools::value::random::random_bytes(256).unwrap()),
     )
 }
 
@@ -353,7 +355,7 @@ fn testItAcceptsAProofNamingTheEndpointAnotherWay(#[case] url: &str) {
 
 #[rstest]
 fn testItReadsTheTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(timestamp(NOW));
+    let _clock = php2rs_compatibility_tools::value::clock::mock(timestamp(NOW));
     let constraint =
         DpopSenderConstraint::new(es256(), ArrayAdapter::default(), None, 60, 5, None).unwrap();
 

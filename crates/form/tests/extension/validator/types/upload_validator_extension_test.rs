@@ -5,10 +5,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_form::Callable;
-use symfony_form::extension::validator::types::upload_validator_extension::UploadValidatorExtension;
-use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::extension::validator::types::upload_validator_extension::UploadValidatorExtension;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionInterface;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_translation_contracts::TranslatorInterface;
 

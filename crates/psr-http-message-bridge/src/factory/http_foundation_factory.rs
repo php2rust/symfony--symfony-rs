@@ -12,9 +12,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::url::http_build_query;
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::http_build_query;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_http_message::{
     ResponseInterface, ServerRequestInterface, Stream as PsrStream, UploadedFileEntry,
     UploadedFiles,
@@ -216,8 +216,10 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
         let body = psr_request.get_body();
         let content = if streamed {
             let bytes = match body.detach() {
-                Some(resource) => php_value::stream::stream_get_contents(&resource, None, -1)?
-                    .map_or_else(Vec::new, |contents| contents.as_bytes().to_vec()),
+                Some(resource) => php2rs_compatibility_tools::value::stream::stream_get_contents(
+                    &resource, None, -1,
+                )?
+                .map_or_else(Vec::new, |contents| contents.as_bytes().to_vec()),
                 None => Vec::new(),
             };
             Content::Resource(Stream::new(bytes))

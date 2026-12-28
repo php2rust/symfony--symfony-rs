@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::id::AbstractIdGenerator;
 use symfony_uid::factory::{

@@ -2,14 +2,14 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rstest::rstest;
-use symfony_deprecation_contracts::collect;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::{
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::{
     DkimSignedMessageListener, OnMissingCertificate, SmimeCertificateRepositoryInterface,
     SmimeEncryptedMessageListener, SmimeSignedMessageListener,
 };
-use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
+use rstest::rstest;
+use symfony_deprecation_contracts::collect;
 use symfony_mime::part::Body;
 use symfony_mime::{Email, Message};
 
@@ -36,7 +36,7 @@ impl SmimeCertificateRepositoryInterface for Repository {
     fn find_certificate_path_for(
         &self,
         _email: &str,
-    ) -> symfony_mailer::exception::Result<Option<String>> {
+    ) -> php2rs_rustfony_mailer::exception::Result<Option<String>> {
         let mut answers = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         Ok(if answers.len() > 1 {
             answers.remove(0)
@@ -68,7 +68,7 @@ impl SmimeCertificateRepositoryInterface for Only {
     fn find_certificate_path_for(
         &self,
         email: &str,
-    ) -> symfony_mailer::exception::Result<Option<String>> {
+    ) -> php2rs_rustfony_mailer::exception::Result<Option<String>> {
         Ok((email == self.0).then(|| fixture("sign.crt")))
     }
 }
@@ -81,7 +81,7 @@ impl SmimeCertificateRepositoryInterface for Queried {
     fn find_certificate_path_for(
         &self,
         email: &str,
-    ) -> symfony_mailer::exception::Result<Option<String>> {
+    ) -> php2rs_rustfony_mailer::exception::Result<Option<String>> {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -343,7 +343,7 @@ fn testEncryptionRunsAfterSigning() {
 fn send_with_blind_copy(
     known: &'static str,
     mode: OnMissingCertificate,
-) -> symfony_mailer::exception::Result<MessageEvent> {
+) -> php2rs_rustfony_mailer::exception::Result<MessageEvent> {
     let message = SharedMessage::new(email_to_encrypt(
         &["r1@example.com"],
         &["hidden@example.com"],

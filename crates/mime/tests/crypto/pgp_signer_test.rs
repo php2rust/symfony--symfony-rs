@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/mime Tests/Crypto/PgpSignerTest.php
 
+use php2rs_rustfony_mime::Message;
+use php2rs_rustfony_mime::crypto::{PgpOptions, PgpProcess, PgpSigner};
+use php2rs_rustfony_mime::part::{Multipart, Part, Pgp};
 use rstest::rstest;
-use symfony_mime::Message;
-use symfony_mime::crypto::{PgpOptions, PgpProcess, PgpSigner};
-use symfony_mime::part::{Multipart, Part, Pgp};
 
 use super::pgp_testing_process::{KEY_PASSWORD, email, key, pulli, skipped_without_gpg, verify};
 

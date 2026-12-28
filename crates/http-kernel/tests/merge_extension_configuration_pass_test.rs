@@ -11,7 +11,9 @@
 use std::path::PathBuf;
 use std::sync::PoisonError;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::bundle::AbstractBundle;
+use php2rs_rustfony_http_kernel::dependency_injection::MergeExtensionConfigurationPass;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::configurator::definition_configurator::CLASS as CONFIGURATOR;
 use symfony_config::definition::loader::{DefinitionCallable, DefinitionFile};
@@ -29,8 +31,6 @@ use symfony_dependency_injection::loader::{
     ConfigCallable, IgnoreErrors, PhpFile, SharedContainer,
 };
 use symfony_dependency_injection::parameter_bag::ParameterBag;
-use symfony_http_kernel::bundle::AbstractBundle;
-use symfony_http_kernel::dependency_injection::MergeExtensionConfigurationPass;
 
 /// `LoadedExtension` and `NotLoadedExtension`: `load()` registers a
 /// service.

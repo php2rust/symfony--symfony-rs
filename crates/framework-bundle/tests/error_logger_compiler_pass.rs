@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/ErrorLoggerCompilerPassTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::ErrorLoggerCompilerPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_framework_bundle::dependency_injection::compiler::ErrorLoggerCompilerPass;
 
 const ERROR_HANDLER_CONFIGURATOR: &str =
     "Symfony\\Bundle\\FrameworkBundle\\ErrorHandler\\ErrorHandlerConfigurator";

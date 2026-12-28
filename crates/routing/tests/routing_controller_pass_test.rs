@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/routing Tests/DependencyInjection/RoutingControllerPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_routing::dependency_injection::RoutingControllerPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_routing::dependency_injection::RoutingControllerPass;
 
 const NS: &str = "Symfony\\Component\\Routing\\Tests\\DependencyInjection\\";
 

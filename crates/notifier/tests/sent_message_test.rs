@@ -1,7 +1,7 @@
 //! Upstream: symfony/notifier Tests/Message/SentMessageTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_notifier::message::{SentMessage, same};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_notifier::message::{SentMessage, same};
 
 use crate::support::DummyMessage;
 

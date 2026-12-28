@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_dependency_injection::bundle_support::config;
@@ -81,7 +81,12 @@ fn optional_locator<T: ?Sized + Send + Sync + 'static>(
 fn signals(arguments: &PhpArray, position: i64) -> Option<Vec<i64>> {
     argument(arguments, position, "signals")
         .as_array()
-        .map(|signals| signals.values().map(php_value::ops::to_int).collect())
+        .map(|signals| {
+            signals
+                .values()
+                .map(php2rs_compatibility_tools::value::ops::to_int)
+                .collect()
+        })
 }
 
 /// `EventDispatcherInterface $eventDispatcher` at `position` (from 0).

@@ -2,7 +2,7 @@
 
 Port of [symfony/smsc-notifier](https://github.com/symfony/smsc-notifier)
 (pin in `parity/packages.tsv`): the [SMSC](https://smsc.ru) SMS transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 smsc://LOGIN:PASSWORD@default?from=FROM

@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Render/ArrayLineBufferTest.php
 
-use symfony_tui::Exception;
-use symfony_tui::render::{ArrayLineBuffer, LineBufferInterface};
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::render::{ArrayLineBuffer, LineBufferInterface};
 
 #[test]
 fn testGetLineThrowsOnOutOfBoundsIndex() {

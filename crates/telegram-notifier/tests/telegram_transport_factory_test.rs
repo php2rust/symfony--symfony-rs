@@ -1,8 +1,8 @@
 //! Upstream: symfony/telegram-notifier Tests/TelegramTransportFactoryTest.php
 
+use php2rs_rustfony_telegram_notifier::TelegramTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_telegram_notifier::TelegramTransportFactory;
 
 #[fixture]
 fn factory() -> TelegramTransportFactory {

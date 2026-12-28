@@ -6,9 +6,9 @@
 
 use std::fmt;
 
-use php_date::{DateError, DateTimeImmutable};
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, PhpObject, PhpString};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString};
 
 use crate::exception::Error;
 use crate::php;

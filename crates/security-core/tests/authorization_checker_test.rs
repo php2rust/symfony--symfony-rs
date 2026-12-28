@@ -4,20 +4,22 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_security_core::authentication::token::UsernamePasswordToken;
-use symfony_security_core::authentication::token::null_token::NULL_TOKEN;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::token_interface::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_security_core::authentication::token::UsernamePasswordToken;
+use php2rs_rustfony_security_core::authentication::token::null_token::NULL_TOKEN;
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::authentication::token::token_interface::{
     OFFLINE_TOKEN_INTERFACE, is_instance_of,
 };
-use symfony_security_core::authorization::authorization_checker::{
+use php2rs_rustfony_security_core::authorization::authorization_checker::{
     GuestAuthorizationCheckerInterface, OfflineToken,
 };
-use symfony_security_core::authorization::{
+use php2rs_rustfony_security_core::authorization::{
     AuthorizationChecker, AuthorizationCheckerInterface, UserAuthorizationCheckerInterface,
 };
+use rstest::rstest;
 
 use crate::common::{roles, same, user};
 use crate::mocks::{Call, MockAccessDecisionManager};
@@ -46,7 +48,7 @@ fn set_up(
 
 /// `new \stdClass()`.
 fn std_class() -> Value {
-    Value::new_object(php_value::object::StdClass::default())
+    Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default())
 }
 
 #[test]

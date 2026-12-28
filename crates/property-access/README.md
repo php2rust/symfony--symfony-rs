@@ -6,7 +6,7 @@ copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 
 PHP objects are `php_value` objects. A class is described by a
-`php_value::reflection::ClassInfo` (methods, parameters, properties,
+`php2rs_compatibility_tools::value::reflection::ClassInfo` (methods, parameters, properties,
 visibility, hooks, magic methods). Objects without a `ClassInfo` get one
 made from their class name and methods.
 
@@ -19,7 +19,7 @@ made from their class name and methods.
 | Read and write info cache: the info arrays stored in a PSR-6 pool (`CachePool`), skipped for a `NullAdapter`; `createCache()` | `PropertyAccessor.php` | the tests above, with and without a pool |
 | PropertyAccessorBuilder and PropertyAccess factory: every enable, disable and is method, the cache pool, the read and write info extractors | `PropertyAccessorBuilder.php`, `PropertyAccess.php` | PropertyAccessorBuilderTest (13 of 13) |
 | Feature `dependency-injection`: `register_classes()` gives a container the `PropertyAccessor` constructor (`PropertyAccessorObject`: the magic and exception flags, an `ArrayAdapter` or `PhpFilesAdapter` cache pool, `ReflectionExtractor` read and write info extractors; a `NullAdapter` taken as no pool; other pools and extractors refused with a `LogicException`), and the static `createCache()` (`cache.property_access` when not in debug) giving symfony-cache's `NullAdapterObject`; `PropertyAccessorInterface` for `Arc<T>` | `PropertyAccessor.php` (constructor, `createCache()`), FrameworkBundle `Resources/config/property_access.php` | `tests/service_objects.rs` (3) |
-| `PropertyAccessBundle`, `RemovePropertyAccessCachePass` and `Resources/config/property_access.php` (feature `dependency-injection`) | `PropertyAccessBundle.php` | PropertyAccessBundleTest, PropertyAccessBundleExtensionTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `PropertyAccessBundle`, `RemovePropertyAccessCachePass` and `Resources/config/property_access.php` (feature `dependency-injection`) | `PropertyAccessBundle.php` | PropertyAccessBundleTest, PropertyAccessBundleExtensionTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 Not applicable (10 tests):
 

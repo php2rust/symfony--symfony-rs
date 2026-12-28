@@ -4,9 +4,9 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::base64;
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_validator::php::word_parts::word_parts;
 use serde_json::Value as Json;
-use symfony_validator::php::word_parts::word_parts;
 
 /// A recorded case: locale, text and PHP's parts.
 struct Case {
@@ -42,9 +42,9 @@ const HIRAGANA: &str = "カタカナ ひらがな 漢字";
 
 #[test]
 fn word_parts_as_php() {
-    let default_locale = php_intl::Locale::get_default();
+    let default_locale = php2rs_compatibility_tools::intl::Locale::get_default();
     // the oracle's default locale
-    php_intl::Locale::set_default("en_US_POSIX");
+    php2rs_compatibility_tools::intl::Locale::set_default("en_US_POSIX");
 
     let mut compared = 0;
     for case in cases() {
@@ -83,7 +83,7 @@ fn word_parts_as_php() {
     }
     assert_eq!(compared, 344);
 
-    php_intl::Locale::set_default(&default_locale);
+    php2rs_compatibility_tools::intl::Locale::set_default(&default_locale);
 }
 
 #[test]

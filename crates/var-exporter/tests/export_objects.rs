@@ -9,12 +9,12 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::object::{EnumCase, StdClass};
-use php_value::value::{Object, new_object, same_object};
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
-use symfony_var_exporter::VarExporter;
-use symfony_var_exporter::deep_clone::{self, Restored, State};
-use symfony_var_exporter::php_file::Parser;
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::value::{Object, new_object, same_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_var_exporter::VarExporter;
+use php2rs_rustfony_var_exporter::deep_clone::{self, Restored, State};
+use php2rs_rustfony_var_exporter::php_file::Parser;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -50,7 +50,7 @@ fn register() {
             }),
             Arc::new(|restored| {
                 let Restored::Unserialize(data) = restored else {
-                    return Err(symfony_var_exporter::Error("no state".to_owned()));
+                    return Err(php2rs_rustfony_var_exporter::Error("no state".to_owned()));
                 };
                 let first = match data.get(&Key::Int(0)) {
                     Some(Value::String(s)) => s.to_string_lossy().into_owned(),

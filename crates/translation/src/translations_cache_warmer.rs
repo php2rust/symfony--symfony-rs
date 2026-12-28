@@ -10,8 +10,8 @@
 
 use std::sync::Mutex;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::bundle_support::service::{add_class, argument};
 use symfony_dependency_injection::class_metadata::{ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::exception::to_thrown;
@@ -88,7 +88,7 @@ impl TranslationsCacheWarmer {
 
     /// `getSubscribedServices()`.
     pub fn get_subscribed_services() -> PhpArray {
-        php_value::php_array![
+        php2rs_compatibility_tools::value::php_array![
             "translator" => "Symfony\\Contracts\\Translation\\TranslatorInterface"
         ]
     }

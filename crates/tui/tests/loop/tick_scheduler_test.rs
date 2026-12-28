@@ -7,9 +7,9 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use php_value::clock;
-use symfony_tui::Exception;
-use symfony_tui::r#loop::TickScheduler;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::r#loop::TickScheduler;
 
 /// A callback that counts its calls, and the count.
 fn counter() -> (impl FnMut() + 'static, Rc<Cell<i64>>) {

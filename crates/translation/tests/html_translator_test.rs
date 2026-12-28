@@ -8,16 +8,20 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_translation::data_collector_translator::DataCollectorTranslator;
+use php2rs_rustfony_translation::html_translator::HtmlTranslator;
+use php2rs_rustfony_translation::loader::ArrayLoader;
+use php2rs_rustfony_translation::logging_translator::LoggingTranslator;
+use php2rs_rustfony_translation::pseudo_localization_translator::{
+    Options, PseudoLocalizationTranslator,
+};
+use php2rs_rustfony_translation::translatable_message::TranslatableMessage;
+use php2rs_rustfony_translation::{INTL_DOMAIN_SUFFIX, IdentityTranslator, Translator};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
-use symfony_translation::data_collector_translator::DataCollectorTranslator;
-use symfony_translation::html_translator::HtmlTranslator;
-use symfony_translation::loader::ArrayLoader;
-use symfony_translation::logging_translator::LoggingTranslator;
-use symfony_translation::pseudo_localization_translator::{Options, PseudoLocalizationTranslator};
-use symfony_translation::translatable_message::TranslatableMessage;
-use symfony_translation::{INTL_DOMAIN_SUFFIX, IdentityTranslator, Translator};
 use symfony_translation_contracts::TranslatorInterface;
 
 const DEFINITION: &str = r#"The "b" tag must be an array with a "tag" key and an optional "attr" key, or a non-empty list of such arrays."#;
@@ -69,7 +73,7 @@ fn with_objects(value: Value) -> Value {
 }
 
 fn array(json: &str) -> PhpArray {
-    match php_value::json::decode_assoc(json.as_bytes(), 512, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false) {
         Ok(value) => match with_objects(value) {
             Value::Array(array) => array,
             value => panic!("no array: {value:?}"),

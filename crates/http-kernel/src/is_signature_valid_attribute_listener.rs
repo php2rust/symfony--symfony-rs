@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -75,7 +75,7 @@ impl IsSignatureValid {
     }
 }
 
-impl php_value::PhpObject for IsSignatureValid {
+impl php2rs_compatibility_tools::value::PhpObject for IsSignatureValid {
     fn class(&self) -> &str {
         Self::CLASS
     }

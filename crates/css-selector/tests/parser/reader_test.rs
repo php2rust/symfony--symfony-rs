@@ -6,8 +6,8 @@
 
 use std::time::{Duration, Instant};
 
+use php2rs_rustfony_css_selector::parser::Reader;
 use regex::bytes::Regex;
-use symfony_css_selector::parser::Reader;
 
 fn re(pattern: &str) -> Regex {
     Regex::new(pattern).unwrap()

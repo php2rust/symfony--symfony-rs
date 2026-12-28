@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/JsonFileDumperTest.php
 
-use php_value::json::JSON_HEX_QUOT;
-use php_value::{PhpArray, php_array};
-use symfony_translation::dumper::JsonFileDumper;
+use php2rs_compatibility_tools::value::json::JSON_HEX_QUOT;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::dumper::JsonFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 

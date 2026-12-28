@@ -3,7 +3,7 @@
 //! The marking is read with the subject's public `get<Property>()` method
 //! or its public property, and written with `set<Property>($marking,
 //! $context)` or the property, as PHP code outside the class would
-//! (`php_value::reflection::engine`: visibility, typed properties, return
+//! (`php2rs_compatibility_tools::value::reflection::engine`: visibility, typed properties, return
 //! types). A setter parameter or property typed with a backed enum gets
 //! `Enum::from($marking)`; the enums are the ones registered in the
 //! [`Registry`] given to [`MethodMarkingStore::with_enums`].
@@ -17,13 +17,13 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::{EnumCase, backed_enum_from};
-use php_value::reflection::class::Visibility;
-use php_value::reflection::engine;
-use php_value::reflection::types::Type;
-use php_value::value::debug_class_name;
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{EnumCase, backed_enum_from};
+use php2rs_compatibility_tools::value::reflection::class::Visibility;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::reflection::types::Type;
+use php2rs_compatibility_tools::value::value::debug_class_name;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::exception::{Error, Result};
 use crate::marking::Marking;

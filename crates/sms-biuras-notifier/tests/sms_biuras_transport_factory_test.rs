@@ -1,8 +1,8 @@
 //! Upstream: symfony/sms-biuras-notifier Tests/SmsBiurasTransportFactoryTest.php
 
+use php2rs_rustfony_sms_biuras_notifier::SmsBiurasTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_sms_biuras_notifier::SmsBiurasTransportFactory;
 
 #[fixture]
 fn factory() -> SmsBiurasTransportFactory {

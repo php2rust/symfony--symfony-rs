@@ -6,11 +6,11 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/RunCommandTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::test::console_command_assertions::assert_command_is_successful;
 use serde_json::Value as Json;
 use symfony_console::tester::command_tester::RunOptions;
 use symfony_console::tester::execution_result::ExecutionResult;
-use symfony_framework_bundle::test::console_command_assertions::assert_command_is_successful;
 
 use super::functional_app::{Case, data, with_test_case};
 

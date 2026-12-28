@@ -6,7 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
+use php2rs_rustfony_mongodb_messenger::transport::MongoDbReceiver;
 use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable, downcast};
@@ -15,8 +17,6 @@ use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, ListableReceiverInterface, MessageCountAwareInterface,
     QueueReceiverInterface, ReceiverInterface,
 };
-use symfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
-use symfony_mongodb_messenger::transport::MongoDbReceiver;
 use symfony_php_mongodb::{Bson, Document, ObjectId};
 
 use crate::support::{

@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpObject, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 
@@ -118,7 +118,9 @@ impl AuthenticationTrustResolver {
         let now = self
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
 
         now.saturating_sub(last) <= lifetime
     }
@@ -126,7 +128,7 @@ impl AuthenticationTrustResolver {
 
 /// The Unix timestamp of a proof.
 fn proof_time(proof: &Value) -> i64 {
-    php_value::ops::to_int(proof)
+    php2rs_compatibility_tools::value::ops::to_int(proof)
 }
 
 impl AuthenticationTrustResolverInterface for AuthenticationTrustResolver {

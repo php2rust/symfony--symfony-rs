@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CharsetTest.php
 
-use symfony_validator::constraints::charset::Charset;
-use symfony_validator::constraints::{Common, Names};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::charset::Charset;
+use php2rs_rustfony_validator::constraints::{Common, Names};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn charset(encodings: Option<Names>) -> Result<Charset, Error> {
     Charset::new(encodings, None, Common::default())

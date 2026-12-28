@@ -18,10 +18,10 @@
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
 
 use containers::*;
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_dependency_injection::argument::{LazyProxyArgument, TaggedClassMapArgument};
-use symfony_dependency_injection::dumper::{DumperInterface, XmlDumper};
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{LazyProxyArgument, TaggedClassMapArgument};
+use php2rs_rustfony_dependency_injection::dumper::{DumperInterface, XmlDumper};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
 use crate::{containers, loader_support, support};
 

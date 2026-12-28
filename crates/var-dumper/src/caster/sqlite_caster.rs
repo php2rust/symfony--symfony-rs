@@ -7,7 +7,6 @@
 //!
 //! Upstream: symfony/var-dumper Caster/SqliteCaster.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::caster::Caster;
@@ -31,7 +30,7 @@ pub fn cast_sqlite3_result(
     let num_columns = result
         .call_method("numColumns", &[])
         .transpose()?
-        .map_or(0, |v| php_value::ops::to_int(&v));
+        .map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v));
     let key = format!("{}columnNames", Caster::PREFIX_VIRTUAL);
     for i in 0..num_columns {
         let name = result

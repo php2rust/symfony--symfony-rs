@@ -2,12 +2,14 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_notifier::Error;
+use php2rs_rustfony_notifier::event::{FailedMessageEvent, MessageEvent};
+use php2rs_rustfony_notifier::exception::Class;
+use php2rs_rustfony_notifier::message::{
+    ChatMessage, SentMessage, SharedMessage, SmsMessage, same,
+};
+use php2rs_rustfony_notifier::transport::AbstractTransport;
 use rstest::rstest;
-use symfony_notifier::Error;
-use symfony_notifier::event::{FailedMessageEvent, MessageEvent};
-use symfony_notifier::exception::Class;
-use symfony_notifier::message::{ChatMessage, SentMessage, SharedMessage, SmsMessage, same};
-use symfony_notifier::transport::AbstractTransport;
 
 use crate::support::{DummyMessage, MockDispatcher};
 
@@ -70,7 +72,7 @@ fn testFailedMessageEventIsDisptachIfError() {
     let thrown = exception.clone();
     let result = transport.send(
         &message,
-        move |_| -> symfony_notifier::Result<SentMessage> { Err(thrown) },
+        move |_| -> php2rs_rustfony_notifier::Result<SentMessage> { Err(thrown) },
     );
     assert!(result.is_err());
 

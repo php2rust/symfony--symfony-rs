@@ -13,8 +13,8 @@
 use std::net::Ipv6Addr;
 use std::sync::{Arc, LazyLock};
 
-use php_value::url::{rawurldecode, rawurlencode};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::{rawurldecode, rawurlencode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -134,7 +134,7 @@ impl RateLimit {
     }
 }
 
-impl php_value::PhpObject for RateLimit {
+impl php2rs_compatibility_tools::value::PhpObject for RateLimit {
     fn class(&self) -> &str {
         &self.class
     }
@@ -447,8 +447,9 @@ impl RateLimitAttributeListener {
                 dispatcher.dispatch(&mut exceeded, None).map_err(from_box)?;
             }
 
-            let retry_after =
-                (rate_limit.get_retry_after().get_timestamp() - php_value::clock::time()).max(0);
+            let retry_after = (rate_limit.get_retry_after().get_timestamp()
+                - php2rs_compatibility_tools::value::clock::time())
+            .max(0);
             return Err(HttpException::too_many_requests(
                 Value::Int(retry_after),
                 HttpArgs {
@@ -579,7 +580,7 @@ fn most_restrictive_exposed(applied: &[AppliedRateLimit]) -> Option<(&AppliedRat
             .expose_headers
             .then(|| candidate.rate_limit.get_reset_at())
             .flatten()
-            .map(php_date::DateTimeImmutable::get_timestamp)
+            .map(php2rs_compatibility_tools::date::DateTimeImmutable::get_timestamp)
     };
     // the first rejection takes precedence: it either stopped attribute processing or was handed to the controller
     if let Some(rejected) = applied.iter().find(|a| !a.rate_limit.is_accepted()) {

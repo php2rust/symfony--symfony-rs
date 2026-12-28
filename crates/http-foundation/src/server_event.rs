@@ -15,7 +15,7 @@
 //!
 //! Upstream: symfony/http-foundation ServerEvent.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// `ServerEvent::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\ServerEvent";

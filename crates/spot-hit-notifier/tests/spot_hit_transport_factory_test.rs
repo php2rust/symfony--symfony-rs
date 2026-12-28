@@ -1,8 +1,8 @@
 //! Upstream: symfony/spot-hit-notifier Tests/SpotHitTransportFactoryTest.php
 
+use php2rs_rustfony_spot_hit_notifier::SpotHitTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_spot_hit_notifier::SpotHitTransportFactory;
 
 #[fixture]
 fn factory() -> SpotHitTransportFactory {

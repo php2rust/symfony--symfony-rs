@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_http_foundation::cookie_object::CookieObject;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -84,7 +84,9 @@ impl AuthenticatorInterface for RememberMeAuthenticator {
             let cookie = r
                 .cookies()
                 .all()
-                .get(&php_value::Key::from(self.cookie_name.as_str()))
+                .get(&php2rs_compatibility_tools::value::Key::from(
+                    self.cookie_name.as_str(),
+                ))
                 .cloned();
             (cleared, cookie)
         });
@@ -140,8 +142,8 @@ impl AuthenticatorInterface for RememberMeAuthenticator {
                 "No remember-me cookie is found.",
             )));
         }
-        let raw_cookie =
-            php_value::ops::to_string(&raw_cookie).map_err(|e| security(Error::thrown(e)))?;
+        let raw_cookie = php2rs_compatibility_tools::value::ops::to_string(&raw_cookie)
+            .map_err(|e| security(Error::thrown(e)))?;
 
         let remember_me_cookie =
             RememberMeDetails::from_raw_cookie(&raw_cookie.to_string_lossy()).map_err(security)?;

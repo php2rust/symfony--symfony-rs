@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_validator::constraint::{Constraint, ConstraintRef, DEFAULT_GROUP};
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;
 use symfony_validator::constraint_validator_factory::ConstraintValidatorRef;

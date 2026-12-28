@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_mailer::bundle::MailerBundle;
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, public_aliases, registry};
-use symfony_mailer::bundle::MailerBundle;
 
 use crate::mailer_bundle_test::classes;
 

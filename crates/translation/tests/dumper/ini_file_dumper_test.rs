@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/IniFileDumperTest.php
 
-use php_value::PhpArray;
-use symfony_translation::IniFileLoader;
-use symfony_translation::dumper::IniFileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::IniFileLoader;
+use php2rs_rustfony_translation::dumper::IniFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 use crate::common::{load_contents, messages};

@@ -6,11 +6,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/MakeFirewallsEventDispatcherTraceablePassTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_security_bundle::SecurityBundle;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{DecoratorServicePass, Pass, PassType};
 use symfony_dependency_injection::kernel::bundle_interface::BundleInterface;
-use symfony_security_bundle::SecurityBundle;
 
 /// `setUp()`.
 fn container() -> ContainerBuilder {

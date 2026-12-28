@@ -8,17 +8,17 @@ used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 ```rust
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
 use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::attribute::CurrentUser;
-use symfony_security_http::controller::UserValueResolver;
+use php2rs_rustfony_security_http::attribute::CurrentUser;
+use php2rs_rustfony_security_http::controller::UserValueResolver;
 
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
-# let request = php_value::Handle::new(symfony_http_foundation::request::Request::create("/")?);
+# let request = php2rs_compatibility_tools::value::Handle::new(symfony_http_foundation::request::Request::create("/")?);
 let user = InMemoryUser::new(Some("kevin"), Some("pass"), vec!["ROLE_USER".into()], true)?.into_ref();
 let storage = Arc::new(TokenStorage::new());
 storage.set_token(Some(UsernamePasswordToken::new(user, "main", vec![])?.into_ref()))?;

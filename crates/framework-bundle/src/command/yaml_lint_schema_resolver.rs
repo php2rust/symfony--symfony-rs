@@ -24,8 +24,8 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
-use php_value::path::{realpath, to_path};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::path::{realpath, to_path};
 use symfony_yaml::schema::{SchemaResolverInterface, embedded};
 
 /// `YamlLintSchemaResolver::class`.

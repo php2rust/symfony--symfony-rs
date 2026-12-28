@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::application::SharedCommand;
 use symfony_console::command_loader::command_loader_interface::CommandLoaderInterface;
 use symfony_console::command_loader::container_command_loader::ContainerCommandLoader;

@@ -10,8 +10,8 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use php_value::numeric::{Number, numeric_value};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value};
 
 use crate::class_metadata::{ClassRegistry, PropertyMetadata};
 use crate::exception::{Error, ErrorKind, Result};
@@ -247,7 +247,7 @@ mod tests {
     #[case::object_to_class("a", crate::service_object::ServiceObject::new("stdClass").into_value(), "Cannot assign stdClass to property A::$a of type ?A")]
     #[case::array_to_bool(
         "b",
-        Value::Array(php_value::PhpArray::new()),
+        Value::Array(php2rs_compatibility_tools::value::PhpArray::new()),
         "Cannot assign array to property A::$b of type bool"
     )]
     fn refuses(

@@ -4,7 +4,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use php2rs_rustfony_var_dumper::Data;
@@ -60,7 +59,7 @@ fn testBasicData() {
         );
         assert_eq!(
             seek.to_php_string(),
-            php_value::ops::to_string(expected).unwrap()
+            php2rs_compatibility_tools::value::ops::to_string(expected).unwrap()
         );
 
         cloned_values.insert(key, data(&v).get_value(false));

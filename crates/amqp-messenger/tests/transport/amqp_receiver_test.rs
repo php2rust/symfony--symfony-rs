@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_amqp_messenger::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope, AmqpExceptionClass};
-use symfony_amqp_messenger::transport::{AmqpReceivedStamp, AmqpReceiver};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope, AmqpExceptionClass};
+use php2rs_rustfony_amqp_messenger::transport::{AmqpReceivedStamp, AmqpReceiver};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};

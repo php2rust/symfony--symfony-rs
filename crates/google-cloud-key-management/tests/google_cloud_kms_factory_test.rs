@@ -5,10 +5,10 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::url::{bin2hex, urlencode};
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::url::{bin2hex, urlencode};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_google_cloud_key_management::{GoogleCloudKms, GoogleCloudKmsFactory};
 use rstest::rstest;
-use symfony_google_cloud_key_management::{GoogleCloudKms, GoogleCloudKmsFactory};
 use symfony_http_client::MockHttpClient;
 use symfony_key_management::Dsn;
 use symfony_key_management::crypto::random_bytes;
@@ -39,7 +39,7 @@ impl Credentials {
 
     /// `gcp-kms://$host?credentials=…$options`.
     fn dsn(&self, host: &str, options: &str) -> Dsn {
-        let path = urlencode(&php_value::path::from_path(&self.0));
+        let path = urlencode(&php2rs_compatibility_tools::value::path::from_path(&self.0));
         let path = String::from_utf8(path).unwrap();
         dsn(&format!("gcp-kms://{host}?credentials={path}{options}"))
     }

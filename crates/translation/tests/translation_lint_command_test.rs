@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::command::translation_lint_command::TranslationLintCommand;
+use php2rs_rustfony_translation::{ArrayLoader, Translator};
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::env::putenv;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::command::translation_lint_command::TranslationLintCommand;
-use symfony_translation::{ArrayLoader, Translator};
 
 use crate::common::{DefaultLocale, messages};
 

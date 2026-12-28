@@ -1,0 +1,16 @@
+[package]
+name = "symfony-po-editor-translation-provider"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-po-editor-translation-provider; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-po-editor-translation-provider/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-po-editor-translation-provider = { path = "../../crates/po-editor-translation-provider" }
+
+[lints]
+workspace = true

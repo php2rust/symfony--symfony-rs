@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::data_accessor_interface::DataAccessorRef;
 use crate::data_mapper_interface::DataMapperInterface;

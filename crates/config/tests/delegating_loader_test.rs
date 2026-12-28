@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use common::loaders::MockLoader;
 use common::{TestResult, expect_class};
-use php_value::Value;
-use symfony_config::Class;
-use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
 use crate::common;
 

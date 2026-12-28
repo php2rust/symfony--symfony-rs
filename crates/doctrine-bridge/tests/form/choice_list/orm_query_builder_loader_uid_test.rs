@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
 use php2rust_doctrine_dbal::types::{GuidType, TypeArgument, TypeRegistry};
 use php2rust_doctrine_dbal::{ArrayParameterType, Configuration, DriverManager};
 use php2rust_doctrine_event_manager::EventManager;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use rstest::rstest;
-use symfony_doctrine_bridge::form::choice_list::EntityLoaderInterface;
 use symfony_uid::{AbstractUid, Uuid};
 
 use crate::doctrine_test_helper::{

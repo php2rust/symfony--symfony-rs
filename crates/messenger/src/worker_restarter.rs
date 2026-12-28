@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Value, clock};
+use php2rs_compatibility_tools::value::{Value, clock};
 
 use crate::event_listener::{RestartSignalPool, StopWorkerOnRestartSignalListener};
 use crate::exception::{ExceptionClass, MessengerException, Result};

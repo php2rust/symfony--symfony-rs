@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::numeric::{float_cast, int_cast, is_numeric};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::numeric::{float_cast, int_cast, is_numeric};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -79,7 +79,7 @@ fn add(value: &Value, n: i64) -> Value {
         Value::Int(v) => Value::Int(v + n),
         #[expect(clippy::cast_precision_loss, reason = "PHP's int + float")]
         Value::Float(v) => Value::Float(v + n as f64),
-        other => Value::Int(php_value::numeric::int_cast(other) + n),
+        other => Value::Int(php2rs_compatibility_tools::value::numeric::int_cast(other) + n),
     }
 }
 
@@ -156,12 +156,12 @@ impl HttpClientDataCollector {
 
     /// `getRequestCount()`.
     pub fn get_request_count(&self) -> i64 {
-        php_value::numeric::int_cast(&get(&self.data(), "request_count"))
+        php2rs_compatibility_tools::value::numeric::int_cast(&get(&self.data(), "request_count"))
     }
 
     /// `getErrorCount()`.
     pub fn get_error_count(&self) -> i64 {
-        php_value::numeric::int_cast(&get(&self.data(), "error_count"))
+        php2rs_compatibility_tools::value::numeric::int_cast(&get(&self.data(), "error_count"))
     }
 
     /// `getTotalTime()`: the sum of the durations of all requests, in
@@ -321,7 +321,7 @@ fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
 
     let resolve = get(&options, "resolve");
     if !resolve.is_null() {
-        let port = php_value::url::parse_url(&url)
+        let port = php2rs_compatibility_tools::value::url::parse_url(&url)
             .and_then(|parts| parts.port)
             .filter(|&port| port != 0)
             // str_starts_with('http:', $url), as upstream writes it
@@ -376,7 +376,7 @@ fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
                     return None;
                 };
                 for value in body.as_bytes().split(|&b| b == b'&') {
-                    let value = php_value::url::urldecode(value);
+                    let value = php2rs_compatibility_tools::value::url::urldecode(value);
                     data_arg.push([b"--data-raw ".as_slice(), &escape_argument(&value)].concat());
                 }
             }

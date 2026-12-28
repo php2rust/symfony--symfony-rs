@@ -11,8 +11,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_object, encode};
-use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::json::{
+    JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_object, encode,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, php_array};
 use symfony_mime::part::DataPart;
 use symfony_mime::serialization::{
     serialize_message, serialize_message_data, serialize_payload, unserialize_message,
@@ -135,7 +137,10 @@ fn testUnserializeRejectsObjectInTypedStringProperty(#[case] slot: i64) {
 
     symfony_twig_bridge::mime::register();
     let error = unserialize_message_with(&payload, |classes| {
-        classes.allow_with(GADGET, Arc::new(|_| php_value::value::new_object(Gadget)));
+        classes.allow_with(
+            GADGET,
+            Arc::new(|_| php2rs_compatibility_tools::value::value::new_object(Gadget)),
+        );
     })
     .expect_err("Expected BadMethodCallException.");
     assert_eq!(Class::BadMethodCall, error.class());

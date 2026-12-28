@@ -5,8 +5,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::{Key as ArrayKey, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key as ArrayKey, PhpArray, Value};
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::generator::{Checkpoint, CheckpointInterface, StateCache};
 use psr_cache::CacheItemPoolInterface;
 use symfony_cache::{ArrayAdapter, CacheItem};
 use symfony_cache_contracts::{
@@ -14,8 +16,6 @@ use symfony_cache_contracts::{
 };
 use symfony_lock::store::InMemoryStore;
 use symfony_lock::{Key, Lock, LockInterface, NoLock, PersistingStoreInterface};
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::generator::{Checkpoint, CheckpointInterface, StateCache};
 
 use crate::support::{FlakyAdapter, date, date_in};
 
@@ -589,8 +589,8 @@ fn testWithCacheKeepTimesThatHappenTwiceWhenClocksGoBack() {
         ("America/New_York", "2026-11-01 06:30:00"),
         ("Europe/Paris", "2026-10-25 00:30:00"),
     ] {
-        let time =
-            date_in(utc_time, "UTC").set_timezone(&php_date::DateTimeZone::new(timezone).unwrap());
+        let time = date_in(utc_time, "UTC")
+            .set_timezone(&php2rs_compatibility_tools::date::DateTimeZone::new(timezone).unwrap());
         let cache = ArrayAdapter::new();
         Checkpoint::new("cache", Some(no_lock()), Some(pool(&cache)))
             .acquire(&time)

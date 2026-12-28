@@ -12,9 +12,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use php_value::numeric::{float_cast, int_cast, is_numeric};
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::numeric::{float_cast, int_cast, is_numeric};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_log::LoggerInterface;
 
 use crate::async_decorator_trait;

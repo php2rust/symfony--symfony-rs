@@ -7,15 +7,15 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::{self, MockClock};
-use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_lock::exception::Result;
-use symfony_lock::persisting_store_interface::{
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_rustfony_lock::exception::Result;
+use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingSharedLockStoreInterface, BlockingStoreInterface, PersistingStoreInterface,
     SharedLockStoreInterface,
 };
-use symfony_lock::strategy::StrategyInterface;
-use symfony_lock::{Exception, Key, Store};
+use php2rs_rustfony_lock::strategy::StrategyInterface;
+use php2rs_rustfony_lock::{Exception, Key, Store};
+use psr_log::{Context, LogLevel, LoggerInterface};
 
 /// `#[Group('time-sensitive')]`: phpunit-bridge mocks the clock for the
 /// test, starting from the real time; `sleep()` and `usleep()` move it.

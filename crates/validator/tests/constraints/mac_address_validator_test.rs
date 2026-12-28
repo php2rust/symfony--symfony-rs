@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::mac_address::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::mac_address::{
     MacAddress, MacAddressOptions, MacAddressValidator,
 };
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(MacAddressValidator))

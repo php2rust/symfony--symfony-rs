@@ -2,11 +2,11 @@
 //! arrays, exception classes/text, partial results and lazy cache identity.
 //!
 //! Upstream: none
-use php_value::vectors::decode;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::catalogue::{AbstractOperation, MergeOperation, TargetOperation};
+use php2rs_rustfony_translation::{Error, MessageCatalogue};
 use serde_json::Value as Json;
-use symfony_translation::catalogue::{AbstractOperation, MergeOperation, TargetOperation};
-use symfony_translation::{Error, MessageCatalogue};
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 fn array(value: &Value) -> Result<&PhpArray, BoxError> {

@@ -17,7 +17,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
 use symfony_dependency_injection::{Result, service_object};
@@ -215,7 +215,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     });
     add(registry, ENVIRONMENT_CONFIGURATOR, |arguments| {
         let int = |position: i64, name: &str| {
-            argument(arguments, position, name).map_or(0, php_value::ops::to_int)
+            argument(arguments, position, name)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
         };
         Ok(Value::Object(Arc::new(EnvironmentConfigurator {
             date_format: string(arguments, 0, "dateFormat").unwrap_or_default(),

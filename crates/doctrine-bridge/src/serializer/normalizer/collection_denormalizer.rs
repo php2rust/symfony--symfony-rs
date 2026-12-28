@@ -14,8 +14,10 @@
 //!
 //! Upstream: symfony/doctrine-bridge Serializer/Normalizer/CollectionDenormalizer.php
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, ParameterKind};
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, ParameterKind,
+};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_collections::object::{ARRAY_COLLECTION, ArrayCollectionObject};
 use symfony_property_info::TypeValue;
 use symfony_serializer::normalizer::abstract_normalizer::OBJECT_TO_POPULATE;

@@ -4,22 +4,24 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, PhpString, Value};
-use symfony_validator::Error;
-use symfony_validator::constraint_violation::ConstraintViolation;
-use symfony_validator::constraint_violation_list::{ConstraintViolationList, ViolationRef};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::groups::Groups;
-use symfony_validator::mapping::MetadataRef;
-use symfony_validator::mapping::factory::MetadataFactoryInterface;
-use symfony_validator::mapping::generic_metadata::GenericMetadata;
-use symfony_validator::test::EchoTranslator;
-use symfony_validator::validator::traceable_validator::{Caller, TraceableValidator};
-use symfony_validator::validator::{Constraints, ContextualValidatorInterface, ValidatorInterface};
-use symfony_validator::violation::constraint_violation_builder::TranslationDomain;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::Error;
+use php2rs_rustfony_validator::constraint_violation::ConstraintViolation;
+use php2rs_rustfony_validator::constraint_violation_list::{ConstraintViolationList, ViolationRef};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::groups::Groups;
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::factory::MetadataFactoryInterface;
+use php2rs_rustfony_validator::mapping::generic_metadata::GenericMetadata;
+use php2rs_rustfony_validator::test::EchoTranslator;
+use php2rs_rustfony_validator::validator::traceable_validator::{Caller, TraceableValidator};
+use php2rs_rustfony_validator::validator::{
+    Constraints, ContextualValidatorInterface, ValidatorInterface,
+};
+use php2rs_rustfony_validator::violation::constraint_violation_builder::TranslationDomain;
 
 use crate::common::shared;
 

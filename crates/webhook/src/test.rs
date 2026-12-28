@@ -8,7 +8,7 @@ mod request_factory;
 
 use std::path::{Path, PathBuf};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Create, Request};
 
 pub use self::request_factory::RequestFactory;
@@ -188,8 +188,8 @@ const DATE_PROPERTY: &str =
 
 #[cfg(feature = "fixtures")]
 fn event_equals(expected: &serde_json::Value, event: &symfony_remote_event::Event) -> bool {
-    use php_value::PhpObject;
-    use php_value::vectors::{base64, decode, phpunit_equals};
+    use php2rs_compatibility_tools::value::PhpObject;
+    use php2rs_compatibility_tools::value::vectors::{base64, decode, phpunit_equals};
     use serde_json::{Value as Json, json};
     use symfony_remote_event::event::AbstractMailerEvent;
 

@@ -2,10 +2,10 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_scheduler::dependency_injection::services::register_classes;
+use php2rs_rustfony_scheduler::messenger::SchedulerTriggerNormalizer;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_scheduler::dependency_injection::services::register_classes;
-use symfony_scheduler::messenger::SchedulerTriggerNormalizer;
 use symfony_serializer::component_object::ComponentObject;
 
 #[test]

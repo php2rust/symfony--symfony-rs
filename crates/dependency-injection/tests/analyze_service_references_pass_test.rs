@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AnalyzeServiceReferencesPassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::IteratorArgument;
+use php2rs_rustfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CompilerPassInterface, ServiceReferenceGraph,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 use symfony_expression_language::Expression;
 
 fn process(container: &mut ContainerBuilder) -> ServiceReferenceGraph {

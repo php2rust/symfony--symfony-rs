@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/http-client Tests/HttpOptionsTest.php
 
-use php_value::Value;
-use symfony_http_client::HttpOptions;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_http_client::HttpOptions;
 
 use crate::http_client_test_case::closure;
 use crate::php::{assoc, at, php_temp, s};

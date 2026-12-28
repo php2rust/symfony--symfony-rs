@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/MaxDepthTest.php
 
-use symfony_serializer::attribute::MaxDepth;
-use symfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::attribute::MaxDepth;
+use php2rs_rustfony_serializer::exception::Class;
 
 #[test]
 fn testNotAnIntMaxDepthParameter() {

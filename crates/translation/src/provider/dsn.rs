@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/translation Provider/Dsn.php
 
-use php_value::url::{parse_url, rawurldecode};
-use php_value::vars::parse_str;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::{parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, missing_required_option};
 
@@ -138,7 +138,7 @@ impl Dsn {
             }
             other => other.to_php_string().unwrap_or_default(),
         };
-        if php_value::string::trim(text.as_bytes()).is_empty() {
+        if php2rs_compatibility_tools::value::string::trim(text.as_bytes()).is_empty() {
             return Err(missing_required_option(key, None));
         }
         Ok(value.clone())

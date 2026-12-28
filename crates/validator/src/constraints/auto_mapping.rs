@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/validator Constraints/DisableAutoMapping.php Constraints/EnableAutoMapping.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::constraint::{ConstraintBase, Target, Targets};
 use crate::constraints::ClassName;

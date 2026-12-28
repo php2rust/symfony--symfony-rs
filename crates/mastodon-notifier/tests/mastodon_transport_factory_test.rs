@@ -1,7 +1,7 @@
 //! Upstream: symfony/mastodon-notifier Tests/MastodonTransportFactoryTest.php
 
+use php2rs_rustfony_mastodon_notifier::MastodonTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_mastodon_notifier::MastodonTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

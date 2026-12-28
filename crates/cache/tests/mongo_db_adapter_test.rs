@@ -12,12 +12,12 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::AdapterInterface;
+use php2rs_rustfony_cache::cache_item::SharedPsrClock;
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::mongo_db_adapter::{Mongo, MongoDbAdapter, Options};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache::AdapterInterface;
-use symfony_cache::cache_item::SharedPsrClock;
-use symfony_cache::exception::{Exception, Kind};
-use symfony_cache::mongo_db_adapter::{Mongo, MongoDbAdapter, Options};
 use symfony_clock::MockClock;
 use symfony_php_mongodb::{Bson, BulkWrite, ClientInterface, Document, Manager, WriteConcern};
 
@@ -114,7 +114,7 @@ pub fn find_one() -> Document {
 
 /// `isPruned($cache, $name)`: no document whose id ends with the name.
 pub fn is_pruned(name: &[u8]) -> bool {
-    let name = php_pcre::preg_quote(name, None);
+    let name = php2rs_compatibility_tools::regex::preg_quote(name, None);
     let pattern = format!(":{}$", String::from_utf8_lossy(&name));
     find(Document::new().with("_id", Bson::Regex(pattern, String::new()))).is_empty()
 }
@@ -135,7 +135,7 @@ pub fn exists(field: &str) -> Bson {
 }
 
 /// `$cache->save($cache->getItem($key)->set($value)->expiresAfter($ttl))`.
-pub fn save<P: CacheItemPoolInterface<Item = symfony_cache::CacheItem>>(
+pub fn save<P: CacheItemPoolInterface<Item = php2rs_rustfony_cache::CacheItem>>(
     cache: &P,
     key: &[u8],
     value: &str,

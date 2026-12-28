@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/workflow Tests/Validator/StateMachineValidatorTest.php
 
-use symfony_workflow::InitialPlaces;
-use symfony_workflow::validator::StateMachineValidator;
+use php2rs_rustfony_workflow::InitialPlaces;
+use php2rs_rustfony_workflow::validator::StateMachineValidator;
 
 use super::{assert_invalid_containing, invalid, t, validate, weighted};
 

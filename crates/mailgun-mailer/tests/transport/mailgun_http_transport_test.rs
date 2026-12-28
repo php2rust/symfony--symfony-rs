@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/mailgun-mailer Tests/Transport/MailgunHttpTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailgun_mailer::transport::{MailgunHttpTransport, add_mailgun_headers};
 use rstest::rstest;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{at, callback_client, json_response, string_of};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_mailgun_mailer::transport::{MailgunHttpTransport, add_mailgun_headers};
 use symfony_mime::header::Header;
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};

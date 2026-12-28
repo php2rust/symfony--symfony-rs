@@ -6,10 +6,10 @@
 //!
 //! Upstream: symfony/validator Constraints/Range.php Constraints/RangeValidator.php
 
-use php_date::object::{DateTime, date_of, thrown};
-use php_date::{DateError, DateTimeImmutable};
-use php_value::numeric::{Number, is_numeric, numeric_value};
-use php_value::{PhpArray, Thrown, Value, ops};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable};
+use php2rs_compatibility_tools::value::numeric::{Number, is_numeric, numeric_value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, ops};
 use symfony_clock::{DatePoint, SharedClock};
 
 use crate::constraint::{Constraint, ConstraintBase};

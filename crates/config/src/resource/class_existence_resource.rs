@@ -20,7 +20,7 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 
 use super::class_index::{ClassState, class_state};
 use super::{ResourceInterface, SelfCheckingResourceInterface};

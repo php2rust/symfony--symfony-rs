@@ -2,7 +2,7 @@
 
 Port of [symfony/firebase-notifier](https://github.com/symfony/firebase-notifier)
 (pin in `parity/packages.tsv`): the [Firebase](https://firebase.google.com)
-Cloud Messaging transport of `symfony-notifier`.
+Cloud Messaging transport of `php2rs-rustfony-notifier`.
 
 ```text
 firebase://CLIENT_EMAIL@default?project_id=PROJECT_ID&private_key_id=PRIVATE_KEY_ID&private_key=PRIVATE_KEY

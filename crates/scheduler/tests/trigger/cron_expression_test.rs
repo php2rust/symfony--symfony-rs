@@ -10,10 +10,10 @@
 //!
 //! Upstream: none
 
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::CronExpression;
 use serde_json::Value as Json;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::CronExpression;
 
 /// Expressions, runs (timestamps) and zone arguments (`-` for none, `*`
 /// for any) where the recorded PHP answer is not reproduced.

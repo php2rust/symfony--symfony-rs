@@ -20,7 +20,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_cache::Throwable;
 
 use crate::exception::Exception;
@@ -335,10 +335,10 @@ fn default_connection_options() -> PhpArray {
 ///
 /// `InvalidArgumentException` for a value that is no boolean.
 fn validate_bool(name: &str, value: &Value) -> Result<Value, Throwable> {
-    php_value::filter::filter_var(
+    php2rs_compatibility_tools::value::filter::filter_var(
         value,
-        php_value::filter::FILTER_VALIDATE_BOOLEAN,
-        &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
+        php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_BOOLEAN,
+        &Value::Int(php2rs_compatibility_tools::value::filter::FILTER_NULL_ON_FAILURE),
     )
     .ok()
     .filter(|v| !v.is_null())
@@ -404,7 +404,7 @@ fn host_entry(host: &str, tcp_scheme: &str) -> Result<PhpArray, Throwable> {
         entry.insert("port", Value::Int(6379));
         return Ok(entry);
     };
-    let number = php_value::ops::to_int(&Value::from(port));
+    let number = php2rs_compatibility_tools::value::ops::to_int(&Value::from(port));
     if host.starts_with('/') && number == 0 {
         entry.insert("scheme", Value::from("unix"));
         entry.insert("path", Value::from(name));
@@ -438,7 +438,10 @@ fn take_auth(dsn: &str, scheme: &str) -> (Option<Value>, String) {
             None => ("", userinfo),
         };
         let decode = |s: &str| {
-            String::from_utf8_lossy(&php_value::url::rawurldecode(s.as_bytes())).into_owned()
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurldecode(
+                s.as_bytes(),
+            ))
+            .into_owned()
         };
         auth = if user.is_empty() || user == "default" {
             let password = decode(password);
@@ -489,8 +492,8 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
         })?;
 
     let (auth, rest) = take_auth(dsn, scheme);
-    let url =
-        php_value::url::parse_url(rest.as_bytes()).ok_or_else(|| invalid("Invalid Redis DSN."))?;
+    let url = php2rs_compatibility_tools::value::url::parse_url(rest.as_bytes())
+        .ok_or_else(|| invalid("Invalid Redis DSN."))?;
     let mut params = url.to_array();
 
     let mut query = PhpArray::new();
@@ -500,7 +503,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     let tcp_scheme = if tls { "tls" } else { "tcp" };
 
     if let Some(q) = &url.query {
-        query = php_value::vars::parse_str(q);
+        query = php2rs_compatibility_tools::value::vars::parse_str(q);
 
         if let Some(host_param) = get(&query, "host") {
             let Value::Array(host_param) = host_param else {
@@ -519,7 +522,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 };
                 let mut parameters = match parameters {
                     Value::Array(p) => p.clone(),
-                    other => php_value::vars::parse_str(
+                    other => php2rs_compatibility_tools::value::vars::parse_str(
                         other.to_php_string().unwrap_or_default().as_bytes(),
                     ),
                 };
@@ -665,11 +668,15 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
         Some(class) => string_of(class),
     };
 
-    let timeout = php_value::ops::to_float(get(&params, "timeout").unwrap_or(&Value::Int(30)));
-    let read_timeout =
-        php_value::ops::to_float(get(&params, "read_timeout").unwrap_or(&Value::Int(0)));
-    let tcp_keepalive =
-        php_value::ops::to_int(get(&params, "tcp_keepalive").unwrap_or(&Value::Int(0)));
+    let timeout = php2rs_compatibility_tools::value::ops::to_float(
+        get(&params, "timeout").unwrap_or(&Value::Int(30)),
+    );
+    let read_timeout = php2rs_compatibility_tools::value::ops::to_float(
+        get(&params, "read_timeout").unwrap_or(&Value::Int(0)),
+    );
+    let tcp_keepalive = php2rs_compatibility_tools::value::ops::to_int(
+        get(&params, "tcp_keepalive").unwrap_or(&Value::Int(0)),
+    );
     let auth = auth_of(get(&params, "auth"));
 
     let normalized = class.trim_start_matches('\\');
@@ -686,7 +693,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 Some(h) => tls_host(h),
                 None => string_of(get(host, "path").unwrap_or(&Value::Null)),
             },
-            port: u16::try_from(php_value::ops::to_int(
+            port: u16::try_from(php2rs_compatibility_tools::value::ops::to_int(
                 get(host, "port").unwrap_or(&Value::Int(0)),
             ))
             .unwrap_or(0),
@@ -702,7 +709,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                     Some(h) => tls_host(h),
                     None => string_of(get(host, "path").unwrap_or(&Value::Null)),
                 },
-                port: u16::try_from(php_value::ops::to_int(
+                port: u16::try_from(php2rs_compatibility_tools::value::ops::to_int(
                     get(host, "port").unwrap_or(&Value::Int(0)),
                 ))
                 .unwrap_or(0),
@@ -742,7 +749,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 redis.set_option(php_redis::OPT_TCP_KEEPALIVE, &Value::Int(tcp_keepalive));
             }
             let selected = redis
-                .select(php_value::ops::to_int(&dbindex))
+                .select(php2rs_compatibility_tools::value::ops::to_int(&dbindex))
                 .map_err(|e| invalid(format!("Redis connection failed: {e}")))?;
             if !selected {
                 let error = redis.get_last_error().unwrap_or_default();
@@ -975,7 +982,9 @@ fn predis_connection(
     }
     let client = predis::Client::new(&hosts, &Value::Array(options)).map_err(predis_error)?;
     if sentinel && let Some(replication) = client.connection().as_sentinel() {
-        let timeout = php_value::ops::to_float(get(&params, "timeout").unwrap_or(&Value::Null));
+        let timeout = php2rs_compatibility_tools::value::ops::to_float(
+            get(&params, "timeout").unwrap_or(&Value::Null),
+        );
         replication.set_sentinel_timeout(timeout);
     }
     Ok(RedisConnection::Predis(client))
@@ -1317,8 +1326,9 @@ impl RedisStorage {
                 .get(&Key::from("redis_version"))
                 .map_or_else(|| "2.0".to_owned(), string_of);
 
-            let scan_prefix = php_value::ops::to_int(&host.get_option(php_redis::OPT_SCAN))
-                & php_redis::SCAN_PREFIX
+            let scan_prefix = php2rs_compatibility_tools::value::ops::to_int(
+                &host.get_option(php_redis::OPT_SCAN),
+            ) & php_redis::SCAN_PREFIX
                 != 0;
             let host_prefix = host.prefix();
             let prefix = if scan_prefix {

@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 #[derive(Debug, Clone)]
 pub(crate) struct Ordered<T> {

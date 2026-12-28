@@ -8,13 +8,13 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::clock::time;
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_cache::php_memcached::{RES_CONNECTION_FAILURE, RES_NOTFOUND, RES_NOTSTORED};
-use symfony_cache::session::memcached_session_handler::{
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::php_memcached::{RES_CONNECTION_FAILURE, RES_NOTFOUND, RES_NOTSTORED};
+use php2rs_rustfony_cache::session::memcached_session_handler::{
     MemcachedInterface, MemcachedSessionHandler,
 };
+use rstest::rstest;
 use symfony_http_foundation::exception::{Class, Error};
 use symfony_http_foundation::session::storage::handler::{
     SessionHandlerInterface as _, SessionUpdateTimestampHandlerInterface as _,

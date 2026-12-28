@@ -5,15 +5,15 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{PhpArray, PhpString};
-use symfony_ldap::adapter::ext_ldap::update_operation::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_ldap::adapter::ext_ldap::update_operation::{
     LDAP_MODIFY_BATCH_ADD, LDAP_MODIFY_BATCH_REMOVE, LDAP_MODIFY_BATCH_REMOVE_ALL,
     LDAP_MODIFY_BATCH_REPLACE,
 };
-use symfony_ldap::adapter::ext_ldap::{Adapter, Collection, EntryManager, UpdateOperation};
-use symfony_ldap::adapter::{AdapterInterface, CollectionInterface, EntryManagerInterface};
-use symfony_ldap::exception::Class;
-use symfony_ldap::{Entry, Error};
+use php2rs_rustfony_ldap::adapter::ext_ldap::{Adapter, Collection, EntryManager, UpdateOperation};
+use php2rs_rustfony_ldap::adapter::{AdapterInterface, CollectionInterface, EntryManagerInterface};
+use php2rs_rustfony_ldap::exception::Class;
+use php2rs_rustfony_ldap::{Entry, Error};
 
 use crate::support::{ldap_config, server_lock};
 

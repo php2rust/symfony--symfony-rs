@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/http-kernel DependencyInjection/RemoveEmptyControllerArgumentLocatorsPass.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference, Result};

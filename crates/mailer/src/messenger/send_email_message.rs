@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mailer Messenger/SendEmailMessage.php
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use crate::shared::{EnvelopeRef, SharedMessage};
 

@@ -18,7 +18,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use crate::address::{Address, AddressArg};
 use crate::email_subclass::EmailSubclass;

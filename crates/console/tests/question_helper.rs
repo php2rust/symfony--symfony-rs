@@ -17,7 +17,6 @@ use std::io::IsTerminal;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::{PhpArray, Value, stream};
@@ -1530,7 +1529,7 @@ fn testQuestionValidatorRepeatsThePrompt() -> Result<()> {
     tester.set_inputs(["", "not-empty"]);
 
     let status_code = tester.run(
-        php_value::php_array!["command" => "question"],
+        php2rs_compatibility_tools::value::php_array!["command" => "question"],
         RunOptions {
             interactive: Some(true),
             ..RunOptions::default()

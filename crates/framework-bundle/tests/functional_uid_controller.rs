@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -98,5 +98,8 @@ pub fn uid_controller_program() -> Program {
     if let Err(error) = declared {
         panic!("UidController: {error:?}");
     }
-    Program::new(classes, php_value::constants::Registry::default())
+    Program::new(
+        classes,
+        php2rs_compatibility_tools::value::constants::Registry::default(),
+    )
 }

@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/ImportMapEntriesTest.php
 
-use symfony_asset_mapper::import_map::{ImportMapEntries, ImportMapEntry, ImportMapType};
+use php2rs_rustfony_asset_mapper::import_map::{ImportMapEntries, ImportMapEntry, ImportMapType};
 
 use crate::common::TestResult;
 

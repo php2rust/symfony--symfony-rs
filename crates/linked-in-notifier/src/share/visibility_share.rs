@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/linked-in-notifier Share/VisibilityShare.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::{Error, Result};
 
 use super::{AbstractLinkedInShare, implode};

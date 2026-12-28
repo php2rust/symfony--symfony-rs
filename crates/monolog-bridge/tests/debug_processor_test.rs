@@ -6,11 +6,11 @@
 //! Upstream: symfony/monolog-bridge Tests/Processor/DebugProcessorTest.php
 
 use monolog::{Level, LogRecord};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_monolog_bridge::processor::DebugProcessor;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
-use symfony_monolog_bridge::processor::DebugProcessor;
 
 use crate::record_factory::{RecordFactory, create_level};
 

@@ -17,7 +17,7 @@
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::service_object::call_method;
 use symfony_event_dispatcher::dependency_injection::full_dispatcher_of;

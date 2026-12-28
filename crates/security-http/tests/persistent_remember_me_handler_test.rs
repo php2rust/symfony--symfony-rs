@@ -6,10 +6,14 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::datetime::{
+use php2rs_compatibility_tools::value::datetime::{
     DateTimeImmutable, date_default_timezone_get, date_default_timezone_set,
 };
-use php_value::{Handle, PhpArray, PhpObject, Value, base64};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value, base64};
+use php2rs_rustfony_security_http::remember_me::persistent_remember_me_handler::PropertyAccessorRef;
+use php2rs_rustfony_security_http::remember_me::{
+    PersistentRememberMeHandler, RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions,
+};
 use rstest::{fixture, rstest};
 use sha2::{Digest, Sha256};
 use symfony_cache::array_adapter::ArrayAdapter;
@@ -26,10 +30,6 @@ use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{InMemoryUser, UserInterface, UserRef};
-use symfony_security_http::remember_me::persistent_remember_me_handler::PropertyAccessorRef;
-use symfony_security_http::remember_me::{
-    PersistentRememberMeHandler, RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions,
-};
 
 use crate::common::remember_me_cookie;
 
@@ -217,7 +217,7 @@ impl PhpObject for PasswordlessUser {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         match name.to_ascii_lowercase().as_str() {
             "getemail" => Some(Ok(Value::from(self.email.as_str()))),
             "getuseridentifier" => Some(Ok(Value::from(self.identifier.as_str()))),
@@ -578,9 +578,9 @@ fn testConsumeRememberMeCookieExpired(setup: Setup) {
         "series1",
         "tokenvalue",
         &DateTimeImmutable::from_timestamp(
-            php_value::clock::time() - (31_536_000 + 1),
+            php2rs_compatibility_tools::value::clock::time() - (31_536_000 + 1),
             0,
-            php_value::datetime::TimeZone::Utc,
+            php2rs_compatibility_tools::value::datetime::TimeZone::Utc,
         ),
     );
 
@@ -605,9 +605,9 @@ fn testBase64EncodedTokens(setup: Setup) {
     let cookie = remember_me_details.to_string();
     let mut cookie_data: Vec<&str> = cookie.split(':').collect();
     cookie_data[0] = "";
-    let remember_me_details = RememberMeDetails::from_raw_cookie(&php_value::base64::encode(
-        cookie_data.join(":").as_bytes(),
-    ))
+    let remember_me_details = RememberMeDetails::from_raw_cookie(
+        &php2rs_compatibility_tools::value::base64::encode(cookie_data.join(":").as_bytes()),
+    )
     .unwrap();
     setup
         .handler_with(token_provider.clone())
@@ -628,10 +628,11 @@ fn testBase64EncodedTokensLegacyFormat(setup: Setup) {
 
     let remember_me_details = RememberMeDetails::new("wouter", 360, "series1:tokenvalue");
     let class = "Symfony\\Component\\Security\\Core\\User\\InMemoryUser".replace('\\', ".");
-    let remember_me_details = RememberMeDetails::from_raw_cookie(&php_value::base64::encode(
-        format!("{class}{remember_me_details}").as_bytes(),
-    ))
-    .unwrap();
+    let remember_me_details =
+        RememberMeDetails::from_raw_cookie(&php2rs_compatibility_tools::value::base64::encode(
+            format!("{class}{remember_me_details}").as_bytes(),
+        ))
+        .unwrap();
     setup
         .handler_with(token_provider.clone())
         .consume_remember_me_cookie(&remember_me_details)
@@ -1174,7 +1175,7 @@ fn testConsumeRememberMeCookieBoundToTheRealmOnly(setup: Setup) {
 
 #[rstest]
 fn testLastUsedIsNowInTheDefaultTimezone(setup: Setup) {
-    let _clock = php_value::clock::mock_at(1_234_567_890.5);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_234_567_890.5);
     // The default timezone is per thread, so the next test does not see it.
     assert!(date_default_timezone_set("Europe/Paris"));
     let last_used = |series: &str| {
@@ -1197,7 +1198,7 @@ fn testLastUsedIsNowInTheDefaultTimezone(setup: Setup) {
         last_used(&series)
     );
 
-    php_value::clock::sleep(3600);
+    php2rs_compatibility_tools::value::clock::sleep(3600);
     handler
         .consume_remember_me_cookie(&RememberMeDetails::new(
             "wouter",

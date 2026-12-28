@@ -7,7 +7,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_http_message::UploadedFile as PsrUploadedFile;
 use symfony_http_foundation::php::{UPLOAD_ERR_OK, is_uploaded_file};
 use symfony_http_foundation::uploaded_file::{

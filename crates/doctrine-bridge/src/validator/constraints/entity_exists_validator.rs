@@ -13,7 +13,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rust_doctrine_orm::entity_manager_interface::entity_manager_of;
 #[cfg(doc)]
 use php2rust_doctrine_orm::entity_repository::EntityRepository;
@@ -254,7 +254,10 @@ fn is_comparable(
     Ok(match value {
         Value::String(text) => {
             text.as_bytes().iter().all(u8::is_ascii_digit)
-                || text.as_bytes() == php_value::ops::to_int(value).to_string().as_bytes()
+                || text.as_bytes()
+                    == php2rs_compatibility_tools::value::ops::to_int(value)
+                        .to_string()
+                        .as_bytes()
         }
         _ => false,
     })

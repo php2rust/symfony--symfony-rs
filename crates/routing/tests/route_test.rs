@@ -16,13 +16,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use common::{TestResult, list, s, strings, values};
-use php_value::object::{Closure, GenericObject};
-use php_value::serialize::serialize;
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use symfony_routing::compiled_route::CompiledRoute;
-use symfony_routing::exception::Error;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_compiler::RouteCompilerInterface;
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_routing::compiled_route::CompiledRoute;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_compiler::RouteCompilerInterface;
 
 use crate::common;
 

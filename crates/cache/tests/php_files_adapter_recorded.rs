@@ -9,20 +9,20 @@
 
 use std::path::{Path, PathBuf};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::PhpFilesAdapter;
+use php2rs_rustfony_cache::value_wrapper::ValueWrapper;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use serde_json::Value as Json;
-use symfony_cache::PhpFilesAdapter;
-use symfony_cache::value_wrapper::ValueWrapper;
 
 fn data() -> Json {
     serde_json::from_str(include_str!("data/php_files_adapter.json")).unwrap()
 }
 
 fn decoded(json: &Json) -> Vec<u8> {
-    php_value::base64::decode(json.as_str().unwrap().as_bytes())
+    php2rs_compatibility_tools::value::base64::decode(json.as_str().unwrap().as_bytes())
 }
 
 fn unserialized(json: &Json) -> Value {
@@ -63,7 +63,7 @@ fn saving_writes_the_files_php_writes() {
     for (mode, append_only) in [("default", false), ("append_only", true)] {
         let dir = scratch(mode);
         {
-            let dir_bytes = php_value::path::from_path(&dir);
+            let dir_bytes = php2rs_compatibility_tools::value::path::from_path(&dir);
             let cache =
                 PhpFilesAdapter::create(b"sf-cache", 0, Some(&dir_bytes), append_only).unwrap();
             for item in items {
@@ -134,7 +134,7 @@ fn the_wrapper_exports_and_unserializes_as_php() {
 fn a_wrapped_value_is_read_back_with_its_metadata() {
     for append_only in [false, true] {
         let dir = scratch(if append_only { "wrapped-ao" } else { "wrapped" });
-        let dir_bytes = php_value::path::from_path(&dir);
+        let dir_bytes = php2rs_compatibility_tools::value::path::from_path(&dir);
         let mut metadata = PhpArray::new();
         let cache = PhpFilesAdapter::create(b"", 0, Some(&dir_bytes), append_only).unwrap();
         let value = symfony_cache_contracts::CacheInterface::get(
@@ -155,11 +155,13 @@ fn a_wrapped_value_is_read_back_with_its_metadata() {
         assert_eq!(item.get(), Value::from("bar"));
         let read = symfony_cache_contracts::ItemInterface::get_metadata(&item);
         assert!(
-            read.get(&php_value::Key::from("expiry")).is_some(),
+            read.get(&php2rs_compatibility_tools::value::Key::from("expiry"))
+                .is_some(),
             "{read:?}"
         );
         assert!(
-            read.get(&php_value::Key::from("ctime")).is_some(),
+            read.get(&php2rs_compatibility_tools::value::Key::from("ctime"))
+                .is_some(),
             "{read:?}"
         );
         let _ = std::fs::remove_dir_all(&dir);

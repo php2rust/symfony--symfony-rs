@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeToStringTransformer.php
 
-use php_date::{DateTimeImmutable, FormatError};
-use php_value::Value;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, FormatError};
+use php2rs_compatibility_tools::value::Value;
 
 use super::base_date_time_transformer::{
     BaseDateTimeTransformer, date_time_interface, date_time_object, transformation_failed,

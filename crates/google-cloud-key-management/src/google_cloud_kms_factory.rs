@@ -57,7 +57,9 @@ impl GoogleCloudKmsFactory {
         let host = host.ok_or_else(|| {
             invalid_argument("The \"gcp-kms://\" DSN must include a host (use \"default\" for the public Cloud KMS endpoint).")
         })?;
-        let credentials = php_value::ops::to_string(dsn.get_required_option("credentials")?)?;
+        let credentials = php2rs_compatibility_tools::value::ops::to_string(
+            dsn.get_required_option("credentials")?,
+        )?;
 
         let base_uri = if host.as_bytes() == b"default" {
             b"https://cloudkms.googleapis.com/v1/".to_vec()

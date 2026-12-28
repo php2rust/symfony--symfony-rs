@@ -1,7 +1,7 @@
 //! Upstream: symfony/phpunit-bridge Tests/Extension/RecorderSubscriberTest.php
 
+use php2rs_rustfony_phpunit_bridge::extension::RecorderSubscriber;
 use rstest::rstest;
-use symfony_phpunit_bridge::extension::RecorderSubscriber;
 
 #[rstest]
 #[case(None, None, None, "/tests/Foo/FooTest/testBar.har")]

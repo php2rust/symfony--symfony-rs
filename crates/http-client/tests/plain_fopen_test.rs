@@ -21,14 +21,14 @@ use std::net::TcpListener;
 use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
 
-use php_value::stream::{self, Resource};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_client::contracts::HttpClientInterface as _;
+use php2rs_rustfony_http_client::internal::plain_fopen;
+use php2rs_rustfony_http_client::response::stream_wrapper::StreamWrapper;
+use php2rs_rustfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
-use symfony_http_client::contracts::HttpClientInterface as _;
-use symfony_http_client::internal::plain_fopen;
-use symfony_http_client::response::stream_wrapper::StreamWrapper;
-use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 const RECORDED: &str = include_str!("data/plain_fopen.json");
 
@@ -36,7 +36,7 @@ const RECORDED: &str = include_str!("data/plain_fopen.json");
 static PORT: Mutex<()> = Mutex::new(());
 
 fn base64(text: &str) -> Vec<u8> {
-    php_value::base64::decode(text.as_bytes())
+    php2rs_compatibility_tools::value::base64::decode(text.as_bytes())
 }
 
 /// The server's thread, and what lets it go on to its second step.
@@ -103,7 +103,7 @@ fn serve(
                 let _ = wait.recv();
                 drop(c.write_all(&base64(more)));
             }
-            requests.push(php_value::base64::encode(&request));
+            requests.push(php2rs_compatibility_tools::value::base64::encode(&request));
         }
         requests
     });
@@ -128,18 +128,19 @@ fn json(value: &Value) -> Json {
 
 /// An array as JSON (a list when its keys are 0, 1, ...), without `skip`.
 fn meta_json(array: &PhpArray, skip: &[&str]) -> Json {
-    let list = array
-        .keys()
-        .enumerate()
-        .all(|(i, k)| *k == php_value::Key::Int(i64::try_from(i).unwrap_or(-1)));
+    let list = array.keys().enumerate().all(|(i, k)| {
+        *k == php2rs_compatibility_tools::value::Key::Int(i64::try_from(i).unwrap_or(-1))
+    });
     if list && !array.is_empty() {
         return Json::Array(array.values().map(json).collect());
     }
     let mut map = serde_json::Map::new();
     for (key, value) in array.iter() {
         let key = match key {
-            php_value::Key::Int(i) => i.to_string(),
-            php_value::Key::Str(s) => String::from_utf8_lossy(s.as_bytes()).into_owned(),
+            php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+            php2rs_compatibility_tools::value::Key::Str(s) => {
+                String::from_utf8_lossy(s.as_bytes()).into_owned()
+            }
         };
         if !skip.contains(&key.as_str()) {
             map.insert(key, json(value));
@@ -199,14 +200,16 @@ fn run(path: &str, connections: usize) -> Json {
         while !stream::feof(&h).unwrap() {
             let data = stream::fread(&h, 8192).unwrap();
             reads.push(data.map_or(Json::Bool(false), |d| {
-                json!(php_value::base64::encode(d.as_bytes()))
+                json!(php2rs_compatibility_tools::value::base64::encode(
+                    d.as_bytes()
+                ))
             }));
             if waits == "after_read" {
                 server.finish();
             }
             let meta = stream::stream_get_meta_data(&h).unwrap();
             eof_flags.push(
-                meta.get(&php_value::Key::from("eof"))
+                meta.get(&php2rs_compatibility_tools::value::Key::from("eof"))
                     .map_or(Json::Null, json),
             );
         }
@@ -300,11 +303,11 @@ fn a_response_stream_is_statted_by_its_wrapper() {
     assert_eq!(keys(&recorded["fstat"]), keys(&meta_json(&stat, &[])));
     for (position, name, value) in [(2, "mode", 33060), (7, "size", 5), (9, "mtime", 0)] {
         assert_eq!(
-            stat.get(&php_value::Key::Int(position)),
+            stat.get(&php2rs_compatibility_tools::value::Key::Int(position)),
             Some(&Value::Int(value))
         );
         assert_eq!(
-            stat.get(&php_value::Key::from(name)),
+            stat.get(&php2rs_compatibility_tools::value::Key::from(name)),
             Some(&Value::Int(value))
         );
     }

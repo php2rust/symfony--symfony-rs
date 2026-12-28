@@ -1,8 +1,8 @@
 //! Upstream: symfony/ring-central-notifier Tests/RingCentralTransportFactoryTest.php
 
+use php2rs_rustfony_ring_central_notifier::RingCentralTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_ring_central_notifier::RingCentralTransportFactory;
 
 #[fixture]
 fn factory() -> RingCentralTransportFactory {

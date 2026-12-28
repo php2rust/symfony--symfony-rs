@@ -11,7 +11,6 @@
 //!
 //! Upstream: symfony/console Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/RuntimeException.php Exception/LogicException.php Exception/CommandNotFoundException.php Exception/NamespaceNotFoundException.php Exception/InvalidOptionException.php Exception/MissingInputException.php Exception/UnexpectedArgumentException.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::Thrown;
 
 /// A console exception: its class and message.
@@ -174,7 +173,7 @@ impl ConsoleError {
         match self {
             Self::Thrown(thrown) => thrown
                 .property("file")
-                .and_then(|v| php_value::ops::to_string(v).ok())
+                .and_then(|v| php2rs_compatibility_tools::value::ops::to_string(v).ok())
                 .map(|s| String::from_utf8_lossy(s.as_bytes()).into_owned()),
             _ => None,
         }
@@ -184,7 +183,7 @@ impl ConsoleError {
     pub fn line(&self) -> Option<i64> {
         match self {
             Self::Thrown(thrown) => match thrown.property("line") {
-                Some(php_value::Value::Int(line)) => Some(*line),
+                Some(php2rs_compatibility_tools::value::Value::Int(line)) => Some(*line),
                 _ => None,
             },
             _ => None,

@@ -6,12 +6,12 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/UrlMatcherTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::url_matcher::UrlMatcher;
 use symfony_http_foundation::request::Request;
-use symfony_routing::exception::Error;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_matcher::UrlMatcher;
 use url_matcher::{Matcher, TestResult};
 
 use crate::url_matcher;

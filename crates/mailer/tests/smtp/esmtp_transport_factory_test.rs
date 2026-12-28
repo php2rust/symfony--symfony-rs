@@ -7,12 +7,12 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_mailer::transport::smtp::stream::SocketStream;
+use php2rs_rustfony_mailer::transport::smtp::{EsmtpTransport, EsmtpTransportFactory};
+use php2rs_rustfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_mailer::transport::smtp::stream::SocketStream;
-use symfony_mailer::transport::smtp::{EsmtpTransport, EsmtpTransportFactory};
-use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
 
 /// `self::USER`.
 const USER: &str = "u$er";

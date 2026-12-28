@@ -153,7 +153,7 @@ impl Error {
     }
 
     /// The error of a thrown PHP exception (without its previous one).
-    pub fn from_thrown(thrown: &php_value::Thrown) -> Self {
+    pub fn from_thrown(thrown: &php2rs_compatibility_tools::value::Thrown) -> Self {
         let class = [
             Class::InvalidResource,
             Class::NotFoundResource,
@@ -220,15 +220,20 @@ impl Error {
     }
 
     /// The exception as a thrown PHP value, its previous ones chained.
-    pub fn to_thrown(&self) -> php_value::Thrown {
-        let mut thrown =
-            php_value::Thrown::new(self.class.name(), self.message.as_slice(), self.code);
+    pub fn to_thrown(&self) -> php2rs_compatibility_tools::value::Thrown {
+        let mut thrown = php2rs_compatibility_tools::value::Thrown::new(
+            self.class.name(),
+            self.message.as_slice(),
+            self.code,
+        );
         thrown.previous = self.previous.as_deref().map(|previous| {
             Box::new(match previous {
                 Previous::Translation(e) => e.to_thrown(),
-                Previous::Config(e) => {
-                    php_value::Thrown::new(e.class().name(), e.get_message(), e.get_code())
-                }
+                Previous::Config(e) => php2rs_compatibility_tools::value::Thrown::new(
+                    e.class().name(),
+                    e.get_message(),
+                    e.get_code(),
+                ),
             })
         });
         thrown
@@ -280,18 +285,25 @@ fn incomplete(class: Class, message: &str, dsn: Option<&str>) -> Error {
 #[derive(Clone, Debug)]
 pub struct ProviderException {
     error: Error,
-    response: php_value::Object,
+    response: php2rs_compatibility_tools::value::Object,
     debug: Vec<u8>,
 }
 
 impl ProviderException {
     /// `new ProviderException($message, $response, $code)`.
-    pub fn new(message: impl Into<Vec<u8>>, response: php_value::Object, code: i64) -> Self {
+    pub fn new(
+        message: impl Into<Vec<u8>>,
+        response: php2rs_compatibility_tools::value::Object,
+        code: i64,
+    ) -> Self {
         let debug = response
-            .call_method("getInfo", &[php_value::Value::from("debug")])
+            .call_method(
+                "getInfo",
+                &[php2rs_compatibility_tools::value::Value::from("debug")],
+            )
             .and_then(Result::ok)
             .and_then(|debug| match debug {
-                php_value::Value::Null => None,
+                php2rs_compatibility_tools::value::Value::Null => None,
                 debug => debug.to_php_string(),
             })
             .map_or_else(Vec::new, |debug| debug.as_bytes().to_vec());
@@ -305,7 +317,7 @@ impl ProviderException {
     }
 
     /// `getResponse()`.
-    pub const fn get_response(&self) -> &php_value::Object {
+    pub const fn get_response(&self) -> &php2rs_compatibility_tools::value::Object {
         &self.response
     }
 
@@ -321,15 +333,15 @@ impl ProviderException {
 
     /// The exception as a thrown PHP value; its response and debug text
     /// are the properties `response` and `debug`.
-    pub fn to_thrown(&self) -> php_value::Thrown {
+    pub fn to_thrown(&self) -> php2rs_compatibility_tools::value::Thrown {
         let mut thrown = self.error.to_thrown();
         thrown.properties.insert(
             "response",
-            php_value::Value::Object(std::sync::Arc::clone(&self.response)),
+            php2rs_compatibility_tools::value::Value::Object(std::sync::Arc::clone(&self.response)),
         );
         thrown.properties.insert(
             "debug",
-            php_value::Value::String(self.debug.as_slice().into()),
+            php2rs_compatibility_tools::value::Value::String(self.debug.as_slice().into()),
         );
         thrown
     }

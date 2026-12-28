@@ -4,10 +4,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckArgumentsValidityPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::compiler::{CheckArgumentsValidityPass, CompilerPassInterface};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::compiler::{
+    CheckArgumentsValidityPass, CompilerPassInterface,
+};
 
 fn list(values: impl IntoIterator<Item = Value>) -> PhpArray {
     PhpArray::list(values)

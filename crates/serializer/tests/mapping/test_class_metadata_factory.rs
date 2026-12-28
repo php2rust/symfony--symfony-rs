@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/TestClassMetadataFactory.php
 
-use symfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
+use php2rs_rustfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
 
 pub const ATTRIBUTES: &str = "Symfony\\Component\\Serializer\\Tests\\Fixtures\\Attributes\\";
 

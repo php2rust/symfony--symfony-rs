@@ -8,8 +8,9 @@
 
 use std::sync::Arc;
 
-use php_intl::Locale;
-use php_value::{Handle, PhpArray};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::value::{Handle, PhpArray};
+use php2rs_rustfony_framework_bundle::event_listener::console_locale_listener::ConsoleLocaleListener;
 use symfony_console::application::SharedCommand;
 use symfony_console::command::command::Command;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
@@ -22,7 +23,6 @@ use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
     Listener,
 };
-use symfony_framework_bundle::event_listener::console_locale_listener::ConsoleLocaleListener;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 

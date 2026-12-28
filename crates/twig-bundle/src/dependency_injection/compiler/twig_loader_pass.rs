@@ -8,7 +8,7 @@
 
 use std::collections::BTreeMap;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, Reference, Result};
 
@@ -112,6 +112,6 @@ impl PartialOrd for SortKey {
 
 impl Ord for SortKey {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        php_value::array::compare_keys(&self.0, &other.0)
+        php2rs_compatibility_tools::value::array::compare_keys(&self.0, &other.0)
     }
 }

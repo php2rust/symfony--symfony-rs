@@ -6,7 +6,7 @@
 //! Upstream: symfony/mime Tests/FileinfoMimeTypeGuesserTest.php
 
 use common::TestResult;
-use symfony_mime::FileinfoMimeTypeGuesser;
+use php2rs_rustfony_mime::FileinfoMimeTypeGuesser;
 
 use crate::common;
 

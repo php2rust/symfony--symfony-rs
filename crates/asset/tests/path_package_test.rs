@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset::version_strategy::StaticVersionStrategy;
-use symfony_asset::{PackageInterface, PathPackage};
+use php2rs_rustfony_asset::version_strategy::StaticVersionStrategy;
+use php2rs_rustfony_asset::{PackageInterface, PathPackage};
 
 use crate::common::{StubContext, StubVersionStrategy, TestResult, s};
 

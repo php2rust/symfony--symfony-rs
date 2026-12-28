@@ -1,9 +1,9 @@
 //! Upstream: symfony/sms-proxima-notifier Tests/SmsProximaTransportFactoryTest.php
 
+use php2rs_rustfony_sms_proxima_notifier::SmsProximaTransportFactory;
 use symfony_notifier::test::http::{Returned, callback_client, mock_response};
 use symfony_notifier::test::messages::sms;
 use symfony_notifier::transport::{Dsn, TransportFactoryInterface, TransportInterface as _};
-use symfony_sms_proxima_notifier::SmsProximaTransportFactory;
 
 #[test]
 fn testCreateWithValidDsn() {

@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::ops::spaceship;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::ops::spaceship;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_translation_contracts::TranslatorInterface;
 

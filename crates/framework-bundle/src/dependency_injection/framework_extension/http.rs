@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::{Reference, Result};
 
@@ -59,7 +59,7 @@ pub(super) fn register_http_cache_configuration(
 
     if http_method_override {
         let factory = definition("void");
-        factory.set_factory(php_value::php_array![
+        factory.set_factory(php2rs_compatibility_tools::value::php_array![
             REQUEST,
             "enableHttpMethodParameterOverride"
         ]);
@@ -69,7 +69,7 @@ pub(super) fn register_http_cache_configuration(
     if !allowed_http_method_override.is_null() {
         let factory = definition("void");
         factory
-            .set_factory(php_value::php_array![
+            .set_factory(php2rs_compatibility_tools::value::php_array![
                 REQUEST,
                 "setAllowedHttpMethodOverride"
             ])

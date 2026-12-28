@@ -10,10 +10,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_cache::apcu_adapter::ApcuAdapter;
+use php2rs_rustfony_cache::marshaller::{Marshalled, MarshallerInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
-use symfony_cache::apcu_adapter::ApcuAdapter;
-use symfony_cache::marshaller::{Marshalled, MarshallerInterface};
 
 use crate::adapter_test_case as cases;
 use crate::redis_adapter_test::namespace;
@@ -115,7 +115,9 @@ fn testUnserializable() {
     let pool = Case::create_named("testUnserializable");
 
     let mut item = pool.get_item(b"foo").unwrap();
-    item.set(php_value::object::Closure::object(|_| Value::Null));
+    item.set(php2rs_compatibility_tools::value::object::Closure::object(
+        |_| Value::Null,
+    ));
 
     assert!(!pool.save(&item));
 
@@ -179,7 +181,7 @@ fn testNamespace() {
 /// here), getting and saving an item raises no error.
 #[test]
 fn testWithCliSapi() {
-    let ((), errors) = php_value::error_handler::collect(|| {
+    let ((), errors) = php2rs_compatibility_tools::value::error_handler::collect(|| {
         let pool =
             ApcuAdapter::create(format!("{CLASS}.testWithCliSapi").as_bytes(), 0, None, None)
                 .unwrap();

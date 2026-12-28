@@ -3,10 +3,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_instagram_notifier::{InstagramOptions, InstagramTransport};
 use rstest::rstest;
-use symfony_instagram_notifier::{InstagramOptions, InstagramTransport};
 use symfony_notifier::Error;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{

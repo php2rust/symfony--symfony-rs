@@ -6,14 +6,14 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::{
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::{
     AbstractTransport, SendmailTransport, SharedTransport, TransportInterface,
 };
-use symfony_mailer::{Envelope, EnvelopeRef, Error, Result, SentMessage, SharedMessage};
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, Error, Result, SentMessage, SharedMessage};
+use psr_log::{Context, LogLevel, LoggerInterface};
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
 
@@ -192,7 +192,7 @@ impl TransportInterface for FakeTransport {
     fn send(
         &self,
         message: &SharedMessage,
-        envelope: Option<&symfony_mailer::EnvelopeRef>,
+        envelope: Option<&php2rs_rustfony_mailer::EnvelopeRef>,
     ) -> Result<Option<SentMessage>> {
         self.base.send(&self.to_string(), message, envelope, |_| {
             panic!("This should never be called as message is rejected.")

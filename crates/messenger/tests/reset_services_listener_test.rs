@@ -3,12 +3,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_messenger::event::{WorkerRunningEvent, WorkerStoppedEvent};
+use php2rs_rustfony_messenger::event_listener::ResetServicesListener;
 use symfony_dependency_injection::ServicesResetter;
 use symfony_dependency_injection::argument::RewindableGenerator;
-use symfony_messenger::event::{WorkerRunningEvent, WorkerStoppedEvent};
-use symfony_messenger::event_listener::ResetServicesListener;
 
 use crate::support::plain_worker;
 

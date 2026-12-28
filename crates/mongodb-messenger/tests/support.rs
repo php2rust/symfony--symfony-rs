@@ -5,14 +5,14 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
+use php2rs_rustfony_mongodb_messenger::transport::connection::FoundDocuments;
+use php2rs_rustfony_mongodb_messenger::transport::{ConnectionInterface, Message, SentBatch};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp};
 use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface, classes};
-use symfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
-use symfony_mongodb_messenger::transport::connection::FoundDocuments;
-use symfony_mongodb_messenger::transport::{ConnectionInterface, Message, SentBatch};
 use symfony_php_mongodb::{Document, ObjectId};
 
 pub const DUMMY_MESSAGE: &str =

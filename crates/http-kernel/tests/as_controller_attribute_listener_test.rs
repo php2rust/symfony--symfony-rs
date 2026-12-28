@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Attribute/AsControllerAttributeListenerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_http_kernel::as_controller_attribute_listener::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::as_controller_attribute_listener::{
     as_controller_attribute_listener, from_arguments,
 };
-use symfony_http_kernel::event::ControllerArgumentsEvent;
-use symfony_http_kernel::http_kernel::KernelEvents;
+use php2rs_rustfony_http_kernel::event::ControllerArgumentsEvent;
+use php2rs_rustfony_http_kernel::http_kernel::KernelEvents;
 
 #[test]
 fn testTheKernelEventIsAliasedAndSuffixedWithTheAttributeClass() {

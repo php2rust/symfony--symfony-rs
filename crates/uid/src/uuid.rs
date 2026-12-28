@@ -13,8 +13,8 @@
 use std::sync::LazyLock;
 
 use md5::Digest as _;
-use php_date::DateTimeImmutable;
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use crate::abstract_uid::{AbstractUid, bin2hex, hex_to_rfc4122, hex2bin, substr};
 use crate::binary_util::{self, BASE58};

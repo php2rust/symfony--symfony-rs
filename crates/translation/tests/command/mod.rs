@@ -12,7 +12,11 @@ mod translation_extract_command_test;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::MessageCatalogue;
+use php2rs_rustfony_translation::extractor::{ExtractorInterface, Resource};
+use php2rs_rustfony_translation::reader::TranslationReaderInterface;
+use php2rs_rustfony_translation::writer::TranslationWriterInterface;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
@@ -20,10 +24,6 @@ use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface};
 use symfony_dependency_injection::{Error, Result as DiResult};
-use symfony_translation::MessageCatalogue;
-use symfony_translation::extractor::{ExtractorInterface, Resource};
-use symfony_translation::reader::TranslationReaderInterface;
-use symfony_translation::writer::TranslationWriterInterface;
 
 /// `$this->translationDir`: `setUp()` makes it with `translations/` and
 /// `templates/`, `tearDown()` removes it.
@@ -270,7 +270,7 @@ impl ExtractorInterface for StubExtractor {
         &self,
         _resource: &Resource,
         catalogue: &MessageCatalogue,
-    ) -> Result<(), symfony_translation::Error> {
+    ) -> Result<(), php2rs_rustfony_translation::Error> {
         for (domain, messages) in &self.0 {
             catalogue.add(messages, domain.as_bytes());
         }
@@ -294,7 +294,7 @@ impl TranslationReaderInterface for StubReader {
         &self,
         _directory: &[u8],
         catalogue: &MessageCatalogue,
-    ) -> Result<(), symfony_translation::Error> {
+    ) -> Result<(), php2rs_rustfony_translation::Error> {
         catalogue.add(&self.0, b"messages");
         Ok(())
     }
@@ -327,7 +327,7 @@ impl TranslationWriterInterface for StubWriter {
         catalogue: &MessageCatalogue,
         _format: &str,
         _options: &PhpArray,
-    ) -> Result<(), symfony_translation::Error> {
+    ) -> Result<(), php2rs_rustfony_translation::Error> {
         let messages = catalogue.all(Some(b"messages"));
         self.written.lock().unwrap().push(
             messages

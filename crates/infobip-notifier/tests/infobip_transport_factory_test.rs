@@ -1,7 +1,7 @@
 //! Upstream: symfony/infobip-notifier Tests/InfobipTransportFactoryTest.php
 
+use php2rs_rustfony_infobip_notifier::InfobipTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_infobip_notifier::InfobipTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

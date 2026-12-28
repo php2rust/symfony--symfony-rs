@@ -1,7 +1,7 @@
 //! Upstream: symfony/chatwork-notifier Tests/ChatworkMessageBodyBuilderTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_chatwork_notifier::ChatworkMessageBodyBuilder;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_chatwork_notifier::ChatworkMessageBodyBuilder;
 
 fn list(items: &[&str]) -> Value {
     Value::Array(PhpArray::list(items.iter().map(|i| Value::from(*i))))

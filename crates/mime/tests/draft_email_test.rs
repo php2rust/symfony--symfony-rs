@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/DraftEmailTest.php
 
-use symfony_mime::Email;
+use php2rs_rustfony_mime::Email;
 
 fn draft_with_text() -> Email {
     let mut email = Email::draft(None, None).unwrap();

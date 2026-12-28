@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/ParserTest.php
 
-use symfony_css_selector::node::Node;
-use symfony_css_selector::parser::{Parser, ParserInterface};
-use symfony_css_selector::{Exception, Kind};
+use php2rs_rustfony_css_selector::node::Node;
+use php2rs_rustfony_css_selector::parser::{Parser, ParserInterface};
+use php2rs_rustfony_css_selector::{Exception, Kind};
 
 use super::common::{provider, show};
 

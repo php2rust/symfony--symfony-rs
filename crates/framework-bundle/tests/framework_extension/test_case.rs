@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/FrameworkExtensionTestCase.php
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::argument::ServiceLocatorArgument;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
@@ -20,7 +20,8 @@ pub const INVALID_CONFIGURATION: &str =
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_framework_bundle::dependency_injection::FrameworkExtension;
 use symfony_asset::bundle::AssetBundle;
 use symfony_dependency_injection::Parameter;
 use symfony_dependency_injection::argument::{
@@ -33,7 +34,6 @@ use symfony_dependency_injection::compiler::{AddBehaviorDescribingTagsPass, Pass
 use symfony_dependency_injection::container_builder::{EnvFormat, GlobalsEnvVarResolver};
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_expression_language::expression::Expression;
-use symfony_framework_bundle::dependency_injection::FrameworkExtension;
 use symfony_http_client::contracts::{HttpClientInterface, ResponseInterface};
 use symfony_http_client::dependency_injection::services::{
     HttpClientObject, MOCK_RESPONSE, ResponseObject, SharedClient,

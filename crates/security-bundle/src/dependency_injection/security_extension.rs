@@ -14,7 +14,7 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::{Class as ConfigClass, Error as ConfigError, FileLocator};

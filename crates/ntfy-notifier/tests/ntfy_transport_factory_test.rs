@@ -2,7 +2,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_ntfy_notifier::NtfyTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
 use symfony_http_client::MockHttpClient;
@@ -14,7 +15,6 @@ use symfony_notifier::test::messages::push;
 use symfony_notifier::transport::{
     ConfigurableTransport as _, Dsn, TransportFactoryInterface as _,
 };
-use symfony_ntfy_notifier::NtfyTransportFactory;
 
 #[fixture]
 fn factory() -> NtfyTransportFactory {

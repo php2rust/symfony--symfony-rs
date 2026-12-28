@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/validator Tests/DependencyInjection/AddValidatorInitializersPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_validator::dependency_injection::AddValidatorInitializersPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_validator::dependency_injection::AddValidatorInitializersPass;
 
 #[test]
 fn testProcess() {

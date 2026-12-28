@@ -5,8 +5,8 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php2rs_rustfony_phpunit_bridge::http_recorder::HttpRecorder;
 use symfony_http_client::recorder::{RecorderConfigurationInterface, RecorderMode};
-use symfony_phpunit_bridge::http_recorder::HttpRecorder;
 
 /// `'/tmp/'.uniqid($prefix, true).'.har'`.
 fn unique(prefix: &str) -> String {

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/key-management Envelope.php
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 use crate::envelope_format::EnvelopeFormat;
 use crate::exception::{Result, invalid_argument};

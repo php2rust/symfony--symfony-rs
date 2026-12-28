@@ -4,26 +4,26 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::all::All;
-use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-use symfony_validator::constraints::choice::{Choice, ChoiceOptions};
-use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::email::{Email, EmailOptions};
-use symfony_validator::constraints::existence::{Optional, Required};
-use symfony_validator::constraints::group_sequence::GroupSequence;
-use symfony_validator::constraints::is_true::IsTrue;
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::constraints::sequentially::Sequentially;
-use symfony_validator::constraints::type_constraint::Type;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::LoaderInterface;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::all::All;
+use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+use php2rs_rustfony_validator::constraints::choice::{Choice, ChoiceOptions};
+use php2rs_rustfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::email::{Email, EmailOptions};
+use php2rs_rustfony_validator::constraints::existence::{Optional, Required};
+use php2rs_rustfony_validator::constraints::group_sequence::GroupSequence;
+use php2rs_rustfony_validator::constraints::is_true::IsTrue;
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::constraints::sequentially::Sequentially;
+use php2rs_rustfony_validator::constraints::type_constraint::Type;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::LoaderInterface;
 
 use crate::class_def::fixture;
 use crate::common::shared;

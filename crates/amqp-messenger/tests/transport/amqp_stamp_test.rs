@@ -2,9 +2,11 @@
 //!
 //! Upstream: symfony/amqp-messenger Tests/Transport/AmqpStampTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_amqp_messenger::ext_amqp::{AMQP_DURABLE, AMQP_MANDATORY, AMQP_NOPARAM, AmqpEnvelope};
-use symfony_amqp_messenger::transport::AmqpStamp;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{
+    AMQP_DURABLE, AMQP_MANDATORY, AMQP_NOPARAM, AmqpEnvelope,
+};
+use php2rs_rustfony_amqp_messenger::transport::AmqpStamp;
 
 use crate::support::{list_of, map};
 

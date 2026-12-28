@@ -8,14 +8,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_config::{ConfigurationInterface, Error as ConfigError, Processor};
 use symfony_dependency_injection::{ContainerBuilder, Result};
-use symfony_security_bundle::dependency_injection::MainConfiguration;
-use symfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
-use symfony_security_bundle::dependency_injection::security::factory::authenticator_factory_interface::Authenticators;
+use php2rs_rustfony_security_bundle::dependency_injection::MainConfiguration;
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::authenticator_factory_interface::Authenticators;
 use symfony_security_http::authentication::ExposeSecurityLevel;
 
 /// `MainConfigurationTest::$minimalConfig`.

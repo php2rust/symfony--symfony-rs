@@ -12,8 +12,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
+use php2rs_rustfony_security_bundle::services::router::Router;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result as DiResult;
@@ -36,8 +38,6 @@ use symfony_http_kernel::program::Program;
 use symfony_http_kernel::services::arc_of;
 use symfony_rate_limiter::RateLimitExceededEvent;
 use symfony_routing::url_generator::ReferenceType;
-use symfony_security_bundle::services::object::ServiceObject;
-use symfony_security_bundle::services::router::Router;
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::user::user_interface::USER_INTERFACE;
 use symfony_security_http::authentication::AuthenticationFailureHandlerInterface;
@@ -574,8 +574,10 @@ pub fn register_services(registry: &mut Classes) {
         registry.add_implementation(ClassMetadata::class(class).with_constructor(
             move |arguments| {
                 let container = arguments
-                    .get(&php_value::Key::Int(0))
-                    .or_else(|| arguments.get(&php_value::Key::from("container")))
+                    .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                    .or_else(|| {
+                        arguments.get(&php2rs_compatibility_tools::value::Key::from("container"))
+                    })
                     .cloned()
                     .unwrap_or(Value::Null);
                 Ok(Value::new_object(ControllerService { class, container }))
@@ -591,8 +593,8 @@ pub fn register_services(registry: &mut Classes) {
     registry.add_implementation(
         ClassMetadata::class(LOCALIZED_FORM_FAILURE_HANDLER).with_constructor(|arguments| {
             let router = arguments
-                .get(&php_value::Key::Int(0))
-                .or_else(|| arguments.get(&php_value::Key::from("router")))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("router")))
                 .cloned()
                 .unwrap_or(Value::Null);
             let handler: Arc<dyn AuthenticationFailureHandlerInterface> =

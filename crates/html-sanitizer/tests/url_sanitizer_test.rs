@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/html-sanitizer Tests/TextSanitizer/UrlSanitizerTest.php
 
+use php2rs_rustfony_html_sanitizer::text_sanitizer::url_sanitizer;
 use rstest::rstest;
-use symfony_html_sanitizer::text_sanitizer::url_sanitizer;
 
 /// The allowed lists as owned strings. A PHP `null` host of a provider
 /// row is written as `""`: `strtolower(null)` is `''`.

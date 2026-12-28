@@ -8,13 +8,13 @@
 //! recorded answers (`tests/data/query_vectors.json`, recorded by
 //! `scripts/record.sh request-vars`); no PHP source code is used (PLAN.md
 //! decision 8). `cookies` and `multipart` register their names here too.
-//! PHP's naming rules themselves live in `php_value::vars`, shared with
+//! PHP's naming rules themselves live in `php2rs_compatibility_tools::value::vars`, shared with
 //! `parse_str()`.
 //!
 //! Upstream: symfony/http-foundation InputBag.php
 
-pub(crate) use php_value::vars::Duplicate;
-use php_value::{Key, PhpArray, PhpString, Value, url, vars};
+pub(crate) use php2rs_compatibility_tools::value::vars::Duplicate;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, url, vars};
 
 /// A parsed query value: a string, or an array (PHP arrays keep insertion
 /// order; keys are strings here).
@@ -25,7 +25,7 @@ pub enum QueryValue {
 }
 
 /// PHP's `max_input_vars` default.
-pub(crate) const MAX_INPUT_VARS: usize = php_value::vars::MAX_INPUT_VARS;
+pub(crate) const MAX_INPUT_VARS: usize = php2rs_compatibility_tools::value::vars::MAX_INPUT_VARS;
 
 /// `InputBag::get()` found an array where a string was expected; Symfony
 /// answers 400 Bad Request.
@@ -34,7 +34,7 @@ pub struct NonScalarValue(pub String);
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Query {
-    /// The variables as PHP stores them (`php_value::vars`).
+    /// The variables as PHP stores them (`php2rs_compatibility_tools::value::vars`).
     vars: Vars,
     /// `vars` as text, filled by the constructors.
     entries: Vec<(String, QueryValue)>,
@@ -160,7 +160,7 @@ impl Query {
     }
 
     /// Stores `value` under `name`, which may be `base[a][b]...`, as PHP
-    /// does (`php_value::vars::register`).
+    /// does (`php2rs_compatibility_tools::value::vars::register`).
     pub(crate) fn register(&mut self, name: &[u8], value: &[u8], duplicate: Duplicate) {
         let done = vars::register(&mut self.vars.0, name, PhpString::from(value), duplicate);
         if !done.stored && !done.replaced {

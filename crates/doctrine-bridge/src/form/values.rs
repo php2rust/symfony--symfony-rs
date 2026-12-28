@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
@@ -286,7 +286,7 @@ fn int_argument(arguments: &[Value], index: usize) -> Option<i64> {
     arguments
         .get(index)
         .filter(|value| !value.is_null())
-        .map(php_value::ops::to_int)
+        .map(php2rs_compatibility_tools::value::ops::to_int)
 }
 
 fn object_or_null(object: Option<Object>) -> Value {

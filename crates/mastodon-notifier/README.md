@@ -2,7 +2,7 @@
 
 Port of [symfony/mastodon-notifier](https://github.com/symfony/mastodon-notifier)
 (pin in `parity/packages.tsv`): the [Mastodon](https://docs.joinmastodon.org/methods/statuses/)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 mastodon://ACCESS_TOKEN@HOST
@@ -11,7 +11,7 @@ mastodon://ACCESS_TOKEN@HOST
 - `MastodonTransport` posts a `ChatMessage` as a status (JSON, bearer
   token) to `https://HOST/api/v1/statuses`; the reply's `id` is the sent
   message's id. Media files are first posted as `multipart/form-data`
-  (`symfony-mime`) to `/api/v2/media`.
+  (`php2rs-rustfony-mime`) to `/api/v2/media`.
 - `MastodonOptions` sets a poll and media attachments. The attachments hold
   `File` objects, so they are kept beside the options array and
   `to_array()` leaves them out.

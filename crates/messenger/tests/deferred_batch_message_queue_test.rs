@@ -3,8 +3,8 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use symfony_messenger::Envelope;
-use symfony_messenger::execution::{
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::execution::{
     Acked, BatchKey, DeferredBatchMessage, DeferredBatchMessageQueue, Force,
 };
 

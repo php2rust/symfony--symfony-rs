@@ -31,7 +31,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::definition::builder::TreeBuilder;
 use crate::definition::builder::tree_builder::CLASS as TREE_BUILDER;
@@ -215,7 +215,7 @@ fn file_key(path: &[u8]) -> Vec<u8> {
 
 /// `pathinfo($path, PATHINFO_EXTENSION)`.
 fn extension(path: &[u8]) -> &[u8] {
-    let base = php_value::path::basename(path);
+    let base = php2rs_compatibility_tools::value::path::basename(path);
     match base.iter().rposition(|&b| b == b'.') {
         Some(i) => &base[i + 1..],
         None => b"",
@@ -360,7 +360,8 @@ impl LoaderInterface for DefinitionFileLoader {
             Located::Path(path) => path,
             Located::Paths(paths) => paths.into_iter().next().unwrap_or_default(),
         };
-        self.file.set_current_dir(&php_value::path::dirname(&path));
+        self.file
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname(&path));
         if let Some(container) = &self.container {
             container.file_exists(&path)?;
         }

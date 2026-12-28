@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ArgumentResolver/UploadedFileReference.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `UploadedFileReference` (`@internal`).
 #[derive(Debug)]

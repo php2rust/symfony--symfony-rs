@@ -16,7 +16,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_twig_bridge::extension::import_map_extension::ImportMapRendering;
 use symfony_twig_bridge::extension::{ImportMapExtension, ImportMapRuntime};
 use twig::error::Error;

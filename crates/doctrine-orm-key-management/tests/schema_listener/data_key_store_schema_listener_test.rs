@@ -9,12 +9,12 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_rustfony_doctrine_orm_key_management::DataKeyStoreSchemaListener;
 use php2rust_doctrine_dbal::schema::Schema;
 use php2rust_doctrine_dbal::{Configuration, Connection};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::tools::event::GenerateSchemaEventArgs;
 use symfony_doctrine_dbal_key_management::{DataKeyStore, DataKeyStoreOptions};
-use symfony_doctrine_orm_key_management::DataKeyStoreSchemaListener;
 use symfony_key_management::container::KmsLocator;
 
 use crate::support;

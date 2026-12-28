@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::Result;
 use crate::mapping::{Context, Metadata, PropertyMetadataLoaderInterface};

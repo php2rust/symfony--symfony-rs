@@ -15,23 +15,23 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArgument};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArgument};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface, Pass, ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
-use symfony_dependency_injection::parameter_bag::ParameterBag;
-use symfony_dependency_injection::reference::Reference;
+use php2rs_rustfony_dependency_injection::container_builder::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::exception::Result;
+use php2rs_rustfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
+use php2rs_rustfony_dependency_injection::parameter_bag::ParameterBag;
+use php2rs_rustfony_dependency_injection::reference::Reference;
+use serde_json::{Value as Json, json};
 
 const AS_EVENT_LISTENER: &str = "Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener";
 const REGISTER_LISTENERS_PASS: &str =

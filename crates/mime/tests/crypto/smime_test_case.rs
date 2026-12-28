@@ -13,16 +13,16 @@
 
 use aes::cipher::block_padding::Pkcs7;
 use aes::cipher::{BlockModeDecrypt, KeyIvInit};
-use php_date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_rustfony_mime::crypto::MessageRef;
+use php2rs_rustfony_mime::crypto::der::{self, Certificate, Element};
+use php2rs_rustfony_mime::crypto::pkcs7::crlf_copy;
+use php2rs_rustfony_mime::{Email, Message};
 use rsa::pkcs1v15::{Pkcs1v15Encrypt, Signature, VerifyingKey};
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey};
 use rsa::signature::Verifier;
 use rsa::{PrivateKey, PublicKey};
 use sha2::{Digest, Sha256};
-use symfony_mime::crypto::MessageRef;
-use symfony_mime::crypto::der::{self, Certificate, Element};
-use symfony_mime::crypto::pkcs7::crlf_copy;
-use symfony_mime::{Email, Message};
 
 use crate::common::fixtures;
 
@@ -97,10 +97,13 @@ fn smime_read(message: &[u8]) -> Option<(Vec<u8>, Option<Vec<u8>>)> {
             return None;
         };
         let (_, signature_body) = split_headers(signature)?;
-        let der = php_value::base64::decode(signature_body);
+        let der = php2rs_compatibility_tools::value::base64::decode(signature_body);
         return Some((der, Some(content.clone())));
     }
-    Some((php_value::base64::decode(body), None))
+    Some((
+        php2rs_compatibility_tools::value::base64::decode(body),
+        None,
+    ))
 }
 
 /// The headers and the body of a MIME entity.

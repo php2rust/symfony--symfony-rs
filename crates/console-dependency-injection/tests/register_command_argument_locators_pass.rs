@@ -11,11 +11,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_console_dependency_injection::RegisterCommandArgumentLocatorsPass;
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_console_dependency_injection::RegisterCommandArgumentLocatorsPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::attribute::AUTOWIRE_INLINE;
 use symfony_dependency_injection::class_metadata::{
@@ -60,7 +60,7 @@ fn with(mut p: ParameterMetadata, attribute: AttributeMetadata) -> ParameterMeta
 /// The test file's fixture classes, and psr/log's.
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
     r.add_class(ClassMetadata::interface(LOGGER_INTERFACE));
     symfony_dependency_injection::logger_object::register_classes(&mut r);
     symfony_dependency_injection::service_locator::register_classes(&mut r);

@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::DkimSignedMessageListener;
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::DkimSignedMessageListener;
 use symfony_mime::crypto::{DkimOptions, DkimSigner};
 
 use crate::event_listener::signing_support::message;

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Action/InvokeAddInCommandAction.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::action::ActionInterface;
 use crate::with_type;

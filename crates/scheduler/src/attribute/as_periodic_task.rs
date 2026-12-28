@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/scheduler Attribute/AsPeriodicTask.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::{Promoted, construct};
 

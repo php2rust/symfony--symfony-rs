@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/bandwidth-notifier BandwidthOptions.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 symfony_notifier::array_options! {
     /// `final class BandwidthOptions implements MessageOptionsInterface`.

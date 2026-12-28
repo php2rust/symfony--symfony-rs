@@ -9,12 +9,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::kernel::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, BundleInterface, KernelSubclass, SERVICES_BUNDLE, ServicesBundle,
 };
-use symfony_dependency_injection::{ContainerBuilder, Result};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Result};
 use symfony_dotenv::Globals;
 
 /// `$this->projectDir`, with `config/bundles.php`; removed when dropped.

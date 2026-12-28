@@ -1,7 +1,7 @@
 //! Upstream: symfony/discord-notifier Tests/Embeds/DiscordFooterEmbedObjectTest.php
 
-use php_value::Value;
-use symfony_discord_notifier::embeds::DiscordFooterEmbedObject;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_discord_notifier::embeds::DiscordFooterEmbedObject;
 
 #[test]
 fn testCanBeInstantiated() {

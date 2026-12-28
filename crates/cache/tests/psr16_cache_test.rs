@@ -9,13 +9,13 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, PhpObject, Value};
-use psr_simple_cache::{CacheInterface, Ttl};
-use symfony_cache::psr16_cache::Psr16Cache;
-use symfony_cache::{
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_cache::psr16_cache::Psr16Cache;
+use php2rs_rustfony_cache::{
     ArrayAdapter, FilesystemAdapter, PruneableInterface, ResettableInterface as _, TagAwareAdapter,
 };
+use psr_simple_cache::{CacheInterface, Ttl};
 
 use crate::adapter_test_case::{
     FileCase, FilesystemCase, Pool, create_cache_pool_with, time_sensitive,
@@ -59,7 +59,7 @@ fn testDefaultLifeTime() {
     cache.clear();
 
     cache.set(b"key.dlt", Value::from("value"), None).unwrap();
-    php_value::clock::sleep(1);
+    php2rs_compatibility_tools::value::clock::sleep(1);
 
     assert!(
         cache
@@ -68,7 +68,7 @@ fn testDefaultLifeTime() {
             .identical(&Value::from("value"))
     );
 
-    php_value::clock::sleep(2);
+    php2rs_compatibility_tools::value::clock::sleep(2);
     assert!(
         cache
             .get(b"key.dlt", Value::Null)
@@ -109,7 +109,7 @@ fn testPrune() {
     let (cache, pool) = create_simple_cache("psr16-testPrune", 0);
     let is_pruned = |name: &[u8]| {
         let file = FilesystemCase::get_file(&pool, name);
-        !php_value::path::to_path(&file).is_some_and(|p| p.exists())
+        !php2rs_compatibility_tools::value::path::to_path(&file).is_some_and(|p| p.exists())
     };
     cache.clear();
 
@@ -126,7 +126,7 @@ fn testPrune() {
         .set(b"qux", Value::from("qux-val"), Some(interval("PT20S")))
         .unwrap();
 
-    php_value::clock::sleep(30);
+    php2rs_compatibility_tools::value::clock::sleep(30);
     cache.prune();
     assert!(is_pruned(b"foo"));
     assert!(is_pruned(b"bar"));
@@ -150,20 +150,20 @@ fn testPrune() {
     assert!(!is_pruned(b"baz"));
     assert!(!is_pruned(b"qux"));
 
-    php_value::clock::sleep(30);
+    php2rs_compatibility_tools::value::clock::sleep(30);
     cache.prune();
     assert!(!is_pruned(b"foo"));
     assert!(is_pruned(b"bar"));
     assert!(!is_pruned(b"baz"));
     assert!(!is_pruned(b"qux"));
 
-    php_value::clock::sleep(30);
+    php2rs_compatibility_tools::value::clock::sleep(30);
     cache.prune();
     assert!(!is_pruned(b"foo"));
     assert!(is_pruned(b"baz"));
     assert!(!is_pruned(b"qux"));
 
-    php_value::clock::sleep(30);
+    php2rs_compatibility_tools::value::clock::sleep(30);
     cache.prune();
     assert!(!is_pruned(b"foo"));
     assert!(is_pruned(b"qux"));

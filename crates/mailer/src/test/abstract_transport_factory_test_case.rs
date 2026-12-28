@@ -68,9 +68,9 @@ pub fn dsn(
     port: Option<i64>,
     options: &[(&str, &str)],
 ) -> Dsn {
-    let mut array = php_value::PhpArray::new();
+    let mut array = php2rs_compatibility_tools::value::PhpArray::new();
     for (key, value) in options {
-        array.insert(*key, php_value::Value::from(*value));
+        array.insert(*key, php2rs_compatibility_tools::value::Value::from(*value));
     }
     Dsn::new(
         scheme,

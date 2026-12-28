@@ -1,12 +1,12 @@
 //! Upstream: symfony/smsc-notifier Tests/SmscTransportTest.php
 
+use php2rs_rustfony_smsc_notifier::SmscTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::SharedHttpClient;
-use symfony_smsc_notifier::SmscTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmscTransport {
     SmscTransport::new(

@@ -23,8 +23,8 @@ use std::fmt::Write as _;
 use std::fs::File;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
 use sha2::{Digest, Sha256};
 use symfony_filesystem::php as fsphp;
 use symfony_finder::fs;
@@ -249,7 +249,7 @@ impl Store {
             return PhpArray::new();
         };
         let classes = Classes::new();
-        let constants = php_value::constants::Registry::default();
+        let constants = php2rs_compatibility_tools::value::constants::Registry::default();
         match Unserializer::new(&classes, &constants).unserialize(entries.as_bytes()) {
             Ok(Some(Value::Array(array))) => array,
             _ => PhpArray::new(),
@@ -304,17 +304,21 @@ impl Store {
             return true;
         }
 
-        let dir = php_value::path::dirname(path.as_bytes());
+        let dir = php2rs_compatibility_tools::value::path::dirname(path.as_bytes());
         if !fs::is_dir(&dir) && !fsphp::mkdir_recursive(&dir, 0o777).value && !fs::is_dir(&dir) {
             return false;
         }
 
-        let Some(tmp_file) = fsphp::tempnam(&dir, php_value::path::basename(path.as_bytes())).value
+        let Some(tmp_file) = fsphp::tempnam(
+            &dir,
+            php2rs_compatibility_tools::value::path::basename(path.as_bytes()),
+        )
+        .value
         else {
             return false;
         };
-        let written =
-            php_value::path::to_path(&tmp_file).is_some_and(|p| std::fs::write(p, data).is_ok());
+        let written = php2rs_compatibility_tools::value::path::to_path(&tmp_file)
+            .is_some_and(|p| std::fs::write(p, data).is_ok());
         if !written || fsphp::file_get_contents(&tmp_file).ok().as_deref() != Some(data) {
             fsphp::unlink(&tmp_file);
             return false;
@@ -352,7 +356,7 @@ impl Store {
     ) -> Result<Option<ResponseHandle>, Throwable> {
         let status = match first(&headers, "X-Status") {
             Some(Value::Int(status)) => status,
-            Some(other) => php_value::numeric::int_cast(&other),
+            Some(other) => php2rs_compatibility_tools::value::numeric::int_cast(&other),
             None => 0,
         };
         headers.remove(&Key::from("X-Status"));
@@ -424,19 +428,20 @@ impl StoreInterface for Store {
             return Ok(Lock::Acquired);
         }
         let path = self.get_lock_path(key.as_bytes());
-        let dir = php_value::path::dirname(path.as_bytes());
+        let dir = php2rs_compatibility_tools::value::path::dirname(path.as_bytes());
         if !fs::is_dir(&dir) && !fsphp::mkdir_recursive(&dir, 0o777).value && !fs::is_dir(&dir) {
             return Ok(Lock::Held(path));
         }
-        let opened = php_value::path::to_path(path.as_bytes()).and_then(|p| {
-            std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .open(p)
-                .ok()
-        });
+        let opened =
+            php2rs_compatibility_tools::value::path::to_path(path.as_bytes()).and_then(|p| {
+                std::fs::OpenOptions::new()
+                    .read(true)
+                    .write(true)
+                    .create(true)
+                    .truncate(false)
+                    .open(p)
+                    .ok()
+            });
         let Some(file) = opened else {
             return Ok(Lock::Held(path));
         };
@@ -468,7 +473,8 @@ impl StoreInterface for Store {
         if !fs::is_file(path.as_bytes()) {
             return Ok(false);
         }
-        let Some(file) = php_value::path::to_path(path.as_bytes()).and_then(|p| File::open(p).ok())
+        let Some(file) = php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+            .and_then(|p| File::open(p).ok())
         else {
             return Ok(false);
         };
@@ -688,7 +694,7 @@ impl Store {
         self.cleanup()?;
         self.state().key_cache.clear();
 
-        if let Some(root) = php_value::path::to_path(self.root.as_bytes()) {
+        if let Some(root) = php2rs_compatibility_tools::value::path::to_path(self.root.as_bytes()) {
             clear_directory(&root);
         }
         Ok(())

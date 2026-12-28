@@ -10,15 +10,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use serde_json::Value as Json;
-use symfony_asset_mapper::command::{ImportMapRequireCommand, ImportMapUpdateCommand};
-use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::{ImportMapRequireCommand, ImportMapUpdateCommand};
+use php2rs_rustfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfigReader, ImportMapEntries, ImportMapEntry, ImportMapPackageManager,
     ImportMapType, ImportMapVersionChecker, PackageRequireOptions, RemotePackageDownloader,
     RemotePackageStorage,
 };
+use serde_json::Value as Json;
 use symfony_console::ConsoleError;
 use symfony_console::command::command::Command;
 use symfony_console::env::set_server;
@@ -45,8 +45,12 @@ fn registry(metadata: &'static [(&'static str, &'static str)]) -> MockHttpClient
                 .strip_prefix(b"https://registry.npmjs.org/")
                 .unwrap_or(url);
             if let Some((_, json)) = metadata.iter().find(|(name, _)| name.as_bytes() == path) {
-                let value = php_value::json::decode_assoc(json.as_bytes(), 512, false)
-                    .unwrap_or(Value::Null);
+                let value = php2rs_compatibility_tools::value::json::decode_assoc(
+                    json.as_bytes(),
+                    512,
+                    false,
+                )
+                .unwrap_or(Value::Null);
                 return Ok(Returned::from(JsonMockResponse::new(
                     &value,
                     PhpArray::new(),
@@ -112,7 +116,7 @@ impl ImportMapPackageManager for Manager {
     fn require(
         &self,
         _packages: Vec<PackageRequireOptions>,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(self.0.clone())
     }
 
@@ -120,11 +124,14 @@ impl ImportMapPackageManager for Manager {
         &self,
         _packages_to_require: Vec<PackageRequireOptions>,
         _import_map_entries: &mut ImportMapEntries,
-    ) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(self.0.clone())
     }
 
-    fn update(&self, _packages: &[&[u8]]) -> symfony_asset_mapper::Result<Vec<ImportMapEntry>> {
+    fn update(
+        &self,
+        _packages: &[&[u8]],
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ImportMapEntry>> {
         Ok(self.0.clone())
     }
 }

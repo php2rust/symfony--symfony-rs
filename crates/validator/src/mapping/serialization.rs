@@ -27,10 +27,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::{Key, Object, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 
 use crate::constraint::ConstraintRef;
 use crate::constraints::arguments::{Arguments, factory, is_constraint_class, new_constraint};
@@ -146,7 +146,7 @@ impl Writer {
             return self.constraint(&constraint.0);
         }
         if object
-            .downcast_ref::<php_value::object::EnumCase>()
+            .downcast_ref::<php2rs_compatibility_tools::value::object::EnumCase>()
             .is_some()
         {
             return Ok(Value::Object(object.clone()));

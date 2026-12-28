@@ -4,15 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::oidc_token_handler::{
+    DiscoveryCache, ExpiringItem,
+};
+use php2rs_rustfony_security_http::authenticator::oidc::oidc_jwks::{fetch_keys, from_response};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::oidc_token_handler::{DiscoveryCache, ExpiringItem};
-use symfony_security_http::authenticator::oidc::oidc_jwks::{fetch_keys, from_response};
 
 use crate::oidc_support::{MockItem, client, json_response, json_response_with, mock_clock};
 

@@ -4,12 +4,14 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveHotPathPassTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::argument::{IteratorArgument, LazyProxyArgument};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, LazyProxyArgument};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveHotPathPass, ResolveLazyProxyPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, InvalidBehavior, Reference,
+};
 
 #[test]
 fn testProcess() {

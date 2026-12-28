@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::logger_object::logger_of;
@@ -71,7 +71,7 @@ impl PhpObject for StopwatchObject {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         name.eq_ignore_ascii_case("reset").then(|| {
             self.0.reset();
             Ok(Value::Null)

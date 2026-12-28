@@ -2,7 +2,7 @@
 
 Port of [symfony/twitter-notifier](https://github.com/symfony/twitter-notifier)
 (pin in `parity/packages.tsv`): the [Twitter](https://x.com) chat transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 twitter://API_KEY:API_SECRET:ACCESS_TOKEN:ACCESS_SECRET@default

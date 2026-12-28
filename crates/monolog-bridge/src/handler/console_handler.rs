@@ -11,7 +11,7 @@ use monolog::handler::{
     AbstractHandler, FormattableHandlerInterface, HandlerInterface, ProcessableHandlerInterface,
 };
 use monolog::{Level, LogRecord, SharedFormatter, SharedProcessor};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use symfony_console::input::input::Input;

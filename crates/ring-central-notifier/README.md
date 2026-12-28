@@ -2,7 +2,7 @@
 
 Port of [symfony/ring-central-notifier](https://github.com/symfony/ring-central-notifier)
 (pin in `parity/packages.tsv`): the [RingCentral](https://www.ringcentral.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 ringcentral://API_TOKEN@default?from=FROM

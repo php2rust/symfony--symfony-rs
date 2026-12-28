@@ -1,10 +1,17 @@
 [package]
-name = "symfony-yaml"
-version = "0.1.0"
+name = "php2rs-rustfony-yaml"
+# This crate's own version, then the version of symfony/yaml it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/yaml component"
+description = "Unofficial Rust port of the symfony/yaml component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "yaml"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -22,16 +29,15 @@ console = ["dep:symfony-console"]
 json-schema = ["dep:opis-json-schema"]
 
 [dependencies]
-php-date = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 regex = "1.13.2"
 opis-json-schema = { workspace = true, optional = true }
 symfony-console = { workspace = true, optional = true }
 
 [dev-dependencies]
 # The tests cover the lint:yaml command and the schema validator too.
-symfony-yaml = { path = ".", features = ["console", "json-schema"] }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = ".", features = ["console", "json-schema"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
 
 [lints]

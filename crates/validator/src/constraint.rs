@@ -16,7 +16,7 @@
 use std::any::Any;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::constraints::abstract_comparison::ComparisonRef;
 use crate::exception::{Class, Error};
@@ -277,12 +277,12 @@ macro_rules! constraint {
         $crate::constraint!($type, extends [] { $($items)* });
     };
     ($type:ty, extends [$($parent:expr),* $(,)?] { $($items:tt)* }) => {
-        impl ::php_value::PhpObject for $type {
+        impl ::php2rs_compatibility_tools::value::PhpObject for $type {
             fn class(&self) -> &str {
                 Self::CLASS
             }
 
-            fn properties(&self) -> ::php_value::PhpArray {
+            fn properties(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
                 self.php_properties()
             }
 

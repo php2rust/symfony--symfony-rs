@@ -5,23 +5,25 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::object::{ArrayIterator, ArrayObject};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::core::event_listener::{DeleteEmpty, ResizeFormListener};
+use php2rs_rustfony_form::extension::core::types::text_type;
+use php2rs_rustfony_form::form_builder_interface::{
+    BuilderChild, FormBuilderInterface, FormBuilderRef,
+};
+use php2rs_rustfony_form::form_config_interface::FormConfigBuilderInterface;
+use php2rs_rustfony_form::form_event::{FormEvent, Kind};
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::{FormBuilder, FormRef};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::callable::Callable;
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::core::event_listener::{DeleteEmpty, ResizeFormListener};
-use symfony_form::extension::core::types::text_type;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface, FormBuilderRef};
-use symfony_form::form_config_interface::FormConfigBuilderInterface;
-use symfony_form::form_event::{FormEvent, Kind};
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_interface::FormTypeInterface;
-use symfony_form::{FormBuilder, FormRef};
 
 use crate::common::{assert_equals, assert_exception};
 use crate::fixtures::array_collection::ArrayCollectionObject;
@@ -198,13 +200,17 @@ fn json_transformer() -> Arc<CallbackTransformer> {
     Arc::new(CallbackTransformer::new(
         |value| {
             let json = value.to_php_string().unwrap_or_default();
-            Ok(php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap_or_default())
+            Ok(
+                php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
+                    .unwrap_or_default(),
+            )
         },
         |value| {
             Ok(
-                php_value::json::encode(value, 0, 512).map_or(Value::Bool(false), |encoded| {
-                    encoded.json.map_or(Value::Bool(false), Value::from)
-                }),
+                php2rs_compatibility_tools::value::json::encode(value, 0, 512)
+                    .map_or(Value::Bool(false), |encoded| {
+                        encoded.json.map_or(Value::Bool(false), Value::from)
+                    }),
             )
         },
     ))

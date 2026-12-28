@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/translation Tests/Formatter/IntlFormatterTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::{Class, IntlFormatter, IntlFormatterInterface};
 use rstest::rstest;
-use symfony_translation::{Class, IntlFormatter, IntlFormatterInterface};
 
 fn arguments(pairs: &[(&str, Value)]) -> PhpArray {
     let mut array = PhpArray::new();

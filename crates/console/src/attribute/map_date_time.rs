@@ -8,7 +8,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 
 use super::reflection::reflection_member::MemberAttribute;
@@ -69,7 +68,7 @@ impl MapDateTime {
     }
 }
 
-impl php_value::PhpObject for MapDateTime {
+impl php2rs_compatibility_tools::value::PhpObject for MapDateTime {
     fn class(&self) -> &str {
         Self::CLASS
     }

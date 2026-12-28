@@ -4,13 +4,16 @@
 //!
 //! Upstream: symfony/browser-kit Tests/CookieTest.php
 
-use symfony_browser_kit::{Cookie, Error, Expires};
+use php2rs_rustfony_browser_kit::{Cookie, Error, Expires};
 
 /// `strtotime($date)` for a date with its zone.
 fn strtotime(date: &str) -> i64 {
-    php_value::dateparse::strtotime(date.as_bytes(), php_value::clock::time())
-        .unwrap()
-        .unwrap()
+    php2rs_compatibility_tools::value::dateparse::strtotime(
+        date.as_bytes(),
+        php2rs_compatibility_tools::value::clock::time(),
+    )
+    .unwrap()
+    .unwrap()
 }
 
 /// `new Cookie(...)` with all the arguments.
@@ -293,11 +296,11 @@ fn testFromStringIgnoresTheValueOfSecureAndHttpOnly() {
 
 #[test]
 fn testFromStringWithMaxAge() {
-    let before = php_value::clock::time();
+    let before = php2rs_compatibility_tools::value::clock::time();
     let cookie = from("foo=bar; expires=Fri, 20 May 2011 15:25:52 GMT; Max-Age=60");
     let expires: i64 = cookie.get_expires_time().unwrap().parse().unwrap();
     assert!(expires >= before + 60);
-    assert!(expires <= php_value::clock::time() + 60);
+    assert!(expires <= php2rs_compatibility_tools::value::clock::time() + 60);
     assert!(!cookie.is_expired());
     assert_eq!(
         from("foo=bar; Max-Age=99999999999999999999").get_expires_time(),
@@ -552,7 +555,7 @@ fn testGetExpiresTime() {
         None,
         "->getExpiresTime() returns the expires time"
     );
-    let time = php_value::clock::time() - 86400;
+    let time = php2rs_compatibility_tools::value::clock::time() - 86400;
     let c = cookie(
         "foo",
         Some("bar"),
@@ -580,7 +583,7 @@ fn testIsExpired() {
     let c = cookie(
         "foo",
         Some("bar"),
-        Some((php_value::clock::time() - 86400).into()),
+        Some((php2rs_compatibility_tools::value::clock::time() - 86400).into()),
         None,
         "",
         false,

@@ -5,11 +5,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::factory::{
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::{
     ClassMetadataFactoryInterface, SharedClassMetadataFactory,
 };
-use symfony_serializer::{ClassOrObject, Error, Result};
+use php2rs_rustfony_serializer::{ClassOrObject, Error, Result};
 
 use crate::{declared, fixtures};
 

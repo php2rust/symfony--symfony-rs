@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/Bundle/LegacyBundle/LegacyBundle.php Tests/Functional/Bundle/LegacyBundle/Entity/LegacyPerson.php Tests/Functional/Bundle/ModernBundle/src/ModernBundle.php Tests/Functional/Bundle/ModernBundle/src/Entity/ModernPerson.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use symfony_type_info::class_table;
 

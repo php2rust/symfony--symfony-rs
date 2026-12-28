@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/Shortcut/ElementParserTest.php
 
-use symfony_css_selector::parser::shortcut::ElementParser;
+use php2rs_rustfony_css_selector::parser::shortcut::ElementParser;
 
 use super::common::provider;
 

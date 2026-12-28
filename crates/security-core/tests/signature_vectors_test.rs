@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_security_core::signature::SignatureHasher;
+use php2rs_rustfony_security_core::user::{UserInterface, UserRef};
 use serde_json::Value as Json;
 use symfony_property_access::PropertyAccess;
-use symfony_security_core::signature::SignatureHasher;
-use symfony_security_core::user::{UserInterface, UserRef};
 
 /// `SignedUser`: a user whose properties hold the recorded values (read
 /// here through getters, which the property accessor finds first).
@@ -203,7 +203,7 @@ fn compute_signature_hash_gives_php_hashes() {
 
 #[test]
 fn accept_signature_hash_takes_php_hashes() {
-    let now = php_value::clock::time();
+    let now = php2rs_compatibility_tools::value::clock::time();
     for case in cases() {
         let (Some(hash), Some(expires)) = (case.get("hash"), case["expires"].as_i64()) else {
             continue;

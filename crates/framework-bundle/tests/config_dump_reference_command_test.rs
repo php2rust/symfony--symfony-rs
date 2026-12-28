@@ -11,7 +11,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::config_dump_reference_command::ConfigDumpReferenceCommand;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::{KernelTestCaseHooks as _, TestKernel};
 use rstest::rstest;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
@@ -27,9 +30,6 @@ use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::loader::SharedContainer;
-use symfony_framework_bundle::command::config_dump_reference_command::ConfigDumpReferenceCommand;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::{KernelTestCaseHooks as _, TestKernel};
 use symfony_http_kernel::bundle::{Bundle, BundleSubclass};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 

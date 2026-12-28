@@ -1,8 +1,8 @@
 //! Upstream: symfony/linked-in-notifier Tests/LinkedInOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_linked_in_notifier::LinkedInOptions;
-use symfony_linked_in_notifier::share::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_linked_in_notifier::LinkedInOptions;
+use php2rs_rustfony_linked_in_notifier::share::{
     AuthorShare, LifecycleStateShare, ShareContentShare, VisibilityShare,
 };
 use symfony_notifier::message::MessageOptionsInterface;

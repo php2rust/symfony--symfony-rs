@@ -30,6 +30,11 @@ use twig::{Environment, compiler};
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    // The published crate has no tests, so it has no fixtures.
+    if !Path::new("tests/fixtures").exists() {
+        return;
+    }
     compile("bundle_paths", Vec::new());
     compile("fragment", vec![Rc::new(HttpKernelExtension)]);
 }

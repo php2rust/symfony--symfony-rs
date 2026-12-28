@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use php2rust_doctrine_dbal::driver::middleware::AbstractStatementMiddleware;
 use php2rust_doctrine_dbal::driver::{
     BoxFuture, Result as ResultInterface, Statement as StatementInterface,

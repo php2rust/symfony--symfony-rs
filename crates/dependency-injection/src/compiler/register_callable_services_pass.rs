@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/RegisterCallableServicesPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autowire_required_methods_pass::class_methods;
 use super::autowire_required_properties_pass::attributes_of;

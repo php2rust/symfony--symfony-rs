@@ -7,17 +7,17 @@
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use php_value::{PhpArray, Value};
-use symfony_http_foundation::php_session::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_foundation::php_session::{
     self, SessionVar, Status, session_start, session_status,
 };
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, session_value,
 };
-use symfony_http_foundation::session::storage::php_bridge_session_storage;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use php2rs_rustfony_http_foundation::session::storage::php_bridge_session_storage;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 use crate::native_session;
 

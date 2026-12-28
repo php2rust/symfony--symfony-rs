@@ -17,8 +17,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::value::Thrown;
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Result;
 use crate::request_object::thrown;
@@ -184,7 +184,7 @@ fn lifetime(arguments: &[Value], position: usize) -> Option<i64> {
     arguments
         .get(position)
         .filter(|value| !value.is_null())
-        .map(php_value::ops::to_int)
+        .map(php2rs_compatibility_tools::value::ops::to_int)
 }
 
 /// `$session->$name(...$arguments)`; `None` for another method.

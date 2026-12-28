@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher::EventObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 
@@ -127,7 +127,11 @@ impl ControllerAttributeEvent {
 
         let metadata = match &self.kernel_event {
             AttributeKernelEvent::Controller(event) => {
-                return event.evaluate(value, expression_language, php_value::PhpArray::new());
+                return event.evaluate(
+                    value,
+                    expression_language,
+                    php2rs_compatibility_tools::value::PhpArray::new(),
+                );
             }
             AttributeKernelEvent::ControllerArguments(event) => {
                 return event.evaluate(value, expression_language);

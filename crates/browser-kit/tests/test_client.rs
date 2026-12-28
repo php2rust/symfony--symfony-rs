@@ -7,8 +7,10 @@
 //! `setNextScript()` and `getScript()` have no counterpart: requests are
 //! not insulated here.
 
-use php_value::PhpArray;
-use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History, Request, Response};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_browser_kit::{
+    AbstractBrowser, Client, CookieJar, Error, History, Request, Response,
+};
 
 /// `TestClient`: answers with the next response, or an empty `200`.
 #[derive(Debug, Default)]

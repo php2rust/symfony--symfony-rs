@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/DateTypeValidatorExtensionTest.php
 
-use symfony_form::extension::core::types::date_type;
+use php2rs_rustfony_form::extension::core::types::date_type;
 
 use super::base_validator_extension_test_case::{self as base, Result, WithDefaults};
 

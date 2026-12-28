@@ -9,7 +9,7 @@
 //! PHP class extends it. Its headers are given as PHP's array, a list of
 //! name and values pairs, as `Response`'s constructor reads them.
 //! `json_encode()` and `json_decode()` are php-value's
-//! (`php_value::json`). `setData()`'s rethrow of the previous exception
+//! (`php2rs_compatibility_tools::value::json`). `setData()`'s rethrow of the previous exception
 //! of a plain `\Exception` whose message starts with `Failed calling `
 //! (a wrapper older PHP put around a `jsonSerialize()` exception) gives
 //! the same exception on PHP 8.4, so what `jsonSerialize()` throws is
@@ -22,13 +22,13 @@
 use std::ops::{Deref, DerefMut};
 use std::sync::OnceLock;
 
-use php_pcre::Pcre;
-use php_value::json::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::json::{
     EncodeFailure, JSON_THROW_ON_ERROR, JsonError, decode_assoc, decode_object, encode,
 };
-use php_value::numeric::float_to_string;
-use php_value::object::ArrayObject;
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 use crate::exception::{Class, Error};
 use crate::header_bag::{HeaderValues, ResponseHeaderBag};

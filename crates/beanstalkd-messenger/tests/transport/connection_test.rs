@@ -14,11 +14,11 @@ use pheanstalk::{
     Error as PheanstalkError, Job, JobId, JobState, JobStats, Pheanstalk, TubeList, TubeName,
     TubeStats,
 };
-use php_value::{Key, PhpArray, PhpString, Value};
-use rstest::rstest;
-use symfony_beanstalkd_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_beanstalkd_messenger::transport::{
     BeanstalkdEnvelope, Connection, ConnectionInterface,
 };
+use rstest::rstest;
 use symfony_messenger::exception::Throwable;
 
 use crate::support::{ClientExpect, MockClient, lock, map, thrown, value};

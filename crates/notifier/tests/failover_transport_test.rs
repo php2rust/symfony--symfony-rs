@@ -1,8 +1,8 @@
 //! Upstream: symfony/notifier Tests/Transport/FailoverTransportTest.php
 
+use php2rs_rustfony_notifier::transport::{TransportInterface, failover_transport};
 use symfony_clock::Seconds;
 use symfony_clock::test::ClockSensitiveTrait;
-use symfony_notifier::transport::{TransportInterface, failover_transport};
 
 use crate::support::{DummyMessage, MockTransport, Send};
 

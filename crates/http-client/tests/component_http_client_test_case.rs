@@ -18,13 +18,13 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::{Duration, Instant};
 use std::{io, thread};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_http_client::callback::call;
-use symfony_http_client::contracts::ResponseInterface;
-use symfony_http_client::internal::client_state::{Activity, Multi};
-use symfony_http_client::native_http_client::with_mocked_hosts;
-use symfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::callback::call;
+use php2rs_rustfony_http_client::contracts::ResponseInterface;
+use php2rs_rustfony_http_client::internal::client_state::{Activity, Multi};
+use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
+use php2rs_rustfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
+use php2rs_rustfony_http_client::{
     HttpClientInterface, NoPrivateNetworkHttpClient, Response, RetryableHttpClient,
     TraceableHttpClient,
 };
@@ -56,7 +56,9 @@ pub trait Transport: Harness {
 }
 
 fn has(array: &PhpArray, name: &str) -> bool {
-    array.get(&php_value::Key::from(name)).is_some()
+    array
+        .get(&php2rs_compatibility_tools::value::Key::from(name))
+        .is_some()
 }
 
 fn contains_ignoring_case(haystack: &str, needle: &str) -> bool {
@@ -276,7 +278,7 @@ pub fn testAcceptHeader<H: Harness>() {
     assert!(!has(&request_headers, "HTTP_ACCEPT"));
 }
 
-fn to_stream(response: &symfony_http_client::Response, throw: bool) -> ResponseResource {
+fn to_stream(response: &php2rs_rustfony_http_client::Response, throw: bool) -> ResponseResource {
     Arc::clone(response)
         .to_stream(throw)
         .expect("the response is streamable")
@@ -307,7 +309,7 @@ pub fn testToStream<H: Harness>() {
 
     let body = fread(&mut stream, 1024);
     assert!(
-        php_value::json::decode_assoc(body.as_bytes(), 512, true)
+        php2rs_compatibility_tools::value::json::decode_assoc(body.as_bytes(), 512, true)
             .unwrap()
             .as_array()
             .is_some()
@@ -319,21 +321,23 @@ pub fn testToStream<H: Harness>() {
 pub fn testStreamCopyToStream<H: Harness>() {
     let client = H::get_http_client("testStreamCopyToStream");
     let response = request(&client, "GET", "http://localhost:8057", PhpArray::new());
-    let h = php_value::stream::fopen(b"php://temp", b"w+")
+    let h = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"w+")
         .unwrap()
         .unwrap();
     to_stream(&response, true)
         .stream_copy_to_stream(&h)
         .unwrap();
 
-    assert!(php_value::stream::rewind(&h).unwrap());
+    assert!(php2rs_compatibility_tools::value::stream::rewind(&h).unwrap());
     let read = |n| {
-        let data = php_value::stream::fread(&h, n).unwrap().unwrap();
+        let data = php2rs_compatibility_tools::value::stream::fread(&h, n)
+            .unwrap()
+            .unwrap();
         String::from_utf8_lossy(data.as_bytes()).into_owned()
     };
     assert_eq!(&"{\n    \"SERVER_PROTOCOL"[..10], read(10));
     assert_eq!("VER_PROTOCOL", read(12));
-    assert!(!php_value::stream::feof(&h).unwrap());
+    assert!(!php2rs_compatibility_tools::value::stream::feof(&h).unwrap());
 }
 
 pub fn testToStream404<H: Harness>() {
@@ -699,7 +703,7 @@ pub fn testStreamYieldsAllResponses<H: Harness>() {
     assert_eq!(2, completed.len());
 }
 
-fn pause(response: &symfony_http_client::Response, duration: f64) {
+fn pause(response: &php2rs_rustfony_http_client::Response, duration: f64) {
     call(
         &response.get_info(Some("pause_handler")),
         &[Value::Float(duration)],
@@ -782,7 +786,9 @@ pub fn testHandleIsRemovedOnException<H: Harness>() {
     // @see src/Symfony/Component/HttpClient/Exception/HttpExceptionTrait.php:58
     let headers = e.response().unwrap().get_headers(false).unwrap();
     let content_type = headers
-        .get(&php_value::Key::from("content-type"))
+        .get(&php2rs_compatibility_tools::value::Key::from(
+            "content-type",
+        ))
         .and_then(|v| v.as_array().and_then(|a| a.values().next().cloned()))
         .map_or_else(String::new, |v| text(&v));
     assert!(!content_type.contains("json"), "{content_type}");
@@ -1088,8 +1094,8 @@ pub fn testNoPrivateNetworkStream<H: Harness<Client: 'static>>() {
 /// `unset($response)` of the destruct tests: runs the destructor of the
 /// `AsyncResponse` a `RetryableHttpClient` gives.
 fn destruct_async(
-    response: symfony_http_client::Response,
-) -> Result<(), symfony_http_client::Exception> {
+    response: php2rs_rustfony_http_client::Response,
+) -> Result<(), php2rs_rustfony_http_client::Exception> {
     let response: Arc<AsyncResponse> = response
         .into_any()
         .downcast()
@@ -1156,7 +1162,7 @@ pub fn testDoesNotThrowOnDestructIfExceptionCaughtEarlierEvenWithoutGetStatusCod
         PhpArray::new(),
     );
 
-    let streamed: Result<(), symfony_http_client::Exception> = client
+    let streamed: Result<(), php2rs_rustfony_http_client::Exception> = client
         .stream(vec![Arc::clone(&response)], None)
         .try_for_each(|item| item.map(drop));
     expect_exception(streamed, TRANSPORT_EXCEPTION);
@@ -1350,7 +1356,9 @@ pub fn testHeadRequestWithClosureBody<H: Harness>() {
         .next()
         .cloned()
         .unwrap();
-    let vars = php_value::json::decode_assoc(text(&first).as_bytes(), 512, true).unwrap();
+    let vars =
+        php2rs_compatibility_tools::value::json::decode_assoc(text(&first).as_bytes(), 512, true)
+            .unwrap();
     let vars = vars.as_array().unwrap();
     assert_eq!("HEAD", text(at(vars, "REQUEST_METHOD")));
 }
@@ -1542,7 +1550,9 @@ pub struct CancelFromOnProgress {
 impl CancelFromOnProgress {
     /// `if ($cancel && $dlNow) { $cancel = false; $response->cancel(); }`.
     fn on_progress(&self, arguments: &[Value]) {
-        let downloaded = arguments.first().map_or(0, php_value::numeric::int_cast);
+        let downloaded = arguments
+            .first()
+            .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast);
         if 0 == downloaded || !self.cancel.swap(false, Ordering::SeqCst) {
             return;
         }

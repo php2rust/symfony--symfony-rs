@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/security-bundle Tests/SecurityBundleTest.php
 
+use php2rs_rustfony_security_bundle::SecurityBundle;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::kernel::BundleInterface as _;
-use symfony_security_bundle::SecurityBundle;
 
 #[test]
 fn testTheDataCollectorListenerRemovalPassIsRegistered() {

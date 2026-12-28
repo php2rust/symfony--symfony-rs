@@ -17,7 +17,7 @@
 //!
 //! Upstream: symfony/config Resource/DirectoryResource.php
 
-use php_value::{PhpArray, Value, php_array, serialize};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array, serialize};
 use symfony_finder::fs;
 
 use super::{
@@ -38,7 +38,7 @@ pub struct DirectoryResource {
 /// What a pattern keeps of the files of the directory.
 enum Filter {
     All,
-    Matching(php_pcre::Pcre),
+    Matching(php2rs_compatibility_tools::regex::Pcre),
     /// A pattern PHP cannot compile.
     Invalid,
 }
@@ -106,7 +106,8 @@ impl DirectoryResource {
     fn filter(&self) -> Filter {
         match &self.pattern {
             Some(p) if php::truthy(&Value::string(p.clone())) => {
-                php_pcre::Pcre::new(p).map_or(Filter::Invalid, Filter::Matching)
+                php2rs_compatibility_tools::regex::Pcre::new(p)
+                    .map_or(Filter::Invalid, Filter::Matching)
             }
             _ => Filter::All,
         }

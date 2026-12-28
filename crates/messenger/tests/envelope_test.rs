@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::serialize;
-use php_value::{PhpArray, Thrown, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::stamp::{DelayStamp, ReceivedStamp, Stamp, ValidationStamp, stamp};
-use symfony_messenger::transport::serialization::classes;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::stamp::{DelayStamp, ReceivedStamp, Stamp, ValidationStamp, stamp};
+use php2rs_rustfony_messenger::transport::serialization::classes;
 
 use crate::php_serializer_test::{
     list, load_fixtures, object, replace, serialize_envelope, serialized, stamps,

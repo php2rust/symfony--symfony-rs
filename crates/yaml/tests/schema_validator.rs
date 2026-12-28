@@ -8,11 +8,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::EnumCase;
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface, Violation};
+use php2rs_rustfony_yaml::{Environment, Flags, Parser, SchemaError};
 use serde_json::{Value as Json, json};
-use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface, Violation};
-use symfony_yaml::{Environment, Flags, Parser, SchemaError};
 
 type R = Result<(), Box<dyn std::error::Error>>;
 

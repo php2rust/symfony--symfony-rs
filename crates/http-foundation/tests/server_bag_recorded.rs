@@ -6,10 +6,10 @@
 //!
 //! Upstream: symfony/http-foundation ServerBag.php
 
-use php_value::Value;
-use php_value::vectors::{Outcome, decode, outcome};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome};
+use php2rs_rustfony_http_foundation::server_bag::ServerBag;
 use serde_json::Value as Json;
-use symfony_http_foundation::server_bag::ServerBag;
 
 #[test]
 fn recorded_server_bags() {

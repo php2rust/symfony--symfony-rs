@@ -12,13 +12,13 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, Visibility, engine,
 };
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::test::WebTestCase;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::test::WebTestCase;
 use symfony_object_mapper::object_mapper_interface::mapper_of;
 use symfony_object_mapper::php::{self, Attribute, Attributes, Body, Expr, Stmt, UserClass};
 use symfony_object_mapper::{ObjectMapperInterface, Target};

@@ -9,18 +9,18 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::{PhpArray, Value};
-use serde_json::Value as Json;
-use symfony_asset_mapper::command::{AssetMapperCompileCommand, DebugAssetMapperCommand};
-use symfony_asset_mapper::event::PreAssetsCompileEvent;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::{AssetMapperCompileCommand, DebugAssetMapperCommand};
+use php2rs_rustfony_asset_mapper::event::PreAssetsCompileEvent;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfigReader, ImportMapGenerator, RemotePackageStorage,
 };
-use symfony_asset_mapper::path::LocalPublicAssetsFilesystem;
-use symfony_asset_mapper::{
+use php2rs_rustfony_asset_mapper::path::LocalPublicAssetsFilesystem;
+use php2rs_rustfony_asset_mapper::{
     AssetMapperInterface, AssetMapperRepository, Assets, CompiledAssetMapperConfigReader,
     MappedAsset, MappedAssetArgs,
 };
+use serde_json::Value as Json;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
 
@@ -39,7 +39,7 @@ impl AssetMapperInterface for ListMapper {
     fn get_asset(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(self
             .0
             .iter()
@@ -54,7 +54,7 @@ impl AssetMapperInterface for ListMapper {
     fn get_asset_from_source_path(
         &self,
         source_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(self
             .0
             .iter()
@@ -65,7 +65,7 @@ impl AssetMapperInterface for ListMapper {
     fn get_public_path(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Vec<u8>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Vec<u8>>> {
         Ok(self
             .get_asset(logical_path)?
             .and_then(|a| a.public_path().ok().map(<[u8]>::to_vec)))
@@ -82,8 +82,8 @@ impl ScratchDir {
         let dir = std::env::temp_dir().join(format!("am-compile-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let dir = php_value::path::from_path(&dir);
-        Self(php_value::path::realpath(&dir).unwrap_or(dir))
+        let dir = php2rs_compatibility_tools::value::path::from_path(&dir);
+        Self(php2rs_compatibility_tools::value::path::realpath(&dir).unwrap_or(dir))
     }
 
     fn path(&self, suffix: &str) -> Vec<u8> {

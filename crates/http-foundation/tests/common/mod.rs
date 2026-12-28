@@ -5,15 +5,15 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use php_value::constants::Registry;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
     FILTER_VALIDATE_BOOLEAN, FILTER_VALIDATE_INT,
 };
-use php_value::object::{Closure, EnumCase, StdClass};
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use php2rs_compatibility_tools::value::object::{Closure, EnumCase, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 pub const FOO_ENUM: &str = "Symfony\\Component\\HttpFoundation\\Tests\\Fixtures\\FooEnum";
 
@@ -43,7 +43,7 @@ pub fn strtoupper(args: &[Value]) -> Value {
 
 /// `(int) $value`.
 fn to_int(value: &Value) -> Value {
-    Value::Int(php_value::numeric::string_to_int(
+    Value::Int(php2rs_compatibility_tools::value::numeric::string_to_int(
         value.to_php_string().unwrap_or_default().as_bytes(),
     ))
 }
@@ -257,7 +257,7 @@ pub fn with_null_on_failure(options: Value) -> Value {
             array
         }
     };
-    let flags = match array.get(&php_value::Key::from("flags")) {
+    let flags = match array.get(&php2rs_compatibility_tools::value::Key::from("flags")) {
         Some(Value::Int(flags)) => *flags,
         _ => 0,
     };
@@ -268,8 +268,8 @@ pub fn with_null_on_failure(options: Value) -> Value {
 /// `BinaryFileResponse::$trustXSendfileTypeHeader` is process-wide: a test
 /// that sets it, or that relies on its value, holds this lock, as the
 /// tests share the process.
-pub fn x_sendfile_lock() -> php2rust_test_support::GlobalLock {
-    php2rust_test_support::global_lock(
+pub fn x_sendfile_lock() -> php2rs_compatibility_tools::test_support::GlobalLock {
+    php2rs_compatibility_tools::test_support::global_lock(
         "symfony/http-foundation BinaryFileResponse::$trustXSendfileTypeHeader",
     )
 }
@@ -279,15 +279,17 @@ pub struct DefaultTimezone(String);
 
 impl DefaultTimezone {
     pub fn set(timezone: &str) -> Self {
-        let previous = php_date::date_default_timezone_get().get_name();
-        assert!(php_date::date_default_timezone_set(timezone));
+        let previous = php2rs_compatibility_tools::date::date_default_timezone_get().get_name();
+        assert!(php2rs_compatibility_tools::date::date_default_timezone_set(
+            timezone
+        ));
         Self(previous)
     }
 }
 
 impl Drop for DefaultTimezone {
     fn drop(&mut self) {
-        php_date::date_default_timezone_set(&self.0);
+        php2rs_compatibility_tools::date::date_default_timezone_set(&self.0);
     }
 }
 
@@ -296,13 +298,16 @@ pub struct BacktrackLimit(String);
 
 impl BacktrackLimit {
     pub fn lowered() -> Self {
-        Self(php_pcre::ini_set("pcre.backtrack_limit", "100").unwrap_or_default())
+        Self(
+            php2rs_compatibility_tools::regex::ini_set("pcre.backtrack_limit", "100")
+                .unwrap_or_default(),
+        )
     }
 }
 
 impl Drop for BacktrackLimit {
     fn drop(&mut self) {
-        php_pcre::ini_set("pcre.backtrack_limit", &self.0);
+        php2rs_compatibility_tools::regex::ini_set("pcre.backtrack_limit", &self.0);
     }
 }
 

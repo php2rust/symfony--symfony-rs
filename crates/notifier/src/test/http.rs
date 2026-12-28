@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::mock_http_client::{FactoryItem, ResponseFactory};
 use symfony_http_client::{JsonMockResponse, MockHttpClient, MockResponse, Response};
@@ -77,7 +77,7 @@ pub fn json_response(body: &Value, http_code: i64) -> Response {
 #[must_use]
 pub fn json_encode(value: &Value) -> String {
     #[expect(clippy::expect_used, reason = "test helper: a bad value is a test bug")]
-    php_value::json::encode(value, 0, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
         .ok()
         .and_then(|encoded| encoded.json)
         .expect("JSON")
@@ -105,6 +105,10 @@ pub fn header_lines(options: &PhpArray) -> Vec<String> {
 /// JSON).
 #[must_use]
 pub fn json_body(options: &PhpArray) -> Value {
-    php_value::json::decode_assoc(text(at(options, "body")).as_bytes(), 512, false)
-        .unwrap_or(Value::Null)
+    php2rs_compatibility_tools::value::json::decode_assoc(
+        text(at(options, "body")).as_bytes(),
+        512,
+        false,
+    )
+    .unwrap_or(Value::Null)
 }

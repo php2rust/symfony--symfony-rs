@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Ansi/AnsiCodeTrackerTest.php
 
+use php2rs_rustfony_tui::ansi::AnsiCodeTracker;
 use rstest::{fixture, rstest};
-use symfony_tui::ansi::AnsiCodeTracker;
 
 #[fixture]
 fn tracker() -> AnsiCodeTracker {

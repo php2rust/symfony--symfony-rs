@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_azure_keyvault_key_management::{AzureKeyVault, AzureKeyVaultFactory};
 use rstest::rstest;
-use symfony_azure_keyvault_key_management::{AzureKeyVault, AzureKeyVaultFactory};
 use symfony_http_client::MockHttpClient;
 use symfony_key_management::exception::{
     DECRYPTION_FAILED, INVALID_ARGUMENT, RUNTIME, Result, UNSUPPORTED_OPERATION,

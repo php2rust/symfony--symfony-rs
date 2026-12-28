@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpString, Value, clock, ops};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Value, clock, ops};
 use symfony_clock::php::{DateTimeImmutable, date_default_timezone_get};
 use symfony_clock::{DatePoint, PsrClockInterface};
 use symfony_console::ConsoleError;
@@ -200,7 +200,8 @@ impl FailedMessagesBase {
 
         styles.io().writeln_all(&[" Message history:"], 0)?;
         for redelivery_stamp in envelope.all_of(RedeliveryStamp::CLASS) {
-            let Some(redelivery_stamp) = (&**redelivery_stamp as &dyn php_value::PhpObject)
+            let Some(redelivery_stamp) = (&**redelivery_stamp
+                as &dyn php2rs_compatibility_tools::value::PhpObject)
                 .downcast_ref::<RedeliveryStamp>()
             else {
                 continue;

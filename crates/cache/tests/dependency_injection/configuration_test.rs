@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/cache Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::bundle::CacheBundle;
 use symfony_bundle_test::assert_invalid_configuration;
-use symfony_cache::bundle::CacheBundle;
 
 const CANNOT_BE_COMBINED: &str = "The \"cache.app\" and \"cache.default_provider\" options cannot be used together, the adapter is deduced from the DSN.";
 

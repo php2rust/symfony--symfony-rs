@@ -11,7 +11,7 @@ use std::borrow::Cow;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// `Symfony\Component\Lock\Exception\ExceptionInterface`.
 pub const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\Lock\\Exception\\ExceptionInterface";

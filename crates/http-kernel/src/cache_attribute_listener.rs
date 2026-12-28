@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value, WeakHandle};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, WeakHandle};
 use sha2::{Digest, Sha256};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -334,7 +334,7 @@ impl CacheAttributeListener {
         let not_modified = request
             .with_mut(|r| response.is_not_modified(r))
             .map_err(error)?;
-        Ok(not_modified.then(|| php_value::Handle::new(response)))
+        Ok(not_modified.then(|| php2rs_compatibility_tools::value::Handle::new(response)))
     }
 
     /// `$this->hasPublicOrPrivateCacheControlDirective[$response] ??=
@@ -553,7 +553,8 @@ impl CacheAttributeListener {
         let controller = match event.get_controller().callable() {
             Some(Value::Object(object))
                 if !object.instance_of("Closure")
-                    && object.class() != php_value::object::Closure::CLASS =>
+                    && object.class()
+                        != php2rs_compatibility_tools::value::object::Closure::CLASS =>
             {
                 Value::Object(object.clone())
             }
@@ -769,7 +770,7 @@ fn given_value(dynamic: &Dynamic) -> Value {
 #[derive(Debug)]
 struct Given(&'static str);
 
-impl php_value::PhpObject for Given {
+impl php2rs_compatibility_tools::value::PhpObject for Given {
     fn class(&self) -> &str {
         self.0
     }
@@ -789,9 +790,13 @@ fn set_last_modified(response: &mut Response, value: &Value) -> Result<(), Throw
     let date = match value {
         Value::Null => None,
         Value::Object(object) => {
-            if let Some(date) = object.downcast_ref::<php_value::datetime::DateTimeImmutable>() {
+            if let Some(date) = object
+                .downcast_ref::<php2rs_compatibility_tools::value::datetime::DateTimeImmutable>()
+            {
                 Some(date.clone())
-            } else if let Some(date) = object.downcast_ref::<php_value::datetime::DateTime>() {
+            } else if let Some(date) =
+                object.downcast_ref::<php2rs_compatibility_tools::value::datetime::DateTime>()
+            {
                 Some(date.get())
             } else {
                 return Err(last_modified_type_error(value));
@@ -863,9 +868,9 @@ fn array_merge(into: &mut PhpArray, from: &PhpArray) {
 /// offset of the current time during the repeated hour of a DST change (see
 /// [`expires_date`]; [`to_seconds`] takes the offsets out).
 fn strtotime(time: &str, now: i64) -> Option<i64> {
-    let zone = php_date::date_default_timezone_get();
-    let parsed = php_date::date_parse(time).ok()?;
-    let date = php_date::DateTimeImmutable::new(time, Some(&zone)).ok()?;
+    let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
+    let parsed = php2rs_compatibility_tools::date::date_parse(time).ok()?;
+    let date = php2rs_compatibility_tools::date::DateTimeImmutable::new(time, Some(&zone)).ok()?;
     if parsed.year.is_some()
         || parsed.month.is_some()
         || parsed.day.is_some()
@@ -873,7 +878,7 @@ fn strtotime(time: &str, now: i64) -> Option<i64> {
     {
         return Some(date.get_timestamp());
     }
-    php_date::DateTimeImmutable::from_parts(now, 0, zone)
+    php2rs_compatibility_tools::date::DateTimeImmutable::from_parts(now, 0, zone)
         .modify(time)
         .ok()
         .map(|date| date.get_timestamp())
@@ -881,8 +886,11 @@ fn strtotime(time: &str, now: i64) -> Option<i64> {
 
 /// `idate('Z', $timestamp)`: the default time zone's offset.
 fn idate_z(timestamp: i64) -> i64 {
-    let zone = php_date::date_default_timezone_get();
-    i64::from(php_date::DateTimeImmutable::from_parts(timestamp, 0, zone).get_offset())
+    let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
+    i64::from(
+        php2rs_compatibility_tools::date::DateTimeImmutable::from_parts(timestamp, 0, zone)
+            .get_offset(),
+    )
 }
 
 /// `toSeconds($time)`: a number, or a relative time whose length ignores
@@ -890,11 +898,13 @@ fn idate_z(timestamp: i64) -> i64 {
 fn to_seconds(time: &Time) -> i64 {
     match time {
         Time::Seconds(seconds) => *seconds,
-        Time::Text(text) if php_value::numeric::is_numeric(text.as_bytes()) => {
-            php_value::numeric::int_cast(&Value::from(text.as_str()))
+        Time::Text(text)
+            if php2rs_compatibility_tools::value::numeric::is_numeric(text.as_bytes()) =>
+        {
+            php2rs_compatibility_tools::value::numeric::int_cast(&Value::from(text.as_str()))
         }
         Time::Text(text) => {
-            let now = php_value::clock::time();
+            let now = php2rs_compatibility_tools::value::clock::time();
             // `false - $now` is `-$now` in PHP.
             let then = strtotime(text, now).unwrap_or(0);
             then - now + idate_z(then) - idate_z(now)
@@ -903,19 +913,26 @@ fn to_seconds(time: &Time) -> i64 {
 }
 
 /// `toDate($expires)`.
-fn expires_date(expires: &str) -> Result<php_value::datetime::DateTimeImmutable, Throwable> {
-    let Some(timestamp) = strtotime(expires, php_value::clock::time()) else {
+fn expires_date(
+    expires: &str,
+) -> Result<php2rs_compatibility_tools::value::datetime::DateTimeImmutable, Throwable> {
+    let Some(timestamp) = strtotime(expires, php2rs_compatibility_tools::value::clock::time())
+    else {
         // `'@'.false` is `'@'`, which the constructor refuses.
-        return Err(match php_date::DateTimeImmutable::new("@", None) {
-            Err(e) => error(e),
-            Ok(_) => type_error(format!("strtotime({expires}) failed")),
-        });
+        return Err(
+            match php2rs_compatibility_tools::date::DateTimeImmutable::new("@", None) {
+                Err(e) => error(e),
+                Ok(_) => type_error(format!("strtotime({expires}) failed")),
+            },
+        );
     };
-    Ok(php_value::datetime::DateTimeImmutable::from_timestamp(
-        timestamp,
-        0,
-        php_value::datetime::TimeZone::Offset(0),
-    ))
+    Ok(
+        php2rs_compatibility_tools::value::datetime::DateTimeImmutable::from_timestamp(
+            timestamp,
+            0,
+            php2rs_compatibility_tools::value::datetime::TimeZone::Offset(0),
+        ),
+    )
 }
 
 impl Callable for CacheAttributeListener {

@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_kernel::exception::{
     Throwable, ThrowableConversion, register_throwable_conversion,
 };
@@ -52,12 +52,19 @@ impl PayloadViolationList for ViolationList {
         }
     }
 
-    fn messages(&self) -> Vec<(php_value::PhpString, php_value::PhpString)> {
+    fn messages(
+        &self,
+    ) -> Vec<(
+        php2rs_compatibility_tools::value::PhpString,
+        php2rs_compatibility_tools::value::PhpString,
+    )> {
         self.0
             .iter()
             .map(|violation| {
                 (
-                    php_value::PhpString::from(violation.get_property_path()),
+                    php2rs_compatibility_tools::value::PhpString::from(
+                        violation.get_property_path(),
+                    ),
                     violation.get_message().to_php_string(),
                 )
             })
@@ -196,13 +203,13 @@ pub struct ValidationFailedObject {
     class: String,
 }
 
-impl php_value::PhpObject for ValidationFailedObject {
+impl php2rs_compatibility_tools::value::PhpObject for ValidationFailedObject {
     fn class(&self) -> &str {
         &self.class
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -225,7 +232,7 @@ impl php_value::PhpObject for ValidationFailedObject {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let crate::exception::Class::ValidationFailed(failed) = &self.error.class else {
             return None;
         };

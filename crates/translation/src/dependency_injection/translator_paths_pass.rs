@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/translation DependencyInjection/TranslatorPathsPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::argument::Argument;
 use symfony_dependency_injection::class_metadata::ClassKind;
 use symfony_dependency_injection::compiler::{

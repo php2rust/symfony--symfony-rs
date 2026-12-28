@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/http-client Tests/Response/CurlResponseTest.php
 
-use symfony_http_client::CurlResponse;
-use symfony_http_client::internal::curl_client_state::CurlClientState;
+use php2rs_rustfony_http_client::CurlResponse;
+use php2rs_rustfony_http_client::internal::curl_client_state::CurlClientState;
 
 /// `provideTimeoutsAboveWhatCurlAccepts()`.
 const TIMEOUTS: [(&str, f64); 4] = [

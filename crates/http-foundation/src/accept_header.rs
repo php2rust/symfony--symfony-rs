@@ -15,8 +15,8 @@
 
 use std::cmp::Ordering;
 
-use php_value::numeric::{float_to_string, string_to_float};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::{float_to_string, string_to_float};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::header_utils::{combine, split, to_string};
@@ -291,10 +291,10 @@ impl AcceptHeader {
     /// as `preg_match()`'s `false` does (its warning is not reproduced); a
     /// pattern php-pcre does not translate is refused.
     pub fn filter(&self, pattern: &[u8]) -> Result<Self> {
-        let regex = match php_pcre::Pcre::new(pattern) {
+        let regex = match php2rs_compatibility_tools::regex::Pcre::new(pattern) {
             Ok(regex) => Some(regex),
-            Err(php_pcre::PcreError::Compile(_)) => None,
-            Err(e @ php_pcre::PcreError::Unsupported(_)) => {
+            Err(php2rs_compatibility_tools::regex::PcreError::Compile(_)) => None,
+            Err(e @ php2rs_compatibility_tools::regex::PcreError::Unsupported(_)) => {
                 return Err(Error::new(Class::NotPorted, e.to_string()));
             }
         };

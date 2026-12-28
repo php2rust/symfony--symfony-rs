@@ -1,6 +1,6 @@
 //! Upstream: symfony/mailer Tests/EventListener/InMemorySmimeCertificateRepositoryTest.php
 
-use symfony_mailer::event_listener::{
+use php2rs_rustfony_mailer::event_listener::{
     InMemorySmimeCertificateRepository, SmimeCertificateRepositoryInterface,
 };
 

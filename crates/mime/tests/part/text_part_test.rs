@@ -1,22 +1,22 @@
 //! TextPartTest.php at symfony/mime v8.2.2. A resource is a
-//! `symfony_mime::stream::Stream`. testConstructorWithNonStringOrResource
+//! `php2rs_rustfony_mime::stream::Stream`. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body). The `serialize()`
-//! tests use `symfony_mime::serialization`.
+//! tests use `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/TextPartTest.php
 
 use std::io::Read;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, base64};
-use rstest::rstest;
-use symfony_mime::Class;
-use symfony_mime::encoder::{ContentEncoderInterface, EncoderInterface};
-use symfony_mime::part::{File, Part, TextPart};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_mime::Class;
+use php2rs_rustfony_mime::encoder::{ContentEncoderInterface, EncoderInterface};
+use php2rs_rustfony_mime::part::{File, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
-use symfony_mime::stream::Stream;
+use php2rs_rustfony_mime::stream::Stream;
+use rstest::rstest;
 
 use super::{headers, join, parameterized, unstructured};
 use crate::common::{fixture, gadget, std_class};
@@ -116,13 +116,17 @@ impl EncoderInterface for NamedEncoder {
         _: Option<&str>,
         _: i64,
         _: i64,
-    ) -> symfony_mime::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_mime::Result<Vec<u8>> {
         Ok(Vec::new())
     }
 }
 
 impl ContentEncoderInterface for NamedEncoder {
-    fn encode_byte_stream(&self, _: &mut dyn Read, _: i64) -> symfony_mime::Result<Vec<Vec<u8>>> {
+    fn encode_byte_stream(
+        &self,
+        _: &mut dyn Read,
+        _: i64,
+    ) -> php2rs_rustfony_mime::Result<Vec<Vec<u8>>> {
         Ok(Vec::new())
     }
 
@@ -141,7 +145,7 @@ impl EncoderInterface for UpperEncoder {
         _: Option<&str>,
         _: i64,
         _: i64,
-    ) -> symfony_mime::Result<Vec<u8>> {
+    ) -> php2rs_rustfony_mime::Result<Vec<u8>> {
         Ok(string.to_ascii_uppercase())
     }
 }
@@ -151,7 +155,7 @@ impl ContentEncoderInterface for UpperEncoder {
         &self,
         stream: &mut dyn Read,
         _: i64,
-    ) -> symfony_mime::Result<Vec<Vec<u8>>> {
+    ) -> php2rs_rustfony_mime::Result<Vec<Vec<u8>>> {
         let mut bytes = Vec::new();
         stream.read_to_end(&mut bytes).unwrap();
         Ok(bytes

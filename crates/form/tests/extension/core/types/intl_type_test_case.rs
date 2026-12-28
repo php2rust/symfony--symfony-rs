@@ -3,9 +3,9 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
-use symfony_form::choice_list::view::ChoiceView;
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::choice_list::view::ChoiceView;
+use php2rs_rustfony_form::exception::Error;
 
 use super::base_type_test_case::{self as base, Case};
 use crate::common::equals;

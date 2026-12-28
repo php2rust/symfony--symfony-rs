@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/browser-kit CookieJar.php
 
-use php_value::{Key, PhpArray, Value, net};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, net};
 
 use crate::cookie::Cookie;
 use crate::php;

@@ -2,7 +2,7 @@
 
 Port of [symfony/expo-notifier](https://github.com/symfony/expo-notifier)
 (pin in `parity/packages.tsv`): the [Expo](https://expo.dev) push transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 expo://[TOKEN@]default

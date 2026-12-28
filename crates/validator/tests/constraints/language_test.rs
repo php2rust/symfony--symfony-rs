@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/LanguageTest.php
 
-use symfony_validator::constraints::language::Language;
+use php2rs_rustfony_validator::constraints::language::Language;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

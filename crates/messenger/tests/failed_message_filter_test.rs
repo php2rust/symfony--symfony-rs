@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::failure::FailedMessageFilter;
+use php2rs_rustfony_messenger::stamp::RedeliveryStamp;
 use rstest::rstest;
 use symfony_clock::php::DateTimeImmutable;
-use symfony_messenger::Envelope;
-use symfony_messenger::failure::FailedMessageFilter;
-use symfony_messenger::stamp::RedeliveryStamp;
 
 use crate::support::{DUMMY_MESSAGE, dummy_message, std_class};
 

@@ -7,24 +7,24 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::object::StdClass;
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, PhpString, Value};
-use symfony_validator::Error;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::all::All;
-use symfony_validator::constraints::callback::{Callback, CallbackTarget};
-use symfony_validator::constraints::cascade::Cascade;
-use symfony_validator::constraints::composite::Nested;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::traverse::Traverse;
-use symfony_validator::constraints::type_constraint::{Type, TypeNames};
-use symfony_validator::context::execution_context::ExecutionContext;
-use symfony_validator::exception::Class;
-use symfony_validator::groups::Groups;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::object_initializer_interface::ObjectInitializerInterface;
-use symfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpString, Value};
+use php2rs_rustfony_validator::Error;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::all::All;
+use php2rs_rustfony_validator::constraints::callback::{Callback, CallbackTarget};
+use php2rs_rustfony_validator::constraints::cascade::Cascade;
+use php2rs_rustfony_validator::constraints::composite::Nested;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::traverse::Traverse;
+use php2rs_rustfony_validator::constraints::type_constraint::{Type, TypeNames};
+use php2rs_rustfony_validator::context::execution_context::ExecutionContext;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::groups::Groups;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::object_initializer_interface::ObjectInitializerInterface;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
 
 use super::{
     Node, adds, array, array_iterator, as_metadata, assert_message, asserting, callback,
@@ -51,7 +51,7 @@ fn should_not_be_called() -> CallbackTarget {
 struct Snapshot {
     value: Value,
     object: Option<Object>,
-    metadata: Option<symfony_validator::mapping::MetadataRef>,
+    metadata: Option<php2rs_rustfony_validator::mapping::MetadataRef>,
     path: String,
     group: Option<String>,
 }
@@ -296,7 +296,7 @@ fn testExpectTraversableIfTraversalEnabledOnClass() -> TestResult {
 /// `ArrayIterator` of a `Reference`, whose callback must not run.
 fn reference_traversal(
     class_traverse: bool,
-    reference: symfony_validator::ConstraintRef,
+    reference: php2rs_rustfony_validator::ConstraintRef,
 ) -> TestResult {
     let test = set_up();
     let entity = new_entity();
@@ -611,9 +611,11 @@ fn testValidateTraverseNestedArrayByDefaultIfConstrainedWithoutCascading() -> Te
 
 #[test]
 fn testAccessCurrentObject() -> TestResult {
-    use php_value::Key;
-    use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-    use symfony_validator::constraints::expression::{Expression, ExpressionOptions};
+    use php2rs_compatibility_tools::value::Key;
+    use php2rs_rustfony_validator::constraints::collection::{
+        Collection, CollectionOptions, Field,
+    };
+    use php2rs_rustfony_validator::constraints::expression::{Expression, ExpressionOptions};
 
     let test = set_up();
     let called = Arc::new(AtomicUsize::new(0));
@@ -647,7 +649,7 @@ fn testAccessCurrentObject() -> TestResult {
         .add_constraint(callback(callback_target()))?;
     test.metadata()
         .add_property_constraint("firstName", callback(callback_target()))?;
-    let expression: symfony_validator::ConstraintRef =
+    let expression: php2rs_rustfony_validator::ConstraintRef =
         shared(Expression::new(ExpressionOptions {
             expression: Some("value == this.firstName".into()),
             ..ExpressionOptions::default()
@@ -696,7 +698,7 @@ fn reset_static_child() {
 /// The three `NotNull` violations at `requiredChild.name`,
 /// `staticChild.name` and `children[0].name`.
 fn assert_cascaded_violations(
-    violations: &symfony_validator::constraint_violation_list::ConstraintViolationList,
+    violations: &php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList,
 ) -> TestResult {
     assert_eq!(violations.count(), 3);
     for i in 0..3 {

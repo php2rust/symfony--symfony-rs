@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_event_dispatcher::ContractsEventDispatcherInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;

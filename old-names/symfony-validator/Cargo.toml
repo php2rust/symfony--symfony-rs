@@ -1,0 +1,24 @@
+[package]
+name = "symfony-validator"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-validator; use that crate instead"
+
+[features]
+yaml = ["php2rs-rustfony-validator/yaml"]
+xml = ["php2rs-rustfony-validator/xml"]
+dependency-injection = ["php2rs-rustfony-validator/dependency-injection"]
+property-info = ["php2rs-rustfony-validator/property-info"]
+http-client = ["php2rs-rustfony-validator/http-client"]
+data-collector = ["php2rs-rustfony-validator/data-collector"]
+http-kernel = ["php2rs-rustfony-validator/http-kernel"]
+console = ["php2rs-rustfony-validator/console"]
+email-strict = ["php2rs-rustfony-validator/email-strict"]
+
+[dependencies]
+php2rs-rustfony-validator = { path = "../../crates/validator" }
+
+[lints]
+workspace = true

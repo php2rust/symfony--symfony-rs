@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use symfony_intl::Intl;
+use php2rs_rustfony_intl::Intl;
 
 /// `assertStringMatchesFormat('%d.%d', $version)`.
 fn is_version(version: &str) -> bool {

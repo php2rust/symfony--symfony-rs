@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use rstest::rstest;
 
 fn matches(pattern: &[u8], subject: &[u8]) -> bool {

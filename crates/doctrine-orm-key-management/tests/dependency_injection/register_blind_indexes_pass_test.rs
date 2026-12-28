@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::RegisterBlindIndexesPass;
+use php2rs_rustfony_doctrine_orm_key_management::event_listener::BlindIndexListener;
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
 use symfony_dependency_injection::compiler::{CompilerPassInterface as _, Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
-use symfony_doctrine_orm_key_management::dependency_injection::RegisterBlindIndexesPass;
-use symfony_doctrine_orm_key_management::event_listener::BlindIndexListener;
 use symfony_key_management::blind_index::{BlindIndex, StoredKeyBlindIndex};
 
 const TAG: &str = "key_management.blind_index";

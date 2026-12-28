@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/UlidTest.php
 
-use symfony_validator::constraints::ulid::{Ulid, UlidOptions};
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::ulid::{Ulid, UlidOptions};
+use php2rs_rustfony_validator::exception::Class;
 
 #[test]
 fn testUnexpectedValidationFormat() {

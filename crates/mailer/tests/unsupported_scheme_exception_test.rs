@@ -3,10 +3,10 @@
 //! No bridge is ported, so the bridge classes never exist (upstream mocks
 //! `class_exists()` to say so).
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_mailer::Error;
+use php2rs_rustfony_mailer::transport::Dsn;
 use rstest::rstest;
-use symfony_mailer::Error;
-use symfony_mailer::transport::Dsn;
 
 fn dsn(scheme: &str) -> Dsn {
     Dsn::new(scheme, "localhost", None, None, None, PhpArray::new())

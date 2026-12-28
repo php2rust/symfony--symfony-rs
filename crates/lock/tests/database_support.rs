@@ -7,7 +7,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use symfony_lock::php;
+use php2rs_rustfony_lock::php;
 
 use crate::mysql_daylight_saving_time_test_trait::MysqlParams;
 

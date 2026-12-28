@@ -6,9 +6,9 @@
 
 use std::path::PathBuf;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_json_path::exception::Class;
-use symfony_json_path::{JsonCrawler, JsonCrawlerInterface, Raw};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_path::exception::Class;
+use php2rs_rustfony_json_path::{JsonCrawler, JsonCrawlerInterface, Raw};
 use symfony_json_streamer::stream::Stream;
 
 const COMPLIANCE_TEST_SUITE_FILE: &str =
@@ -66,7 +66,7 @@ fn cases() -> Option<Vec<Case>> {
         );
         return None;
     };
-    let data = php_value::json::decode_object(&json, 512, false).unwrap();
+    let data = php2rs_compatibility_tools::value::json::decode_object(&json, 512, false).unwrap();
     let Some(Value::Array(tests)) = property(&data, "tests") else {
         panic!("cts.json has tests");
     };
@@ -91,7 +91,7 @@ fn cases() -> Option<Vec<Case>> {
                     name: text("name"),
                     selector: text("selector"),
                     has_document: document.is_some(),
-                    document: php_value::json::encode(
+                    document: php2rs_compatibility_tools::value::json::encode(
                         &document.unwrap_or(Value::Array(PhpArray::new())),
                         0,
                         512,

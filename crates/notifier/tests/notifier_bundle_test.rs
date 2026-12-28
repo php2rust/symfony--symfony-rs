@@ -10,7 +10,13 @@
 
 use std::path::Path;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_notifier::bundle::NotifierBundle;
+use php2rs_rustfony_notifier::dependency_injection::{
+    CHATTER_INTERFACE, NOTIFIER_INTERFACE, RemoveMissingDependenciesPass, TEXTER_INTERFACE,
+    TRANSPORT_FACTORY_INTERFACE, register_classes,
+};
+use php2rs_rustfony_notifier::notifier::ADMIN_RECIPIENTS_PROVIDER_INTERFACE;
 use rstest::rstest;
 use symfony_bundle_test::{
     assert_equals, container, load as load_extension, reference_id, registry,
@@ -23,12 +29,6 @@ use symfony_dependency_injection::compiler::{
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
 use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior, Reference};
-use symfony_notifier::bundle::NotifierBundle;
-use symfony_notifier::dependency_injection::{
-    CHATTER_INTERFACE, NOTIFIER_INTERFACE, RemoveMissingDependenciesPass, TEXTER_INTERFACE,
-    TRANSPORT_FACTORY_INTERFACE, register_classes,
-};
-use symfony_notifier::notifier::ADMIN_RECIPIENTS_PROVIDER_INTERFACE;
 
 const HEADERS: &str = "Symfony\\Component\\Mime\\Header\\Headers";
 const TWILIO_REQUEST_PARSER: &str =

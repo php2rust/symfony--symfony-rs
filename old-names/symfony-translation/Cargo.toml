@@ -1,0 +1,19 @@
+[package]
+name = "symfony-translation"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-translation; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-translation/dependency-injection"]
+console = ["php2rs-rustfony-translation/console"]
+data-collector = ["php2rs-rustfony-translation/data-collector"]
+php-ast = ["php2rs-rustfony-translation/php-ast"]
+
+[dependencies]
+php2rs-rustfony-translation = { path = "../../crates/translation" }
+
+[lints]
+workspace = true

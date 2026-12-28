@@ -11,7 +11,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use monolog::processor::ProcessorInterface;
 use monolog::{Level, LogRecord, ResettableInterface};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_kernel::log::DebugLoggerInterface;
 

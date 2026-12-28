@@ -2,15 +2,15 @@
 //!
 //! Upstream: symfony/security-core Tests/User/OidcUserProviderTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_security_core::exception::Error;
-use symfony_security_core::user::in_memory_user::IN_MEMORY_USER;
-use symfony_security_core::user::oidc_user::OIDC_USER;
-use symfony_security_core::user::user_provider_interface::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::user::in_memory_user::IN_MEMORY_USER;
+use php2rs_rustfony_security_core::user::oidc_user::OIDC_USER;
+use php2rs_rustfony_security_core::user::user_provider_interface::{
     AttributesBasedUserProviderInterface, UserProviderInterface,
 };
-use symfony_security_core::user::{OidcUser, OidcUserProvider, UserInterface, UserRef};
+use php2rs_rustfony_security_core::user::{OidcUser, OidcUserProvider, UserInterface, UserRef};
+use rstest::rstest;
 
 use crate::common::{same, user};
 
@@ -20,7 +20,7 @@ fn load(claims: &PhpArray) -> Result<UserRef, Error> {
 }
 
 fn oidc(user: &UserRef) -> &OidcUser {
-    (&**user as &dyn php_value::PhpObject)
+    (&**user as &dyn php2rs_compatibility_tools::value::PhpObject)
         .downcast_ref::<OidcUser>()
         .unwrap()
 }

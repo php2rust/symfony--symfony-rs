@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, type_error,

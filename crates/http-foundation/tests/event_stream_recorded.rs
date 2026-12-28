@@ -15,14 +15,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, clock, vectors};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, clock, vectors};
+use php2rs_rustfony_http_foundation::event_stream_response::{self, EventCallback, Events};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::server_event::{EventData, ServerEvent};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::server_event::{EventData, ServerEvent};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -225,7 +225,7 @@ fn event_streams_answer_as_php() -> Result<(), TestError> {
                 "callback" => Some(Value::Bool(
                     response
                         .stream()
-                        .and_then(symfony_http_foundation::streamed_response::Stream::get_callback)
+                        .and_then(php2rs_rustfony_http_foundation::streamed_response::Stream::get_callback)
                         .is_some(),
                 )),
                 "string" => Some(Value::String(response.to_php_string())),

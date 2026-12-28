@@ -7,13 +7,13 @@ publish = false
 description = "The containers of the doctrine-bridge ManagerRegistryTest, compiled to Rust at build time by symfony-di-emitter"
 
 [dependencies]
-php-value = { workspace = true }
-symfony-dependency-injection = { path = "../../crates/dependency-injection" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../../crates/dependency-injection" }
 
 [build-dependencies]
-php-value = { workspace = true }
-symfony-dependency-injection = { path = "../../crates/dependency-injection" }
-symfony-di-emitter = { path = "../../crates/di-emitter" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../../crates/dependency-injection" }
+symfony-di-emitter = { package = "php2rs-rustfony-di-emitter", version = "0.1.0", path = "../../crates/di-emitter" }
 
 [lints]
 workspace = true

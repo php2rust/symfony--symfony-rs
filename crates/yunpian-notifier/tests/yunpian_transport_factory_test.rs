@@ -1,8 +1,8 @@
 //! Upstream: symfony/yunpian-notifier Tests/YunpianTransportFactoryTest.php
 
+use php2rs_rustfony_yunpian_notifier::YunpianTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_yunpian_notifier::YunpianTransportFactory;
 
 #[fixture]
 fn factory() -> YunpianTransportFactory {

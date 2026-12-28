@@ -2,10 +2,12 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{HandlerFailedException, WrappedExceptions, downcast, thrown};
-use symfony_messenger::execution::parallel_execution_failure_sanitizer::sanitize_error;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
+    HandlerFailedException, WrappedExceptions, downcast, thrown,
+};
+use php2rs_rustfony_messenger::execution::parallel_execution_failure_sanitizer::sanitize_error;
 
 use crate::support::dummy_message;
 

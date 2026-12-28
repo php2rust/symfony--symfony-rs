@@ -6,8 +6,8 @@ PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 
 ```rust
-use symfony_json_streamer::read::splitter;
-use symfony_json_streamer::stream::Stream;
+use php2rs_rustfony_json_streamer::read::splitter;
+use php2rs_rustfony_json_streamer::stream::Stream;
 
 let stream = Stream::from_bytes(*b"[100,200]");
 let items: Vec<(usize, usize)> = splitter::split_list(&stream, 0, None, None)
@@ -42,14 +42,14 @@ items before an error come first.
 | `StreamerDumper` with a config cache (feature `config`: the file written through `ConfigCacheFactoryInterface::cache()`, not again when it is fresh; with a `ReflectionClassResource` for each class the type needs) and without one | `StreamerDumper.php` | StreamerDumperTest (5 of 5) |
 | `StreamerCacheWarmer`: the writer and reader files of the streamable classes, errors logged at `debug` | `CacheWarmer/StreamerCacheWarmer.php` | StreamerCacheWarmerTest |
 | `#[JsonStreamable]` (its `asObject` and `asList`), `StreamablePass`, `TransformerPass`, `CheckTypeInfoPass`, `DeprecateValueTransformerTagPass` and the run-time constructors of the services FrameworkBundle's `json_streamer.php` defines (feature `dependency-injection`; `getValueObjectClassName()` is what the class metadata says the static method returns) | `Attribute/JsonStreamable.php`, `DependencyInjection/*.php` | StreamablePassTest, TransformerPassTest, CheckTypeInfoPassTest, DeprecateValueTransformerTagPassTest, FrameworkBundle's JsonStreamerTest |
-| `JsonStreamerBundle` and its `Resources/config/json_streamer.php` (feature `dependency-injection`) | `JsonStreamerBundle.php` | JsonStreamerBundleTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `JsonStreamerBundle` and its `Resources/config/json_streamer.php` (feature `dependency-injection`) | `JsonStreamerBundle.php` | JsonStreamerBundleTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 After `new \DateTimeImmutable()` fails, `getLastErrors()` is read from
 the exception, which names one error (its position and message).
 
 The test fixture classes are recorded from PHP
 (`scripts/record.sh json-streamer-fixtures`) and declared on the shared
-PHP class runtime `symfony-php-classes`; the generated PHP files are text
+PHP class runtime `php2rs-class-runtime`; the generated PHP files are text
 and are not run. Callables are `Closure` values (`php::Closure`).
 
 Not ported yet: `JsonStreamerBundle` and its `Resources/config`.

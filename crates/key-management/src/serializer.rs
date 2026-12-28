@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/key-management Serializer/EnvelopeNormalizer.php
 
-use php_value::{Key, Value, base64};
+use php2rs_compatibility_tools::value::{Key, Value, base64};
 use symfony_serializer::exception::Error;
 use symfony_serializer::normalizer::{
     DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface,

@@ -7,10 +7,10 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache_contracts::{ItemInterface, METADATA_CTIME, METADATA_EXPIRY, do_get};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_cache_contracts::{ItemInterface, METADATA_CTIME, METADATA_EXPIRY, do_get};
 
 #[derive(Clone, Debug, Default)]
 #[expect(

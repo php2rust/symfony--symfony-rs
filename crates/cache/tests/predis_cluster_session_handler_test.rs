@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/PredisClusterSessionHandlerTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::redis_trait::RedisConnection;
 use rstest::rstest;
-use symfony_cache::redis_trait::RedisConnection;
 
 use crate::abstract_redis_session_handler_test_case as base;
 use crate::predis_session_handler_test::host_parameters;

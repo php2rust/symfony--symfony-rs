@@ -11,7 +11,7 @@ pub mod credentials;
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_security_core::exception::Error;
 use symfony_security_core::user::UserRef;
 

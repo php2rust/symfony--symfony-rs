@@ -4,8 +4,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_postmark_mailer::event::PostmarkDeliveryEvent;
+use php2rs_rustfony_postmark_mailer::transport::{MessageStreamHeader, PostmarkApiTransport};
 use rstest::rstest;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
 use symfony_mailer::exception::Class;
@@ -19,8 +21,6 @@ use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
-use symfony_postmark_mailer::event::PostmarkDeliveryEvent;
-use symfony_postmark_mailer::transport::{MessageStreamHeader, PostmarkApiTransport};
 
 const HTTP_TRANSPORT_EXCEPTION: &str =
     "Symfony\\Component\\Mailer\\Exception\\HttpTransportException";
@@ -347,7 +347,7 @@ fn testRemoteTemplateWithAlias() {
     assert_eq!("stdClass", model.debug_type());
     assert_eq!(
         b"{}",
-        php_value::json::encode(model, 0, 512)
+        php2rs_compatibility_tools::value::json::encode(model, 0, 512)
             .expect("JSON")
             .json
             .expect("JSON")

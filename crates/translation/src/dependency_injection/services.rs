@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, typed_argument};

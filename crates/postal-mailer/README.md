@@ -2,7 +2,7 @@
 
 Port of [symfony/postal-mailer](https://github.com/symfony/postal-mailer)
 (pin in `parity/packages.tsv`): the [Postal](https://docs.postalserver.io)
-API transport of `symfony-mailer`.
+API transport of `php2rs-rustfony-mailer`.
 
 ```text
 postal+api://API_TOKEN@HOST[:PORT]

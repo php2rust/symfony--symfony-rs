@@ -7,8 +7,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -129,7 +129,7 @@ impl SmsboxTransport {
             .filter_map(|(start, end)| msg.get(start..end)?.parse::<i64>().ok())
             .max()
             .ok_or_else(|| {
-                Error::from_throwable(Box::new(php_value::Thrown::new(
+                Error::from_throwable(Box::new(php2rs_compatibility_tools::value::Thrown::new(
                     "ValueError",
                     "max(): Argument #1 ($value) must contain at least one element",
                     0,

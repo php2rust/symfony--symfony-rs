@@ -2,7 +2,7 @@
 
 Port of [symfony/zendesk-notifier](https://github.com/symfony/zendesk-notifier)
 (pin in `parity/packages.tsv`): the [Zendesk](https://www.zendesk.com)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 zendesk://EMAIL:TOKEN@SUBDOMAIN.zendesk.com

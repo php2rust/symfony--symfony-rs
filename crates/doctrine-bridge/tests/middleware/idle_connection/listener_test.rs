@@ -6,11 +6,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::clock::time;
-use php_value::{Handle, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::middleware::idle_connection::{ConnectionExpiries, Listener};
 use rstest::rstest;
 use symfony_dependency_injection::{Container, ContainerInterface};
-use symfony_doctrine_bridge::middleware::idle_connection::{ConnectionExpiries, Listener};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;

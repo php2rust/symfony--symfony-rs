@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
@@ -432,7 +432,9 @@ impl DataKeyStore {
             .options
             .clock
             .as_ref()
-            .map_or_else(php_value::clock::time, |clock| clock.now().get_timestamp());
+            .map_or_else(php2rs_compatibility_tools::value::clock::time, |clock| {
+                clock.now().get_timestamp()
+            });
         let known = self.held().retires_at.get(reference).copied();
         let retires_at = if let Some(retires_at) = known {
             retires_at

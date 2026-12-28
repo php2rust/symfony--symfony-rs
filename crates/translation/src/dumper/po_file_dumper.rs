@@ -12,8 +12,8 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
 use super::relative_path_template;
@@ -35,7 +35,7 @@ fn pcre(pattern: &'static LazyLock<Result<Pcre, String>>) -> Result<&'static Pcr
         .map_err(|e| Error::new(Class::Runtime, e.as_bytes()))
 }
 
-fn match_error(e: &php_pcre::MatchError) -> Error {
+fn match_error(e: &php2rs_compatibility_tools::regex::MatchError) -> Error {
     Error::new(Class::Runtime, e.0.as_bytes())
 }
 
@@ -258,7 +258,7 @@ impl FileDumper for PoFileDumper {
             let metadata = messages.get_metadata(&source, domain);
             let entry = |name: &str| match &metadata {
                 Value::Array(m) => m
-                    .get(&php_value::Key::from(name))
+                    .get(&php2rs_compatibility_tools::value::Key::from(name))
                     .filter(|v| !matches!(v, Value::Null))
                     .cloned(),
                 _ => None,

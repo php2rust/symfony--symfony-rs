@@ -5,8 +5,21 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Handle, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::FormLoginAuthenticator;
+use php2rs_rustfony_security_http::authenticator::form_login_authenticator::UserProviderRef;
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    PasswordUpgradeBadge, UserBadge, csrf_token_badge, password_upgrade_badge,
+};
+use php2rs_rustfony_security_http::authenticator::passport::credentials::{
+    PasswordCredentials, password_credentials,
+};
+use php2rs_rustfony_security_http::entry_point::ReAuthenticationEntryPointInterface;
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Parameters, Request};
@@ -19,19 +32,6 @@ use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::FormLoginAuthenticator;
-use symfony_security_http::authenticator::form_login_authenticator::UserProviderRef;
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    PasswordUpgradeBadge, UserBadge, csrf_token_badge, password_upgrade_badge,
-};
-use symfony_security_http::authenticator::passport::credentials::{
-    PasswordCredentials, password_credentials,
-};
-use symfony_security_http::entry_point::ReAuthenticationEntryPointInterface;
-use symfony_security_http::http_utils::HttpUtils;
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 use crate::common::{
     StubFailureHandler, StubSuccessHandler, authentication_methods, collect_unsupported_reasons,

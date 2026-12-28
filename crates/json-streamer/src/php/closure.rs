@@ -7,8 +7,10 @@
 
 use std::fmt;
 
-use php_value::reflection::{MethodInfo, ParameterInfo, Type as ReflectionType};
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    MethodInfo, ParameterInfo, Type as ReflectionType,
+};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 use symfony_type_info::reflection::Function;
 
 /// A `\Closure` value transformer.

@@ -16,7 +16,7 @@
 use std::sync::Arc;
 
 use php::{assoc, isset, strings, text};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::definition::builder::{ArrayNodeDefinition, ExprType, TreeBuilder};
 use symfony_config::{ConfigurationInterface, Error};
 use symfony_dependency_injection::bundle_support::tree as php;
@@ -591,7 +591,7 @@ fn invalid_pattern(v: &Value) -> Result<bool, Error> {
         pattern.extend(text(part));
     }
     pattern.extend(b")}");
-    Ok(php_pcre::Pcre::new(&pattern).is_err())
+    Ok(php2rs_compatibility_tools::regex::Pcre::new(&pattern).is_err())
 }
 
 /// The status codes of `excluded_http_codes`, in the form `code => paths`.
@@ -602,7 +602,7 @@ fn normalize_excluded_http_codes(v: Value) -> Result<Value, Error> {
     let mut map = PhpArray::new();
     for (key, val) in v.iter() {
         let is_code = matches!(val, Value::Int(_))
-            || matches!(val, Value::String(s) if php_value::numeric::is_numeric(s.as_bytes()));
+            || matches!(val, Value::String(s) if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()));
         if is_code {
             map.insert(php::offset(val)?, Value::Array(PhpArray::new()));
         } else if matches!(val, Value::Null | Value::Bool(true)) {
@@ -728,7 +728,7 @@ fn illegal_session_name(v: &Value) -> Result<bool, Error> {
         }
         other => text(other),
     };
-    let parsed = php_value::vars::parse_str(&name);
+    let parsed = php2rs_compatibility_tools::value::vars::parse_str(&name);
     let keys =
         symfony_config::php::implode(b"&", parsed.keys().map(symfony_config::php::key_bytes));
     Ok(keys != text(v))
@@ -822,7 +822,7 @@ fn add_request_section(root: &Root) -> Result<(), Error> {
                 .filter(|m| !m.is_null())
                 .cloned()
                 .unwrap_or(v);
-            Ok(Value::Array(php_value::object::to_array(&picked)))
+            Ok(Value::Array(php2rs_compatibility_tools::value::object::to_array(&picked)))
         })
         .end()?
         .prototype("scalar")?
@@ -916,8 +916,8 @@ fn add_exceptions_section(root: &Root) -> Result<(), Error> {
         .validate()
         .if_true_with(|v| {
             !v.is_null()
-                && (php_value::ops::less(v, &Value::Int(100))
-                    || php_value::ops::less(&Value::Int(599), v))
+                && (php2rs_compatibility_tools::value::ops::less(v, &Value::Int(100))
+                    || php2rs_compatibility_tools::value::ops::less(&Value::Int(599), v))
         })
         .then_invalid("The status code is not valid. Pick a value between 100 and 599.")
         .end()?

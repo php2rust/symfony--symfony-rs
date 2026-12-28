@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/config Definition/Dumper/YamlReferenceDumper.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_yaml::{Flags, Inline};
 
 use crate::definition::exception::{Class, Error};

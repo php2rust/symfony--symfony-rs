@@ -16,9 +16,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::object::Closure;
-use php_value::reflection::{Binding, Visibility};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::reflection::{Binding, Visibility};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::class_table;
 
 use crate::constraint::{Constraint, ConstraintBase};

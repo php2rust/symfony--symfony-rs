@@ -1,9 +1,9 @@
 //! Upstream: symfony/notifier Tests/Exception/UnsupportedSchemeExceptionTest.php
 
+use php2rs_rustfony_notifier::exception::with_bridge_classes;
+use php2rs_rustfony_notifier::transport::Dsn;
+use php2rs_rustfony_notifier::{Error, Transport};
 use rstest::rstest;
-use symfony_notifier::exception::with_bridge_classes;
-use symfony_notifier::transport::Dsn;
-use symfony_notifier::{Error, Transport};
 
 /// `Bridge\X\XTransportFactory::class`.
 fn bridge(name: &str) -> String {

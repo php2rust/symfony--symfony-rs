@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_po_editor_translation_provider::PoEditorProviderFactory;
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_http_client::{MockHttpClient, ResponseFactory};
-use symfony_po_editor_translation_provider::PoEditorProviderFactory;
 use symfony_translation::loader::ArrayLoader;
 use symfony_translation::provider::ProviderFactoryInterface;
 use symfony_translation::test::{AbstractProviderFactoryTestCase, IncompleteDsnTestTrait};

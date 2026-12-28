@@ -1,0 +1,20 @@
+[package]
+name = "symfony-scheduler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-scheduler; use that crate instead"
+
+[features]
+default = ["php2rs-rustfony-scheduler/default"]
+messenger = ["php2rs-rustfony-scheduler/messenger"]
+serializer = ["php2rs-rustfony-scheduler/serializer"]
+console = ["php2rs-rustfony-scheduler/console"]
+dependency-injection = ["php2rs-rustfony-scheduler/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-scheduler = { path = "../../crates/scheduler", default-features = false }
+
+[lints]
+workspace = true

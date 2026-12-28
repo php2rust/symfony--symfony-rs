@@ -5,10 +5,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_rustfony_error_handler::BufferingLogger;
+use php2rs_rustfony_error_handler::buffering_logger::Record;
+use php2rs_rustfony_error_handler::engine::{self, E_ALL, ErrorCallable};
 use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_error_handler::BufferingLogger;
-use symfony_error_handler::buffering_logger::Record;
-use symfony_error_handler::engine::{self, E_ALL, ErrorCallable};
 
 /// `LoggerThatSetAnErrorHandler`: a `BufferingLogger` that sets the error
 /// handler `'is_string'` while it logs.

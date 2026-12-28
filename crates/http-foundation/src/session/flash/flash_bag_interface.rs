@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/http-foundation Session/Flash/FlashBagInterface.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::Result;
 use crate::session::session_bag_interface::SessionBagInterface;

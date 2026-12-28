@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateIntervalToStringTransformerTest.php
 
-use php_value::Value;
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::DateIntervalToStringTransformer;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::DateIntervalToStringTransformer;
 
 use super::date_interval_test_case::{assert_date_interval_equals, interval, interval_value};
 use crate::common::assert_exception;

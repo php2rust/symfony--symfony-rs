@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsListCommandTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::secrets_list_command::SecretsListCommand;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::secrets_list_command::SecretsListCommand;
 
 use super::{StubVault, dotenv_vault, shared};
 use crate::functional_client::SymfonyCli;
@@ -69,7 +69,7 @@ fn testExecute(#[case] single_command: bool) {
         br"/\n\s*E\s+\*\*\*\*\*\*\s*\n/",
     ] {
         assert!(
-            php_pcre::Pcre::new(pattern)
+            php2rs_compatibility_tools::regex::Pcre::new(pattern)
                 .unwrap()
                 .is_match(display.as_bytes())
                 .unwrap(),

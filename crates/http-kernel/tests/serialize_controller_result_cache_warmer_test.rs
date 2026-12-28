@@ -4,9 +4,18 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind};
-use php_value::url::rawurlencode;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind,
+};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult};
+use php2rs_rustfony_http_kernel::event::ControllerEvent;
+use php2rs_rustfony_http_kernel::http_kernel::HttpKernelInterface;
+use php2rs_rustfony_http_kernel::serialize_attribute::{self, Serialize};
+use php2rs_rustfony_http_kernel::serialize_controller_result_attribute_listener::{
+    SerializeControllerResultAttributeListener, TypeCache,
+};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use rstest::rstest;
 use symfony_bundle_test::VarDir;
@@ -17,13 +26,6 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller::{Controller, ControllerResult};
-use symfony_http_kernel::event::ControllerEvent;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_http_kernel::serialize_attribute::{self, Serialize};
-use symfony_http_kernel::serialize_controller_result_attribute_listener::{
-    SerializeControllerResultAttributeListener, TypeCache,
-};
 use symfony_json_streamer::JsonStreamWriter;
 use symfony_object_mapper::php::{self as php_classes, Body, UserClass};
 use symfony_type_info::class_table::{self, ClassKind, ClassSource};

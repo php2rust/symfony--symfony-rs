@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -82,7 +82,7 @@ impl IqsmsTransport {
             ));
         };
 
-        let client_id = php_value::base64::encode(&random_bytes(9)?);
+        let client_id = php2rs_compatibility_tools::value::base64::encode(&random_bytes(9)?);
         let sms_message = Value::Array(array([
             ("phone", Value::from(sms.get_phone())),
             ("text", Value::from(sms.subject())),

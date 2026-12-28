@@ -7,16 +7,16 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/OidcLoginRouteLoaderTest.php
 
-use php_value::json::{JSON_UNESCAPED_SLASHES, encode};
-use php_value::serialize::Classes;
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::json::{JSON_UNESCAPED_SLASHES, encode};
+use php2rs_compatibility_tools::value::serialize::Classes;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::services::token_storage_of;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_deprecation_contracts::collect;
 use symfony_framework_bundle::test::SharedClient;
 use symfony_http_kernel::program;
 use symfony_routing::dependency_injection::router_object::RouterObject;
-use symfony_security_bundle::services::token_storage_of;
 use symfony_security_core::php::{unserialize, unserialized_token};
 
 use super::app::with_test_case;
@@ -253,7 +253,9 @@ fn next_request(
             .expect("a token");
         let token = unserialized_token(&token).expect("a token");
         let attribute = |name: &str| token.get_attribute(name).expect(name);
-        let expires_at = php_value::ops::to_int(&attribute("oauth2_access_token_expires_at"));
+        let expires_at = php2rs_compatibility_tools::value::ops::to_int(&attribute(
+            "oauth2_access_token_expires_at",
+        ));
         Outcome::Texts(vec![
             string(&attribute("oauth2_access_token")),
             string(&attribute("oauth2_refresh_token")),

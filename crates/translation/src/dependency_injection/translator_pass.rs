@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/translation DependencyInjection/TranslatorPass.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
 

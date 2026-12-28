@@ -5,7 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::{X509Authenticator, X509Keys};
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -13,8 +15,6 @@ use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::user_interface::UserRef;
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::{X509Authenticator, X509Keys};
 
 /// `setUp()`.
 struct Setup {
@@ -72,10 +72,16 @@ fn authenticated_identifier(authenticator: &X509Authenticator, request: &Request
 fn testAuthentication(setup: Setup, #[case] username: &str, #[case] credentials: &str) {
     let mut server_vars = PhpArray::new();
     if !username.is_empty() {
-        server_vars.insert("SSL_CLIENT_S_DN_Email", php_value::Value::from(username));
+        server_vars.insert(
+            "SSL_CLIENT_S_DN_Email",
+            php2rs_compatibility_tools::value::Value::from(username),
+        );
     }
     if !credentials.is_empty() {
-        server_vars.insert("SSL_CLIENT_S_DN", php_value::Value::from(credentials));
+        server_vars.insert(
+            "SSL_CLIENT_S_DN",
+            php2rs_compatibility_tools::value::Value::from(credentials),
+        );
     }
 
     let request = create_request(server_vars);
@@ -363,7 +369,9 @@ fn testAuthenticationCustomCredentialsUserIdentifierSpansAWholeRdn(
 
 #[rstest]
 fn testSupportNonStringCredentials(setup: Setup) {
-    let request = create_request(php_array!["SSL_CLIENT_S_DN" => php_value::Value::Null]);
+    let request = create_request(
+        php_array!["SSL_CLIENT_S_DN" => php2rs_compatibility_tools::value::Value::Null],
+    );
 
     assert_eq!(Some(false), setup.authenticator.supports(&request).unwrap());
 }

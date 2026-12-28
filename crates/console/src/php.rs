@@ -127,7 +127,6 @@ fn find_after(b: &[u8], from: usize, end: &[u8]) -> usize {
 
 use std::cmp::Ordering;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float, string_to_int};
 /// `levenshtein($a, $b)` with insertion, replacement and deletion costs 1,
 /// on bytes.
@@ -274,7 +273,10 @@ pub fn mb_str_split(s: &str, length: usize) -> Vec<String> {
 /// every other byte as `%XX` (upper case).
 pub fn urlencode(s: &str) -> String {
     // The shared encoder produces ASCII only.
-    String::from_utf8_lossy(&php_value::url::urlencode(s.as_bytes())).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::urlencode(
+        s.as_bytes(),
+    ))
+    .into_owned()
 }
 
 /// `http_build_query($pairs, '', $separator)` of string pairs.
@@ -289,7 +291,7 @@ pub fn http_build_query(pairs: &[(&str, &str)], separator: &str) -> String {
 /// `var_export($value, true)` for the scalars and arrays an input
 /// argument's or option's default holds, as symfony-expression-language
 /// writes it (PHP manual; checked against the descriptor fixtures).
-pub fn var_export(value: &php_value::Value) -> String {
+pub fn var_export(value: &php2rs_compatibility_tools::value::Value) -> String {
     let mut out = String::new();
     var_export_at(value, 0, &mut out);
     out
@@ -311,7 +313,11 @@ fn var_export_string(s: &str, out: &mut String) {
     out.push('\'');
 }
 
-fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
+fn var_export_at(
+    value: &php2rs_compatibility_tools::value::Value,
+    indent: usize,
+    out: &mut String,
+) {
     use php2rs_compatibility_tools::value::{Key, Value};
     match value {
         // PHP exports a resource as NULL (with a warning).
@@ -320,7 +326,9 @@ fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
         // -PHP_INT_MAX - 1 has no literal
         Value::Int(i64::MIN) => out.push_str("-9223372036854775807-1"),
         Value::Int(i) => out.push_str(&i.to_string()),
-        Value::Float(f) => out.push_str(&php_value::numeric::var_export_float(*f)),
+        Value::Float(f) => {
+            out.push_str(&php2rs_compatibility_tools::value::numeric::var_export_float(*f));
+        }
         Value::String(s) => var_export_string(&s.to_string_lossy(), out),
         Value::Array(a) => {
             out.push_str("array (\n");
@@ -354,17 +362,24 @@ fn var_export_at(value: &php_value::Value, indent: usize, out: &mut String) {
 /// The enums the program declares, by lowercase class name: their cases
 /// in declaration order. PHP knows every enum it loads; here an enum a
 /// command's parameter uses is declared with [`register_enum`].
-static ENUMS: std::sync::Mutex<Vec<(String, Vec<php_value::object::EnumCase>)>> =
-    std::sync::Mutex::new(Vec::new());
+static ENUMS: std::sync::Mutex<
+    Vec<(
+        String,
+        Vec<php2rs_compatibility_tools::value::object::EnumCase>,
+    )>,
+> = std::sync::Mutex::new(Vec::new());
 
 /// Declares `enum $class { case ...; }` (a backing value makes it a
 /// backed enum). Declaring a class again replaces its cases.
-pub fn register_enum(class: &str, cases: &[(&str, Option<php_value::Value>)]) {
-    let cases: Vec<(String, Option<php_value::Value>)> = cases
+pub fn register_enum(
+    class: &str,
+    cases: &[(&str, Option<php2rs_compatibility_tools::value::Value>)],
+) {
+    let cases: Vec<(String, Option<php2rs_compatibility_tools::value::Value>)> = cases
         .iter()
         .map(|(name, value)| ((*name).to_owned(), value.clone()))
         .collect();
-    let declared = php_value::object::EnumCase::declare(class, &cases);
+    let declared = php2rs_compatibility_tools::value::object::EnumCase::declare(class, &cases);
     let key = class.trim_start_matches('\\').to_ascii_lowercase();
     let mut enums = ENUMS
         .lock()
@@ -374,7 +389,7 @@ pub fn register_enum(class: &str, cases: &[(&str, Option<php_value::Value>)]) {
 }
 
 /// `$class::cases()` of a declared enum.
-pub fn enum_cases(class: &str) -> Option<Vec<php_value::object::EnumCase>> {
+pub fn enum_cases(class: &str) -> Option<Vec<php2rs_compatibility_tools::value::object::EnumCase>> {
     let key = class.trim_start_matches('\\').to_ascii_lowercase();
     ENUMS
         .lock()
@@ -390,7 +405,7 @@ pub fn is_backed_enum(class: &str) -> bool {
 }
 
 /// `array_column($class::cases(), 'value')` of a declared backed enum.
-pub fn backed_enum_values(class: &str) -> Option<Vec<php_value::Value>> {
+pub fn backed_enum_values(class: &str) -> Option<Vec<php2rs_compatibility_tools::value::Value>> {
     if !is_backed_enum(class) {
         return None;
     }
@@ -398,8 +413,10 @@ pub fn backed_enum_values(class: &str) -> Option<Vec<php_value::Value>> {
 }
 
 /// `$value->value` of a backed enum case.
-pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
-    let php_value::Value::Object(object) = value else {
+pub fn backed_enum_value(
+    value: &php2rs_compatibility_tools::value::Value,
+) -> Option<php2rs_compatibility_tools::value::Value> {
+    let php2rs_compatibility_tools::value::Value::Object(object) = value else {
         return None;
     };
     if !object.instance_of("BackedEnum") {
@@ -407,7 +424,7 @@ pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
     }
     object
         .properties()
-        .get(&php_value::Key::from("value"))
+        .get(&php2rs_compatibility_tools::value::Key::from("value"))
         .cloned()
 }
 
@@ -416,14 +433,19 @@ pub fn backed_enum_value(value: &php_value::Value) -> Option<php_value::Value> {
 /// backed enum.
 pub fn backed_enum_from(
     class: &str,
-    value: &php_value::Value,
-) -> Option<Result<php_value::Value, php_value::object::EnumFromError>> {
-    let cases: Vec<php_value::Object> = enum_cases(class)?
+    value: &php2rs_compatibility_tools::value::Value,
+) -> Option<
+    Result<
+        php2rs_compatibility_tools::value::Value,
+        php2rs_compatibility_tools::value::object::EnumFromError,
+    >,
+> {
+    let cases: Vec<php2rs_compatibility_tools::value::Object> = enum_cases(class)?
         .into_iter()
-        .map(php_value::object::EnumCase::object)
+        .map(php2rs_compatibility_tools::value::object::EnumCase::object)
         .collect();
-    php_value::object::backed_enum_from(class, &cases, value)
-        .map(|found| found.map(php_value::Value::Object))
+    php2rs_compatibility_tools::value::object::backed_enum_from(class, &cases, value)
+        .map(|found| found.map(php2rs_compatibility_tools::value::Value::Object))
 }
 
 /// `version_compare()`, for `CompleteCommand`'s API version check.

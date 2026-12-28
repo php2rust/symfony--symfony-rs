@@ -9,17 +9,17 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, Value, php_array};
+use php2rs_rustfony_security_bundle::security::{
+    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
+    FirewallContextLocator, FirewallMap,
+};
 use rstest::rstest;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::{ExceptionEvent, RequestEvent};
 use symfony_http_kernel::exception::Throwable;
-use symfony_security_bundle::security::{
-    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
-    FirewallContextLocator, FirewallMap,
-};
 use symfony_security_http::firewall::FirewallListenerInterface;
 use symfony_security_http::firewall_map::{FirewallExceptionListener, FirewallMapInterface};
 
@@ -84,7 +84,7 @@ impl RequestMatcherInterface for MockMatcher {
     }
 }
 
-fn new_request(attributes: php_value::PhpArray) -> RequestHandle {
+fn new_request(attributes: php2rs_compatibility_tools::value::PhpArray) -> RequestHandle {
     Handle::new(
         Request::new(Parameters {
             attributes,
@@ -151,7 +151,10 @@ fn testGetListenersWithInvalidParameter() {
 #[case::no_attribute(php_array![], false)]
 #[case::stateful(php_array!["_stateless" => false], false)]
 #[case::stateless(php_array!["_stateless" => true], true)]
-fn testGetListeners(#[case] attributes: php_value::PhpArray, #[case] expected_state: bool) {
+fn testGetListeners(
+    #[case] attributes: php2rs_compatibility_tools::value::PhpArray,
+    #[case] expected_state: bool,
+) {
     let request = new_request(attributes);
     let firewall_config = Arc::new(FirewallConfig::new(
         "main",

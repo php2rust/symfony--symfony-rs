@@ -3,13 +3,13 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
+use php2rs_rustfony_tui::style::{Style, StyleSheet};
+use php2rs_rustfony_tui::terminal::{ScreenBuffer, VirtualTerminal};
+use php2rs_rustfony_tui::widget::{MarkdownWidget, Widget, WidgetRef};
+use php2rs_rustfony_tui::{Tui, TuiOptions};
 use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
-use symfony_tui::style::{Style, StyleSheet};
-use symfony_tui::terminal::{ScreenBuffer, VirtualTerminal};
-use symfony_tui::widget::{MarkdownWidget, Widget, WidgetRef};
-use symfony_tui::{Tui, TuiOptions};
 
 use crate::support::{assert_contains, assert_not_contains, count, show};
 

@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::LoaderInterface;
 
@@ -78,7 +78,9 @@ impl RoutingConfigurator {
                 format!("Call to undefined method {}::import()", self.loader.class()),
             ));
         };
-        file_loader.set_current_dir(&php_value::path::dirname(&self.path));
+        file_loader.set_current_dir(&php2rs_compatibility_tools::value::path::dirname(
+            &self.path,
+        ));
         let resource = resource.into();
         track_glob_resource(file_loader, &resource, &mut self.collection.lock())?;
 
@@ -101,7 +103,7 @@ impl RoutingConfigurator {
                 )?;
                 return Ok(ImportConfigurator::new(Arc::clone(&self.collection), route));
             }
-            _ => php_value::PhpArray::new(),
+            _ => php2rs_compatibility_tools::value::PhpArray::new(),
         };
 
         let mut merged_collection = RouteCollection::new();

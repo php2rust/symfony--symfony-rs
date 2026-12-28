@@ -1,0 +1,22 @@
+[package]
+name = "symfony-asset-mapper"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-asset-mapper; use that crate instead"
+
+[features]
+brotli = ["php2rs-rustfony-asset-mapper/brotli"]
+http-kernel = ["php2rs-rustfony-asset-mapper/http-kernel"]
+cache = ["php2rs-rustfony-asset-mapper/cache"]
+console = ["php2rs-rustfony-asset-mapper/console"]
+web-link = ["php2rs-rustfony-asset-mapper/web-link"]
+zstd = ["php2rs-rustfony-asset-mapper/zstd"]
+dependency-injection = ["php2rs-rustfony-asset-mapper/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-asset-mapper = { path = "../../crates/asset-mapper" }
+
+[lints]
+workspace = true

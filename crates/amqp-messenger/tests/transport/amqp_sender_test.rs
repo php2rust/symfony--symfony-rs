@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_amqp_messenger::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope, AmqpExceptionClass};
-use symfony_amqp_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amqp_messenger::ext_amqp::{AMQP_NOPARAM, AmqpEnvelope, AmqpExceptionClass};
+use php2rs_rustfony_amqp_messenger::transport::{
     AmqpPriorityStamp, AmqpReceivedStamp, AmqpSender, AmqpStamp, BatchMessage,
 };
 use symfony_messenger::Envelope;
@@ -670,7 +670,7 @@ fn testSendBatch() {
             .values()
             .next()
             .map(|v| {
-                php_value::ops::to_string(v)
+                php2rs_compatibility_tools::value::ops::to_string(v)
                     .unwrap()
                     .to_string_lossy()
                     .into_owned()

@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Value};
-use symfony_amazon_sqs_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amazon_sqs_messenger::transport::{
     AmazonSqsReceivedStamp, AmazonSqsTransport, SqsEnvelope,
 };
 use symfony_messenger::Envelope;

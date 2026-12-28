@@ -12,8 +12,9 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::args::Parameter;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::args::Parameter;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_framework_bundle::test::WebTestCase;
 use serde_json::Value as Json;
 use symfony_clock::object::ClockObject;
 use symfony_clock::{MockClock, SharedClock};
@@ -25,7 +26,6 @@ use symfony_console::input::{SuggestedValues, input_argument};
 use symfony_console::output::output::OutputInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::test::WebTestCase;
 use symfony_lock::key::Key as LockKey;
 use symfony_lock::lock::Lock;
 use symfony_lock::store::in_memory_store::InMemoryStore;
@@ -361,8 +361,10 @@ fn to_json(value: &Value) -> Json {
                 .iter()
                 .map(|(k, v)| {
                     let key = match k {
-                        php_value::Key::Int(n) => n.to_string(),
-                        php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                        php2rs_compatibility_tools::value::Key::Int(n) => n.to_string(),
+                        php2rs_compatibility_tools::value::Key::Str(s) => {
+                            s.to_string_lossy().into_owned()
+                        }
                     };
                     (key, to_json(v))
                 })
@@ -380,7 +382,8 @@ fn testScheduler() {
         let at = |date: &str| {
             Some(
                 symfony_scheduler::trigger::periodical_trigger::DateInput::Date(
-                    php_date::DateTimeImmutable::new(date, None).expect("a date"),
+                    php2rs_compatibility_tools::date::DateTimeImmutable::new(date, None)
+                        .expect("a date"),
                 ),
             )
         };

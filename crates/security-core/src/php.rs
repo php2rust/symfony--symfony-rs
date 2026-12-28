@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::serialize::{Classes, TryConstructor};
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::authentication::token::null_token::NULL_TOKEN;
 use crate::authentication::token::pre_authenticated_token::PRE_AUTHENTICATED_TOKEN;
@@ -156,8 +156,9 @@ pub fn allow_classes(classes: &mut Classes) -> &mut Classes {
 pub fn unserialize(data: &[u8], classes: &Classes) -> Result<Option<Value>, Thrown> {
     let mut classes = classes.clone();
     allow_classes(&mut classes);
-    let constants = php_value::constants::Registry::default();
-    php_value::serialize::Unserializer::new(&classes, &constants).unserialize(data)
+    let constants = php2rs_compatibility_tools::value::constants::Registry::default();
+    php2rs_compatibility_tools::value::serialize::Unserializer::new(&classes, &constants)
+        .unserialize(data)
 }
 
 /// The token a value unserialized to.

@@ -12,7 +12,7 @@
 //! Upstream: symfony/framework-bundle Test/ConsoleCommandAssertionsTrait.php
 //! Upstream: symfony/console Tester/Constraint/CommandIsSuccessful.php Tester/Constraint/CommandFailed.php Tester/Constraint/CommandIsInvalid.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::tester::command_tester::{CommandTester, RunOptions};
 use symfony_console::tester::execution_result::ExecutionResult;
@@ -65,7 +65,7 @@ impl<H: KernelTestCaseHooks> KernelTestCase<H> {
                 .map_err(|e| console_error(&e))?
                 .unwrap_or_default();
             let argument_resolver = ArgumentResolverObject::of(&resolver).ok_or_else(|| {
-                ConsoleError::Thrown(php_value::Thrown::new(
+                ConsoleError::Thrown(php2rs_compatibility_tools::value::Thrown::new(
                     "TypeError",
                     format!(
                         "Symfony\\Component\\Console\\Application::setArgumentResolver(): Argument #1 ($argumentResolver) must be of type Symfony\\Component\\Console\\ArgumentResolver\\ArgumentResolverInterface, {} given",

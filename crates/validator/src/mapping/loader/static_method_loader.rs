@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::reflection::Binding;
+use php2rs_compatibility_tools::value::reflection::Binding;
 use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::exception::{Class, Error};

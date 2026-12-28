@@ -6,7 +6,7 @@
 
 use std::sync::Once;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_messenger::transport::serialization::classes::{
     declared, register_stamp, type_error, uninitialized,
 };

@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_sendgrid_mailer::transport::{
+    SendgridApiTransport, SendgridSmtpTransport, SendgridTransportFactory,
+};
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, USER, dsn};
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
-use symfony_sendgrid_mailer::transport::{
-    SendgridApiTransport, SendgridSmtpTransport, SendgridTransportFactory,
-};
 
 struct SendgridTransportFactoryTest;
 

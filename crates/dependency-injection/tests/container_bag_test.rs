@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterBag/ContainerBagTest.php
 
-use php_value::{Value, php_array};
-use symfony_dependency_injection::parameter_bag::{ContainerBag, ContainerBagInterface};
-use symfony_dependency_injection::{Container, ParameterBag};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::parameter_bag::{ContainerBag, ContainerBagInterface};
+use php2rs_rustfony_dependency_injection::{Container, ParameterBag};
 
 fn set_up() -> ContainerBag {
     let parameter_bag = ParameterBag::new(&php_array!["foo" => "value"]).unwrap();

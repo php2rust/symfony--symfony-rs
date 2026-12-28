@@ -23,7 +23,7 @@ pub use configurable_extension_interface::{
     CONFIGURABLE_EXTENSION_INTERFACE, ConfigurableExtensionInterface,
 };
 pub use extension_trait::ContainerTracker;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use prepend_extension_interface::{PREPEND_EXTENSION_INTERFACE, PrependExtensionInterface};
 
 use crate::compiler::Pass;

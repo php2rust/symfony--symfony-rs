@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_clock::{Clock, SharedClock};
 
 use super::acknowledger::{Acknowledger, acknowledger_of};
@@ -176,7 +176,10 @@ impl BatchHandler {
     }
 
     /// `new HandlerDescriptor($this, $options)`.
-    pub fn descriptor(self: &Arc<Self>, options: php_value::PhpArray) -> HandlerDescriptor {
+    pub fn descriptor(
+        self: &Arc<Self>,
+        options: php2rs_compatibility_tools::value::PhpArray,
+    ) -> HandlerDescriptor {
         HandlerDescriptor::batch(
             Arc::clone(self) as Arc<dyn BatchHandlerInterface>,
             self.handler_fn(),

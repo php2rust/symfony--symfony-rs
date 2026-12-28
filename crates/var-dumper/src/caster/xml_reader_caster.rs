@@ -5,7 +5,6 @@
 //!
 //! Upstream: symfony/var-dumper Caster/XmlReaderCaster.php
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::caster::Caster;
@@ -36,13 +35,15 @@ const NODE_TYPES: &[(i64, &str)] = &[
 ];
 
 /// `$reader->$name`.
-fn read(reader: &php_value::Object, name: &str) -> Value {
+fn read(reader: &php2rs_compatibility_tools::value::Object, name: &str) -> Value {
     reader.property(name.as_bytes()).unwrap_or(Value::Null)
 }
 
 /// The four parser properties, all false when reading them throws an
 /// `Error` (no document loaded).
-fn parser_properties(reader: &php_value::Object) -> Result<PhpArray, Thrown> {
+fn parser_properties(
+    reader: &php2rs_compatibility_tools::value::Object,
+) -> Result<PhpArray, Thrown> {
     let names = [
         ("LOADDTD", LOADDTD),
         ("DEFAULTATTRS", DEFAULTATTRS),

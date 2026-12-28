@@ -14,9 +14,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::types::{self, Scope};
-use php_value::reflection::{ClassInfo, ParameterInfo, PropertyInfo, Visibility};
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, ParameterInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use symfony_property_info::PropertyTypeExtractor;
 
 use super::abstract_normalizer::{AbstractNormalizer, AllowedAttributes, NormalizerBehavior};
@@ -306,7 +308,7 @@ impl NormalizerBehavior for PropertyNormalizer {
 
         let normalize_visibility = base
             .option(context, NORMALIZE_VISIBILITY)
-            .map_or(0, php_value::ops::to_int);
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
 
         Ok(match reflection_property.visibility {
             Visibility::Public => NORMALIZE_PUBLIC & normalize_visibility != 0,

@@ -9,7 +9,7 @@ pub mod undefined_function_error_enhancer;
 pub mod undefined_method_error_enhancer;
 
 pub use class_not_found_error_enhancer::ClassNotFoundErrorEnhancer;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 pub use undefined_function_error_enhancer::UndefinedFunctionErrorEnhancer;
 pub use undefined_method_error_enhancer::UndefinedMethodErrorEnhancer;
 

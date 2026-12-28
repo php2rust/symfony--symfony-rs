@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/key-management Tests/StoredDataKeyTest.php
 
+use php2rs_rustfony_key_management::{Ciphertext, StoredDataKey};
 use rstest::rstest;
-use symfony_key_management::{Ciphertext, StoredDataKey};
 
 use crate::support::{hkdf_sha256, hmac_sha256, random};
 

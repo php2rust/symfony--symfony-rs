@@ -17,7 +17,7 @@
 use std::error::Error;
 use std::fmt;
 
-use php_value::{Key, PhpArray, PhpString, Value, ops};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, ops};
 pub use psr_cache::Throwable;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use psr_log::{LoggerInterface, context};
@@ -227,7 +227,7 @@ fn elect_early_recomputation<I: CacheItemInterface>(
 /// `microtime(true)` (php-value's clock, which a test can mock as
 /// phpunit-bridge's `ClockMock` does).
 fn microtime() -> f64 {
-    php_value::clock::microtime()
+    php2rs_compatibility_tools::value::clock::microtime()
 }
 
 /// `random_int(1, PHP_INT_MAX)`; an error where PHP throws

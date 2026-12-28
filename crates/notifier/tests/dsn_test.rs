@@ -1,8 +1,8 @@
 //! Upstream: symfony/notifier Tests/Transport/DsnTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_notifier::transport::Dsn;
 use rstest::rstest;
-use symfony_notifier::transport::Dsn;
 
 fn options(pairs: &[(&str, &str)]) -> PhpArray {
     PhpArray::from_iter(pairs.iter().map(|(k, v)| (*k, Value::from(*v))))

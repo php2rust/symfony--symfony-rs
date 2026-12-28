@@ -2,7 +2,7 @@
 
 Port of [symfony/ntfy-notifier](https://github.com/symfony/ntfy-notifier)
 (pin in `parity/packages.tsv`): the [ntfy](https://ntfy.sh) push transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 ntfy://[USER:PASSWORD@]default/TOPIC?ssl=true
@@ -13,7 +13,7 @@ ntfy://[USER:PASSWORD@]default/TOPIC?ssl=true
   password give basic auth, a password alone is a bearer token. The
   reply's `id` is the sent message's id.
 - `NtfyOptions` holds the ntfy message fields (priority, tags, delay,
-  actions, ...); `set_delay()` checks the date against `symfony-clock`.
+  actions, ...); `set_delay()` checks the date against `php2rs-rustfony-clock`.
 - `NtfyTransportFactory` creates the transport from a `ntfy` DSN.
 
 Tests: `cargo test -p symfony-ntfy-notifier` (a mock HTTP client; no

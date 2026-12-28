@@ -5,7 +5,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, Result};
 use crate::key::Key;

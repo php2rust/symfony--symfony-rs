@@ -10,18 +10,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_error_handler::command::error_dump_command::{
+    EntrypointLookupInterface, ErrorDumpCommand,
+};
+use php2rs_rustfony_error_handler::exception::flatten_exception::FlattenException;
+use php2rs_rustfony_error_handler::throwable::Throwable;
+use php2rs_rustfony_error_handler::{Error, ErrorRendererInterface};
 use rstest::{fixture, rstest};
 use symfony_console::application::Application;
 use symfony_console::completion::completion_input::CompletionInput;
 use symfony_console::completion::suggestion::{CompletionSuggestions, PathSuggestion};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_error_handler::command::error_dump_command::{
-    EntrypointLookupInterface, ErrorDumpCommand,
-};
-use symfony_error_handler::exception::flatten_exception::FlattenException;
-use symfony_error_handler::throwable::Throwable;
-use symfony_error_handler::{Error, ErrorRendererInterface};
 use symfony_filesystem::Filesystem;
 
 /// The stub renderer: `<html><body>Error <code></body></html>`.

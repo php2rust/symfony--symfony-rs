@@ -7,7 +7,7 @@
 //! Upstream: symfony/mime Tests/FileBinaryMimeTypeGuesserTest.php
 
 use common::TestResult;
-use symfony_mime::FileBinaryMimeTypeGuesser;
+use php2rs_rustfony_mime::FileBinaryMimeTypeGuesser;
 
 use crate::common;
 

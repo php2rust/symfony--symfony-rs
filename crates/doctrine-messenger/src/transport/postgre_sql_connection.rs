@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterTypes;
 use php2rust_doctrine_dbal::driver::pgsql::{PGSQL_ASSOC, PGSQL_CONNECTION_OK, PgSql};
 use php2rust_doctrine_dbal::schema::Schema;
@@ -263,8 +263,8 @@ impl ConnectionInterface for PostgreSqlConnection {
 
         let notification = self.get_driver_connection().get_notify(0)?;
         let configuration = self.inner.get_configuration();
-        let check_delayed_interval =
-            get(&configuration, "check_delayed_interval").map_or(0.0, php_value::ops::to_float);
+        let check_delayed_interval = get(&configuration, "check_delayed_interval")
+            .map_or(0.0, php2rs_compatibility_tools::value::ops::to_float);
         let own = [self.inner.option("queue_name")];
         if
         // no notifications, or for another table or queue

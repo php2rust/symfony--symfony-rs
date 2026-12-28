@@ -6,30 +6,30 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
-use rstest::rstest;
-use symfony_security_core::authentication::AuthenticationTrustResolver;
-use symfony_security_core::authentication::token::abstract_token::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_security_core::authentication::AuthenticationTrustResolver;
+use php2rs_rustfony_security_core::authentication::token::abstract_token::{
     ABSTRACT_TOKEN, AbstractToken, AbstractTokenSubclass, call_token_method, token_methods,
 };
-use symfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
-use symfony_security_core::authentication::token::{
+use php2rs_rustfony_security_core::authentication::token::token_interface::TOKEN_INTERFACE;
+use php2rs_rustfony_security_core::authentication::token::{
     NullToken, RememberMeToken, SwitchUserToken, TokenInterface, TokenRef,
 };
-use symfony_security_core::authorization::authorization_checker::OfflineToken;
-use symfony_security_core::authorization::voter::authenticated_voter::{
+use php2rs_rustfony_security_core::authorization::authorization_checker::OfflineToken;
+use php2rs_rustfony_security_core::authorization::voter::authenticated_voter::{
     IS_AUTHENTICATED, IS_AUTHENTICATED_FULLY, IS_AUTHENTICATED_RECENTLY,
     IS_AUTHENTICATED_REMEMBERED, IS_AUTHENTICATED_VERY_RECENTLY, IS_IMPERSONATOR, IS_REMEMBERED,
     PUBLIC_ACCESS,
 };
-use symfony_security_core::authorization::voter::voter::{Voter, string_attribute, vote};
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::voter::{Voter, string_attribute, vote};
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, CacheableVoterInterface, Vote, VoterInterface,
 };
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
-use symfony_security_core::exception::Error;
-use symfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
+use php2rs_rustfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter};
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::role::{RoleHierarchy, RoleHierarchyInterface};
+use rstest::rstest;
 
 use crate::common::{ConcreteToken, roles, user};
 
@@ -128,11 +128,11 @@ impl TokenInterface for Mocked {
         self.0.roles.clone()
     }
 
-    fn get_user(&self) -> Option<symfony_security_core::user::UserRef> {
+    fn get_user(&self) -> Option<php2rs_rustfony_security_core::user::UserRef> {
         None
     }
 
-    fn set_user(&self, _user: symfony_security_core::user::UserRef) -> Result<(), Error> {
+    fn set_user(&self, _user: php2rs_rustfony_security_core::user::UserRef) -> Result<(), Error> {
         Ok(())
     }
 

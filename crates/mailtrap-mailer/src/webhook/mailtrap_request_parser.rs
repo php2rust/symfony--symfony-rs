@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;

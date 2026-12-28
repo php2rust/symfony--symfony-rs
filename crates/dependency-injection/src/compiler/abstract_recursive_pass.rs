@@ -21,8 +21,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_expression_language::Expression;
 use symfony_expression_language::php::stripcslashes;
 
@@ -284,7 +284,8 @@ pub trait AbstractRecursivePass: CompilerPassInterface {
                 )));
             };
             if let Some(file) = &function.file
-                && php_value::path::to_path(file.as_bytes()).is_some_and(|p| p.exists())
+                && php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
+                    .is_some_and(|p| p.exists())
             {
                 container.file_exists(file, &crate::container_builder::TrackContents::Yes)?;
             }

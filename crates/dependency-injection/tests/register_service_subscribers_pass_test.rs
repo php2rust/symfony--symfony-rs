@@ -26,24 +26,26 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::InvalidBehavior::{Exception, Ignore};
-use symfony_dependency_injection::argument::ServiceClosureArgument;
-use symfony_dependency_injection::attribute::{AUTOWIRE, AUTOWIRE_DECORATED, TARGET, new_instance};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::InvalidBehavior::{Exception, Ignore};
+use php2rs_rustfony_dependency_injection::argument::ServiceClosureArgument;
+use php2rs_rustfony_dependency_injection::attribute::{
+    AUTOWIRE, AUTOWIRE_DECORATED, TARGET, new_instance,
+};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
     Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowirePass, CompilerPassInterface, RegisterServiceSubscribersPass, ResolveBindingsPass,
     ResolveServiceSubscribersPass, SUBSCRIBED_SERVICE,
 };
-use symfony_dependency_injection::service_methods_subscriber::{
+use php2rs_rustfony_dependency_injection::service_methods_subscriber::{
     SERVICE_METHODS_SUBSCRIBER_TRAIT, subscribed_services,
 };
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 

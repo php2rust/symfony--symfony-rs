@@ -1,0 +1,23 @@
+[package]
+name = "symfony-security-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-security-core; use that crate instead"
+
+[features]
+string = ["php2rs-rustfony-security-core/string"]
+http-foundation = ["php2rs-rustfony-security-core/http-foundation"]
+event-dispatcher = ["php2rs-rustfony-security-core/event-dispatcher"]
+expression-language = ["php2rs-rustfony-security-core/expression-language"]
+cache = ["php2rs-rustfony-security-core/cache"]
+validator = ["php2rs-rustfony-security-core/validator"]
+password-hasher = ["php2rs-rustfony-security-core/password-hasher"]
+signature = ["php2rs-rustfony-security-core/signature"]
+
+[dependencies]
+php2rs-rustfony-security-core = { path = "../../crates/security-core" }
+
+[lints]
+workspace = true

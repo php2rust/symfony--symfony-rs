@@ -5,9 +5,9 @@
 //! v8.1.15's hardening is ported: `PRIVATE_RANGES` (no prefix a remote
 //! client can present as its own) and the IPv4-mapped check, where
 //! `::ffff:a.b.c.d` is also matched against IPv4 subnets as that host.
-//! The PHP built-ins it calls are `php_value::net`. A netmask is a string
+//! The PHP built-ins it calls are `php2rs_compatibility_tools::value::net`. A netmask is a string
 //! compared with ints and used as a number under PHP 8's rules
-//! (`php_value::numeric`): `"8.5"` acts as 8, and a leading-numeric `"1x"`
+//! (`php2rs_compatibility_tools::value::numeric`): `"8.5"` acts as 8, and a leading-numeric `"1x"`
 //! passed to `substr_compare()` is a `TypeError`, as in PHP.
 //!
 //! The results cache (`$checkedIps`, at most about 1,000 entries, least
@@ -25,7 +25,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 
-use php_value::net;
+use php2rs_compatibility_tools::value::net;
 
 use crate::exception::{Class, Error, Result};
 

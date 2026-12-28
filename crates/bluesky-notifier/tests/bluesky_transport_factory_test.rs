@@ -1,7 +1,7 @@
 //! Upstream: symfony/bluesky-notifier Tests/BlueskyTransportFactoryTest.php
 
+use php2rs_rustfony_bluesky_notifier::BlueskyTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_bluesky_notifier::BlueskyTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

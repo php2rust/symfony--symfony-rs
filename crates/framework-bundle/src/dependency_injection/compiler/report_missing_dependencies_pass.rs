@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Compiler/ReportMissingDependenciesPass.php
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_dependency_injection::bundle_support::Classes;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{

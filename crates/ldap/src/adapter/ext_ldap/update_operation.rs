@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/ldap Adapter/ExtLdap/UpdateOperation.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::exception::{Class, Error};
 

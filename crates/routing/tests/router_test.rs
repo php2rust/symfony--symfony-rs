@@ -15,18 +15,18 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::request_context::{RequestContext, RunWith};
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use php2rs_rustfony_routing::router::{
+    COMPILED_URL_GENERATOR, COMPILED_URL_MATCHER, Router, RouterMatcher, URL_GENERATOR,
+};
+use php2rs_rustfony_routing::url_generator::ReferenceType;
 use symfony_config::definition::exception::{Class as ConfigClass, Error as ConfigError};
 use symfony_config::loader::{LoaderInterface, LoaderResolverInterface};
 use symfony_http_foundation::request::Request;
-use symfony_routing::exception::Error;
-use symfony_routing::request_context::{RequestContext, RunWith};
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
-use symfony_routing::router::{
-    COMPILED_URL_GENERATOR, COMPILED_URL_MATCHER, Router, RouterMatcher, URL_GENERATOR,
-};
-use symfony_routing::url_generator::ReferenceType;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

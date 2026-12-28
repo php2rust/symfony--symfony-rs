@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 
 pub const LOGIC_EXCEPTION: &str =

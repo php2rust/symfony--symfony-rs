@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{Column, Index, PrimaryKeyConstraint, Schema, Table};
 use php2rust_doctrine_dbal::types::Types;

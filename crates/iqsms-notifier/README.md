@@ -2,7 +2,7 @@
 
 Port of [symfony/iqsms-notifier](https://github.com/symfony/iqsms-notifier)
 (pin in `parity/packages.tsv`): the [Iqsms](https://iqsms.ru) SMS transport
-of `symfony-notifier`.
+of `php2rs-rustfony-notifier`.
 
 ```text
 iqsms://LOGIN:PASSWORD@default?from=FROM

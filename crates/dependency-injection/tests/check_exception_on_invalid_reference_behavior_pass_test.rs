@@ -4,13 +4,15 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/CheckExceptionOnInvalidReferenceBehaviorPassTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::argument::BoundArgument;
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_dependency_injection::argument::BoundArgument;
+use php2rs_rustfony_dependency_injection::compiler::{
     AnalyzeServiceReferencesPass, CheckExceptionOnInvalidReferenceBehaviorPass,
     CompilerPassInterface, InlineServiceDefinitionsPass, ServiceLocatorTagPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference, Result};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, ErrorKind, Reference, Result,
+};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     CheckExceptionOnInvalidReferenceBehaviorPass::new().process(container)

@@ -1,0 +1,16 @@
+[package]
+name = "symfony-zulip-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-zulip-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-zulip-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-zulip-notifier = { path = "../../crates/zulip-notifier" }
+
+[lints]
+workspace = true

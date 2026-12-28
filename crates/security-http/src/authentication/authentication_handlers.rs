@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http Authentication/AuthenticationSuccessHandlerInterface.php Authentication/AuthenticationFailureHandlerInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;

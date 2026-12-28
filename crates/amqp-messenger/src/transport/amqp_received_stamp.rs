@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/amqp-messenger Transport/AmqpReceivedStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
 
 use crate::ext_amqp::AmqpEnvelope;

@@ -26,16 +26,16 @@ use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 
 use common::cache::{LongNameResource, ResourceStub, classes};
-use php_value::{PhpArray, Value, base64, vectors};
-use serde_json::Value as Json;
-use symfony_config::resource::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, vectors};
+use php2rs_rustfony_config::resource::{
     DirectoryResource, FileExistenceResource, FileResource, GlobResource, ResourceInterface,
     SelfCheckingResourceChecker, SkippingResourceChecker, file_resource,
 };
-use symfony_config::{
+use php2rs_rustfony_config::{
     ConfigCache, ConfigCacheInterface, Error, ResourceCheckerConfigCache, ResourceCheckerInterface,
     ResourceClasses,
 };
+use serde_json::Value as Json;
 use symfony_filesystem::Filesystem;
 use symfony_filesystem::php::umask;
 

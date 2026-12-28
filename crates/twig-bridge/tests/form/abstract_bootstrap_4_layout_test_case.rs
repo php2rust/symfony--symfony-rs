@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap4LayoutTestCase.php
 
-use php_intl_format::NumberFormatter;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::callable::Callable;
 use symfony_form::form_error::FormError;
 

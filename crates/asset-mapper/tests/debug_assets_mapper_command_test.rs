@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Command/DebugAssetsMapperCommandTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use crate::common::TestResult;

@@ -3,34 +3,34 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Value, clock, php_array};
+use php2rs_compatibility_tools::value::{Value, clock, php_array};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::WorkerRunningEvent;
+use php2rs_rustfony_messenger::event_listener::{
+    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
+};
+use php2rs_rustfony_messenger::exception::{ExceptionClass, MessengerException};
+use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
+use php2rs_rustfony_messenger::middleware::{
+    DecodeFailedMessageMiddleware, HandleMessageMiddleware, SendMessageMiddleware,
+};
+use php2rs_rustfony_messenger::stamp::{
+    DelayStamp, ReceivedStamp, RedispatchStamp, Stamp, TransportMessageIdStamp, TrustStamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::receiver::{
+    ListableReceiverInterface, MessageCountAwareInterface, Receiver, ReceiverInterface,
+};
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
+use php2rs_rustfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use php2rs_rustfony_messenger::worker::{RunOptions, WorkerOptions};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
 use symfony_clock::{MockClock, MockNow, PsrClockInterface};
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::WorkerRunningEvent;
-use symfony_messenger::event_listener::{
-    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
-};
-use symfony_messenger::exception::{ExceptionClass, MessengerException};
-use symfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
-use symfony_messenger::middleware::{
-    DecodeFailedMessageMiddleware, HandleMessageMiddleware, SendMessageMiddleware,
-};
-use symfony_messenger::stamp::{
-    DelayStamp, ReceivedStamp, RedispatchStamp, Stamp, TransportMessageIdStamp, TrustStamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::{
-    ListableReceiverInterface, MessageCountAwareInterface, Receiver, ReceiverInterface,
-};
-use symfony_messenger::transport::sender::{SenderInterface, SendersLocator};
-use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
-use symfony_messenger::worker::{RunOptions, WorkerOptions};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
 use crate::php_serializer_test::load_fixtures;
 use crate::support::{
@@ -339,9 +339,12 @@ fn testAckAndRejectMessagesThatFailedToDecode() {
         panic!("two envelopes expected");
     };
     assert!(
-        first
-            .get_message()
-            .instance_of(ExceptionClass::MessageDecodingFailed(php_value::PhpArray::new()).fqcn())
+        first.get_message().instance_of(
+            ExceptionClass::MessageDecodingFailed(
+                php2rs_compatibility_tools::value::PhpArray::new()
+            )
+            .fqcn()
+        )
     );
     transport.ack(first).unwrap();
     transport.reject(second).unwrap();
@@ -412,9 +415,12 @@ fn testWorkerSendsMessageThatFailedToDecodeToTheFailureTransport() {
     let failed = failure_transport.get_sent().unwrap();
     assert_eq!(1, failed.len());
     assert!(
-        failed[0]
-            .get_message()
-            .instance_of(ExceptionClass::MessageDecodingFailed(php_value::PhpArray::new()).fqcn())
+        failed[0].get_message().instance_of(
+            ExceptionClass::MessageDecodingFailed(
+                php2rs_compatibility_tools::value::PhpArray::new()
+            )
+            .fqcn()
+        )
     );
 }
 

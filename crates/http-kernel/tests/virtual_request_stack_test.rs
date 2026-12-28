@@ -5,12 +5,12 @@
 //!
 //! Upstream: none
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_http_kernel::debug::virtual_request_stack::VirtualRequestStack;
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
-use symfony_http_kernel::debug::virtual_request_stack::VirtualRequestStack;
 
 fn scenario(title: &str) -> Vec<Json> {
     let text = std::fs::read_to_string(concat!(

@@ -1,8 +1,8 @@
 //! Upstream: symfony/rate-limiter Tests/Policy/RateTest.php
 
-use php_date::{date_default_timezone_get, date_default_timezone_set};
-use php_value::date_interval::DateInterval;
-use symfony_rate_limiter::policy::rate::Rate;
+use php2rs_compatibility_tools::date::{date_default_timezone_get, date_default_timezone_set};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_rate_limiter::policy::rate::Rate;
 
 use crate::support::{assert_error, default_timezone_lock, interval, with_clock_mock};
 

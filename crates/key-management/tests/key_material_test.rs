@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/key-management Tests/KeyMaterialTest.php
 
-use php_value::serialize::try_serialize;
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::serialize::try_serialize;
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_key_management::exception::LOGIC;
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::{Ciphertext, DataKey, DataKeyHandle};
 use rstest::rstest;
-use symfony_key_management::exception::LOGIC;
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::{Ciphertext, DataKey, DataKeyHandle};
 use symfony_var_dumper::{CliDumper, ClonerInterface as _, DataDumperInterface as _, VarCloner};
 
 use crate::support::assert_throws_message;

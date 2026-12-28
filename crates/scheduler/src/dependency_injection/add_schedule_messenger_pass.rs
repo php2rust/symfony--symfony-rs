@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/scheduler DependencyInjection/AddScheduleMessengerPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_console::input::input::Input;
 use symfony_console_dependency_injection::as_command_from_attribute;
 use symfony_dependency_injection::class_metadata::{AttributeMetadata, ClassKind};

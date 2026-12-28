@@ -11,7 +11,6 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::stream;
 use php2rs_rustfony_console::exception::{ConsoleError, Result};
 use php2rs_rustfony_console::helper::file_input_helper::FileInputHelper;
@@ -448,7 +447,7 @@ fn testReadWithPasteDetectionReturnsNoFileForAnEmptyMultipleAnswer() {
 fn testReadWithPasteDetectionRejectsAnUndecodablePastedImage() {
     let truncated = bytes(&[
         b"\x1b_Ga=T,f=100,m=1;",
-        php_value::base64::encode(b"chunk one").as_bytes(),
+        php2rs_compatibility_tools::value::base64::encode(b"chunk one").as_bytes(),
         b"\x1b\\",
     ]);
     let input = bytes(&[

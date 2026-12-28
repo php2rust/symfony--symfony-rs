@@ -14,14 +14,14 @@
 use std::cell::Cell;
 use std::sync::{Arc, Mutex};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{Pass, PassType, ResettableServicePass};
-use symfony_dependency_injection::service_object::call_method;
-use symfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::IteratorArgument;
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{Pass, PassType, ResettableServicePass};
+use php2rs_rustfony_dependency_injection::service_object::call_method;
+use php2rs_rustfony_dependency_injection::services_resetter::{self, SERVICES_RESETTER_CLASS};
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 

@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/config Definition/Builder/VariableNodeDefinition.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::definition::base_node::{BASE_NODE, Node};
 use crate::definition::builder::node_definition::{Builtin, Def, Definition, class};

@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use php2rust_doctrine_dbal::schema::Schema;
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;

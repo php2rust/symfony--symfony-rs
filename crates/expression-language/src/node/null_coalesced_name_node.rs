@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/expression-language Node/NullCoalescedNameNode.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::compiler::Compiler;
 

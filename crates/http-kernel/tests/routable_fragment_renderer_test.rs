@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::controller_reference::ControllerReference;
+use php2rs_rustfony_http_kernel::exception::instance_of;
+use php2rs_rustfony_http_kernel::fragment::RoutableFragmentRenderer;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller_reference::ControllerReference;
-use symfony_http_kernel::exception::instance_of;
-use symfony_http_kernel::fragment::RoutableFragmentRenderer;
 
 fn create() -> RequestHandle {
     Handle::new(Request::create("/").unwrap())
@@ -62,7 +62,7 @@ fn call_generate_fragment_uri_method(
     mut reference: ControllerReference,
     request: &RequestHandle,
     absolute: bool,
-) -> Result<String, symfony_http_kernel::exception::Throwable> {
+) -> Result<String, php2rs_rustfony_http_kernel::exception::Throwable> {
     RoutableFragmentRenderer::default()
         .generate_fragment_uri(&mut reference, request, absolute, true)
         .map(|uri| uri.to_string_lossy().into_owned())

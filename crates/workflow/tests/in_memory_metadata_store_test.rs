@@ -4,10 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::Transition;
+use php2rs_rustfony_workflow::metadata::{
+    InMemoryMetadataStore, MetadataStoreInterface, MetadataSubject,
+};
 use rstest::{fixture, rstest};
-use symfony_workflow::Transition;
-use symfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface, MetadataSubject};
 
 struct Setup {
     store: InMemoryMetadataStore,

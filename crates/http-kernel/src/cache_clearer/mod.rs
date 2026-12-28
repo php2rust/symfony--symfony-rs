@@ -14,8 +14,8 @@ mod chain_cache_clearer;
 mod psr6_cache_clearer;
 
 pub use chain_cache_clearer::ChainCacheClearer;
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use psr6_cache_clearer::Psr6CacheClearer;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 

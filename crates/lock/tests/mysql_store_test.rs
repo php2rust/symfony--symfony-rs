@@ -6,12 +6,14 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::Value;
-use symfony_lock::pdo::{ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::in_memory_store;
-use symfony_lock::store::mysql_store::{MysqlConnOrDsn, MysqlStore, MysqlStoreOptions};
-use symfony_lock::{Key, php};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_lock::pdo::{
+    ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface,
+};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::in_memory_store;
+use php2rs_rustfony_lock::store::mysql_store::{MysqlConnOrDsn, MysqlStore, MysqlStoreOptions};
+use php2rs_rustfony_lock::{Key, php};
 
 use crate::support::method;
 use crate::{

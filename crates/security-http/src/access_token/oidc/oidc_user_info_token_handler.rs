@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_security_core::Error;
@@ -110,7 +110,8 @@ impl OidcUserInfoTokenHandler {
                     self.claim
                 ))
             })?;
-        let identifier = php_value::ops::to_string(&identifier).map_err(Error::thrown)?;
+        let identifier = php2rs_compatibility_tools::value::ops::to_string(&identifier)
+            .map_err(Error::thrown)?;
 
         // UserLoader argument can be overridden by a UserProvider on
         // AccessTokenAuthenticator::authenticate

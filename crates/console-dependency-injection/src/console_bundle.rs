@@ -22,8 +22,8 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_console::attribute::as_targeted_value_resolver::AsTargetedValueResolver;

@@ -14,12 +14,12 @@
 
 use std::sync::Arc;
 
-use php_value::datetime::{DateTimeImmutable, Fields, TimeZone};
-use php_value::object::{ArrayObject, StdClass};
-use php_value::vectors::{Outcome, outcome};
-use php_value::{PhpArray, Value, php_array};
-use symfony_options_resolver::php::ClosureValue;
-use symfony_options_resolver::{
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_options_resolver::php::ClosureValue;
+use php2rs_rustfony_options_resolver::{
     AllowedValues, Class, DefaultValue, Error, NestedClosure, OptionsResolver,
 };
 

@@ -10,7 +10,7 @@ Symfony source and tests copyright Fabien Potencier. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_var_dumper::VarCloner;
 
 let mut value = PhpArray::new();
@@ -66,7 +66,7 @@ assert_eq!(data.to_php_string().as_bytes(), b"array (count=1)");
 
 ## Differences
 
-- PHP references (`&$value`) do not exist in `php_value::Value`: no hard
+- PHP references (`&$value`) do not exist in `php2rs_compatibility_tools::value::Value`: no hard
   reference stubs.
 - `VarDumper`'s handler is kept per thread (a static property in PHP). Its default handler is a `VarCloner` and a `CliDumper` on standard output: it does not use `ServerDumper` and the context providers (`VAR_DUMPER_FORMAT=server`, a `tcp://` format). `VAR_DUMPER_FORMAT` is read from the environment. `dd()` (it exits the process) is not ported.
 - `HtmlDumper` holds a `CliDumper` (it extends it upstream); the `fileLinkFormat` display option is `false` (no `xdebug.file_link_format`), a format string, or a `FileLinkFormatter` callback, which the header's JSON shows as `{}`. The dump id is random, as with `mt_rand()`. The header template is `src/dumper/resources/html_dumper_header.html`, upstream's heredoc.

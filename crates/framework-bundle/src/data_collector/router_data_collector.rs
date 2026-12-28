@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller::Controller;

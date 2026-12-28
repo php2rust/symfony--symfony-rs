@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/console Messenger/RunCommandContext.php
 
-use php_value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 
 use super::RunCommandMessage;
 

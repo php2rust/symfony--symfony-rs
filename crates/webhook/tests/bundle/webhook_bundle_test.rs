@@ -5,7 +5,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_webhook::bundle::WebhookBundle;
+use php2rs_rustfony_webhook::bundle::services::{
+    REQUEST_PARSER, REQUEST_PARSER_INTERFACE, controller_of, parser_value, register_classes,
+    request_factory_of, traceable_transport_of, transport_of,
+};
+use php2rs_rustfony_webhook::client::{AbstractRequestParser, Parsed};
+use php2rs_rustfony_webhook::exception::Exception;
+use php2rs_rustfony_webhook::hash::hash_hmac;
+use php2rs_rustfony_webhook::messenger::SendWebhookMessage;
+use php2rs_rustfony_webhook::{ExceptionClass, Result, Subscriber};
 use symfony_bundle_test::{
     TestKernel, get, load, public_aliases, reference_id, registry as bundle_registry,
 };
@@ -31,16 +41,6 @@ use symfony_remote_event::attribute::AsRemoteEventConsumer;
 use symfony_remote_event::bundle::RemoteEventBundle;
 use symfony_remote_event::consumer::{CONSUMER_INTERFACE, Consumer};
 use symfony_remote_event::{ConsumerInterface, Event, RemoteEvent};
-use symfony_webhook::bundle::WebhookBundle;
-use symfony_webhook::bundle::services::{
-    REQUEST_PARSER, REQUEST_PARSER_INTERFACE, controller_of, parser_value, register_classes,
-    request_factory_of, traceable_transport_of, transport_of,
-};
-use symfony_webhook::client::{AbstractRequestParser, Parsed};
-use symfony_webhook::exception::Exception;
-use symfony_webhook::hash::hash_hmac;
-use symfony_webhook::messenger::SendWebhookMessage;
-use symfony_webhook::{ExceptionClass, Result, Subscriber};
 
 const TEST_CONSUMER: &str = "Symfony\\Component\\Webhook\\Tests\\Fixtures\\TestConsumer";
 const TEST_REQUEST_PARSER: &str = "Symfony\\Component\\Webhook\\Tests\\Fixtures\\TestRequestParser";
@@ -75,7 +75,7 @@ impl AbstractRequestParser for TestRequestParser {
         let ContentValue::String(content) = request.get_content(false)? else {
             return Ok(None);
         };
-        let payload = php_value::json::decode_assoc(&content, 512, false)
+        let payload = php2rs_compatibility_tools::value::json::decode_assoc(&content, 512, false)
             .ok()
             .and_then(|payload| payload.as_array().cloned())
             .unwrap_or_default();

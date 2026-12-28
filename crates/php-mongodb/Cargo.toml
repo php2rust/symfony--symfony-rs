@@ -1,10 +1,16 @@
 [package]
-name = "symfony-php-mongodb"
+name = "php2rs-ext-mongodb"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "ext-mongodb's MongoDB\\Driver\\Manager over MongoDB's wire protocol, for the Symfony ports"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "php-mongodb"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
 getrandom = "0.4.3"

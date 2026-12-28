@@ -1,0 +1,17 @@
+[package]
+name = "symfony-json-streamer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-json-streamer; use that crate instead"
+
+[features]
+config = ["php2rs-rustfony-json-streamer/config"]
+dependency-injection = ["php2rs-rustfony-json-streamer/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-json-streamer = { path = "../../crates/json-streamer" }
+
+[lints]
+workspace = true

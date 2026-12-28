@@ -1,12 +1,12 @@
 //! Upstream: symfony/sinch-notifier Tests/SinchTransportTest.php
 
+use php2rs_rustfony_sinch_notifier::SinchTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::SharedHttpClient;
-use symfony_sinch_notifier::SinchTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SinchTransport {
     SinchTransport::new(

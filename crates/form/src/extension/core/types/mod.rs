@@ -73,7 +73,7 @@ pub use money_type::MoneyType;
 pub use number_type::NumberType;
 pub use password_type::PasswordType;
 pub use percent_type::PercentType;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 pub use polymorphic_collection_type::PolymorphicCollectionType;
 pub use radio_type::RadioType;
 pub use range_type::RangeType;

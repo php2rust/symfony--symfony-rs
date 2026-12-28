@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/When.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{WHEN, coerced_string_arg, object};
 use crate::class_metadata::AttributeMetadata;

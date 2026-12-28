@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Value, ops, serialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, ops, serialize};
 use sha2::{Digest, Sha256};
 use symfony_type_info::Type;
 

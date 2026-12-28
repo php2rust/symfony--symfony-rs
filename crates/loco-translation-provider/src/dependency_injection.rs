@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::{add_class, argument, typed_argument};
 use symfony_dependency_injection::class_metadata::ClassRegistry;

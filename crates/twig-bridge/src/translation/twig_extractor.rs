@@ -130,7 +130,7 @@ impl AbstractFileExtractor for TwigExtractor {
     /// `canBeExtracted($file)`.
     fn can_be_extracted(&self, file: &[u8]) -> Result<bool, Error> {
         Ok(self.is_file(file)?
-            && php_value::path::to_path(file)
+            && php2rs_compatibility_tools::value::path::to_path(file)
                 .is_some_and(|path| path.extension().is_some_and(|e| e == "twig")))
     }
 
@@ -150,7 +150,10 @@ impl AbstractFileExtractor for TwigExtractor {
             .map_err(|e| Error::new(Class::InvalidArgument, e.to_string()))?
         {
             let file = file.map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
-            files.push(php_value::path::to_path(file.get_pathname()).unwrap_or_default());
+            files.push(
+                php2rs_compatibility_tools::value::path::to_path(file.get_pathname())
+                    .unwrap_or_default(),
+            );
         }
         Ok(files)
     }

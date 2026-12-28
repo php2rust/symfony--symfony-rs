@@ -6,9 +6,9 @@
 
 use std::cmp::Ordering;
 
-use php_date::DateTimeImmutable;
-use php_date::object::DateTime;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_type_info::class_table;
 
 /// A date object whose class is a subclass of a date class.
@@ -39,9 +39,9 @@ impl DateChild {
     /// The date of a date value: a date object of php-date, or one of a
     /// subclass.
     pub fn date_of(value: &Value) -> Option<DateTimeImmutable> {
-        php_date::object::date_of(value).or_else(|| {
+        php2rs_compatibility_tools::date::object::date_of(value).or_else(|| {
             let child = value.as_object()?.downcast_ref::<Self>()?;
-            php_date::object::date_of(&Value::Object(child.inner.clone()))
+            php2rs_compatibility_tools::date::object::date_of(&Value::Object(child.inner.clone()))
         })
     }
 }

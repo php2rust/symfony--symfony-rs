@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/mime Crypto/DkimSigner.php
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 use rsa::PrivateKey as RsaPrivateKey;
 use sha2::{Digest, Sha256};
 

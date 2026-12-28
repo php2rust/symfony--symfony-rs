@@ -6,8 +6,8 @@
 
 use std::sync::Once;
 
-use php_date::object::date_of;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::Type;
 
 use super::ValueTransformerInterface;

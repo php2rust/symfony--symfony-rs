@@ -4,19 +4,21 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_property_info::TypeValue;
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
+use php2rs_rustfony_serializer::normalizer::{
     COLLECT_DENORMALIZATION_ERRORS, COLLECT_EXTRA_ATTRIBUTES_ERRORS, DenormalizerAwareInterface,
     DenormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs, SupportedTypes,
     SupportedTypesInterface,
 };
-use symfony_serializer::{Component, Context, Link, Result, Serializer, SerializerComponent};
+use php2rs_rustfony_serializer::{
+    Component, Context, Link, Result, Serializer, SerializerComponent,
+};
+use symfony_property_info::TypeValue;
 use symfony_type_info::Type;
 
 use crate::declared;

@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutowireServiceClosure.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::AUTOWIRE_SERVICE_CLOSURE;
 use super::autowire::with_value;

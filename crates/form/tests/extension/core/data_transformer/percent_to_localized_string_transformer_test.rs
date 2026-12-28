@@ -7,13 +7,13 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/PercentToLocalizedStringTransformerTest.php
 
-use php_intl::Locale;
-use php_intl_format::{Number, NumberFormatter};
-use php_value::Value;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::{Number, NumberFormatter};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::PercentToLocalizedStringTransformer;
 use rstest::rstest;
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::PercentToLocalizedStringTransformer;
 
 use crate::common::{assert_equals, assert_exception};
 
@@ -1007,7 +1007,7 @@ fn testDecimalSeparatorMayNotBeCommaIfGroupingSeparatorIsCommaWithNoGroupSep() -
 }
 
 /// `PercentToLocalizedStringTransformerWithoutGrouping::getNumberFormatter()`.
-fn without_grouping() -> Result<NumberFormatter, php_intl_format::Error> {
+fn without_grouping() -> Result<NumberFormatter, php2rs_compatibility_tools::intl_format::Error> {
     let mut formatter =
         NumberFormatter::new(Some(&Locale::get_default()), NumberFormatter::DECIMAL)?;
     formatter.set_attribute(NumberFormatter::GROUPING_USED, Number::Int(0))?;

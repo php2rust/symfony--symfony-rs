@@ -4,11 +4,11 @@
 //! Upstream: symfony/http-foundation Tests/Test/Constraint/ResponseHasCookieTest.php
 #![allow(clippy::unwrap_used, reason = "test code; a panic is a test failure")]
 
-use php_value::PhpString;
-use symfony_http_foundation::cookie::{Cookie, Options};
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::test::constraint::{Constraint, Error, ResponseHasCookie};
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_http_foundation::cookie::{Cookie, Options};
+use php2rs_rustfony_http_foundation::header_bag::ResponseHeaderBag;
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::test::constraint::{Constraint, Error, ResponseHasCookie};
 
 #[test]
 fn testConstraint() {

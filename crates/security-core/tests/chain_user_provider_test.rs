@@ -4,15 +4,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, php_array};
-use rstest::{fixture, rstest};
-use symfony_security_core::exception::{Class, Error};
-use symfony_security_core::user::chain_user_provider::UserProviderRef;
-use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
-use symfony_security_core::user::user_provider_interface::{
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_security_core::exception::{Class, Error};
+use php2rs_rustfony_security_core::user::chain_user_provider::UserProviderRef;
+use php2rs_rustfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
+use php2rs_rustfony_security_core::user::user_provider_interface::{
     AttributesBasedUserProviderInterface, UserProviderInterface,
 };
-use symfony_security_core::user::{ChainUserProvider, UserRef};
+use php2rs_rustfony_security_core::user::{ChainUserProvider, UserRef};
+use rstest::{fixture, rstest};
 
 use crate::common::{same, user};
 

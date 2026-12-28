@@ -2,10 +2,12 @@
 //!
 //! Upstream: symfony/webhook Tests/Server/HeadersConfiguratorTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_webhook::server::{
+    HeadersConfigurator, RequestConfiguratorInterface, SignatureFormat,
+};
 use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;
-use symfony_webhook::server::{HeadersConfigurator, RequestConfiguratorInterface, SignatureFormat};
 
 use crate::signatures::clock;
 
@@ -42,7 +44,7 @@ fn test_without_clock_the_timestamp_is_the_current_time() {
     let timestamp: i64 = String::from_utf8_lossy(timestamp.as_bytes())
         .parse()
         .expect("an int");
-    assert!(timestamp <= php_value::clock::time());
+    assert!(timestamp <= php2rs_compatibility_tools::value::clock::time());
 }
 
 #[test]

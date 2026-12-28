@@ -1,8 +1,8 @@
 //! Upstream: symfony/message-bird-notifier Tests/MessageBirdTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_message_bird_notifier::{MessageBirdOptions, MessageBirdTransport};
 use rstest::rstest;
-use symfony_message_bird_notifier::{MessageBirdOptions, MessageBirdTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};

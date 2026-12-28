@@ -3,9 +3,9 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::base64;
+use php2rs_compatibility_tools::value::vectors::base64;
+use php2rs_rustfony_validator::php::mb_detect_encoding::{Encodings, mb_detect_encoding};
 use serde_json::Value as Json;
-use symfony_validator::php::mb_detect_encoding::{Encodings, mb_detect_encoding};
 
 #[expect(clippy::expect_used, reason = "the recorded file is part of the test")]
 fn recording() -> Json {

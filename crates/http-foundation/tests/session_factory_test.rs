@@ -6,17 +6,21 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Handle;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::session_bag_interface::{SessionBagInterface, same_bag};
-use symfony_http_foundation::session::session_factory::{AttributeBagFactory, SessionFactory};
-use symfony_http_foundation::session::session_factory_interface::SessionFactoryInterface;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_http_foundation::session::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::{
+    SessionBagInterface, same_bag,
+};
+use php2rs_rustfony_http_foundation::session::session_factory::{
+    AttributeBagFactory, SessionFactory,
+};
+use php2rs_rustfony_http_foundation::session::session_factory_interface::SessionFactoryInterface;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_factory_interface::SessionStorageFactoryInterface;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 #[derive(Debug)]
 struct StorageFactory;

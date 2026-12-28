@@ -1,7 +1,7 @@
 //! Upstream: symfony/kaz-info-teh-notifier Tests/KazInfoTehTransportFactoryTest.php
 
+use php2rs_rustfony_kaz_info_teh_notifier::KazInfoTehTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_kaz_info_teh_notifier::KazInfoTehTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

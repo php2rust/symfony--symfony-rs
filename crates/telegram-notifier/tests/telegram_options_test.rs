@@ -1,12 +1,12 @@
 //! Upstream: symfony/telegram-notifier Tests/TelegramOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_telegram_notifier::TelegramOptions;
+use php2rs_rustfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
+use php2rs_rustfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
 use rstest::rstest;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_telegram_notifier::TelegramOptions;
-use symfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
-use symfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
 
 /// The options are a by-value builder: `assertSame($options,
 /// $returnedOptions)` (the fluent setter returns the same object) holds by

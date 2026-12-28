@@ -6,7 +6,7 @@
 
 use std::any::Any;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::callable::Callable;
 use crate::choice_list::ChoiceListRef;

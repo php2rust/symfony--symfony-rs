@@ -4,8 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::json::decode_assoc;
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::json::decode_assoc;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::JsonLoginAuthenticator;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::authenticator::passport::credentials::{
+    PasswordCredentials, password_credentials,
+};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -13,13 +20,6 @@ use symfony_http_kernel::exception::{instance_of, message_of};
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::JsonLoginAuthenticator;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::authenticator::passport::credentials::{
-    PasswordCredentials, password_credentials,
-};
-use symfony_security_http::http_utils::HttpUtils;
 use symfony_translation::{ArrayLoader, Translator};
 
 use crate::common::{

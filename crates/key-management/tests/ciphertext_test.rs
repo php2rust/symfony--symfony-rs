@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/key-management Tests/CiphertextTest.php
 
-use symfony_key_management::Ciphertext;
+use php2rs_rustfony_key_management::Ciphertext;
 
 #[test]
 fn testStringableReturnsBlob() {

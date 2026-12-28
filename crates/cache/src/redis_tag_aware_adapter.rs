@@ -16,7 +16,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::Throwable;
 
 use crate::abstract_adapter::{AbstractAdapter, Backend};
@@ -217,7 +217,9 @@ impl RedisTagAware {
         }
 
         for host in self.hosts()? {
-            let scan = php_value::ops::to_int(&host.get_option(php_redis::OPT_SCAN));
+            let scan = php2rs_compatibility_tools::value::ops::to_int(
+                &host.get_option(php_redis::OPT_SCAN),
+            );
             let prefix = host.prefix();
             let pattern = self.tag_set_pattern(if scan & php_redis::SCAN_PREFIX == 0 {
                 &prefix

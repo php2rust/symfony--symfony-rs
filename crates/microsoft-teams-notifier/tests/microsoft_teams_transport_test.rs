@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_microsoft_teams_notifier::{MicrosoftTeamsOptions, MicrosoftTeamsTransport};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
-use symfony_microsoft_teams_notifier::{MicrosoftTeamsOptions, MicrosoftTeamsTransport};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{Returned, callback_client, mock_client, responses_client};
@@ -93,12 +93,21 @@ fn response_with_header(body: &str, header: Option<(&str, &str)>, http_code: i64
 /// $options['body'])` tests.
 fn expect_body(expected_body: &'static str) -> SharedHttpClient {
     callback_client(move |_, _, options| {
-        let expected = php_value::json::decode_assoc(expected_body.as_bytes(), 512, false).unwrap();
-        let actual =
-            php_value::json::decode_assoc(text(at(options, "body")).as_bytes(), 512, false)
-                .unwrap();
+        let expected = php2rs_compatibility_tools::value::json::decode_assoc(
+            expected_body.as_bytes(),
+            512,
+            false,
+        )
+        .unwrap();
+        let actual = php2rs_compatibility_tools::value::json::decode_assoc(
+            text(at(options, "body")).as_bytes(),
+            512,
+            false,
+        )
+        .unwrap();
         assert!(
-            php_value::ops::compare(&expected, &actual) == std::cmp::Ordering::Equal,
+            php2rs_compatibility_tools::value::ops::compare(&expected, &actual)
+                == std::cmp::Ordering::Equal,
             "{expected:?} != {actual:?}"
         );
 

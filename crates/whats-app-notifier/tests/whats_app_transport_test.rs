@@ -1,6 +1,7 @@
 //! Upstream: symfony/whats-app-notifier Tests/WhatsAppTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_whats_app_notifier::{WhatsAppOptions, WhatsAppTransport};
 use rstest::rstest;
 use symfony_notifier::Error;
 use symfony_notifier::message::SharedMessage;
@@ -11,7 +12,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_whats_app_notifier::{WhatsAppOptions, WhatsAppTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> WhatsAppTransport {
     WhatsAppTransport::new(

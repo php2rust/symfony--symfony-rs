@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/workflow Tests/DependencyInjection/WorkflowDebugPassTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_workflow::dependency_injection::WorkflowDebugPass;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_workflow::dependency_injection::WorkflowDebugPass;
 
 /// A container with the service `workflow.article`.
 fn container() -> ContainerBuilder {

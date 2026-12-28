@@ -1,9 +1,9 @@
 //! Upstream: symfony/light-sms-notifier Tests/LightSmsTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_light_sms_notifier::LightSmsTransport;
 use rstest::rstest;
 use symfony_http_client::{MockBody, MockResponse, Response};
-use symfony_light_sms_notifier::LightSmsTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, mock_client, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};

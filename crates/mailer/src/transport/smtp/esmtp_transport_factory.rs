@@ -8,8 +8,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
 
 use super::esmtp_transport::EsmtpTransport;
 use super::stream::SocketStream;
@@ -47,7 +47,9 @@ fn timeout_option(dsn: &Dsn) -> Result<Option<f64>> {
     }
     let is_numeric = match &timeout {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(text) => php_value::numeric::is_numeric(text.as_bytes()),
+        Value::String(text) => {
+            php2rs_compatibility_tools::value::numeric::is_numeric(text.as_bytes())
+        }
         _ => false,
     };
     let seconds = ops::to_float(&timeout);

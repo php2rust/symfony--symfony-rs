@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/web-link LinkTemplateHeaderSerializer.php
 
-use php_value::{Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{Thrown, Value, ops};
 
 use crate::exception::invalid_argument;
 use crate::link::Link;

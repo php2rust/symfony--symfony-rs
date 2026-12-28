@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/form Tests/Fixtures/FixedDataTransformer.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
 
 /// `FixedDataTransformer`: a fixed mapping of values.
 #[derive(Debug, Clone)]

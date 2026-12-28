@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/property-info Exception/ExceptionInterface.php Exception/LogicException.php Exception/MappingException.php
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 
 /// `ExceptionInterface::class`, which both exceptions implement.
 pub const EXCEPTION_INTERFACE: &str =

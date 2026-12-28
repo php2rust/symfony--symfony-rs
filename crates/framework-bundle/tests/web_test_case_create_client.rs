@@ -8,17 +8,17 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::test::{
+    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase, web_test_assertions,
+};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::test::{
-    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase, web_test_assertions,
-};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 const KERNEL_INTERFACE: &str = "Symfony\\Component\\HttpKernel\\KernelInterface";

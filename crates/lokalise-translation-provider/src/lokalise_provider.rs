@@ -22,7 +22,7 @@ use std::io::{Cursor, Read as _};
 use std::sync::Arc;
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_http_client::shared::ResponseValue;
 use symfony_http_client::{HttpClientInterface, Response};

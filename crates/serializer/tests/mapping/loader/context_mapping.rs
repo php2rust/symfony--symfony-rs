@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/Loader/Features/ContextMappingTestTrait.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::loader::LoaderInterface;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::loader::LoaderInterface;
 
 use crate::mapping::test_class_metadata_factory::ATTRIBUTES;
 

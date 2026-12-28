@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/DateTimeNormalizerContextBuilderTest.php
 
-use php_date::DateTimeZone;
-use php_value::{Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::{DateTimeNormalizerContextBuilder, Timezone};
-use symfony_serializer::normalizer::date_time_normalizer::{
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::{DateTimeNormalizerContextBuilder, Timezone};
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::{
     CAST_KEY, FORCE_TIMEZONE_KEY, FORMAT_KEY, TIMEZONE_KEY,
 };
+use rstest::rstest;
 
 use crate::declared::assert_equals;
 use crate::normalizer::support::expect_error;

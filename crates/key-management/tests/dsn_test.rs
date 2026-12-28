@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/key-management Tests/DsnTest.php
 
-use php_value::{Value, php_array};
-use symfony_key_management::Dsn;
-use symfony_key_management::exception::INVALID_ARGUMENT;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_key_management::Dsn;
+use php2rs_rustfony_key_management::exception::INVALID_ARGUMENT;
 
 use crate::support::{assert_throws, assert_throws_message};
 

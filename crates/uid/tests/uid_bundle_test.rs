@@ -10,19 +10,19 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_uid::Uuid;
+use php2rs_rustfony_uid::bundle::{UidBundle, services};
+use php2rs_rustfony_uid::factory::{
+    NAME_BASED_UUID_FACTORY, NameBasedUuidFactory, TIME_BASED_UUID_FACTORY, TimeBasedUuidFactory,
+    ULID_FACTORY, UUID_FACTORY, UlidFactory, UuidFactory,
+};
+use php2rs_rustfony_uid::uuid::UuidClass;
+use php2rs_rustfony_uid::uuid47_transformer::Uuid47Transformer;
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, load, public_aliases, registry};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::bundle_support::service::{Service, add_class};
 use symfony_dependency_injection::kernel::{AbstractKernel, BundleInterface as _};
-use symfony_uid::Uuid;
-use symfony_uid::bundle::{UidBundle, services};
-use symfony_uid::factory::{
-    NAME_BASED_UUID_FACTORY, NameBasedUuidFactory, TIME_BASED_UUID_FACTORY, TimeBasedUuidFactory,
-    ULID_FACTORY, UUID_FACTORY, UlidFactory, UuidFactory,
-};
-use symfony_uid::uuid::UuidClass;
-use symfony_uid::uuid47_transformer::Uuid47Transformer;
 
 const UID_VALUE_RESOLVER: &str =
     "Symfony\\Component\\HttpKernel\\Controller\\ArgumentResolver\\UidValueResolver";
@@ -72,7 +72,7 @@ fn boot(config: PhpArray, secret: Option<&'static str>) -> Arc<AbstractKernel<Te
     .boot()
 }
 
-fn object<T: php_value::PhpObject + Clone>(value: &Value) -> T {
+fn object<T: php2rs_compatibility_tools::value::PhpObject + Clone>(value: &Value) -> T {
     value
         .as_object()
         .and_then(|object| object.downcast_ref::<T>())

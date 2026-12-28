@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/http-kernel Log/DebugLoggerInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::Logger;

@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, ops, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops, php_array};
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 use symfony_validator::constraint::{Constraint, ConstraintRef};
 use symfony_validator::constraints::choice::Choice;
@@ -408,7 +408,7 @@ fn apply_choice(constraint: &Choice, schema: &PhpArray, keywords: &CountKeywords
         .map(|choice| match choice {
             Value::Object(object)
                 if object
-                    .downcast_ref::<php_value::object::EnumCase>()
+                    .downcast_ref::<php2rs_compatibility_tools::value::object::EnumCase>()
                     .is_some() =>
             {
                 enum_value(object)

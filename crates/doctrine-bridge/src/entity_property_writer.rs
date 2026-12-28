@@ -7,9 +7,9 @@
 //!
 //! Upstream: none
 
-use php_value::reflection::display_class_name;
-use php_value::reflection::types::{Scope, coerce};
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::display_class_name;
+use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rust_doctrine_orm::object::EntityObject;
 use symfony_property_access::property_accessor::register_property_writer;
 use symfony_type_info::class_table;

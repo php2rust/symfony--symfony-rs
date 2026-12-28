@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/SubmitTypeTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::Button;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{form_type, submit_type};
-use symfony_form::form_interface::{Child, FormRef};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::Button;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{form_type, submit_type};
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
 
 use super::base_type_test_case::{self as base, Case};
 use super::button_type_test as button;

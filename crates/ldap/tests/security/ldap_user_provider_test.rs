@@ -4,11 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_ldap::exception::Class;
-use symfony_ldap::security::ldap_user_provider::{DefaultRoles, LdapUserProviderOptions};
-use symfony_ldap::security::{LdapUser, LdapUserProvider, MemberOfRoles, RoleFetcherInterface};
-use symfony_ldap::{Entry, Error as LdapError, LdapInterface};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_ldap::exception::Class;
+use php2rs_rustfony_ldap::security::ldap_user_provider::{DefaultRoles, LdapUserProviderOptions};
+use php2rs_rustfony_ldap::security::{
+    LdapUser, LdapUserProvider, MemberOfRoles, RoleFetcherInterface,
+};
+use php2rs_rustfony_ldap::{Entry, Error as LdapError, LdapInterface};
 use symfony_security_core::Error;
 use symfony_security_core::exception::Class as SecurityClass;
 use symfony_security_core::user::user_interface::UserInterface;
@@ -497,7 +499,7 @@ fn testMemberOfRoleFetch() {
             ("Admin".to_owned(), "ROLE_ADMIN".to_owned()),
         ],
         "memberOf",
-        symfony_ldap::security::member_of_roles::DEFAULT_GROUP_NAME_REGEX,
+        php2rs_rustfony_ldap::security::member_of_roles::DEFAULT_GROUP_NAME_REGEX,
     );
 
     let entry = entry(

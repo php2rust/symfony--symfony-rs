@@ -16,8 +16,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::ops::{to_float, to_int};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::ops::{to_float, to_int};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, string_argument, type_error,
 };

@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::Component;
+use php2rs_rustfony_serializer::php::Callback;
 use symfony_property_info::PropertyInfoExtractor;
 use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
 
 use super::class;
 use crate::declared::{self, assert_equals};
@@ -24,11 +24,14 @@ fn date(text: &str) -> Value {
 }
 
 /// `function (array $bars) { foreach ($bars as $bar) $result .= $bar->bar; }`
-fn collect_bars(args: &[Value]) -> Result<Value, php_value::Thrown> {
-    let mut result = php_value::PhpString::from("");
+fn collect_bars(args: &[Value]) -> Result<Value, php2rs_compatibility_tools::value::Thrown> {
+    let mut result = php2rs_compatibility_tools::value::PhpString::from("");
     for bar in args[0].as_array().expect("an array").values() {
-        let bar = php_value::reflection::engine::read_property(bar.as_object().unwrap(), "bar")?;
-        result = php_value::ops::concat(&Value::String(result), &bar)?
+        let bar = php2rs_compatibility_tools::value::reflection::engine::read_property(
+            bar.as_object().unwrap(),
+            "bar",
+        )?;
+        result = php2rs_compatibility_tools::value::ops::concat(&Value::String(result), &bar)?
             .as_string()
             .cloned()
             .unwrap();
@@ -38,7 +41,7 @@ fn collect_bars(args: &[Value]) -> Result<Value, php_value::Thrown> {
 
 /// `static fn (array $bars) => \count($bars)`
 #[expect(clippy::unnecessary_wraps, reason = "a PHP callable returns a Result")]
-fn count_bars(args: &[Value]) -> Result<Value, php_value::Thrown> {
+fn count_bars(args: &[Value]) -> Result<Value, php2rs_compatibility_tools::value::Thrown> {
     Ok(Value::Int(
         i64::try_from(args[0].as_array().expect("an array").len()).unwrap(),
     ))
@@ -118,7 +121,7 @@ pub fn provide_denormalize_callbacks() -> Vec<(PhpArray, Value, Value)> {
                     Value::String(s) => String::from_utf8_lossy(s.as_bytes()).into_owned(),
                     other => panic!("{other:?}"),
                 };
-                assert!(symfony_serializer::php::is_a(&object, &class("CallbacksObject")));
+                assert!(php2rs_rustfony_serializer::php::is_a(&object, &class("CallbacksObject")));
                 assert_eq!(Value::from("bar"), args[2]);
                 assert_eq!(Value::from("any"), args[3]);
                 assert!(args[4].as_array().is_some());
@@ -185,20 +188,20 @@ pub fn provider_denormalize_callbacks_with_typed_property() -> Vec<(PhpArray, Va
 
 /// `new class extends CallbacksObject { public function __construct() {} }`
 fn callbacks_object_without_constructor_arguments() -> String {
-    use php_value::reflection::ClassInfo;
+    use php2rs_compatibility_tools::value::reflection::ClassInfo;
     let parent = declared::def(&class("CallbacksObject"));
     let name = declared::anonymous(
         "/work/upstream/symfony/serializer/Tests/Normalizer/Features/CallbacksTestTrait.php",
         43,
     );
-    if !symfony_serializer::php::class_exists(&name) {
+    if !php2rs_rustfony_serializer::php::class_exists(&name) {
         let info = ClassInfo::new(&name)
             .extends(&parent.info)
             .method(declared::signature(&name, "__construct()"));
         declared::define(
             info,
             &[("__construct", |_, _| Ok(Value::Null))],
-            symfony_serializer::php::attribute::ClassAttributes::default(),
+            php2rs_rustfony_serializer::php::attribute::ClassAttributes::default(),
         );
     }
     name
@@ -207,7 +210,8 @@ fn callbacks_object_without_constructor_arguments() -> String {
 pub fn test_normalize_callbacks(normalizer: &Component, case: (PhpArray, Value, PhpArray)) {
     let (callbacks, value_bar, result) = case;
     let obj = declared::new(&class("CallbacksObject"), &[]);
-    php_value::reflection::engine::write_property(&obj, "bar", value_bar).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(&obj, "bar", value_bar)
+        .unwrap();
     assert_eq!(
         Value::Array(result),
         normalize(
@@ -226,7 +230,8 @@ pub fn test_normalize_callbacks_with_no_constructor_argument(
 ) {
     let (callbacks, value_bar, result) = case;
     let obj = declared::new(&callbacks_object_without_constructor_arguments(), &[]);
-    php_value::reflection::engine::write_property(&obj, "bar", value_bar).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(&obj, "bar", value_bar)
+        .unwrap();
     assert_eq!(
         Value::Array(result),
         normalize(

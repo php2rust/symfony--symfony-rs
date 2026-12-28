@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/kmip-key-management Tests/KmipWireExamplesTest.php
 
-use rstest::rstest;
-use symfony_kmip_key_management::kmip::aead::{AES_GCM, payload};
-use symfony_kmip_key_management::kmip::request_client_interface::{
+use php2rs_rustfony_kmip_key_management::kmip::aead::{AES_GCM, payload};
+use php2rs_rustfony_kmip_key_management::kmip::request_client_interface::{
     BLOCK_CIPHER_MODE, CRYPTOGRAPHIC_ALGORITHM, DATA, DECRYPT, ENCRYPT, TAG, UNIQUE_IDENTIFIER,
 };
-use symfony_kmip_key_management::kmip::{Item, OperationFailed, ProtocolVersion, ttlv};
+use php2rs_rustfony_kmip_key_management::kmip::{Item, OperationFailed, ProtocolVersion, ttlv};
+use rstest::rstest;
 
 use crate::kmip_wire_examples as examples;
 use crate::support::{hex, protocol_client};

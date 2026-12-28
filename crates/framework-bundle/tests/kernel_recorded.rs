@@ -9,7 +9,8 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -20,7 +21,6 @@ use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::recorded_classes;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
 use symfony_http_kernel::kernel::{Kernel, KernelMethods as _};
 
 static DATA: LazyLock<Json> = LazyLock::new(|| {
@@ -78,7 +78,7 @@ impl MicroKernelSubclass for RecordedKernel {
         _kernel: &MicroAppKernel<Self>,
     ) -> Result<Vec<Arc<dyn symfony_dependency_injection::kernel::BundleInterface>>> {
         Ok(vec![Arc::new(
-            symfony_framework_bundle::FrameworkBundle::new(self.platform()),
+            php2rs_rustfony_framework_bundle::FrameworkBundle::new(self.platform()),
         )])
     }
 

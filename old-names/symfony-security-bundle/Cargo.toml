@@ -1,0 +1,19 @@
+[package]
+name = "symfony-security-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-security-bundle; use that crate instead"
+
+[features]
+console = ["php2rs-rustfony-security-bundle/console"]
+http-client = ["php2rs-rustfony-security-bundle/http-client"]
+ldap = ["php2rs-rustfony-security-bundle/ldap"]
+oidc = ["php2rs-rustfony-security-bundle/oidc"]
+
+[dependencies]
+php2rs-rustfony-security-bundle = { path = "../../crates/security-bundle" }
+
+[lints]
+workspace = true

@@ -1,5 +1,5 @@
 //! The views of a choice list, as templates read them. They are PHP
-//! objects ([`php_value::PhpObject`]) with public properties, so a view
+//! objects ([`php2rs_compatibility_tools::value::PhpObject`]) with public properties, so a view
 //! array holds them as values.
 //!
 //! Upstream: none

@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use compiled_container_fixture::{container, setup};
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior};
 
 /// A value as text, objects numbered in the order they are first seen:

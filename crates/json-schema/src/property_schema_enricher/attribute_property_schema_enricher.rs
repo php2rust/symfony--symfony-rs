@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/json-schema PropertySchemaEnricher/AttributePropertySchemaEnricher.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::class_table;
 
 use crate::array::{spread, with};

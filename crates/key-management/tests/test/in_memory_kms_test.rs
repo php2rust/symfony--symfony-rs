@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/key-management Tests/Test/InMemoryKmsTest.php
 
-use symfony_key_management::exception::DECRYPTION_FAILED;
-use symfony_key_management::test::InMemoryKms;
-use symfony_key_management::{
+use php2rs_rustfony_key_management::exception::DECRYPTION_FAILED;
+use php2rs_rustfony_key_management::test::InMemoryKms;
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKeyGeneratorInterface as _, DecrypterInterface as _, EncrypterInterface as _,
 };
 

@@ -11,8 +11,8 @@
 //!
 //! Upstream: symfony/form Console/Descriptor/Descriptor.php
 
-use php_value::reflection::MethodInfo;
-use php_value::{Key, PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, ops};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_options_resolver::exception::{Class as ResolverClass, Error as ResolverError};

@@ -21,7 +21,7 @@
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_container::ContainerInterface;
 use psr_log::LoggerInterface;
 use symfony_http_foundation::request_stack::RequestHandle;

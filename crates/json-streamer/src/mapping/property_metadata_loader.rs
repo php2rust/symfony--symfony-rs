@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use php_value::reflection::Visibility;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::reflection::Visibility;
 use symfony_type_info::class_table;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::TypeResolverInterface;

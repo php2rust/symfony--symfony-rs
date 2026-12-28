@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Section/Field/Image.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 /// `final class Image`.
 #[derive(Debug, Clone, Default)]

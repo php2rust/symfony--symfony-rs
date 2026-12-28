@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::isin::{Isin, IsinValidator};
-use symfony_validator::constraints::luhn::Luhn;
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::isin::{Isin, IsinValidator};
+use php2rs_rustfony_validator::constraints::luhn::Luhn;
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(IsinValidator))

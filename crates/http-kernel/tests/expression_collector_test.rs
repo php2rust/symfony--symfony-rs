@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/http-kernel Tests/CacheWarmer/ExpressionCollectorTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_expression_language::expression::Expression;
-use symfony_http_kernel::cache_attribute;
-use symfony_http_kernel::cache_warmer::expression_collector::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::cache_attribute;
+use php2rs_rustfony_http_kernel::cache_warmer::expression_collector::{
     CollectedExpression, ExpressionCollector,
 };
-use symfony_http_kernel::map_payload_attribute::MapQueryString;
+use php2rs_rustfony_http_kernel::map_payload_attribute::MapQueryString;
+use symfony_expression_language::expression::Expression;
 
 use crate::expression_controllers::{EXPRESSIONS_CONTROLLER, list, options, registry};
 

@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_http_kernel::controller::Parameter;

@@ -16,8 +16,6 @@ use std::cell::Cell;
 use std::io::IsTerminal;
 use std::process::{Command, Stdio};
 
-use php2rs_compatibility_tools::value as php_value;
-
 use crate::env::getenv;
 use crate::output::ansi_color_mode::AnsiColorMode;
 
@@ -142,7 +140,7 @@ impl Terminal {
 
 /// `(int) trim($value)`: the leading integer, 0 if none.
 fn int_cast(value: &str) -> i64 {
-    php_value::numeric::string_to_int(value.trim().as_bytes())
+    php2rs_compatibility_tools::value::numeric::string_to_int(value.trim().as_bytes())
 }
 
 fn dimensions() -> (Option<i64>, Option<i64>) {

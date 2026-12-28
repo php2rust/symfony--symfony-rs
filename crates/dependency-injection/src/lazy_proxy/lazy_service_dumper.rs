@@ -17,8 +17,8 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::serialize;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_config::resource::xxh128;
 
 use super::{DumperInterface, ProxyKind};

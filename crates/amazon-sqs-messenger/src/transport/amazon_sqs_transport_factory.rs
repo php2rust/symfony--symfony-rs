@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use async_aws_core::{SharedHttpClient, SharedLogger};
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_messenger::exception::Result;
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_messenger::transport::{Transport, TransportFactoryInterface};
@@ -72,7 +72,7 @@ impl TransportFactoryInterface for AmazonSqsTransportFactory {
 
         let handle_retries = !options
             .get(&Key::from("delete_on_rejection"))
-            .is_some_and(php_value::Value::is_truthy);
+            .is_some_and(php2rs_compatibility_tools::value::Value::is_truthy);
 
         Ok(Arc::new(
             AmazonSqsTransport::new(

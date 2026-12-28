@@ -10,7 +10,7 @@
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::{
     Connection as DbalConnection, DriverManager, Exception as DbalException, ParameterType,

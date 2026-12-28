@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/TimezoneTypeValidatorExtensionTest.php
 
-use symfony_form::extension::core::types::timezone_type;
+use php2rs_rustfony_form::extension::core::types::timezone_type;
 
 use super::base_validator_extension_test_case::{self as base, Result};
 

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/routing Attribute/DeprecatedAlias.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 /// `Symfony\Component\Routing\Attribute\DeprecatedAlias`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -47,7 +47,7 @@ impl DeprecatedAlias {
         let properties = object.properties();
         let property = |name: &str| {
             properties
-                .get(&php_value::array::Key::from(name))
+                .get(&php2rs_compatibility_tools::value::array::Key::from(name))
                 .map_or_default(crate::attribute::string_value)
         };
         Some(Self::new(

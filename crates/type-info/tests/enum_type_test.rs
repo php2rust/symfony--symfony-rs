@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/EnumTypeTest.php
 
-use symfony_type_info::ty::EnumType;
+use php2rs_rustfony_type_info::ty::EnumType;
 
 use crate::common::{DUMMY_ENUM, dummy_enum_one, s};
 

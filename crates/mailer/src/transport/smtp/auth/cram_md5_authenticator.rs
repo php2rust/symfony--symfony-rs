@@ -51,13 +51,18 @@ impl AuthenticatorInterface for CramMd5Authenticator {
 
     fn authenticate(&self, client: &mut EsmtpClient<'_>) -> Result<()> {
         let challenge = client.execute_command(b"AUTH CRAM-MD5\r\n", &[334])?;
-        let challenge = php_value::base64::decode(challenge.get(4..).unwrap_or_default());
+        let challenge = php2rs_compatibility_tools::value::base64::decode(
+            challenge.get(4..).unwrap_or_default(),
+        );
         let mut message = client.get_username().into_bytes();
         message.push(b' ');
         message.extend_from_slice(
             get_response(client.get_password().as_bytes(), &challenge)?.as_bytes(),
         );
-        let command = format!("{}\r\n", php_value::base64::encode(&message));
+        let command = format!(
+            "{}\r\n",
+            php2rs_compatibility_tools::value::base64::encode(&message)
+        );
         client.execute_command(command.as_bytes(), &[235])?;
         Ok(())
     }

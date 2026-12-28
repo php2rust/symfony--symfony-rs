@@ -4,30 +4,30 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, engine};
-use php_value::{Object, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::exception::Class;
-use symfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
-use symfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
-use symfony_serializer::name_converter::NameConverterInterface;
-use symfony_serializer::normalizer::abstract_normalizer::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo, engine};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
+use php2rs_rustfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
+use php2rs_rustfony_serializer::name_converter::NameConverterInterface;
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::{
     ATTRIBUTES, AbstractNormalizer, AllowedAttributes, ENABLE_DEFAULT_GROUPS, GROUPS,
     IGNORED_GROUPS, NormalizerBehavior, REQUIRE_ALL_PROPERTIES, names,
 };
-use symfony_serializer::normalizer::abstract_object_normalizer::{
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::{
     self as object_fns, AbstractObjectNormalizer, ObjectNormalizerBehavior,
 };
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::{
     DenormalizerInterface, GetSetMethodNormalizer, GetSetMethodNormalizerArgs, NormalizerInterface,
     ObjectNormalizer, ObjectNormalizerArgs, PropertyNormalizer, PropertyNormalizerArgs,
     SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::{
+use php2rs_rustfony_serializer::{
     ClassOrObject, Component, Context, Error, Link, Result, Serializer, SerializerInterface,
 };
+use rstest::rstest;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::declared::{self, assert_equals};
@@ -280,7 +280,7 @@ impl NormalizerBehavior for StaticConstructorNormalizer {
         reflection_class: &ClassInfo,
         _: &AllowedAttributes,
     ) -> Result<Option<MethodInfo>> {
-        if symfony_serializer::php::is_a(class, &fixture("StaticConstructorDummy")) {
+        if php2rs_rustfony_serializer::php::is_a(class, &fixture("StaticConstructorDummy")) {
             return Ok(reflection_class.get_method("create").cloned());
         }
         Ok(reflection_class.constructor().cloned())
@@ -570,7 +570,7 @@ fn json_serializer(normalizer: &Component) -> Arc<Serializer> {
 }
 
 fn json_decode(data: &[u8]) -> Value {
-    php_value::json::decode_assoc(data, 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(data, 512, false).unwrap()
 }
 
 fn denormalize(normalizer: &Component, data: Value, class: &str) -> Value {

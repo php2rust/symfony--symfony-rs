@@ -9,7 +9,7 @@
 
 use std::cell::RefCell;
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use sha2::Digest as _;
 
 use crate::abstract_uid::{base_convert, bin2hex, substr, to_crockford, zero_pad};

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/NullableTypeTest.php
 
-use php_value::Value;
-use symfony_type_info::ty::{CollectionType, NullableType};
-use symfony_type_info::{IsList, Type, TypeIdentifier};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_type_info::ty::{CollectionType, NullableType};
+use php2rs_rustfony_type_info::{IsList, Type, TypeIdentifier};
 
 use crate::common::{TestResult, list, s};
 

@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authorization::AuthorizationCheckerInterface;
@@ -133,7 +133,7 @@ impl fmt::Debug for IsGrantedContext {
     }
 }
 
-impl php_value::PhpObject for IsGrantedContext {
+impl php2rs_compatibility_tools::value::PhpObject for IsGrantedContext {
     fn class(&self) -> &str {
         IS_GRANTED_CONTEXT
     }

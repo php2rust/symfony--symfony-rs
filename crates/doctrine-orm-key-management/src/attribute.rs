@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/doctrine-orm-key-management Attribute/BlindIndexed.php Attribute/Encrypted.php
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use php2rust_doctrine_orm::mapping::attributes::{
     CustomAttribute, MappingAttribute, property_attributes,
 };

@@ -8,7 +8,7 @@
 
 use std::collections::BTreeMap;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::before_after_sorter::{
     BeforeAfterSorter, Constraint, Names, constraint_of, prefixed_error, resolve_container_aliases,
 };
@@ -262,7 +262,7 @@ impl RegisterEventListenersAndSubscribersPass {
                     priority: tag
                         .get(&Key::from("priority"))
                         .filter(|priority| !priority.is_null())
-                        .map(php_value::ops::to_int),
+                        .map(php2rs_compatibility_tools::value::ops::to_int),
                     constraint: constraint_of(&tag, Names::default()),
                 });
             }
@@ -344,7 +344,7 @@ impl RegisterEventListenersAndSubscribersPass {
                 let attributes = attributes.as_array().cloned().unwrap_or_default();
                 let priority = attributes
                     .get(&Key::from("priority"))
-                    .map_or(0, php_value::ops::to_int);
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 sorted_tags
                     .entry(priority)
                     .or_default()

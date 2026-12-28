@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
@@ -301,7 +301,7 @@ fn is_unmapped(argument: &Value) -> bool {
 /// Expression`.
 fn is_closure_or_expression(reference: &Value) -> bool {
     reference.as_object().is_some_and(|object| {
-        object.class() == php_value::object::Closure::CLASS
+        object.class() == php2rs_compatibility_tools::value::object::Closure::CLASS
             || object.instance_of("Symfony\\Component\\ExpressionLanguage\\Expression")
             || object.class() == "Symfony\\Component\\ExpressionLanguage\\Expression"
     })
@@ -313,7 +313,7 @@ fn subject_name(reference: &Value) -> Result<String, Throwable> {
 }
 
 /// `(string) $ref`.
-fn string_of(reference: &Value) -> Result<php_value::PhpString, Throwable> {
+fn string_of(reference: &Value) -> Result<php2rs_compatibility_tools::value::PhpString, Throwable> {
     reference.to_php_string().ok_or_else(|| {
         PhpException::new(
             PhpClass::Error,

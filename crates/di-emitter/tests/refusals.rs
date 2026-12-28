@@ -9,10 +9,12 @@
 //!
 //! Upstream: none
 
-use php_value::object::StringableObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_di_emitter::{
+    Config, DumperParameters, Error, Graph, Location, compile, compile_xml,
+};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
-use symfony_di_emitter::{Config, DumperParameters, Error, Graph, Location, compile, compile_xml};
 
 fn file(services: &str) -> String {
     format!(

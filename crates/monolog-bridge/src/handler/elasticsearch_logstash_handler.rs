@@ -11,9 +11,9 @@ use monolog::handler::{
     AbstractHandler, FormattableHandlerInterface, HandlerInterface, ProcessableHandlerInterface,
 };
 use monolog::{LevelSpec, LogRecord, SharedFormatter, SharedProcessor};
-use php_value::json::encode;
-use php_value::version::version_compare_op;
-use php_value::{Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::json::encode;
+use php2rs_compatibility_tools::value::version::version_compare_op;
+use php2rs_compatibility_tools::value::{Thrown, Value, php_array};
 use symfony_http_client::{HttpClient, HttpClientInterface, Response};
 
 /// `Symfony\Bridge\Monolog\Handler\ElasticsearchLogstashHandler`.

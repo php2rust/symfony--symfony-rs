@@ -11,14 +11,16 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_event_dispatcher::dependency_injection::{
+    AddEventAliasesPass, RegisterListenersPass,
+};
 use serde_json::{Map, Value as Json, json};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, Reference};
-use symfony_event_dispatcher::dependency_injection::{AddEventAliasesPass, RegisterListenersPass};
 
 const EVENT_SUBSCRIBER_INTERFACE: &str =
     "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/type-info Tests/TypeContext/TypeContextTest.php
 
-use symfony_type_info::type_context::TypeContext;
-use symfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_context::TypeContext;
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
 
 use crate::common::{
     ABSTRACT_DUMMY, DUMMY, DUMMY_EXTENDING_STD_CLASS, DUMMY_IN_DIFFERENT_NS, DUMMY_WITH_USES,

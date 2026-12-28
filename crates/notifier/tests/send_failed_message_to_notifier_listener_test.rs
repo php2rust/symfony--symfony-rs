@@ -2,15 +2,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
+use php2rs_rustfony_notifier::event_listener::SendFailedMessageToNotifierListener;
+use php2rs_rustfony_notifier::notification::IMPORTANCE_HIGH;
+use php2rs_rustfony_notifier::notifier::AdminRecipientsProviderInterface;
+use php2rs_rustfony_notifier::recipient::{Recipient, SharedRecipient};
+use php2rs_rustfony_notifier::{NotifierInterface, SharedNotification};
 use symfony_messenger::Envelope;
 use symfony_messenger::event::WorkerMessageFailedEvent;
 use symfony_messenger::exception::thrown;
-use symfony_notifier::event_listener::SendFailedMessageToNotifierListener;
-use symfony_notifier::notification::IMPORTANCE_HIGH;
-use symfony_notifier::notifier::AdminRecipientsProviderInterface;
-use symfony_notifier::recipient::{Recipient, SharedRecipient};
-use symfony_notifier::{NotifierInterface, SharedNotification};
 
 /// The anonymous notifiers of the tests: they keep what `send()` got; the
 /// second one has `getAdminRecipients()`.
@@ -35,7 +35,7 @@ impl NotifierInterface for Notifier {
         &self,
         notification: &SharedNotification,
         recipients: &[SharedRecipient],
-    ) -> symfony_notifier::Result<()> {
+    ) -> php2rs_rustfony_notifier::Result<()> {
         *self.notification.lock().expect("lock") = Some(notification.clone());
         *self.recipients.lock().expect("lock") = recipients.to_vec();
         *self.sent.lock().expect("lock") = true;

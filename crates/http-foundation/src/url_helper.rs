@@ -14,7 +14,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::exception::Result;
 use crate::request_stack::RequestStack;

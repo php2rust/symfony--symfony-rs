@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, engine};
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo, engine};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_object_mapper::php::{self, Body, UserClass};
 
 /// A constructor of `class` with the parameters, and the class with its

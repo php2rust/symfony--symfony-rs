@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
-use symfony_validator::constraints::comparisons::{LessThan, LessThanValidator, Negative};
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::abstract_comparison::ZeroComparisonOptions;
+use php2rs_rustfony_validator::constraints::comparisons::{LessThan, LessThanValidator, Negative};
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case as case;
 

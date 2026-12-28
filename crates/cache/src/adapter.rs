@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::CacheInterface;
 
@@ -199,7 +199,7 @@ impl std::fmt::Debug for AdapterObject {
     }
 }
 
-impl php_value::PhpObject for AdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for AdapterObject {
     fn class(&self) -> &str {
         &self.1
     }
@@ -216,7 +216,7 @@ impl php_value::PhpObject for AdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         call_pool_method(&*self.0, name, arguments)
     }
 }
@@ -227,7 +227,7 @@ pub(crate) fn call_pool_method(
     pool: &dyn AdapterInterface,
     name: &str,
     arguments: &[Value],
-) -> Option<Result<Value, php_value::Thrown>> {
+) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
     let thrown = |e: Throwable| crate::abstract_adapter::to_thrown(&e);
     let string = |i: usize| -> Vec<u8> {
         arguments

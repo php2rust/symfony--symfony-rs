@@ -11,14 +11,14 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::TestKernel;
 use rstest::rstest;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::InvalidBehavior;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::TestKernel;
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 
 use super::functional_app::{Case, data, with_test_case};
@@ -724,7 +724,7 @@ fn testGetDeprecation() {
         ])]);
         std::fs::write(
             &path,
-            php_value::serialize::serialize(&Value::Array(logs)).as_bytes(),
+            php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(logs)).as_bytes(),
         )
         .expect("write the log");
         let mut tester = application_tester(&kernel);
@@ -759,7 +759,8 @@ fn testGetDeprecationNone() {
         let path = deprecations_log(&kernel);
         std::fs::write(
             &path,
-            php_value::serialize::serialize(&Value::Array(PhpArray::new())).as_bytes(),
+            php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(PhpArray::new()))
+                .as_bytes(),
         )
         .expect("write the log");
 

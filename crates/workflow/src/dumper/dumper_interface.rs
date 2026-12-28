@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/workflow Dumper/DumperInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::definition::Definition;
 use crate::marking::Marking;

@@ -9,10 +9,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::PhpString;
-use php_value::path::realpath;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::path::realpath;
+use php2rs_rustfony_framework_bundle::command::yaml_lint_schema_resolver::YamlLintSchemaResolver;
 use rstest::{fixture, rstest};
-use symfony_framework_bundle::command::yaml_lint_schema_resolver::YamlLintSchemaResolver;
 use symfony_yaml::schema::{NONE, SchemaResolverInterface, embedded};
 
 /// `setUp()` / `tearDown()`.

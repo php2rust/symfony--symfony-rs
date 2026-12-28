@@ -1,11 +1,11 @@
 //! Upstream: symfony/tui Tests/Input/KeybindingsTest.php
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::input::{Bindings, Keybindings, key};
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::input::{Bindings, Keybindings, key};
 
 /// `new Keybindings(['action' => $keyIds])`.
-fn keybindings(key_ids: &[&str]) -> symfony_tui::Result<Keybindings> {
+fn keybindings(key_ids: &[&str]) -> php2rs_rustfony_tui::Result<Keybindings> {
     let key_ids = key_ids.iter().map(|id| (*id).to_owned()).collect();
     Keybindings::new(Bindings::from_iter([("action".to_owned(), key_ids)]), None)
 }

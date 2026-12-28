@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_console::application::SharedCommand;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
 use symfony_console::event::console_error_event::ConsoleErrorEvent;
@@ -331,7 +331,7 @@ impl ConsoleProfilerListener {
 /// A `TypeError` for an event of the wrong class.
 fn type_error(method: &str, class: &str) -> symfony_event_dispatcher::Throwable {
     Box::new(symfony_console::exception::ConsoleError::Thrown(
-        php_value::value::Thrown::new(
+        php2rs_compatibility_tools::value::value::Thrown::new(
             "TypeError",
             format!("{CLASS}::{method}(): Argument #1 ($event) must be of type {class}"),
             0,

@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use symfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::SharedMessage;
 use symfony_mime::header::HeaderBody;
 use symfony_mime::part::Body;
 use symfony_mime::{AnyMessage, Email};

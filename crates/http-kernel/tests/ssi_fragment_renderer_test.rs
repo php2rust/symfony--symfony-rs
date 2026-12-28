@@ -8,18 +8,20 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::controller_reference::ControllerReference;
+use php2rs_rustfony_http_kernel::exception::{Throwable, instance_of};
+use php2rs_rustfony_http_kernel::fragment::{
+    FragmentRendererInterface, FragmentUri, SsiFragmentRenderer,
+};
+use php2rs_rustfony_http_kernel::http_cache::Ssi;
 use regex::Regex;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::uri_signer::UriSigner;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::controller_reference::ControllerReference;
-use symfony_http_kernel::exception::{Throwable, instance_of};
-use symfony_http_kernel::fragment::{FragmentRendererInterface, FragmentUri, SsiFragmentRenderer};
-use symfony_http_kernel::http_cache::Ssi;
 
 /// `getInlineStrategy($called)`: a stub, or a mock whose `render()` is
 /// expected once.

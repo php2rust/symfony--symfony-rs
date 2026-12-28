@@ -11,8 +11,16 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::argument_resolver::console::entity_value_resolver::{
+    EntityValueResolver, InputObject,
+};
+use php2rs_rustfony_doctrine_bridge::argument_resolver::entity_value_resolver::ExpressionEvaluator;
+use php2rs_rustfony_doctrine_bridge::attribute::map_entity::{
+    MAP_ENTITY, MapEntity, MapEntityExpr,
+};
+use php2rs_rustfony_doctrine_bridge::form::values::ObjectRepositoryObject;
 use rstest::rstest;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
@@ -26,12 +34,6 @@ use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::{IS_ARRAY, InputArgument};
 use symfony_console::input::input_definition::{InputDefinition, Item};
 use symfony_console::input::input_option::{InputOption, VALUE_IS_ARRAY, VALUE_REQUIRED};
-use symfony_doctrine_bridge::argument_resolver::console::entity_value_resolver::{
-    EntityValueResolver, InputObject,
-};
-use symfony_doctrine_bridge::argument_resolver::entity_value_resolver::ExpressionEvaluator;
-use symfony_doctrine_bridge::attribute::map_entity::{MAP_ENTITY, MapEntity, MapEntityExpr};
-use symfony_doctrine_bridge::form::values::ObjectRepositoryObject;
 
 use crate::entity_resolver_mocks::{
     MockManager, MockRepository, create_registry, language, map_entity, same, std_class,

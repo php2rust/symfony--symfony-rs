@@ -4,22 +4,22 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
+use php2rs_rustfony_security_http::authenticator::oidc::{
+    OidcClient, OidcIdToken, OidcSignatureVerifier, OidcTokenRefresher,
+};
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
+use php2rs_rustfony_security_http::exception::OIDC_INVALID_GRANT_EXCEPTION;
+use php2rs_rustfony_security_http::oauth2::client_authentication::ClientSecretPost;
+use php2rs_rustfony_security_http::oidc::OidcDiscovery;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
-use symfony_security_http::authenticator::oidc::{
-    OidcClient, OidcIdToken, OidcSignatureVerifier, OidcTokenRefresher,
-};
-use symfony_security_http::authenticator::token::PostAuthenticationToken;
-use symfony_security_http::exception::OIDC_INVALID_GRANT_EXCEPTION;
-use symfony_security_http::oauth2::client_authentication::ClientSecretPost;
-use symfony_security_http::oidc::OidcDiscovery;
 
 use crate::oidc_support::{
     Recorder, client, ec_jwk, es256, fake_jws, json, json_response, jwks_response, merge,
@@ -219,7 +219,7 @@ fn testRefreshIfNeededRenewsWithinTheLeeway() {
 
 #[rstest]
 fn testRefreshIfNeededReadsTheTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(timestamp(NOW));
+    let _clock = php2rs_compatibility_tools::value::clock::mock(timestamp(NOW));
     let refresher =
         create_refresher(php_array!["access_token" => "access-456", "expires_in" => 300])
             .with_clock(None);

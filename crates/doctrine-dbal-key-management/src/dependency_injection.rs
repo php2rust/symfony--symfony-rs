@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::Connection;
 use php2rust_doctrine_dbal::types::Type;
 use symfony_clock::object::clock_of;

@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_doctrine_bridge::messenger::DoctrineDbalPingConnectionMiddleware;
 use rstest::rstest;
-use symfony_doctrine_bridge::messenger::DoctrineDbalPingConnectionMiddleware;
 use symfony_messenger::middleware::MiddlewareInterface;
 
 use super::messenger_mocks::{

@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/security-core Tests/User/OAuth2UserTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_security_core::user::OAuth2User;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_core::user::OAuth2User;
 
 #[test]
 fn testCannotCreateUserWithoutSubProperty() {

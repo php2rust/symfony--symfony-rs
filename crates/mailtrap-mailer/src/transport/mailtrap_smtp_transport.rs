@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::{Error, Result};

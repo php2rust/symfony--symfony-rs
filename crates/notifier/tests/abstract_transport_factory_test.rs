@@ -1,7 +1,7 @@
 //! Upstream: symfony/notifier Tests/Transport/AbstractTransportFactoryTest.php
 
+use php2rs_rustfony_notifier::transport::{AbstractTransportFactory, Dsn};
 use rstest::rstest;
-use symfony_notifier::transport::{AbstractTransportFactory, Dsn};
 
 #[rstest]
 #[case::option_not_set("dummy://host.test", None)]

@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 use crate::exception::Error;
@@ -96,7 +96,7 @@ impl FormTypeExtensionInterface for TextTypeHtmlSanitizerExtension {
                 let Some(data) = data.to_php_string() else {
                     return Ok(());
                 };
-                if php_value::string::trim(data.as_bytes()).is_empty() {
+                if php2rs_compatibility_tools::value::string::trim(data.as_bytes()).is_empty() {
                     return Ok(());
                 }
                 let clean = sanitizers

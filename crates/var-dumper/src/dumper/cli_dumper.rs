@@ -19,7 +19,6 @@ use std::env;
 use std::io::{self, IsTerminal};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::numeric::float_to_string;
 use php2rs_compatibility_tools::value::stream::stream_get_meta_data;
@@ -503,7 +502,7 @@ impl CliDumper {
             .get(&Key::from("ellipsis-type"))
             .filter(|v| !v.is_null());
         let mut value = if let (Some(ellipsis), Some(ellipsis_type)) = (ellipsis, ellipsis_type) {
-            let e = php_value::ops::to_int(ellipsis);
+            let e = php2rs_compatibility_tools::value::ops::to_int(ellipsis);
             let mut prefix = substr(value, 0, Some(-e));
             if crate::string(ellipsis_type).as_bytes() == b"path"
                 && let Some(pwd) = env::var_os("PWD")
@@ -518,7 +517,7 @@ impl CliDumper {
             let tail = attr
                 .get(&Key::from("ellipsis-tail"))
                 .filter(|v| v.is_truthy())
-                .map(php_value::ops::to_int);
+                .map(php2rs_compatibility_tools::value::ops::to_int);
             let rest = if let Some(tail) = tail {
                 prefix.extend(substr(value, -e, Some(tail)));
                 substr(value, -e + tail, None)
@@ -569,7 +568,7 @@ impl CliDumper {
             if let Some(file) = attr.get(&Key::from("file")).filter(|v| !v.is_null()) {
                 let line = attr
                     .get(&Key::from("line"))
-                    .map_or(0, php_value::ops::to_int);
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
                 if let Some(link) = self.get_source_link(crate::string(file).as_bytes(), line) {
                     if style == "note" {
                         value.extend_from_slice(b"\x1b]8;;");
@@ -762,7 +761,7 @@ impl DumperInterface for CliDumper {
                 } else {
                     "num"
                 };
-                let f = php_value::ops::to_float(value);
+                let f = php2rs_compatibility_tools::value::ops::to_float(value);
                 if f.is_nan() {
                     b"NAN".to_vec()
                 } else if f.is_infinite() {
@@ -1169,7 +1168,7 @@ fn term_has_colors(term: &str) -> bool {
 
 /// `(int) $string`.
 fn php_int(s: &str) -> i64 {
-    php_value::ops::to_int(&Value::string(s))
+    php2rs_compatibility_tools::value::ops::to_int(&Value::string(s))
 }
 
 /// `preg_replace_callback($controlCharsRx, ...)`: each run of control

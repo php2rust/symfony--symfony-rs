@@ -2,15 +2,15 @@
 
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::ansi::ansi_utils::{self, SEGMENT_RESET, TAB_WIDTH};
-use symfony_tui::event::EventDispatcher;
-use symfony_tui::render::{ArrayLineBuffer, ScreenWriter, State};
-use symfony_tui::style::CursorShape;
-use symfony_tui::terminal::{
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::ansi::ansi_utils::{self, SEGMENT_RESET, TAB_WIDTH};
+use php2rs_rustfony_tui::event::EventDispatcher;
+use php2rs_rustfony_tui::render::{ArrayLineBuffer, ScreenWriter, State};
+use php2rs_rustfony_tui::style::CursorShape;
+use php2rs_rustfony_tui::terminal::{
     Callback, InputCallback, ScreenBuffer, TerminalInterface, VirtualTerminal,
 };
+use rstest::rstest;
 
 use super::counting_line_buffer::{CountingLineBuffer, after_transcript};
 use crate::support::{assert_contains, assert_not_contains, count};
@@ -119,7 +119,7 @@ fn write<L: AsRef<[u8]>>(writer: &mut ScreenWriter<impl TerminalInterface>, line
 fn write_lines<L: AsRef<[u8]>>(
     writer: &mut ScreenWriter<impl TerminalInterface>,
     lines: &[L],
-) -> symfony_tui::Result<()> {
+) -> php2rs_rustfony_tui::Result<()> {
     let lines = lines.iter().map(|line| line.as_ref().to_vec()).collect();
     writer.write_frame(&ArrayLineBuffer::shared(lines))
 }

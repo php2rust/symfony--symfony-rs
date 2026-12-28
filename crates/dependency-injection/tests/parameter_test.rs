@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/ParameterTest.php
 
-use symfony_dependency_injection::Parameter;
+use php2rs_rustfony_dependency_injection::Parameter;
 
 #[test]
 fn testConstructor() {

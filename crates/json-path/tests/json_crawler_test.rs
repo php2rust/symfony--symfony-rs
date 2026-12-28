@@ -3,15 +3,15 @@
 //!
 //! Upstream: symfony/json-path Tests/JsonCrawlerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_json_path::{Error, JsonCrawler, JsonCrawlerInterface, JsonPath};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_path::{Error, JsonCrawler, JsonCrawlerInterface, JsonPath};
 use symfony_json_streamer::stream::Stream;
 
 use crate::support::{Context, functions, json_list, replay, upper};
 
 /// A PHP value written as JSON, objects as arrays.
 fn php(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 fn list(nodes: Vec<Value>) -> Value {

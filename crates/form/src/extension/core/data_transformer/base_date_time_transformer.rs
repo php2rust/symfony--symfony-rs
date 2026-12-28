@@ -3,15 +3,17 @@
 //!
 //! Dates are php-date's objects: `DateTimeImmutable`, and the mutable
 //! `DateTime` that the transformers return
-//! ([`php_date::object::DateTime`]).
+//! ([`php2rs_compatibility_tools::date::object::DateTime`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/BaseDateTimeTransformer.php
 
-use php_date::object::{DateTime, date_of, thrown};
-use php_date::{DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get};
-use php_value::Value;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of, thrown};
+use php2rs_compatibility_tools::date::{
+    DateError, DateTimeImmutable, DateTimeZone, date_default_timezone_get,
+};
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Class, Error};
 
@@ -153,8 +155,12 @@ pub(crate) fn local_date_time(
     zone: Option<&DateTimeZone>,
 ) -> Result<DateTimeImmutable, Error> {
     let shown = String::from_utf8_lossy(text);
-    let pcre_error = |message: String| Error::php(php_value::Thrown::new("Error", message, 0));
-    let matches = php_pcre::Pcre::new(pattern)
+    let pcre_error = |message: String| {
+        Error::php(php2rs_compatibility_tools::value::Thrown::new(
+            "Error", message, 0,
+        ))
+    };
+    let matches = php2rs_compatibility_tools::regex::Pcre::new(pattern)
         .map_err(|e| pcre_error(e.to_string()))?
         .captures_from(text, 0)
         .map_err(|e| pcre_error(e.0))?;

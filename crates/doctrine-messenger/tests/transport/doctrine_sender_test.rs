@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_doctrine_messenger::transport::dbal::DBAL_EXCEPTION;
-use symfony_doctrine_messenger::transport::{ConnectionInterface, DoctrineSender};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::dbal::DBAL_EXCEPTION;
+use php2rs_rustfony_doctrine_messenger::transport::{ConnectionInterface, DoctrineSender};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{DelayStamp, TransportMessageIdStamp};
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};

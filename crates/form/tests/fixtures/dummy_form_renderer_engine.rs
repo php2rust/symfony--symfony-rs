@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/form Tests/Fixtures/DummyFormRendererEngine.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::abstract_renderer_engine::{AbstractRendererEngine, ResourceLoader};
-use symfony_form::exception::Error;
-use symfony_form::form_renderer_engine_interface::FormRendererEngineInterface;
-use symfony_form::form_view::FormViewRef;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::abstract_renderer_engine::{AbstractRendererEngine, ResourceLoader};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_renderer_engine_interface::FormRendererEngineInterface;
+use php2rs_rustfony_form::form_view::FormViewRef;
 
 /// `DummyFormRendererEngine`: renders every block as `''`.
 #[derive(Debug)]

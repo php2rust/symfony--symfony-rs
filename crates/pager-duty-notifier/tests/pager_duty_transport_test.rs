@@ -1,13 +1,13 @@
 //! Upstream: symfony/pager-duty-notifier Tests/PagerDutyTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_pager_duty_notifier::{PagerDutyOptions, PagerDutyTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, options, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
-use symfony_pager_duty_notifier::{PagerDutyOptions, PagerDutyTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> PagerDutyTransport {
     let transport =

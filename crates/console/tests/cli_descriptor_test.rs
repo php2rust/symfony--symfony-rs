@@ -3,7 +3,6 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Command/Descriptor/CliDescriptorTest.php
 
-use php2rs_compatibility_tools::date as php_date;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::env::putenv;
@@ -20,7 +19,7 @@ type R = Result<(), ConsoleError>;
 
 /// `setUpBeforeClass()`: UTC and no `TERMINAL_EMULATOR`.
 fn set_up() {
-    php_date::date_default_timezone_set("UTC");
+    php2rs_compatibility_tools::date::date_default_timezone_set("UTC");
     putenv("TERMINAL_EMULATOR", None);
 }
 

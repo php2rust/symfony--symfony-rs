@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AsAlias.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AS_ALIAS, arg, coerced_string_arg, object};
 use crate::class_metadata::AttributeMetadata;

@@ -5,18 +5,20 @@
 //!
 //! Upstream: none
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::base64;
-use symfony_mime::email::PRIORITY_HIGH;
-use symfony_mime::header::Headers;
-use symfony_mime::part::multipart::FormValue;
-use symfony_mime::part::{DataPart, File, MessagePart, MultipartPart, Part, SMimePart, TextPart};
-use symfony_mime::raw_message::RawMessage;
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_mime::email::PRIORITY_HIGH;
+use php2rs_rustfony_mime::header::Headers;
+use php2rs_rustfony_mime::part::multipart::FormValue;
+use php2rs_rustfony_mime::part::{
+    DataPart, File, MessagePart, MultipartPart, Part, SMimePart, TextPart,
+};
+use php2rs_rustfony_mime::raw_message::RawMessage;
+use php2rs_rustfony_mime::serialization::{
     serialize_message, serialize_part, unserialize_message, unserialize_part,
 };
-use symfony_mime::stream::Stream;
-use symfony_mime::{Address, AnyMessage, Email, Message};
+use php2rs_rustfony_mime::stream::Stream;
+use php2rs_rustfony_mime::{Address, AnyMessage, Email, Message};
 
 #[expect(clippy::large_enum_variant, reason = "a test value, built once")]
 enum Case {
@@ -170,7 +172,7 @@ fn case(name: &str) -> Case {
                     "From",
                     [
                         Address::new("fabien@symfony.com", "Fabien").unwrap().into(),
-                        symfony_mime::address::AddressArg::from("helene@symfony.com"),
+                        php2rs_rustfony_mime::address::AddressArg::from("helene@symfony.com"),
                     ],
                 )
                 .unwrap()

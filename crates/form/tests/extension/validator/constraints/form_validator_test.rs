@@ -4,21 +4,21 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::button_builder::ButtonBuilder;
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::validator::constraints::{Form, FormValidator};
+use php2rs_rustfony_form::extension::validator::validator_extension::validator_extension;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_config_interface::FormConfigBuilderInterface;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::{Child, FormRef, form_object};
+use php2rs_rustfony_form::{Callable, FormBuilder};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::button_builder::ButtonBuilder;
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::validator::constraints::{Form, FormValidator};
-use symfony_form::extension::validator::validator_extension::validator_extension;
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
-use symfony_form::form_config_interface::FormConfigBuilderInterface;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::{Child, FormRef, form_object};
-use symfony_form::{Callable, FormBuilder};
 use symfony_translation_contracts::TranslatorTrait;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraints::Common;
@@ -110,7 +110,7 @@ impl Test {
 
 /// `new \stdClass()`.
 fn std_class() -> Value {
-    php_value::object::StdClass::object(PhpArray::new())
+    php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())
 }
 
 /// The groups `$groups` (an array).

@@ -14,8 +14,10 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, Type as ReflectionType, engine};
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, Type as ReflectionType, engine,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_property_access::{
     PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
@@ -137,7 +139,7 @@ fn property_info_context(context: &Context, keys: &[&str]) -> symfony_property_i
         enable_getter_setter_extraction: get("enable_getter_setter_extraction")
             .map(Value::is_truthy),
         enable_magic_methods_extraction: get("enable_magic_methods_extraction")
-            .map(php_value::ops::to_int),
+            .map(php2rs_compatibility_tools::value::ops::to_int),
         enable_constructor_extraction: get("enable_constructor_extraction").map(Value::is_truthy),
         enable_adder_remover_extraction: get("enable_adder_remover_extraction")
             .map(Value::is_truthy),
@@ -149,7 +151,10 @@ fn property_info_context(context: &Context, keys: &[&str]) -> symfony_property_i
 fn intersect_keys(context: &Context, keys: &[&str]) -> PhpArray {
     let mut result = PhpArray::new();
     for (key, value) in context.iter() {
-        if keys.iter().any(|k| php_value::Key::from(*k) == *key) {
+        if keys
+            .iter()
+            .any(|k| php2rs_compatibility_tools::value::Key::from(*k) == *key)
+        {
             result.insert(key.clone(), value.clone());
         }
     }
@@ -712,7 +717,7 @@ impl ObjectNormalizerBehavior for ObjectNormalizer {
         // methods
         let class = self.resolve_class(object)?;
         let Some(refl_class) = Self::class_of(object, &class) else {
-            return Err(Error::php(php_value::Thrown::new(
+            return Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "ReflectionException",
                 format!("Class \"{class}\" does not exist"),
                 -1,

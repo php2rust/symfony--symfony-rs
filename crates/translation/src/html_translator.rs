@@ -14,8 +14,10 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::html::{Doctype, InvalidUtf8, Quotes, html_entity_decode, htmlspecialchars_with};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::html::{
+    Doctype, InvalidUtf8, Quotes, html_entity_decode, htmlspecialchars_with,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 

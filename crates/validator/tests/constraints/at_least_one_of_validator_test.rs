@@ -4,43 +4,45 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use symfony_translation_contracts::TranslatorInterface;
-use symfony_translation_contracts::translator_trait::TranslatorTrait;
-use symfony_validator::constraint_violation::ConstraintViolation;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::abstract_comparison::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_validator::constraint_violation::ConstraintViolation;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::abstract_comparison::{
     ComparisonOptions, ZeroComparisonOptions,
 };
-use symfony_validator::constraints::at_least_one_of::{
+use php2rs_rustfony_validator::constraints::at_least_one_of::{
     AtLeastOneOf, AtLeastOneOfOptions, AtLeastOneOfValidator,
 };
-use symfony_validator::constraints::choice::{Choice, ChoiceOptions};
-use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-use symfony_validator::constraints::comparisons::{
+use php2rs_rustfony_validator::constraints::choice::{Choice, ChoiceOptions};
+use php2rs_rustfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use php2rs_rustfony_validator::constraints::comparisons::{
     EqualTo, GreaterThan, GreaterThanOrEqual, IdenticalTo, LessThan, Negative,
 };
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::count::{Count, CountOptions};
-use symfony_validator::constraints::country::{Country, CountryOptions};
-use symfony_validator::constraints::divisible_by::DivisibleBy;
-use symfony_validator::constraints::expression::{Expression, ExpressionOptions, ExpressionSource};
-use symfony_validator::constraints::is_null::IsNull;
-use symfony_validator::constraints::language::{Language, LanguageOptions};
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::constraints::type_constraint::Type;
-use symfony_validator::constraints::unique::{Unique, UniqueOptions};
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::groups::{Group, Groups};
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::mapping::factory::MetadataFactoryInterface;
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validator::recursive_validator::RecursiveValidator;
-use symfony_validator::validator::{Constraints, ValidatorInterface};
-use symfony_validator::{ConstraintRef, Error, validation};
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::count::{Count, CountOptions};
+use php2rs_rustfony_validator::constraints::country::{Country, CountryOptions};
+use php2rs_rustfony_validator::constraints::divisible_by::DivisibleBy;
+use php2rs_rustfony_validator::constraints::expression::{
+    Expression, ExpressionOptions, ExpressionSource,
+};
+use php2rs_rustfony_validator::constraints::is_null::IsNull;
+use php2rs_rustfony_validator::constraints::language::{Language, LanguageOptions};
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::constraints::type_constraint::Type;
+use php2rs_rustfony_validator::constraints::unique::{Unique, UniqueOptions};
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::groups::{Group, Groups};
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::MetadataFactoryInterface;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validator::recursive_validator::RecursiveValidator;
+use php2rs_rustfony_validator::validator::{Constraints, ValidatorInterface};
+use php2rs_rustfony_validator::{ConstraintRef, Error, validation};
+use symfony_translation_contracts::TranslatorInterface;
+use symfony_translation_contracts::translator_trait::TranslatorTrait;
 
 use crate::class_def::{ClassDef, declare_fixtures};
 use crate::validator::recursive_validator_test::FakeMetadataFactory;
@@ -76,7 +78,9 @@ fn ok<T>(result: Result<T, Error>) -> T {
     }
 }
 
-fn shared<T: symfony_validator::constraint::Constraint + 'static>(constraint: T) -> ConstraintRef {
+fn shared<T: php2rs_rustfony_validator::constraint::Constraint + 'static>(
+    constraint: T,
+) -> ConstraintRef {
     Arc::new(constraint)
 }
 

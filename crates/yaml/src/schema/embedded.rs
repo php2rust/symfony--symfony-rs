@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::sync::{PoisonError, RwLock};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 static SCHEMAS: RwLock<BTreeMap<Vec<u8>, &'static str>> = RwLock::new(BTreeMap::new());
 

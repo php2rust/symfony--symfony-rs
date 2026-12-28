@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/telegram-notifier Reply/Markup/Button/KeyboardButton.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::AbstractKeyboardButton;
 use super::inline_keyboard_button::set_nested;

@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
-use php_value::json::{self, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::json::{self, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR};
 use symfony_filesystem::{Filesystem, Path};
 
 use crate::exception::{Class, Error, Result};
@@ -104,7 +104,7 @@ impl CompiledAssetMapperConfigReader {
         };
         // modification times are in seconds: a file written during the current second could be written again without changing its key
         let stat = match symfony_finder::fs::stat(path) {
-            Some(stat) if stat.mtime < php_value::clock::time() => stat,
+            Some(stat) if stat.mtime < php2rs_compatibility_tools::value::clock::time() => stat,
             _ => return Self::decode(path),
         };
         let key = [

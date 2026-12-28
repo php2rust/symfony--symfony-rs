@@ -4,15 +4,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_webhook::server::{
+    JsonBodyConfigurator, NativeJsonPayloadSerializer, PayloadSerializerInterface,
+    RequestConfiguratorInterface, SignatureFormat,
+};
 use rstest::{fixture, rstest};
 use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;
 use symfony_serializer::{Context, SerializerInterface};
-use symfony_webhook::server::{
-    JsonBodyConfigurator, NativeJsonPayloadSerializer, PayloadSerializerInterface,
-    RequestConfiguratorInterface, SignatureFormat,
-};
 
 #[fixture]
 fn payload() -> PhpArray {
@@ -39,7 +39,7 @@ struct MockPayloadSerializer {
 }
 
 impl PayloadSerializerInterface for MockPayloadSerializer {
-    fn serialize(&self, payload: &PhpArray) -> symfony_webhook::Result<PhpString> {
+    fn serialize(&self, payload: &PhpArray) -> php2rs_rustfony_webhook::Result<PhpString> {
         self.payloads
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

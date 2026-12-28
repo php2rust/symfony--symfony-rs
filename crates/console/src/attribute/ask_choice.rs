@@ -13,7 +13,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::attribute::ask::InteractiveMember;
@@ -199,15 +198,19 @@ impl AskChoice {
 fn enum_from(class: &str, value: &Value) -> Result<Value> {
     match crate::php::backed_enum_from(class, value) {
         Some(Ok(case)) => Ok(case),
-        Some(Err(e)) => Err(ConsoleError::Thrown(php_value::Thrown::new(
-            e.class(),
-            e.message().to_string_lossy().into_owned(),
-            0,
-        ))),
-        None => Err(ConsoleError::Thrown(php_value::Thrown::new(
-            "Error",
-            format!("Class \"{class}\" not found"),
-            0,
-        ))),
+        Some(Err(e)) => Err(ConsoleError::Thrown(
+            php2rs_compatibility_tools::value::Thrown::new(
+                e.class(),
+                e.message().to_string_lossy().into_owned(),
+                0,
+            ),
+        )),
+        None => Err(ConsoleError::Thrown(
+            php2rs_compatibility_tools::value::Thrown::new(
+                "Error",
+                format!("Class \"{class}\" not found"),
+                0,
+            ),
+        )),
     }
 }

@@ -3,12 +3,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use symfony_tui::Tui;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::TabChangeEvent;
-use symfony_tui::render::RenderContext;
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::event::TabChangeEvent;
+use php2rs_rustfony_tui::render::RenderContext;
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::{
     InputWidget, Lines, TabItem, TabPosition, TabsWidget, TextWidget, Widget, WidgetRef,
     same_widget,
 };

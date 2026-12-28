@@ -10,8 +10,8 @@
 
 use std::sync::LazyLock;
 
-use php_value::object::StringableObject;
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use serde_json::{Value as Json, json};
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_twig_bridge::extension::TranslationExtension;

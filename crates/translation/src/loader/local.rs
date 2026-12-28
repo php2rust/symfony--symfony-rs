@@ -23,7 +23,7 @@ pub(crate) enum Location {
 /// A local path; `None` for bytes that name no file on this system (not
 /// UTF-8 outside Unix).
 fn bytes_to_path(bytes: &[u8]) -> Option<PathBuf> {
-    php_value::path::to_path(bytes)
+    php2rs_compatibility_tools::value::path::to_path(bytes)
 }
 
 /// The scheme of `scheme://…` (letters, digits, `+`, `-`, `.`), lowercased.

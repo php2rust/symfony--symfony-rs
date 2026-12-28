@@ -29,10 +29,12 @@ use pheanstalk::contract::{
 use pheanstalk::exception::Error as PheanstalkError;
 use pheanstalk::pheanstalk::Pheanstalk;
 use pheanstalk::{JobId, JobIdInterface as _, TubeName};
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars,
+};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, ThrowableInterface,

@@ -5,12 +5,12 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::url::bin2hex;
-use php_value::{PhpArray, Value, clock};
-use rstest::rstest;
-use symfony_hashicorp_vault_key_management::{
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_hashicorp_vault_key_management::{
     KubernetesAuthTokenProvider, TokenProviderInterface as _,
 };
+use rstest::rstest;
 use symfony_http_client::{Exception, MockBody, MockHttpClient, MockResponse};
 use symfony_key_management::crypto::random_bytes;
 use symfony_key_management::exception::RUNTIME;
@@ -37,7 +37,7 @@ impl JwtFile {
     }
 
     pub fn path(&self) -> Vec<u8> {
-        php_value::path::from_path(&self.0)
+        php2rs_compatibility_tools::value::path::from_path(&self.0)
     }
 }
 

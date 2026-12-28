@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::Thrown;
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
 #[cfg(feature = "property-info")]

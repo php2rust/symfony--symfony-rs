@@ -15,17 +15,19 @@
 
 use std::sync::Arc;
 
-use php_value::object::{ArrayObject, StdClass};
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, clock, vectors};
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::{
+    PhpArray, PhpObject, PhpString, Thrown, Value, clock, vectors,
+};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::generator::{Generator, Yield};
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::json_response::JsonResponseError;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::streamed_json_response;
+use php2rs_rustfony_http_foundation::streamed_response::{Stream, Throwable, echo};
 use serde_json::{Value as Json, json};
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::generator::{Generator, Yield};
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::json_response::JsonResponseError;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::streamed_json_response;
-use symfony_http_foundation::streamed_response::{Stream, Throwable, echo};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

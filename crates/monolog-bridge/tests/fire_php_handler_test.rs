@@ -18,7 +18,8 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use monolog::{Level, Logger, SharedHandler};
-use php_value::{Key, PhpArray, PhpString, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, php_array};
+use php2rs_rustfony_monolog_bridge::handler::FirePHPHandler;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, EventDispatcher, EventDispatcherInterface, Listener,
@@ -29,7 +30,6 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
-use symfony_monolog_bridge::handler::FirePHPHandler;
 
 use crate::stub_kernel::StubKernel;
 

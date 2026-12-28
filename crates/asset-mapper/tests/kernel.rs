@@ -27,28 +27,28 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php_value::Handle;
-use symfony_asset::context::RequestStackContext;
-use symfony_asset::version_strategy::EmptyVersionStrategy;
-use symfony_asset::{PackageInterface, Packages, PathPackage};
-use symfony_asset_mapper::asset_mapper_dev_server_subscriber::AssetMapperDevServerSubscriber;
-use symfony_asset_mapper::command::{
+use php2rs_compatibility_tools::value::Handle;
+use php2rs_rustfony_asset_mapper::asset_mapper_dev_server_subscriber::AssetMapperDevServerSubscriber;
+use php2rs_rustfony_asset_mapper::command::{
     AssetMapperCompileCommand, DebugAssetMapperCommand, ImportMapRequireCommand,
 };
-use symfony_asset_mapper::compiler::{
+use php2rs_rustfony_asset_mapper::compiler::{
     CssAssetUrlCompiler, JavaScriptImportPathCompiler, MissingImportMode, SourceMappingUrlsCompiler,
 };
-use symfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactory};
-use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::factory::{CachedMappedAssetFactory, MappedAssetFactory};
+use php2rs_rustfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
+use php2rs_rustfony_asset_mapper::import_map::{
     ENTRIES_ALL, ImportMapConfigReader, ImportMapGenerator, ImportMapPackageManager,
     ImportMapVersionChecker, RemotePackageDownloader, RemotePackageStorage, VersionChecker,
 };
-use symfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsPathResolver};
-use symfony_asset_mapper::{
+use php2rs_rustfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsPathResolver};
+use php2rs_rustfony_asset_mapper::{
     AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
     CompiledAssetMapperConfigReader, MapperAwareAssetPackage,
 };
+use symfony_asset::context::RequestStackContext;
+use symfony_asset::version_strategy::EmptyVersionStrategy;
+use symfony_asset::{PackageInterface, Packages, PathPackage};
 use symfony_cache::ArrayAdapter;
 use symfony_console::application::Application;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
@@ -315,7 +315,7 @@ impl ArgumentResolverInterface for NoArguments {
         _: &RequestHandle,
         _: &Controller,
         _: &[Parameter],
-    ) -> Result<Vec<php_value::Value>, Throwable> {
+    ) -> Result<Vec<php2rs_compatibility_tools::value::Value>, Throwable> {
         Ok(Vec::new())
     }
 }

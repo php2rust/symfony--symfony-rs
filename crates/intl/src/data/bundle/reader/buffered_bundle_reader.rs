@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/intl Data/Bundle/Reader/BufferedBundleReader.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::BundleReader;
 use crate::Error;

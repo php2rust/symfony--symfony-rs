@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http OAuth2/ClientAuthentication/NoClientAuthentication.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_security_core::Error;
 
 use super::ClientAuthenticationInterface;

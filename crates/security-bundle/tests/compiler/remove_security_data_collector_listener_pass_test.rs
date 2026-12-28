@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/RemoveSecurityDataCollectorListenerPassTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::RemoveSecurityDataCollectorListenerPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Definition};
-use symfony_security_bundle::dependency_injection::compiler::RemoveSecurityDataCollectorListenerPass;
 
 /// A container with the listener of the data collector.
 fn container() -> ContainerBuilder {

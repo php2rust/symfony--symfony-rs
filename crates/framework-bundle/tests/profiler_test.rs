@@ -10,10 +10,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ProfilerTest.php
 
-use php_value::constants::Registry;
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_browser_kit::abstract_browser::RequestOptions;
-use symfony_framework_bundle::kernel_browser::KernelBrowserMethods;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult};

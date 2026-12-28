@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/routing Tests/Loader/Configurator/Traits/PrefixTraitTest.php
 
-use php_value::{Value, php_array};
-use symfony_routing::loader::configurator::traits::add_prefix;
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::RouteCollection;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_routing::loader::configurator::traits::add_prefix;
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 
 #[test]
 fn testAddLocalizedPrefixUpdatesAliases() {

@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::access_decision::AccessDecision;
 use super::authorization_checker::{

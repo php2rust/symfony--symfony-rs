@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/routing Tests/Loader/AttributeClassLoaderTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_routing::alias::Alias;
+use php2rs_rustfony_routing::exception::Class;
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::loader::LoaderInterface;
-use symfony_routing::alias::Alias;
-use symfony_routing::exception::Class;
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::RouteCollection;
 
 use crate::attribute_fixtures::{FIXTURES, traceable};
 use crate::common::list;
@@ -200,13 +200,13 @@ fn testLocalizedPathRoutes() {
         Some(b"nl".as_slice()),
         route(&routes, "action.nl")
             .requirement(b"_locale")
-            .map(php_value::PhpString::as_bytes)
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
     );
     assert_eq!(
         Some(b"en".as_slice()),
         route(&routes, "action.en")
             .requirement(b"_locale")
-            .map(php_value::PhpString::as_bytes)
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
     );
 }
 

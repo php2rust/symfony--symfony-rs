@@ -7,9 +7,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_mime::Email;
 use php2rs_rustfony_process::{Error, ExecutableFinder, Input, Process};
-use symfony_mime::Email;
 
 use crate::common::fixtures;
 
@@ -58,8 +58,8 @@ pub fn key(name: &str) -> String {
 }
 
 /// An address of the tests: the key's, with its name.
-pub fn pulli() -> symfony_mime::Address {
-    symfony_mime::Address::new(KEY_EMAIL_ADDRESS, "PuLLi").unwrap()
+pub fn pulli() -> php2rs_rustfony_mime::Address {
+    php2rs_rustfony_mime::Address::new(KEY_EMAIL_ADDRESS, "PuLLi").unwrap()
 }
 
 /// `(new Email())->from(PuLLi)->text($text)->subject('PGP Mail')`.

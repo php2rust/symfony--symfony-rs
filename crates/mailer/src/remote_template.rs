@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mailer RemoteTemplate.php
 
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
 /// The reference and variables of a template hosted by a mail provider
 /// (`final class RemoteTemplate`).
@@ -70,9 +70,9 @@ impl RemoteTemplate {
             Some(other) => return Err(type_error("variables", "array", other)),
             None => PhpArray::new(),
         };
-        Ok(php_value::value::new_object(Self::new(
-            reference, variables,
-        )))
+        Ok(php2rs_compatibility_tools::value::value::new_object(
+            Self::new(reference, variables),
+        ))
     }
 }
 

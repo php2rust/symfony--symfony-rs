@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::serialize::serialize;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::serialize::serialize;
 use psr_container::ContainerInterface;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
@@ -306,7 +306,7 @@ impl Security {
         authenticator_name: Option<&str>,
         firewall_name: Option<&str>,
         badges: Vec<BadgeRef>,
-        attributes: php_value::PhpArray,
+        attributes: php2rs_compatibility_tools::value::PhpArray,
     ) -> Result<Option<ResponseHandle>, Throwable> {
         let request = RequestStackObject::stack(&self.service("request_stack")?)
             .and_then(|stack| stack.get_current_request())
@@ -500,12 +500,12 @@ impl Security {
             })?;
         let config_string = |key: &str| {
             logout_config
-                .get(&php_value::Key::from(key))
+                .get(&php2rs_compatibility_tools::value::Key::from(key))
                 .and_then(Value::to_php_string)
                 .map_or_default(|value| value.to_string_lossy().into_owned())
         };
         let csrf_parameter = config_string("csrf_parameter");
-        let parameters = php_value::PhpArray::new();
+        let parameters = php2rs_compatibility_tools::value::PhpArray::new();
         let csrf_token = request.with_mut(|r| {
             parameter_bag_utils::get_request_parameter_value(r, &csrf_parameter, &parameters)
         })?;

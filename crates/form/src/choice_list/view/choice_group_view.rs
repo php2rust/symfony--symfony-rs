@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form ChoiceList/View/ChoiceGroupView.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `ChoiceGroupView`: a group of choice views (and groups).
 #[derive(Debug, Clone)]
@@ -54,7 +54,7 @@ impl PhpObject for ChoiceGroupView {
 
     fn property(&self, name: &[u8]) -> Option<Value> {
         self.properties()
-            .get(&php_value::Key::from_bytes(name))
+            .get(&php2rs_compatibility_tools::value::Key::from_bytes(name))
             .cloned()
     }
 

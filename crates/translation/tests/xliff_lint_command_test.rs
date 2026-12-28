@@ -16,7 +16,8 @@
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::command::xliff_lint_command::{CLASS, XliffLintCommand};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_console::ConsoleError;
@@ -27,7 +28,6 @@ use symfony_console::env::{getenv, putenv};
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::command::xliff_lint_command::{CLASS, XliffLintCommand};
 
 type R = Result<(), ConsoleError>;
 

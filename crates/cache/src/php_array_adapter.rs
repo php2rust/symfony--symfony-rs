@@ -26,7 +26,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{CacheInterface, Callback};
 use symfony_filesystem::php as fs;
@@ -263,7 +263,7 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
                 )));
             }
         } else {
-            let directory = php_value::path::dirname(&self.file);
+            let directory = php2rs_compatibility_tools::value::path::dirname(&self.file);
             if !finder::is_dir(&directory)
                 && !fs::mkdir_recursive(&directory, 0o777).value
                 && !finder::is_dir(&directory)
@@ -331,8 +331,12 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
         dump.extend_from_slice(&dumped_values);
         dump.extend_from_slice(b"\n]];\n");
 
-        let directory = php_value::path::dirname(&self.file);
-        if let Some(tmp_file) = fs::tempnam(&directory, php_value::path::basename(&self.file)).value
+        let directory = php2rs_compatibility_tools::value::path::dirname(&self.file);
+        if let Some(tmp_file) = fs::tempnam(
+            &directory,
+            php2rs_compatibility_tools::value::path::basename(&self.file),
+        )
+        .value
         {
             // the warnings are silenced with @ or ignored upstream
             let _ = fs::file_put_contents(&tmp_file, &dump);
@@ -375,7 +379,9 @@ fn dump_value(key_text: &[u8], value: &Value) -> Result<(Vec<u8>, bool), Throwab
         }
         Value::Resource(_) => return Err(non_serializable()),
         Value::Int(i) => i.to_string().into_bytes(),
-        Value::Float(f) => php_value::numeric::var_export_float(*f).into_bytes(),
+        Value::Float(f) => {
+            php2rs_compatibility_tools::value::numeric::var_export_float(*f).into_bytes()
+        }
         Value::Bool(b) => {
             if *b {
                 b"true".to_vec()
@@ -688,7 +694,7 @@ pub const PHP_ARRAY_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug, Clone)]
 pub struct PhpArrayAdapterObject(pub Arc<PhpArrayAdapter<crate::adapter::SharedAdapter>>);
 
-impl php_value::PhpObject for PhpArrayAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for PhpArrayAdapterObject {
     fn class(&self) -> &str {
         PhpArrayAdapter::<crate::adapter::SharedAdapter>::CLASS
     }
@@ -714,7 +720,7 @@ impl php_value::PhpObject for PhpArrayAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let string = |i: usize| -> Vec<u8> {
             arguments
                 .get(i)
@@ -726,7 +732,7 @@ impl php_value::PhpObject for PhpArrayAdapterObject {
                 || ("Exception".to_owned(), e.to_string()),
                 |e| (e.class().to_owned(), e.message.clone()),
             );
-            php_value::value::Thrown::new(class, message, 0)
+            php2rs_compatibility_tools::value::value::Thrown::new(class, message, 0)
         };
         Some(match name.to_ascii_lowercase().as_str() {
             "clear" => Ok(Value::Bool(self.0.clear_prefix(&string(0)))),

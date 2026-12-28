@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/chatwork-notifier ChatworkOptions.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 symfony_notifier::array_options! {
     /// `class ChatworkOptions implements MessageOptionsInterface`.

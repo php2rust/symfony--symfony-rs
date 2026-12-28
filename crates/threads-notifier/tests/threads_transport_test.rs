@@ -3,8 +3,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_threads_notifier::{ThreadsOptions, ThreadsTransport};
 use rstest::rstest;
 use symfony_notifier::Error;
 use symfony_notifier::message::SharedMessage;
@@ -15,7 +16,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, chat_with, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_threads_notifier::{ThreadsOptions, ThreadsTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> ThreadsTransport {
     ThreadsTransport::new(

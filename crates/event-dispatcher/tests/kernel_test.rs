@@ -8,15 +8,17 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use php2rs_rustfony_event_dispatcher::{
+    Callable, Event, EventDispatcherInterface, EventObject, Throwable,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, KernelSubclass, SERVICES_BUNDLE, ServicesBundle,
 };
 use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Result};
-use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
-use symfony_event_dispatcher::{Callable, Event, EventDispatcherInterface, EventObject, Throwable};
 
 const RECORDING_LISTENER: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Kernel\\RecordingListener";
@@ -90,7 +92,7 @@ impl KernelSubclass for EventListenerKernel {
         let mut r = ClassRegistry::new();
         symfony_dependency_injection::container::register_classes(&mut r);
         symfony_dependency_injection::services_resetter::register_classes(&mut r);
-        symfony_event_dispatcher::dependency_injection::register_classes(&mut r);
+        php2rs_rustfony_event_dispatcher::dependency_injection::register_classes(&mut r);
         let created = Arc::clone(&self.created);
         r.add_class(
             ClassMetadata::class(RECORDING_LISTENER)

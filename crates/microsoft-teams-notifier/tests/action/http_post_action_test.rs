@@ -1,8 +1,8 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/HttpPostActionTest.php
 
-use php_value::Value;
-use symfony_microsoft_teams_notifier::action::element::Header;
-use symfony_microsoft_teams_notifier::action::{ActionInterface, HttpPostAction};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::element::Header;
+use php2rs_rustfony_microsoft_teams_notifier::action::{ActionInterface, HttpPostAction};
 
 use crate::{assert_count, assert_same, entry, json};
 

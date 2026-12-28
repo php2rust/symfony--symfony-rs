@@ -12,8 +12,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::MethodInfo;
-use php_value::{Key, Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 
 use crate::class_hierarchy::get_property_class;
 use crate::exception::{Error, Result};

@@ -7,8 +7,19 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::bundle::WorkflowBundle;
+use php2rs_rustfony_workflow::data_collector::WorkflowDataCollector;
+use php2rs_rustfony_workflow::dependency_injection::services::register_classes;
+use php2rs_rustfony_workflow::dependency_injection::workflow_services::{
+    listening_workflow_class_value, registry_of, workflow_class_of, workflow_of,
+};
+use php2rs_rustfony_workflow::event::{GuardEvent, TransitionEvent};
+use php2rs_rustfony_workflow::metadata::MetadataSubject;
+use php2rs_rustfony_workflow::{
+    InjectedWorkflow, Marking, Registry, Workflow, WorkflowInterface, WorkflowTrait,
+};
 use symfony_bundle_test::{
     TestKernel, VarDir, assert_instance_of, get, public_aliases, registry as bundle_registry,
 };
@@ -22,17 +33,6 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
 };
 use symfony_expression_language::application_constants;
-use symfony_workflow::bundle::WorkflowBundle;
-use symfony_workflow::data_collector::WorkflowDataCollector;
-use symfony_workflow::dependency_injection::services::register_classes;
-use symfony_workflow::dependency_injection::workflow_services::{
-    listening_workflow_class_value, registry_of, workflow_class_of, workflow_of,
-};
-use symfony_workflow::event::{GuardEvent, TransitionEvent};
-use symfony_workflow::metadata::MetadataSubject;
-use symfony_workflow::{
-    InjectedWorkflow, Marking, Registry, Workflow, WorkflowInterface, WorkflowTrait,
-};
 
 use crate::dependency_injection::attribute_classes::{
     TASK, TASK_STEP, TASK_WORKFLOW, attribute, task_step, task_step_metadata, task_steps,
@@ -83,7 +83,7 @@ impl WorkflowTrait for TaskWorkflow {
 
 impl TaskWorkflow {
     /// `start($task)`.
-    fn start(&self, task: &Object) -> symfony_workflow::Result<Marking> {
+    fn start(&self, task: &Object) -> php2rs_rustfony_workflow::Result<Marking> {
         self.apply(task, START, php_array!["started_by" => "start()"])
     }
 
@@ -156,7 +156,7 @@ fn new_task_consumer(arguments: &PhpArray) -> symfony_dependency_injection::Resu
 fn registry() -> Arc<ClassRegistry> {
     bundle_registry(|registry| {
         register_classes(registry);
-        symfony_workflow::data_collector::services::register_classes(registry);
+        php2rs_rustfony_workflow::data_collector::services::register_classes(registry);
         registry.add_class(ClassMetadata::class(
             "Symfony\\Component\\Console\\Command\\Command",
         ));
@@ -266,7 +266,7 @@ fn testWorkflowsAreRegistered() {
 
     let registry = get(&kernel, "test.workflow.registry");
     assert_instance_of(Registry::CLASS, &registry);
-    let subject = Value::new_object(php_value::object::StdClass::default());
+    let subject = Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default());
     let all = registry_of(&registry)
         .unwrap()
         .all(subject.as_object().unwrap())

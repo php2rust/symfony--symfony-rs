@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_cache::adapter::{AdapterInterface, SharedAdapter};
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -95,7 +95,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             "Psr\\Cache\\CacheItemPoolInterface",
             pool_of,
         )?;
-        let lifetime = php_value::ops::to_int(&argument(arguments, 1, "lifetime"));
+        let lifetime =
+            php2rs_compatibility_tools::value::ops::to_int(&argument(arguments, 1, "lifetime"));
         Ok(ServiceObject::value(
             EXPIRED_SIGNATURE_STORAGE,
             &[],
@@ -139,7 +140,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             options.route_name = Some(route.to_string_lossy().into_owned());
         }
         if let Some(lifetime) = option(&given, "lifetime") {
-            options.lifetime = php_value::ops::to_int(lifetime);
+            options.lifetime = php2rs_compatibility_tools::value::ops::to_int(lifetime);
         }
         let mut handler =
             LoginLinkHandler::new(Arc::new(Router(router)), provider, hasher, options);

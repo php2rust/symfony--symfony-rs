@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/PhpFileDumperTest.php
 
-use php_value::PhpArray;
-use symfony_translation::dumper::PhpFileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::dumper::PhpFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 

@@ -9,7 +9,7 @@
 
 use std::collections::HashMap;
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_php_call_stack::with_room;
 
 use super::{DecoderInterface, EncoderInterface};
@@ -88,7 +88,7 @@ struct Options {
 
 /// `(string) $value`.
 fn to_bytes(value: &Value) -> Result<Vec<u8>> {
-    php_value::ops::to_string(value)
+    php2rs_compatibility_tools::value::ops::to_string(value)
         .map(|s| s.as_bytes().to_vec())
         .map_err(Error::php)
 }

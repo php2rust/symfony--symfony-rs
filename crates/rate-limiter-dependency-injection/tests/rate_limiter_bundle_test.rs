@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_rate_limiter_dependency_injection::{RateLimiterBundle, services};
 use symfony_bundle_test::{TestKernel, assert_instance_of, get, load, public_aliases, registry};
 use symfony_cache::ArrayAdapter;
 use symfony_dependency_injection::compiler::{
@@ -16,7 +17,6 @@ use symfony_lock::dependency_injection::LOCK_FACTORY;
 use symfony_lock::store::in_memory_store;
 use symfony_rate_limiter::service_object::{RATE_LIMITER_FACTORY, RateLimiterFactoryObject};
 use symfony_rate_limiter::{CompoundRateLimiterFactory, LimiterInterface, RateLimiterBuilder};
-use symfony_rate_limiter_dependency_injection::{RateLimiterBundle, services};
 
 /// A booted `TestRateLimiterKernel`.
 fn boot(with_lock: bool) -> Arc<AbstractKernel<TestKernel>> {

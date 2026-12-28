@@ -7,9 +7,9 @@
 //! `setNextScript()` and `getScript()` have no counterpart: requests are
 //! not insulated here.
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_browser_kit_http_browser::HttpBrowser;
 use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History, Request, Response};
-use symfony_browser_kit_http_browser::HttpBrowser;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 /// `TestHttpClient`: an `HttpBrowser` over a `MockHttpClient` that

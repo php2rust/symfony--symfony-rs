@@ -3,19 +3,19 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{
     LineBufferInterface, RenderContext, Renderer, SharedLineBuffer, WidgetRendererInterface,
     same_buffer,
 };
-use symfony_tui::style::{
+use php2rs_rustfony_tui::style::{
     Align, Border, Direction, Padding, Style, StyleSheet, TextAlign, VerticalAlign,
 };
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::widget::{
     AbstractWidget, ContainerWidget, Lines, ParentInterface, TextWidget, Widget, WidgetRef,
 };
-use symfony_tui::{Exception, Result};
+use php2rs_rustfony_tui::{Exception, Result};
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, show};
 
@@ -39,7 +39,10 @@ fn render(renderer: &Renderer, root: &Rc<ContainerWidget>, columns: i64, rows: i
         .to_array()
 }
 
-fn rect_of<W: Widget>(renderer: &Renderer, widget: &Rc<W>) -> symfony_tui::render::WidgetRect {
+fn rect_of<W: Widget>(
+    renderer: &Renderer,
+    widget: &Rc<W>,
+) -> php2rs_rustfony_tui::render::WidgetRect {
     renderer.get_widget_rect(&widget_ref(widget)).unwrap()
 }
 

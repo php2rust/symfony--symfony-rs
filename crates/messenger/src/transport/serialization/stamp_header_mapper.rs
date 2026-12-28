@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/messenger Transport/Serialization/StampHeaderMapperInterface.php Transport/Serialization/IdentityStampHeaderMapper.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::Envelope;
 use crate::stamp::{CausationStamp, CorrelationStamp, MessageIdStamp, Stamp, stamp};

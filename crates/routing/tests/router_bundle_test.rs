@@ -5,7 +5,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_routing::attribute::AsRouteLoader;
+use php2rs_rustfony_routing::bundle::RouterBundle;
+use php2rs_rustfony_routing::controller::redirect_controller;
+use php2rs_rustfony_routing::dependency_injection::{LocalizedRoutesPass, register_classes};
 use rstest::rstest;
 use symfony_bundle_test::registry;
 use symfony_config::definition::dumper::JsonSchemaDumper;
@@ -19,10 +23,6 @@ use symfony_dependency_injection::compiler::{
 };
 use symfony_dependency_injection::kernel::BundleInterface as _;
 use symfony_dependency_injection::{ContainerBuilder, Definition, ParameterBag, Result};
-use symfony_routing::attribute::AsRouteLoader;
-use symfony_routing::bundle::RouterBundle;
-use symfony_routing::controller::redirect_controller;
-use symfony_routing::dependency_injection::{LocalizedRoutesPass, register_classes};
 
 const SOME_ROUTE_LOADER: &str = "Symfony\\Component\\Routing\\Tests\\SomeRouteLoader";
 

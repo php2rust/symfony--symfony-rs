@@ -12,8 +12,8 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_date::DateTimeImmutable;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::abstract_uid::AbstractUid as _;
 use crate::exception::{Error, Result};
@@ -462,13 +462,13 @@ fn thrown(e: &Error) -> Thrown {
 
 /// A `UuidFactory` object as a PHP value (the `uuid.factory` service):
 /// `Value::new_object(factory)`, read back with `downcast_ref`.
-impl php_value::PhpObject for UuidFactory {
+impl php2rs_compatibility_tools::value::PhpObject for UuidFactory {
     fn class(&self) -> &str {
         UUID_FACTORY
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn methods(&self) -> Vec<String> {
@@ -500,46 +500,46 @@ impl php_value::PhpObject for UuidFactory {
 }
 
 /// A `NameBasedUuidFactory` object as a PHP value.
-impl php_value::PhpObject for NameBasedUuidFactory {
+impl php2rs_compatibility_tools::value::PhpObject for NameBasedUuidFactory {
     fn class(&self) -> &str {
         NAME_BASED_UUID_FACTORY
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }
 
 /// A `RandomBasedUuidFactory` object as a PHP value.
-impl php_value::PhpObject for RandomBasedUuidFactory {
+impl php2rs_compatibility_tools::value::PhpObject for RandomBasedUuidFactory {
     fn class(&self) -> &str {
         RANDOM_BASED_UUID_FACTORY
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }
 
 /// A `TimeBasedUuidFactory` object as a PHP value.
-impl php_value::PhpObject for TimeBasedUuidFactory {
+impl php2rs_compatibility_tools::value::PhpObject for TimeBasedUuidFactory {
     fn class(&self) -> &str {
         TIME_BASED_UUID_FACTORY
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }
 
 /// A `UlidFactory` object as a PHP value (the `ulid.factory` service).
-impl php_value::PhpObject for UlidFactory {
+impl php2rs_compatibility_tools::value::PhpObject for UlidFactory {
     fn class(&self) -> &str {
         ULID_FACTORY
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 }
 

@@ -1,8 +1,8 @@
 //! Upstream: symfony/tui Tests/Style/PaddingTest.php
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::style::Padding;
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::style::Padding;
 
 #[rstest]
 #[case::_1_element_all_sides(&[3], 3, 3, 3, 3)]

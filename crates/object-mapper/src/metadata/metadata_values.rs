@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 
 use crate::exception::{Error, Result};

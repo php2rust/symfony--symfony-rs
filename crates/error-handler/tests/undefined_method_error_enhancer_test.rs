@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/error-handler Tests/ErrorEnhancer/UndefinedMethodErrorEnhancerTest.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_error_handler::error::{self, UNDEFINED_METHOD_ERROR};
+use php2rs_rustfony_error_handler::error_enhancer::ErrorEnhancerInterface;
+use php2rs_rustfony_error_handler::error_enhancer::undefined_method_error_enhancer::UndefinedMethodErrorEnhancer;
 use rstest::rstest;
-use symfony_error_handler::error::{self, UNDEFINED_METHOD_ERROR};
-use symfony_error_handler::error_enhancer::ErrorEnhancerInterface;
-use symfony_error_handler::error_enhancer::undefined_method_error_enhancer::UndefinedMethodErrorEnhancer;
 
 #[rstest]
 #[case::unknown(

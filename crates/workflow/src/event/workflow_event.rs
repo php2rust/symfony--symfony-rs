@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_event_dispatcher_contracts::{Event as BaseEvent, EventObject};
 
 use crate::event::events::{

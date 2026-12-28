@@ -7,11 +7,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::LazyProxyArgument;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveLazyProxyPass};
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, InvalidBehavior, Reference};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::LazyProxyArgument;
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, ResolveLazyProxyPass};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, ErrorKind, InvalidBehavior, Reference,
+};
 
 use crate::support;
 
@@ -74,7 +78,7 @@ fn lazy_id(container: &ContainerBuilder) -> String {
         .to_owned()
 }
 
-fn process(container: &mut ContainerBuilder) -> symfony_dependency_injection::Result<()> {
+fn process(container: &mut ContainerBuilder) -> php2rs_rustfony_dependency_injection::Result<()> {
     ResolveLazyProxyPass::new().process(container)
 }
 

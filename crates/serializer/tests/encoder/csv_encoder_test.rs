@@ -4,15 +4,15 @@
 
 use std::sync::Mutex;
 
-use php_value::object::{ArrayIterator, ArrayObject};
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::encoder::csv_encoder::{
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::encoder::csv_encoder::{
     AS_COLLECTION_KEY, CsvEncoder, DELIMITER_KEY, ENCLOSURE_KEY, END_OF_LINE, ESCAPE_FORMULAS_KEY,
     HEADERS_KEY, KEY_SEPARATOR_KEY, NO_HEADERS_KEY, OUTPUT_UTF8_BOM_KEY,
 };
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
-use symfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_rustfony_serializer::exception::Class;
+use rstest::rstest;
 
 #[expect(
     clippy::needless_pass_by_value,
@@ -589,7 +589,7 @@ fn testDecodeHeadersNestedUpToTheMaximumDepth() {
     assert_same(&dec(&csv), &a(php_array![item]));
 }
 
-fn decode_error(csv: &str) -> symfony_serializer::Error {
+fn decode_error(csv: &str) -> php2rs_rustfony_serializer::Error {
     CsvEncoder::default()
         .decode(csv.as_bytes(), "csv", &PhpArray::new())
         .unwrap_err()

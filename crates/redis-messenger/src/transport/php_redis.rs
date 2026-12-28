@@ -19,9 +19,9 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::php_redis::{Auth, Command, ConnectParams, Redis, RedisSentinel};
 use symfony_cache::php_redis_cluster::RedisCluster;
@@ -71,7 +71,8 @@ fn bytes(s: &str) -> Vec<u8> {
 }
 
 fn value_bytes(value: &Value) -> Vec<u8> {
-    php_value::ops::to_string(value).map_or_else(|_| Vec::new(), |s| s.as_bytes().to_vec())
+    php2rs_compatibility_tools::value::ops::to_string(value)
+        .map_or_else(|_| Vec::new(), |s| s.as_bytes().to_vec())
 }
 
 /// `[k1, v1, k2, v2]` as `[k1 => v1, k2 => v2]`; `nil` (`false` here)
@@ -445,7 +446,7 @@ impl Streams<'_> {
 /// `setOption()` of both clients: the serializer is kept here.
 fn set_option(backend: &dyn Backend, serializer: &AtomicI64, option: i64, value: &Value) -> bool {
     if option == OPT_SERIALIZER {
-        let value = php_value::ops::to_int(value);
+        let value = php2rs_compatibility_tools::value::ops::to_int(value);
         if value != SERIALIZER_NONE && value != SERIALIZER_PHP {
             return false;
         }

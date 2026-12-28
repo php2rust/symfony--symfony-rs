@@ -9,7 +9,7 @@
 
 pub mod as_targeted_value_resolver;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use psr_log::LogLevel;
 
 use crate::exception::{PhpClass, PhpException};

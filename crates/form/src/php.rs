@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::callable::Callable;
 use crate::exception::Error;
@@ -243,9 +243,9 @@ pub fn closure_declaration(
     (start, end): (i64, i64),
     parameters: &[(&str, &str)],
 ) -> symfony_options_resolver::ClosureDeclaration {
-    let mut function = php_value::reflection::MethodInfo::new("{closure}");
+    let mut function = php2rs_compatibility_tools::value::reflection::MethodInfo::new("{closure}");
     for (ty, name) in parameters {
-        let parameter = php_value::reflection::ParameterInfo::new(name);
+        let parameter = php2rs_compatibility_tools::value::reflection::ParameterInfo::new(name);
         function = function.parameter(if ty.is_empty() {
             parameter
         } else {
@@ -307,9 +307,10 @@ pub fn clone_object(value: &Value) -> Value {
         return value.clone();
     };
     if object.class().eq_ignore_ascii_case("stdClass") {
-        return php_value::object::StdClass::object(object.properties());
+        return php2rs_compatibility_tools::value::object::StdClass::object(object.properties());
     }
-    php_value::deep_clone::deep_clone(value).unwrap_or_else(|_| value.clone())
+    php2rs_compatibility_tools::value::deep_clone::deep_clone(value)
+        .unwrap_or_else(|_| value.clone())
 }
 
 /// `is_countable($value) && 0 === \count($value)`, and
@@ -416,8 +417,12 @@ pub fn new_instance_args(class: &str, arguments: &[Value]) -> Result<Value, Erro
     if let Some(constructor) = class_constructor(class) {
         let instance = constructor();
         if let Some(object) = instance.as_object() {
-            php_value::reflection::engine::call(object, "__construct", arguments)
-                .map_err(Error::php)?;
+            php2rs_compatibility_tools::value::reflection::engine::call(
+                object,
+                "__construct",
+                arguments,
+            )
+            .map_err(Error::php)?;
         }
         return Ok(instance);
     }
@@ -448,12 +453,14 @@ fn class_constructor(class: &str) -> Option<ClassConstructor> {
 pub fn new_instance(class: &str) -> Result<Value, Error> {
     let class = class.trim_start_matches('\\');
     if class.eq_ignore_ascii_case("stdClass") {
-        return Ok(php_value::object::StdClass::object(PhpArray::new()));
+        return Ok(php2rs_compatibility_tools::value::object::StdClass::object(
+            PhpArray::new(),
+        ));
     }
     if class.eq_ignore_ascii_case("ArrayObject") {
-        return Ok(Value::new_object(php_value::object::ArrayObject::new(
-            PhpArray::new(),
-        )));
+        return Ok(Value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+        ));
     }
     if let Some(constructor) = class_constructor(class) {
         return Ok(constructor());
@@ -522,8 +529,10 @@ pub fn enum_cases(class: &str) -> Option<Vec<Value>> {
 ///
 /// PHP's `DateMalformedIntervalStringException` for a bad duration; an
 /// `Unsupported` error for a duration php-value does not read.
-pub fn new_date_interval(duration: &[u8]) -> Result<php_value::date_interval::DateInterval, Error> {
-    match php_value::date_interval::DateInterval::new(duration) {
+pub fn new_date_interval(
+    duration: &[u8],
+) -> Result<php2rs_compatibility_tools::value::date_interval::DateInterval, Error> {
+    match php2rs_compatibility_tools::value::date_interval::DateInterval::new(duration) {
         Ok(Ok(interval)) => Ok(interval),
         Ok(Err(message)) => Err(Error::php(Thrown::new(
             "DateMalformedIntervalStringException",
@@ -539,23 +548,25 @@ pub fn new_date_interval(duration: &[u8]) -> Result<php_value::date_interval::Da
 }
 
 /// `$value instanceof \DateInterval`: the interval.
-pub fn date_interval_of(value: &Value) -> Option<&php_value::date_interval::DateInterval> {
+pub fn date_interval_of(
+    value: &Value,
+) -> Option<&php2rs_compatibility_tools::value::date_interval::DateInterval> {
     value
         .as_object()?
-        .downcast_ref::<php_value::date_interval::DateInterval>()
+        .downcast_ref::<php2rs_compatibility_tools::value::date_interval::DateInterval>()
 }
 
 /// An error of the intl classes, as PHP throws it: `IntlException` or
 /// `ValueError`. A call this port does not do is a `RuntimeException`.
-pub fn intl_error(error: php_intl_format::Error) -> Error {
+pub fn intl_error(error: php2rs_compatibility_tools::intl_format::Error) -> Error {
     match error {
-        php_intl_format::Error::IntlException(message) => {
+        php2rs_compatibility_tools::intl_format::Error::IntlException(message) => {
             Error::php(Thrown::new("IntlException", message, 0))
         }
-        php_intl_format::Error::ValueError(message) => {
+        php2rs_compatibility_tools::intl_format::Error::ValueError(message) => {
             Error::php(Thrown::new("ValueError", message, 0))
         }
-        php_intl_format::Error::Unsupported(message) => {
+        php2rs_compatibility_tools::intl_format::Error::Unsupported(message) => {
             Error::new(crate::exception::Class::Runtime, message)
         }
     }

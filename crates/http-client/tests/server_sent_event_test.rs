@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use symfony_http_client::chunk::ServerSentEvent;
+use php2rs_rustfony_http_client::chunk::ServerSentEvent;
 
 use crate::http_client_test_case::expect_exception;
 use crate::php::{assoc, s};
@@ -91,7 +91,7 @@ fn testGetArrayData() {
 
 /// `expectExceptionMessage()`: the message contains the text.
 #[track_caller]
-fn expect_message(e: &symfony_http_client::Exception, message: &str) {
+fn expect_message(e: &php2rs_rustfony_http_client::Exception, message: &str) {
     let text = String::from_utf8_lossy(e.message().as_bytes()).into_owned();
     assert!(
         text.contains(message),

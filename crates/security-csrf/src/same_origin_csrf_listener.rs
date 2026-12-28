@@ -8,7 +8,7 @@
 
 use std::sync::atomic::Ordering;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::header_bag::ClearCookie;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::Session;

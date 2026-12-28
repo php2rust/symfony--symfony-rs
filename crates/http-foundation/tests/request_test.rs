@@ -15,24 +15,24 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::vars::{MAX_INPUT_VARS, parse_str};
-use php_value::{PhpArray, PhpString, Value, php_array};
-use rstest::rstest;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::file_bag::FileBag;
-use symfony_http_foundation::header_bag::{HeaderBag, HeaderValues};
-use symfony_http_foundation::input_bag::InputBag;
-use symfony_http_foundation::ip_utils;
-use symfony_http_foundation::parameter_bag::ParameterBag;
-use symfony_http_foundation::php::{Globals, Stream, set_globals, with_globals};
-use symfony_http_foundation::request::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::vars::{MAX_INPUT_VARS, parse_str};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::file_bag::FileBag;
+use php2rs_rustfony_http_foundation::header_bag::{HeaderBag, HeaderValues};
+use php2rs_rustfony_http_foundation::input_bag::InputBag;
+use php2rs_rustfony_http_foundation::ip_utils;
+use php2rs_rustfony_http_foundation::parameter_bag::ParameterBag;
+use php2rs_rustfony_http_foundation::php::{Globals, Stream, set_globals, with_globals};
+use php2rs_rustfony_http_foundation::request::{
     Content, ContentValue, Create, Duplicate, Parameters, Request,
 };
-use symfony_http_foundation::server_bag::ServerBag;
-use symfony_http_foundation::session::Session;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::server_bag::ServerBag;
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use rstest::rstest;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -227,15 +227,24 @@ fn testIntlLocale() {
 
     request.set_default_locale("fr");
     assert_eq!(s("fr"), request.get_locale());
-    assert_eq!("fr", php_intl::Locale::get_default());
+    assert_eq!(
+        "fr",
+        php2rs_compatibility_tools::intl::Locale::get_default()
+    );
 
     request.set_locale("en");
     assert_eq!(s("en"), request.get_locale());
-    assert_eq!("en", php_intl::Locale::get_default());
+    assert_eq!(
+        "en",
+        php2rs_compatibility_tools::intl::Locale::get_default()
+    );
 
     request.set_default_locale("de");
     assert_eq!(s("en"), request.get_locale());
-    assert_eq!("en", php_intl::Locale::get_default());
+    assert_eq!(
+        "en",
+        php2rs_compatibility_tools::intl::Locale::get_default()
+    );
 }
 
 #[test]
@@ -944,7 +953,7 @@ fn testGetMimeTypesFromInexistentFormat() {
     assert_eq!(None, request.get_mime_type(b"foo"));
     assert_eq!(
         Request::get_mime_types(b"foo"),
-        [] as [php_value::PhpString; 0]
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
     );
 }
 
@@ -2811,13 +2820,19 @@ fn strings(values: &[&str]) -> Vec<PhpString> {
 fn testGetCharsets() -> TestResult {
     let _t = TearDown;
     let mut request = Request::default();
-    assert_eq!(request.get_charsets(), [] as [php_value::PhpString; 0]);
+    assert_eq!(
+        request.get_charsets(),
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
+    );
     set_header(
         &mut request,
         "Accept-Charset",
         "ISO-8859-1, US-ASCII, UTF-8; q=0.8, ISO-10646-UCS-2; q=0.6",
     )?;
-    assert_eq!(request.get_charsets(), [] as [php_value::PhpString; 0]); // testing caching
+    assert_eq!(
+        request.get_charsets(),
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
+    ); // testing caching
 
     let mut request = Request::default();
     set_header(
@@ -2851,9 +2866,15 @@ fn testGetCharsets() -> TestResult {
 fn testGetEncodings() -> TestResult {
     let _t = TearDown;
     let mut request = Request::default();
-    assert_eq!(request.get_encodings(), [] as [php_value::PhpString; 0]);
+    assert_eq!(
+        request.get_encodings(),
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
+    );
     set_header(&mut request, "Accept-Encoding", "gzip,deflate,sdch")?;
-    assert_eq!(request.get_encodings(), [] as [php_value::PhpString; 0]); // testing caching
+    assert_eq!(
+        request.get_encodings(),
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
+    ); // testing caching
 
     let mut request = Request::default();
     set_header(&mut request, "Accept-Encoding", "gzip,deflate,sdch")?;
@@ -2886,12 +2907,12 @@ fn testGetAcceptableContentTypes() -> TestResult {
     let mut request = Request::default();
     assert_eq!(
         request.get_acceptable_content_types()?,
-        [] as [php_value::PhpString; 0]
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
     );
     set_header(&mut request, "Accept", accept)?;
     assert_eq!(
         request.get_acceptable_content_types()?,
-        [] as [php_value::PhpString; 0]
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
     ); // testing caching
 
     let mut request = Request::default();
@@ -3711,7 +3732,7 @@ fn testTrustedHostsWithManyConstantPatterns() -> TestResult {
     Request::set_trusted_hosts(patterns.iter().map(String::as_str))?;
     assert_eq!(
         Request::trusted_hosts_regexps(),
-        [] as [php_value::PhpString; 0]
+        [] as [php2rs_compatibility_tools::value::PhpString; 0]
     );
 
     let mut request = Request::create("/")?;

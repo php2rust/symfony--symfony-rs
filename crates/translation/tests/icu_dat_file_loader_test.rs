@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/IcuDatFileLoaderTest.php
 
-use symfony_translation::{Class, IcuDatFileLoader, LoaderInterface};
+use php2rs_rustfony_translation::{Class, IcuDatFileLoader, LoaderInterface};
 
 use crate::common::{DefaultLocale, assert_file_resource, fixture, messages};
 use crate::icu_res_file_loader_test::upstream_path;

@@ -5,6 +5,9 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_rustfony_mailomat_mailer::transport::{
+    MailomatApiTransport, MailomatSmtpTransport, MailomatTransportFactory,
+};
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_mailer::test::api::mock_client;
@@ -12,9 +15,6 @@ use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,
 };
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};
-use symfony_mailomat_mailer::transport::{
-    MailomatApiTransport, MailomatSmtpTransport, MailomatTransportFactory,
-};
 
 struct MailomatTransportFactoryTest;
 

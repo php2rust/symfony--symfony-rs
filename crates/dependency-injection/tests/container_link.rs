@@ -7,22 +7,24 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     IteratorArgument, RewindableGenerator, ServiceClosureArgument, ServiceLocatorArgument,
 };
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::container::{Container, ContainerClass, ServiceFactory};
-use symfony_dependency_injection::container_builder::{ServiceContainer, container_handle_of};
-use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_dependency_injection::exception::Result;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_locator::{self, ServiceLocator};
-use symfony_dependency_injection::service_object::ServiceObject;
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::closure::Closure;
+use php2rs_rustfony_dependency_injection::container::{Container, ContainerClass, ServiceFactory};
+use php2rs_rustfony_dependency_injection::container_builder::{
+    ServiceContainer, container_handle_of,
+};
+use php2rs_rustfony_dependency_injection::container_interface::ContainerInterface;
+use php2rs_rustfony_dependency_injection::exception::Result;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_locator::{self, ServiceLocator};
+use php2rs_rustfony_dependency_injection::service_object::ServiceObject;
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use rstest::rstest;
 use symfony_expression_language::Expression;
 
 fn get(container: &dyn ContainerInterface, id: &str) -> Value {

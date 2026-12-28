@@ -9,8 +9,8 @@ mod write;
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
-use symfony_json_streamer::mapping::{Context, Metadata, PropertyMetadata};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
+use php2rs_rustfony_json_streamer::mapping::{Context, Metadata, PropertyMetadata};
 use symfony_type_info::Type;
 use symfony_type_info::type_resolver::{TypeResolver, TypeResolverInterface};
 

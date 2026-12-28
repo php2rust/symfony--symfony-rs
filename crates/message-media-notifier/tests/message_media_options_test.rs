@@ -1,7 +1,7 @@
 //! Upstream: symfony/message-media-notifier Tests/MessageMediaOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_message_media_notifier::MessageMediaOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_message_media_notifier::MessageMediaOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

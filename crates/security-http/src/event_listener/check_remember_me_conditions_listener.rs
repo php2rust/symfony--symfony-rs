@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOL, filter_var};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, Throwable,

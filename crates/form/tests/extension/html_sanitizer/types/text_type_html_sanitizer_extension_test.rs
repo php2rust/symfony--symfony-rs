@@ -6,17 +6,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
-use symfony_form::abstract_extension::AbstractExtension;
-use symfony_form::exception::{Class, Error};
-use symfony_form::extension::core::core_extension::CoreLoader;
-use symfony_form::extension::core::types::{form_type, text_type};
-use symfony_form::extension::html_sanitizer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::abstract_extension::AbstractExtension;
+use php2rs_rustfony_form::exception::{Class, Error};
+use php2rs_rustfony_form::extension::core::core_extension::CoreLoader;
+use php2rs_rustfony_form::extension::core::types::{form_type, text_type};
+use php2rs_rustfony_form::extension::html_sanitizer::{
     HtmlSanitizerInterface, SanitizerContainer, html_sanitizer_extension,
 };
-use symfony_form::form_builder_interface::BuilderChild;
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
 
 use crate::common::array;
 

@@ -4,8 +4,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::url::bin2hex;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, clock, php_array};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, clock, php_array,
+};
+use php2rs_rustfony_doctrine_dbal_key_management::{DataKeyStore, DataKeyStoreOptions};
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::logging::Middleware;
 use php2rust_doctrine_dbal::schema::{AbstractSchemaManager as _, Schema, Table};
@@ -16,7 +19,6 @@ use php2rust_doctrine_dbal::{
 };
 use rstest::rstest;
 use symfony_clock::{DatePoint, MockClock, PsrClockInterface};
-use symfony_doctrine_dbal_key_management::{DataKeyStore, DataKeyStoreOptions};
 use symfony_key_management::container::KmsLocator;
 use symfony_key_management::exception::{
     DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, INVALID_ARGUMENT, LOGIC, Result,
@@ -264,7 +266,8 @@ impl Fixture {
         let row = self.row();
         let material = match row.get(&Key::from("key_material")).unwrap() {
             Value::Resource(stream) => {
-                php_value::stream::stream_get_contents(stream, None, -1).unwrap()
+                php2rs_compatibility_tools::value::stream::stream_get_contents(stream, None, -1)
+                    .unwrap()
             }
             value => value.to_php_string(),
         };

@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_hashicorp_vault_key_management::{TransitKms, TransitKmsFactory};
 use rstest::rstest;
-use symfony_hashicorp_vault_key_management::{TransitKms, TransitKmsFactory};
 use symfony_key_management::Dsn;
 use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
 use symfony_key_management::factory::KmsFactoryInterface as _;

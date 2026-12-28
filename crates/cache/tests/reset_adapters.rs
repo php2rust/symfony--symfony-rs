@@ -6,8 +6,8 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_cache::{AdapterInterface, ArrayAdapter, CacheItem, ResettableInterface as _};
 use psr_cache::{CacheItemPoolInterface, Throwable};
-use symfony_cache::{AdapterInterface, ArrayAdapter, CacheItem, ResettableInterface as _};
 
 /// `new ShutdownAwareAdapter()` or `new ResettableAdapter()`.
 pub struct ResetPool {

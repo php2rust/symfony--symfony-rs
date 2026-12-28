@@ -17,7 +17,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, php_array};
 use symfony_console::command::traceable_command::TraceableCommand;
 use symfony_console::helper::command_invocation::{self, Invoked};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;

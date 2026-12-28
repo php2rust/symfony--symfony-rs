@@ -10,8 +10,8 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::url::rawurlencode;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 
 use crate::exception::Error;

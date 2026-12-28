@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;

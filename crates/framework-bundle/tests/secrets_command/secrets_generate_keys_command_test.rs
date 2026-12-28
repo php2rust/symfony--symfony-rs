@@ -10,12 +10,12 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::value::Thrown;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_framework_bundle::command::Vault;
+use php2rs_rustfony_framework_bundle::command::secrets_generate_keys_command::SecretsGenerateKeysCommand;
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::Vault;
-use symfony_framework_bundle::command::secrets_generate_keys_command::SecretsGenerateKeysCommand;
-use symfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 use symfony_var_exporter::php_file::{self, Returned};
 
 use super::{SecretsDir, StubVault, shared};
@@ -35,7 +35,7 @@ fn execute(tester: &mut CommandTester, input: PhpArray) -> i64 {
 }
 
 fn rotate() -> PhpArray {
-    php_value::php_array!["--rotate" => true]
+    php2rs_compatibility_tools::value::php_array!["--rotate" => true]
 }
 
 fn display(tester: &mut CommandTester) -> String {
@@ -169,7 +169,10 @@ fn testItFailsGracefullyWhenLocalVaultIsDisabled() {
 
     assert_eq!(
         1,
-        execute(&mut tester, php_value::php_array!["--local" => true])
+        execute(
+            &mut tester,
+            php2rs_compatibility_tools::value::php_array!["--local" => true]
+        )
     );
     assert!(display(&mut tester).contains("The local vault is disabled."));
 }

@@ -9,18 +9,20 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_http_kernel::bundle::BundleAdapter;
+use php2rs_rustfony_http_kernel::data_collector::config_data_collector::{KernelInfo, Runtime};
+use php2rs_rustfony_http_kernel::data_collector::{
+    ConfigDataCollector, DataCollectorInterface, LateDataCollectorInterface,
+};
+use php2rs_rustfony_http_kernel::kernel::{
+    END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION,
+};
+use php2rs_rustfony_http_kernel::profiler::ProfiledCollector as _;
 use symfony_dependency_injection::kernel::services_bundle::{SERVICES_BUNDLE, ServicesBundle};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::bundle::BundleAdapter;
-use symfony_http_kernel::data_collector::config_data_collector::{KernelInfo, Runtime};
-use symfony_http_kernel::data_collector::{
-    ConfigDataCollector, DataCollectorInterface, LateDataCollectorInterface,
-};
-use symfony_http_kernel::kernel::{END_OF_LIFE, END_OF_MAINTENANCE, MAJOR_VERSION, MINOR_VERSION};
-use symfony_http_kernel::profiler::ProfiledCollector as _;
 use symfony_var_dumper::Data;
 
 /// `new KernelForTest('test', true)`.
@@ -63,7 +65,7 @@ fn assert_runtime(c: &ConfigDataCollector) {
         c.get_php_intl_locale()
     );
     assert_eq!(
-        php_date::date_default_timezone_get().get_name(),
+        php2rs_compatibility_tools::date::date_default_timezone_get().get_name(),
         c.get_php_timezone()
     );
     let version = ["symfony/http-kernel", "symfony/symfony"]
@@ -140,18 +142,18 @@ fn testCollectKeepsRequestStateUntilLateCollect() {
         .headers_mut()
         .set(b"X-Debug-Token", "abc123", true)
         .unwrap();
-    let timezone = php_date::date_default_timezone_get().get_name();
+    let timezone = php2rs_compatibility_tools::date::date_default_timezone_get().get_name();
 
     let mut c = ConfigDataCollector::new();
     c.collect(&Request::default(), &response, None);
 
-    php_date::date_default_timezone_set(if timezone == "Asia/Tokyo" {
+    php2rs_compatibility_tools::date::date_default_timezone_set(if timezone == "Asia/Tokyo" {
         "Europe/Paris"
     } else {
         "Asia/Tokyo"
     });
     LateDataCollectorInterface::late_collect(&mut c);
-    php_date::date_default_timezone_set(&timezone);
+    php2rs_compatibility_tools::date::date_default_timezone_set(&timezone);
 
     assert_eq!(Some("abc123".to_owned()), c.get_token());
     assert_eq!(timezone, c.get_php_timezone());

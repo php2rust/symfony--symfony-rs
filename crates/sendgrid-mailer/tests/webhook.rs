@@ -11,7 +11,7 @@ mod sendgrid_wrong_signature_request_parser_test;
 
 use std::path::Path;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_webhook::{Error, ExceptionClass, Result};
 

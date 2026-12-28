@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_expression_language::{
     Error as ExpressionError, ExpressionFunction, ExpressionFunctionProvider,
 };

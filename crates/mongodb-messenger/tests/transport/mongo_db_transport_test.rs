@@ -6,12 +6,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
+use php2rs_rustfony_mongodb_messenger::transport::{MongoDbTransport, SentBatch};
 use symfony_messenger::stamp::stamp;
 use symfony_messenger::transport::receiver::ReceiverInterface;
 use symfony_messenger::transport::sender::SenderInterface;
-use symfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
-use symfony_mongodb_messenger::transport::{MongoDbTransport, SentBatch};
 use symfony_php_mongodb::{Document, ObjectId};
 
 use crate::support::{Call, MockConnection, Sent, StubSerializer, dummy, encoded, message_id};

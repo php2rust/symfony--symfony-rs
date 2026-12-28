@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/http-foundation Tests/IpUtilsTest.php
 
-use symfony_http_foundation::ip_utils::{
+use php2rs_rustfony_http_foundation::ip_utils::{
     PRIVATE_RANGES, PRIVATE_SUBNETS, anonymize, check_ip, check_ip4, check_ip6, checked_ips_count,
     is_private_ip,
 };
@@ -248,7 +248,7 @@ fn testAnonymizeWithBytes() -> TestResult {
 }
 
 fn assert_invalid_argument(
-    result: Result<String, symfony_http_foundation::exception::Error>,
+    result: Result<String, php2rs_rustfony_http_foundation::exception::Error>,
     message: &str,
 ) {
     match result {

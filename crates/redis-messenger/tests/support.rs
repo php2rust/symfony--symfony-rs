@@ -14,16 +14,16 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    AddCommand, AddedBatch, ConnectArgs, ConnectionInterface, Message, NewMessage, RedisClient,
+    RedisResult,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable, WrappedList};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
 use symfony_messenger::transport::serialization::{Serializer, SerializerInterface};
-use symfony_redis_messenger::transport::{
-    AddCommand, AddedBatch, ConnectArgs, ConnectionInterface, Message, NewMessage, RedisClient,
-    RedisResult,
-};
 use symfony_serializer::Component;
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::normalizer::{ObjectNormalizer, ObjectNormalizerArgs};
@@ -223,7 +223,7 @@ impl Drop for Mock {
 
 /// `(string) $value`.
 pub fn string_of(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -255,7 +255,7 @@ pub fn map(pairs: Vec<(&str, Value)>) -> Value {
 
 /// `json_encode($value)`.
 pub fn json_encode(value: &Value) -> String {
-    php_value::json::encode(value, 0, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
         .ok()
         .and_then(|e| e.json)
         .unwrap_or_default()
@@ -711,7 +711,7 @@ impl ConnectionInterface for MockConnection {
     fn get_message_count(&self) -> Result<i64> {
         self.mock
             .call("getMessageCount", &[])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<Message>> {
@@ -736,7 +736,7 @@ impl ConnectionInterface for MockConnection {
 pub static DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
     ClassModel::new(DUMMY_MESSAGE)
         .promoted(
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
             "string",
             "message",
         )

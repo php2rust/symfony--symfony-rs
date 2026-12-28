@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/serializer DependencyInjection/NamedSerializerNestedNormalizersPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::{AbstractArgument, BoundArgument};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
@@ -279,7 +279,7 @@ fn set_default_context(
                         .get(&Key::Int(0))
                         .cloned()
                         .unwrap_or(Value::Null);
-                    !php_value::compare::loose_equals(argument, &bound)
+                    !php2rs_compatibility_tools::value::compare::loose_equals(argument, &bound)
                 })
             {
                 return Ok(());

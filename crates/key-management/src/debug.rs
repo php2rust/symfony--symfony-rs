@@ -15,7 +15,7 @@ use std::cell::Cell;
 use std::panic::Location;
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::ciphertext::Ciphertext;
 use crate::data_collector::{Call, Caller, KeyManagementDataCollector, Layer};
@@ -106,7 +106,7 @@ impl Tracer {
         };
         let result = run(&mut call);
         call.error = result.as_ref().err().cloned();
-        call.time = php_value::clock::microtime() - start;
+        call.time = php2rs_compatibility_tools::value::clock::microtime() - start;
         self.collector.collect_call(&call);
         result
     }

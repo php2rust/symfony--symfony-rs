@@ -8,11 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_error_handler::error_renderer::html_error_renderer::{
+    Debug, Nonce, OutputBuffer,
+};
+use php2rs_rustfony_error_handler::{FileLinkFormatter, FlattenException, HtmlErrorRenderer};
 use serde_json::Value as Json;
-use symfony_error_handler::error_renderer::html_error_renderer::{Debug, Nonce, OutputBuffer};
-use symfony_error_handler::{FileLinkFormatter, FlattenException, HtmlErrorRenderer};
 
 fn data() -> Json {
     let text = include_str!("data/html_renderer.json");
@@ -154,7 +156,7 @@ fn source_file(source: &str) -> String {
         std::process::id()
     ));
     std::fs::write(&path, source).expect("source");
-    String::from_utf8_lossy(&php_value::path::from_path(&path)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&path)).into_owned()
 }
 
 /// The page without the day's ghost shape (none on the recording day).
@@ -281,7 +283,7 @@ fn exception_properties_match_php() {
     }
     let renderer = HtmlErrorRenderer::new(Debug::Bool(true));
     renderer.set_nonce(Some("script\"".into()), Some("style&".into()));
-    let page = symfony_error_handler::ErrorRendererInterface::render(&renderer, &thrown)
+    let page = php2rs_rustfony_error_handler::ErrorRendererInterface::render(&renderer, &thrown)
         .expect("render")
         .get_as_string();
     let page = String::from_utf8_lossy(page.as_bytes()).into_owned();
@@ -342,7 +344,8 @@ fn render_sets_the_page_and_debug_headers() {
     thrown.properties.insert("line", Value::Int(12));
     let renderer = HtmlErrorRenderer::new(Debug::Bool(true));
     let flattened =
-        symfony_error_handler::ErrorRendererInterface::render(&renderer, &thrown).expect("render");
+        php2rs_rustfony_error_handler::ErrorRendererInterface::render(&renderer, &thrown)
+            .expect("render");
     let header = |name: &str| flattened.get_headers().get(&Key::from(name)).cloned();
     let text = |s: &str| Some(Value::String(PhpString::from(s)));
     assert_eq!(text("text/html; charset=UTF-8"), header("Content-Type"));

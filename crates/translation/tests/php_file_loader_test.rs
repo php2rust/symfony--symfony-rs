@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/translation Tests/Loader/PhpFileLoaderTest.php
 
-use symfony_translation::{Class, LoaderInterface, PhpFileLoader};
+use php2rs_rustfony_translation::{Class, LoaderInterface, PhpFileLoader};
 
 use crate::common::{assert_file_resource, fixture, load_error, messages};
 

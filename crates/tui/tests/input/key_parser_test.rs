@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Input/KeyParserTest.php
 
+use php2rs_rustfony_tui::input::{KeyEventType, KeyParser, key};
 use rstest::rstest;
-use symfony_tui::input::{KeyEventType, KeyParser, key};
 
 /// `$this->parser->parse($data)['key']`.
 fn key_of(parser: &KeyParser, data: &[u8]) -> Option<String> {

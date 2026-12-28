@@ -1,7 +1,7 @@
 //! Upstream: symfony/google-chat-notifier Tests/GoogleChatTransportFactoryTest.php
 
+use php2rs_rustfony_google_chat_notifier::GoogleChatTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_google_chat_notifier::GoogleChatTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

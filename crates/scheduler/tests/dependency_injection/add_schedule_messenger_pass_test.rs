@@ -7,16 +7,16 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_scheduler::dependency_injection::AddScheduleMessengerPass;
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,
 };
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference};
-use symfony_scheduler::dependency_injection::AddScheduleMessengerPass;
 
 const NS: &str = "Symfony\\Component\\Scheduler\\Tests\\DependencyInjection\\";
 const STAMP_INTERFACE: &str = "Symfony\\Component\\Messenger\\Stamp\\StampInterface";

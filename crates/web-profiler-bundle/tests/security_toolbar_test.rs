@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, php_array};
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;

@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_semaphore::store::redis_store::RedisStore;
+use php2rs_rustfony_semaphore::{Key, PersistingStoreInterface as _};
 use rstest::{fixture, rstest};
 use symfony_cache::redis_trait::{RedisConnection, create_connection};
-use symfony_semaphore::store::redis_store::RedisStore;
-use symfony_semaphore::{Key, PersistingStoreInterface as _};
 
 use crate::store::abstract_redis_store_test_case::{self as redis, Case};
 use crate::store::abstract_store_test_case as base;
@@ -113,8 +113,8 @@ fn testCloseResetsALazyConnection() {
     if !redis::redis_available() {
         return;
     }
-    let mut options = php_value::PhpArray::new();
-    options.insert("lazy", php_value::Value::Bool(true));
+    let mut options = php2rs_compatibility_tools::value::PhpArray::new();
+    options.insert("lazy", php2rs_compatibility_tools::value::Value::Bool(true));
     let dsn = format!("redis://{}", redis::redis_host());
     let connection = create_connection(&dsn, &options).unwrap();
     let RedisConnection::Redis(redis) = &connection else {

@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/routing Tests/Matcher/Dumper/StaticPrefixCollectionTest.php
 
-use symfony_routing::route::Route;
-use symfony_routing::static_prefix_collection::{Item, StaticPrefixCollection};
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::static_prefix_collection::{Item, StaticPrefixCollection};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

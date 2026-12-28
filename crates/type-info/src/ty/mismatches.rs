@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/type-info Type.php Type/ArrayShapeType.php Type/CollectionType.php Type/ObjectShapeType.php Type/UnionType.php
 
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 
 use super::{ArrayShapeType, CollectionType, ObjectShapeType, ShapeItem, base_accepts};
 use crate::{Type, TypeMismatch};

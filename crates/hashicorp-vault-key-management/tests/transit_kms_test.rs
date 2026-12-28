@@ -4,9 +4,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, base64};
+use php2rs_rustfony_hashicorp_vault_key_management::{StaticTokenProvider, TransitKms};
 use rstest::rstest;
-use symfony_hashicorp_vault_key_management::{StaticTokenProvider, TransitKms};
 use symfony_http_client::{HttpClientInterface as _, MockHttpClient, MockResponse};
 use symfony_key_management::exception::{
     DECRYPTION_FAILED, INVALID_ARGUMENT, KEY_NOT_FOUND, RUNTIME, UNSUPPORTED_OPERATION, is_a,
@@ -312,7 +312,7 @@ fn testRedirectResponseSurfacesAsRuntimeException() {
 fn testRedirectsAreNotFollowed() {
     let answer = redirection();
     let client = single(VAULT, Arc::clone(&answer));
-    let mut options = php_value::PhpArray::new();
+    let mut options = php2rs_compatibility_tools::value::PhpArray::new();
     options.insert("max_redirects", Value::Int(20));
     let client = Arc::new(client.with_options(options).unwrap());
     assert_throws(RUNTIME, kms(client).encrypt(b"app", b"hello", b""));

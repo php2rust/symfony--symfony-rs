@@ -7,11 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
+use php2rs_rustfony_http_kernel::controller_resolver::{
+    Class, ClassRegistry, ControllerResolver, Method,
+};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, ControllerResolver, Method};
 
 const CLASS: &str = "App\\Counter";
 
@@ -128,7 +130,7 @@ fn a_callable_gives_its_controller() {
     };
     assert_eq!(
         Some(&Value::string("show")),
-        back.get(&php_value::Key::Int(1))
+        back.get(&php2rs_compatibility_tools::value::Key::Int(1))
     );
     match controller.call(&[Value::Int(1)]).unwrap() {
         ControllerResult::Value(value) => assert_eq!(Value::Int(4), value),

@@ -22,7 +22,7 @@ pub mod stamp_models;
 pub use claim_check_serializer::{ClaimCheckPool, ClaimCheckSerializer};
 pub use interop_serializer::{InteropSerializer, MessageType};
 pub use php_serializer::PhpSerializer;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 #[cfg(feature = "serializer")]
 pub use serializer::Serializer;
 pub use signing_serializer::{SigningKeys, SigningSerializer};

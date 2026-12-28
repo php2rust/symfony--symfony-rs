@@ -5,10 +5,12 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_rustfony_doctrine_bridge::form::choice_list::{
+    EntityLoaderInterface, IdReaderInterface,
+};
 use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
 use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
-use symfony_doctrine_bridge::form::choice_list::{EntityLoaderInterface, IdReaderInterface};
 use symfony_form::exception::Error;
 
 /// `createMock(ObjectRepository::class)`: `findAll()` returns `all` and

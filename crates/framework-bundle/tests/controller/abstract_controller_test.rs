@@ -17,7 +17,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::controller::abstract_controller::ABSOLUTE_PATH;
+use php2rs_rustfony_framework_bundle::controller::{AbstractController, ControllerHelper, Error};
 use rstest::rstest;
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::{ContainerInterface, InvalidBehavior};
@@ -25,8 +27,6 @@ use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_dependency_injection::parameter_bag::container_bag_object::ContainerBagObject;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{ErrorKind, Result as DiResult};
-use symfony_framework_bundle::controller::abstract_controller::ABSOLUTE_PATH;
-use symfony_framework_bundle::controller::{AbstractController, ControllerHelper, Error};
 use symfony_http_foundation::binary_file_response::FileArgument;
 use symfony_http_foundation::exception::Class as HttpClass;
 use symfony_http_foundation::file::File;
@@ -810,7 +810,7 @@ fn testdenyAccessUnlessGranted(#[values(Kind::Abstract, Kind::Helper)] kind: Kin
 #[rstest]
 #[case::string_attribute(string("foo"))]
 #[case::array_attribute(Value::Array(php_array![1, 3, 3, 7]))]
-#[case::object_attribute(php_value::object::StdClass::object(php_array!["foo" => "bar"]))]
+#[case::object_attribute(php2rs_compatibility_tools::value::object::StdClass::object(php_array!["foo" => "bar"]))]
 fn testdenyAccessUnlessGrantedSetsAttributesAsArray(
     #[values(Kind::Abstract, Kind::Helper)] kind: Kind,
     #[case] attribute: Value,

@@ -9,14 +9,14 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_phpunit_bridge::debug_class_loader_issue_trigger_resolver::{
+    DebugClassLoaderIssueTriggerResolver, Frame, Resolution,
+};
 use rstest::rstest;
 use symfony_error_handler::debug_class_loader::DebugClassLoader;
 use symfony_error_handler::engine::{
     self, Autoloader, ClassEntry, ClassKind, E_ALL, E_USER_DEPRECATED, ErrorCallable, Origin,
-};
-use symfony_phpunit_bridge::debug_class_loader_issue_trigger_resolver::{
-    DebugClassLoaderIssueTriggerResolver, Frame, Resolution,
 };
 
 const NS: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\Fixtures\\IssueTriggerResolver";
@@ -38,7 +38,7 @@ fn file(name: &str) -> String {
 fn this_file() -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/debug_class_loader_issue_trigger_resolver_test.rs");
-    let path = php_value::path::from_path(&path.canonicalize().unwrap());
+    let path = php2rs_compatibility_tools::value::path::from_path(&path.canonicalize().unwrap());
     String::from_utf8(path).unwrap()
 }
 

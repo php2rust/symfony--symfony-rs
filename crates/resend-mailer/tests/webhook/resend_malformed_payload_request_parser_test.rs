@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/resend-mailer Tests/Webhook/ResendMalformedPayloadRequestParserTest.php
 
-use php_value::clock;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_rustfony_resend_mailer::remote_event::ResendPayloadConverter;
+use php2rs_rustfony_resend_mailer::webhook::ResendRequestParser;
 use symfony_http_foundation::request::Request;
-use symfony_resend_mailer::remote_event::ResendPayloadConverter;
-use symfony_resend_mailer::webhook::ResendRequestParser;
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::test::AbstractRequestParserTestCase;
 use symfony_webhook::{ExceptionClass, Result};

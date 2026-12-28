@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_slack_notifier::SlackOptions;
+use php2rs_rustfony_slack_notifier::block::{SlackDividerBlock, SlackSectionBlock};
 use rstest::rstest;
 use symfony_notifier::Notification;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_slack_notifier::SlackOptions;
-use symfony_slack_notifier::block::{SlackDividerBlock, SlackSectionBlock};
 
 use crate::block::arr;
 

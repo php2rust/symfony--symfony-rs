@@ -44,10 +44,12 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::numeric::{leading_numeric_value, numeric_value};
-use php_value::url::{QueryEncoding, http_build_query_with};
-use php_value::vars::parse_str;
-use php_value::{Handle, Key, Number, PhpArray, PhpString, Value, WeakHandle};
+use php2rs_compatibility_tools::value::numeric::{leading_numeric_value, numeric_value};
+use php2rs_compatibility_tools::value::url::{QueryEncoding, http_build_query_with};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, Number, PhpArray, PhpString, Value, WeakHandle,
+};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
@@ -328,7 +330,9 @@ impl RouterListener {
                 message.extend_from_slice(&method_and_uri(&request)?);
                 message.push(b'"');
                 let referer = request.with(|r| r.headers().get("referer", None));
-                if let Some(referer) = referer.filter(|r| php_value::string::truthy(r)) {
+                if let Some(referer) =
+                    referer.filter(|r| php2rs_compatibility_tools::value::string::truthy(r))
+                {
                     message.extend_from_slice(b" (from \"");
                     message.extend_from_slice(&referer);
                     message.extend_from_slice(b"\")");
@@ -547,7 +551,7 @@ fn scheme_redirect(
     let port = |name: &str| {
         parameter(name)
             .filter(|value| !value.is_null())
-            .map(php_value::ops::to_int)
+            .map(php2rs_compatibility_tools::value::ops::to_int)
     };
     let response = RedirectController::default()
         .url_redirect_action(
@@ -761,7 +765,7 @@ fn write_string_offset(
         Value::Int(i) => *i,
         Value::Null => 0,
         Value::Bool(b) => i64::from(*b),
-        Value::Float(f) => php_value::numeric::float_key(*f),
+        Value::Float(f) => php2rs_compatibility_tools::value::numeric::float_key(*f),
         Value::String(o) => string_offset(o).ok_or_else(|| {
             type_error("Cannot access offset of type string on string".to_owned())
         })?,

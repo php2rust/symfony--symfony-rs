@@ -7,13 +7,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_routing::loader::DelegatingLoader;
+use php2rs_rustfony_routing::loader::delegating_loader::Processor;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use symfony_config::loader::{LoaderInterface, LoaderResolver, LoaderResolverInterface};
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
-use symfony_routing::loader::DelegatingLoader;
-use symfony_routing::loader::delegating_loader::Processor;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -25,7 +25,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_finder::php::strnatcmp;
 use symfony_finder::{Finder, Glob, fs};
 
@@ -280,7 +280,7 @@ impl GlobResource {
         let mut prefix = normalize(&self.prefix);
         let pattern = if fs::is_file(&prefix) {
             prefix = fs::dirname(&prefix);
-            let mut p = php_value::path::basename(&prefix).to_vec();
+            let mut p = php2rs_compatibility_tools::value::path::basename(&prefix).to_vec();
             p.extend_from_slice(&self.pattern);
             p
         } else {
@@ -787,7 +787,7 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 /// `preg_match($regex, $subject)` as a condition: an error is false.
 fn preg_match(regex: &[u8], subject: &[u8]) -> bool {
-    php_pcre::Pcre::new(regex)
+    php2rs_compatibility_tools::regex::Pcre::new(regex)
         .ok()
         .and_then(|r| r.is_match(subject).ok())
         .unwrap_or(false)

@@ -3,14 +3,14 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{Result, ValidationFailedException};
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{Result, ValidationFailedException};
+use php2rs_rustfony_messenger::middleware::{
     Middleware, MiddlewareInterface, StackInterface, StackMiddleware, ValidationMiddleware,
 };
-use symfony_messenger::stamp::{Stamp, ValidationStamp};
-use symfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
+use php2rs_rustfony_messenger::stamp::{Stamp, ValidationStamp};
+use php2rs_rustfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use symfony_validator::constraints::group_sequence::{GroupSequence, Step};
 use symfony_validator::context::execution_context::ExecutionContext;
 use symfony_validator::groups::{Group, Groups};
@@ -296,8 +296,12 @@ fn serialized_stamps_match_php() {
     assert_eq!(cases.len(), recorded.len());
     for (case, (name, stamp)) in recorded.iter().zip(cases) {
         assert_eq!(case["name"].as_str(), Some(name));
-        let expected = php_value::base64::decode(case["serialized"].as_str().unwrap().as_bytes());
-        let serialized = php_value::serialize::serialize(&Value::Object(Arc::new(stamp)));
+        let expected = php2rs_compatibility_tools::value::base64::decode(
+            case["serialized"].as_str().unwrap().as_bytes(),
+        );
+        let serialized = php2rs_compatibility_tools::value::serialize::serialize(&Value::Object(
+            Arc::new(stamp),
+        ));
         assert_eq!(expected, serialized.as_bytes(), "{name}");
     }
 }

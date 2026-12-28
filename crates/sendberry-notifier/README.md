@@ -2,7 +2,7 @@
 
 Port of [symfony/sendberry-notifier](https://github.com/symfony/sendberry-notifier)
 (pin in `parity/packages.tsv`): the [Sendberry](https://sendberry.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 sendberry://USERNAME:PASSWORD@default?auth_key=AUTH_KEY&from=FROM

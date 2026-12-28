@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mime Tests/Test/Constraint/EmailHasHeaderTest.php
 
-use symfony_mime::Email;
-use symfony_mime::header::Headers;
-use symfony_mime::test::constraint::{Constraint, EmailHasHeader};
+use php2rs_rustfony_mime::Email;
+use php2rs_rustfony_mime::header::Headers;
+use php2rs_rustfony_mime::test::constraint::{Constraint, EmailHasHeader};
 
 use super::failure;
 

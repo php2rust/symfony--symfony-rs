@@ -1,6 +1,6 @@
 //! Upstream: symfony/notifier Tests/Message/SmsMessageTest.php
 
-use symfony_notifier::message::{MessageInterface, SmsMessage};
+use php2rs_rustfony_notifier::message::{MessageInterface, SmsMessage};
 
 const NEEDS_PHONE: &str = "\"Symfony\\Component\\Notifier\\Message\\SmsMessage\" needs a phone number, it cannot be empty.";
 

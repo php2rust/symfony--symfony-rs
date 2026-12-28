@@ -8,7 +8,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_password_hasher::{
+use php2rs_rustfony_password_hasher::{
     Error, MigratingPasswordHasher, NativePasswordHasher, PasswordHasherInterface,
 };
 

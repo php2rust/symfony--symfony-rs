@@ -6,9 +6,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, DotenvVault};
 use symfony_dotenv::{Dotenv, Globals};
-use symfony_framework_bundle::secrets::{AbstractVault, DotenvVault};
 
 /// `sys_get_temp_dir().'/sf_secrets.env.test'`, per test (the tests run
 /// in parallel), removed by `setUp()` and `tearDown()`.

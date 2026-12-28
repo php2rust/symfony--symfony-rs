@@ -26,7 +26,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, LazyLock};
 
 use axum::Router;
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
 use symfony_event_dispatcher::{CompiledEventDispatcher, EventSubscriber, ListenerMap};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::sapi::Ini;

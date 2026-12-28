@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Transport/MandrillHttpTransportTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_mailchimp_mailer::transport::{MandrillHttpTransport, add_mandrill_headers};
 use rstest::rstest;
-use symfony_mailchimp_mailer::transport::{MandrillHttpTransport, add_mandrill_headers};
 use symfony_mailer::test::api::{at, callback_client, get, json_body, string_of};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;

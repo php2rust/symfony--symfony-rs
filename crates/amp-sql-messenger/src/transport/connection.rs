@@ -7,7 +7,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, base64, json, ops};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpString, Thrown, Value, base64, json, ops,
+};
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, downcast,
 };

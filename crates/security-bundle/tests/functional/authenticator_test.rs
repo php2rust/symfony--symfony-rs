@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AuthenticatorTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_http_kernel::program;
 
@@ -43,7 +43,8 @@ fn profile(email: &str) -> Step {
 
 /// `json_decode($content, true)`.
 fn decoded(outcome: &Outcome) -> Value {
-    php_value::json::decode_assoc(outcome.content().as_bytes(), 512, false).expect("JSON content")
+    php2rs_compatibility_tools::value::json::decode_assoc(outcome.content().as_bytes(), 512, false)
+        .expect("JSON content")
 }
 
 /// Runs the scenario `name` on the root config `root_config`.

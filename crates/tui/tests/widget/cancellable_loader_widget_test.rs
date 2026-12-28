@@ -3,10 +3,10 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use symfony_tui::Tui;
-use symfony_tui::event::CancelEvent;
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::{CancellableLoaderWidget, WidgetRef, same_widget};
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::event::CancelEvent;
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::{CancellableLoaderWidget, WidgetRef, same_widget};
 
 #[test]
 fn testCancelViaEscapeKey() {

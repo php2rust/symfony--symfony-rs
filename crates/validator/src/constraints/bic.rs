@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Bic.php Constraints/BicValidator.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_intl::countries::Countries;
 
 use crate::constraint::{Constraint, ConstraintBase};

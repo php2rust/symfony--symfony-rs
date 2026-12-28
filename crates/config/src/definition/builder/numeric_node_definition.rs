@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/config Definition/Builder/NumericNodeDefinition.php
 
-use php_value::{Number, Value};
+use php2rs_compatibility_tools::value::{Number, Value};
 
 use crate::definition::builder::node_definition::{Definition, class};
 use crate::definition::exception::{Class, Error};

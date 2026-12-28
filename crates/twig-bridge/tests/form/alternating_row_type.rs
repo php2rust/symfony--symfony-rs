@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{text_type, textarea_type};
 use symfony_form::form_builder_interface::FormBuilderInterface;

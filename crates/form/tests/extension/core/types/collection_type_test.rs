@@ -11,20 +11,20 @@
 
 use std::sync::Arc;
 
-use php_value::object::ArrayObject;
-use php_value::{Key, PhpArray, Value};
-use symfony_form::callable::Callable;
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::data_transformer_interface::DataTransformerRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     TextareaType, choice_type, collection_type, file_type, form_type, integer_type, text_type,
 };
-use symfony_form::extension::csrf::csrf_extension;
-use symfony_form::form_factory_interface::FormFactoryInterface;
-use symfony_form::form_interface::{Child, FormRef, form_of};
-use symfony_form::form_view::{FormViewRef, view_of};
-use symfony_form::{Form, forms};
+use php2rs_rustfony_form::extension::csrf::csrf_extension;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryInterface;
+use php2rs_rustfony_form::form_interface::{Child, FormRef, form_of};
+use php2rs_rustfony_form::form_view::{FormViewRef, view_of};
+use php2rs_rustfony_form::{Form, forms};
 use symfony_property_access::PropertyPath;
 use symfony_security_csrf::values::token_manager_value;
 use symfony_security_csrf::{CsrfTokenManager, Namespace};
@@ -223,15 +223,17 @@ fn prefix_keys() -> DataTransformerRef {
 
 /// `json_encode($value)`.
 fn json_encode(value: &Value) -> Value {
-    php_value::json::encode(value, 0, 512).map_or(Value::Bool(false), |encoded| {
-        encoded.json.map_or(Value::Bool(false), Value::from)
-    })
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
+        .map_or(Value::Bool(false), |encoded| {
+            encoded.json.map_or(Value::Bool(false), Value::from)
+        })
 }
 
 /// `json_decode($value, true)`.
 fn json_decode(value: &Value) -> Value {
     let json = value.to_php_string().unwrap_or_default();
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap_or_default()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false)
+        .unwrap_or_default()
 }
 
 /// A collection of texts with a model and a view transformer.
@@ -354,7 +356,7 @@ fn testSubmitAnArrayViewDataWhenTheNormDataIsAString() -> Result<(), Error> {
 #[test]
 fn testThrowsExceptionIfObjectIsNotTraversable() -> Result<(), Error> {
     let form = create(Value::Null, text_entries(&PhpArray::new()))?;
-    let std_class = symfony_form::php::new_instance("stdClass")?;
+    let std_class = php2rs_rustfony_form::php::new_instance("stdClass")?;
     assert_exception("UnexpectedTypeException", form.set_data(std_class));
     Ok(())
 }

@@ -20,9 +20,9 @@ pub use event_dispatcher_object::{
     CallableObject, EventDispatcherObject, ListenerResolver, callable_of, dispatcher_of,
     full_dispatcher_of, register_listener_resolver, source_of, subscriber_of,
 };
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use register_listeners_pass::RegisterListenersPass;
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata,

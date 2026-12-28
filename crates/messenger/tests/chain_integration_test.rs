@@ -2,36 +2,36 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_clock::MockClock;
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_messenger::event_listener::{
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::event_listener::{
     SendFailedMessageForRetryListener, StopWorkerOnIdleListener,
 };
-use symfony_messenger::exception::{
+use php2rs_rustfony_messenger::exception::{
     DelayedMessageHandlingException, HandlerFailedException, thrown,
 };
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::middleware::{
     AddBusNameStampMiddleware, ChainMiddleware, DispatchAfterCurrentBusMiddleware,
     FailedMessageProcessingMiddleware, SendMessageMiddleware,
 };
-use symfony_messenger::retry::RetryStrategyInterface;
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::retry::RetryStrategyInterface;
+use php2rs_rustfony_messenger::stamp::{
     ChainStamp, DelayStamp, HandlerArgumentsStamp, RedeliveryStamp, Stamp, TransportNamesStamp,
     stamp,
 };
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::outbox_sender::OutboxSender;
-use symfony_messenger::transport::receiver::{
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
+use php2rs_rustfony_messenger::transport::receiver::{
     ListableReceiverInterface as _, ReceiverInterface as _,
 };
-use symfony_messenger::transport::sender::{SenderInterface as _, SendersLocator};
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::sender::{SenderInterface as _, SendersLocator};
+use php2rs_rustfony_messenger::transport::serialization::{
     PhpSerializer, Serializer, SerializerInterface, SigningSerializer,
 };
-use symfony_messenger::transport::sync::SyncTransport;
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessageBus};
+use php2rs_rustfony_messenger::transport::sync::SyncTransport;
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, RoutableMessageBus};
+use symfony_clock::MockClock;
+use symfony_event_dispatcher::EventDispatcher;
 
 use crate::harness::{
     DUMMY_COMMAND, FlakySender, assert_equal_messages, assert_same_messages, dummy_command,
@@ -177,7 +177,7 @@ impl Test {
 fn handle(
     state: &Mutex<Handled>,
     arguments: &[Value],
-) -> symfony_messenger::exception::Result<Value> {
+) -> php2rs_rustfony_messenger::exception::Result<Value> {
     let [Value::Object(message), arguments @ ..] = arguments else {
         panic!("no message");
     };
@@ -209,7 +209,7 @@ fn dispatch(bus: &Arc<MessageBus>, message: &Object, stamps: Vec<Stamp>) {
     bus.dispatch(Arc::clone(message), stamps).unwrap();
 }
 
-fn count(envelopes: &symfony_messenger::exception::Result<Vec<Envelope>>) -> usize {
+fn count(envelopes: &php2rs_rustfony_messenger::exception::Result<Vec<Envelope>>) -> usize {
     envelopes.as_ref().unwrap().len()
 }
 
@@ -458,7 +458,7 @@ fn testTheNextStepOfAnUntrustedStepIsRefusedByASigningTransport() {
     let failure = crate::php_serializer_test::decoding_failure(&refused[0]).unwrap();
     assert_eq!(
         "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException",
-        symfony_messenger::exception::ThrowableInterface::previous(&failure)
+        php2rs_rustfony_messenger::exception::ThrowableInterface::previous(&failure)
             .unwrap()
             .class()
     );

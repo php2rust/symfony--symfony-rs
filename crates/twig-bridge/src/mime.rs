@@ -15,7 +15,7 @@ pub mod wrapped_templated_email;
 
 pub use body_renderer::{BodyRenderer, EnvironmentFn, TwigEnvironment};
 pub use notification_email::{NotificationEmail, NotificationEmailExt};
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 pub use templated_email::{TemplatedEmail, TemplatedEmailExt, register};
 pub use wrapped_templated_email::WrappedTemplatedEmail;
 

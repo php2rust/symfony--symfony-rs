@@ -4,7 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_twig_bundle::dependency_injection::compiler::TwigLoaderPass;
+use php2rs_rustfony_twig_bundle::register_classes;
+use php2rs_rustfony_twig_bundle::resources::config::{CONFIG_DIR, php_files};
 use rstest::rstest;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
@@ -17,9 +20,6 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference,
 };
 use symfony_twig_bridge::service::{ArrayLoaderObject, CHAIN_LOADER, FILESYSTEM_LOADER};
-use symfony_twig_bundle::dependency_injection::compiler::TwigLoaderPass;
-use symfony_twig_bundle::register_classes;
-use symfony_twig_bundle::resources::config::{CONFIG_DIR, php_files};
 
 const ARRAY_LOADER: &str = "Twig\\Loader\\ArrayLoader";
 

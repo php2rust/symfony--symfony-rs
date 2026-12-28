@@ -21,7 +21,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::ConfigurationInterface;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};

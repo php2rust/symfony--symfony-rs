@@ -12,7 +12,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_filesystem::Filesystem;
 use symfony_finder::fs;
 
@@ -74,7 +74,9 @@ fn key(name: &[u8]) -> Key {
 }
 
 fn string(bytes: &[u8]) -> Value {
-    Value::from(php_value::PhpString::from(bytes.to_vec()))
+    Value::from(php2rs_compatibility_tools::value::PhpString::from(
+        bytes.to_vec(),
+    ))
 }
 
 /// `isset($array[$name])`: present and not null.

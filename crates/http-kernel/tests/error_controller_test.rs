@@ -6,17 +6,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::error_controller::ErrorController;
+use php2rs_rustfony_http_kernel::exception::{
+    HttpArgs, HttpException, PhpClass, PhpException, Throwable,
+};
+use php2rs_rustfony_http_kernel::http_kernel::HttpKernelInterface;
+use php2rs_rustfony_http_kernel::throwable_object::throwable_of;
 use symfony_error_handler::HtmlErrorRenderer;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::error_controller::ErrorController;
-use symfony_http_kernel::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_http_kernel::throwable_object::throwable_of;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;

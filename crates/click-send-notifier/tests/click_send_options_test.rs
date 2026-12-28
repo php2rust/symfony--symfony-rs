@@ -1,7 +1,7 @@
 //! Upstream: symfony/click-send-notifier Tests/ClickSendOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_click_send_notifier::ClickSendOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_click_send_notifier::ClickSendOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

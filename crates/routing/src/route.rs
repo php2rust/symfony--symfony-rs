@@ -25,11 +25,11 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::constants::Registry;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, serialize, unserialize};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::compiled_route::{self, CompiledRoute};
 use crate::exception::{Class, Error, concat};
@@ -97,9 +97,10 @@ fn list(items: impl IntoIterator<Item = PhpString>) -> PhpArray {
 }
 
 /// Upstream's pattern for inline settings, as written in Route.php.
-static INLINE: LazyLock<Result<Pcre, php_pcre::PcreError>> = LazyLock::new(|| {
-    Pcre::new(
-        br#"/
+static INLINE: LazyLock<Result<Pcre, php2rs_compatibility_tools::regex::PcreError>> =
+    LazyLock::new(|| {
+        Pcre::new(
+            br#"/
             \{
                 (!?)
                 ([\w\x80-\xFF]++)      # The variable name (e.g. "id" or "slug")
@@ -112,11 +113,11 @@ static INLINE: LazyLock<Result<Pcre, php_pcre::PcreError>> = LazyLock::new(|| {
             (\?[^\}]*+)?               # The default value
             \}
             /x"#,
-    )
-});
+        )
+    });
 
 pub(crate) fn pcre(
-    pattern: &'static LazyLock<Result<Pcre, php_pcre::PcreError>>,
+    pattern: &'static LazyLock<Result<Pcre, php2rs_compatibility_tools::regex::PcreError>>,
 ) -> Result<&'static Pcre, Error> {
     pattern
         .as_ref()
@@ -124,7 +125,7 @@ pub(crate) fn pcre(
 }
 
 #[expect(clippy::needless_pass_by_value, reason = "a map_err() callback")]
-pub(crate) fn match_error(e: php_pcre::MatchError) -> Error {
+pub(crate) fn match_error(e: php2rs_compatibility_tools::regex::MatchError) -> Error {
     Error::new(Class::NotPorted, format!("preg_* returned false: {e}"))
 }
 
@@ -605,7 +606,7 @@ impl Route {
             return Ok(false);
         };
         let locale = php::string_argument(locale, "preg_quote", 1, "str")?;
-        let quoted = php_pcre::preg_quote(&locale, None);
+        let quoted = php2rs_compatibility_tools::regex::preg_quote(&locale, None);
         Ok(self
             .requirement(b"_locale")
             .is_some_and(|r| r.as_bytes() == quoted.as_slice()))

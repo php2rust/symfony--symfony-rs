@@ -1,8 +1,8 @@
 //! Upstream: symfony/instagram-notifier Tests/InstagramTransportFactoryTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_instagram_notifier::InstagramTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_instagram_notifier::InstagramTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::Dsn;
 

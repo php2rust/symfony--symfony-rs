@@ -1,10 +1,17 @@
 [package]
-name = "symfony-ldap"
-version = "0.1.0"
+name = "php2rs-rustfony-ldap"
+# This crate's own version, then the version of symfony/ldap it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/ldap component"
+description = "Unofficial Rust port of the symfony/ldap component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "ldap"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,22 +21,20 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-pcre = { workspace = true }
-php-value = { workspace = true }
 # TLS of `ldaps://` and StartTLS (PLAN.md "LDAP client" row), as
 # symfony-http-client uses them.
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 # What a certificate says of its dates and its right to sign
 # (compatibility-tools' module `http_stream`).
-php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
-symfony-options-resolver = { path = "../options-resolver" }
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream", "regex", "value"] }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", version = "0.1.0", path = "../options-resolver" }
 # The Security classes (upstream's require-dev).
-symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
-symfony-http-foundation = { path = "../http-foundation", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-password-hasher = { path = "../password-hasher", optional = true }
-symfony-security-core = { path = "../security-core", optional = true }
-symfony-security-http = { path = "../security-http", optional = true }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", version = "0.1.0", path = "../password-hasher", optional = true }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core", optional = true }
+symfony-security-http = { package = "php2rs-rustfony-security-http", version = "0.1.0", path = "../security-http", optional = true }
 
 [features]
 security = [
@@ -45,7 +50,7 @@ security = [
 # The TLS server of the trust test (symfony-mailer's tests/tls_server.rs).
 rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 serde_json = "1"
-symfony-ldap = { path = ".", features = ["security"] }
+symfony-ldap = { package = "php2rs-rustfony-ldap", path = ".", features = ["security"] }
 
 [lints]
 workspace = true

@@ -4,8 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_scheduler::Schedule;
+use php2rs_rustfony_scheduler::attribute::{AsCronTask, AsPeriodicTask, AsSchedule};
+use php2rs_rustfony_scheduler::bundle::SchedulerBundle;
+use php2rs_rustfony_scheduler::command::DebugCommand;
+use php2rs_rustfony_scheduler::dependency_injection::services::{
+    SCHEDULE_PROVIDER_INTERFACE, ScheduleProviderObject, provider_of,
+};
+use php2rs_rustfony_scheduler::generator::{MessageContext, StateCache};
+use php2rs_rustfony_scheduler::messenger::{SchedulerTransport, ServiceCallMessage};
 use symfony_bundle_test::{
     TestKernel, assert_instance_of, get, load, public_aliases, registry as bundle_registry,
 };
@@ -29,15 +38,6 @@ use symfony_messenger::Envelope;
 use symfony_messenger::bundle::MessengerBundle;
 use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
-use symfony_scheduler::Schedule;
-use symfony_scheduler::attribute::{AsCronTask, AsPeriodicTask, AsSchedule};
-use symfony_scheduler::bundle::SchedulerBundle;
-use symfony_scheduler::command::DebugCommand;
-use symfony_scheduler::dependency_injection::services::{
-    SCHEDULE_PROVIDER_INTERFACE, ScheduleProviderObject, provider_of,
-};
-use symfony_scheduler::generator::{MessageContext, StateCache};
-use symfony_scheduler::messenger::{SchedulerTransport, ServiceCallMessage};
 
 use crate::support::date;
 
@@ -82,7 +82,7 @@ fn registry() -> Arc<ClassRegistry> {
         symfony_cache::dependency_injection::register_classes(registry);
         symfony_lock::dependency_injection::register_classes(registry);
         symfony_messenger::dependency_injection::services::register_classes(registry);
-        symfony_scheduler::dependency_injection::services::register_classes(registry);
+        php2rs_rustfony_scheduler::dependency_injection::services::register_classes(registry);
         registry.add_class(ClassMetadata::class(
             "Symfony\\Component\\Console\\Command\\Command",
         ));

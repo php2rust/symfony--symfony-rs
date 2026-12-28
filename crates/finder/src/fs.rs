@@ -15,8 +15,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, RwLock};
 
-use php2rs_compatibility_tools::value as php_value;
-
 /// What `url_stat()` / `stat()` report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Stat {
@@ -151,7 +149,7 @@ fn local_path(path: &[u8]) -> Option<PathBuf> {
     if path.is_empty() {
         return None;
     }
-    php_value::path::to_path(path)
+    php2rs_compatibility_tools::value::path::to_path(path)
 }
 
 use php2rs_compatibility_tools::value::path::from_os_string as os_bytes;
@@ -200,7 +198,9 @@ fn stat_of(path: &[u8], m: &std::fs::Metadata) -> Stat {
     } else {
         S_IFREG
     };
-    let extension = php_value::path::basename_extension(php_value::path::basename(path));
+    let extension = php2rs_compatibility_tools::value::path::basename_extension(
+        php2rs_compatibility_tools::value::path::basename(path),
+    );
     let program = [&b"exe"[..], b"com", b"bat", b"cmd"]
         .iter()
         .any(|e| extension.eq_ignore_ascii_case(e));
@@ -362,7 +362,9 @@ pub fn realpath(path: &[u8]) -> Option<Vec<u8>> {
     let Target::Local(p) = target(path) else {
         return None;
     };
-    php_value::path::realpath(&php_value::path::from_path(&p))
+    php2rs_compatibility_tools::value::path::realpath(
+        &php2rs_compatibility_tools::value::path::from_path(&p),
+    )
 }
 
 /// PHP's `dirname($path)` (one level, `/` separators).

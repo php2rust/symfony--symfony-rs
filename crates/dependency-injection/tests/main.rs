@@ -10,6 +10,10 @@
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 
+// Other crates' tests share files of this directory: they name this crate
+// by its dependency key.
+extern crate php2rs_rustfony_dependency_injection as symfony_dependency_injection;
+
 #[path = "support/containers.rs"]
 mod containers;
 mod loader_support;

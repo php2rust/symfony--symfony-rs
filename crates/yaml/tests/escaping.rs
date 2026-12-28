@@ -4,7 +4,7 @@
 //! Upstream: none
 
 use common::{TestResult, base64, load, rows};
-use symfony_yaml::{escaper, unescaper};
+use php2rs_rustfony_yaml::{escaper, unescaper};
 
 use crate::common;
 

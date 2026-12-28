@@ -18,10 +18,12 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_dom::NodeType;
-use php_dom::dom::NodeId;
-use php_dom::modern::{CreateError, XMLNS_NAMESPACE, XmlDocument, XmlOptions};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::dom::NodeType;
+use php2rs_compatibility_tools::dom::dom::NodeId;
+use php2rs_compatibility_tools::dom::modern::{
+    CreateError, XMLNS_NAMESPACE, XmlDocument, XmlOptions,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 use super::xml_name;
 

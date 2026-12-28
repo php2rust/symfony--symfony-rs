@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Transport/MandrillHeadersTrait.php
 
-use php_value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
 use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::api_support::string;
 use symfony_mime::Result;

@@ -10,8 +10,10 @@
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, decode_assoc, encode};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{
+    JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, decode_assoc, encode,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_security_core::Error;
 
 /// `Jose\Component\Checker\InvalidClaimException`.
@@ -31,7 +33,7 @@ pub(crate) fn invalid_argument(message: impl Into<String>) -> Error {
 
 /// `Base64UrlSafe::encodeUnpadded()`.
 pub fn base64url_encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
         .trim_end_matches('=')
         .replace('+', "-")
         .replace('/', "_")
@@ -58,7 +60,7 @@ pub fn base64url_decode(text: &[u8]) -> Option<Vec<u8>> {
     while !standard.len().is_multiple_of(4) {
         standard.push(b'=');
     }
-    php_value::base64::decode_strict(&standard)
+    php2rs_compatibility_tools::value::base64::decode_strict(&standard)
 }
 
 /// `JsonConverter::encode()`: `json_encode()` with

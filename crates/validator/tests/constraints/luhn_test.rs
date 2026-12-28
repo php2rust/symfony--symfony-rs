@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/LuhnTest.php
 
-use symfony_validator::constraints::luhn::Luhn;
+use php2rs_rustfony_validator::constraints::luhn::Luhn;
 
 use crate::common::message_constraint_attributes;
 

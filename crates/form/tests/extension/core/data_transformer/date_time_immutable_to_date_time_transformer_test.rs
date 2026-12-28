@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformerTest.php
 
-use php_date::DateTimeImmutable;
-use php_date::object::{DateTime, date_of};
-use php_value::Value;
-use symfony_form::data_transformer_interface::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::DateTimeImmutableToDateTimeTransformer;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::DateTimeImmutableToDateTimeTransformer;
 
 use super::date_time_test_case::{TRANSFORMATION_FAILED, assert_date_equals, assert_failure, date};
 
@@ -15,7 +15,8 @@ use super::date_time_test_case::{TRANSFORMATION_FAILED, assert_date_equals, asse
 /// `2019-10-07 +11:00` is written `2019-10-07T00:00:00+11:00`, the same
 /// date, which php-date's parser reads.
 fn provider() -> Result<[(Value, Value); 2], Error> {
-    let error = |e: php_date::DateError| Error::transformation_failed(e.message());
+    let error =
+        |e: php2rs_compatibility_tools::date::DateError| Error::transformation_failed(e.message());
     let set_time = |d: DateTimeImmutable| d.set_time(14, 27, 11, 10042).map_err(error);
     Ok([
         (

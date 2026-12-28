@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/QueryParameterRequestMatcherTest.php
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::request::{Content, Create, Request};
+use php2rs_rustfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 use rstest::rstest;
-use symfony_http_foundation::request::{Content, Create, Request};
-use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -43,7 +43,7 @@ fn matches(
         .map_err(|e| -> Box<dyn std::error::Error> { e.to_string().into() })
 }
 
-use symfony_http_foundation::request_matcher::query_parameter_request_matcher::QueryParameterRequestMatcher;
+use php2rs_rustfony_http_foundation::request_matcher::query_parameter_request_matcher::QueryParameterRequestMatcher;
 
 fn get_data_for_array() -> [(&'static str, bool); 8] {
     [

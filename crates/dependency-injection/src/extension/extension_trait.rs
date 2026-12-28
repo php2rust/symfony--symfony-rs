@@ -21,7 +21,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::definition::loader::ContainerFileTracker;
 use symfony_config::loader::{
     DelegatingLoader, LoaderInterface, LoaderResolver, LoaderResolverInterface,
@@ -92,13 +92,13 @@ pub fn execute_configurator_callback(
     }
 
     php.file_loader()
-        .set_current_dir(&php_value::path::dirname_str(&file));
+        .set_current_dir(&php2rs_compatibility_tools::value::path::dirname_str(&file));
 
     let configurator =
         ContainerConfigurator::new(container.clone(), php.clone(), &file, &file, env.as_deref());
     let result = callback(&configurator);
     // finally
-    php.file_loader().state().instanceof = php_value::PhpArray::new();
+    php.file_loader().state().instanceof = php2rs_compatibility_tools::value::PhpArray::new();
     php.file_loader()
         .register_aliases_for_singly_implemented_interfaces()?;
     result

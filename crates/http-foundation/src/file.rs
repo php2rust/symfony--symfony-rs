@@ -92,21 +92,23 @@ pub(crate) fn is_a_file(class: &str) -> bool {
         .any(|parent| parent.eq_ignore_ascii_case(class))
 }
 
-impl php_value::PhpObject for File {
+impl php2rs_compatibility_tools::value::PhpObject for File {
     fn class(&self) -> &str {
         CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {
         is_a_file(class)
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
-        Some(php_value::PhpString::from(self.pathname.clone()))
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
+        Some(php2rs_compatibility_tools::value::PhpString::from(
+            self.pathname.clone(),
+        ))
     }
 
     fn methods(&self) -> Vec<String> {
@@ -116,8 +118,13 @@ impl php_value::PhpObject for File {
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[php_value::Value],
-    ) -> Option<std::result::Result<php_value::Value, php_value::Thrown>> {
+        _arguments: &[php2rs_compatibility_tools::value::Value],
+    ) -> Option<
+        std::result::Result<
+            php2rs_compatibility_tools::value::Value,
+            php2rs_compatibility_tools::value::Thrown,
+        >,
+    > {
         call_file_method(self, name)
     }
 }
@@ -142,10 +149,19 @@ pub(crate) const FILE_METHODS: &[&str] = &[
 pub(crate) fn call_file_method(
     file: &File,
     name: &str,
-) -> Option<std::result::Result<php_value::Value, php_value::Thrown>> {
-    use php_value::Value;
+) -> Option<
+    std::result::Result<
+        php2rs_compatibility_tools::value::Value,
+        php2rs_compatibility_tools::value::Thrown,
+    >,
+> {
+    use php2rs_compatibility_tools::value::Value;
 
-    let bytes = |b: &[u8]| Ok(Value::String(php_value::PhpString::from(b.to_vec())));
+    let bytes = |b: &[u8]| {
+        Ok(Value::String(
+            php2rs_compatibility_tools::value::PhpString::from(b.to_vec()),
+        ))
+    };
     let optional = |s: Result<Option<String>>| match s {
         Ok(s) => Ok(s.map_or(Value::Null, |s| Value::from(s.as_str()))),
         Err(e) => Err(crate::request_object::thrown(&e)),
@@ -352,7 +368,9 @@ impl File {
     /// # Errors
     ///
     /// PHP's `RuntimeException` when the file cannot be opened.
-    pub fn open_file(&self) -> std::result::Result<spl_file::FileObject, php_value::Thrown> {
+    pub fn open_file(
+        &self,
+    ) -> std::result::Result<spl_file::FileObject, php2rs_compatibility_tools::value::Thrown> {
         spl_file::open_file(&self.pathname)
     }
 

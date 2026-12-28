@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Handle;
+use php2rs_compatibility_tools::value::Handle;
 use rstest::rstest;
 use symfony_event_dispatcher::{SubscribedMethod, Subscription};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;

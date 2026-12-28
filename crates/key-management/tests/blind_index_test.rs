@@ -5,25 +5,25 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use php_value::PhpString;
-use php_value::url::bin2hex;
-use rstest::rstest;
-use sha2::{Digest as _, Sha256, Sha512};
-use symfony_key_management::blind_index::{
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_rustfony_key_management::blind_index::{
     AlgorithmInterface, Blake2b, BlindIndex, BlindIndexInterface as _, CoveringProjectionInterface,
     Email, EmailDomain, HmacSha256, Projection, ProjectionInterface, StoredKeyBlindIndex,
     TAG_BYTES, Verbatim,
 };
-use symfony_key_management::exception::{
+use php2rs_rustfony_key_management::exception::{
     DATA_KEY_NOT_FOUND, DECRYPTION_FAILED, INVALID_ARGUMENT, LOGIC, Result,
 };
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::test::InMemoryDataKeyStore;
-use symfony_key_management::{
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::test::InMemoryDataKeyStore;
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKeyGeneratorInterface, DataKeyHandle, DataKeyStoreInterface, Envelope,
     EnvelopeDecrypterInterface as _, EnvelopeEncrypter,
 };
+use rstest::rstest;
+use sha2::{Digest as _, Sha256, Sha512};
 
 use crate::fixtures::{CountingKms, default_store, first_row, open_ssl, store};
 use crate::support::{

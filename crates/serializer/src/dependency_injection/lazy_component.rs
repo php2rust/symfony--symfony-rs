@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::service_object::{
     ServiceObject, initialize_lazy_object, is_uninitialized_lazy_object,
 };

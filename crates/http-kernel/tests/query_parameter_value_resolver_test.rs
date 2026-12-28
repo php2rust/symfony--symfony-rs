@@ -6,22 +6,22 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_DEFAULT, FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_REGEXP,
 };
-use php_value::object::EnumCase;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::exception::{HttpException, instance_of, message_of};
+use php2rs_rustfony_http_kernel::query_parameter_value_resolver::{
+    MapQueryParameter, QueryParameterValueResolver,
+};
+use php2rs_rustfony_http_kernel::uid_value_resolver::{Uid, UidValue};
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{HttpException, instance_of, message_of};
-use symfony_http_kernel::query_parameter_value_resolver::{
-    MapQueryParameter, QueryParameterValueResolver,
-};
-use symfony_http_kernel::uid_value_resolver::{Uid, UidValue};
 use symfony_uid::{Ulid, UlidClass, ulid};
 
 const SUIT: &str = "Symfony\\Component\\HttpKernel\\Tests\\Fixtures\\Suit";

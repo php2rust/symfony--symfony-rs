@@ -11,7 +11,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_rustfony_console::input::file::input_file::{INVALID_FILE_EXCEPTION_CLASS, InputFile};
 use symfony_filesystem::php as fs;
 
@@ -85,7 +84,7 @@ fn assert_invalid_file<T: std::fmt::Debug>(
 
 /// A 1x1 transparent PNG (upstream's base64 data).
 fn png() -> Vec<u8> {
-    php_value::base64::decode(
+    php2rs_compatibility_tools::value::base64::decode(
         b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
     )
 }

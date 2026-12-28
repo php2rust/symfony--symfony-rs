@@ -1,12 +1,12 @@
 //! Upstream: symfony/sendberry-notifier Tests/SendberryTransportTest.php
 
+use php2rs_rustfony_sendberry_notifier::SendberryTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::SharedHttpClient;
-use symfony_sendberry_notifier::SendberryTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SendberryTransport {
     SendberryTransport::new(

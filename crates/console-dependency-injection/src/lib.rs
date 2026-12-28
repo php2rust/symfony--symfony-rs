@@ -33,9 +33,9 @@ pub use dependency_injection::{
     AddConsoleCommandPass, ConsoleArgumentValueResolverPass, RegisterCommandArgumentLocatorsPass,
     RemoveEmptyCommandArgumentLocatorsPass,
 };
-use php_value::array::Key;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::as_targeted_value_resolver::AsTargetedValueResolver;
 use symfony_console::completion::suggestion::Suggestion;

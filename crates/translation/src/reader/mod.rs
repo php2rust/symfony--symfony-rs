@@ -69,7 +69,9 @@ impl TranslationReader {
 
 impl TranslationReaderInterface for TranslationReader {
     fn read(&self, directory: &[u8], catalogue: &MessageCatalogue) -> Result<(), Error> {
-        let Some(dir) = php_value::path::to_path(directory).filter(|d| d.is_dir()) else {
+        let Some(dir) =
+            php2rs_compatibility_tools::value::path::to_path(directory).filter(|d| d.is_dir())
+        else {
             return Ok(());
         };
         let mut files = Vec::new();
@@ -83,8 +85,9 @@ impl TranslationReaderInterface for TranslationReader {
             extension.push(b'.');
             extension.extend_from_slice(format.as_bytes());
             for file in &files {
-                let name =
-                    php_value::path::from_path(Path::new(file.file_name().unwrap_or_default()));
+                let name = php2rs_compatibility_tools::value::path::from_path(Path::new(
+                    file.file_name().unwrap_or_default(),
+                ));
                 // ->name('*.'.$extension)
                 if name.len() <= extension.len()
                     || !name.ends_with(&extension)
@@ -93,7 +96,7 @@ impl TranslationReaderInterface for TranslationReader {
                     continue;
                 }
                 let domain = &name[..name.len() - extension.len() - 1];
-                let pathname = php_value::path::from_path(file);
+                let pathname = php2rs_compatibility_tools::value::path::from_path(file);
                 catalogue.add_catalogue(&loader.load(&pathname, locale.as_bytes(), domain)?)?;
             }
         }

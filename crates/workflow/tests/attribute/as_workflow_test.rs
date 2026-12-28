@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/workflow Tests/Attribute/AsWorkflowTest.php
 
-use php_value::{Value, php_array};
-use symfony_workflow::attribute::{AsWorkflow, AsWorkflowArguments};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_workflow::attribute::{AsWorkflow, AsWorkflowArguments};
 
 /// The `LogicException` of `new AsWorkflow(...)`.
 fn error_of(arguments: AsWorkflowArguments) -> String {

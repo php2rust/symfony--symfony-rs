@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/routing DependencyInjection/RoutingControllerPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, find_and_sort_tagged_services,
 };

@@ -10,24 +10,24 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::compare::loose_equals;
-use php_value::vars::parse_str;
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_routing::controller::redirect_controller::{
+    Error, IgnoreAttributes, RedirectController,
+};
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::url_generator::{
+    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
+};
 use rstest::rstest;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_routing::controller::redirect_controller::{
-    Error, IgnoreAttributes, RedirectController,
-};
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_generator::{
-    ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
-};
 
 /// `UrlGeneratorInterface::ABSOLUTE_URL`.
 const ABSOLUTE_URL: i64 = 0;

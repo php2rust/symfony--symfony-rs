@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/twig-bundle Tests/Functional/TemplateRouteTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;

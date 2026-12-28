@@ -2,9 +2,9 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::Message;
 use symfony_mime::crypto::{PgpOptions, PgpSigner};
 use symfony_mime::header::{Header, Headers, MailboxListHeader, UnstructuredHeader};

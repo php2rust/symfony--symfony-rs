@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 /// `ExceptionInterface::class`.
 pub const EXCEPTION_INTERFACE: &str = "Symfony\\Component\\Ldap\\Exception\\ExceptionInterface";

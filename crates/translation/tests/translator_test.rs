@@ -10,14 +10,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use rstest::rstest;
-use symfony_translation::translatable_message::TranslatableMessage;
-use symfony_translation::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_translation::translatable_message::TranslatableMessage;
+use php2rs_rustfony_translation::{
     ArrayLoader, Class, CsvFileLoader, IniFileLoader, IntlFormatterInterface, JsonFileLoader,
     LoaderInterface, MessageCatalogue, MessageFormatter, MoFileLoader, PhpFileLoader, PoFileLoader,
     QtFileLoader, Translator, XliffFileLoader, YamlFileLoader,
 };
+use rstest::rstest;
 
 use crate::common::{DefaultLocale, fixture, messages, upstream_fixture};
 use crate::locale_fallback_provider_test::INVALID_LOCALES;
@@ -471,7 +471,9 @@ fn testFallbackCatalogueResources() {
     // force catalogue loading
     assert_eq!(trans(&t, "foo"), "bar");
 
-    let real = |name: &str| php_value::path::realpath(&fixture(name)).expect("fixture");
+    let real = |name: &str| {
+        php2rs_compatibility_tools::value::path::realpath(&fixture(name)).expect("fixture")
+    };
     let resources = resource_texts(&t.get_catalogue(Some("en")).expect("catalogue"));
     assert_eq!(resources.len(), 1);
     assert!(resources.contains(&real("resources.yml")));

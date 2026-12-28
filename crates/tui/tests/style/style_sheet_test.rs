@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::style::{Color, Direction, Style, StyleSheet, StyleSheetHooks};
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::style::{Color, Direction, Style, StyleSheet, StyleSheetHooks};
+use php2rs_rustfony_tui::widget::{
     ContainerWidget, InputWidget, SelectItem, SelectListWidget, TextWidget, Widget,
 };
+use rstest::rstest;
 
 /// `Color::named($name)->toForegroundCode()`.
 fn fg(name: &str) -> String {

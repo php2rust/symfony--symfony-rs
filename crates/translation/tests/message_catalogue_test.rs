@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::{Class, MessageCatalogue};
 use symfony_config::Error as ConfigError;
 use symfony_config::resource::ResourceInterface;
-use symfony_translation::{Class, MessageCatalogue};
 
 #[derive(Debug)]
 struct Stub(&'static str);

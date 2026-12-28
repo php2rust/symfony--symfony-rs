@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/json-path Tests/Tokenizer/JsonPathTokenizerTest.php
 
-use symfony_json_path::JsonPath;
-use symfony_json_path::tokenizer::JsonPathTokenizer;
+use php2rs_rustfony_json_path::JsonPath;
+use php2rs_rustfony_json_path::tokenizer::JsonPathTokenizer;
 
 use crate::support::{Context, replay};
 

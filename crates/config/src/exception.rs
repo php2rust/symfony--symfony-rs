@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/config Exception/LoaderLoadException.php Exception/FileLoaderImportCircularReferenceException.php Exception/FileLocatorFileNotFoundException.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::php::{self, implode};
 use crate::{Class, Error};

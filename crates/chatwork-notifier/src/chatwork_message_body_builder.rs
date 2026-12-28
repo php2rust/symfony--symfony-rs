@@ -6,7 +6,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::transport::http_support::{array, text};
 
 /// `class ChatworkMessageBodyBuilder`.

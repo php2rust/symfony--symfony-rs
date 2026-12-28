@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpString, Thrown, Value};
 use php2rust_doctrine_event_manager::{EventArgs, EventListener, ListenerError};
 use php2rust_doctrine_orm::event::ManagerEventArgs;
 use php2rust_doctrine_orm::mapping::ClassMetadata;
@@ -175,7 +175,7 @@ impl BlindIndexListener {
                 Value::Null => None,
                 Value::String(text) => Some(text.clone()),
                 Value::Object(object) if object.is_stringable() => {
-                    Some(php_value::ops::to_string(&value)?)
+                    Some(php2rs_compatibility_tools::value::ops::to_string(&value)?)
                 }
                 _ => {
                     return Err(logic(format!(

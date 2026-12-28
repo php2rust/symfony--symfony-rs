@@ -8,16 +8,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::event::ControllerArgumentsEvent;
+use php2rs_rustfony_http_kernel::exception::{HttpException, Throwable};
+use php2rs_rustfony_http_kernel::map_payload_attribute::MapUploadedFile;
+use php2rs_rustfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::event::ControllerArgumentsEvent;
-use symfony_http_kernel::exception::{HttpException, Throwable};
-use symfony_http_kernel::map_payload_attribute::MapUploadedFile;
-use symfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 use symfony_serializer::Serializer;
 use symfony_serializer::http_kernel::PayloadSerializerAdapter;
 use symfony_validator::constraints::Common;
@@ -184,7 +184,10 @@ fn file_of(value: &Value) -> (bool, String, Option<i64>) {
 fn item(value: &Value, index: i64) -> Value {
     value
         .as_array()
-        .and_then(|a| a.get(&php_value::Key::Int(index)).cloned())
+        .and_then(|a| {
+            a.get(&php2rs_compatibility_tools::value::Key::Int(index))
+                .cloned()
+        })
         .unwrap_or(Value::Null)
 }
 

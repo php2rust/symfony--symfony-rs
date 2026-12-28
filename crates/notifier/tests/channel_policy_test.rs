@@ -1,7 +1,7 @@
 //! Upstream: symfony/notifier Tests/Channel/ChannelPolicyTest.php
 
+use php2rs_rustfony_notifier::channel::{ChannelPolicy, ChannelPolicyInterface};
 use rstest::rstest;
-use symfony_notifier::channel::{ChannelPolicy, ChannelPolicyInterface};
 
 fn policy(importance: &str, channels: &[&str]) -> ChannelPolicy {
     ChannelPolicy::new(vec![(

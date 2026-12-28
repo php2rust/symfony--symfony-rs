@@ -9,8 +9,8 @@
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::closure::Closure;
 
 use crate::event::ControllerArgumentsEvent;

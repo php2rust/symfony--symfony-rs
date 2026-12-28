@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 /// `toTimestamp($date)`: the seconds since the epoch, with the
 /// microseconds.

@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// A PHP string.
 pub fn s(text: impl AsRef<[u8]>) -> Value {
@@ -57,11 +57,14 @@ pub fn upstream_fixture(name: &str) -> Option<String> {
 }
 
 /// `$h = fopen('php://temp', 'r+'); fwrite($h, $data); fseek($h, $offset);`
-pub fn php_temp(data: impl AsRef<[u8]>, offset: i64) -> php_value::stream::Resource {
-    let h = php_value::stream::fopen(b"php://temp", b"r+")
+pub fn php_temp(
+    data: impl AsRef<[u8]>,
+    offset: i64,
+) -> php2rs_compatibility_tools::value::stream::Resource {
+    let h = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"r+")
         .unwrap()
         .unwrap();
-    php_value::stream::fwrite(&h, data.as_ref()).unwrap();
-    php_value::stream::fseek(&h, offset, 0).unwrap();
+    php2rs_compatibility_tools::value::stream::fwrite(&h, data.as_ref()).unwrap();
+    php2rs_compatibility_tools::value::stream::fseek(&h, offset, 0).unwrap();
     h
 }

@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/error-handler Error/FatalError.php Error/OutOfMemoryError.php Error/MaxExecutionTimeError.php Error/ClassNotFoundError.php Error/UndefinedFunctionError.php Error/UndefinedMethodError.php ThrowableUtils.php
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::engine::{self, ClassEntry, E_ERROR, E_PARSE, E_RECOVERABLE_ERROR};
 use crate::exception::silenced_error_context::SilencedErrorContext;

@@ -12,8 +12,15 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::VirtualRequestStackPass;
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::{
+    AddDebugLogProcessorPass, AssetsContextPass, ErrorLoggerCompilerPass, ProfilerPass,
+    RemoveUnusedSessionMarshallingHandlerPass, TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE,
+    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass, TranslationLintCommandPass,
+    TranslationUpdateCommandPass, UnusedTagsPass,
+};
 use serde_json::{Value as Json, json};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
@@ -23,13 +30,6 @@ use symfony_dependency_injection::compiler::{
 use symfony_dependency_injection::definition::DefinitionError;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
-};
-use symfony_framework_bundle::dependency_injection::VirtualRequestStackPass;
-use symfony_framework_bundle::dependency_injection::compiler::{
-    AddDebugLogProcessorPass, AssetsContextPass, ErrorLoggerCompilerPass, ProfilerPass,
-    RemoveUnusedSessionMarshallingHandlerPass, TEMPLATE_AWARE_DATA_COLLECTOR_INTERFACE,
-    TestServiceContainerRealRefPass, TestServiceContainerWeakRefPass, TranslationLintCommandPass,
-    TranslationUpdateCommandPass, UnusedTagsPass,
 };
 
 const DATA_COLLECTOR_INTERFACE: &str =

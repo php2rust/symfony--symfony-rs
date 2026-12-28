@@ -3,9 +3,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use symfony_mailer::SharedMessage;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::MessageLoggerListener;
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::MessageLoggerListener;
 
 use crate::support::{email, envelope};
 

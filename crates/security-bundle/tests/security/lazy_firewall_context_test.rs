@@ -5,14 +5,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_security_bundle::security::LazyFirewallContext;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_security_bundle::security::LazyFirewallContext;
 use symfony_security_core::authentication::token::storage::TokenStorage;
 use symfony_security_http::firewall::FirewallListenerInterface;
 

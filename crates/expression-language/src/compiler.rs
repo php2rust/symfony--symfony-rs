@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/expression-language Compiler.php
 
-use php_value::numeric::var_export_float;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::var_export_float;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::expression_function::{ExpressionFunction, Functions};
 use crate::node::Node;

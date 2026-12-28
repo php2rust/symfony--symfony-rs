@@ -12,8 +12,8 @@
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::async_decorator_trait;
 use crate::chunk::{DataChunk, ServerSentEvent};

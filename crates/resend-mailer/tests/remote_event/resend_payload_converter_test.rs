@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/resend-mailer Tests/RemoteEvent/ResendPayloadConverterTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_resend_mailer::remote_event::ResendPayloadConverter;
 use rstest::rstest;
 use symfony_remote_event::event::MailerDeliveryEvent;
 use symfony_remote_event::{Event, PayloadConverterInterface};
-use symfony_resend_mailer::remote_event::ResendPayloadConverter;
 
 const SUPPRESSION_MESSAGE: &str = "Resend has suppressed sending to this address because it is on the account-level suppression list.";
 

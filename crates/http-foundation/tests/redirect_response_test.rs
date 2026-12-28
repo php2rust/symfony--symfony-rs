@@ -10,9 +10,9 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_pcre::Pcre;
-use php_value::PhpString;
-use symfony_http_foundation::redirect_response::RedirectResponse;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_http_foundation::redirect_response::RedirectResponse;
 
 const NO_HEADERS: [(&str, &str); 0] = [];
 

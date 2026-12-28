@@ -12,8 +12,8 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::serialize::serialize;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use sha2::{Digest, Sha256};
 
 use crate::choice_list::factory::cache::{
@@ -331,7 +331,7 @@ impl ChoiceListFactoryInterface for CachingFactoryDecorator {
 
 #[cfg(test)]
 mod tests {
-    use php_value::{Key, PhpArray, Value};
+    use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
     use super::CachingFactoryDecorator;
 

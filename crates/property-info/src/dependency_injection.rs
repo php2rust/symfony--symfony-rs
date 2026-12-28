@@ -11,7 +11,7 @@ mod property_info_pass;
 pub mod reflection_extractor_object;
 mod remove_property_info_cache_pass;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 pub use property_info_constructor_pass::PropertyInfoConstructorPass;
 pub use property_info_pass::PropertyInfoPass;
 pub use remove_property_info_cache_pass::RemovePropertyInfoCachePass;

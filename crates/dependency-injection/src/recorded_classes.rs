@@ -16,8 +16,8 @@
 //!
 //! Upstream: none
 
-use php_value::vectors::decode;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::decode;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use serde_json::Value as Json;
 
 use crate::class_metadata::{

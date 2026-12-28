@@ -12,8 +12,8 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::numeric::var_export_float;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::numeric::var_export_float;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 
 use crate::globals::Globals;
@@ -37,7 +37,9 @@ pub(crate) fn console_error(error: crate::exception::Error) -> ConsoleError {
     }
 }
 
-pub(crate) use php_value::path::{basename_str as basename, dirname_str as dirname};
+pub(crate) use php2rs_compatibility_tools::value::path::{
+    basename_str as basename, dirname_str as dirname,
+};
 
 pub(crate) fn is_file(path: &str) -> bool {
     std::path::Path::new(path).is_file()
@@ -192,7 +194,7 @@ fn export_string(s: &str, out: &mut String) {
 
 #[cfg(test)]
 mod tests {
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
 
     use super::{basename, dirname, var_export};
 

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{
@@ -234,7 +234,7 @@ fn ensure_exclusive_options_not_duplicated(options: &PhpArray) -> Result<()> {
 /// at the start of a line) and custom emojis (`![`). Characters that are
 /// already escaped are kept as they are.
 fn escape_markdown_v2(text: &str) -> Result<String> {
-    let regex = php_pcre::Pcre::new(MARKDOWN_V2_RESERVED.as_bytes())
+    let regex = php2rs_compatibility_tools::regex::Pcre::new(MARKDOWN_V2_RESERVED.as_bytes())
         .map_err(|e| Error::logic(e.to_string()))?;
     let escaped = regex
         .replace_callback(text.as_bytes(), |m| match m.get(1).copied().flatten() {
@@ -334,9 +334,10 @@ impl TelegramTransport {
             if let Value::Array(upload) = at(&options, "upload").clone() {
                 for (option, path) in upload.iter() {
                     let path = PhpString::from(text(path));
-                    let file = php_value::stream::fopen(path.as_bytes(), b"r")
-                        .map_err(|e| Error::logic(e.to_string()))?
-                        .map_or(Value::Bool(false), Value::Resource);
+                    let file =
+                        php2rs_compatibility_tools::value::stream::fopen(path.as_bytes(), b"r")
+                            .map_err(|e| Error::logic(e.to_string()))?
+                            .map_or(Value::Bool(false), Value::Resource);
                     options.insert(option.clone(), file);
                 }
             }
@@ -407,7 +408,7 @@ impl TelegramTransport {
                     "Unable to {} the Telegram message: {} (code {}).",
                     get_action(&options),
                     text(at(&result, "description")),
-                    php_value::ops::to_int(at(&result, "error_code"))
+                    php2rs_compatibility_tools::value::ops::to_int(at(&result, "error_code"))
                 ),
                 &response,
             ));

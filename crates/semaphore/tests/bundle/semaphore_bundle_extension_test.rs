@@ -7,12 +7,14 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_semaphore::bundle::SemaphoreBundle;
+use php2rs_rustfony_semaphore::bundle::services::{
+    SEMAPHORE_FACTORY, STORE_FACTORY, register_classes,
+};
 use symfony_bundle_test::{Passes, container, container_from, registry};
 use symfony_dependency_injection::loader::{ConfigArguments, lock};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
-use symfony_semaphore::bundle::SemaphoreBundle;
-use symfony_semaphore::bundle::services::{SEMAPHORE_FACTORY, STORE_FACTORY, register_classes};
 
 fn create_container(
     file: impl Fn(&ConfigArguments) -> Result<()> + Send + Sync + 'static,

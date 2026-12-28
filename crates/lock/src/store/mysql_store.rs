@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, Result};
 use crate::key::Key;
@@ -261,7 +261,7 @@ impl PersistingStoreInterface for MysqlStore {
             &[(":name", Value::from(hashed_key(key)))],
             true,
         )?;
-        if php_value::ops::to_int(&result) == 1 {
+        if php2rs_compatibility_tools::value::ops::to_int(&result) == 1 {
             return self.internal_store()?.exists(key);
         }
 

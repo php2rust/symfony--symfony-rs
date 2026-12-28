@@ -9,16 +9,18 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::form_builder_interface::FormBuilderInterface;
-use symfony_form::form_extension_interface::FormExtensionInterface;
-use symfony_form::form_type_extension_interface::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_builder_interface::FormBuilderInterface;
+use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
+use php2rs_rustfony_form::form_type_extension_interface::{
     FormTypeExtensionInterface, FormTypeExtensionRef,
 };
-use symfony_form::form_type_guesser_interface::{FormTypeGuesserInterface, FormTypeGuesserRef};
-use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
-use symfony_form::guess::{TypeGuess, ValueGuess};
+use php2rs_rustfony_form::form_type_guesser_interface::{
+    FormTypeGuesserInterface, FormTypeGuesserRef,
+};
+use php2rs_rustfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use php2rs_rustfony_form::guess::{TypeGuess, ValueGuess};
 use symfony_options_resolver::OptionsResolver;
 
 /// A type fixture that extends `AbstractType` with only a parent.
@@ -90,7 +92,7 @@ impl FormTypeInterface for NotMappedType {
             .set_default("mapped", Value::from(false))
             .map(drop)
             .map_err(|e| {
-                Error::php(php_value::Thrown::new(
+                Error::php(php2rs_compatibility_tools::value::Thrown::new(
                     e.class().name(),
                     e.message().clone(),
                     0,
@@ -105,9 +107,11 @@ impl FormTypeInterface for NotMappedType {
 
 /// Registers the fixture types for `new $name()`.
 pub fn register_types() {
-    symfony_form::form_registry::register_type(NotMappedType::CLASS, || Arc::new(NotMappedType));
-    symfony_form::form_registry::register_type(FooType::CLASS, || Arc::new(FooType));
-    symfony_form::form_registry::register_type(FooSubType::CLASS, || Arc::new(FooSubType));
+    php2rs_rustfony_form::form_registry::register_type(NotMappedType::CLASS, || {
+        Arc::new(NotMappedType)
+    });
+    php2rs_rustfony_form::form_registry::register_type(FooType::CLASS, || Arc::new(FooType));
+    php2rs_rustfony_form::form_registry::register_type(FooSubType::CLASS, || Arc::new(FooSubType));
 }
 
 /// `ConfigurableFormType`.
@@ -126,7 +130,7 @@ impl FormTypeInterface for ConfigurableFormType {
 
     fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
         resolver.set_defined(["a", "b"]).map(drop).map_err(|e| {
-            Error::php(php_value::Thrown::new(
+            Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 e.class().name(),
                 e.message().clone(),
                 0,
@@ -274,7 +278,7 @@ impl FormExtensionInterface for TestExtension {
                     .find_map(|(class, type_)| (class == name).then(|| Arc::clone(type_)))
             })
             .ok_or_else(|| {
-                Error::php(php_value::Thrown::new(
+                Error::php(php2rs_compatibility_tools::value::Thrown::new(
                     "Error",
                     format!("Undefined array key \"{name}\""),
                     0,

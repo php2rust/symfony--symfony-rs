@@ -12,8 +12,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, PropertyStore, engine};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, PropertyInfo, PropertyStore, engine,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::user_class::{UserClass, run_body, undefined};
 
@@ -297,7 +299,9 @@ impl PhpObject for UserObject {
         declaring.info.name.clone_into(&mut method.class);
         let arguments: Vec<Value> = value.into_iter().collect();
         if !arguments.is_empty() {
-            method = method.parameter(php_value::reflection::ParameterInfo::new("value"));
+            method = method.parameter(
+                php2rs_compatibility_tools::value::reflection::ParameterInfo::new("value"),
+            );
         }
         Some(run_body(
             Some(self),

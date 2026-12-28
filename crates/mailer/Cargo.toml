@@ -1,10 +1,17 @@
 [package]
-name = "symfony-mailer"
-version = "0.1.0"
+name = "php2rs-rustfony-mailer"
+# This crate's own version, then the version of symfony/mailer it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/mailer component"
+description = "Unofficial Rust port of the symfony/mailer component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "mailer"]
+include = ["/src", "/build.rs", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,56 +22,58 @@ path = "tests/main.rs"
 
 [dependencies]
 # Messages, addresses and headers.
-symfony-mime = { path = "../mime" }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # MessageEvent, SentMessageEvent and FailedMessageEvent.
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
 # The transports' loggers.
 psr-log = { workspace = true }
 # parse_url(), parse_str(), rawurldecode(), filter_var() for Dsn; random_int().
-php-value = { workspace = true }
-php-pcre = { workspace = true }
 getrandom = "0.4"
 # The SMTP transports (PLAN.md row "Mailer SMTP sockets"): TLS (`ssl://`,
 # STARTTLS) with PHP's `ssl` context options (compatibility-tools' module
 # `http_stream`); CRAM-MD5's MD5; the source IP (`bindto`) with socket2.
-php2rs-compatibility-tools = { workspace = true, features = ["http-stream"] }
+php2rs-compatibility-tools = { workspace = true, features = ["http-stream", "regex", "value"] }
 md-5 = "0.11.0"
 socket2 = "0.6.5"
 # The message bus path (feature `messenger`): SendEmailMessage,
 # MessageHandler, the stamps of MessageEvent (symfony/messenger is in
 # upstream's require-dev only).
-symfony-messenger = { path = "../messenger", optional = true }
-symfony-error-handler = { path = "../error-handler", optional = true }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", optional = true }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler", optional = true }
 # The component's bundle (src/bundle) and its services (feature
 # `dependency-injection`).
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # MessageDataCollector (feature `data-collector`; symfony/http-kernel is in
 # upstream's require-dev only).
-symfony-http-foundation = { path = "../http-foundation", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 # The `mailer:test` command (feature `console`; symfony/console is in
 # upstream's require-dev only).
 symfony-console = { workspace = true, optional = true }
 # AbstractHttpTransport and AbstractApiTransport (feature `http-client`).
-symfony-http-client = { path = "../http-client", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true }
 
 # The rate limiter of a transport (feature `rate-limiter`), and the global
 # clock for the throttling (feature `clock`): both are in upstream's
 # require-dev only.
-symfony-rate-limiter = { path = "../rate-limiter", optional = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
 symfony-deprecation-contracts = { workspace = true }
-php-date = { workspace = true, optional = true }
 
 [features]
 clock = ["dep:symfony-clock"]
 rate-limiter = ["dep:symfony-rate-limiter"]
 # PgpMimeSignedMessageListener and PgpMimeEncryptedMessageListener.
 pgp = ["symfony-mime/pgp"]
-messenger = ["rate-limiter", "dep:php-date", "dep:symfony-messenger", "dep:symfony-error-handler"]
+messenger = [
+    "rate-limiter",
+    "php2rs-compatibility-tools/date",
+    "dep:symfony-messenger",
+    "dep:symfony-error-handler",
+]
 # MailerBundle, its compiler pass and its services.
 dependency-injection = [
     "http-client",
@@ -91,25 +100,25 @@ rcgen = { version = "0.14.12", default-features = false, features = ["pem", "rin
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 serde_json = "1"
 # AbstractTransportTest's TemplatedEmail and BodyRenderer.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-config = { path = "../config" }
-symfony-dotenv = { path = "../dotenv" }
-symfony-yaml = { path = "../yaml", features = ["json-schema"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # The webhook request parsers of MailerBundleTest.
-symfony-aha-send-mailer = { path = "../aha-send-mailer", features = ["dependency-injection"] }
-symfony-mailgun-mailer = { path = "../mailgun-mailer", features = ["dependency-injection"] }
-symfony-mailomat-mailer = { path = "../mailomat-mailer", features = ["dependency-injection"] }
-symfony-resend-mailer = { path = "../resend-mailer", features = ["dependency-injection"] }
-symfony-scaleway-mailer = { path = "../scaleway-mailer", features = ["dependency-injection"] }
-symfony-sendgrid-mailer = { path = "../sendgrid-mailer", features = ["dependency-injection"] }
-symfony-sweego-mailer = { path = "../sweego-mailer", features = ["dependency-injection"] }
-symfony-twig-bridge = { path = "../twig-bridge" }
+symfony-aha-send-mailer = { package = "php2rs-rustfony-aha-send-mailer", path = "../aha-send-mailer", features = ["dependency-injection"] }
+symfony-mailgun-mailer = { package = "php2rs-rustfony-mailgun-mailer", path = "../mailgun-mailer", features = ["dependency-injection"] }
+symfony-mailomat-mailer = { package = "php2rs-rustfony-mailomat-mailer", path = "../mailomat-mailer", features = ["dependency-injection"] }
+symfony-resend-mailer = { package = "php2rs-rustfony-resend-mailer", path = "../resend-mailer", features = ["dependency-injection"] }
+symfony-scaleway-mailer = { package = "php2rs-rustfony-scaleway-mailer", path = "../scaleway-mailer", features = ["dependency-injection"] }
+symfony-sendgrid-mailer = { package = "php2rs-rustfony-sendgrid-mailer", path = "../sendgrid-mailer", features = ["dependency-injection"] }
+symfony-sweego-mailer = { package = "php2rs-rustfony-sweego-mailer", path = "../sweego-mailer", features = ["dependency-injection"] }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", path = "../twig-bridge" }
 twig = { workspace = true }
-symfony-mailer = { path = ".", features = ["clock", "console", "http-client", "messenger", "pgp"] }
-symfony-http-client = { path = "../http-client" }
+symfony-mailer = { package = "php2rs-rustfony-mailer", path = ".", features = ["clock", "console", "http-client", "messenger", "pgp"] }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = "../http-client" }
 symfony-console = { workspace = true }
 symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", path = "../rate-limiter" }
 
 [lints]
 workspace = true

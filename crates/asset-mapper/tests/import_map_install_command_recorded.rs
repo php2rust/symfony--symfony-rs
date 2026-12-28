@@ -10,14 +10,14 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
-use php_value::PhpArray;
-use rstest::rstest;
-use serde_json::{Value as Json, json};
-use symfony_asset_mapper::command::ImportMapInstallCommand;
-use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
-use symfony_asset_mapper::import_map::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_asset_mapper::command::ImportMapInstallCommand;
+use php2rs_rustfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapConfigReader, RemotePackageDownloader, RemotePackageStorage,
 };
+use rstest::rstest;
+use serde_json::{Value as Json, json};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory, Returned};
 
@@ -50,7 +50,10 @@ fn cdn() -> MockHttpClient {
             let mut headers = PhpArray::new();
             headers.insert("content-type", "application/javascript".into());
             let mut info = PhpArray::new();
-            info.insert("response_headers", php_value::Value::Array(headers));
+            info.insert(
+                "response_headers",
+                php2rs_compatibility_tools::value::Value::Array(headers),
+            );
             Ok(Returned::from(MockResponse::new(body, info)))
         }),
         None,

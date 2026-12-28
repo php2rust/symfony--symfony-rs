@@ -1,7 +1,7 @@
 //! Upstream: symfony/google-chat-notifier Tests/GoogleChatOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_google_chat_notifier::GoogleChatOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_google_chat_notifier::GoogleChatOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
 

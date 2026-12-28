@@ -5,8 +5,8 @@
 
 pub mod vectors;
 
-use php_value::{PhpArray, Value};
-use symfony_expression_language::{Compiler, Functions, Node};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_expression_language::{Compiler, Functions, Node};
 
 /// `testEvaluate($expected, $node, $variables, $functions)`:
 /// `assertSame`.
@@ -50,10 +50,10 @@ pub fn no_functions() -> Functions {
 
 /// A `ConstantNode` as a `Node`.
 pub fn c(value: impl Into<Value>) -> Node {
-    Node::Constant(symfony_expression_language::node::ConstantNode::new(value))
+    Node::Constant(php2rs_rustfony_expression_language::node::ConstantNode::new(value))
 }
 
 /// The error message's text.
-pub fn message(error: &symfony_expression_language::Error) -> String {
+pub fn message(error: &php2rs_rustfony_expression_language::Error) -> String {
     error.message().to_string_lossy().into_owned()
 }

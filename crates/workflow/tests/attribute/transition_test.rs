@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/workflow Tests/Attribute/TransitionTest.php
 
-use php_value::{PhpArray, php_array};
-use symfony_workflow::attribute::Transition;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_workflow::attribute::Transition;
 
 /// `new Transition('draft', 'published', $description, metadata: $metadata)`.
 fn transition(
     description: Option<&str>,
     metadata: PhpArray,
-) -> symfony_workflow::Result<Transition> {
+) -> php2rs_rustfony_workflow::Result<Transition> {
     Transition::new("draft", "published", description, None, metadata)
 }
 

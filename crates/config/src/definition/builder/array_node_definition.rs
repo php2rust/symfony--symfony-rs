@@ -14,7 +14,7 @@
 //!
 //! Upstream: symfony/config Definition/Builder/ArrayNodeDefinition.php Definition/Builder/ParentNodeDefinitionInterface.php Definition/Builder/BuilderAwareInterface.php
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::definition::array_node::ArrayNode;
 use crate::definition::base_node::{BASE_NODE, Node};
@@ -247,11 +247,13 @@ impl<P: Clone> Definition<class::Array, P> {
                 ExprType::String => |v| matches!(v, Value::String(_)),
                 ExprType::Bool => |v| matches!(v, Value::Bool(_)),
                 ExprType::Null => Value::is_null,
-                ExprType::BackedEnum => |v| {
-                    v.as_object()
-                        .and_then(|o| o.downcast_ref::<php_value::object::EnumCase>())
+                ExprType::BackedEnum => {
+                    |v| {
+                        v.as_object()
+                        .and_then(|o| o.downcast_ref::<php2rs_compatibility_tools::value::object::EnumCase>())
                         .is_some_and(|c| c.value().is_some())
-                },
+                    }
+                }
                 ExprType::Array => {
                     let Some(name) = wrap_into else {
                         return Err(Error::new(

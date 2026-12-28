@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/asset Tests/Context/RequestStackContextTest.php
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
-use symfony_asset::context::{ContextInterface, RequestStackContext};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_asset::context::{ContextInterface, RequestStackContext};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 

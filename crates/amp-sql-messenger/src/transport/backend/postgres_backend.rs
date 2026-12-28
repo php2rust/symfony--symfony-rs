@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/amp-sql-messenger Transport/Backend/PostgresBackend.php
 
-use php_value::{PhpString, Value, ops};
+use php2rs_compatibility_tools::value::{PhpString, Value, ops};
 use symfony_messenger::exception::Result;
 
 use super::{BackendInterface, StoredMessage, insert_params, insert_sql, transport_exception};

@@ -6,8 +6,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_console_dependency_injection::ConsoleArgumentValueResolverPass;
+use php2rs_rustfony_console_dependency_injection::services::{
+    ArgumentResolverObject, register_traceable_resolvers,
+};
 use symfony_console::argument_resolver::value_resolver::builtin_type_value_resolver::BuiltinTypeValueResolver;
 use symfony_console::argument_resolver::value_resolver::default_value_resolver::DefaultValueResolver;
 use symfony_console::attribute::argument::Argument;
@@ -17,10 +21,6 @@ use symfony_console::command::invokable_command::Function;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::InputArgument;
 use symfony_console::input::input_definition::InputDefinition;
-use symfony_console_dependency_injection::ConsoleArgumentValueResolverPass;
-use symfony_console_dependency_injection::services::{
-    ArgumentResolverObject, register_traceable_resolvers,
-};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
@@ -143,7 +143,7 @@ fn testInDebugWithStopWatchDefinition() {
 #[test]
 fn testInDebugDisabledResolverIsSkipped() {
     let mut registry = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut registry);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     register_traceable_resolvers(&mut registry, |_| Some(Arc::new(Stopwatch::default())));
     registry.add_class(

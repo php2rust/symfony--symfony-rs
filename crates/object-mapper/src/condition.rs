@@ -14,7 +14,7 @@ pub mod target_class;
 pub use class_rule::ClassRule;
 pub use class_rule_list::ClassRuleList;
 pub use is_not_null::IsNotNull;
-use php_value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 pub use source_class::SourceClass;
 pub use target_class::TargetClass;
 

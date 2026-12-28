@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
@@ -250,7 +250,7 @@ impl MongoDbStore {
             ));
         }
 
-        let Some(params) = php_value::url::parse_url(uri.as_bytes()) else {
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(uri.as_bytes()) else {
             return Err(Exception::invalid_argument(
                 "The given MongoDB Connection URI is invalid.",
             ));
@@ -260,7 +260,7 @@ impl MongoDbStore {
             .iter()
             .position(|&b| b != b'/')
             .map_or(&[][..], |start| &path[start..]);
-        let path_db = php_value::url::rawurldecode(trimmed);
+        let path_db = php2rs_compatibility_tools::value::url::rawurldecode(trimmed);
         if !path_db.is_empty() {
             options.database = Some(String::from_utf8_lossy(&path_db).into_owned());
         }

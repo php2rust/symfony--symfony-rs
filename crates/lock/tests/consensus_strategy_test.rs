@@ -1,6 +1,6 @@
 //! Upstream: symfony/lock Tests/Strategy/ConsensusStrategyTest.php
 
-use symfony_lock::strategy::{ConsensusStrategy, StrategyInterface};
+use php2rs_rustfony_lock::strategy::{ConsensusStrategy, StrategyInterface};
 
 /// `provideMetResults`: success, failure, total, isMet.
 const MET_RESULTS: [(i64, i64, i64, bool); 16] = [

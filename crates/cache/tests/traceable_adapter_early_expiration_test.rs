@@ -6,16 +6,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use psr_cache::CacheItemInterface;
-use rstest::rstest;
-use symfony_cache::dependency_injection::TraceableAdapterObject;
-use symfony_cache::messenger::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::dependency_injection::TraceableAdapterObject;
+use php2rs_rustfony_cache::messenger::{
     EarlyExpirationDispatcher, EarlyExpirationHandler, MessageCallback,
 };
-use symfony_cache::{
+use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, ChainAdapter, FilesystemAdapter, TraceableAdapter,
 };
+use psr_cache::CacheItemInterface;
+use rstest::rstest;
 use symfony_cache_contracts::{ItemInterface, METADATA_EXPIRY};
 use symfony_dependency_injection::closure::Closure;
 
@@ -61,7 +61,7 @@ fn testRecomputation_profiler_disabled(
     reason = "the parameters of upstream's test"
 )]
 fn test_recomputation(chain: bool, queued: bool, save: bool, callback_form: &str, disabled: bool) {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let dir = std::env::temp_dir().join(format!(
         "symfony-cache-traceable-early-{chain}-{queued}-{save}-{callback_form}-{disabled}-{}",
         std::process::id()
@@ -71,7 +71,7 @@ fn test_recomputation(chain: bool, queued: bool, save: bool, callback_form: &str
         FilesystemAdapter::create(
             b"traceable-early-expiration",
             0,
-            Some(&php_value::path::from_path(&dir)),
+            Some(&php2rs_compatibility_tools::value::path::from_path(&dir)),
             None,
         )
         .unwrap(),

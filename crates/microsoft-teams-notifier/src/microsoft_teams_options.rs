@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier MicrosoftTeamsOptions.php
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::Notification;
 use symfony_notifier::transport::http_support::text;
@@ -164,7 +164,7 @@ impl MicrosoftTeamsOptions {
         let valid = Pcre::new(b"/^#([0-9a-f]{6}|[0-9a-f]{3})$/i")
             .and_then(|pcre| {
                 pcre.is_match(theme_color.as_bytes())
-                    .map_err(|error| php_pcre::PcreError::Compile(error.0))
+                    .map_err(|error| php2rs_compatibility_tools::regex::PcreError::Compile(error.0))
             })
             .map_err(|error| Error::logic(error.to_string()))?;
         if !valid {

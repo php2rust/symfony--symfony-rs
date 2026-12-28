@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/uid Tests/UuidTest.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::uuid::{self, Static};
+use php2rs_rustfony_uid::{AbstractUid, Error, Ulid, Uuid, UuidClass};
 use rstest::rstest;
-use symfony_uid::uuid::{self, Static};
-use symfony_uid::{AbstractUid, Error, Ulid, Uuid, UuidClass};
 
 const A_UUID_V1: &str = "d9e7a184-5d5b-11ea-a62a-3499710062d0";
 const A_UUID_V4: &str = "d6b3345b-2905-4048-a83c-b5988e765d98";
@@ -175,7 +175,7 @@ fn generate_v6() -> String {
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testV1AndV6ReadTheClock() {
-    let _clock = php_value::clock::mock_at(1_776_072_600.123_456);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_776_072_600.123_456);
 
     assert_eq!("1776072600.123456", date_time(&Uuid::v1()).format("U.u"));
     // PHP's test sees the same microsecond: the next UUID is 100 ns later
@@ -185,7 +185,9 @@ fn testV1AndV6ReadTheClock() {
 
 #[test]
 fn testV6IsMonotonic() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     let mut prev = generate_v6();
 
     for _ in 0..100 {
@@ -194,7 +196,7 @@ fn testV6IsMonotonic() {
         prev = uuid;
     }
 
-    php_value::clock::usleep(-1000);
+    php2rs_compatibility_tools::value::clock::usleep(-1000);
     let uuid = generate_v6();
     assert!(uuid > prev, "{uuid} > {prev}");
 }
@@ -211,7 +213,11 @@ fn testV7() {
     let mut last = prev.clone();
     for _ in 0..25 {
         last = generate();
-        now = date("U", &php_value::clock::time().to_string()).format("Y-m-d H:i");
+        now = date(
+            "U",
+            &php2rs_compatibility_tools::value::clock::time().to_string(),
+        )
+        .format("Y-m-d H:i");
         assert!(last > prev, "{last} > {prev}");
         prev = last.clone();
     }
@@ -245,12 +251,14 @@ fn testV7GenerateWithTimestampOverflow() {
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testV7IsMonotonicWhenTheClockGoesBackwards() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     let generate = || Uuid::generate_v7(None).unwrap_or_else(|e| panic!("{e:?}"));
     let mut prev = generate();
 
     for _ in 0..3 {
-        php_value::clock::usleep(-500);
+        php2rs_compatibility_tools::value::clock::usleep(-500);
         let uuid = generate();
         assert!(uuid > prev, "{uuid} > {prev}");
         prev = uuid;
@@ -775,7 +783,7 @@ fn testUuidV6Boundaries() {
 
 #[test]
 fn testUuidV6BoundariesDefaultToNow() {
-    let _clock = php_value::clock::mock_at(1_776_072_600.123_456);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_776_072_600.123_456);
 
     let [min, max] = Uuid::create_v6_boundaries(None).unwrap_or_else(|e| panic!("{e:?}"));
 
@@ -789,7 +797,7 @@ fn testCreateBoundariesLeavesTheGeneratorClockAlone() {
 
     let uuid = Uuid::v7().unwrap_or_else(|e| panic!("{e:?}"));
     let time: i64 = date_time(&uuid).format("U").parse().unwrap_or(i64::MAX);
-    assert!(time < php_value::clock::time() + 86_400);
+    assert!(time < php2rs_compatibility_tools::value::clock::time() + 86_400);
 }
 
 #[test]

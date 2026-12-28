@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/DateTimeTest.php
 
-use symfony_validator::constraints::date_time::DateTime;
+use php2rs_rustfony_validator::constraints::date_time::DateTime;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

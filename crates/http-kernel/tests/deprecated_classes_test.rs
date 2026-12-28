@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/http-kernel Tests/DependencyInjection/ResettableServicePassTest.php
 
+use php2rs_rustfony_http_kernel::dependency_injection::resettable_service_pass;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_http_kernel::dependency_injection::resettable_service_pass;
 
 #[test]
 fn testDeprecatedClassExtendsNewClass() {
     let mut registry = ClassRegistry::new();
-    symfony_http_kernel::services::register_classes(&mut registry);
+    php2rs_rustfony_http_kernel::services::register_classes(&mut registry);
     let base = "Symfony\\Component\\DependencyInjection\\Compiler\\ResettableServicePass";
 
     assert_ne!(base, resettable_service_pass::CLASS);

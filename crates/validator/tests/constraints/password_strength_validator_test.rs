@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use symfony_validator::constraints::password_strength::{
+use php2rs_rustfony_validator::constraints::password_strength::{
     PasswordStrength, PasswordStrengthValidator,
 };
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use super::password_strength_validator_test_case::{Password, the_password_is_weak, valid_values};
 

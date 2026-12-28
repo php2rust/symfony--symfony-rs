@@ -8,21 +8,21 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json};
+use php2rs_rustfony_phpunit_bridge::attribute::UseRecord;
+use php2rs_rustfony_phpunit_bridge::extension::{RecorderSubscriber, TestMethod};
+use php2rs_rustfony_phpunit_bridge::http_recorder::HttpRecorder;
 use symfony_http_client::{
     Exception, HttpClientInterface, MockHttpClient, MockResponse, RecorderHttpClient, Response,
     ResponseFactory, ResponseStream, Result,
 };
-use symfony_phpunit_bridge::attribute::UseRecord;
-use symfony_phpunit_bridge::extension::{RecorderSubscriber, TestMethod};
-use symfony_phpunit_bridge::http_recorder::HttpRecorder;
 
 const NAMESPACE: &str = "Symfony\\Bridge\\PhpUnit\\Tests\\Fixtures\\httprecorder\\tests";
 
 /// `Tests/Fixtures/httprecorder/$path`.
 fn fixture(path: &str) -> Vec<u8> {
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/Fixtures/httprecorder");
-    php_value::path::from_path(&directory.join(path))
+    php2rs_compatibility_tools::value::path::from_path(&directory.join(path))
 }
 
 /// The run of a test case, with the warnings that PHPUnit shows.
@@ -226,7 +226,9 @@ impl Var {
 
     /// `#[UseRecord('../var/$file')]`.
     fn record(&self, file: &str) -> UseRecord {
-        UseRecord::new(php_value::path::from_path(&self.0.join(file)))
+        UseRecord::new(php2rs_compatibility_tools::value::path::from_path(
+            &self.0.join(file),
+        ))
     }
 
     fn read(&self, file: &str) -> Vec<u8> {

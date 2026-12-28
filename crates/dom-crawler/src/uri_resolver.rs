@@ -8,7 +8,7 @@ use crate::error::Error;
 
 /// The scheme `parse_url()` finds, if any.
 pub(crate) fn url_scheme(uri: &str) -> Option<Vec<u8>> {
-    php_value::url::parse_url(uri.as_bytes()).and_then(|url| url.scheme)
+    php2rs_compatibility_tools::value::url::parse_url(uri.as_bytes()).and_then(|url| url.scheme)
 }
 
 /// `UriResolver`: resolves a URI against a base URI.
@@ -32,7 +32,9 @@ impl UriResolver {
         };
         // `null !== parse_url(..., PHP_URL_SCHEME)` is also true when
         // parse_url() returns false (a malformed URL).
-        if php_value::url::parse_url(probe.as_bytes()).is_none_or(|url| url.scheme.is_some()) {
+        if php2rs_compatibility_tools::value::url::parse_url(probe.as_bytes())
+            .is_none_or(|url| url.scheme.is_some())
+        {
             return Ok(uri.to_owned());
         }
 
@@ -78,7 +80,7 @@ impl UriResolver {
         } else {
             // relative path
             let rest = base_uri.get(base_uri_cleaned.len()..).unwrap_or_default();
-            let path = php_value::url::parse_url(rest.as_bytes())
+            let path = php2rs_compatibility_tools::value::url::parse_url(rest.as_bytes())
                 .and_then(|url| url.path)
                 .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
             let dir = path.rfind('/').map_or("", |p| &path[..p]);

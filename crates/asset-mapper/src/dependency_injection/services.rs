@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_asset::service_object::{PACKAGE_INTERFACE, PackageObject, PackagesObject};
 use symfony_cache::dependency_injection::pool_of;
 use symfony_clock::object::clock_of;
@@ -740,7 +740,9 @@ fn register_import_map(registry: &mut ClassRegistry) {
                 .map_err(|e| container_error(&e))?
                 .with_minimum_release_age(
                     arguments.read_optional(2, "clock", "Psr\\Clock\\ClockInterface", clock_of)?,
-                    php_value::ops::to_int(&arguments.get(3, "minimumReleaseAge")),
+                    php2rs_compatibility_tools::value::ops::to_int(
+                        &arguments.get(3, "minimumReleaseAge"),
+                    ),
                     arguments.logger(4)?,
                 );
         Ok(ServiceObject::value(

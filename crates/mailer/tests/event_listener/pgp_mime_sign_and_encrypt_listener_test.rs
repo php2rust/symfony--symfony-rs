@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
-use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::{
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::{
     InMemoryPgpPublicKeyRepository, OnMissingKey, PgpMimeEncryptedMessageListener,
     PgpMimeSignedMessageListener,
 };
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mime::crypto::{PgpEncrypter, PgpOptions};
 
 use crate::event_listener::signing_support::{

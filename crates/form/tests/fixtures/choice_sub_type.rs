@@ -5,11 +5,11 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::choice_type;
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::choice_type;
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
 /// `ChoiceSubType`: an expanded `ChoiceType` whose `choices` normalizer

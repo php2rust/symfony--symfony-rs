@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/property-info Tests/DependencyInjection/RemovePropertyInfoCachePassTest.php
 
+use php2rs_rustfony_property_info::dependency_injection::RemovePropertyInfoCachePass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Result};
-use symfony_property_info::dependency_injection::RemovePropertyInfoCachePass;
 
 const SERVICES: [&str; 4] = [
     "cache.property_info",

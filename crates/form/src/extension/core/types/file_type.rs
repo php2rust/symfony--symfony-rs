@@ -9,7 +9,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, Number, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
 use symfony_http_foundation::file;
 use symfony_http_foundation::uploaded_file::{DEFAULT_UPLOAD_MAX_FILESIZE, parse_filesize};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};

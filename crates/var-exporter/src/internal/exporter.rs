@@ -9,9 +9,9 @@
 //!
 //! Upstream: symfony/var-exporter Internal/Exporter.php
 
-use php_value::object::EnumCase;
-use php_value::value::Object;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::var_exporter::Error;
 
@@ -54,7 +54,9 @@ impl Exporter {
     pub fn export(value: &Value, indent: &str) -> Result<Vec<u8>, Error> {
         match value {
             Value::Int(i) => Ok(i.to_string().into_bytes()),
-            Value::Float(f) => Ok(php_value::numeric::var_export_float(*f).into_bytes()),
+            Value::Float(f) => {
+                Ok(php2rs_compatibility_tools::value::numeric::var_export_float(*f).into_bytes())
+            }
             Value::Array(a) if a.is_empty() => Ok(b"[]".to_vec()),
             Value::Bool(false) => Ok(b"false".to_vec()),
             Value::Bool(true) => Ok(b"true".to_vec()),

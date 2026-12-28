@@ -11,9 +11,20 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::compare::loose_equals;
-use php_value::object::GenericObject;
-use php_value::{Handle, Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::data_collector::{
+    LinkMatcher, SecurityDataCollector, TraceableAccessDecisions,
+};
+use php2rs_rustfony_security_bundle::debug::TraceableFirewallListener;
+use php2rs_rustfony_security_bundle::dependency_injection::main_configuration::MainConfiguration;
+use php2rs_rustfony_security_bundle::event_listener::VoteListener;
+use php2rs_rustfony_security_bundle::event_listener::firewall_listener::Map;
+use php2rs_rustfony_security_bundle::security::{
+    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
+    FirewallContextLocator, FirewallMap,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
@@ -29,17 +40,6 @@ use symfony_http_kernel::profiler::ProfiledCollector as _;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
-use symfony_security_bundle::data_collector::{
-    LinkMatcher, SecurityDataCollector, TraceableAccessDecisions,
-};
-use symfony_security_bundle::debug::TraceableFirewallListener;
-use symfony_security_bundle::dependency_injection::main_configuration::MainConfiguration;
-use symfony_security_bundle::event_listener::VoteListener;
-use symfony_security_bundle::event_listener::firewall_listener::Map;
-use symfony_security_bundle::security::{
-    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
-    FirewallContextLocator, FirewallMap,
-};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
@@ -416,7 +416,7 @@ fn testCollectDoesNotTriggerLazyFirewallOnStatelessRequest(
         Ok(())
     })));
 
-    let mut attributes = php_value::php_array!["_stateless" => stateless];
+    let mut attributes = php2rs_compatibility_tools::value::php_array!["_stateless" => stateless];
     if let Some(run) = firewall_run {
         attributes.insert("_security_firewall_run", Value::from(run));
     }

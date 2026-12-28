@@ -13,12 +13,14 @@ use std::sync::{Arc, Mutex};
 use monolog::formatter::{HtmlFormatter, LineFormatter};
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface};
 use monolog::{Level, LevelSpec, LogRecord, SharedFormatter};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_monolog_bridge::handler::mailer_handler::TRUNCATION_MARKER;
+use php2rs_rustfony_monolog_bridge::handler::{
+    MailerHandler, MailerHandlerOptions, MessageTemplate,
+};
 use rstest::{fixture, rstest};
 use symfony_mailer::{EnvelopeRef, MailerInterface, Result, SharedMessage};
 use symfony_mime::{AnyMessage, Email};
-use symfony_monolog_bridge::handler::mailer_handler::TRUNCATION_MARKER;
-use symfony_monolog_bridge::handler::{MailerHandler, MailerHandlerOptions, MessageTemplate};
 
 use crate::record_factory::RecordFactory;
 

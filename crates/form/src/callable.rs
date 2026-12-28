@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 

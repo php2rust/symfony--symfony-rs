@@ -4,12 +4,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use rstest::rstest;
-use symfony_scheduler::exception::Class;
-use symfony_scheduler::trigger::{
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_rustfony_scheduler::exception::Class;
+use php2rs_rustfony_scheduler::trigger::{
     ExcludeTimeOfDayTrigger, PeriodicalTrigger, Trigger, TriggerInterface,
 };
+use rstest::rstest;
 
 use crate::support::{StubTrigger, date, date_in};
 

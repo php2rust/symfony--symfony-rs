@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use symfony_lock::store::StoreFactory;
-use symfony_lock::store::mongo_db_store::{self, CollectionInterface};
-use symfony_lock::store::store_factory::Connection;
+use php2rs_rustfony_lock::store::StoreFactory;
+use php2rs_rustfony_lock::store::mongo_db_store::{self, CollectionInterface};
+use php2rs_rustfony_lock::store::store_factory::Connection;
 
 use crate::mongo_db_store_test::CollectionMock;
 

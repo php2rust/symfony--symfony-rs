@@ -8,10 +8,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ErrorRendererTest.php
 
-use php_value::{Thrown, php_array};
+use php2rs_compatibility_tools::value::{Thrown, php_array};
+use php2rs_rustfony_framework_bundle::test::TestContainer;
 use rstest::rstest;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_framework_bundle::test::TestContainer;
 use symfony_http_kernel::services::ErrorRendererObject;
 
 use super::functional_app::{data, with_test_case};
@@ -36,9 +36,10 @@ fn testCliModeErrorRenderer(#[case] debug: bool, #[case] expected_class: &str) {
         recorded.as_str()
     );
     with_test_case(CLASS, environment, |case| {
-        case.globals()
-            .server
-            .insert("APP_RUNTIME_MODE", php_value::Value::from("web=0"));
+        case.globals().server.insert(
+            "APP_RUNTIME_MODE",
+            php2rs_compatibility_tools::value::Value::from("web=0"),
+        );
         case.boot_kernel(&php_array![
             "test_case" => "ErrorHandler",
             "root_config" => "config.yml",

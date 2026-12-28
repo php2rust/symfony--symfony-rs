@@ -34,7 +34,7 @@ request configurators, `Messenger\SendWebhookHandler`).
   `InvalidArgumentException`) is an `Error::Bridge`.
 
 ```rust
-use symfony_webhook::Subscriber;
+use php2rs_rustfony_webhook::Subscriber;
 
 let subscriber = Subscriber::new("https://example.com/hook", "s3cr3t").unwrap();
 assert_eq!("https://example.com/hook", subscriber.get_url());

@@ -2,7 +2,7 @@
 
 Port of [symfony/smsapi-notifier](https://github.com/symfony/smsapi-notifier)
 (pin in `parity/packages.tsv`): the [SMSAPI](https://www.smsapi.pl) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 smsapi://TOKEN@default?from=FROM&fast=0&test=0

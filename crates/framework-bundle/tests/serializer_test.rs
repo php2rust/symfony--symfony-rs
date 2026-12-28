@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_dependency_injection::compiler::{Pass, PassType};
@@ -82,10 +82,9 @@ fn json(value: &Value) -> Json {
         Value::Float(f) => Json::from(*f),
         Value::String(s) => Json::from(s.to_string_lossy().into_owned()),
         Value::Array(array) => {
-            let is_list = array
-                .keys()
-                .enumerate()
-                .all(|(i, key)| *key == php_value::Key::Int(i64::try_from(i).unwrap_or(-1)));
+            let is_list = array.keys().enumerate().all(|(i, key)| {
+                *key == php2rs_compatibility_tools::value::Key::Int(i64::try_from(i).unwrap_or(-1))
+            });
             if is_list {
                 Json::from(array.values().map(json).collect::<Vec<_>>())
             } else {
@@ -94,8 +93,10 @@ fn json(value: &Value) -> Json {
                         .iter()
                         .map(|(key, value)| {
                             let key = match key {
-                                php_value::Key::Int(i) => i.to_string(),
-                                php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                                php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+                                php2rs_compatibility_tools::value::Key::Str(s) => {
+                                    s.to_string_lossy().into_owned()
+                                }
                             };
                             (key, json(value))
                         })
@@ -135,13 +136,13 @@ fn testDeserializeArrayOfObject() {
         let expected = plain(FOO, php_array!["bars" => php_array![bar1, bar2]]);
 
         assert!(
-            php_value::compare::loose_equals(&expected, &result),
+            php2rs_compatibility_tools::value::compare::loose_equals(&expected, &result),
             "{result:?}"
         );
         assert_eq!(
             recorded("config.yml")["deserialize"]["value"],
             Json::from(
-                php_value::serialize::serialize(&result)
+                php2rs_compatibility_tools::value::serialize::serialize(&result)
                     .to_string_lossy()
                     .into_owned()
             )
@@ -178,14 +179,18 @@ fn testNormalizersAndEncodersUseDefaultContextConfigOption() {
             let default_context = default_context(&get(case, &id));
 
             assert!(
-                default_context.contains_key(&php_value::Key::from("fake_context_option")),
+                default_context.contains_key(&php2rs_compatibility_tools::value::Key::from(
+                    "fake_context_option"
+                )),
                 "{id}"
             );
             assert!(
-                php_value::compare::loose_equals(
+                php2rs_compatibility_tools::value::compare::loose_equals(
                     &Value::from("foo"),
                     default_context
-                        .get(&php_value::Key::from("fake_context_option"))
+                        .get(&php2rs_compatibility_tools::value::Key::from(
+                            "fake_context_option"
+                        ))
                         .expect("fake_context_option")
                 ),
                 "{id}"
@@ -239,10 +244,16 @@ fn testPropertyNormalizerOfNamedSerializerUsesItsDefaultContextConfigOption() {
 
         let default_context = default_context(&normalizer);
 
-        assert!(default_context.contains_key(&php_value::Key::from("fake_context_option")));
+        assert!(
+            default_context.contains_key(&php2rs_compatibility_tools::value::Key::from(
+                "fake_context_option"
+            ))
+        );
         assert_eq!(
             Some(&Value::from("bar")),
-            default_context.get(&php_value::Key::from("fake_context_option"))
+            default_context.get(&php2rs_compatibility_tools::value::Key::from(
+                "fake_context_option"
+            ))
         );
         assert_eq!(
             recorded("default_context.yaml")["property_tagged_api"]["value"],
@@ -275,7 +286,9 @@ fn testAutowiredNestedNormalizerOfNamedSerializerUsesItsDefaultContextConfigOpti
 
         assert_eq!(
             Some(&Value::from(expected)),
-            default_context.get(&php_value::Key::from("fake_context_option"))
+            default_context.get(&php2rs_compatibility_tools::value::Key::from(
+                "fake_context_option"
+            ))
         );
         let class = ComponentObject::of(&normalizer)
             .expect("a normalizer")

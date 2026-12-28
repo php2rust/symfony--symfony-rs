@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use psr_log::{LoggerInterface, context};
 use symfony_clock::{Clock, DatePoint, SharedClock};
 

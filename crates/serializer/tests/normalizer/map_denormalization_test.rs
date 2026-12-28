@@ -5,17 +5,19 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, Value, php_array};
-use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::mapping::{
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::mapping::{
     ClassDiscriminatorFromClassMetadata, ClassDiscriminatorMapping, ClassMetadata,
 };
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, ObjectNormalizer, ObjectNormalizerArgs,
 };
-use symfony_serializer::{ClassOrObject, Error, Result, Serializer};
+use php2rs_rustfony_serializer::{ClassOrObject, Error, Result, Serializer};
+use symfony_property_info::extractor::PhpDocExtractor;
 
 use crate::declared;
 

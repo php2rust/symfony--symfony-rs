@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::callback::{self, Callback};
 use crate::chunk::DataChunk;
@@ -125,7 +125,9 @@ impl AsyncContext {
 
     /// `getStatusCode()`: the HTTP status without consuming the response.
     pub fn get_status_code(&self) -> i64 {
-        php_value::numeric::int_cast(&self.response().get_info(Some("http_code")))
+        php2rs_compatibility_tools::value::numeric::int_cast(
+            &self.response().get_info(Some("http_code")),
+        )
     }
 
     /// `getHeaders()`: the headers without consuming the response.
@@ -269,11 +271,15 @@ impl AsyncContext {
                 wrap_on_progress(on_progress, Arc::downgrade(&self.state)),
             );
         }
-        let max_duration = php_value::numeric::float_cast(&get(&info, "max_duration"));
+        let max_duration =
+            php2rs_compatibility_tools::value::numeric::float_cast(&get(&info, "max_duration"));
         let max_duration_expiry = {
             let mut state = self.lock();
             if 0.0 == state.max_duration_expiry && 0.0 < max_duration {
-                let total_time = php_value::numeric::float_cast(&get(&info, "total_time"));
+                let total_time = php2rs_compatibility_tools::value::numeric::float_cast(&get(
+                    &info,
+                    "total_time",
+                ));
                 state.max_duration_expiry = now() + max_duration - total_time;
             }
             state.max_duration_expiry

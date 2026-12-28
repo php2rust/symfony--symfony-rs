@@ -2,7 +2,7 @@
 
 Port of [symfony/threads-notifier](https://github.com/symfony/threads-notifier)
 (pin in `parity/packages.tsv`): the [Threads](https://developers.facebook.com/docs/threads/posts/)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 threads://ACCESS_TOKEN@default?user_id=THREADS_USER_ID&api_version=v1.0

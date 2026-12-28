@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::{Type, class_table};
 
 use crate::data_model::read::{Node, Property};
@@ -203,7 +203,8 @@ impl StreamReaderGenerator {
             check_generic_depth(context, class_name, &type_string)?;
         }
         let class = class_table::get(class_name);
-        let mut properties_nodes: Vec<(php_value::Key, Property)> = Vec::new();
+        let mut properties_nodes: Vec<(php2rs_compatibility_tools::value::Key, Property)> =
+            Vec::new();
         for (streamed_name, property_metadata) in properties_metadata.iter() {
             let Some(name) = property_metadata
                 .name()

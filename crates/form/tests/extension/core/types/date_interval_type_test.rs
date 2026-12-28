@@ -5,13 +5,13 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::date_interval_type;
-use symfony_form::form_error::FormError;
-use symfony_form::form_interface::form_object;
-use symfony_form::{Callable, FormRef, php};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::date_interval_type;
+use php2rs_rustfony_form::form_error::FormError;
+use php2rs_rustfony_form::form_interface::form_object;
+use php2rs_rustfony_form::{Callable, FormRef, php};
 
 use super::base_type_test_case::{
     self as base, Case, assert_date_interval_equals, assert_identical, child, var,

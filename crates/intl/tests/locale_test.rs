@@ -1,6 +1,6 @@
 //! Upstream: symfony/intl Tests/LocaleTest.php
 
-use symfony_intl::Locale;
+use php2rs_rustfony_intl::Locale;
 
 use crate::resource_bundle_test_case::set_up;
 

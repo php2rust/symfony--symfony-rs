@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::TypeResolverInterface;
 
@@ -111,9 +111,9 @@ impl PropertyMetadataLoaderInterface for AttributePropertyMetadataLoader {
 }
 
 /// A key as PHP prints it.
-fn key_string(key: &php_value::Key) -> String {
+fn key_string(key: &php2rs_compatibility_tools::value::Key) -> String {
     match key {
-        php_value::Key::Int(i) => i.to_string(),
-        php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+        php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+        php2rs_compatibility_tools::value::Key::Str(s) => s.to_string_lossy().into_owned(),
     }
 }

@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/Loader/XmlFileLoaderTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::constraints::regex::Regex;
-use symfony_validator::constraints::traverse::Traverse;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::MetadataInterface;
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::loader::{LoaderInterface, XmlFileLoader};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::regex::Regex;
+use php2rs_rustfony_validator::constraints::traverse::Traverse;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::MetadataInterface;
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::loader::{LoaderInterface, XmlFileLoader};
 
 use super::file_loader_common::{
     entity, expected_entity, load_group_sequence_cascading_the_current_group, mapping_file,

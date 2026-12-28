@@ -7,13 +7,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_bundle::services::{
+    ServiceObject, failure_handler_of, success_handler_of,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
-use symfony_security_bundle::services::{ServiceObject, failure_handler_of, success_handler_of};
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_http::authentication::{

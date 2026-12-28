@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::controller::Parameter;
 use crate::controller_attribute_event::{AttributeKernelEvent, ControllerAttributeEvent};

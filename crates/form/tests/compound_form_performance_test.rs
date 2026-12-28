@@ -4,13 +4,13 @@
 
 use std::time::{Duration, Instant};
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     birthday_type, choice_type, form_type, number_type, text_type,
 };
-use symfony_form::form_builder_interface::BuilderChild;
-use symfony_form::forms;
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::forms;
 
 /// Create a compound form multiple times, as happens in a collection form.
 ///

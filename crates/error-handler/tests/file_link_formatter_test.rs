@@ -5,9 +5,9 @@
 //!
 //! Upstream: symfony/error-handler Tests/ErrorRenderer/FileLinkFormatterTest.php
 
-use php_value::{Handle, PhpString, Value};
-use symfony_error_handler::FileLinkFormatter;
-use symfony_error_handler::error_renderer::file_link_formatter::UrlFormat;
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
+use php2rs_rustfony_error_handler::FileLinkFormatter;
+use php2rs_rustfony_error_handler::error_renderer::file_link_formatter::UrlFormat;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
 

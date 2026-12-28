@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/html-sanitizer Tests/Parser/NativeParserTest.php
 
+use php2rs_rustfony_html_sanitizer::parser::{NativeParser, ParsedNode, Parser};
 use rstest::rstest;
-use symfony_html_sanitizer::parser::{NativeParser, ParsedNode, Parser};
 use symfony_php_html5::{NodeKind, qualified};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

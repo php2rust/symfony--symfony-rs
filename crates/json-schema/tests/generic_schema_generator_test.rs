@@ -5,18 +5,18 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Thrown, Value, php_array};
-use rstest::rstest;
-use symfony_json_schema::class_schema_resolver::ClassSchemaResolverInterface;
-use symfony_json_schema::definition_policy::ShortNameDefinitionPolicy;
-use symfony_json_schema::definition_processor::DefinitionProcessorInterface;
-use symfony_json_schema::property_schema_enricher::{
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_json_schema::class_schema_resolver::ClassSchemaResolverInterface;
+use php2rs_rustfony_json_schema::definition_policy::ShortNameDefinitionPolicy;
+use php2rs_rustfony_json_schema::definition_processor::DefinitionProcessorInterface;
+use php2rs_rustfony_json_schema::property_schema_enricher::{
     PropertySchema, PropertySchemaEnricherInterface,
 };
-use symfony_json_schema::{
+use php2rs_rustfony_json_schema::{
     Configuration, DefinitionParent, Dialect, Direction, Error, GeneratorOptions, Options, Result,
     SchemaDocument, SchemaGenerator, SchemaGeneratorInterface,
 };
+use rstest::rstest;
 use symfony_property_info::extractor::{
     ConstructorExtractor, PhpStanExtractor, ReflectionExtractor,
 };

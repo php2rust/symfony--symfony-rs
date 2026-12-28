@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::{
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
     DoctrineDbalCacheAdapterSchemaListener, SchemaConfigurator,
 };
+use rstest::rstest;
 
 use super::{ConfiguratorMock, add_table, connection, event, has_table, new_schema, table};
 

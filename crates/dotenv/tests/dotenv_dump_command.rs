@@ -12,13 +12,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dotenv::command::SharedGlobals;
+use php2rs_rustfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
+use php2rs_rustfony_dotenv::{Globals, local_php};
 use symfony_console::ConsoleError;
 use symfony_console::application::Application;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_dotenv::command::SharedGlobals;
-use symfony_dotenv::command::dotenv_dump_command::DotenvDumpCommand;
-use symfony_dotenv::{Globals, local_php};
 
 type R = Result<(), ConsoleError>;
 

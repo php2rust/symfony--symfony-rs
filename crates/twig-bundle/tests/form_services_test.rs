@@ -16,7 +16,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use serde_json::Value as Json;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
@@ -42,8 +42,8 @@ static DATA: LazyLock<Json> = LazyLock::new(|| {
 /// stack constructors.
 fn registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
-    symfony_twig_bundle::services::register_classes(&mut registry);
-    symfony_twig_bundle::bridge_services::register_classes(&mut registry);
+    php2rs_rustfony_twig_bundle::services::register_classes(&mut registry);
+    php2rs_rustfony_twig_bundle::bridge_services::register_classes(&mut registry);
     symfony_form::dependency_injection::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     symfony_property_access::dependency_injection::register_classes(&mut registry);
@@ -100,8 +100,8 @@ fn container() -> SharedContainer {
     );
     load(
         &container,
-        symfony_twig_bundle::resources::config::CONFIG_DIR,
-        symfony_twig_bundle::resources::config::php_files(),
+        php2rs_rustfony_twig_bundle::resources::config::CONFIG_DIR,
+        php2rs_rustfony_twig_bundle::resources::config::php_files(),
     );
     let mut c = container.lock().expect("container");
     prepare_cache(&mut c);

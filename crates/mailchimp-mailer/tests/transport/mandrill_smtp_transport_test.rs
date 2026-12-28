@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Transport/MandrillSmtpTransportTest.php
 
-use symfony_mailchimp_mailer::transport::add_mandrill_headers;
+use php2rs_rustfony_mailchimp_mailer::transport::add_mandrill_headers;
 use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{count_headers, native_line, tracked_email};
 use symfony_mime::Email;

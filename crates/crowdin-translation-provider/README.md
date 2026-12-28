@@ -3,7 +3,7 @@
 Port of
 [symfony/crowdin-translation-provider](https://github.com/symfony/crowdin-translation-provider)
 (pin in `parity/packages.tsv`): the [Crowdin](https://crowdin.com)
-translation provider of `symfony-translation`.
+translation provider of `php2rs-rustfony-translation`.
 
 ```text
 crowdin://PROJECT_ID:API_TOKEN@default

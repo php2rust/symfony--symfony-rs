@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsDecryptToLocalCommandTest.php
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_framework_bundle::command::secrets_decrypt_to_local_command::SecretsDecryptToLocalCommand;
+use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::secrets_decrypt_to_local_command::SecretsDecryptToLocalCommand;
-use symfony_framework_bundle::secrets::{AbstractVault, SodiumVault};
 
 use super::{SecretsDir, shared};
 
@@ -72,7 +72,7 @@ fn testExistingLocalSecretsAreSkippedWithoutForce() {
             .execute(PhpArray::new(), ExecuteOptions::default())
             .unwrap()
     );
-    let skipped = php_pcre::Pcre::new(
+    let skipped = php2rs_compatibility_tools::regex::Pcre::new(
         br"/1 secret is already overridden in the local vault and will be\s+skipped\./",
     )
     .unwrap();
@@ -98,7 +98,7 @@ fn testForceOptionOverridesLocalSecrets() {
         0,
         tester
             .execute(
-                php_value::php_array!["--force" => true],
+                php2rs_compatibility_tools::value::php_array!["--force" => true],
                 ExecuteOptions::default()
             )
             .unwrap()

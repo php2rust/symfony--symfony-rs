@@ -8,17 +8,17 @@ PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_semaphore::{Key, Semaphore, SemaphoreInterface, Store};
+use php2rs_rustfony_semaphore::{Key, Semaphore, SemaphoreInterface, Store};
 # #[derive(Debug, Default)]
 # struct Memory(std::sync::Mutex<Vec<String>>);
-# impl symfony_semaphore::PersistingStoreInterface for Memory {
-#     fn save(&self, key: &Key, _: f64) -> symfony_semaphore::exception::Result<()> {
+# impl php2rs_rustfony_semaphore::PersistingStoreInterface for Memory {
+#     fn save(&self, key: &Key, _: f64) -> php2rs_rustfony_semaphore::exception::Result<()> {
 #         self.0.lock().unwrap().push(key.resource().to_owned());
 #         Ok(())
 #     }
-#     fn delete(&self, _: &Key) -> symfony_semaphore::exception::Result<()> { Ok(()) }
-#     fn exists(&self, _: &Key) -> symfony_semaphore::exception::Result<bool> { Ok(true) }
-#     fn put_off_expiration(&self, _: &Key, _: f64) -> symfony_semaphore::exception::Result<()> { Ok(()) }
+#     fn delete(&self, _: &Key) -> php2rs_rustfony_semaphore::exception::Result<()> { Ok(()) }
+#     fn exists(&self, _: &Key) -> php2rs_rustfony_semaphore::exception::Result<bool> { Ok(true) }
+#     fn put_off_expiration(&self, _: &Key, _: f64) -> php2rs_rustfony_semaphore::exception::Result<()> { Ok(()) }
 # }
 let store: Store = Arc::new(Memory::default());
 // At most 3 workers at the same time; this one takes 1 of the 3 slots.
@@ -36,7 +36,7 @@ semaphore.release().unwrap();
 | `StoreFactory::createStore()`: a `LockFactory`, a Redis connection object or a Redis DSN (through symfony/cache's `createConnection()`, lazy); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest |
 | `SemaphoreKeyNormalizer` (feature `serializer`): the field checks and `NotNormalizableValueException` | `Serializer/SemaphoreKeyNormalizer.php` | SemaphoreKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
-| `SemaphoreBundle` and its `Resources/config/semaphore.php` (feature `dependency-injection`), with `SemaphoreFactory` (`setLogger()`) and `StoreFactory::createStore()` for a DSN or a `LockFactory` service; `shutdown()` closes the stores' connections | `SemaphoreBundle.php` | SemaphoreBundleTest, SemaphoreBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `SemaphoreBundle` and its `Resources/config/semaphore.php` (feature `dependency-injection`), with `SemaphoreFactory` (`setLogger()`) and `StoreFactory::createStore()` for a DSN or a `LockFactory` service; `shutdown()` closes the stores' connections | `SemaphoreBundle.php` | SemaphoreBundleTest, SemaphoreBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 Not ported: Relay (`RelayStoreTest`, `RelayClusterStoreTest`; as in
 symfony/cache and symfony/lock).

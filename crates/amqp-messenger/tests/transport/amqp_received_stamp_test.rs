@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/amqp-messenger Tests/Transport/AmqpReceivedStampTest.php
 
-use symfony_amqp_messenger::ext_amqp::AmqpEnvelope;
-use symfony_amqp_messenger::transport::AmqpReceivedStamp;
+use php2rs_rustfony_amqp_messenger::ext_amqp::AmqpEnvelope;
+use php2rs_rustfony_amqp_messenger::transport::AmqpReceivedStamp;
 
 #[test]
 fn testStamp() {

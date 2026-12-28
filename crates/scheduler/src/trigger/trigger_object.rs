@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Value};
 
 use super::trigger_interface::Trigger;
 

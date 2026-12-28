@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Section/SectionInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 pub mod field;
 #[expect(clippy::module_inception, reason = "upstream's Section\\Section class")]

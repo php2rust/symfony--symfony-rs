@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::translatable_message::TranslatableMessage;
+use php2rs_rustfony_translation::{ArrayLoader, Translator};
 use rstest::rstest;
-use symfony_translation::translatable_message::TranslatableMessage;
-use symfony_translation::{ArrayLoader, Translator};
 use symfony_translation_contracts::TranslatableInterface;
 
 use crate::common::messages;

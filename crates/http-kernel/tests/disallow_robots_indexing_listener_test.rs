@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
+use php2rs_rustfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
+use php2rs_rustfony_http_kernel::event::ResponseEvent;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
-use symfony_http_kernel::event::ResponseEvent;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::HttpKernelInterface;
 
 /// `$this->createStub(HttpKernelInterface::class)`.
 struct StubKernel;

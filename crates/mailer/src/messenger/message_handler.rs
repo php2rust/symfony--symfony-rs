@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Throwable};
 use symfony_messenger::handler::handler_descriptor::HandlerDescriptor;
 
@@ -62,7 +62,10 @@ impl MessageHandler {
                     return MailerThrowable::throwable(error);
                 };
                 let retry_delay = 0
-                    .max(retry_after.saturating_sub(php_value::clock::time()))
+                    .max(
+                        retry_after
+                            .saturating_sub(php2rs_compatibility_tools::value::clock::time()),
+                    )
                     .saturating_mul(1000);
                 MessengerException::new(
                     ExceptionClass::RecoverableMessageHandling {

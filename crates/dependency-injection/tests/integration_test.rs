@@ -5,23 +5,23 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     BoundArgument, IteratorArgument, RewindableGenerator, ServiceLocatorArgument,
 };
-use symfony_dependency_injection::attribute::{new_instance, property};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::attribute::{new_instance, property};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
     PropertyMetadata, Reflector, Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, SUBSCRIBED_SERVICE,
 };
-use symfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
-use symfony_dependency_injection::service_object::call_method;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_locator::{self, SERVICE_LOCATOR_CLASS};
+use php2rs_rustfony_dependency_injection::service_object::call_method;
+use php2rs_rustfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, InvalidBehavior, Reference, Result as DiResult,
     ServiceObject,
 };
@@ -1808,7 +1808,7 @@ fn reflector_name(reflector: &Reflector) -> String {
 fn tagging(
     tag: &'static str,
     key: Option<&'static str>,
-) -> symfony_dependency_injection::container_builder::AttributeConfigurator {
+) -> php2rs_rustfony_dependency_injection::container_builder::AttributeConfigurator {
     Arc::new(
         move |definition: &Definition, attribute: &AttributeMetadata, reflector: &Reflector| {
             let mut attributes = object_vars(attribute);
@@ -1956,7 +1956,7 @@ fn custom_method_class(name: &str, method: MethodMetadata) -> ClassMetadata {
 /// `$d->addTag($tag, ['attribute' => $a->someAttribute])`.
 fn attribute_tagging(
     tag: &'static str,
-) -> symfony_dependency_injection::container_builder::AttributeConfigurator {
+) -> php2rs_rustfony_dependency_injection::container_builder::AttributeConfigurator {
     Arc::new(
         move |definition: &Definition, attribute: &AttributeMetadata, _: &Reflector| {
             let some_attribute = object_vars(attribute)
@@ -2029,7 +2029,7 @@ fn testAttributeAutoconfigurationOnStaticMethod() {
     container.compile(false).unwrap();
 
     let definition = container.get_definition("service").unwrap();
-    assert!(php_value::vectors::phpunit_equals(
+    assert!(php2rs_compatibility_tools::value::vectors::phpunit_equals(
         &Value::Array(php_array![0 => php_array!["attribute" => "static"]]),
         &Value::Array(definition.tag("custom_tag"))
     ));
@@ -2476,8 +2476,8 @@ fn compiled_yaml_definition(
     file: &str,
     id: &str,
 ) -> Definition {
+    use php2rs_rustfony_dependency_injection::loader::{YamlFileLoader, shared};
     use symfony_config::loader::LoaderInterface;
-    use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 
     let container = shared(container);
     container.lock().unwrap().set_resource_tracking(false);
@@ -2528,7 +2528,7 @@ fn testYamlContainerCompiles() {
         expected_service.set_changes(Vec::new());
 
         assert!(
-            php_value::vectors::phpunit_equals(
+            php2rs_compatibility_tools::value::vectors::phpunit_equals(
                 &expected_service.to_value(),
                 &actual_service.to_value()
             ),

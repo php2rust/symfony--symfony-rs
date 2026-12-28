@@ -1,0 +1,16 @@
+[package]
+name = "symfony-esendex-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-esendex-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-esendex-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-esendex-notifier = { path = "../../crates/esendex-notifier" }
+
+[lints]
+workspace = true

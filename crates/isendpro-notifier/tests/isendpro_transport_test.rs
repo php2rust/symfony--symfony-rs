@@ -1,8 +1,8 @@
 //! Upstream: symfony/isendpro-notifier Tests/IsendproTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_isendpro_notifier::IsendproTransport;
 use rstest::rstest;
-use symfony_isendpro_notifier::IsendproTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};

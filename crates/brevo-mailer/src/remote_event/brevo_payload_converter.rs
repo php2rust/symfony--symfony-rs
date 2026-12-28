@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/brevo-mailer RemoteEvent/BrevoPayloadConverter.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_mailer::transport::api_support::{at, text};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};

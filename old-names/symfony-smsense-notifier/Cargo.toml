@@ -1,0 +1,16 @@
+[package]
+name = "symfony-smsense-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-smsense-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-smsense-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-smsense-notifier = { path = "../../crates/smsense-notifier" }
+
+[lints]
+workspace = true

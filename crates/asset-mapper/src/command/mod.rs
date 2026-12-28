@@ -7,7 +7,7 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::ConsoleError;
 
 pub mod asset_mapper_compile_command;
@@ -52,7 +52,7 @@ pub(crate) fn text(bytes: &[u8]) -> String {
 
 /// `json_encode($value, $flags)`: `false` is printed as "".
 pub(crate) fn json_encode(value: &Value, flags: i64) -> String {
-    php_value::json::encode(value, flags, 512)
+    php2rs_compatibility_tools::value::json::encode(value, flags, 512)
         .ok()
         .and_then(|encoded| encoded.json)
         .unwrap_or_default()

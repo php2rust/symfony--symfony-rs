@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/http-client Tests/CachePolicyTest.php
 
-use php_value::php_array;
-use symfony_http_client::CachePolicy;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_http_client::CachePolicy;
 
 use crate::http_client_test_case::expect_exception;
 

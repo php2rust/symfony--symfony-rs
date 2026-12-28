@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/cloudflare-mailer Tests/Transport/CloudflareApiTransportTest.php
 
+use php2rs_rustfony_cloudflare_mailer::transport::CloudflareApiTransport;
 use rstest::rstest;
-use symfony_cloudflare_mailer::transport::CloudflareApiTransport;
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::test::api::{Exchange, envelope, exchange, has_key, mail, path, string_of};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -205,7 +205,11 @@ fn testSendWithUnnamedAddresses() {
     let sent = send_with_names([""; 5]);
 
     for key in NAME_KEYS {
-        assert_eq!(&php_value::Value::from(""), path(&sent.body, key), "{key}");
+        assert_eq!(
+            &php2rs_compatibility_tools::value::Value::from(""),
+            path(&sent.body, key),
+            "{key}"
+        );
     }
 }
 

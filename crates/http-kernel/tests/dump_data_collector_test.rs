@@ -10,16 +10,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::stream::{Resource, stream_get_contents, temp_stream};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::stream::{Resource, stream_get_contents, temp_stream};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_kernel::data_collector::DataCollectorInterface;
+use php2rs_rustfony_http_kernel::data_collector::dump_data_collector::{
+    CollectorDumper, DumpDataCollector, FileLinkFormat, RenderedDump, ServerConnection,
+};
 use symfony_http_foundation::php::{self, OutputCall, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::DataCollectorInterface;
-use symfony_http_kernel::data_collector::dump_data_collector::{
-    CollectorDumper, DumpDataCollector, FileLinkFormat, RenderedDump, ServerConnection,
-};
 use symfony_var_dumper::test::var_dumper_test_trait::string_matches_format;
 use symfony_var_dumper::{CliDumper, Data, Output};
 
@@ -319,7 +319,7 @@ fn testFlushNothingWhenDataDumperIsProvided() {
 
 #[test]
 fn testNullContentTypeWithNoDebugEnv() {
-    let request = php_value::Handle::new(Request::default());
+    let request = php2rs_compatibility_tools::value::Handle::new(Request::default());
     let request_stack = RequestStack::default();
     request_stack.push(request.clone());
 

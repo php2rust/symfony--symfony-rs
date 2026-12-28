@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/web-link JsonLinksetSerializer.php
 
-use php_value::json::{self, EncodeFailure, JSON_THROW_ON_ERROR};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, ops, url};
+use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JSON_THROW_ON_ERROR};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, ops, url};
 
 use crate::exception::{invalid_argument, invalid_argument_after};
 use crate::link::Link;

@@ -23,7 +23,7 @@ pub const CLASS: &str = "Symfony\\Component\\DependencyInjection\\Kernel\\FileLo
 #[derive(Clone)]
 enum Kernel {
     Interface(Arc<dyn KernelInterface>),
-    Object(php_value::value::Object),
+    Object(php2rs_compatibility_tools::value::value::Object),
 }
 
 impl Kernel {
@@ -33,9 +33,12 @@ impl Kernel {
                 .locate_resource(name)
                 .map_err(|e| to_config_error(&e)),
             Self::Object(kernel) => kernel
-                .call_method("locateResource", &[php_value::Value::from(name)])
+                .call_method(
+                    "locateResource",
+                    &[php2rs_compatibility_tools::value::Value::from(name)],
+                )
                 .unwrap_or_else(|| {
-                    Err(php_value::value::Thrown::new(
+                    Err(php2rs_compatibility_tools::value::value::Thrown::new(
                         "Error",
                         format!(
                             "Call to undefined method {}::locateResource()",
@@ -83,7 +86,7 @@ impl FileLocator {
     }
 
     /// `new FileLocator($kernel)` for the `kernel` service's object.
-    pub fn of_object(kernel: php_value::value::Object) -> Self {
+    pub fn of_object(kernel: php2rs_compatibility_tools::value::value::Object) -> Self {
         Self {
             kernel: Kernel::Object(kernel),
             base: BaseFileLocator::default(),
@@ -132,11 +135,11 @@ pub fn register_classes(registry: &mut crate::class_metadata::ClassRegistry) {
         )
         .with_constructor(|arguments| {
             let kernel = arguments
-                .get(&php_value::Key::Int(0))
-                .or_else(|| arguments.get(&php_value::Key::from("kernel")))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("kernel")))
                 .cloned()
                 .unwrap_or_default();
-            let php_value::Value::Object(kernel) = kernel else {
+            let php2rs_compatibility_tools::value::Value::Object(kernel) = kernel else {
                 return Err(crate::Error::new(
                     crate::ErrorKind::Other("TypeError".to_owned()),
                     format!(

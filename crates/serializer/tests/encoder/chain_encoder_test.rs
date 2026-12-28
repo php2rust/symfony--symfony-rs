@@ -5,10 +5,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_serializer::encoder::{ChainEncoder, EncoderInterface};
-use symfony_serializer::exception::Class;
-use symfony_serializer::{Component, Context, Result, SerializerComponent};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_serializer::encoder::{ChainEncoder, EncoderInterface};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::{Component, Context, Result, SerializerComponent};
 
 use super::{MAP_1, MAP_2, ReturnMap, array, foo_context, lookup};
 

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraints::card_scheme::{CardScheme, CardSchemeValidator};
-use symfony_validator::constraints::{Common, Names};
-use symfony_validator::exception::Error;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::card_scheme::{CardScheme, CardSchemeValidator};
+use php2rs_rustfony_validator::constraints::{Common, Names};
+use php2rs_rustfony_validator::exception::Error;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(CardSchemeValidator))

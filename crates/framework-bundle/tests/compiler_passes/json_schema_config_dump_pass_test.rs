@@ -8,15 +8,15 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, ExtensionConfigTrees, JsonSchemaConfigDumpPass,
 };
 use symfony_dependency_injection::kernel::BundleClasses;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_security_bundle::SecurityBundle;
 use symfony_yaml::Flags;
 use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface as _};

@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/PasswordTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::password_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::password_type;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 
 const CASE: Case = Case::new(password_type::CLASS);
 
 /// `$this->factory->create(static::TESTED_TYPE, null, $options)`.
-fn create(options: PhpArray) -> Result<symfony_form::FormRef, Error> {
+fn create(options: PhpArray) -> Result<php2rs_rustfony_form::FormRef, Error> {
     base::factory().create(CASE.tested_type, Value::Null, options)
 }
 

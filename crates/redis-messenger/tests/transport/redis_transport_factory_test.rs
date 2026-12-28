@@ -10,11 +10,13 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    Connection, RedisTransport, RedisTransportFactory,
+};
 use rstest::rstest;
 use symfony_messenger::transport::TransportFactoryInterface;
 use symfony_messenger::transport::serialization::PhpSerializer;
-use symfony_redis_messenger::transport::{Connection, RedisTransport, RedisTransportFactory};
 
 use crate::support::map;
 

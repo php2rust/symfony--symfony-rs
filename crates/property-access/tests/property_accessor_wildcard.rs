@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyAccessorWildcardTest.php
 
-use php_value::object::{ArrayObject, StdClass};
-use php_value::reflection::ClassInfo;
-use php_value::{PhpArray, Value};
-use symfony_property_access::exception::Class;
-use symfony_property_access::{
+use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_property_access::exception::Class;
+use php2rs_rustfony_property_access::{
     Error, PathArg, PropertyAccess, PropertyAccessor, PropertyAccessorInterface,
 };
 
@@ -174,9 +174,9 @@ fn testGetValueFromTraversableWithoutArrayAccess() {
             .method(method("getIterator(): \\Iterator"));
     let people = ClassDef::new(info)
         .body("getIterator", |_, _| {
-            Ok(Value::new_object(php_value::object::ArrayIterator::new(
-                two_names(),
-            )))
+            Ok(Value::new_object(
+                php2rs_compatibility_tools::value::object::ArrayIterator::new(two_names()),
+            ))
         })
         .value(&[]);
 

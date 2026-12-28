@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_cache::DefaultMarshaller;
-use symfony_cache::connection::{Connection, create_adapter, create_connection};
-use symfony_cache::exception::{Exception, Kind};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_cache::DefaultMarshaller;
+use php2rs_rustfony_cache::connection::{Connection, create_adapter, create_connection};
+use php2rs_rustfony_cache::exception::{Exception, Kind};
 
 fn class_of(connection: Connection) -> String {
     create_adapter(connection, b"", 0, None)

@@ -25,8 +25,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::url::{parse_url, rawurlencode};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::url::{parse_url, rawurlencode};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_client::HttpClientInterface;
 use symfony_key_management::crypto::random_bytes;
 use symfony_key_management::exception::{
@@ -176,7 +176,7 @@ fn decrypt_body(blob: &[u8], aad: &[u8], supported: &[&str]) -> Result<PhpArray>
     Ok(body)
 }
 
-fn aad_not_supported(algorithm: &str) -> php_value::Thrown {
+fn aad_not_supported(algorithm: &str) -> php2rs_compatibility_tools::value::Thrown {
     unsupported_operation(format!(
         "Algorithm \"{algorithm}\" cannot enforce AAD; configure an AEAD algorithm (A128GCM, A192GCM, A256GCM) to use AAD with Azure Key Vault."
     ))

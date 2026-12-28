@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/uid Tests/Uuid47TransformerTest.php
 
+use php2rs_rustfony_uid::uuid47_transformer::Uuid47Transformer;
+use php2rs_rustfony_uid::{AbstractUid, Uuid, UuidClass, random};
 use rstest::{fixture, rstest};
-use symfony_uid::uuid47_transformer::Uuid47Transformer;
-use symfony_uid::{AbstractUid, Uuid, UuidClass, random};
 
 const A_UUID_V7: &str = "018f2d9f-9a2a-7def-8c3f-7b1a2c4d5e6f";
 

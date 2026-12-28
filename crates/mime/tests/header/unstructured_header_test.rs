@@ -4,8 +4,8 @@
 
 use std::time::{Duration, Instant};
 
-use php_pcre::Pcre;
-use symfony_mime::header::{HeaderBody, UnstructuredHeader};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_rustfony_mime::header::{HeaderBody, UnstructuredHeader};
 
 use super::{text, to_string};
 

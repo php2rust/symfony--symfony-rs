@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
-use symfony_object_mapper::exception::Result;
-use symfony_object_mapper::metadata::{ClassMetadataFactoryInterface, SharedClassMetadataFactory};
+use php2rs_rustfony_object_mapper::exception::Result;
+use php2rs_rustfony_object_mapper::metadata::{
+    ClassMetadataFactoryInterface, SharedClassMetadataFactory,
+};
 
 use super::{class_factory, counting_class_factory, pair};
 use crate::object_mapper_test::fx;

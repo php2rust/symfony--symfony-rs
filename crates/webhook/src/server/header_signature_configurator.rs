@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/webhook Server/HeaderSignatureConfigurator.php
 
-use php_value::{PhpArray, PhpString, Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, ops};
 use symfony_http_client::http_options::HttpOptions;
 use symfony_remote_event::RemoteEvent;
 

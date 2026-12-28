@@ -1,10 +1,17 @@
 [package]
-name = "symfony-json-streamer"
-version = "0.1.0"
+name = "php2rs-rustfony-json-streamer"
+# This crate's own version, then the version of symfony/json-streamer it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/json-streamer component"
+description = "Unofficial Rust port of the symfony/json-streamer component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "json-streamer"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,34 +22,29 @@ path = "tests/main.rs"
 
 [dependencies]
 # Values, `json_encode()` and `json_decode()` as PHP has them.
-php-value = { workspace = true }
-# The date transformers: DateTimeImmutable, DateTimeZone and their
-# parse errors.
-php-date = { workspace = true }
-# DateIntervalValueObjectTransformer's patterns (`preg_match()`).
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # The types that drive the streams.
-symfony-type-info = { path = "../type-info" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 # UuidValueObjectTransformer and UlidValueObjectTransformer.
-symfony-uid = { path = "../uid" }
+symfony-uid = { package = "php2rs-rustfony-uid", version = "0.1.0", path = "../uid" }
 # The generated files' names: `hash('xxh128', (string) $type)`.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # The user classes the streams read and write: their objects, attributes,
 # lazy ghosts and callables.
-symfony-php-classes = { path = "../php-classes" }
+symfony-php-classes = { package = "php2rs-class-runtime", version = "0.1.0", path = "../php-classes" }
 # The deprecated classes' `trigger_deprecation()`.
 symfony-deprecation-contracts = { workspace = true }
 # Recursion as deep as the data, as PHP's call stack permits: the reader and
 # the writer follow objects that hold objects of their own class.
-symfony-php-call-stack = { path = "../php-call-stack" }
+symfony-php-call-stack = { package = "php2rs-call-stack", version = "0.1.0", path = "../php-call-stack" }
 # The cache warmer's logger (`Psr\Log\LoggerInterface`).
 psr-log = { workspace = true }
 # The config cache the generated files are written through (feature
 # `config`; upstream takes an optional ConfigCacheFactoryInterface).
-symfony-config = { path = "../config", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 # The compiler passes and the services' run-time constructors (feature
 # `dependency-injection`).
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 
 [features]
 config = ["dep:symfony-config"]
@@ -56,15 +58,14 @@ dependency-injection = [
 
 [dev-dependencies]
 # The bundle tests.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-config = { path = "../config" }
-symfony-type-info = { path = "../type-info" }
-symfony-php-classes = { path = "../php-classes" }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
+symfony-php-classes = { package = "php2rs-class-runtime", path = "../php-classes" }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value", "vectors"] }
 # The recorded fixture classes (tests/data/fixtures.json).
 serde_json = "1.0.154"
 rstest = "0.26.1"
-php-date = { workspace = true }
 
 [lints]
 workspace = true

@@ -1,12 +1,12 @@
 //! Upstream: symfony/simple-textin-notifier Tests/SimpleTextinTransportTest.php
 
+use php2rs_rustfony_simple_textin_notifier::SimpleTextinTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_simple_textin_notifier::SimpleTextinTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SimpleTextinTransport {
     create_transport_from(client, "test_from")

@@ -21,7 +21,7 @@ pub mod xliff_update_sources_command;
 
 /// `(string) $value`.
 #[cfg(feature = "dependency-injection")]
-fn text(value: &php_value::Value) -> String {
+fn text(value: &php2rs_compatibility_tools::value::Value) -> String {
     value
         .to_php_string()
         .map_or_default(|s| s.to_string_lossy().into_owned())

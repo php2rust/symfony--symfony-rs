@@ -2,7 +2,7 @@
 
 Port of [symfony/prelude-notifier](https://github.com/symfony/prelude-notifier)
 (pin in `parity/packages.tsv`): the [Prelude](https://prelude.so) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 prelude://API_KEY@default?sender=SENDER

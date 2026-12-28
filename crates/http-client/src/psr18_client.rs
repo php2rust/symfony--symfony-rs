@@ -19,9 +19,9 @@
 use std::{error, fmt, sync};
 
 use nyholm_psr7::Psr17Factory;
-use php_value::numeric::int_cast;
-use php_value::ops::compare;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::ops::compare;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use psr_http_client::{
     ClientExceptionInterface, ClientInterface, NetworkExceptionInterface, RequestExceptionInterface,
 };
@@ -157,7 +157,7 @@ impl<C, R, S: StreamFactoryInterface> StreamFactoryInterface for Psr18Client<C, 
 
     fn create_stream_from_resource(
         &self,
-        resource: php_value::stream::Resource,
+        resource: php2rs_compatibility_tools::value::stream::Resource,
     ) -> std::result::Result<Stream, Thrown> {
         self.stream_factory.create_stream_from_resource(resource)
     }

@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/mailer-send-mailer Tests/Transport/MailerSendApiTransportTest.php
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_mailer_send_mailer::transport::MailerSendApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
@@ -13,7 +14,6 @@ use symfony_mailer::test::api::{
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_mailer_send_mailer::transport::MailerSendApiTransport;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 

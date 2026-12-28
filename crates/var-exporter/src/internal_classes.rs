@@ -15,17 +15,17 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_date::object::DateTime;
-use php_date::{
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{
     DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd, RelativeInterval,
 };
-use php_value::bcmath::BcNumber;
-use php_value::date_interval::DateInterval;
-use php_value::hash_context::HashContext;
-use php_value::object::{ArrayIterator, ArrayObject};
-use php_value::spl::SplObjectStorage;
-use php_value::value::{Object, new_object};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::hash_context::HashContext;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
+use php2rs_compatibility_tools::value::spl::SplObjectStorage;
+use php2rs_compatibility_tools::value::value::{Object, new_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::deep_clone::{Build, Describe, MutableClass, Restored, State};
 use crate::throwable;
@@ -272,7 +272,9 @@ fn array_like_hooks(is_object: bool) -> MutableClass {
 /// `__unserialize([flags, storage, ...])` of an empty `ArrayObject` or
 /// `ArrayIterator`.
 pub(crate) fn fill_array_like(object: &Object, data: &PhpArray) -> Result<(), Error> {
-    let failed = |e: php_value::value::Thrown| Error(e.message.to_string_lossy().into_owned());
+    let failed = |e: php2rs_compatibility_tools::value::value::Thrown| {
+        Error(e.message.to_string_lossy().into_owned())
+    };
     if let Some(flags) = data.get(&Key::Int(0))
         && let Some(result) = object.call_method("setFlags", std::slice::from_ref(flags))
     {

@@ -11,7 +11,12 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::attribute::IsGranted;
+use php2rs_rustfony_security_http::event_listener::IsGrantedAttributeListener;
+use php2rs_rustfony_security_http::event_listener::is_granted_attribute_listener::{
+    CONTROLLER_ARGUMENTS_IS_GRANTED, MapRequestPayload as MapPayload,
+};
 use rstest::rstest;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -38,11 +43,6 @@ use symfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
 };
 use symfony_security_core::exception::Class;
-use symfony_security_http::attribute::IsGranted;
-use symfony_security_http::event_listener::IsGrantedAttributeListener;
-use symfony_security_http::event_listener::is_granted_attribute_listener::{
-    CONTROLLER_ARGUMENTS_IS_GRANTED, MapRequestPayload as MapPayload,
-};
 
 use crate::common::{
     MockAuthorizationChecker, kernel, request, request_with_method, security_error,
@@ -548,7 +548,7 @@ fn testFiltersOnlyIsGrantedAttributesUsingInstanceof() {
         controller,
         Some(PhpArray::list([
             IsGranted::new("ROLE_ADMIN").object(),
-            Value::new_object(php_value::object::StdClass::default()),
+            Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default()),
         ])),
     );
 
@@ -620,7 +620,7 @@ fn subscribed_event_is_the_is_granted_attribute_event() {
         format!(
             "{}.{}",
             symfony_http_kernel::http_kernel::KernelEvents::CONTROLLER_ARGUMENTS,
-            symfony_security_http::attribute::is_granted::IS_GRANTED
+            php2rs_rustfony_security_http::attribute::is_granted::IS_GRANTED
         )
     );
 }
@@ -629,7 +629,7 @@ fn subscribed_event_is_the_is_granted_attribute_event() {
 #[derive(Debug)]
 struct MethodsControllerObject;
 
-impl php_value::PhpObject for MethodsControllerObject {
+impl php2rs_compatibility_tools::value::PhpObject for MethodsControllerObject {
     fn class(&self) -> &str {
         METHODS_CONTROLLER
     }
@@ -728,7 +728,7 @@ fn assert_evaluated(
     request: &symfony_http_foundation::request_stack::RequestHandle,
     controller: &Value,
 ) {
-    use php_value::Key;
+    use php2rs_compatibility_tools::value::Key;
 
     let calls = expression_language.calls.lock().unwrap();
     assert_eq!(1, calls.len());
@@ -913,14 +913,14 @@ fn testIsGrantedWithNonClassController() {
 
 /// `new \stdClass()`.
 fn std_class() -> Value {
-    Value::new_object(php_value::object::StdClass::default())
+    Value::new_object(php2rs_compatibility_tools::value::object::StdClass::default())
 }
 
 /// A post whose `getAuthor()` gives `author`.
 #[derive(Debug)]
 struct PostWithAuthor;
 
-impl php_value::PhpObject for PostWithAuthor {
+impl php2rs_compatibility_tools::value::PhpObject for PostWithAuthor {
     fn class(&self) -> &'static str {
         "class@anonymous"
     }
@@ -937,7 +937,7 @@ impl php_value::PhpObject for PostWithAuthor {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         name.eq_ignore_ascii_case("getAuthor")
             .then(|| Ok(Value::from("author")))
     }

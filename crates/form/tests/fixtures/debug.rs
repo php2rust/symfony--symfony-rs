@@ -6,8 +6,8 @@
 
 use std::any::Any;
 
-use symfony_form::form_registry::register_type;
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_rustfony_form::form_registry::register_type;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 
 /// `Debug\A\AmbiguousType`.
 #[derive(Debug, Default, Clone, Copy)]

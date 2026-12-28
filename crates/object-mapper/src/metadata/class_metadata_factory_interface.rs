@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use crate::exception::Result;
 use crate::metadata::Mapping;

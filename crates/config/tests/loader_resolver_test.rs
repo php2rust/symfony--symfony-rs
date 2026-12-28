@@ -7,9 +7,9 @@
 use std::sync::Arc;
 
 use common::loaders::MockLoader;
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value};
-use symfony_config::loader::{LoaderInterface, LoaderResolver, LoaderResolverInterface};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_config::loader::{LoaderInterface, LoaderResolver, LoaderResolverInterface};
 
 use crate::common;
 

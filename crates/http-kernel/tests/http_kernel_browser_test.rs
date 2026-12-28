@@ -19,8 +19,20 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::path::from_path;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, clock, php_array};
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpString, Value, clock, php_array,
+};
+use php2rs_rustfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, Options, TerminableInterface,
+};
+use php2rs_rustfony_http_kernel::http_kernel_browser::HttpKernelBrowser;
+use php2rs_rustfony_http_kernel::kernel::HttpKernelObject;
 use symfony_browser_kit::{AbstractBrowser, Client, RequestOptions};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_http_foundation::cookie::{Cookie, Expire, Options as CookieOptions};
@@ -34,16 +46,6 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_http_kernel::controller::{
-    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-    Parameter, ResponseHandle,
-};
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, Options, TerminableInterface,
-};
-use symfony_http_kernel::http_kernel_browser::HttpKernelBrowser;
-use symfony_http_kernel::kernel::HttpKernelObject;
 
 /// `getController()`: `$this->callController(...)`.
 struct TestResolver;
@@ -448,8 +450,8 @@ fn testUploadedFile() {
 
     let file = last.unwrap();
     let target_bytes = from_path(&target);
-    let directory = php_value::path::dirname(&target_bytes);
-    let name = php_value::path::basename(&target_bytes);
+    let directory = php2rs_compatibility_tools::value::path::dirname(&target_bytes);
+    let name = php2rs_compatibility_tools::value::path::basename(&target_bytes);
     uploaded_file(&file)
         .unwrap()
         .move_to(&directory, Some(name))

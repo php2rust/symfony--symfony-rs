@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/TranslatableNormalizer.php
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::{NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
@@ -66,7 +66,7 @@ impl NormalizerInterface for TranslatableNormalizer {
         object
             .call_method("trans", &[Value::Object(self.translator.clone()), locale])
             .unwrap_or_else(|| {
-                Err(php_value::Thrown::new(
+                Err(php2rs_compatibility_tools::value::Thrown::new(
                     "Error",
                     format!("Call to undefined method {}::trans()", object.class()),
                     0,

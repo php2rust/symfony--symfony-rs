@@ -3,12 +3,12 @@
 //!
 //! Upstream: symfony/workflow Tests/Fixtures/AttributeWorkflow/Task.php Tests/Fixtures/AttributeWorkflow/TaskConsumer.php Tests/Fixtures/AttributeWorkflow/TaskStep.php Tests/Fixtures/AttributeWorkflow/TaskWorkflow.php
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::attribute::{AsWorkflow, Place, Transition};
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, MethodMetadata, ParameterMetadata,
 };
-use symfony_workflow::attribute::{AsWorkflow, Place, Transition};
 
 use super::places::{enum_metadata, string_cases};
 

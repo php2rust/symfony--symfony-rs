@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::ConfigurationInterface as _;
 use symfony_config::definition::loader::ContainerFileTracker;
 use symfony_config::definition::{Configuration, Node, Processor};

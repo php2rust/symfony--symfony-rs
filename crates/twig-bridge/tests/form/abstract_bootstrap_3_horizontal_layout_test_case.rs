@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/twig-bridge Tests/Extension/AbstractBootstrap3HorizontalLayoutTestCase.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 use super::form_layout_test_case::{Case, With};
 

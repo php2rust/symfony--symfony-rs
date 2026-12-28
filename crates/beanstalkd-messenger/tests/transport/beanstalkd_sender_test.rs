@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_beanstalkd_messenger::transport::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_beanstalkd_messenger::transport::{
     BeanstalkdPriorityStamp, BeanstalkdSender, BeanstalkdTubeStamp,
 };
+use rstest::rstest;
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{
     DelayStamp, ReceivedStamp, RedeliveryStamp, Stamp, TransportMessageIdStamp, stamp,

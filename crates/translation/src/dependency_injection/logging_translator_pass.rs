@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/translation DependencyInjection/LoggingTranslatorPass.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::{Error, ErrorKind};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Result};

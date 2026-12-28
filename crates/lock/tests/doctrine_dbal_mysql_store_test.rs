@@ -5,17 +5,17 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lock::persisting_store_interface::{
+    BlockingStoreInterface as _, PersistingStoreInterface as _,
+};
+use php2rs_rustfony_lock::store::doctrine_dbal_mysql_store::DoctrineDbalMysqlStore;
+use php2rs_rustfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
+use php2rs_rustfony_lock::store::in_memory_store;
+use php2rs_rustfony_lock::{Key, php};
 use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
 use php2rust_doctrine_dbal::tools::DsnParser;
 use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
-use symfony_lock::persisting_store_interface::{
-    BlockingStoreInterface as _, PersistingStoreInterface as _,
-};
-use symfony_lock::store::doctrine_dbal_mysql_store::DoctrineDbalMysqlStore;
-use symfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
-use symfony_lock::store::in_memory_store;
-use symfony_lock::{Key, php};
 
 use crate::support::method;
 use crate::{

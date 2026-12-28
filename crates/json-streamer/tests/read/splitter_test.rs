@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Read/SplitterTest.php
 
-use php_value::json::{decode_assoc, encode};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::json::{decode_assoc, encode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_json_streamer::Result;
+use php2rs_rustfony_json_streamer::read::decoder;
+use php2rs_rustfony_json_streamer::read::splitter::{self, Boundaries, Entry, Nested};
+use php2rs_rustfony_json_streamer::stream::{Stream, Whence};
 use rstest::rstest;
-use symfony_json_streamer::Result;
-use symfony_json_streamer::read::decoder;
-use symfony_json_streamer::read::splitter::{self, Boundaries, Entry, Nested};
-use symfony_json_streamer::stream::{Stream, Whence};
 
 const INVALID_STREAM: &str = "Symfony\\Component\\JsonStreamer\\Exception\\InvalidStreamException";
 const UNEXPECTED_VALUE: &str =

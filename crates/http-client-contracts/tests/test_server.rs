@@ -24,9 +24,9 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use flate2::read::{GzDecoder, ZlibDecoder};
-use symfony_http_client_contracts::test::TestHttpServer;
-use symfony_http_client_contracts::test::server::reason_phrase;
-use symfony_http_client_contracts::test::web::FILE;
+use php2rs_rustfony_http_client_contracts::test::TestHttpServer;
+use php2rs_rustfony_http_client_contracts::test::server::reason_phrase;
+use php2rs_rustfony_http_client_contracts::test::web::FILE;
 
 const PORT: i32 = 8157;
 

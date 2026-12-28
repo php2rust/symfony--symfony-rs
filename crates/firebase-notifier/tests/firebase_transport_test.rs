@@ -1,8 +1,8 @@
 //! Upstream: symfony/firebase-notifier Tests/FirebaseTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_firebase_notifier::{FirebaseOptions, FirebaseTransport};
 use rstest::rstest;
-use symfony_firebase_notifier::{FirebaseOptions, FirebaseTransport};
 use symfony_http_client::{MockResponse, Response};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -199,7 +199,7 @@ fn testSendKeepsData(#[case] data: PhpArray, #[case] expected: &'static str) {
 /// \OPENSSL_ALGO_SHA256)`.
 #[test]
 fn the_jwt_is_the_one_of_php_and_is_used_again() {
-    let _clock = php_value::clock::mock(1_700_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_700_000_000);
     let client = callback_client(|_method, url, options| {
         assert_eq!(
             "https://fcm.googleapis.com/v1/projects/test_project_id/messages:send",
@@ -221,7 +221,7 @@ fn the_jwt_is_the_one_of_php_and_is_used_again() {
     let transport = create_transport(Some(client));
 
     for time in [1_700_000_000, 1_700_003_539] {
-        let _clock = php_value::clock::mock(time);
+        let _clock = php2rs_compatibility_tools::value::clock::mock(time);
         let sent_message = transport
             .send(&chat_with("Hello!", options_of(recipient_options())))
             .unwrap()

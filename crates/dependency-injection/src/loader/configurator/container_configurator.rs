@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{
     EnvConfigurator, ExpressionConfigurator, InlineServiceConfigurator, ParamConfigurator,
@@ -159,7 +159,7 @@ impl ContainerConfigurator {
 
 /// `\dirname($path)`.
 pub(crate) fn dirname(path: &str) -> String {
-    php_value::path::dirname_str(path)
+    php2rs_compatibility_tools::value::path::dirname_str(path)
 }
 
 /// `param($name)`.
@@ -245,7 +245,7 @@ fn tagged_args(args: &[Value], named: &PhpArray) -> Tagged {
         .cloned()
         .unwrap_or(Value::Array(PhpArray::new()));
     let exclude_self = args.get(1).cloned().unwrap_or(Value::Bool(true));
-    let named_get = |key: &str| named.get(&php_value::Key::from(key));
+    let named_get = |key: &str| named.get(&php2rs_compatibility_tools::value::Key::from(key));
     let looks_like_method = |v: &Value| match v {
         Value::String(s) => {
             let b = s.as_bytes();

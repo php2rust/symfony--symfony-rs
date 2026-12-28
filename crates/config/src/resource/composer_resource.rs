@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/config Resource/ComposerResource.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_finder::fs;
 
 use super::{ResourceInterface, SelfCheckingResourceInterface};

@@ -2,7 +2,9 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Mapping/PropertyMetadataLoaderTest.php
 
-use symfony_json_streamer::mapping::{PropertyMetadataLoader, PropertyMetadataLoaderInterface};
+use php2rs_rustfony_json_streamer::mapping::{
+    PropertyMetadataLoader, PropertyMetadataLoaderInterface,
+};
 use symfony_type_info::Type;
 
 use super::{context, metadata, no_options, property, type_resolver};

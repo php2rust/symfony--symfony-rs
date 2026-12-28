@@ -13,7 +13,6 @@ use php2rs_compatibility_tools::intl::IntlTimeZone;
 use php2rs_compatibility_tools::intl_format::{
     Error, IntlCalendar, IntlDateFormatter, Number, NumberFormatter, TimeZoneRules,
 };
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
@@ -50,7 +49,7 @@ fn thrown(error: Error) -> Thrown {
 
 fn int_argument(arguments: &[Value], at: usize) -> i32 {
     arguments.get(at).map_or(0, |v| {
-        i32::try_from(php_value::ops::to_int(v)).unwrap_or(i32::MAX)
+        i32::try_from(php2rs_compatibility_tools::value::ops::to_int(v)).unwrap_or(i32::MAX)
     })
 }
 

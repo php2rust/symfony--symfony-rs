@@ -1,0 +1,19 @@
+[package]
+name = "symfony-http-foundation"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-http-foundation; use that crate instead"
+
+[features]
+rate-limiter = ["php2rs-rustfony-http-foundation/rate-limiter"]
+intl = ["php2rs-rustfony-http-foundation/intl"]
+pdo = ["php2rs-rustfony-http-foundation/pdo"]
+mongodb = ["php2rs-rustfony-http-foundation/mongodb"]
+
+[dependencies]
+php2rs-rustfony-http-foundation = { path = "../../crates/http-foundation" }
+
+[lints]
+workspace = true

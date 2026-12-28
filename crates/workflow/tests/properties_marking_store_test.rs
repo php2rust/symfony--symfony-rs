@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
 
 use crate::fixtures::{TestObject, places_array, subject_with_properties, value_object};
 

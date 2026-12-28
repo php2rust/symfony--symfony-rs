@@ -27,12 +27,12 @@ symfony/type-info before 8.2. `SerializerExtractor` is in symfony-serializer
 | ReflectionExtractor: `getReadInfo()` and `getWriteInfo()` (accessor, mutator, adder and remover prefixes, magic methods, constructor, hooks, asymmetric visibility, error messages), `getProperties()`, `getType()` (mutator, accessor, constructor, `set` hook, declared type, default value), `getTypeFromConstructor()`, `isReadable()`, `isWritable()`, `isInitializable()`, `getPropertyName()` (the property an accessor or mutator belongs to) | `Extractor/ReflectionExtractor.php` | ReflectionExtractorTest (85) |
 | PhpStanExtractor: `getType()` from the property's `@var`, the constructor's `@param` of a promoted property, the accessor's `@return` or the mutator's `@param` (prefixes, a list for adders and removers, static, `void`/`never` and visibility rules, traits), `getTypeFromConstructor()`, `getShortDescription()` and `getLongDescription()` (template markers, `@var` and `@param` descriptions) | `Extractor/PhpStanExtractor.php` | PhpStanExtractorTest (44 of 46) |
 | PhpDocExtractor (on phpdocumentor/reflection-docblock and type-resolver, the php2rust port): `getType()`, `getTypeFromConstructor()`, `getShortDescription()`, `getLongDescription()` and `getDocBlock()` from the property, the promoted constructor `@param`, accessors and mutators (prefixes, traits, `self`/`static`/`parent`, nullable generics); `PropertyDocBlockExtractorInterface` | `Extractor/PhpDocExtractor.php`, `Util/PhpDocTypeHelper.php`, `PropertyDocBlockExtractorInterface.php` | PhpDocExtractorTest (37), ClassKeywordsResolutionTest (1), PhpStanExtractorTest::testDummyNamespaceWithProperty |
-| `PropertyInfoBundle`, `PropertyInfoCacheWarmer` and `Resources/config/property_info.php` (feature `dependency-injection`): the warmer writes the types to a PHP cache file, with `symfony_cache::cache_warmer` | `PropertyInfoBundle.php`, `CacheWarmer/PropertyInfoCacheWarmer.php` | PropertyInfoBundleTest, PropertyInfoBundleExtensionTest, PropertyInfoCacheWarmerTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `PropertyInfoBundle`, `PropertyInfoCacheWarmer` and `Resources/config/property_info.php` (feature `dependency-injection`): the warmer writes the types to a PHP cache file, with `symfony_cache::cache_warmer` | `PropertyInfoBundle.php`, `CacheWarmer/PropertyInfoCacheWarmer.php` | PropertyInfoBundleTest, PropertyInfoBundleExtensionTest, PropertyInfoCacheWarmerTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 How the Rust form differs from PHP's:
 
 - `getReadInfo()` and `getWriteInfo()` take the class as a
-  `php_value::reflection::ClassInfo`, as symfony-property-access has it
+  `php2rs_compatibility_tools::value::reflection::ClassInfo`, as symfony-property-access has it
   from the object. The other methods take a class name, as PHP does, and
   find the class in `symfony_type_info::class_table` (PHP's loaded
   classes). An undeclared class is one PHP cannot load.

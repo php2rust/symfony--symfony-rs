@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/amqp-messenger Transport/AmqpPriorityStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::stamp::{STAMP_INTERFACE, StampInterface};
 
 /// Apply this stamp to set the per-message priority on an AMQP queue.

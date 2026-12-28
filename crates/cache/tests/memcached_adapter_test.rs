@@ -14,11 +14,11 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::ResettableInterface;
+use php2rs_rustfony_cache::memcached_adapter::{self, MemcachedAdapter};
+use php2rs_rustfony_cache::php_memcached::{self as memcached, Memcached, Server};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::ResettableInterface;
-use symfony_cache::memcached_adapter::{self, MemcachedAdapter};
-use symfony_cache::php_memcached::{self as memcached, Memcached, Server};
 
 use crate::adapter_test_case as cases;
 use crate::redis_adapter_test::namespace;
@@ -237,7 +237,7 @@ fn testBadOptions() {
             &options(&[(name, Value::from(value))]),
         )
         .unwrap_err();
-        let error = symfony_cache::marshaller::PhpException::of(&*error).unwrap();
+        let error = php2rs_rustfony_cache::marshaller::PhpException::of(&*error).unwrap();
         assert_eq!("Error", error.class);
         assert!(
             error.message.contains("Undefined constant Memcached::"),
@@ -279,8 +279,8 @@ fn testOptionSerializer() {
     )
     .unwrap();
     let error = MemcachedAdapter::create(Arc::new(client), b"", 0, None).unwrap_err();
-    let error = symfony_cache::exception::Exception::of(&*error).unwrap();
-    assert_eq!(symfony_cache::exception::Kind::Cache, error.kind);
+    let error = php2rs_rustfony_cache::exception::Exception::of(&*error).unwrap();
+    assert_eq!(php2rs_rustfony_cache::exception::Kind::Cache, error.kind);
     assert_eq!(
         "MemcachedAdapter: \"serializer\" option must be \"php\" or \"igbinary\".",
         error.message

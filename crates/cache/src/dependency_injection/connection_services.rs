@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 
@@ -22,7 +22,7 @@ use crate::marshaller::{MarshallerInterface, MarshallerObject};
 #[derive(Debug)]
 pub struct ConnectionObject(pub Connection);
 
-impl php_value::PhpObject for ConnectionObject {
+impl php2rs_compatibility_tools::value::PhpObject for ConnectionObject {
     fn class(&self) -> &str {
         match &self.0 {
             #[cfg(feature = "redis")]

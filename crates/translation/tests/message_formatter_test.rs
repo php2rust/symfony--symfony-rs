@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/translation Tests/Formatter/MessageFormatterTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_translation::{MessageFormatter, MessageFormatterInterface};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::{MessageFormatter, MessageFormatterInterface};
 
 #[test]
 fn testFormat() {

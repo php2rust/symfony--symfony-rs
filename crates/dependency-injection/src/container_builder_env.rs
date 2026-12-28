@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{ContainerBuilder, EnvFormat, with_builder};
 use crate::container::{ENV_VAR_PROCESSORS_LOCATOR, EnvProcessor, EnvProcessorObject};

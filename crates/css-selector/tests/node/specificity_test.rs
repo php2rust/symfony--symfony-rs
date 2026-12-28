@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/css-selector Tests/Node/SpecificityTest.php
 
-use symfony_css_selector::node::Specificity;
+use php2rs_rustfony_css_selector::node::Specificity;
 
 use super::common::{provider, specificity};
 

@@ -18,8 +18,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::Value;
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_dependency_injection::{
     Caller, Container, ErrorKind, LocatorEntry, ServiceLocator, ServiceObject,
 };
 
@@ -149,7 +149,7 @@ struct SomeServiceSubscriber {
 impl SomeServiceSubscriber {
     const CLASS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\SomeServiceSubscriber";
 
-    fn get_foo(&self) -> symfony_dependency_injection::Result<Value> {
+    fn get_foo(&self) -> php2rs_rustfony_dependency_injection::Result<Value> {
         self.container
             .get_from("foo", Some(&Caller::new(Self::CLASS, true)))
     }

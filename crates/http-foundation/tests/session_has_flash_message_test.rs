@@ -6,16 +6,18 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_http_foundation::exception::{Class, Error as HttpError, Result};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::session::Session;
-use symfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
-use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
-use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
-use symfony_http_foundation::test::constraint::{Constraint, Error, SessionHasFlashMessage};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_foundation::exception::{Class, Error as HttpError, Result};
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::flash_bag_aware_session_interface::FlashBagAwareSessionInterface;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::SessionBagInterface;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::metadata_bag::MetadataBag;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::test::constraint::{
+    Constraint, Error, SessionHasFlashMessage,
+};
 
 /// `provideMessages()`.
 fn provide_messages() -> [Value; 2] {

@@ -22,13 +22,13 @@ use async_aws_sqs::result::{
     SendMessageResult,
 };
 use async_aws_sqs::value_object::{BatchResultErrorEntry, Message, MessageAttributeValue};
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, PhpString, Value};
-use psr_log::{Context, LogLevel, LoggerInterface};
-use rstest::rstest;
-use symfony_amazon_sqs_messenger::transport::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_amazon_sqs_messenger::transport::{
     Connection, ConnectionInterface, SqsApi, SqsMessage,
 };
+use psr_log::{Context, LogLevel, LoggerInterface};
+use rstest::rstest;
 use symfony_http_client::chunk::ErrorChunk;
 use symfony_http_client::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
 use symfony_http_client::exception::{Exception as HttpClientException, Result as HttpResult};

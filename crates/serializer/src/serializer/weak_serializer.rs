@@ -11,7 +11,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::Serializer;
 use crate::encoder::{DecoderInterface, EncoderInterface};

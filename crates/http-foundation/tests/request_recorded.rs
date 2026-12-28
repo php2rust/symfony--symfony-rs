@@ -10,11 +10,11 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::php::{Globals, set_globals, with_globals};
+use php2rs_rustfony_http_foundation::request::{Content, Create, Parameters, Request};
 use serde_json::Value as Json;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::php::{Globals, set_globals, with_globals};
-use symfony_http_foundation::request::{Content, Create, Parameters, Request};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/DateTimeZoneNormalizerTest.php
 
-use php_date::object::zone_of;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::date::object::zone_of;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::{
     DateTimeZoneNormalizer, DenormalizerInterface, NormalizerInterface,
 };
 
@@ -15,11 +15,11 @@ fn zone(name: &str) -> Value {
     Value::new_object(DateTimeZone::new(name).unwrap())
 }
 
-fn denormalize(data: Value, context: &PhpArray) -> symfony_serializer::Result<Value> {
+fn denormalize(data: Value, context: &PhpArray) -> php2rs_rustfony_serializer::Result<Value> {
     DateTimeZoneNormalizer::new().denormalize(data, "DateTimeZone", None, context)
 }
 
-fn is_not_normalizable(error: &symfony_serializer::Error) -> bool {
+fn is_not_normalizable(error: &php2rs_rustfony_serializer::Error) -> bool {
     matches!(error.class, Class::NotNormalizableValue(_))
 }
 

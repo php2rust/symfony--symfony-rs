@@ -19,7 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
@@ -236,7 +236,7 @@ pub fn form_type_extension_of(value: &Value) -> Option<FormTypeExtensionRef> {
 }
 
 /// A sanitizer service: an object with `sanitize($input)`.
-struct SanitizerService(php_value::value::Object);
+struct SanitizerService(php2rs_compatibility_tools::value::value::Object);
 
 impl HtmlSanitizerInterface for SanitizerService {
     fn sanitize(&self, input: &str) -> String {

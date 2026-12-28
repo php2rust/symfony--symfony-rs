@@ -3,15 +3,17 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{HandlerFailedException, Result, Throwable, downcast, thrown};
-use symfony_messenger::execution::message::{
+use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
+    HandlerFailedException, Result, Throwable, downcast, thrown,
+};
+use php2rs_rustfony_messenger::execution::message::{
     DispatchEnvelopeMessage, FlushBatchHandlersMessage, HandledEnvelopeMessage, WorkerRequest,
     WorkerResponse,
 };
-use symfony_messenger::execution::{DispatchTask, Force, TaskChannel};
-use symfony_messenger::stamp::{BusNameStamp, HandledStamp, ReceivedStamp, Stamp};
+use php2rs_rustfony_messenger::execution::{DispatchTask, Force, TaskChannel};
+use php2rs_rustfony_messenger::stamp::{BusNameStamp, HandledStamp, ReceivedStamp, Stamp};
 
 use crate::harness::message_text;
 use crate::parallel_app::{

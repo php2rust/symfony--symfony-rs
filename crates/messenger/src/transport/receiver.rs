@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{CloseableTransportInterface, SetupableTransportInterface};
 use crate::Envelope;

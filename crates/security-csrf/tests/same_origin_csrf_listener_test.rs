@@ -5,7 +5,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_security_csrf::{Error, SameOriginCsrfListener};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{Parameters, Request};
@@ -14,7 +15,6 @@ use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::event::ResponseEvent;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
-use symfony_security_csrf::{Error, SameOriginCsrfListener};
 
 use crate::mocks::{MockSession, StubKernel};
 

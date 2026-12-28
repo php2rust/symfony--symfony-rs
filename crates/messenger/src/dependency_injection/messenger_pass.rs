@@ -15,8 +15,8 @@
 
 use std::collections::HashSet;
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, compare, ops};
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::before_after_sorter::{
@@ -143,8 +143,7 @@ fn runtime(message: impl Into<String>) -> Error {
 }
 
 fn string(value: &Value) -> String {
-    php_value::ops::to_string(value)
-        .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned())
+    ops::to_string(value).map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned())
 }
 
 fn get(array: &PhpArray, key: &str) -> Option<Value> {
@@ -371,7 +370,7 @@ impl Collector {
         let buses = if let Some(bus) = get(&options, "bus").filter(|b| !b.is_null()) {
             if !bus_ids
                 .iter()
-                .any(|id| php_value::compare::loose_equals(&bus, &Value::from(id.as_str())))
+                .any(|id| compare::loose_equals(&bus, &Value::from(id.as_str())))
             {
                 return Err(runtime(format!(
                     "Invalid configuration {} for message \"{message_name}\": bus \"{}\" does not exist.",
@@ -430,7 +429,7 @@ impl Collector {
                 definition_id: definition_id.clone(),
                 options: options.clone(),
                 priority: option_string(handler.tag, "priority")
-                    .map(|priority| php_value::ops::to_int(&Value::from(priority))),
+                    .map(|priority| ops::to_int(&Value::from(priority))),
                 constraint: constraint_of(handler.tag, Names::default()),
             });
         }
@@ -522,7 +521,7 @@ impl Collector {
         for (bus, by_message) in std::mem::take(&mut self.by_bus) {
             let mut messages = Vec::new();
             for (message, mut by_priority) in by_message {
-                by_priority.sort_by(|(a, _), (b, _)| php_value::ops::compare(b, a));
+                by_priority.sort_by(|(a, _), (b, _)| ops::compare(b, a));
                 let handlers: Vec<Handler> = by_priority.into_iter().flat_map(|(_, h)| h).collect();
                 let handlers = ordering::sort_handlers_by_constraints(
                     container,

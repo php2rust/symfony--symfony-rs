@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/workflow Tests/MarkingTest.php
 
-use symfony_workflow::Marking;
+use php2rs_rustfony_workflow::Marking;
 
 /// `assertPlaces()`: the places, sorted by name (`ksort`).
 fn places(marking: &Marking) -> Vec<(String, i64)> {

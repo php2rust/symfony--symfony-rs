@@ -10,13 +10,15 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
 };
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveNamedArgumentsPass};
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference, Result};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, ResolveNamedArgumentsPass,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference, Result};
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 const PSR_CONTAINER: &str = "Psr\\Container\\ContainerInterface";

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/DependencyInjection/Compiler/DefaultCachePoolsPassTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_framework_bundle::dependency_injection::compiler::DefaultCachePoolsPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::ErrorKind;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_framework_bundle::dependency_injection::compiler::DefaultCachePoolsPass;
 
 use super::{none, register};
 
@@ -60,7 +60,9 @@ fn testTheSessionHandlerKeepsItsDsnWhenNoCachePoolSharesIt() {
     assert_eq!(Value::from("redis://localhost"), handler_dsn(&container));
 }
 
-fn claim_check_container(attributes: php_value::PhpArray) -> ContainerBuilder {
+fn claim_check_container(
+    attributes: php2rs_compatibility_tools::value::PhpArray,
+) -> ContainerBuilder {
     let mut container = ContainerBuilder::new();
     register(&mut container, "app.claim_check_pool", None).add_tag("cache.pool", attributes);
     container

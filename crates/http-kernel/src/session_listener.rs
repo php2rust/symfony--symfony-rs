@@ -24,8 +24,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, PhpArray, PhpString, Value, clock};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock};
 use psr_container::ContainerInterface;
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::logger_object::logger_of;
@@ -325,11 +325,13 @@ impl<S: SessionSource> AbstractSessionListener<S> {
                         .to_php_string()
                         .is_none_or(|id| id.as_bytes() != session_id.as_bytes())
                 {
-                    let expire = option("cookie_lifetime")
-                        .filter(|v| v.is_truthy())
-                        .map_or(0, |lifetime| {
-                            clock::time() + php_value::ops::to_int(lifetime)
-                        });
+                    let expire =
+                        option("cookie_lifetime")
+                            .filter(|v| v.is_truthy())
+                            .map_or(0, |lifetime| {
+                                clock::time()
+                                    + php2rs_compatibility_tools::value::ops::to_int(lifetime)
+                            });
 
                     let cookie = Cookie::create(
                         session_name.as_str(),

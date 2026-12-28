@@ -6,7 +6,7 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use php_value::{Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{Thrown, Value, ops};
 
 use super::{RustBody, This};
 
@@ -152,7 +152,7 @@ fn return_virtual(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 
 /// `$this->occurredOn = new \DateTimeImmutable();`
 fn occurred_now(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
-    let now = php_date::DateTimeImmutable::new("now", None)
+    let now = php2rs_compatibility_tools::date::DateTimeImmutable::new("now", None)
         .map_err(|e| Thrown::new(e.class(), e.message(), 0))?;
     this.set("occurredOn", Value::new_object(now))?;
     Ok(Value::Null)
@@ -182,12 +182,12 @@ fn return_foo(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 /// `SerializerConstructorTypeConversionDummy::__construct(string $attributes = '')`.
 fn constructor_type_conversion(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     let list = match args[0].as_string() {
-        Some(text) if args[0].is_truthy() => php_value::PhpArray::list(
+        Some(text) if args[0].is_truthy() => php2rs_compatibility_tools::value::PhpArray::list(
             text.as_bytes()
                 .split(|b| *b == b',')
                 .map(|part| Value::String(part.into())),
         ),
-        _ => php_value::PhpArray::new(),
+        _ => php2rs_compatibility_tools::value::PhpArray::new(),
     };
     this.set("attributes", Value::Array(list))?;
     Ok(Value::Null)
@@ -212,10 +212,10 @@ fn throw_not_normalizable(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 }
 
 /// `iterator_to_array($items)`.
-fn iterator_to_array(items: &Value) -> Result<php_value::PhpArray, Thrown> {
-    let mut array = php_value::PhpArray::new();
-    for (key, value) in symfony_serializer::php::iterate(items)? {
-        let key = php_value::Key::from_value(&key).ok_or_else(|| {
+fn iterator_to_array(items: &Value) -> Result<php2rs_compatibility_tools::value::PhpArray, Thrown> {
+    let mut array = php2rs_compatibility_tools::value::PhpArray::new();
+    for (key, value) in php2rs_rustfony_serializer::php::iterate(items)? {
+        let key = php2rs_compatibility_tools::value::Key::from_value(&key).ok_or_else(|| {
             Thrown::new(
                 "TypeError",
                 "Cannot access offset of type array on array",
@@ -238,7 +238,8 @@ fn iterable_of_dtos_construct(this: &This<'_>, args: &[Value]) -> Result<Value, 
 /// `DummyWithArrayObjectOfDtos::__construct(iterable $items)`: `$this->items =
 /// new \ArrayObject(iterator_to_array($items));`
 fn array_object_of_dtos_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
-    let items = php_value::object::ArrayObject::new(iterator_to_array(&args[0])?);
+    let items =
+        php2rs_compatibility_tools::value::object::ArrayObject::new(iterator_to_array(&args[0])?);
     this.set("items", Value::new_object(items))?;
     Ok(Value::Null)
 }
@@ -270,7 +271,9 @@ fn dummy_list_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown
 /// `DummyList::count()`: `return \count($this->list);`
 fn dummy_list_count(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     let list = this.get("list")?;
-    let count = list.as_array().map_or(0, php_value::PhpArray::len);
+    let count = list
+        .as_array()
+        .map_or(0, php2rs_compatibility_tools::value::PhpArray::len);
     Ok(Value::Int(i64::try_from(count).unwrap_or(i64::MAX)))
 }
 
@@ -278,9 +281,9 @@ fn dummy_list_count(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 fn dummy_list_get_iterator(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
     let list = this.get("list")?;
     let array = list.as_array().cloned().unwrap_or_default();
-    Ok(Value::new_object(php_value::object::ArrayIterator::new(
-        array,
-    )))
+    Ok(Value::new_object(
+        php2rs_compatibility_tools::value::object::ArrayIterator::new(array),
+    ))
 }
 
 fn sibling_holder_construct(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
@@ -299,7 +302,8 @@ fn buz_for_export(this: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
 /// `$this->{$property}[$name] = $value;`
 fn set_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
     let mut entries = this.get(property)?.as_array().cloned().unwrap_or_default();
-    let key = php_value::Key::from_value(&args[0]).unwrap_or_else(|| php_value::Key::from(""));
+    let key = php2rs_compatibility_tools::value::Key::from_value(&args[0])
+        .unwrap_or_else(|| php2rs_compatibility_tools::value::Key::from(""));
     entries.insert(key, args[1].clone());
     this.set(property, Value::Array(entries))?;
     Ok(Value::Null)
@@ -308,7 +312,7 @@ fn set_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, T
 /// `return $this->{$property}[$name] ?? null;`
 fn get_entry(this: &This<'_>, property: &str, args: &[Value]) -> Result<Value, Thrown> {
     let entries = this.get(property)?;
-    Ok(php_value::Key::from_value(&args[0])
+    Ok(php2rs_compatibility_tools::value::Key::from_value(&args[0])
         .and_then(|key| entries.as_array().and_then(|a| a.get(&key).cloned()))
         .unwrap_or(Value::Null))
 }
@@ -387,7 +391,11 @@ fn from_item(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     let child = collection("DummyChildWithConstructor", &[Value::from("")])?;
     let dummy = collection("DummyWithNamedConstructors", &[child])?;
     if let Value::Object(object) = &dummy {
-        php_value::reflection::engine::write_property(object, "value", args[0].clone())?;
+        php2rs_compatibility_tools::value::reflection::engine::write_property(
+            object,
+            "value",
+            args[0].clone(),
+        )?;
     }
     Ok(dummy)
 }
@@ -398,10 +406,10 @@ fn from_item(_: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
 /// $dummy->quz = $foo; return $dummy;`
 fn static_constructor_dummy_create(_: &This<'_>, arguments: &[Value]) -> Result<Value, Thrown> {
     // `new self()` runs the private constructor, which does nothing
-    let dummy = symfony_serializer::php::new_instance_without_constructor(&super::fixture(
-        "StaticConstructorDummy",
-    ))?;
-    php_value::reflection::engine::write_property(
+    let dummy = php2rs_rustfony_serializer::php::new_instance_without_constructor(
+        &super::fixture("StaticConstructorDummy"),
+    )?;
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
         &dummy,
         "quz",
         arguments.first().cloned().unwrap_or(Value::Null),

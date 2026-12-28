@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/redlink-notifier RedlinkOptions.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::{array_filter, text};
 

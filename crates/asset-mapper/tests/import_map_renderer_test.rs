@@ -10,10 +10,10 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_asset_mapper::import_map::{ImportMapData, ImportMapRenderer};
 use rstest::rstest;
 use symfony_asset::{PackageInterface, Packages};
-use symfony_asset_mapper::import_map::{ImportMapData, ImportMapRenderer};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::GenericLinkProvider;
@@ -55,7 +55,7 @@ impl ImportMapData for Generator {
         &self,
         entrypoint_names: &[&[u8]],
         polyfill_import_name: Option<&[u8]>,
-    ) -> symfony_asset_mapper::Result<PhpArray> {
+    ) -> php2rs_rustfony_asset_mapper::Result<PhpArray> {
         self.polyfills
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -253,7 +253,7 @@ fn renderer(
     asset_packages: Option<Packages>,
     polyfill_import_name: Option<&str>,
     script_attributes: PhpArray,
-) -> symfony_asset_mapper::Result<ImportMapRenderer> {
+) -> php2rs_rustfony_asset_mapper::Result<ImportMapRenderer> {
     ImportMapRenderer::new(
         generator,
         asset_packages,
@@ -635,7 +635,10 @@ fn testMissingPolyfillSuggestsCurrentLauncher(
     let error = renderer
         .render(&[], &PhpArray::new())
         .expect_err("the polyfill is missing");
-    assert_eq!(symfony_asset_mapper::Class::InvalidArgument, error.class());
+    assert_eq!(
+        php2rs_rustfony_asset_mapper::Class::InvalidArgument,
+        error.class()
+    );
     let message = error.message_lossy();
     assert!(message.contains(expected), "{message}");
     Ok(())
@@ -665,7 +668,7 @@ fn render_app(
     data: PhpArray,
     polyfill: Option<&str>,
     script_attributes: PhpArray,
-) -> symfony_asset_mapper::Result<String> {
+) -> php2rs_rustfony_asset_mapper::Result<String> {
     let renderer = renderer(Generator::new(data), None, polyfill, script_attributes)?;
     Ok(s(&renderer.render(&[b"app"], &PhpArray::new())?))
 }
@@ -911,8 +914,9 @@ fn testRenderingAgainGivesTheSameHtmlAsANewRenderer() -> TestResult {
 
 /// The recorded HTML of each configuration.
 fn recorded(name: &str) -> String {
-    let json: &serde_json::Value = php2rust_test_support::vectors!("renderer.json")
-        .unwrap_or_else(|e| panic!("renderer.json: {e}"));
+    let json: &serde_json::Value =
+        php2rs_compatibility_tools::test_support::vectors!("renderer.json")
+            .unwrap_or_else(|e| panic!("renderer.json: {e}"));
     json.get(name)
         .and_then(serde_json::Value::as_str)
         .unwrap_or_else(|| panic!("renderer.json has no {name}"))

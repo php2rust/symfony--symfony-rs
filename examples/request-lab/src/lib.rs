@@ -16,10 +16,10 @@ use std::net::SocketAddr;
 use std::sync::{Arc, LazyLock};
 
 use axum::Router;
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     JSON_FORCE_OBJECT, JSON_INVALID_UTF8_SUBSTITUTE, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::POST_MAX_SIZE;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;

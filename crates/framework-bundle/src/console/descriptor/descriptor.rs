@@ -25,10 +25,10 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::ops::compare;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::ops::compare;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_console::output::output::{OUTPUT_NORMAL, OUTPUT_RAW, OutputInterface};
 use symfony_console::style::symfony_style::SymfonyStyle;
@@ -1029,7 +1029,7 @@ pub fn format_parameter(value: &Value) -> String {
 
     let value = enums_as_names(value);
     if matches!(value, Value::Bool(_) | Value::Array(_) | Value::Null) {
-        let json = php_value::json::encode(&value, 0, 512)
+        let json = php2rs_compatibility_tools::value::json::encode(&value, 0, 512)
             .ok()
             .and_then(|encoded| encoded.json)
             .unwrap_or_default();
@@ -1504,10 +1504,10 @@ pub fn deprecation_logs(container: &ContainerBuilder) -> Result<Option<Vec<PhpAr
         ))
     })?;
     // unserialize(..., ['allowed_classes' => false])
-    let logs = php_value::serialize::unserialize(
+    let logs = php2rs_compatibility_tools::value::serialize::unserialize(
         &data,
-        &php_value::serialize::Classes::new(),
-        &php_value::constants::Registry::default(),
+        &php2rs_compatibility_tools::value::serialize::Classes::new(),
+        &php2rs_compatibility_tools::value::constants::Registry::default(),
     );
     Ok(Some(match logs {
         Some(Value::Array(logs)) => logs

@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_lock::LockInterface as _;
+use php2rs_rustfony_lock::bundle::LockBundle;
+use php2rs_rustfony_lock::dependency_injection::{LOCK_FACTORY, lock_factory_of, register_classes};
+use php2rs_rustfony_lock::store::pdo_store::PdoStore;
 use symfony_bundle_test::{TestKernel, VarDir, assert_instance_of, get, public_aliases, registry};
 use symfony_dependency_injection::bundle_support::service::{Service, add_class, argument};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_dependency_injection::loader::configurator::service;
-use symfony_lock::LockInterface as _;
-use symfony_lock::bundle::LockBundle;
-use symfony_lock::dependency_injection::{LOCK_FACTORY, lock_factory_of, register_classes};
-use symfony_lock::store::pdo_store::PdoStore;
 
 const HOLDER: &str = "Symfony\\Component\\Lock\\Tests\\SelfReferencingFactoryHolder";
 

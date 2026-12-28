@@ -9,10 +9,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, Unserializer, serialize};
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::exception::to_thrown;
 
 use crate::kernel_test::unserialize_kernel_without_bundles;

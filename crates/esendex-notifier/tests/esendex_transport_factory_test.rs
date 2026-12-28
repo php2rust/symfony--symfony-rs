@@ -1,7 +1,7 @@
 //! Upstream: symfony/esendex-notifier Tests/EsendexTransportFactoryTest.php
 
+use php2rs_rustfony_esendex_notifier::EsendexTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_esendex_notifier::EsendexTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

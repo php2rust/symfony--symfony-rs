@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpString};
+use php2rs_compatibility_tools::value::{Object, PhpString};
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_validator::{ConstraintViolationList, Error as ValidatorError};
 

@@ -14,11 +14,11 @@
 )]
 
 use common::{TestResult, list, s, strings, values};
-use php_value::{PhpArray, PhpString, Value};
-use symfony_routing::compiled_route::CompiledRoute;
-use symfony_routing::exception::Error;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_compiler::{RouteCompiler, RouteCompilerInterface};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::compiled_route::CompiledRoute;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_compiler::{RouteCompiler, RouteCompilerInterface};
 
 use crate::common;
 

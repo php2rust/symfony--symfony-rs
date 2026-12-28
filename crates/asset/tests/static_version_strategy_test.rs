@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/asset Tests/VersionStrategy/StaticVersionStrategyTest.php
 
-use symfony_asset::version_strategy::{StaticVersionStrategy, VersionStrategyInterface};
+use php2rs_rustfony_asset::version_strategy::{StaticVersionStrategy, VersionStrategyInterface};
 
 use crate::common::{TestResult, s};
 

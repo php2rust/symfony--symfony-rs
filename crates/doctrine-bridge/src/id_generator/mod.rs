@@ -16,7 +16,7 @@ pub mod uuid_generator;
 
 use std::sync::{Arc, Once};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::id::{AbstractIdGenerator, IdGeneratorObject};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, Result};

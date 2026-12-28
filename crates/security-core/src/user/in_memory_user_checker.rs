@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpObject;
+use php2rs_compatibility_tools::value::PhpObject;
 
 use super::in_memory_user::InMemoryUser;
 use super::user_checker_interface::UserCheckerInterface;

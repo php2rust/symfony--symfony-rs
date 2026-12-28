@@ -8,10 +8,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_cache::adapter::AdapterObject;
-use symfony_cache::dependency_injection::{CacheCollectorPass, register_classes};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_cache::adapter::AdapterObject;
+use php2rs_rustfony_cache::dependency_injection::{CacheCollectorPass, register_classes};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, ResettableServicePass,

@@ -14,7 +14,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
@@ -331,7 +331,7 @@ impl EnvironmentObject {
         let options = EnvironmentOptions {
             autoescape: autoescape(option(&self.options, "autoescape")),
             optimizations: option(&self.options, "optimizations")
-                .map_or(-1, php_value::ops::to_int),
+                .map_or(-1, php2rs_compatibility_tools::value::ops::to_int),
             debug: option(&self.options, "debug").is_some_and(Value::is_truthy),
             charset: option(&self.options, "charset")
                 .and_then(Value::to_php_string)

@@ -22,7 +22,7 @@ mod property_read_info;
 mod property_write_info;
 pub mod util;
 
-use php_value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
 pub use property_info_cache_extractor::{PropertyInfoCacheExtractor, TypeValue};
 pub use property_info_extractor::{PropertyInfoExtractor, PropertyInfoExtractorInterface};
 pub use property_read_info::{PropertyReadInfo, ReadType};
@@ -34,7 +34,7 @@ use symfony_type_info::{Exception, Type};
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Context {
     /// The other keys, for the extractors of an application.
-    pub extra: php_value::PhpArray,
+    pub extra: php2rs_compatibility_tools::value::PhpArray,
     /// `enable_getter_setter_extraction`: also try the jQuery-style
     /// `name()` / `name($value)` methods.
     pub enable_getter_setter_extraction: Option<bool>,
@@ -46,7 +46,7 @@ pub struct Context {
     pub enable_adder_remover_extraction: Option<bool>,
     /// `serializer_groups` (SerializerExtractor): the groups, `null` for
     /// any group.
-    pub serializer_groups: Option<php_value::Value>,
+    pub serializer_groups: Option<php2rs_compatibility_tools::value::Value>,
     /// `enable_default_groups` (SerializerExtractor): an attribute without
     /// groups is in the groups `Default` and the short name of its class.
     pub enable_default_groups: Option<bool>,
@@ -55,14 +55,14 @@ pub struct Context {
 impl Context {
     /// The options of PHP's `$context` array. An option with a value of
     /// another type than the extractors read stays with the other keys.
-    pub fn from_php_array(array: &php_value::PhpArray) -> Self {
-        use php_value::Value;
+    pub fn from_php_array(array: &php2rs_compatibility_tools::value::PhpArray) -> Self {
+        use php2rs_compatibility_tools::value::Value;
 
         let mut context = Self::default();
         for (key, value) in array {
             let option = match key {
-                php_value::Key::Str(key) => key.as_bytes(),
-                php_value::Key::Int(_) => b"",
+                php2rs_compatibility_tools::value::Key::Str(key) => key.as_bytes(),
+                php2rs_compatibility_tools::value::Key::Int(_) => b"",
             };
             match (option, value) {
                 (b"enable_getter_setter_extraction", Value::Bool(enabled)) => {
@@ -91,7 +91,7 @@ impl Context {
 
     /// The context as PHP's `$context` array: the other keys, then the
     /// options that are set, in the order of the fields.
-    pub fn to_php_array(&self) -> php_value::PhpArray {
+    pub fn to_php_array(&self) -> php2rs_compatibility_tools::value::PhpArray {
         let mut array = self.extra.clone();
         if let Some(enabled) = self.enable_getter_setter_extraction {
             array.insert("enable_getter_setter_extraction", enabled.into());
@@ -99,7 +99,7 @@ impl Context {
         if let Some(flags) = self.enable_magic_methods_extraction {
             array.insert(
                 "enable_magic_methods_extraction",
-                php_value::Value::Int(flags),
+                php2rs_compatibility_tools::value::Value::Int(flags),
             );
         }
         if let Some(enabled) = self.enable_constructor_extraction {

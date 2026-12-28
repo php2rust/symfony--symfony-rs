@@ -1,10 +1,17 @@
 [package]
-name = "symfony-security-core"
-version = "0.1.0"
+name = "php2rs-rustfony-security-core"
+# This crate's own version, then the version of symfony/security-core it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/security-core component"
+description = "Unofficial Rust port of the symfony/security-core component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "security-core"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -13,18 +20,17 @@ path = "tests/main.rs"
 
 [dependencies]
 # PHP values: users and tokens are PHP objects; subjects and attributes.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # The wildcards of a role hierarchy.
-php-pcre = { workspace = true }
 symfony-deprecation-contracts = { workspace = true }
 # The clock of AuthenticationTrustResolver and SignatureHasher.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # The claim names of OidcUser::fromClaims().
-symfony-string = { package = "php2rs-rustfony-string", path = "../string", optional = true }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string", optional = true }
 # The request stack and its session for UsageTrackingTokenStorage.
-symfony-http-foundation = { path = "../http-foundation", optional = true }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
 # The expressions ExpressionVoter evaluates, and the security functions.
-symfony-expression-language = { path = "../expression-language", optional = true }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language", optional = true }
 # The pools of CacheTokenVerifier and ExpiredSignatureStorage.
 psr-cache = { workspace = true, optional = true }
 # hash_hmac('sha256'), hash('sha256') and hash_equals() of the remember-me
@@ -33,14 +39,14 @@ hmac = { version = "0.13.0", optional = true }
 sha2 = { version = "0.11.2", default-features = false, optional = true }
 subtle = { version = "2.6.1", default-features = false, optional = true }
 # The user properties SignatureHasher reads.
-symfony-property-access = { path = "../property-access", optional = true }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access", optional = true }
 # The UserPassword constraint.
-symfony-validator = { path = "../validator", optional = true }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator", optional = true }
 # The password hasher of a user (UserPasswordValidator, security-http's
 # listeners).
-symfony-password-hasher = { path = "../password-hasher", optional = true }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", version = "0.1.0", path = "../password-hasher", optional = true }
 # The event TraceableVoter dispatches.
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts", optional = true }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts", optional = true }
 
 [features]
 # OidcUser::fromClaims() and OidcUserProvider.
@@ -58,17 +64,16 @@ password-hasher = ["dep:symfony-password-hasher"]
 signature = ["cache", "dep:hmac", "dep:sha2", "dep:symfony-property-access"]
 
 [dev-dependencies]
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", path = "../expression-language" }
 rstest = "0.26.1"
-symfony-cache = { path = "../cache" }
-symfony-property-access = { path = "../property-access" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
+symfony-property-access = { package = "php2rs-rustfony-property-access", path = "../property-access" }
 psr-cache = { workspace = true }
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "dom"] }
 # TranslationFilesTest: the XLIFF files, parsed and checked on the schema.
-php-dom = { workspace = true }
-symfony-translation = { path = "../translation" }
-symfony-validator = { path = "../validator" }
-symfony-type-info = { path = "../type-info" }
+symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
+symfony-validator = { package = "php2rs-rustfony-validator", path = "../validator" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
 # The recorded vectors (tests/data/*.json).
 serde_json = "1.0.154"
 

@@ -1,7 +1,7 @@
 //! Upstream: symfony/lox24-notifier Tests/Lox24TransportFactoryTest.php
 
+use php2rs_rustfony_lox24_notifier::Lox24TransportFactory;
 use rstest::{fixture, rstest};
-use symfony_lox24_notifier::Lox24TransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Transformer/UuidValueObjectTransformerTest.php
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_json_streamer::transformer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::transformer::{
     UuidValueObjectTransformer, ValueObjectTransformerInterface,
 };
+use rstest::rstest;
 use symfony_uid::value::{Uid, UidValue};
 use symfony_uid::{AbstractUid, Uuid};
 

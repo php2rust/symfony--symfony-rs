@@ -19,15 +19,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use common::vectors::{b64, check, check_text, data, decode, same};
-use php_value::constants::Registry;
-use php_value::object::{EnumCase, StdClass};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
-use serde_json::Value as Json;
-use symfony_expression_language::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_expression_language::{
     ArrayCache, CacheItemPool, Class, ConstantFunctionProvider, Error, Exception,
     ExpressionFunction, ExpressionFunctionProvider, ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES,
     MethodObject, ParsedExpression, PhpFunctions,
 };
+use serde_json::Value as Json;
 
 use crate::common;
 

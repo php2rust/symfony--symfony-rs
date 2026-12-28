@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/AliasTest.php
 
-use symfony_dependency_injection::{Alias, ErrorKind};
+use php2rs_rustfony_dependency_injection::{Alias, ErrorKind};
 
 #[test]
 fn testConstructor() {

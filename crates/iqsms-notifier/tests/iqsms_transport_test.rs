@@ -1,7 +1,7 @@
 //! Upstream: symfony/iqsms-notifier Tests/IqsmsTransportTest.php
 
+use php2rs_rustfony_iqsms_notifier::IqsmsTransport;
 use rstest::rstest;
-use symfony_iqsms_notifier::IqsmsTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

@@ -20,7 +20,6 @@ use std::cell::RefCell;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::numeric::float_to_string;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
@@ -465,14 +464,18 @@ impl Stringable for LazyString {
 impl Thrown {
     /// What PHP throws, as a PHP exception value; a callback's own error
     /// keeps its message, as an `Exception`.
-    pub fn to_php(&self) -> php_value::Thrown {
-        php_value::Thrown::new(self.class().unwrap_or("Exception"), self.message(), 0)
+    pub fn to_php(&self) -> php2rs_compatibility_tools::value::Thrown {
+        php2rs_compatibility_tools::value::Thrown::new(
+            self.class().unwrap_or("Exception"),
+            self.message(),
+            0,
+        )
     }
 }
 
 /// A `LazyString` as a PHP object: a `\Stringable` and `\JsonSerializable`
 /// whose `__toString()` and `jsonSerialize()` run the callback once.
-impl php_value::PhpObject for LazyString {
+impl php2rs_compatibility_tools::value::PhpObject for LazyString {
     fn class(&self) -> &str {
         CLASS
     }
@@ -489,7 +492,7 @@ impl php_value::PhpObject for LazyString {
         true
     }
 
-    fn json_serialize(&self) -> Option<Result<Value, php_value::Thrown>> {
+    fn json_serialize(&self) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         Some(
             Self::json_serialize(self)
                 .map(Value::String)
@@ -512,7 +515,7 @@ impl php_value::PhpObject for LazyString {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let result = match name.to_ascii_lowercase().as_str() {
             "__tostring" => Self::to_php_string(self),
             "jsonserialize" => Self::json_serialize(self),

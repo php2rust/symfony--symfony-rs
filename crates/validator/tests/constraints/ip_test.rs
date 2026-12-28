@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/IpTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::ip::{Ip, IpOptions};
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::ip::{Ip, IpOptions};
+use php2rs_rustfony_validator::exception::Error;
 
 #[test]
 fn testNormalizerCanBeSet() -> Result<(), Error> {

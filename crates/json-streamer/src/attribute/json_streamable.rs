@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Attribute/JsonStreamable.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// The attribute's class.
 pub const CLASS: &str = "Symfony\\Component\\JsonStreamer\\Attribute\\JsonStreamable";

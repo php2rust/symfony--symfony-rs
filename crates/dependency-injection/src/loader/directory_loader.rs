@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
@@ -60,19 +60,21 @@ fn scandir(path: &[u8]) -> Result<Vec<Vec<u8>>, ConfigError> {
             ),
         )
     };
-    let dir = php_value::path::to_path(path).ok_or_else(failed)?;
+    let dir = php2rs_compatibility_tools::value::path::to_path(path).ok_or_else(failed)?;
     let entries = std::fs::read_dir(dir).map_err(|_| failed())?;
     let mut names = vec![b".".to_vec(), b"..".to_vec()];
     for entry in entries {
         let entry = entry.map_err(|_| failed())?;
-        names.push(php_value::path::from_os_str(&entry.file_name()));
+        names.push(php2rs_compatibility_tools::value::path::from_os_str(
+            &entry.file_name(),
+        ));
     }
     names.sort();
     Ok(names)
 }
 
 fn is_dir(path: &[u8]) -> bool {
-    php_value::path::to_path(path).is_some_and(|p| p.is_dir())
+    php2rs_compatibility_tools::value::path::to_path(path).is_some_and(|p| p.is_dir())
 }
 
 impl LoaderInterface for DirectoryLoader {

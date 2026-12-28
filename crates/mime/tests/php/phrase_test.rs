@@ -6,8 +6,8 @@
 //!
 //! Upstream: none
 
-use php_value::base64;
-use symfony_mime::header::is_phrase;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_mime::header::is_phrase;
 
 #[test]
 fn phrase_pattern_matches_php() {

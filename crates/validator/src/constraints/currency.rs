@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Currency.php Constraints/CurrencyValidator.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_intl::currencies::Currencies;
 
 use crate::constraint::Constraint;

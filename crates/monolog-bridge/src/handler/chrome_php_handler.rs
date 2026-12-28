@@ -12,8 +12,8 @@ use monolog::handler::{
     ProcessableHandlerInterface,
 };
 use monolog::{LevelSpec, LogRecord};
-use php_pcre::Pcre;
-use php_value::Thrown;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::Thrown;
 use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
 use symfony_http_foundation::request::Request;
 use symfony_http_kernel::event::ResponseEvent;

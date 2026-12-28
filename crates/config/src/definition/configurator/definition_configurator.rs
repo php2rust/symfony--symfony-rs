@@ -15,7 +15,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::Error;
 use crate::definition::builder::{ArrayNodeDefinition, TreeBuilder};
@@ -67,7 +67,9 @@ impl DefinitionConfigurator {
         ignore_errors: bool,
     ) -> Result<(), Error> {
         self.loader
-            .set_current_dir(&php_value::path::dirname(&self.path));
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname(
+                &self.path,
+            ));
         self.loader.import(
             &Value::string(resource.as_ref().to_vec()),
             r#type,

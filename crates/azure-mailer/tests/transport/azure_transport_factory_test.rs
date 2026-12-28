@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_azure_mailer::transport::{AzureApiTransport, AzureTransportFactory};
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_azure_mailer::transport::{AzureApiTransport, AzureTransportFactory};
 use symfony_mailer::test::api::mock_client;
 use symfony_mailer::test::{
     AbstractTransportFactoryTestCase, IncompleteDsnTestTrait, PASSWORD, USER, dsn,

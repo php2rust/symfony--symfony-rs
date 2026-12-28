@@ -19,10 +19,12 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, php_array, stream};
-use symfony_http_client::callback::Callback;
-use symfony_http_client::chunk::{DataChunk, ErrorChunk};
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Value, php_array, stream,
+};
+use php2rs_rustfony_http_client::callback::Callback;
+use php2rs_rustfony_http_client::chunk::{DataChunk, ErrorChunk};
+use php2rs_rustfony_http_client::{
     Chunk, ChunkInterface, Exception, FactoryItem, HttpClientInterface, MockBody, MockHttpClient,
     MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, Returned,
 };

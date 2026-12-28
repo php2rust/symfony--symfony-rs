@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/http-kernel RateLimiter/AppliedRateLimit.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_rate_limiter::RateLimit;
 use symfony_rate_limiter::service_object::RateLimitObject;
 

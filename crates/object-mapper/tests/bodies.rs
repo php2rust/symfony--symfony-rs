@@ -6,12 +6,12 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use php_value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
-use php_value::reflection::engine;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_object_mapper::Target;
-use symfony_object_mapper::object_mapper_interface::mapper_of;
-use symfony_object_mapper::php::{self, Body, This};
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, Fields, TimeZone};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_object_mapper::Target;
+use php2rs_rustfony_object_mapper::object_mapper_interface::mapper_of;
+use php2rs_rustfony_object_mapper::php::{self, Body, This};
 
 use crate::declared::{FIXTURES, std_object, try_new};
 

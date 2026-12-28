@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ReplaceAliasByActualDefinitionPassTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ReplaceAliasByActualDefinitionPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
 
 fn process(container: &mut ContainerBuilder) -> Result<()> {
     ReplaceAliasByActualDefinitionPass::new().process(container)
@@ -103,7 +103,7 @@ fn testProcessDoesNotInvertAliasChainWithDeprecatedAlias() {
             Some("my_service"),
             None,
             0,
-            symfony_dependency_injection::InvalidBehavior::Exception,
+            php2rs_rustfony_dependency_injection::InvalidBehavior::Exception,
         )
         .unwrap()
         .set_public(false);

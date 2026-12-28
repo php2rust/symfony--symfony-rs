@@ -27,10 +27,22 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::clock::{self, MockClock};
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::serialize::serialize;
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
+    Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::event::TerminateEvent;
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
+use php2rs_rustfony_http_kernel::http_cache::{
+    Esi, HttpCache, Lock, Options, Store, StoreInterface, TraceLevel,
+};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, Options as KernelOptions, TerminableInterface,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_http_foundation::binary_file_response::{self, FileArgument};
@@ -39,18 +51,6 @@ use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
-use symfony_http_kernel::controller::{
-    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-    Parameter, ResponseHandle,
-};
-use symfony_http_kernel::event::TerminateEvent;
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
-use symfony_http_kernel::http_cache::{
-    Esi, HttpCache, Lock, Options, Store, StoreInterface, TraceLevel,
-};
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, KernelEvents, Options as KernelOptions, TerminableInterface,
-};
 
 use crate::http_cache::CacheDir;
 
@@ -161,9 +161,9 @@ impl ArgumentResolverInterface for Arguments {
         _controller: &Controller,
         _reflector: &[Parameter],
     ) -> Result<Vec<Value>, Throwable> {
-        Ok(vec![symfony_http_kernel::controller::request_value(
-            request,
-        )])
+        Ok(vec![
+            php2rs_rustfony_http_kernel::controller::request_value(request),
+        ])
     }
 }
 
@@ -415,7 +415,7 @@ impl Test {
             self.debug = Some(true);
         }
 
-        let esi: Option<Arc<dyn symfony_http_kernel::http_cache::SurrogateInterface>> =
+        let esi: Option<Arc<dyn php2rs_rustfony_http_kernel::http_cache::SurrogateInterface>> =
             esi.then(|| Arc::new(Esi::new()) as _);
         let mut options = self.cache_config.clone();
         options.debug = self.debug.unwrap_or(false);
@@ -2863,13 +2863,13 @@ fn testEsiFragmentErrorClosesTheOutputBuffer() {
     let error = t
         .try_request_with("GET", "/", &[], &[], true, &[])
         .expect_err("The fragment error should be thrown.");
-    assert!(symfony_http_kernel::exception::instance_of(
+    assert!(php2rs_rustfony_http_kernel::exception::instance_of(
         &*error,
         "RuntimeException"
     ));
     assert_eq!(
         "Error when rendering \"http://localhost/foo\" (Status code is 500).",
-        symfony_http_kernel::exception::message_of(&*error).to_string_lossy()
+        php2rs_rustfony_http_kernel::exception::message_of(&*error).to_string_lossy()
     );
 }
 
@@ -4336,7 +4336,7 @@ fn testQueryMethodWithAParsedBodyIsNotCached(
 
 /// `json_encode($value)`.
 fn json(value: &Value) -> PhpString {
-    php_value::json::encode(value, 0, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
         .unwrap()
         .json
         .unwrap()

@@ -4,13 +4,15 @@
 //! tests call `validateWindowsEnvBlockSize()` directly
 //! (`Process::validate_windows_env_block_size()`).
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_rustfony_process::Process;
 use php2rs_rustfony_process::exception::Class;
 
 use crate::support::{assert_error, env, php_bin};
 
-fn get_process(command: [&str; 2], env: Option<php_value::PhpArray>) -> Process {
+fn get_process(
+    command: [&str; 2],
+    env: Option<php2rs_compatibility_tools::value::PhpArray>,
+) -> Process {
     Process::with(command, None, env, None, Some(60.0)).unwrap()
 }
 
@@ -96,11 +98,11 @@ fn testStartThrowsWhenSingleEnvValueExceedsWindowsLimit() {
 #[test]
 fn testStartThrowsWhenMultipleEntriesCollectivelyExceedWindowsLimit() {
     let value = "v".repeat(3277);
-    let mut env = php_value::PhpArray::new();
+    let mut env = php2rs_compatibility_tools::value::PhpArray::new();
     for i in 0..10 {
         env.insert(
-            php_value::Key::from(format!("KEY_{i}").as_str()),
-            php_value::Value::string(value.as_str()),
+            php2rs_compatibility_tools::value::Key::from(format!("KEY_{i}").as_str()),
+            php2rs_compatibility_tools::value::Value::string(value.as_str()),
         );
     }
     let p = get_process([php_bin(), "--version"], Some(env));
@@ -125,8 +127,8 @@ fn testStartDoesNotThrowWhenFalseEnvValuesExceedLimit() {
     // false values are stripped before the size check
     let mut env = env([("SMALL", "value")]);
     env.insert(
-        php_value::Key::from("IGNORED"),
-        php_value::Value::Bool(false),
+        php2rs_compatibility_tools::value::Key::from("IGNORED"),
+        php2rs_compatibility_tools::value::Value::Bool(false),
     );
     let p = get_process([php_bin(), "--version"], Some(env));
     p.start().unwrap();

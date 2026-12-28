@@ -17,10 +17,10 @@
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_http_client::callback::Callback;
-use symfony_http_client::http_client_trait::{BodyCallback, set_env_var, set_server_var};
-use symfony_http_client::{Chunk, Exception, HttpClientInterface, Response};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_http_client::callback::Callback;
+use php2rs_rustfony_http_client::http_client_trait::{BodyCallback, set_env_var, set_server_var};
+use php2rs_rustfony_http_client::{Chunk, Exception, HttpClientInterface, Response};
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::php::{assoc, at, list, s};
@@ -208,7 +208,7 @@ pub fn request<C: HttpClientInterface>(
 
 pub fn testGetRequest<H: Harness>() {
     let client = H::get_http_client("testGetRequest");
-    let data = php_value::object::StdClass::object(PhpArray::new());
+    let data = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
     let response = request(
         &client,
         "GET",
@@ -243,7 +243,8 @@ pub fn testGetRequest<H: Harness>() {
     );
 
     let content = response.get_content(true).unwrap();
-    let body = php_value::json::decode_assoc(content.as_bytes(), 512, true).unwrap();
+    let body = php2rs_compatibility_tools::value::json::decode_assoc(content.as_bytes(), 512, true)
+        .unwrap();
     let array = response.to_array(true).unwrap();
     assert!(body.identical(&Value::Array(array.clone())));
 
@@ -272,7 +273,7 @@ pub fn testHeadRequest<H: Harness>() {
             ("headers", Value::Array(assoc([("Foo", s("baR"))]))),
             (
                 "user_data",
-                php_value::object::StdClass::object(PhpArray::new()),
+                php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
             ),
             ("buffer", Value::Bool(false)),
         ]),
@@ -330,7 +331,7 @@ pub fn testNonBufferedGetRequest<H: Harness>() {
 }
 
 pub fn testBufferSink<H: Harness>() {
-    let sink = php_value::stream::fopen(b"php://temp", b"w+")
+    let sink = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"w+")
         .unwrap()
         .unwrap();
     let client = H::get_http_client("testBufferSink");
@@ -347,8 +348,8 @@ pub fn testBufferSink<H: Harness>() {
     let body = response.to_array(true).unwrap();
     assert_eq!("baR", text(at(&body, "HTTP_FOO")));
 
-    php_value::stream::rewind(&sink).unwrap();
-    let sink = php_value::stream::stream_get_contents(&sink, None, -1)
+    php2rs_compatibility_tools::value::stream::rewind(&sink).unwrap();
+    let sink = php2rs_compatibility_tools::value::stream::stream_get_contents(&sink, None, -1)
         .unwrap()
         .unwrap();
     assert_eq!(sink, response.get_content(true).unwrap());
@@ -561,7 +562,10 @@ pub fn testDnsError<H: Harness>() {
             .response()
             .cloned()
             .unwrap_or_else(|| Arc::clone(&response));
-        let chunk: Chunk = Arc::new(symfony_http_client::chunk::ErrorChunk::error(0, e.clone()));
+        let chunk: Chunk = Arc::new(php2rs_rustfony_http_client::chunk::ErrorChunk::error(
+            0,
+            e.clone(),
+        ));
         (response, chunk)
     });
     assert!(same(&response, &r));
@@ -930,11 +934,11 @@ fn digits_body() -> Value {
 pub fn testPostResource<H: Harness>() {
     let client = H::get_http_client("testPostResource");
 
-    let h = php_value::stream::fopen(b"php://temp", b"w+")
+    let h = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"w+")
         .unwrap()
         .unwrap();
-    php_value::stream::fwrite(&h, b"foo=0123456789").unwrap();
-    php_value::stream::rewind(&h).unwrap();
+    php2rs_compatibility_tools::value::stream::fwrite(&h, b"foo=0123456789").unwrap();
+    php2rs_compatibility_tools::value::stream::rewind(&h).unwrap();
 
     let response = request(
         &client,
@@ -1009,7 +1013,10 @@ pub fn testCancelInStream<H: Harness>() {
 
 fn throw_on_progress(error: Exception) -> Value {
     closure(move |arguments| {
-        if 0 < arguments.first().map_or(0, php_value::numeric::int_cast) {
+        if 0 < arguments
+            .first()
+            .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast)
+        {
             return Err(error.clone());
         }
         Ok(Value::Null)
@@ -1605,7 +1612,7 @@ pub fn testUserlandEncodingRequest<H: Harness>() {
         &mut decoded,
     )
     .unwrap();
-    let body = php_value::json::decode_assoc(&decoded, 512, true).unwrap();
+    let body = php2rs_compatibility_tools::value::json::decode_assoc(&decoded, 512, true).unwrap();
     assert_eq!(
         "gzip",
         text(at(body.as_array().unwrap(), "HTTP_ACCEPT_ENCODING"))

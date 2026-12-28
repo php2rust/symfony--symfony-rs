@@ -10,8 +10,8 @@
 
 use monolog::LogRecord;
 use monolog::handler::fingers_crossed::ActivationStrategyInterface;
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 
 /// `Symfony\Component\HttpKernel\Exception\HttpExceptionInterface`.

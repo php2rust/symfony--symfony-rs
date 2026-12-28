@@ -23,7 +23,7 @@
 use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterType;
 use php2rust_doctrine_dbal::driver::{
     Connection as DriverConnection, Driver as _, Statement as DriverStatement, poll_now,
@@ -440,7 +440,10 @@ impl Pdo {
     /// `version_compare($this->getServerVersion(), $version, '>=')`.
     pub(crate) fn server_is_at_least(&self, version: &str) -> Result<bool, Throwable> {
         let server = self.get_connection()?.server_version()?;
-        Ok(php_value::version::version_compare(server.as_bytes(), version.as_bytes()) >= 0)
+        Ok(php2rs_compatibility_tools::value::version::version_compare(
+            server.as_bytes(),
+            version.as_bytes(),
+        ) >= 0)
     }
 
     /// The names of the table and its columns.
@@ -633,7 +636,10 @@ impl Pdo {
             )
         });
 
-        let now = (Value::Int(php_value::clock::time()), ParameterType::Integer);
+        let now = (
+            Value::Int(php2rs_compatibility_tools::value::clock::time()),
+            ParameterType::Integer,
+        );
         let lifetime = if lifetime == 0 {
             Value::Null
         } else {
@@ -698,7 +704,9 @@ impl Backend for Pdo {
         if self.get_driver()? == "pgsql"
             && (key.contains(&0) || key.contains(&b'%') || std::str::from_utf8(key).is_err())
         {
-            return Ok(Some(php_value::url::rawurlencode(key)));
+            return Ok(Some(php2rs_compatibility_tools::value::url::rawurlencode(
+                key,
+            )));
         }
         Ok(None)
     }
@@ -718,7 +726,7 @@ impl Backend for Pdo {
             lifetime_col,
             ..
         } = &self.options;
-        let now = php_value::clock::time();
+        let now = php2rs_compatibility_tools::value::clock::time();
         let mut expired = Vec::new();
 
         let sql = format!(
@@ -784,7 +792,7 @@ impl Backend for Pdo {
                 (Key::from(":id"), Self::id_value(id), ParameterType::String),
                 (
                     Key::from(":time"),
-                    Value::Int(php_value::clock::time()),
+                    Value::Int(php2rs_compatibility_tools::value::clock::time()),
                     ParameterType::Integer,
                 ),
             ],
@@ -884,7 +892,7 @@ impl PruneableInterface for Pdo {
         };
         let mut params = vec![(
             Key::from(":time"),
-            Value::Int(php_value::clock::time()),
+            Value::Int(php2rs_compatibility_tools::value::clock::time()),
             ParameterType::Integer,
         )];
         if !self.namespace.is_empty() {

@@ -13,7 +13,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 pub use redirect_authentication_entry_point::RedirectAuthenticationEntryPoint;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;

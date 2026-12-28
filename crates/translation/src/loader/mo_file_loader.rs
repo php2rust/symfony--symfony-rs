@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::file_loader::{FileLoader, contents, file_loader_interface};
 use crate::exception::{Class, Error};

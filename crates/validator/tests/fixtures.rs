@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Fixtures/ConstraintA.php Tests/Fixtures/ConstraintB.php Tests/Fixtures/ClassConstraint.php Tests/Fixtures/PropertyConstraint.php Tests/Fixtures/FailingConstraint.php Tests/Fixtures/FailingConstraintValidator.php Tests/Fixtures/ConstraintWithRequiredArgument.php Tests/Mapping/Loader/Fixtures/ConstraintWithNamedArguments.php Tests/Mapping/Loader/Fixtures/ConstraintWithoutValueWithNamedArguments.php Tests/Fixtures/DummyCompoundConstraint.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint::{ConstraintBase, Target, Targets};
-use symfony_validator::constraints::arguments::{self, Signature};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint::{ConstraintBase, Target, Targets};
+use php2rs_rustfony_validator::constraints::arguments::{self, Signature};
 
 /// Adds the fixture constraints to the classes `new $class(...)` builds
 /// (attributes name them).
@@ -115,7 +115,7 @@ impl ConstraintWithRequiredArgument {
     }
 }
 
-symfony_validator::constraint!(ConstraintWithRequiredArgument {});
+php2rs_rustfony_validator::constraint!(ConstraintWithRequiredArgument {});
 
 /// `Tests\Mapping\Loader\Fixtures\ConstraintWithNamedArguments`.
 #[derive(Debug, Clone, PartialEq)]
@@ -142,7 +142,7 @@ impl ConstraintWithNamedArguments {
     }
 }
 
-symfony_validator::constraint!(ConstraintWithNamedArguments {
+php2rs_rustfony_validator::constraint!(ConstraintWithNamedArguments {
     fn get_targets(&self) -> Targets {
         Targets::One(Target::Class)
     }
@@ -170,7 +170,7 @@ impl ConstraintWithoutValueWithNamedArguments {
     }
 }
 
-symfony_validator::constraint!(ConstraintWithoutValueWithNamedArguments {
+php2rs_rustfony_validator::constraint!(ConstraintWithoutValueWithNamedArguments {
     fn get_targets(&self) -> Targets {
         Targets::One(Target::Class)
     }
@@ -204,7 +204,7 @@ impl ConstraintA {
     }
 }
 
-symfony_validator::constraint!(ConstraintA {
+php2rs_rustfony_validator::constraint!(ConstraintA {
     fn get_targets(&self) -> Targets {
         Targets::List(vec![Target::Property, Target::Class])
     }
@@ -227,7 +227,7 @@ impl ClassConstraint {
     }
 }
 
-symfony_validator::constraint!(ClassConstraint {
+php2rs_rustfony_validator::constraint!(ClassConstraint {
     fn get_targets(&self) -> Targets {
         Targets::One(Target::Class)
     }
@@ -256,7 +256,7 @@ impl ConstraintB {
     }
 }
 
-symfony_validator::constraint!(ConstraintB {
+php2rs_rustfony_validator::constraint!(ConstraintB {
     fn get_targets(&self) -> Targets {
         Targets::List(vec![Target::Property, Target::Class])
     }
@@ -279,7 +279,7 @@ impl PropertyConstraint {
     }
 }
 
-symfony_validator::constraint!(PropertyConstraint {
+php2rs_rustfony_validator::constraint!(PropertyConstraint {
     fn get_targets(&self) -> Targets {
         Targets::One(Target::Property)
     }
@@ -300,7 +300,7 @@ impl PartialEq for NestedComposite {
     fn eq(&self, other: &Self) -> bool {
         self.base == other.base
             && self.class == other.class
-            && symfony_validator::constraint::constraints_eq(&self.nested, &other.nested)
+            && php2rs_rustfony_validator::constraint::constraints_eq(&self.nested, &other.nested)
     }
 }
 
@@ -334,7 +334,7 @@ impl NestedComposite {
     }
 }
 
-impl php_value::PhpObject for NestedComposite {
+impl php2rs_compatibility_tools::value::PhpObject for NestedComposite {
     fn class(&self) -> &str {
         self.class
     }
@@ -344,12 +344,12 @@ impl php_value::PhpObject for NestedComposite {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        symfony_validator::constraint::is_constraint_class(class)
+        php2rs_rustfony_validator::constraint::is_constraint_class(class)
             || class.trim_start_matches('\\') == Self::CLASS
     }
 }
 
-impl symfony_validator::Constraint for NestedComposite {
+impl php2rs_rustfony_validator::Constraint for NestedComposite {
     fn base(&self) -> &ConstraintBase {
         &self.base
     }
@@ -366,7 +366,7 @@ impl symfony_validator::Constraint for NestedComposite {
         true
     }
 
-    fn constraint_eq(&self, other: &dyn symfony_validator::Constraint) -> bool {
+    fn constraint_eq(&self, other: &dyn php2rs_rustfony_validator::Constraint) -> bool {
         other
             .downcast_ref::<Self>()
             .is_some_and(|other| self == other)
@@ -405,7 +405,7 @@ impl FailingConstraint {
     }
 }
 
-symfony_validator::constraint!(FailingConstraint {
+php2rs_rustfony_validator::constraint!(FailingConstraint {
     fn get_targets(&self) -> Targets {
         Targets::List(vec![Target::Property, Target::Class])
     }
@@ -414,15 +414,15 @@ symfony_validator::constraint!(FailingConstraint {
 /// `FailingConstraintValidator`.
 pub struct FailingConstraintValidator;
 
-impl symfony_validator::constraint_validator::ConstraintValidatorInterface
+impl php2rs_rustfony_validator::constraint_validator::ConstraintValidatorInterface
     for FailingConstraintValidator
 {
     fn validate(
         &self,
         _value: &Value,
-        constraint: &dyn symfony_validator::constraint::Constraint,
-        context: &mut symfony_validator::context::execution_context::ExecutionContext,
-    ) -> Result<(), symfony_validator::Error> {
+        constraint: &dyn php2rs_rustfony_validator::constraint::Constraint,
+        context: &mut php2rs_rustfony_validator::context::execution_context::ExecutionContext,
+    ) -> Result<(), php2rs_rustfony_validator::Error> {
         let message = constraint
             .downcast_ref::<FailingConstraint>()
             .map_or_else(String::new, |c| c.message.clone());
@@ -431,13 +431,15 @@ impl symfony_validator::constraint_validator::ConstraintValidatorInterface
 }
 
 /// `new DummyCompoundConstraint()` (Tests/Fixtures/DummyCompoundConstraint.php).
-pub fn dummy_compound_constraint()
--> Result<symfony_validator::constraints::compound::Compound, symfony_validator::exception::Error> {
-    use symfony_validator::constraints::Common;
-    use symfony_validator::constraints::compound::Compound;
-    use symfony_validator::constraints::length::{Length, LengthOptions};
-    use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-    use symfony_validator::constraints::regex::{Regex, RegexOptions};
+pub fn dummy_compound_constraint() -> Result<
+    php2rs_rustfony_validator::constraints::compound::Compound,
+    php2rs_rustfony_validator::exception::Error,
+> {
+    use php2rs_rustfony_validator::constraints::Common;
+    use php2rs_rustfony_validator::constraints::compound::Compound;
+    use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+    use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+    use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
 
     let regex = |pattern: &str| {
         Regex::new(RegexOptions {

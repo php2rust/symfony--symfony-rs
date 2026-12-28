@@ -3,17 +3,19 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{ChangeEvent, PasteCompletedEvent, PasteStartedEvent, SubmitEvent};
-use symfony_tui::render::{RenderContext, Renderer};
-use symfony_tui::style::{Style, StyleSheet, StyleSheetHooks};
-use symfony_tui::terminal::{SharedTerminal, VirtualTerminal};
-use symfony_tui::widget::editor::PasteMarker;
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::event::{
+    ChangeEvent, PasteCompletedEvent, PasteStartedEvent, SubmitEvent,
+};
+use php2rs_rustfony_tui::render::{RenderContext, Renderer};
+use php2rs_rustfony_tui::style::{Style, StyleSheet, StyleSheetHooks};
+use php2rs_rustfony_tui::terminal::{SharedTerminal, VirtualTerminal};
+use php2rs_rustfony_tui::widget::editor::PasteMarker;
+use php2rs_rustfony_tui::widget::{
     ContainerWidget, EditorWidget, VerticallyExpandableInterface, Widget, WidgetRef,
 };
-use symfony_tui::{Tui, TuiOptions};
+use php2rs_rustfony_tui::{Tui, TuiOptions};
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, position};
 

@@ -2,7 +2,7 @@
 
 Port of [symfony/sipgate-notifier](https://github.com/symfony/sipgate-notifier)
 (pin in `parity/packages.tsv`): the [sipgate](https://www.sipgate.de) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 sipgate://TOKEN_ID:TOKEN@default?senderId=SENDER_ID

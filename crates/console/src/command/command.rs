@@ -29,8 +29,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
-
 use crate::application::{Application, ApplicationHandle, SharedCommand, SharedInner};
 use crate::attribute::as_command::AsCommand;
 use crate::command::invokable_command::{Function, InvokableCommand};
@@ -125,7 +123,7 @@ impl Code {
 
 /// What turns a PHP callable value (a container's `\Closure`) into a
 /// command's [`Code`], or `None` for a value it does not know.
-pub type CodeResolver = fn(&php_value::Value) -> Option<Code>;
+pub type CodeResolver = fn(&php2rs_compatibility_tools::value::Value) -> Option<Code>;
 
 static CODE_RESOLVERS: std::sync::Mutex<Vec<CodeResolver>> = std::sync::Mutex::new(Vec::new());
 
@@ -142,7 +140,7 @@ pub fn register_code_resolver(resolver: CodeResolver) {
 }
 
 /// The code of a callable value, from the registered resolvers.
-pub fn code_of(callable: &php_value::Value) -> Option<Code> {
+pub fn code_of(callable: &php2rs_compatibility_tools::value::Value) -> Option<Code> {
     let resolvers = CODE_RESOLVERS
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -932,7 +930,7 @@ impl Command {
         name: &str,
         mode: Option<i64>,
         description: &str,
-        default: php_value::Value,
+        default: php2rs_compatibility_tools::value::Value,
         suggested_values: SuggestedValues,
     ) -> Result<&mut Self> {
         let argument = InputArgument::new(name, mode, description, default, suggested_values)?;
@@ -950,7 +948,7 @@ impl Command {
         shortcut: Shortcut<'_>,
         mode: Option<i64>,
         description: &str,
-        default: php_value::Value,
+        default: php2rs_compatibility_tools::value::Value,
         suggested_values: SuggestedValues,
     ) -> Result<&mut Self> {
         let option =

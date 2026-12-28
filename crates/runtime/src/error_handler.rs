@@ -48,7 +48,7 @@ impl BasicErrorHandler {
         message: &[u8],
         file: &[u8],
         line: i64,
-    ) -> Result<bool, php_value::Thrown> {
+    ) -> Result<bool, php2rs_compatibility_tools::value::Thrown> {
         if (E_DEPRECATED | E_USER_DEPRECATED) & r#type != 0 {
             return Ok(true);
         }

@@ -7,8 +7,8 @@
 
 use std::path::PathBuf;
 
-use php_dom::{Document, LoadOptions, load_xml};
-use symfony_security_core::translations::{CATALOGUES, DOMAIN};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, load_xml};
+use php2rs_rustfony_security_core::translations::{CATALOGUES, DOMAIN};
 use symfony_translation::XliffUtils;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;

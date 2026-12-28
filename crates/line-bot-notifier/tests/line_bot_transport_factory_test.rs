@@ -1,7 +1,7 @@
 //! Upstream: symfony/line-bot-notifier Tests/LineBotTransportFactoryTest.php
 
+use php2rs_rustfony_line_bot_notifier::LineBotTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_line_bot_notifier::LineBotTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::Dsn;
 
@@ -62,8 +62,10 @@ fn testMissingRequiredOptionException(
 
 #[test]
 fn testDsnToken() {
-    let encoded_token =
-        String::from_utf8(php_value::url::urlencode(MOCK_TOKEN.as_bytes())).unwrap();
+    let encoded_token = String::from_utf8(php2rs_compatibility_tools::value::url::urlencode(
+        MOCK_TOKEN.as_bytes(),
+    ))
+    .unwrap();
 
     let uri = format!("linebot://{encoded_token}@default?receiver=test");
     let dsn = Dsn::new(&uri).unwrap();

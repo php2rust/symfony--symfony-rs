@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/FrameworkExtension.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_dependency_injection::Result;
 
 use super::php::{get, php_logic, string};
@@ -16,7 +16,11 @@ impl FrameworkExtension {
         config: &PhpArray,
         ctx: &Ctx,
     ) -> Result<()> {
-        if !self.read_config_enabled("profiler", ctx, &php_value::Value::Array(config.clone()))? {
+        if !self.read_config_enabled(
+            "profiler",
+            ctx,
+            &php2rs_compatibility_tools::value::Value::Array(config.clone()),
+        )? {
             // this is needed for the WebProfiler to work even if the profiler is disabled
             ctx.c()
                 .set_parameter("data_collector.templates", PhpArray::new())?;

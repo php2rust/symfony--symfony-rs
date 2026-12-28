@@ -27,7 +27,7 @@ pub fn rtrim(mut text: &[u8], char: u8) -> &[u8] {
 /// `str_starts_with(parse_url($url, PHP_URL_SCHEME), $prefix)` when the
 /// URL has a scheme.
 pub fn scheme_starts_with(url: &[u8], prefix: &[u8]) -> bool {
-    php_value::url::parse_url(url)
+    php2rs_compatibility_tools::value::url::parse_url(url)
         .and_then(|parts| parts.scheme)
         .is_some_and(|scheme| !scheme.is_empty() && scheme.starts_with(prefix))
 }

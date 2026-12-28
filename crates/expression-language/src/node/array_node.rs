@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/expression-language Node/ArrayNode.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{ConstantNode, Node};
 use crate::compiler::Compiler;

@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
-use symfony_cache::command::cache_pool_delete_command::CachePoolDeleteCommand;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_cache::command::cache_pool_delete_command::CachePoolDeleteCommand;
 use symfony_console::application::Application;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};

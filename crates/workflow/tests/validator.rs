@@ -7,8 +7,8 @@ mod workflow_validator_test;
 
 use std::sync::Arc;
 
-use symfony_workflow::validator::DefinitionValidatorInterface;
-use symfony_workflow::{Arc as WfArc, Definition, InitialPlaces, Transition};
+use php2rs_rustfony_workflow::validator::DefinitionValidatorInterface;
+use php2rs_rustfony_workflow::{Arc as WfArc, Definition, InitialPlaces, Transition};
 
 const INVALID_DEFINITION: &str =
     "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException";

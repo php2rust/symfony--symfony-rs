@@ -9,8 +9,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::Closure;
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpObject, PhpString, Value, php_array,
+};
+use php2rs_rustfony_security_http::attribute::IsCsrfTokenValid;
+use php2rs_rustfony_security_http::event_listener::IsCsrfTokenValidAttributeListener;
+use php2rs_rustfony_security_http::exception::INVALID_CSRF_TOKEN_EXCEPTION;
 use rstest::rstest;
 use symfony_event_dispatcher::{Callable, EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
@@ -30,9 +35,6 @@ use symfony_http_kernel::event::{ControllerArgumentsEvent, ExpressionEvaluator, 
 use symfony_http_kernel::exception::{HttpException, Throwable, instance_of, message_of};
 use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, KernelEvents, Options};
 use symfony_security_csrf::csrf_token::CsrfToken;
-use symfony_security_http::attribute::IsCsrfTokenValid;
-use symfony_security_http::event_listener::IsCsrfTokenValidAttributeListener;
-use symfony_security_http::exception::INVALID_CSRF_TOKEN_EXCEPTION;
 
 use crate::common::{MockCsrfTokenManager, kernel};
 
@@ -657,7 +659,10 @@ fn testTheThrownExceptionCarriesA403StatusAndIsNotAnAuthenticationFailure() {
 fn testInvalidTokenIsPassedToTheControllerParameterTypedToReceiveIt() {
     let attributes_listener = ControllerAttributesListener::new(vec![(
         KernelEvents::CONTROLLER_ARGUMENTS.to_owned(),
-        vec![symfony_security_http::attribute::is_csrf_token_valid::IS_CSRF_TOKEN_VALID.to_owned()],
+        vec![
+            php2rs_rustfony_security_http::attribute::is_csrf_token_valid::IS_CSRF_TOKEN_VALID
+                .to_owned(),
+        ],
     )]);
     let dispatcher = EventDispatcher::new();
     dispatcher

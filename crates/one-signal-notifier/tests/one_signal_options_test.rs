@@ -1,10 +1,10 @@
 //! Upstream: symfony/one-signal-notifier Tests/OneSignalOptionsTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_one_signal_notifier::OneSignalOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_one_signal_notifier::OneSignalOptions;
 
 fn en_fr(en: &str, fr: &str) -> PhpArray {
     PhpArray::from_iter([("en", Value::from(en)), ("fr", Value::from(fr))])

@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString, Value, vars};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, vars};
+use php2rs_rustfony_azure_keyvault_key_management::{AzureKeyVault, AzureKeyVaultFactory};
 use rstest::rstest;
-use symfony_azure_keyvault_key_management::{AzureKeyVault, AzureKeyVaultFactory};
 use symfony_http_client::MockHttpClient;
 use symfony_key_management::Dsn;
 use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};

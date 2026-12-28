@@ -1,0 +1,16 @@
+[package]
+name = "symfony-ldap"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-ldap; use that crate instead"
+
+[features]
+security = ["php2rs-rustfony-ldap/security"]
+
+[dependencies]
+php2rs-rustfony-ldap = { path = "../../crates/ldap" }
+
+[lints]
+workspace = true

@@ -1,7 +1,7 @@
 //! Upstream: symfony/expo-notifier Tests/ExpoTransportTest.php
 
+use php2rs_rustfony_expo_notifier::ExpoTransport;
 use rstest::rstest;
-use symfony_expo_notifier::ExpoTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{dummy, push, sms};

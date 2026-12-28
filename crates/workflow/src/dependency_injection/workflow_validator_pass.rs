@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::resource::FileResource;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::service_creator::instantiate;

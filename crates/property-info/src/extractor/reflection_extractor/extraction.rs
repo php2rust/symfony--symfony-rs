@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::reflection::{ClassInfo, MethodInfo, Visibility};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, Visibility};
 use symfony_type_info::class_table::{self, ClassEntry, ClassKind};
 use symfony_type_info::reflection::{Function, Subject};
 use symfony_type_info::type_context_factory::TypeContextFactory;
@@ -817,5 +817,5 @@ fn is_nullable_property(class: &ClassInfo, property: &str) -> bool {
     class
         .get_property(property)
         .and_then(|p| p.ty.as_ref())
-        .is_some_and(php_value::reflection::Type::allows_null)
+        .is_some_and(php2rs_compatibility_tools::value::reflection::Type::allows_null)
 }

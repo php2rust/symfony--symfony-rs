@@ -13,7 +13,7 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use regex::Regex;
 use rstest::rstest;
 use symfony_twig_bridge::extension::DumpExtension;

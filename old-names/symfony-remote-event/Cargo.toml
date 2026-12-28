@@ -1,0 +1,16 @@
+[package]
+name = "symfony-remote-event"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-remote-event; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-remote-event/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-remote-event = { path = "../../crates/remote-event" }
+
+[lints]
+workspace = true

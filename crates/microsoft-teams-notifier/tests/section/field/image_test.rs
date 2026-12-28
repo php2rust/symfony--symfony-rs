@@ -1,7 +1,7 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Section/Field/ImageTest.php
 
-use php_value::Value;
-use symfony_microsoft_teams_notifier::section::field::Image;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::section::field::Image;
 
 use crate::{assert_same, entry};
 

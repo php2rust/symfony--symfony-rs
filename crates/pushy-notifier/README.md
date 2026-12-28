@@ -2,7 +2,7 @@
 
 Port of [symfony/pushy-notifier](https://github.com/symfony/pushy-notifier)
 (pin in `parity/packages.tsv`): the [Pushy](https://pushy.me) push
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 pushy://API_KEY@default

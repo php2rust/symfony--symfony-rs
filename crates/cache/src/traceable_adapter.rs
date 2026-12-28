@@ -17,7 +17,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{
     CACHE_INTERFACE, CacheInterface, Callback, NAMESPACED_POOL_INTERFACE, NamespacedPoolInterface,

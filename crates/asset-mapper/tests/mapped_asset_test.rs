@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_asset_mapper::import_map::JavaScriptImport;
-use symfony_asset_mapper::{MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::import_map::JavaScriptImport;
+use php2rs_rustfony_asset_mapper::{MappedAsset, MappedAssetArgs};
 
 use crate::common::TestResult;
 

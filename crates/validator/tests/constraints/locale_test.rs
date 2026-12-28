@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/LocaleTest.php
 
-use symfony_validator::constraints::locale::Locale;
+use php2rs_rustfony_validator::constraints::locale::Locale;
 
 use crate::common::{
     attached_data, default_groups, load_attributes, my_group, property_constraint,

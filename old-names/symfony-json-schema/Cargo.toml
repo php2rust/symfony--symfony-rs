@@ -1,0 +1,18 @@
+[package]
+name = "symfony-json-schema"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-json-schema; use that crate instead"
+
+[features]
+serializer = ["php2rs-rustfony-json-schema/serializer"]
+validator = ["php2rs-rustfony-json-schema/validator"]
+dependency-injection = ["php2rs-rustfony-json-schema/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-json-schema = { path = "../../crates/json-schema" }
+
+[lints]
+workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "symfony-uid"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-uid; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-uid/dependency-injection"]
+console = ["php2rs-rustfony-uid/console"]
+
+[dependencies]
+php2rs-rustfony-uid = { path = "../../crates/uid" }
+
+[lints]
+workspace = true

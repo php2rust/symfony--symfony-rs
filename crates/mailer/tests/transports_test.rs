@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use symfony_mailer::SharedMessage;
-use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::{
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::{
     RoundRobinTransport, SharedTransport, TransportInterface, Transports,
 };
 use symfony_mime::Message;

@@ -25,10 +25,10 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::array::Key;
-use php_value::reflection::engine::call;
-use php_value::value::{Object, Thrown};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::reflection::engine::call;
+use php2rs_compatibility_tools::value::value::{Object, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::application::{ApplicationHandle, SharedCommand};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -392,8 +392,9 @@ fn is_fresh(kernel: &Arc<dyn KernelInterface>, container: &Arc<dyn ContainerInte
     let Ok(build_time) = container.get_parameter("container.build_time") else {
         return false;
     };
-    let build_time = php_value::ops::to_int(&build_time);
-    php_value::ops::to_int(&request_time) <= build_time && build_time <= php_value::clock::time()
+    let build_time = php2rs_compatibility_tools::value::ops::to_int(&build_time);
+    php2rs_compatibility_tools::value::ops::to_int(&request_time) <= build_time
+        && build_time <= php2rs_compatibility_tools::value::clock::time()
 }
 
 fn string_parameter(container: &Arc<dyn ContainerInterface>, name: &str) -> Result<String> {

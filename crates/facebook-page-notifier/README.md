@@ -2,7 +2,7 @@
 
 Port of [symfony/facebook-page-notifier](https://github.com/symfony/facebook-page-notifier)
 (pin in `parity/packages.tsv`): the [Facebook Page](https://developers.facebook.com/docs/pages-api/posts/)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 facebook-page://PAGE_ACCESS_TOKEN@default?page_id=PAGE_ID&api_version=v26.0

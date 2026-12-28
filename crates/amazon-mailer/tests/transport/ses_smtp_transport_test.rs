@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/amazon-mailer Tests/Transport/SesSmtpTransportTest.php
 
-use symfony_amazon_mailer::transport::SesSmtpTransport;
+use php2rs_rustfony_amazon_mailer::transport::SesSmtpTransport;
 use symfony_mailer::header::MetadataHeader;
 use symfony_mime::Email;
 

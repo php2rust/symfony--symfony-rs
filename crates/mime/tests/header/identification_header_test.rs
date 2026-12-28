@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/Header/IdentificationHeaderTest.php
 
-use symfony_mime::header::{HeaderBody, IdentificationHeader};
+use php2rs_rustfony_mime::header::{HeaderBody, IdentificationHeader};
 
 use super::{text, to_string};
 

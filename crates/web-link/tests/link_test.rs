@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/web-link Tests/LinkTest.php
 
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
+use php2rs_rustfony_web_link::Link;
 use rstest::rstest;
-use symfony_web_link::Link;
 
 fn google() -> Link {
     Link::default()

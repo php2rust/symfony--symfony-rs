@@ -15,7 +15,7 @@ pub mod definition;
 use std::any::Any;
 use std::fmt;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_serializer::Component;
 use twig::TwigCallable;
 use twig::error::Error;

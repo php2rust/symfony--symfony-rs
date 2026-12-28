@@ -7,8 +7,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::url::bin2hex;
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::ciphertext::Ciphertext;
 use crate::crypto::random_bytes;

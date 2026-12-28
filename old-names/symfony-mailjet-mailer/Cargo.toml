@@ -1,0 +1,16 @@
+[package]
+name = "symfony-mailjet-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-mailjet-mailer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-mailjet-mailer/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-mailjet-mailer = { path = "../../crates/mailjet-mailer" }
+
+[lints]
+workspace = true

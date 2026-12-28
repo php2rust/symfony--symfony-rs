@@ -15,8 +15,8 @@
 
 use std::sync::Arc;
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::{ConsoleError, Result};
@@ -184,10 +184,9 @@ impl DebugCommand {
 
         for file in finder.get_iterator()? {
             let file = file?;
-            let Some(file_content) = file
-                .get_real_path()
-                .and_then(|real| std::fs::read(php_value::path::to_path(&real)?).ok())
-            else {
+            let Some(file_content) = file.get_real_path().and_then(|real| {
+                std::fs::read(php2rs_compatibility_tools::value::path::to_path(&real)?).ok()
+            }) else {
                 continue;
             };
 
@@ -301,7 +300,9 @@ fn get_constraint_options(constraint: &ConstraintRef) -> PhpArray {
     }
 
     // ksort()
-    options.sort_by(|(a, _), (b, _)| php_value::ops::compare(&a.to_value(), &b.to_value()));
+    options.sort_by(|(a, _), (b, _)| {
+        php2rs_compatibility_tools::value::ops::compare(&a.to_value(), &b.to_value())
+    });
 
     let mut array = PhpArray::new();
     for (name, value) in options {

@@ -3,9 +3,9 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::Key;
-use symfony_rate_limiter::policy::no_limiter::NoLimiter;
-use symfony_rate_limiter::{
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_rate_limiter::policy::no_limiter::NoLimiter;
+use php2rs_rustfony_rate_limiter::{
     CompoundLimiter, CompoundRateLimiterFactory, Error, LimiterInterface,
     RateLimiterFactoryInterface,
 };

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::exception::Error;
 
@@ -89,7 +89,8 @@ pub fn construct(arguments: &PhpArray) -> Result<Value> {
         ));
     }
     let int = |position: i64, name: &str, default: i64| {
-        argument(arguments, position, name).map_or(default, php_value::ops::to_int)
+        argument(arguments, position, name)
+            .map_or(default, php2rs_compatibility_tools::value::ops::to_int)
     };
     let extractor = ReflectionExtractor::new(
         prefixes(arguments, 0, "mutatorPrefixes"),

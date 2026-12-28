@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/translation Tests/Provider/DsnTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::Class;
+use php2rs_rustfony_translation::provider::Dsn;
 use rstest::rstest;
-use symfony_translation::Class;
-use symfony_translation::provider::Dsn;
 
 fn options(pairs: &[(&str, &str)]) -> PhpArray {
     pairs
@@ -38,7 +38,9 @@ fn testConstruct(
     #[case] path: Option<&str>,
 ) {
     let dsn = Dsn::new(dsn_string).unwrap();
-    let text = |s: Option<&php_value::PhpString>| s.map(|s| s.to_string_lossy().into_owned());
+    let text = |s: Option<&php2rs_compatibility_tools::value::PhpString>| {
+        s.map(|s| s.to_string_lossy().into_owned())
+    };
     assert_eq!(
         (
             dsn.get_original_dsn().to_string_lossy().into_owned(),

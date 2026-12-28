@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
-use symfony_serializer::normalizer::{NormalizerInterface, TranslatableNormalizer};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::{NormalizerInterface, TranslatableNormalizer};
 
 /// `class TestMessage implements TranslatableInterface`.
 #[derive(Debug)]

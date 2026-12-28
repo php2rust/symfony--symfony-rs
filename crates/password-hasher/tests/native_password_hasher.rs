@@ -6,13 +6,15 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/NativePasswordHasherTest.php
 
-use symfony_password_hasher::php::password::{PasswordAlgorithm, PasswordOptions, password_hash};
-use symfony_password_hasher::{
+use php2rs_rustfony_password_hasher::php::password::{
+    PasswordAlgorithm, PasswordOptions, password_hash,
+};
+use php2rs_rustfony_password_hasher::{
     Class, NativePasswordHasher, PASSWORD_BCRYPT, PasswordHasherInterface,
 };
 
 fn expect_invalid_argument(
-    result: Result<NativePasswordHasher, symfony_password_hasher::Error>,
+    result: Result<NativePasswordHasher, php2rs_rustfony_password_hasher::Error>,
 ) -> String {
     let error = result.unwrap_err();
     assert_eq!(&Class::InvalidArgument, error.class());

@@ -10,14 +10,14 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::{env, fs, process};
 
-use php_value::reflection::{ClassInfo, MethodInfo};
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_php_classes::UserClass;
-use symfony_phpunit_bridge::deprecation_error_handler::deprecation::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::deprecation::{
     Arg, Deprecation, DeprecationType, Frame, register_composer_autoloader, reset_environment,
 };
+use rstest::rstest;
+use symfony_php_classes::UserClass;
 
 /// The deprecation environment (vendor directories, the class table) is
 /// process-wide.

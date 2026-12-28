@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rust_doctrine_dbal::Connection;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -65,7 +65,9 @@ fn new_doctrine_dbal_adapter(
 }
 
 /// The pool of a [`DoctrineDbalAdapterObject`].
-pub(super) fn dbal_pool_of(object: &php_value::value::Object) -> Option<Arc<dyn AdapterInterface>> {
+pub(super) fn dbal_pool_of(
+    object: &php2rs_compatibility_tools::value::value::Object,
+) -> Option<Arc<dyn AdapterInterface>> {
     object
         .downcast_ref::<DoctrineDbalAdapterObject>()
         .map(|pool| pool.0.clone() as Arc<dyn AdapterInterface>)

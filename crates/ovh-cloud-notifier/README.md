@@ -2,7 +2,7 @@
 
 Port of [symfony/ovh-cloud-notifier](https://github.com/symfony/ovh-cloud-notifier)
 (pin in `parity/packages.tsv`): the [OVHcloud](https://www.ovhcloud.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 ovhcloud://APPLICATION_KEY:APPLICATION_SECRET@default?consumer_key=CONSUMER_KEY&service_name=SERVICE_NAME&sender=SENDER&no_stop_clause=false

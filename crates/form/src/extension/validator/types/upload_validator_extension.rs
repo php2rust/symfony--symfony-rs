@@ -8,7 +8,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::{OptionClosure, OptionsResolver};
 use symfony_translation_contracts::TranslatorInterface;
 
@@ -64,7 +64,7 @@ impl FormTypeExtensionInterface for UploadValidatorExtension {
             Ok(Callable::new(move |_| {
                 let message = Callable::from_value(&message)
                     .ok_or_else(|| {
-                        Error::php(php_value::Thrown::new(
+                        Error::php(php2rs_compatibility_tools::value::Thrown::new(
                             "TypeError",
                             "The upload_max_size_message option is not callable.",
                             0,

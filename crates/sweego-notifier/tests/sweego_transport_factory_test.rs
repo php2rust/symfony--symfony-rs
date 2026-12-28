@@ -1,8 +1,8 @@
 //! Upstream: symfony/sweego-notifier Tests/SweegoTransportFactoryTest.php
 
+use php2rs_rustfony_sweego_notifier::SweegoTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_sweego_notifier::SweegoTransportFactory;
 
 #[fixture]
 fn factory() -> SweegoTransportFactory {

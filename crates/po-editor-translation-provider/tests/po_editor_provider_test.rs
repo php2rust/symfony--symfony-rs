@@ -6,15 +6,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_po_editor_translation_provider::{PoEditorHttpClient, PoEditorProvider};
 use psr_log::{Context, LogLevel, LoggerInterface, NullLogger};
 use rstest::rstest;
 use symfony_http_client::{
     FactoryItem, JsonMockResponse, MockHttpClient, MockResponse, Response, ResponseFactory,
     Returned,
 };
-use symfony_po_editor_translation_provider::{PoEditorHttpClient, PoEditorProvider};
 use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
 use symfony_translation::loader::{ArrayLoader, LoaderInterface, XliffFileLoader};
@@ -84,7 +84,7 @@ impl LoggerInterface for RecordingLogger {
 }
 
 fn decode(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 fn json(json: &str) -> Response {
@@ -165,7 +165,10 @@ fn query(entries: &[(&str, Value)]) -> String {
     for (key, value) in entries {
         data.insert(*key, value.clone());
     }
-    String::from_utf8(php_value::url::http_build_query(&data, b"&").unwrap()).unwrap()
+    String::from_utf8(
+        php2rs_compatibility_tools::value::url::http_build_query(&data, b"&").unwrap(),
+    )
+    .unwrap()
 }
 
 /// A callback that checks the whole body.
@@ -176,7 +179,7 @@ fn call_with(endpoint: &'static str, entries: &[(&str, Value)], response: Respon
 
 /// `json_encode()` of the document.
 fn encoded(json: &str) -> Value {
-    let encoded = php_value::json::encode(&decode(json), 0, 512).unwrap();
+    let encoded = php2rs_compatibility_tools::value::json::encode(&decode(json), 0, 512).unwrap();
     Value::from(encoded.json.unwrap())
 }
 
@@ -422,7 +425,7 @@ fn testWriteLogsLanguageThatCannotBeAdded() {
 
 /// `rtrim($endpoint.' '.($body['language'] ?? ''))`.
 fn endpoint_and_language(endpoint: &str, options: &PhpArray) -> String {
-    let body = php_value::vars::parse_str(body(options).as_bytes());
+    let body = php2rs_compatibility_tools::value::vars::parse_str(body(options).as_bytes());
     let language = body
         .get(&Key::from("language"))
         .map_or_else(String::new, text);

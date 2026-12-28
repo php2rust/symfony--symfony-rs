@@ -12,12 +12,12 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_redis_messenger::transport::connection::Initializer;
+use php2rs_rustfony_redis_messenger::transport::redis_client::{SERIALIZER_NONE, SERIALIZER_PHP};
+use php2rs_rustfony_redis_messenger::transport::{Client, Connection, NewMessage};
 use rstest::rstest;
 use symfony_messenger::exception::Throwable;
-use symfony_redis_messenger::transport::connection::Initializer;
-use symfony_redis_messenger::transport::redis_client::{SERIALIZER_NONE, SERIALIZER_PHP};
-use symfony_redis_messenger::transport::{Client, Connection, NewMessage};
 
 use crate::support::{
     Expect, MockRedis, create_redis_mock, envelope_json, json_encode, list, list_of, map,
@@ -1051,7 +1051,11 @@ fn testNoAuthWithEmptyPassword() {
         "auth",
         Expect::exactly(0)
             .with(vec![Value::from("")])
-            .throws(Arc::new(php_value::Thrown::new("RuntimeException", "", 0))),
+            .throws(Arc::new(php2rs_compatibility_tools::value::Thrown::new(
+                "RuntimeException",
+                "",
+                0,
+            ))),
     );
 
     from_dsn("redis://@localhost/queue", &PhpArray::new(), Some(&redis));
@@ -1493,7 +1497,7 @@ fn testInvalidSentinelMasterName() {
         return;
     }
 
-    let uid = php_value::random::mt_rand();
+    let uid = php2rs_compatibility_tools::value::random::mt_rand();
 
     let e = error(Connection::from_dsn(
         &format!("{dsn}/messenger-clearlasterror"),
@@ -1576,7 +1580,10 @@ fn testKeepalive() {
 #[test]
 fn testKeepaliveWhenARedisExceptionOccurs() {
     let redis = Arc::new(create_redis_mock());
-    let message = format!("Something went wrong {}", php_value::clock::time());
+    let message = format!(
+        "Something went wrong {}",
+        php2rs_compatibility_tools::value::clock::time()
+    );
     let exception = redis_exception(&message);
     redis.on(
         "xclaim",
@@ -2250,7 +2257,12 @@ fn testAddBatch() {
             ("headers", map(vec![("foo", Value::from("bar"))])),
             ("uniqid", Value::from(batch.ids[1].1.as_str())),
         ]),
-        php_value::json::decode_assoc(string_of(&args[4]).as_bytes(), 512, false).unwrap()
+        php2rs_compatibility_tools::value::json::decode_assoc(
+            string_of(&args[4]).as_bytes(),
+            512,
+            false
+        )
+        .unwrap()
     );
 }
 

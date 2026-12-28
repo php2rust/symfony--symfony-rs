@@ -11,7 +11,7 @@
 
 use std::rc::Rc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use rstest::{fixture, rstest};
 use symfony_form::extension::core::types::form_type;
 use symfony_form::flow::form_flow::FormFlow;

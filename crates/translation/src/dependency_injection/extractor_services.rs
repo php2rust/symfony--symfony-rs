@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::class_metadata::ClassMetadata;
 
@@ -244,7 +244,7 @@ mod php_ast {
 
     use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-    use php_value::{PhpArray, PhpObject, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
     use super::{ExtractorObject, argument, downcast, string_of};
     use crate::dependency_injection::services::iterable;

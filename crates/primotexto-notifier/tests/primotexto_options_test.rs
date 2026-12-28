@@ -1,9 +1,9 @@
 //! Upstream: symfony/primotexto-notifier Tests/PrimotextoOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_primotexto_notifier::PrimotextoOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_primotexto_notifier::PrimotextoOptions;
 
 #[test]
 fn testPrimotextoOptions() {

@@ -7,8 +7,10 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::path::to_path;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, clock, json};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::{
+    PhpArray, PhpObject, PhpString, Thrown, Value, clock, json,
+};
 use rsa::PrivateKey;
 use rsa::pkcs1::DecodeRsaPrivateKey as _;
 use rsa::pkcs8::{DecodePrivateKey as _, PrivateKeyInfoRef, SecretDocument};

@@ -8,8 +8,8 @@
 
 use std::fmt::Write as _;
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::dumper::xml_reference_dumper::XmlReferenceDumper;
 use symfony_config::definition::dumper::yaml_reference_dumper::YamlReferenceDumper;
 use symfony_console::application::{ApplicationHandle, SharedCommand};

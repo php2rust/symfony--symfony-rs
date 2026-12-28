@@ -1,0 +1,17 @@
+[package]
+name = "symfony-html-sanitizer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-html-sanitizer; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-html-sanitizer/dependency-injection"]
+php2rs-compatibility-tools = ["php2rs-rustfony-html-sanitizer/php2rs-compatibility-tools"]
+
+[dependencies]
+php2rs-rustfony-html-sanitizer = { path = "../../crates/html-sanitizer" }
+
+[lints]
+workspace = true

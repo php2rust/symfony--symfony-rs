@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::bundle::WorkflowBundle;
 use rstest::rstest;
 use symfony_config::Error;
 use symfony_config::definition::{Configuration, Processor};
-use symfony_workflow::bundle::WorkflowBundle;
 
 use super::places::{case, cases};
 
@@ -144,7 +144,7 @@ fn testWorkflowPlacesAndTransitionsGivenAsMaps() {
         ],
     ]);
     assert!(
-        php_value::compare::loose_equals(&expected, &places),
+        php2rs_compatibility_tools::value::compare::loose_equals(&expected, &places),
         "{places:?}"
     );
     assert_eq!(

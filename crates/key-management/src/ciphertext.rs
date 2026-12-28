@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/key-management Ciphertext.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// `final class Ciphertext implements \Stringable`.
 #[derive(Debug, Clone, PartialEq, Eq)]

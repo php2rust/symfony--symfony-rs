@@ -1,8 +1,8 @@
 //! Upstream: symfony/contact-everyone-notifier Tests/ContactEveryoneTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_contact_everyone_notifier::{ContactEveryoneOptions, ContactEveryoneTransport};
 use rstest::rstest;
-use symfony_contact_everyone_notifier::{ContactEveryoneOptions, ContactEveryoneTransport};
 use symfony_http_client::MockBody;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_notifier::message::SharedMessage;

@@ -4,7 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_scaleway_key_management::ScalewayKms;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
@@ -14,7 +15,6 @@ use symfony_key_management::exception::{
 use symfony_key_management::{
     Ciphertext, DataKeyGeneratorInterface as _, DecrypterInterface as _, EncrypterInterface as _,
 };
-use symfony_scaleway_key_management::ScalewayKms;
 
 use crate::support::{
     assert_throws, assert_throws_message, decoded, mock, never, ok, plaintext, response, single,

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/translation Tests/DependencyInjection/TranslationExtractorPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::dependency_injection::TranslationExtractorPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_translation::dependency_injection::TranslationExtractorPass;
 
 /// `[['addExtractor', [$alias, new Reference($id)]]]`.
 fn add_extractor(alias: &str, id: &str) -> Value {

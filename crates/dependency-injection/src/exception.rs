@@ -747,8 +747,12 @@ thread_local! {
 
 /// `$e` thrown through PHP code: its class, message and code, the error
 /// kept for [`from_thrown`].
-pub fn to_thrown(error: Error) -> php_value::value::Thrown {
-    let thrown = php_value::value::Thrown::new(error.class(), error.message(), error.code());
+pub fn to_thrown(error: Error) -> php2rs_compatibility_tools::value::value::Thrown {
+    let thrown = php2rs_compatibility_tools::value::value::Thrown::new(
+        error.class(),
+        error.message(),
+        error.code(),
+    );
     RAISED.with(|raised| *raised.borrow_mut() = Some(error));
     thrown
 }

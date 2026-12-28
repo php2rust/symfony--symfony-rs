@@ -47,8 +47,8 @@ mod token_handlers;
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
@@ -693,7 +693,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, TRUST_RESOLVER, |arguments| {
         let lifetime = |position, name, default| match argument(arguments, position, name) {
             Value::Null => default,
-            lifetime => php_value::ops::to_int(&lifetime),
+            lifetime => php2rs_compatibility_tools::value::ops::to_int(&lifetime),
         };
         let clock = clock(arguments, TRUST_RESOLVER, 2, "clock")?;
         let resolver = AuthenticationTrustResolver::new(
@@ -1054,7 +1054,7 @@ fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
     if value.is_null() {
         default
     } else {
-        php_value::ops::to_int(&value)
+        php2rs_compatibility_tools::value::ops::to_int(&value)
     }
 }
 
@@ -1407,8 +1407,10 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                     )
                 })?;
                 let firewall = match firewall {
-                    php_value::Key::Int(i) => i.to_string(),
-                    php_value::Key::Str(s) => s.to_string_lossy().into_owned(),
+                    php2rs_compatibility_tools::value::Key::Int(i) => i.to_string(),
+                    php2rs_compatibility_tools::value::Key::Str(s) => {
+                        s.to_string_lossy().into_owned()
+                    }
                 };
                 authenticators.push((firewall, locator));
             }
@@ -1629,6 +1631,6 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
 
 /// Adds the security classes to the table a session is unserialized
 /// with.
-fn session_classes(classes: &mut php_value::serialize::Classes) {
+fn session_classes(classes: &mut php2rs_compatibility_tools::value::serialize::Classes) {
     symfony_security_core::php::allow_classes(classes);
 }

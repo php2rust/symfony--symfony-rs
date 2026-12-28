@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/kmip-key-management Tests/Fixtures/KmipWireExamples.php
 
-use php_value::url::hex2bin;
+use php2rs_compatibility_tools::value::url::hex2bin;
 
 pub const DISCOVER_VERSIONS_REQUEST_VERSION14: &str = "\
     42007801000000604200770100000038420069010000002042006a0200000004\

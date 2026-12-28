@@ -4,9 +4,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_rustfony_google_mailer::TokenManager;
+use php2rs_rustfony_google_mailer::transport::GmailApiTransport;
 use rstest::rstest;
-use symfony_google_mailer::TokenManager;
-use symfony_google_mailer::transport::GmailApiTransport;
 use symfony_mailer::test::api::{
     array, at, callback_client, envelope, get, json_response, strings_of,
 };

@@ -22,7 +22,6 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::path::to_path;
 use php2rs_compatibility_tools::value::reflection::ParameterKind;
 use php2rs_compatibility_tools::value::url::rawurlencode;
@@ -383,7 +382,7 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
             }
             let file = text(&f, "file");
             let line_value = f.get(&Key::from("line")).cloned().unwrap_or(Value::Null);
-            let line = php_value::ops::to_int(&line_value);
+            let line = php2rs_compatibility_tools::value::ops::to_int(&line_value);
             let mut src = line_value;
             let mut src_key = file.clone();
             let ellipsis_stub = link_stub::new(&src_key, 0, None);
@@ -422,7 +421,11 @@ pub fn cast_frame_stub(frame: &Value, mut a: PhpArray, is_nested: bool) -> PhpAr
                     }
                 }
                 let (separator, link_file, link_line) = match &template_path {
-                    Some(path) if 0 > context => (':', path, php_value::ops::to_int(&src)),
+                    Some(path) if 0 > context => (
+                        ':',
+                        path,
+                        php2rs_compatibility_tools::value::ops::to_int(&src),
+                    ),
                     _ => (if 0 > context { ':' } else { ' ' }, &file, line),
                 };
                 let _ = write!(src_attr, "&separator={separator}&file=");
@@ -572,7 +575,7 @@ fn filter_exception_array(stub: &Stub, mut a: PhpArray, x_prefix: &str, filter: 
 }
 
 /// `$exception->getTrace()`.
-fn trace_of(exception: &php_value::Object) -> PhpArray {
+fn trace_of(exception: &php2rs_compatibility_tools::value::Object) -> PhpArray {
     if let Some(Value::Array(trace)) = call(exception, "getTrace") {
         return trace;
     }
@@ -663,7 +666,7 @@ pub fn cast_flatten_exception(mut a: PhpArray, is_nested: bool) -> PhpArray {
 /// The template of a frame of a `Twig\Template` subclass: the frame's
 /// object, else a new instance of its class
 /// ([`reflection::register_twig_template`]).
-fn twig_template(f: &PhpArray) -> Option<php_value::Object> {
+fn twig_template(f: &PhpArray) -> Option<php2rs_compatibility_tools::value::Object> {
     let class = text(f, "class");
     if class.is_empty() {
         return None;
@@ -676,7 +679,7 @@ fn twig_template(f: &PhpArray) -> Option<php_value::Object> {
     reflection::twig_template(&String::from_utf8_lossy(&class))
 }
 
-fn call(object: &php_value::Object, method: &str) -> Option<Value> {
+fn call(object: &php2rs_compatibility_tools::value::Object, method: &str) -> Option<Value> {
     object.call_method(method, &[])?.ok()
 }
 
@@ -693,7 +696,7 @@ struct TwigSource {
 /// frame's PHP line (`getDebugInfo()`), and its key
 /// (`path:line` or `name:line`).
 fn twig_source(
-    template: &php_value::Object,
+    template: &php2rs_compatibility_tools::value::Object,
     f: &PhpArray,
     line: i64,
     context: i64,
@@ -707,7 +710,7 @@ fn twig_source(
     let Some(Value::Array(info)) = call(template, "getDebugInfo") else {
         return None;
     };
-    let template_line = php_value::ops::to_int(info.get(&Key::Int(line))?);
+    let template_line = php2rs_compatibility_tools::value::ops::to_int(info.get(&Key::Int(line))?);
     let template_path = source
         .and_then(|s| call(s, "getPath"))
         .map(|path| crate::string(&path).as_bytes().to_vec())
@@ -800,7 +803,7 @@ fn extract_source(
 
     let mut out = PhpArray::new();
     let signature_stub = if field(frame, "function").is_some_and(Value::is_truthy) {
-        let object = php_value::object::StdClass::object(PhpArray::new());
+        let object = php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new());
         let stub = cut_stub::new(&object);
         {
             let mut s = stub.lock();
@@ -987,7 +990,9 @@ pub(crate) fn signature(function: &FunctionInfo) -> String {
             Value::Bool(v) => signature.push_str(if *v { "true" } else { "false" }),
             Value::Object(o) => {
                 signature.push_str("new ");
-                signature.push_str(short_name(php_value::value::debug_class_name(o.class())));
+                signature.push_str(short_name(
+                    php2rs_compatibility_tools::value::value::debug_class_name(o.class()),
+                ));
             }
             other => signature.push_str(&crate::string(other).to_string_lossy()),
         }

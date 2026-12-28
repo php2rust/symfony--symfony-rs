@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/security-core Authorization/Voter/Voter.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::voter_interface::{ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote};
 use crate::authentication::token::TokenRef;
@@ -93,12 +93,16 @@ pub fn vote<V: Voter + ?Sized>(
 pub fn string_attribute(attribute: &Value, class: &str, method: &str) -> Result<String, Error> {
     match attribute {
         Value::String(s) => Ok(s.to_string_lossy().into_owned()),
-        Value::Int(_) | Value::Float(_) | Value::Bool(_) => php_value::ops::to_string(attribute)
-            .map(|s| s.to_string_lossy().into_owned())
-            .map_err(Error::thrown),
-        Value::Object(object) if object.is_stringable() => php_value::ops::to_string(attribute)
-            .map(|s| s.to_string_lossy().into_owned())
-            .map_err(Error::thrown),
+        Value::Int(_) | Value::Float(_) | Value::Bool(_) => {
+            php2rs_compatibility_tools::value::ops::to_string(attribute)
+                .map(|s| s.to_string_lossy().into_owned())
+                .map_err(Error::thrown)
+        }
+        Value::Object(object) if object.is_stringable() => {
+            php2rs_compatibility_tools::value::ops::to_string(attribute)
+                .map(|s| s.to_string_lossy().into_owned())
+                .map_err(Error::thrown)
+        }
         _ => Err(Error::php(
             "TypeError",
             format!(

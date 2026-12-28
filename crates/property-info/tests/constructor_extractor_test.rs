@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use symfony_property_info::extractor::ConstructorExtractor;
-use symfony_property_info::{Context, PropertyTypeExtractor};
+use php2rs_rustfony_property_info::extractor::ConstructorExtractor;
+use php2rs_rustfony_property_info::{Context, PropertyTypeExtractor};
 use symfony_type_info::{Exception, Type};
 
 use crate::common::DummyExtractor;

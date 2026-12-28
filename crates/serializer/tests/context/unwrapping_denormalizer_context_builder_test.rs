@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/UnwrappingDenormalizerContextBuilderTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::UnwrappingDenormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
 use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::UnwrappingDenormalizerContextBuilder;
-use symfony_serializer::normalizer::unwrapping_denormalizer::UNWRAP_PATH;
 
 use crate::normalizer::support::expect_error;
 

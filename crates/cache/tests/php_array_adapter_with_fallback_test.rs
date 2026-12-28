@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpArrayAdapterWithFallbackTest.php Tests/Adapter/AdapterTestCase.php
 
-use symfony_cache::adapter::SharedAdapter;
-use symfony_cache::{AdapterInterface as _, FilesystemAdapter, PhpArrayAdapter};
+use php2rs_rustfony_cache::adapter::SharedAdapter;
+use php2rs_rustfony_cache::{AdapterInterface as _, FilesystemAdapter, PhpArrayAdapter};
 
 use crate::adapter_test_case as cases;
 use crate::reset_adapters::reset_forwards_the_shutdown_flag;
@@ -114,7 +114,7 @@ fn testDefaultLifeTime() {
 fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
     reset_forwards_the_shutdown_flag(|inner| {
         let file = std::env::temp_dir().join("symfony-rs-php-array-reset-no-file.php");
-        let file = php_value::path::from_path(&file);
+        let file = php2rs_compatibility_tools::value::path::from_path(&file);
         let pool = PhpArrayAdapter::new(file, SharedAdapter(inner));
         move |shutdown| pool.reset_pool_with(shutdown)
     });

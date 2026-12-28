@@ -5,7 +5,16 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_http::authenticator::passport::Passport;
+use php2rs_rustfony_security_http::authenticator::passport::badge::{
+    BadgeInterface, PasswordUpgradeBadge, UserBadge, password_upgrade_badge,
+};
+use php2rs_rustfony_security_http::authenticator::passport::credentials::{
+    CustomCredentials, PasswordCredentials,
+};
+use php2rs_rustfony_security_http::event::CheckPassportEvent;
+use php2rs_rustfony_security_http::event_listener::CheckCredentialsListener;
 use rstest::{fixture, rstest};
 use symfony_password_hasher::hasher::password_hasher_factory_interface::{
     HasherSubject, PasswordHasherFactoryInterface,
@@ -15,15 +24,6 @@ use symfony_password_hasher::{
 };
 use symfony_security_core::user::in_memory_user::IN_MEMORY_USER;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::authenticator::passport::Passport;
-use symfony_security_http::authenticator::passport::badge::{
-    BadgeInterface, PasswordUpgradeBadge, UserBadge, password_upgrade_badge,
-};
-use symfony_security_http::authenticator::passport::credentials::{
-    CustomCredentials, PasswordCredentials,
-};
-use symfony_security_http::event::CheckPassportEvent;
-use symfony_security_http::event_listener::CheckCredentialsListener;
 
 use crate::common::{RecordingHasher, empty_hasher_factory, plaintext_hasher_factory};
 use crate::fixtures::{DummyAuthenticator, SaltedUser};

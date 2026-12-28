@@ -35,8 +35,8 @@ use std::time::Duration;
 
 use curl::easy::{Easy2, Handler, InfoType, ReadError, SeekResult, WriteError};
 use curl::multi::Easy2Handle;
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Value, clock};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock};
 use psr_log::LoggerInterface;
 
 use crate::callback::{self, Callback};
@@ -1198,7 +1198,8 @@ impl CurlResponse {
                 Value::Null => Value::Bool(true),
                 other => other,
             };
-            core.timeout = php_value::numeric::float_cast(&option("timeout"));
+            core.timeout =
+                php2rs_compatibility_tools::value::numeric::float_cast(&option("timeout"));
             core.info.insert("http_method", Value::from(method));
             core.info.insert("user_data", option("user_data"));
             core.info.insert("max_duration", option("max_duration"));
@@ -1213,7 +1214,7 @@ impl CurlResponse {
         // Used to keep track of what we're waiting for
         let http_version = match option("http_version") {
             Value::Null => 1.1,
-            v => php_value::numeric::float_cast(&v),
+            v => php2rs_compatibility_tools::value::numeric::float_cast(&v),
         };
         lock(&state).wait_for = if ["GET", "HEAD", "OPTIONS", "TRACE", "QUERY"].contains(&method)
             && 1.0 < http_version
@@ -1230,7 +1231,7 @@ impl CurlResponse {
         let pause_handler = Callback::object(move |arguments| {
             let duration = arguments
                 .first()
-                .map_or(0.0, php_value::numeric::float_cast);
+                .map_or(0.0, php2rs_compatibility_tools::value::numeric::float_cast);
             let Some(multi) = weak.upgrade() else {
                 return Ok(Value::Null);
             };
@@ -1469,7 +1470,7 @@ impl TransportResponse for CurlResponse {
         lock(&self.state)
             .curl_info
             .get(&Key::from("total_time"))
-            .map_or(0.0, php_value::numeric::float_cast)
+            .map_or(0.0, php2rs_compatibility_tools::value::numeric::float_cast)
     }
 
     fn schedule(response: &Arc<Self>, running: &mut Vec<Group<Self>>) -> Result<()> {

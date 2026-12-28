@@ -7,7 +7,6 @@
 
 use std::cmp::Ordering;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float, string_to_int};
 
 /// An operand of a PHP comparison.
@@ -82,7 +81,9 @@ fn to_f64(n: Num) -> f64 {
 fn num_to_string(n: Num) -> Vec<u8> {
     match n {
         Num::Int(i) => i.to_string().into_bytes(),
-        Num::Float(f) => php_value::numeric::float_to_string(f).into_bytes(),
+        Num::Float(f) => {
+            php2rs_compatibility_tools::value::numeric::float_to_string(f).into_bytes()
+        }
     }
 }
 

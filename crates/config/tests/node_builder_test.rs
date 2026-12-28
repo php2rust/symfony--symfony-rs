@@ -7,9 +7,11 @@
 use std::sync::Arc;
 
 use common::{TestResult, expect_class};
-use php_value::Key;
-use symfony_config::Class;
-use symfony_config::definition::builder::{ArrayNodeDefinition, Builtin, NodeBuilder, NodeClass};
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::builder::{
+    ArrayNodeDefinition, Builtin, NodeBuilder, NodeClass,
+};
 
 use crate::common;
 
@@ -110,7 +112,7 @@ fn testAppendFromCallback() -> TestResult {
             .end()
             .integer_node("bar")?
             .end();
-        Ok::<_, symfony_config::Error>(())
+        Ok::<_, php2rs_rustfony_config::Error>(())
     })?;
 
     assert_eq!(

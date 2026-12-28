@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, ops};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result};
 use symfony_messenger::stamp::{TransportMessageIdStamp, stamp};

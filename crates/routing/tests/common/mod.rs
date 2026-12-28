@@ -3,7 +3,7 @@
 //! Upstream: none
 #![allow(dead_code)]
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -34,7 +34,10 @@ pub fn routing_fixtures() -> Option<String> {
         env!("CARGO_MANIFEST_DIR")
     );
     if std::path::Path::new(&dir).is_dir() {
-        String::from_utf8(php_value::path::realpath(dir.as_bytes())?).ok()
+        String::from_utf8(php2rs_compatibility_tools::value::path::realpath(
+            dir.as_bytes(),
+        )?)
+        .ok()
     } else {
         eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
         None
@@ -42,8 +45,8 @@ pub fn routing_fixtures() -> Option<String> {
 }
 
 /// The collection a loader returned.
-pub fn loaded(value: &Value) -> symfony_routing::route_collection::RouteCollection {
-    symfony_routing::route_collection::RouteCollectionObject::of(value)
+pub fn loaded(value: &Value) -> php2rs_rustfony_routing::route_collection::RouteCollection {
+    php2rs_rustfony_routing::route_collection::RouteCollectionObject::of(value)
         .unwrap()
         .lock()
         .clone()
@@ -52,10 +55,10 @@ pub fn loaded(value: &Value) -> symfony_routing::route_collection::RouteCollecti
 /// PHPUnit's `assertEquals()` of two `RouteCollection`s: the same
 /// routes (by name), priorities, aliases and resources, in any order.
 pub fn assert_collection_eq(
-    expected: &symfony_routing::route_collection::RouteCollection,
-    actual: &symfony_routing::route_collection::RouteCollection,
+    expected: &php2rs_rustfony_routing::route_collection::RouteCollection,
+    actual: &php2rs_rustfony_routing::route_collection::RouteCollection,
 ) {
-    let names = |c: &symfony_routing::route_collection::RouteCollection| {
+    let names = |c: &php2rs_rustfony_routing::route_collection::RouteCollection| {
         let mut n: Vec<PhpString> = c.all().into_iter().map(|(n, _)| n.clone()).collect();
         n.sort();
         n
@@ -64,7 +67,10 @@ pub fn assert_collection_eq(
     for (name, route) in expected.all() {
         let other = actual.get(name).unwrap().unwrap();
         assert!(
-            php_value::vectors::phpunit_equals(&route.to_value(), &other.to_value()),
+            php2rs_compatibility_tools::value::vectors::phpunit_equals(
+                &route.to_value(),
+                &other.to_value()
+            ),
             "route {name:?}: expected {route:#?}, got {other:#?}"
         );
         assert_eq!(
@@ -73,8 +79,8 @@ pub fn assert_collection_eq(
             "priority of {name:?}"
         );
     }
-    let aliases = |c: &symfony_routing::route_collection::RouteCollection| {
-        let mut a: Vec<(PhpString, symfony_routing::alias::Alias)> = c
+    let aliases = |c: &php2rs_rustfony_routing::route_collection::RouteCollection| {
+        let mut a: Vec<(PhpString, php2rs_rustfony_routing::alias::Alias)> = c
             .aliases()
             .into_iter()
             .map(|(n, a)| (n.clone(), a.clone()))
@@ -83,7 +89,7 @@ pub fn assert_collection_eq(
         a
     };
     assert_eq!(aliases(expected), aliases(actual), "aliases");
-    let resources = |c: &symfony_routing::route_collection::RouteCollection| {
+    let resources = |c: &php2rs_rustfony_routing::route_collection::RouteCollection| {
         let mut r: Vec<String> = c
             .resources()
             .iter()
@@ -97,7 +103,7 @@ pub fn assert_collection_eq(
 
 /// Whether the collection has `new GlobResource($prefix, $pattern, false)`.
 pub fn has_glob_resource(
-    collection: &symfony_routing::route_collection::RouteCollection,
+    collection: &php2rs_rustfony_routing::route_collection::RouteCollection,
     prefix: &str,
     pattern: &str,
 ) -> bool {

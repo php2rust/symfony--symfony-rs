@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
-use rstest::{fixture, rstest};
-use symfony_translation::provider::{
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_translation::provider::{
     NullProvider, ProviderInterface, TranslationProviderCollection,
 };
+use rstest::{fixture, rstest};
 
 /// `createProviderCollection()`.
 #[fixture]

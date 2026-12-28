@@ -8,11 +8,11 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::ProxyAdapter;
+use php2rs_rustfony_cache::redis_adapter::RedisAdapter;
+use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::ProxyAdapter;
-use symfony_cache::redis_adapter::RedisAdapter;
-use symfony_cache::redis_trait::{self, RedisConnection};
 
 use crate::adapter_test_case as cases;
 use crate::redis_adapter_test::{namespace, redis_available, redis_host};

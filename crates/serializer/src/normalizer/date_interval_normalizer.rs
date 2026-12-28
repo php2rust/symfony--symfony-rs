@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/serializer Normalizer/DateIntervalNormalizer.php
 
-use php_pcre::{Pcre, PcreError};
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
@@ -76,7 +76,7 @@ impl DateIntervalNormalizer {
         let format = php::option(context, &self.default_context, FORMAT_KEY)
             .cloned()
             .unwrap_or(Value::Null);
-        php_value::ops::to_string(&format)
+        php2rs_compatibility_tools::value::ops::to_string(&format)
             .map(|s| s.as_bytes().to_vec())
             .map_err(Error::php)
     }

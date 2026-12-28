@@ -19,8 +19,8 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
@@ -157,7 +157,8 @@ impl PhpObject for TransportObject {
     fn deep_clone(
         &self,
         _: &mut DeepCloner,
-    ) -> std::result::Result<php_value::value::Object, NotInstantiable> {
+    ) -> std::result::Result<php2rs_compatibility_tools::value::value::Object, NotInstantiable>
+    {
         let transport = self
             .transport()
             .map_err(|error| NotInstantiable(error.message))?;

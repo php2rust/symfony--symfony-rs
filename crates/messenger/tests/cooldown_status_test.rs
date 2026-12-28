@@ -1,7 +1,7 @@
 //! Upstream: symfony/messenger Tests/Cooldown/CooldownStatusTest.php
 
+use php2rs_rustfony_messenger::cooldown::CooldownStatus;
 use symfony_clock::php::DateTimeImmutable;
-use symfony_messenger::cooldown::CooldownStatus;
 
 #[test]
 fn testInactiveStatusIsNotCoolingDown() {

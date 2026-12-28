@@ -2,15 +2,15 @@
 
 use std::rc::{Rc, Weak};
 
-use rstest::rstest;
-use symfony_tui::Result;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{
+use php2rs_rustfony_tui::Result;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{
     ArrayLineBuffer, ChromeApplier, RenderContext, SharedLineBuffer, WidgetRendererInterface,
     same_buffer,
 };
-use symfony_tui::style::{Border, Padding, Style, TextAlign};
-use symfony_tui::widget::{Lines, TextWidget, WidgetRef};
+use php2rs_rustfony_tui::style::{Border, Padding, Style, TextAlign};
+use php2rs_rustfony_tui::widget::{Lines, TextWidget, WidgetRef};
+use rstest::rstest;
 
 use crate::support::assert_contains;
 

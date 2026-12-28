@@ -7,7 +7,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, type_error,

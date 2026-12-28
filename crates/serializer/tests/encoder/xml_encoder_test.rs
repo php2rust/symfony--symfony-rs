@@ -6,29 +6,29 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use php_date::DateTimeImmutable;
-use php_value::object::ArrayObject;
-use php_value::reflection::ClassInfo;
-use php_value::{Key, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::encoder::xml_encoder::{
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::xml_encoder::{
     AS_COLLECTION, BOOLEAN_REPR, CDATA_WRAPPING_NAME_PATTERN, DECODER_IGNORED_NODE_TYPES,
     ENCODER_IGNORED_NODE_TYPES, FORCE_COLLECTION, PRESERVE_NUMERIC_KEYS, ROOT_NODE_NAME,
     XmlEncoder,
 };
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::{
     CustomNormalizer, NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::php::dom::{
+use php2rs_rustfony_serializer::php::dom::{
     Document, DomObject, LIBXML_NOEMPTYTAG, Node, XML_COMMENT_NODE, XML_DOCUMENT_TYPE_NODE,
     XML_ELEMENT_NODE, XML_PI_NODE, simplexml_load_string,
 };
-use symfony_serializer::serializer::Serializer;
-use symfony_serializer::{
+use php2rs_rustfony_serializer::serializer::Serializer;
+use php2rs_rustfony_serializer::{
     Component, Context, Link, LinkSlot, Result, SerializerAwareInterface, SerializerComponent,
 };
+use rstest::rstest;
 use symfony_type_info::class_table;
 
 use crate::fixtures::{
@@ -87,7 +87,7 @@ fn decode_error(
     encoder: &XmlEncoder,
     source: &str,
     context: &PhpArray,
-) -> symfony_serializer::Error {
+) -> php2rs_rustfony_serializer::Error {
     encoder
         .decode(source.as_bytes(), "xml", context)
         .expect_err("an exception")
@@ -566,7 +566,7 @@ fn assert_equals(actual: &Value, expected: &Value) {
             }
         }
         _ => assert!(
-            php_value::compare::loose_equals(actual, expected),
+            php2rs_compatibility_tools::value::compare::loose_equals(actual, expected),
             "{actual:?} != {expected:?}"
         ),
     }
@@ -1308,7 +1308,7 @@ fn testEncodeXmlWithDateTimeObjectField() {
 
 #[test]
 fn testNotEncodableValueExceptionMessageForAResource() {
-    let resource = php_value::stream::tmpfile().unwrap();
+    let resource = php2rs_compatibility_tools::value::stream::tmpfile().unwrap();
     let error = XmlEncoder::default()
         .encode(&Value::Resource(resource), "xml", &PhpArray::new())
         .unwrap_err();
@@ -1326,7 +1326,10 @@ const ENVELOPED_MESSAGE: &str = "Symfony\\Component\\Serializer\\Tests\\Fixtures
 /// (`text`).
 fn plain_object(class: &str, property: &str, value: Value) -> Value {
     class_table::declare_class(ClassInfo::new(class));
-    let object = php_value::object::GenericObject::new(class, php_array![property => value]);
+    let object = php2rs_compatibility_tools::value::object::GenericObject::new(
+        class,
+        php_array![property => value],
+    );
     Value::new_object(object)
 }
 
@@ -1352,7 +1355,8 @@ impl NormalizerInterface for EnvelopeNormalizer {
                 .unwrap()
                 .serialize(&message, "xml", &PhpArray::new())?;
 
-        let encoded_content = php_value::base64::encode(xml_content.as_bytes());
+        let encoded_content =
+            php2rs_compatibility_tools::value::base64::encode(xml_content.as_bytes());
 
         Ok(Value::Array(php_array!["message" => encoded_content]))
     }
@@ -1604,7 +1608,7 @@ fn testEncodeEmptyArrayWithoutPreservingKeys() {
 #[test]
 fn a_dom_document_is_saved_as_it_is() {
     let mut document = Document::new();
-    let mut root = symfony_serializer::php::dom::Element::create(b"r").unwrap();
+    let mut root = php2rs_rustfony_serializer::php::dom::Element::create(b"r").unwrap();
     root.append(Node::Comment(b"c".to_vec()));
     document.append(Node::Element(root));
     let value = DomObject::document(document);

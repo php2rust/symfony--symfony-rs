@@ -7,12 +7,12 @@
 //!
 //! Upstream: symfony/translation Tests/DependencyInjection/TranslatorPassTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::dependency_injection::TranslatorPass;
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_translation::dependency_injection::TranslatorPass;
 
 const CONSTRAINT_VISITOR: &str =
     "Symfony\\Component\\Translation\\Extractor\\Visitor\\ConstraintVisitor";

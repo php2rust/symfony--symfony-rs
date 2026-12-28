@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
 
 use super::sender::{BatchSenderInterface, KeyedEnvelopes, Sender, SenderInterface};
 use super::serialization::classes;
@@ -93,14 +93,19 @@ impl OutboxSender {
                 .first()
                 .is_some_and(|stamp| stamp.instance_of(SENDER_STAMP_INTERFACE))
             {
-                let list = Value::Array(PhpArray::list(
-                    stamps
-                        .iter()
-                        .map(|stamp| Value::Object(Arc::clone(stamp) as php_value::Object)),
-                ));
+                let list =
+                    Value::Array(PhpArray::list(
+                        stamps.iter().map(|stamp| {
+                            Value::Object(
+                                Arc::clone(stamp) as php2rs_compatibility_tools::value::Object
+                            )
+                        }),
+                    ));
                 sender_stamps.insert(
                     class.as_str(),
-                    Value::from(base64::encode(&php_value::serialize::serialize(&list))),
+                    Value::from(base64::encode(
+                        &php2rs_compatibility_tools::value::serialize::serialize(&list),
+                    )),
                 );
             }
         }

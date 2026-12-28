@@ -14,10 +14,10 @@ use std::process::{Child, ChildStderr, ChildStdin, Command, Stdio};
 use std::rc::Rc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use php2rs_rustfony_tui::terminal::{Callback, InputCallback, Terminal, TerminalInterface, env};
 use revolt_event_loop::{CallbackType, EventLoop};
 use rstest::rstest;
 use rustix::event::{PollFd, PollFlags, Timespec};
-use symfony_tui::terminal::{Callback, InputCallback, Terminal, TerminalInterface, env};
 
 use crate::support::assert_contains;
 
@@ -742,8 +742,9 @@ fn write_to_non_blocking_stdout() {
 /// `Tests/Fixtures/run_with_stdin_at_eof.php`: a TUI whose STDIN is at
 /// end of file.
 fn run_with_stdin_at_eof() {
-    let tui = symfony_tui::Tui::on_terminal(symfony_tui::TuiOptions::default());
-    let text: symfony_tui::widget::WidgetRef = symfony_tui::widget::TextWidget::new("Hello");
+    let tui = php2rs_rustfony_tui::Tui::on_terminal(php2rs_rustfony_tui::TuiOptions::default());
+    let text: php2rs_rustfony_tui::widget::WidgetRef =
+        php2rs_rustfony_tui::widget::TextWidget::new("Hello");
     tui.add(text);
 
     echo(b"[run]\n");

@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/key-management Tests/DataKeyHandleTest.php
 
-use symfony_key_management::exception::LOGIC;
-use symfony_key_management::{Ciphertext, DataKey, DataKeyHandle};
+use php2rs_rustfony_key_management::exception::LOGIC;
+use php2rs_rustfony_key_management::{Ciphertext, DataKey, DataKeyHandle};
 
 use crate::support::{assert_throws, assert_throws_message, key_of, plaintext};
 

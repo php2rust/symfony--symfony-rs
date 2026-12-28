@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/http-kernel Tests/CacheWarmer/CacheWarmerTest.php
 
+use php2rs_rustfony_http_kernel::cache_warmer::write_cache_file;
+use php2rs_rustfony_http_kernel::exception::{Throwable, instance_of};
 use symfony_filesystem::php as fsphp;
-use symfony_http_kernel::cache_warmer::write_cache_file;
-use symfony_http_kernel::exception::{Throwable, instance_of};
 
 /// `TestCacheWarmer`: `warmUp()` writes `content` to its file.
 struct TestCacheWarmer {
@@ -57,13 +57,20 @@ fn testWriteCacheFileCreatesTheFile() {
     let cache_file = CacheFile::new();
     let warmer = TestCacheWarmer::new(&cache_file.0);
     warmer
-        .warm_up(&php_value::path::dirname(&cache_file.0))
+        .warm_up(&php2rs_compatibility_tools::value::path::dirname(
+            &cache_file.0,
+        ))
         .unwrap();
 
-    assert!(php_value::path::to_path(&cache_file.0).unwrap().exists());
+    assert!(
+        php2rs_compatibility_tools::value::path::to_path(&cache_file.0)
+            .unwrap()
+            .exists()
+    );
     assert_eq!(
         b"content".to_vec(),
-        std::fs::read(php_value::path::to_path(&cache_file.0).unwrap()).unwrap()
+        std::fs::read(php2rs_compatibility_tools::value::path::to_path(&cache_file.0).unwrap())
+            .unwrap()
     );
 }
 
@@ -72,7 +79,9 @@ fn testWriteNonWritableCacheFileThrowsARuntimeException() {
     let non_writable_file = b"/this/file/is/very/probably/not/writable";
     let warmer = TestCacheWarmer::new(non_writable_file);
     let error = warmer
-        .warm_up(&php_value::path::dirname(non_writable_file))
+        .warm_up(&php2rs_compatibility_tools::value::path::dirname(
+            non_writable_file,
+        ))
         .unwrap_err();
     assert!(instance_of(&*error, "RuntimeException"));
 }

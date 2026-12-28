@@ -16,11 +16,11 @@
 //!
 //! Upstream: symfony/config Definition/EnumNode.php
 
-use php_value::constants::Registry;
-use php_value::json::JsonFlags;
-use php_value::numeric::{is_numeric, string_to_float};
-use php_value::object::EnumCase;
-use php_value::{Object, PhpObject, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::json::JsonFlags;
+use php2rs_compatibility_tools::value::numeric::{is_numeric, string_to_float};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, PhpObject, Value};
 
 use crate::definition::base_node::{
     DEFAULT_PATH_SEPARATOR, Kind, Node, ScalarKind, undefined_method,

@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use symfony_routing::route::Route;
-use symfony_security_bundle::routing::oidc_login_route_loader::{
+use php2rs_rustfony_security_bundle::routing::oidc_login_route_loader::{
     FirewallPaths, OidcLoginRouteLoader,
 };
-use symfony_security_bundle::routing::{
+use php2rs_rustfony_security_bundle::routing::{
     LogoutRouteLoader, ProtectedResourceMetadataRouteLoader, SecurityRouteLoader,
 };
+use symfony_routing::route::Route;
 
 use super::{parameters, paths};
 

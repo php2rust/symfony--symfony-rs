@@ -1,0 +1,13 @@
+[package]
+name = "symfony-css-selector"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-css-selector; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-css-selector = { path = "../../crates/css-selector" }
+
+[lints]
+workspace = true

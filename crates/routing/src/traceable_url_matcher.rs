@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/routing Matcher/TraceableUrlMatcher.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 

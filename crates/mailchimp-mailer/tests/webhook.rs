@@ -8,8 +8,8 @@ mod mailchimp_signature_request_parser_test;
 
 use std::path::Path;
 
-use php_value::json::{JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
-use php_value::{PhpArray, PhpString, Value, json};
+use php2rs_compatibility_tools::value::json::{JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, json};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_webhook::test::recorded_fixture;
 use symfony_webhook::{Error, ExceptionClass};

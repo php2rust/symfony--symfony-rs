@@ -1,8 +1,8 @@
 //! Upstream: symfony/tui Tests/Ansi/TextWrapperTest.php
 
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::ansi::text_wrapper::{Chunk, TextWrapper};
 use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::ansi::text_wrapper::{Chunk, TextWrapper};
 
 use crate::support::assert_contains;
 

@@ -32,9 +32,9 @@
 
 use std::sync::Arc;
 
-use php_dom::{Document, NodeId, NodeType};
-use php_value::numeric::{hexdec, is_numeric, string_to_int};
-use php_value::{Key, Number, PhpArray, Value};
+use php2rs_compatibility_tools::dom::{Document, NodeId, NodeType};
+use php2rs_compatibility_tools::value::numeric::{hexdec, is_numeric, string_to_int};
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, Value};
 use symfony_config::XmlUtils;
 use symfony_config::resource::FileResource;
 

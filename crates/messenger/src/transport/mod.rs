@@ -15,7 +15,7 @@ pub mod sync;
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use receiver::ReceiverInterface;
 use sender::SenderInterface;
 use serialization::SerializerInterface;

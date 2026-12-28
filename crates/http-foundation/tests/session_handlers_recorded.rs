@@ -21,22 +21,22 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value, vectors};
-use serde_json::Value as Json;
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::php_session::ini_set;
-use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::php_session::ini_set;
+use php2rs_rustfony_http_foundation::session::storage::handler::abstract_session_handler::{
     self, AbstractSessionHandler, Backend,
 };
-use symfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
-use symfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
-use symfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
-use symfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
-use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_rustfony_http_foundation::session::storage::handler::identity_marshaller::IdentityMarshaller;
+use php2rs_rustfony_http_foundation::session::storage::handler::marshaller_interface::MarshallerInterface;
+use php2rs_rustfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::migrating_session_handler::MigratingSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::streamed_response::Throwable;
+use php2rs_rustfony_http_foundation::streamed_response::Throwable;
+use serde_json::Value as Json;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

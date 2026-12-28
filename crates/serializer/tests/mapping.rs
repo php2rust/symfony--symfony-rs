@@ -10,7 +10,7 @@ mod factory;
 mod loader;
 pub mod test_class_metadata_factory;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `[$key => $value, ...]` with string values.
 pub fn strings(entries: &[(&str, &str)]) -> PhpArray {

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_clock::PsrClockInterface;
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_security_core::Error;
@@ -75,7 +75,7 @@ fn cached(jwks: &Value) -> (PhpArray, i64) {
     };
     let fetched_at = jwks
         .get(&Key::from("fetched_at"))
-        .map_or(0, php_value::ops::to_int);
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
 
     (keys, fetched_at)
 }

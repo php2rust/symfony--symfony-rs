@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CountValidatorCountableTest.php
 
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::count_validator_test_case::{self as case, CreateCollection};
 

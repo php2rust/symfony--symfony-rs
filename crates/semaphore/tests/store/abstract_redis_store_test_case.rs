@@ -8,12 +8,12 @@
 
 use std::sync::OnceLock;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_semaphore::store::RedisStore;
+use php2rs_rustfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
+use php2rs_rustfony_semaphore::{Key, PersistingStoreInterface as _, php};
 use symfony_cache::php_redis::{Command, ConnectParams, Redis};
 use symfony_cache::redis_trait::RedisConnection;
-use symfony_semaphore::store::RedisStore;
-use symfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
-use symfony_semaphore::{Key, PersistingStoreInterface as _, php};
 
 use crate::store::abstract_store_test_case::uniqid;
 
@@ -144,7 +144,7 @@ fn time_score(redis: &RedisConnection, key: &Key) -> f64 {
             token.as_bytes().to_vec(),
         ],
     );
-    php_value::ops::to_float(&score)
+    php2rs_compatibility_tools::value::ops::to_float(&score)
 }
 
 /// `testSaveTwicePutsOffExpiration`.
@@ -166,7 +166,10 @@ pub fn save_twice_puts_off_expiration(case: &Case) {
         "TTL",
         vec![format!("{{{key}}}:weight").into_bytes()],
     );
-    assert!(php_value::ops::to_int(&ttl) > 100, "{ttl:?}");
+    assert!(
+        php2rs_compatibility_tools::value::ops::to_int(&ttl) > 100,
+        "{ttl:?}"
+    );
 
     store.delete(&key).unwrap();
 }

@@ -4,7 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_redis_messenger::transport::{
+    ConnectionInterface, RedisReceivedStamp, RedisTransport,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::stamp::{TransportMessageIdStamp, stamp};
 use symfony_messenger::transport::TransportInterface;
@@ -13,7 +16,6 @@ use symfony_messenger::transport::receiver::{
 };
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
-use symfony_redis_messenger::transport::{ConnectionInterface, RedisReceivedStamp, RedisTransport};
 
 use crate::support::{
     DUMMY_MESSAGE, Expect, MockConnection, MockSerializer, assert_object_equals, dummy, entry,

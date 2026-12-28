@@ -1,7 +1,7 @@
 //! Upstream: symfony/firebase-notifier Tests/FirebaseTransportFactoryTest.php
 
+use php2rs_rustfony_firebase_notifier::FirebaseTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_firebase_notifier::FirebaseTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 use symfony_notifier::transport::{Dsn, TransportFactoryInterface as _};
 

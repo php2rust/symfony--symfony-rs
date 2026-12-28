@@ -11,12 +11,12 @@
 
 use std::sync::OnceLock;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::couchbase_collection_adapter::create_connection;
+use php2rs_rustfony_cache::marshaller::PhpException;
+use php2rs_rustfony_cache::php_couchbase::{self as couchbase, Collection, LcbError};
 use psr_cache::Throwable;
 use serde_json::Value as Json;
-use symfony_cache::couchbase_collection_adapter::create_connection;
-use symfony_cache::marshaller::PhpException;
-use symfony_cache::php_couchbase::{self as couchbase, Collection, LcbError};
 
 use crate::couchbase_collection_adapter_test::{connect, couchbase_host, credentials};
 
@@ -57,7 +57,7 @@ fn recorded_error(case: &Json) -> (String, String, Vec<String>) {
 
 /// The thrown exception, with the parents of the extension's classes.
 fn thrown(error: &Throwable) -> (String, String, Vec<String>) {
-    if let Some(e) = symfony_cache::exception::Exception::of(&**error) {
+    if let Some(e) = php2rs_rustfony_cache::exception::Exception::of(&**error) {
         return (e.class().to_owned(), e.message.clone(), Vec::new());
     }
     let exception = PhpException::of(&**error).expect("a PHP exception");
@@ -256,8 +256,13 @@ fn connections() {
     let pass = std::env::var("COUCHBASE_PASS").unwrap_or_else(|_| "111111@".to_owned());
     let mut wrong = credentials();
     wrong.insert("password", Value::from("wrong"));
-    let encode = |s: &str| String::from_utf8(php_value::url::rawurlencode(s.as_bytes())).unwrap();
-    let mut two = php_value::PhpArray::new();
+    let encode = |s: &str| {
+        String::from_utf8(php2rs_compatibility_tools::value::url::rawurlencode(
+            s.as_bytes(),
+        ))
+        .unwrap()
+    };
+    let mut two = php2rs_compatibility_tools::value::PhpArray::new();
     two.push(Value::from(format!("couchbase://{host}/cache")))
         .unwrap();
     two.push(Value::from(format!("couchbase://{host}/cache")))
@@ -280,7 +285,7 @@ fn connections() {
                 encode(&user),
                 encode(&pass)
             )),
-            php_value::PhpArray::new(),
+            php2rs_compatibility_tools::value::PhpArray::new(),
         ),
         (
             "port_dropped",

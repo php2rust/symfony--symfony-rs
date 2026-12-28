@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/LoginLinkAuthenticationTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_http_kernel::program;
 
 use super::app::with_test_case;
@@ -36,8 +36,12 @@ fn testLoginLinkSuccess() {
         };
         assert_eq!(&vec![true, true, true], contains);
         assert_eq!(200, outcomes[1].status());
-        let content = php_value::json::decode_assoc(outcomes[1].content().as_bytes(), 512, false)
-            .expect("JSON content");
+        let content = php2rs_compatibility_tools::value::json::decode_assoc(
+            outcomes[1].content().as_bytes(),
+            512,
+            false,
+        )
+        .expect("JSON content");
         assert_eq!(
             Value::Array(php_array!["message" => "Welcome weaverryan!"]),
             content

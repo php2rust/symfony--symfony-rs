@@ -6,11 +6,11 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Value};
-use symfony_scheduler::Result;
-use symfony_scheduler::trigger::{Trigger, TriggerInterface};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_scheduler::Result;
+use php2rs_rustfony_scheduler::trigger::{Trigger, TriggerInterface};
 
 /// `new \DateTimeImmutable($text)` (the default zone is UTC).
 pub fn date(text: &str) -> DateTimeImmutable {
@@ -98,7 +98,7 @@ pub fn same_objects(a: &[Object], b: &[Object]) -> bool {
     a.len() == b.len()
         && a.iter()
             .zip(b)
-            .all(|(x, y)| php_value::value::same_object(x, y))
+            .all(|(x, y)| php2rs_compatibility_tools::value::value::same_object(x, y))
 }
 
 /// `new class extends ArrayAdapter { ... }`: an array pool whose
@@ -126,7 +126,7 @@ impl FlakyAdapter {
 }
 
 mod flaky {
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
     use symfony_cache::adapter::AdapterInterface;
     use symfony_cache::{ArrayAdapter, CacheItem};
@@ -230,20 +230,20 @@ mod flaky {
 /// messages at each `getSchedule()`.
 #[cfg(feature = "messenger")]
 pub struct SomeScheduleProvider {
-    messages: Vec<symfony_scheduler::RecurringMessage>,
+    messages: Vec<php2rs_rustfony_scheduler::RecurringMessage>,
 }
 
 #[cfg(feature = "messenger")]
 impl SomeScheduleProvider {
-    pub const fn new(messages: Vec<symfony_scheduler::RecurringMessage>) -> Self {
+    pub const fn new(messages: Vec<php2rs_rustfony_scheduler::RecurringMessage>) -> Self {
         Self { messages }
     }
 }
 
 #[cfg(feature = "messenger")]
-impl symfony_scheduler::ScheduleProviderInterface for SomeScheduleProvider {
-    fn get_schedule(&self) -> std::sync::Arc<symfony_scheduler::Schedule> {
-        let schedule = symfony_scheduler::Schedule::new(None);
+impl php2rs_rustfony_scheduler::ScheduleProviderInterface for SomeScheduleProvider {
+    fn get_schedule(&self) -> std::sync::Arc<php2rs_rustfony_scheduler::Schedule> {
+        let schedule = php2rs_rustfony_scheduler::Schedule::new(None);
         schedule.add(self.messages.clone()).unwrap();
         schedule
     }

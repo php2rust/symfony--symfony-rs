@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_type_info::services::{Service, TypeInfoObject};
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::StringTypeResolver;

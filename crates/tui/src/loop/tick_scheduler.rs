@@ -12,8 +12,8 @@ use std::fmt;
 use std::rc::Rc;
 
 use indexmap::IndexMap;
-use php_value::clock;
-use php_value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::clock;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use crate::exception::{Exception, Result};
 use crate::php;

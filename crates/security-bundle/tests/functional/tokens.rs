@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_framework_bundle::test::SharedClient as Client;
 use symfony_http_client::contracts::ResponseInterface;
 use symfony_http_client::dependency_injection::services::{MOCK_HTTP_CLIENT, SharedClient};
@@ -66,7 +66,7 @@ pub fn jws(claims: PhpArray, header: PhpArray) -> String {
 
 /// `time()`.
 pub fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 /// The headers of a GET request to `http://localhost/foo` with a token
@@ -125,7 +125,7 @@ pub fn logout_token(sid: &str) -> String {
             "jti" => "a-unique-logout-identifier",
             "events" => php_array![
                 "http://schemas.openid.net/event/backchannel-logout" => Value::new_object(
-                    php_value::object::StdClass::default()
+                    php2rs_compatibility_tools::value::object::StdClass::default()
                 ),
             ],
             "sid" => sid,

@@ -3,7 +3,22 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_messenger::command::{
+    ConsumeMessagesCommand, ConsumeOptions, SIGALRM, SIGINT, SIGQUIT, SIGTERM,
+};
+use php2rs_rustfony_messenger::container::{ContainerInterface, ServiceMap};
+use php2rs_rustfony_messenger::cooldown::{CooldownStatus, CooldownStrategyInterface};
+use php2rs_rustfony_messenger::event::WorkerRunningEvent;
+use php2rs_rustfony_messenger::event_listener::ResetServicesListener;
+use php2rs_rustfony_messenger::exception::{
+    ExceptionClass, MessengerException, Result, Throwable, thrown,
+};
+use php2rs_rustfony_messenger::stamp::{BusNameStamp, Stamp};
+use php2rs_rustfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
+use php2rs_rustfony_messenger::{
+    Envelope, MessageBus, MessageBusInterface, RoutableMessageBus, RoutableMessageBusInterface,
+};
 use psr_log::{LoggerInterface, context};
 use rstest::rstest;
 use symfony_console::application::{Application, SharedCommand};
@@ -14,19 +29,6 @@ use symfony_dependency_injection::ServicesResetter;
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface, Listener, ListenerIntrospectionInterface,
-};
-use symfony_messenger::command::{
-    ConsumeMessagesCommand, ConsumeOptions, SIGALRM, SIGINT, SIGQUIT, SIGTERM,
-};
-use symfony_messenger::container::{ContainerInterface, ServiceMap};
-use symfony_messenger::cooldown::{CooldownStatus, CooldownStrategyInterface};
-use symfony_messenger::event::WorkerRunningEvent;
-use symfony_messenger::event_listener::ResetServicesListener;
-use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable, thrown};
-use symfony_messenger::stamp::{BusNameStamp, Stamp};
-use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
-use symfony_messenger::{
-    Envelope, MessageBus, MessageBusInterface, RoutableMessageBus, RoutableMessageBusInterface,
 };
 
 use crate::dummy_receiver::DummyReceiver;
@@ -1227,7 +1229,7 @@ fn testHandleSignalWithoutRunningWorker() {
 /// Consumes one message with a bus that runs `$onMessage`: the exit code
 /// of the command.
 fn run_signaled(
-    on_message: impl Fn(&dyn SignalableCommandInterface, &symfony_messenger::Worker)
+    on_message: impl Fn(&dyn SignalableCommandInterface, &php2rs_rustfony_messenger::Worker)
     + Send
     + Sync
     + 'static,

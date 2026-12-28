@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/workflow Tests/Fixtures/Places.php
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassMetadata};
 
 use super::workflow_files::PLACES;

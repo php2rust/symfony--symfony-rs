@@ -1,9 +1,9 @@
 //! Upstream: symfony/termii-notifier Tests/TermiiOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_termii_notifier::TermiiOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_termii_notifier::TermiiOptions;
 
 #[test]
 fn testTermiiOptions() {

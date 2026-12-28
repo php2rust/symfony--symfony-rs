@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/ArrayDenormalizer.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_property_info::TypeValue;
 use symfony_type_info::{Type, TypeIdentifier};
 

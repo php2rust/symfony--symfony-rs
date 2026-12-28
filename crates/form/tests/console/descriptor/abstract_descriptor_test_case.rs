@@ -14,20 +14,22 @@ use std::any::Any;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::console::descriptor::{
+    Describable, DescribeOptions, DescriptorInterface,
+};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{ChoiceType, FormType};
+use php2rs_rustfony_form::extension::csrf::types::FormTypeCsrfExtension;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use php2rs_rustfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
+use php2rs_rustfony_form::php::{OPTIONS, closure_declaration};
+use php2rs_rustfony_form::resolved_form_type::ResolvedFormType;
+use php2rs_rustfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
 use symfony_console::env::putenv;
 use symfony_console::input::input::Input;
 use symfony_console::output::output::BufferedOutput;
 use symfony_console::style::symfony_style::SymfonyStyle;
-use symfony_form::console::descriptor::{Describable, DescribeOptions, DescriptorInterface};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{ChoiceType, FormType};
-use symfony_form::extension::csrf::types::FormTypeCsrfExtension;
-use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
-use symfony_form::form_type_interface::{FormTypeInterface, FormTypeRef};
-use symfony_form::php::{OPTIONS, closure_declaration};
-use symfony_form::resolved_form_type::ResolvedFormType;
-use symfony_form::resolved_form_type_interface::ResolvedFormTypeRef;
 use symfony_options_resolver::{
     DEFAULT_DEPRECATION_MESSAGE, DefaultValue, NestedClosure, OptionClosure, OptionsResolver,
 };
@@ -44,7 +46,7 @@ const FILE: &str = "Tests/Console/Descriptor/AbstractDescriptorTestCase.php";
 
 /// An options resolver error, as a form error.
 pub fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(php_value::Thrown::new(
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
         error.class().name(),
         error.message().clone(),
         0,
@@ -70,18 +72,20 @@ impl FormTypeInterface for FooType {
                 DefaultValue::lazy_with_previous(|options, _value| {
                     let foo_value = options.offset_get("foo")?;
 
-                    Ok(symfony_form::callable::Callable::new(move |arguments| {
-                        let compound = arguments
-                            .first()
-                            .and_then(symfony_form::form_interface::form_of)
-                            .is_some_and(|form| form.get_config().get_compound());
-                        Ok(if compound {
-                            Value::Array(PhpArray::list([foo_value.clone()]))
-                        } else {
-                            foo_value.clone()
+                    Ok(
+                        php2rs_rustfony_form::callable::Callable::new(move |arguments| {
+                            let compound = arguments
+                                .first()
+                                .and_then(php2rs_rustfony_form::form_interface::form_of)
+                                .is_some_and(|form| form.get_config().get_compound());
+                            Ok(if compound {
+                                Value::Array(PhpArray::list([foo_value.clone()]))
+                            } else {
+                                foo_value.clone()
+                            })
                         })
-                    })
-                    .to_value())
+                        .to_value(),
+                    )
                 })
                 .declared(closure_declaration(
                     self.class(),
@@ -98,7 +102,7 @@ impl FormTypeInterface for FooType {
             resolver.set_normalizer(
                 "foo",
                 OptionClosure::new(|_options, value| {
-                    php_value::ops::to_string(&value)
+                    php2rs_compatibility_tools::value::ops::to_string(&value)
                         .map(Value::String)
                         .map_err(|thrown| {
                             symfony_options_resolver::exception::Error::other(
@@ -503,13 +507,16 @@ fn fixtures_dir() -> Option<PathBuf> {
 
 /// `json_encode(json_decode($json), \JSON_PRETTY_PRINT)`.
 fn normalize_json(json: &str) -> Result<String, Box<dyn std::error::Error>> {
-    let value = php_value::json::decode_object(json.as_bytes(), 512, false)?;
-    Ok(
-        php_value::json::encode(&value, php_value::json::JSON_PRETTY_PRINT, 512)
-            .map_err(|_| "json_encode() failed")?
-            .json
-            .unwrap_or_default(),
+    let value =
+        php2rs_compatibility_tools::value::json::decode_object(json.as_bytes(), 512, false)?;
+    Ok(php2rs_compatibility_tools::value::json::encode(
+        &value,
+        php2rs_compatibility_tools::value::json::JSON_PRETTY_PRINT,
+        512,
     )
+    .map_err(|_| "json_encode() failed")?
+    .json
+    .unwrap_or_default())
 }
 
 /// `assertStringMatchesFormat()`: `%s` is one or more characters other
@@ -528,7 +535,8 @@ pub fn string_matches_format(format: &str, string: &str) -> bool {
                 .take_while(|&n| n == 0 || s[n - 1].is_ascii_whitespace())
                 .any(|n| matches(rest, &s[n..])),
             [b'%', b'e', rest @ ..] => {
-                s.first().is_some_and(|&c| php_value::path::is_separator(c))
+                s.first()
+                    .is_some_and(|&c| php2rs_compatibility_tools::value::path::is_separator(c))
                     && matches(rest, &s[1..])
             }
             [c, rest @ ..] => s.first() == Some(c) && matches(rest, &s[1..]),

@@ -3,20 +3,20 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::Key;
-use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::{WorkerMessageFailedEvent, WorkerMessageRetriedEvent};
-use symfony_messenger::event_listener::SendFailedMessageForRetryListener;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::{WorkerMessageFailedEvent, WorkerMessageRetriedEvent};
+use php2rs_rustfony_messenger::event_listener::SendFailedMessageForRetryListener;
+use php2rs_rustfony_messenger::exception::{
     ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable, thrown,
 };
-use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_messenger::stamp::{
     DelayStamp, RedeliveryStamp, SentForRetryStamp, Stamp, TransportMessageIdStamp,
 };
-use symfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 
 use crate::support::{MockSender, std_class};
 
@@ -427,7 +427,9 @@ struct IdSender {
 impl SenderInterface for IdSender {
     fn send(&self, envelope: Envelope) -> Result<Envelope> {
         self.sends.fetch_add(1, Ordering::SeqCst);
-        Ok(envelope.with_stamp(TransportMessageIdStamp::new(php_value::Value::Int(123))))
+        Ok(envelope.with_stamp(TransportMessageIdStamp::new(
+            php2rs_compatibility_tools::value::Value::Int(123),
+        )))
     }
 
     fn class(&self) -> String {

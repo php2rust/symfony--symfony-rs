@@ -3,15 +3,17 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::event::{MessageEvent, SentMessageEvent};
+use php2rs_rustfony_mailer::transport::TransportInterface;
+use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::smtp::smtp_transport::{
+    assert_response_code, parse_message_id,
+};
+use php2rs_rustfony_mailer::transport::smtp::stream::SocketStream;
 use rstest::rstest;
 use symfony_event_dispatcher::Throwable;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
-use symfony_mailer::SharedMessage;
-use symfony_mailer::event::{MessageEvent, SentMessageEvent};
-use symfony_mailer::transport::TransportInterface;
-use symfony_mailer::transport::smtp::SmtpTransport;
-use symfony_mailer::transport::smtp::smtp_transport::{assert_response_code, parse_message_id};
-use symfony_mailer::transport::smtp::stream::SocketStream;
 use symfony_mime::Email;
 use symfony_mime::part::{Body, DataPart, File, MessagePart, Part, TextPart};
 use symfony_mime::raw_message::RawMessage;

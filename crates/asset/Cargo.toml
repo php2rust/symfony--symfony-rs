@@ -1,10 +1,17 @@
 [package]
-name = "symfony-asset"
-version = "0.1.0"
+name = "php2rs-rustfony-asset"
+# This crate's own version, then the version of symfony/asset it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/asset component"
+description = "Unofficial Rust port of the symfony/asset component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "asset"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -17,19 +24,19 @@ path = "tests/main.rs"
 # UrlPackage::chooseBaseUrl(): crc32() (PLAN.md stack row "Asset").
 crc32fast = "1.5.0"
 # Strings, parse_url(), levenshtein() and the manifest's json_decode().
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # sprintf() for StaticVersionStrategy's format.
 # The bundle.
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-config = { path = "../config" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
 # is_file() and file_get_contents() for the JSON manifest.
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # A remote JSON manifest (JsonManifestVersionStrategy).
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # The exception interfaces a remote manifest's errors implement.
-symfony-http-client-contracts = { path = "../http-client-contracts" }
+symfony-http-client-contracts = { package = "php2rs-rustfony-http-client-contracts", version = "0.1.0", path = "../http-client-contracts" }
 # RequestStackContext.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 
 [features]
 # The bundle (src/bundle) and the constructors of its services.
@@ -37,10 +44,10 @@ dependency-injection = ["dep:symfony-dependency-injection", "symfony-http-client
 
 [dev-dependencies]
 rstest = "0.26.1"
-symfony-asset = { path = ".", features = ["dependency-injection"] }
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-php-value = { workspace = true }
+symfony-asset = { package = "php2rs-rustfony-asset", path = ".", features = ["dependency-injection"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [lints]
 workspace = true

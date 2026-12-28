@@ -6,8 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::json::{self, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{
+    self, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Exception, Result};
 use crate::response::mock_response::MockResponse;
@@ -63,7 +65,7 @@ impl JsonMockResponse {
     /// An `InvalidArgumentException` for a missing file, PHP's
     /// `\InvalidArgumentException` for a file that is not valid JSON.
     pub fn from_file(path: &[u8], info: PhpArray) -> Result<Arc<MockResponse>> {
-        let file = php_value::path::to_path(path);
+        let file = php2rs_compatibility_tools::value::path::to_path(path);
         let contents = file
             .filter(|f| f.is_file())
             .and_then(|f| std::fs::read(f).ok());

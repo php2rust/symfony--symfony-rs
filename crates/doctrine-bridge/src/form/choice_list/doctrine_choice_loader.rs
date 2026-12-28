@@ -17,7 +17,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rust_doctrine_persistence::ObjectManager;
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::ChoiceListRef;
@@ -74,7 +74,7 @@ impl DoctrineChoiceLoader {
             .as_ref()
             .is_some_and(|reader| !reader.is_single_id())
         {
-            return Err(Error::php(php_value::Thrown::new(
+            return Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "InvalidArgumentException",
                 format!(
                     "The \"$idReader\" argument of \"{DOCTRINE_CHOICE_LOADER}::__construct\" must be null when the query cannot be optimized because of composite id fields."

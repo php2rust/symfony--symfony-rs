@@ -2,7 +2,7 @@
 
 Port of [symfony/sendgrid-mailer](https://github.com/symfony/sendgrid-mailer)
 (pin in `parity/packages.tsv`): the Sendgrid transports and webhook of
-`symfony-mailer`.
+`php2rs-rustfony-mailer`.
 
 ```text
 sendgrid+api://KEY@default[?region=eu]

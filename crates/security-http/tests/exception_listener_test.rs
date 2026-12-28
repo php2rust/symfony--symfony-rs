@@ -9,7 +9,16 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php_value::{Handle, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
+use php2rs_rustfony_security_http::attribute::IsGrantedContext;
+use php2rs_rustfony_security_http::authorization::AccessDeniedHandlerInterface;
+use php2rs_rustfony_security_http::entry_point::{
+    AuthenticationEntryPointInterface, ReAuthenticationEntryPointInterface,
+    RedirectAuthenticationEntryPoint,
+};
+use php2rs_rustfony_security_http::firewall::{ExceptionListener, ExceptionListenerOptions};
+use php2rs_rustfony_security_http::http_utils::HttpUtils;
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_event_dispatcher::{
@@ -48,15 +57,6 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::InMemoryUser;
-use symfony_security_http::attribute::IsGrantedContext;
-use symfony_security_http::authorization::AccessDeniedHandlerInterface;
-use symfony_security_http::entry_point::{
-    AuthenticationEntryPointInterface, ReAuthenticationEntryPointInterface,
-    RedirectAuthenticationEntryPoint,
-};
-use symfony_security_http::firewall::{ExceptionListener, ExceptionListenerOptions};
-use symfony_security_http::http_utils::HttpUtils;
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 use crate::common::{RecordingLogger, collect_deprecations, kernel, mock_session};
 
@@ -1094,7 +1094,7 @@ fn composite_attribute(case: &str) -> Value {
         );
     }
 
-    php_value::object::Closure::object(|arguments| {
+    php2rs_compatibility_tools::value::object::Closure::object(|arguments| {
         let context = arguments[0]
             .as_object()
             .and_then(|context| context.downcast_ref::<IsGrantedContext>())

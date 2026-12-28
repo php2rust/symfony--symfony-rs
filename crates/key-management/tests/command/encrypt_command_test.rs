@@ -4,15 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, base64, php_array};
+use php2rs_compatibility_tools::value::{Thrown, base64, php_array};
+use php2rs_rustfony_key_management::command::EncryptCommand;
+use php2rs_rustfony_key_management::exception::{key_not_found, runtime, unsupported_operation};
+use php2rs_rustfony_key_management::key_loader::InMemoryKeyLoader;
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::{
+    Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypter,
+};
 use rstest::rstest;
 use symfony_console::command::command::{Command, FAILURE, INVALID, SUCCESS};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_key_management::command::EncryptCommand;
-use symfony_key_management::exception::{key_not_found, runtime, unsupported_operation};
-use symfony_key_management::key_loader::InMemoryKeyLoader;
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::{Envelope, EnvelopeDecrypterInterface as _, EnvelopeEncrypter};
 
 use super::{Run, run, run_apart, run_with_stream};
 use crate::fixtures::{Client, EncryptOnlyKms, UnreachableKms, locator, open_ssl};
@@ -33,7 +35,7 @@ fn assert_encrypted(run: &Run, kms: Arc<OpenSslKms>, aad: &[u8]) {
     assert_eq!(b"hello", &decrypted.unwrap()[..]);
 }
 
-fn hello() -> php_value::PhpArray {
+fn hello() -> php2rs_compatibility_tools::value::PhpArray {
     php_array!["key-id" => "app", "value" => "hello"]
 }
 

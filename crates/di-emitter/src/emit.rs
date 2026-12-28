@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use proc_macro2::{Ident, Literal, Span, TokenStream};
 use quote::quote;
 
@@ -697,7 +697,7 @@ pub fn emit(graph: &Graph, an: &Analysis) -> Result<String, Error> {
             Arg, Configure, Factory, Instance, Key, PhpString, Service, ServiceCell, ServiceClosure,
             ServiceObject, Value, erase,
         };
-        use php_value::PhpArray;
+        use php2rs_compatibility_tools::value::PhpArray;
 
         /// One placeholder type per PHP class of the container.
         pub mod classes { #classes }

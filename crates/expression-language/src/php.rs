@@ -16,12 +16,12 @@
 
 use std::cmp::Ordering;
 
-use php_value::compare::loose_equals;
-use php_value::numeric::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::numeric::{
     float_to_string, is_numeric, leading_numeric_value, numeric_value, var_export_float,
 };
-use php_value::object::EnumCase;
-use php_value::{Key, Number, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpObject, PhpString, Value};
 
 use crate::syntax_error::{Class, Error};
 
@@ -460,7 +460,7 @@ pub fn to_string(value: &Value) -> Result<PhpString, Error> {
                 Class::Error,
                 format!(
                     "Object of class {} could not be converted to string",
-                    php_value::value::debug_class_name(o.class())
+                    php2rs_compatibility_tools::value::value::debug_class_name(o.class())
                 ),
             )
         }),

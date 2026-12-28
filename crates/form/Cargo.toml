@@ -1,10 +1,17 @@
 [package]
-name = "symfony-form"
-version = "0.1.0"
+name = "php2rs-rustfony-form"
+# This crate's own version, then the version of symfony/form it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/form component"
+description = "Unofficial Rust port of the symfony/form component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "form"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -34,82 +41,74 @@ console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-var
 
 [dependencies]
 # CacheWarmer/TypeInfoFormTypeGuesserCacheWarmer.php.
-symfony-cache = { path = "../cache", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", optional = true }
 # Form data, options and the values data transformers convert.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "intl", "intl-format", "regex", "value"] }
 # The form events: each form's config holds an event dispatcher.
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
 # The deprecated methods and options.
 symfony-deprecation-contracts = { workspace = true }
 # The options of the form types (ResolvedFormType).
-symfony-options-resolver = { path = "../options-resolver" }
-# StringUtil's patterns.
-php-pcre = { workspace = true }
+symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", version = "0.1.0", path = "../options-resolver" }
 # ServerParams reads the request's server parameters, or $_SERVER.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # CachingFactoryDecorator::generateHash() is hash('sha256', ...).
 sha2 = { version = "0.11.2", default-features = false }
 # Property paths in the choice options (PropertyAccessDecorator).
-symfony-property-access = { path = "../property-access" }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access" }
 # The translator of the transformation failure messages.
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # The countries, currencies, languages, locales and time zones of the
 # intl choice types.
-symfony-intl = { path = "../intl" }
-# The `active_at` dates of CurrencyType, the time zones of TimezoneType.
-php-date = { workspace = true }
-# \IntlTimeZone, for TimezoneType's "intltimezone" input.
-php-intl = { workspace = true }
-php-intl-format = { workspace = true }
+symfony-intl = { package = "php2rs-rustfony-intl", version = "0.1.0", path = "../intl" }
 # \Collator with NUMERIC_COLLATION, for ChoiceType's "sort_choices".
 icu_collator = "~2.3"
 icu_locale_core = "~2.3"
 # The validator extension: the Form constraint, its validator and the
 # violations the ViolationMapper maps onto forms.
-symfony-validator = { path = "../validator" }
+symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", path = "../validator" }
 # The validator's class table: the Form class and its interfaces, which
 # the validator reads the Form constraint's metadata for.
-symfony-type-info = { path = "../type-info" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 # The attributes of data classes (AsFormType, FormField) and entry type
 # providers.
-symfony-php-classes = { path = "../php-classes" }
+symfony-php-classes = { package = "php2rs-class-runtime", version = "0.1.0", path = "../php-classes" }
 # The write access of the properties of a data class (EmptyDataGuesser).
-symfony-property-info = { path = "../property-info" }
+symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info" }
 # TranslatableMessage labels in violation messages (ViolationMapper).
-symfony-translation = { path = "../translation" }
+symfony-translation = { package = "php2rs-rustfony-translation", version = "0.1.0", path = "../translation" }
 # The CSRF extension: tokens and the token manager of the
 # `csrf_token_manager` option.
-symfony-security-csrf = { path = "../security-csrf" }
+symfony-security-csrf = { package = "php2rs-rustfony-security-csrf", version = "0.1.0", path = "../security-csrf" }
 # The PasswordHasher extension: the user password hasher.
-symfony-password-hasher = { path = "../password-hasher" }
+symfony-password-hasher = { package = "php2rs-rustfony-password-hasher", version = "0.1.0", path = "../password-hasher" }
 # The Uuid and Ulid objects of UuidType and UlidType.
-symfony-uid = { path = "../uid" }
+symfony-uid = { package = "php2rs-rustfony-uid", version = "0.1.0", path = "../uid" }
 # DatePoint for DateType/DateTimeType/TimeType input "date_point".
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # The container FormPass changes.
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # The data collector extension: DataCollector and the profiler.
-symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 # The data collector extension: cloneVar() and its casters.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 # debug:form: the command, SymfonyStyle and the Dumper.
 symfony-console = { workspace = true, optional = true }
 
 [dev-dependencies]
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["dom", "value", "vectors"] }
 rstest = "0.26.1"
 # ResizeFormListenerTest: a Doctrine ArrayCollection as the form data.
 php2rust-doctrine-collections = { workspace = true }
 # TranslationFilesTest: XliffUtils::validateSchema() over a DOM document.
-php-dom = { workspace = true }
-symfony-translation = { path = "../translation" }
+symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
 # TypeInfoFormTypeGuesserTest: the ArrayAdapter that keeps the guesses.
-symfony-cache = { path = "../cache" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 # TypeInfoFormTypeGuesserCacheWarmerTest's directory.
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # FormPassTest's container.
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-form = { path = ".", features = ["dependency-injection", "data-collector", "console"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
+symfony-form = { package = "php2rs-rustfony-form", path = ".", features = ["dependency-injection", "data-collector", "console"] }
 # DebugCommandTest and the descriptor tests: CommandTester, BufferedOutput.
 symfony-console = { workspace = true, features = ["var-dumper"] }
 

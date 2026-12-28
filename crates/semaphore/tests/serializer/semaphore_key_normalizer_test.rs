@@ -1,10 +1,10 @@
 //! Upstream: symfony/semaphore Tests/Serializer/SemaphoreKeyNormalizerTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_semaphore::key::CLASS;
-use symfony_semaphore::serializer::SemaphoreKeyNormalizer;
-use symfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
-use symfony_semaphore::{Key, php};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_semaphore::key::CLASS;
+use php2rs_rustfony_semaphore::serializer::SemaphoreKeyNormalizer;
+use php2rs_rustfony_semaphore::store::redis_store::CLASS as REDIS_STORE;
+use php2rs_rustfony_semaphore::{Key, php};
 use symfony_serializer::normalizer::{DenormalizerInterface as _, NormalizerInterface as _};
 
 use crate::support::method;

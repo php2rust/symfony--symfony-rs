@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use psr_cache::{CacheItemInterface, Throwable};
 use symfony_cache_contracts::{ItemInterface, METADATA_CTIME, METADATA_EXPIRY};
 use symfony_dependency_injection::ReverseContainer;
@@ -121,7 +121,7 @@ impl std::fmt::Debug for EarlyExpirationHandler {
 }
 
 fn float(value: Option<&Value>) -> f64 {
-    value.map_or(0.0, php_value::ops::to_float)
+    value.map_or(0.0, php2rs_compatibility_tools::value::ops::to_float)
 }
 
 impl EarlyExpirationHandler {
@@ -147,7 +147,7 @@ impl EarlyExpirationHandler {
         let expiry = float(metadata.get(&Key::from(METADATA_EXPIRY)));
         let ctime = metadata
             .get(&Key::from(METADATA_CTIME))
-            .map_or(0, php_value::ops::to_int);
+            .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
         if expiry == 0.0 || ctime == 0 {
             return Ok(None);
         }

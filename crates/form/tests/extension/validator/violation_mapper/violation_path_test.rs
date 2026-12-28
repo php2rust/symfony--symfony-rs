@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/ViolationMapper/ViolationPathTest.php
 
-use symfony_form::exception::Error;
-use symfony_form::extension::validator::violation_mapper::ViolationPath;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::validator::violation_mapper::ViolationPath;
 
 use crate::common::assert_exception;
 

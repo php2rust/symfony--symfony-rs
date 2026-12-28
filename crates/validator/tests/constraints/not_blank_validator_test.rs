@@ -4,10 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions, NotBlankValidator};
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::not_blank::{
+    NotBlank, NotBlankOptions, NotBlankValidator,
+};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::common::{TestResult, empty_array};
 

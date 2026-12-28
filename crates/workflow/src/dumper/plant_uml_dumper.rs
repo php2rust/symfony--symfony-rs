@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
-use php_value::compare::loose_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 
 use crate::definition::Definition;
 use crate::dumper::DumperInterface;

@@ -25,8 +25,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
@@ -502,7 +502,7 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         _kernel: &AppKernel<Self>,
         _name: &str,
         _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         None
     }
 
@@ -735,7 +735,7 @@ impl<K: KernelSubclass> BaseKernelSubclass for Kernel<K> {
         kernel: &AppKernel<K>,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         self.subclass.call_method(kernel, name, arguments)
     }
 
@@ -1405,7 +1405,7 @@ impl<K: KernelSubclass> PreBoot for AppKernel<K> {
                             | Request::HEADER_X_FORWARDED_PORT
                             | Request::HEADER_X_FORWARDED_PROTO
                     }
-                    other => php_value::ops::to_int(other),
+                    other => php2rs_compatibility_tools::value::ops::to_int(other),
                 };
 
                 let mut proxies = match &trusted_proxies {

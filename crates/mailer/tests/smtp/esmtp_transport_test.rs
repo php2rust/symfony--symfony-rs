@@ -3,13 +3,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use symfony_mailer::SharedMessage;
-use symfony_mailer::exception::{Class, Error};
-use symfony_mailer::transport::TransportInterface;
-use symfony_mailer::transport::smtp::auth::{
+use php2rs_rustfony_mailer::SharedMessage;
+use php2rs_rustfony_mailer::exception::{Class, Error};
+use php2rs_rustfony_mailer::transport::TransportInterface;
+use php2rs_rustfony_mailer::transport::smtp::auth::{
     CramMd5Authenticator, LoginAuthenticator, XOAuth2Authenticator,
 };
-use symfony_mailer::transport::smtp::{EsmtpClient, EsmtpTransport};
+use php2rs_rustfony_mailer::transport::smtp::{EsmtpClient, EsmtpTransport};
 use symfony_mime::Email;
 use symfony_mime::part::Body;
 
@@ -60,7 +60,7 @@ fn custom_execute_command(
     client: &mut EsmtpClient<'_>,
     command: &[u8],
     codes: &[i64],
-) -> symfony_mailer::Result<Vec<u8>> {
+) -> php2rs_rustfony_mailer::Result<Vec<u8>> {
     let has_dsn = client
         .get_capabilities()
         .iter()
@@ -90,7 +90,7 @@ fn smtp_utf8_execute_command(
     client: &mut EsmtpClient<'_>,
     command: &[u8],
     codes: &[i64],
-) -> symfony_mailer::Result<Vec<u8>> {
+) -> php2rs_rustfony_mailer::Result<Vec<u8>> {
     let mut response = client.parent_execute_command(command, codes)?;
     if command.starts_with(b"EHLO ") {
         response.extend_from_slice(b"250 SMTPUTF8\r\n");
@@ -147,7 +147,7 @@ fn helo_only_execute_command(
     client: &mut EsmtpClient<'_>,
     command: &[u8],
     codes: &[i64],
-) -> symfony_mailer::Result<Vec<u8>> {
+) -> php2rs_rustfony_mailer::Result<Vec<u8>> {
     if command.starts_with(b"EHLO ") {
         return Err(Error::new(
             Class::UnexpectedResponse,

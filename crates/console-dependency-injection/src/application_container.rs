@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::application::{Application, ApplicationContainer, ContainerParameters};
 use symfony_console::argument_resolver::argument_resolver::ArgumentResolverInterface;
 use symfony_console::command_loader::command_loader_interface::CommandLoaderInterface;

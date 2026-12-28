@@ -8,7 +8,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::service::argument;
 use crate::class_metadata::{ClassRegistry, FunctionMetadata, Implementation};
@@ -87,10 +87,9 @@ fn array_map(arguments: &PhpArray) -> Result<Value> {
             for (key, value) in array.iter() {
                 quoted.insert(
                     key.clone(),
-                    Value::from(PhpString::from(php_pcre::preg_quote(
-                        text(value).as_bytes(),
-                        None,
-                    ))),
+                    Value::from(PhpString::from(
+                        php2rs_compatibility_tools::regex::preg_quote(text(value).as_bytes(), None),
+                    )),
                 );
             }
             Ok(Value::Array(quoted))

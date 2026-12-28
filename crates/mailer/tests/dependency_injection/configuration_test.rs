@@ -8,10 +8,10 @@
 //!
 //! Upstream: symfony/mailer Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_mailer::bundle::MailerBundle;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_bundle};
 use symfony_dependency_injection::bundle_support::{config, tree};
-use symfony_mailer::bundle::MailerBundle;
 
 const OPENSSL_CIPHER_RC2_40: i64 = 0;
 const OPENSSL_CIPHER_AES_256_CBC: i64 = 7;

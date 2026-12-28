@@ -10,7 +10,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 
 use super::token_interface::TokenInterface;
 use crate::exception::Error;
@@ -110,7 +110,7 @@ impl AbstractToken {
                 roles
                     .values()
                     .map(|role| {
-                        php_value::ops::to_string(role)
+                        php2rs_compatibility_tools::value::ops::to_string(role)
                             .map_or_else(|_| String::new(), |r| r.to_string_lossy().into_owned())
                     })
                     .collect(),
@@ -277,10 +277,10 @@ pub fn call_token_method(
     token: &dyn TokenInterface,
     name: &str,
     arguments: &[Value],
-) -> Option<Result<Value, php_value::Thrown>> {
+) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
     let string_argument = |index: usize| {
         arguments.get(index).map_or_else(String::new, |value| {
-            php_value::ops::to_string(value)
+            php2rs_compatibility_tools::value::ops::to_string(value)
                 .map_or_else(|_| String::new(), |v| v.to_string_lossy().into_owned())
         })
     };

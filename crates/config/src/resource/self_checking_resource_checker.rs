@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_value::Value;
-use php_value::serialize::serialize;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::serialize::serialize;
 
 use super::{GlobResource, ResourceInterface, SelfCheckingResourceInterface, time, xxh128};
 use crate::Error;

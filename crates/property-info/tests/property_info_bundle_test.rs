@@ -5,8 +5,16 @@
 use std::path::Path;
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_property_info::bundle::PropertyInfoBundle;
+use php2rs_rustfony_property_info::dependency_injection::extractor_objects::{
+    PROPERTY_INFO_CACHE_EXTRACTOR, PROPERTY_INFO_EXTRACTOR, PropertyInfoExtractorObject,
+    PropertyInfoService,
+};
+use php2rs_rustfony_property_info::dependency_injection::extractor_service::ExtractorService;
+use php2rs_rustfony_property_info::dependency_injection::register_classes;
+use php2rs_rustfony_property_info::{Context, PropertyListExtractor};
 use symfony_bundle_test::{TestKernel, get, load, public_aliases, registry, try_get};
 use symfony_cache::ArrayAdapter;
 use symfony_cache::array_adapter::ArrayAdapterObject;
@@ -14,14 +22,6 @@ use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::bundle_support::service::add_class;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
-use symfony_property_info::bundle::PropertyInfoBundle;
-use symfony_property_info::dependency_injection::extractor_objects::{
-    PROPERTY_INFO_CACHE_EXTRACTOR, PROPERTY_INFO_EXTRACTOR, PropertyInfoExtractorObject,
-    PropertyInfoService,
-};
-use symfony_property_info::dependency_injection::extractor_service::ExtractorService;
-use symfony_property_info::dependency_injection::register_classes;
-use symfony_property_info::{Context, PropertyListExtractor};
 use symfony_type_info::bundle::TypeInfoBundle;
 use symfony_type_info::{Exception, Type, class_table};
 
@@ -83,9 +83,11 @@ fn classes(registry: &mut ClassRegistry) {
     );
     add_class(registry, WARMUP_PROVIDER, &["IteratorAggregate"], |_| {
         // `yield PropertyInfoWarmupSubject::class`
-        Ok(Value::new_object(php_value::object::ArrayObject::new(
-            PhpArray::list([Value::from(WARMUP_SUBJECT)]),
-        )))
+        Ok(Value::new_object(
+            php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::list([
+                Value::from(WARMUP_SUBJECT),
+            ])),
+        ))
     });
 }
 

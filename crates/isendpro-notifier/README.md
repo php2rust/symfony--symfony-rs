@@ -2,7 +2,7 @@
 
 Port of [symfony/isendpro-notifier](https://github.com/symfony/isendpro-notifier)
 (pin in `parity/packages.tsv`): the [iSendPro](https://www.isendpro.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 isendpro://ACCOUNT_KEY_ID@default?from=FROM&no_stop=NO_STOP&sandbox=SANDBOX

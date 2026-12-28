@@ -13,7 +13,12 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::pdo::{Pdo, PdoInterface as _};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::database_table_trait::TableOptions;
+use php2rs_rustfony_lock::store::doctrine_dbal_store::{DbalConnOrUrl, DoctrineDbalStore};
 use php2rust_doctrine_dbal::cache::ArrayResult;
 use php2rust_doctrine_dbal::driver::BoxFuture;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
@@ -23,11 +28,6 @@ use php2rust_doctrine_dbal::{
     ParameterTypes, Result as DbalResult, TransactionIsolationLevel,
 };
 use rstest::rstest;
-use symfony_lock::Key;
-use symfony_lock::pdo::{Pdo, PdoInterface as _};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::database_table_trait::TableOptions;
-use symfony_lock::store::doctrine_dbal_store::{DbalConnOrUrl, DoctrineDbalStore};
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};

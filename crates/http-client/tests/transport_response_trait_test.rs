@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use php_value::PhpArray;
-use symfony_http_client::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_http_client::{
     CurlHttpClient, HttpClientInterface, NativeHttpClient, ResponseInterface,
 };
 use symfony_http_client_contracts::test::{Output, Process, Request, TestHttpServer};
@@ -79,11 +79,17 @@ fn clients() -> [(&'static str, ClientFactory); 2] {
 
 /// The part of `HttpClientInterface` the tests call, object safe.
 trait Client {
-    fn get(&self, url: &str) -> symfony_http_client::Result<symfony_http_client::Response>;
+    fn get(
+        &self,
+        url: &str,
+    ) -> php2rs_rustfony_http_client::Result<php2rs_rustfony_http_client::Response>;
 }
 
 impl<C: HttpClientInterface> Client for C {
-    fn get(&self, url: &str) -> symfony_http_client::Result<symfony_http_client::Response> {
+    fn get(
+        &self,
+        url: &str,
+    ) -> php2rs_rustfony_http_client::Result<php2rs_rustfony_http_client::Response> {
         self.request("GET", url.as_bytes(), PhpArray::new())
     }
 }

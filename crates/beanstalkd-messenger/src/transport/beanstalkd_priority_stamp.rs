@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/beanstalkd-messenger Transport/BeanstalkdPriorityStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::stamp::{STAMP_INTERFACE, StampInterface};
 
 /// The priority a message is put in the tube with; the receiver adds the

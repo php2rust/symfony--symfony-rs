@@ -1,8 +1,8 @@
 //! Upstream: symfony/prelude-notifier Tests/PreludeTransportFactoryTest.php
 
+use php2rs_rustfony_prelude_notifier::PreludeTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_prelude_notifier::PreludeTransportFactory;
 
 #[fixture]
 fn factory() -> PreludeTransportFactory {

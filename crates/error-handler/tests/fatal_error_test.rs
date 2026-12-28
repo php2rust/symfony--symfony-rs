@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_error_handler::engine::{self, E_ALL, E_ERROR, ErrorCallable};
-use symfony_error_handler::error::{self, FATAL_ERROR};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_error_handler::engine::{self, E_ALL, E_ERROR, ErrorCallable};
+use php2rs_rustfony_error_handler::error::{self, FATAL_ERROR};
 
 /// `['type' => E_ERROR, 'message' => 'Whoops!', 'file' => ..., 'line' => 10]`.
 fn error_array() -> PhpArray {

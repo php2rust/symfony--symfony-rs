@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use monolog::handler::HandlerInterface;
 use monolog::{Level, LogRecord};
-use symfony_monolog_bridge::handler::NotifierHandler;
+use php2rs_rustfony_monolog_bridge::handler::NotifierHandler;
 use symfony_notifier::exception::Result;
 use symfony_notifier::notification::{
     IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_URGENT, SharedNotification,

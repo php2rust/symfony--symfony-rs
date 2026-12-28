@@ -8,8 +8,8 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
-use symfony_yaml::{Flags, Parser};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_yaml::{Flags, Parser};
 
 fn reserved_indicator(yaml: &str) -> String {
     format!(

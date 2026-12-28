@@ -21,7 +21,12 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use md5::{Digest as _, Md5};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
+use php2rs_rustfony_framework_bundle::test::{
+    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
+};
 use serde_json::Value as Json;
 use symfony_config::definition::ConfigurationInterface;
 use symfony_config::definition::builder::TreeBuilder;
@@ -40,11 +45,6 @@ use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer, from_
 use symfony_dependency_injection::recorded_classes;
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
-use symfony_framework_bundle::test::{
-    KernelTestCase, KernelTestCaseHooks, TestKernel, WebTestCase,
-};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelMethods as _, KernelSubclass};
 use symfony_security_bundle::SecurityBundle;
 
@@ -709,7 +709,7 @@ fn resettable_service() -> Value {
 fn public_service(arguments: &PhpArray) -> Value {
     let argument = |i: i64| {
         arguments
-            .get(&php_value::Key::Int(i))
+            .get(&php2rs_compatibility_tools::value::Key::Int(i))
             .cloned()
             .unwrap_or_default()
     };
@@ -727,7 +727,7 @@ fn public_service(arguments: &PhpArray) -> Value {
 fn classes(root: &str, data: &Json) -> ClassRegistry {
     let mut registry = recorded_classes::registry(&data["classes"], root);
     install_files(root, data);
-    let run_time_classes = symfony_framework_bundle::run_time_classes();
+    let run_time_classes = php2rs_rustfony_framework_bundle::run_time_classes();
     registry.adopt_implementations(&run_time_classes);
     // Classes of services that PHP had not made when it recorded the
     // declared classes: its autoloader loads them at their first use.
@@ -804,13 +804,15 @@ fn classes(root: &str, data: &Json) -> ClassRegistry {
     registry.add_function(FunctionMetadata {
         name: "current".to_owned(),
         implementation: Some(Implementation::new(|arguments| {
-            Ok(match arguments.get(&php_value::Key::Int(0)) {
-                Some(Value::Array(array)) => array
-                    .iter()
-                    .next()
-                    .map_or(Value::Bool(false), |(_, v)| v.clone()),
-                _ => Value::Null,
-            })
+            Ok(
+                match arguments.get(&php2rs_compatibility_tools::value::Key::Int(0)) {
+                    Some(Value::Array(array)) => array
+                        .iter()
+                        .next()
+                        .map_or(Value::Bool(false), |(_, v)| v.clone()),
+                    _ => Value::Null,
+                },
+            )
         })),
         ..FunctionMetadata::default()
     });
@@ -1174,7 +1176,7 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
             .clone_from(options);
         let option = |name: &str| {
             options
-                .get(&php_value::Key::from(name))
+                .get(&php2rs_compatibility_tools::value::Key::from(name))
                 .filter(|v| !matches!(v, Value::Null))
                 .map(|v| {
                     v.to_php_string()
@@ -1190,7 +1192,7 @@ impl KernelTestCaseHooks for AbstractWebTestCase {
         let environment = option("environment")
             .unwrap_or_else(|| format!("{}{test_case}", self.get_var_dir()).to_lowercase());
         let debug = options
-            .get(&php_value::Key::from("debug"))
+            .get(&php2rs_compatibility_tools::value::Key::from("debug"))
             .is_some_and(Value::is_truthy);
         // The kernel reads the test's `$_ENV`, `$_SERVER` and `getenv()`:
         // PHP's process has one of each.

@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::ty::Identifier;
 use crate::{TypeIdentifier, class_table, php};

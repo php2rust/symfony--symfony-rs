@@ -15,7 +15,6 @@
 use std::sync::{Arc, Mutex};
 
 use common::{rows, set_headers, text};
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::vectors::decode;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
@@ -190,7 +189,7 @@ fn testTableCellWithNumericIntValue() -> R {
 fn testTableCellWithNumericFloatValue() -> R {
     let mut output = output_stream(false);
     // new TableCell(12345.01): the float is coerced to "12345.01"
-    let value = php_value::numeric::float_to_string(12345.01);
+    let value = php2rs_compatibility_tools::value::numeric::float_to_string(12345.01);
     Table::new(&mut output)
         .set_rows(vec![Row::cells([TableCell::new(value)])])
         .render()?;

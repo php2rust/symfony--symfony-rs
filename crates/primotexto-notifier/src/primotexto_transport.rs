@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
@@ -127,8 +127,9 @@ impl PrimotextoTransport {
         if 200 != status_code {
             let error = to_array(&response)?;
             let code = at(&error, "code");
-            let error_code_value = PrimotextoErrorCode::try_from(php_value::ops::to_int(code))
-                .unwrap_or(PrimotextoErrorCode::UnknownError);
+            let error_code_value =
+                PrimotextoErrorCode::try_from(php2rs_compatibility_tools::value::ops::to_int(code))
+                    .unwrap_or(PrimotextoErrorCode::UnknownError);
 
             return Err(Error::http_transport(
                 format!(

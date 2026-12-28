@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/validator Constraints/Collection.php Constraints/CollectionValidator.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::ConstraintRef;
 use crate::constraint::{Constraint, ConstraintBase};
@@ -173,7 +173,7 @@ impl Collection {
         self.base.properties(&mut properties);
         let mut fields = PhpArray::new();
         for (key, constraint) in &self.fields {
-            let object: php_value::Object = constraint.clone();
+            let object: php2rs_compatibility_tools::value::Object = constraint.clone();
             fields.insert(key.clone(), Value::Object(object));
         }
         properties.insert("fields", Value::Array(fields));

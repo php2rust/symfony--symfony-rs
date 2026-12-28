@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path Test/JsonPathContains.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{Constraint, find};
 use crate::json_path::JsonPath;
@@ -37,7 +37,7 @@ impl Constraint for JsonPathContains {
                 if self.strict {
                     value == other
                 } else {
-                    php_value::compare::loose_equals(value, other)
+                    php2rs_compatibility_tools::value::compare::loose_equals(value, other)
                 }
             })
         })

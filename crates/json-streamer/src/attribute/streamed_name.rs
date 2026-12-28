@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Attribute/StreamedName.php
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_php_classes::Attribute;
 
 use crate::{Error, Result};
@@ -36,7 +36,7 @@ impl StreamedName {
             .or_else(|| attribute.arguments.get(&Key::from("name")));
         match argument {
             Some(Value::String(name)) => Ok(Self::new(name.to_string_lossy().into_owned())),
-            Some(other) => Err(Error::php(php_value::Thrown::new(
+            Some(other) => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "TypeError",
                 format!(
                     "{CLASS}::__construct(): Argument #1 ($name) must be of type string, {} given",
@@ -44,7 +44,7 @@ impl StreamedName {
                 ),
                 0,
             ))),
-            None => Err(Error::php(php_value::Thrown::new(
+            None => Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
                 "ArgumentCountError",
                 format!(
                     "Too few arguments to function {CLASS}::__construct(), 0 passed and exactly 1 expected"

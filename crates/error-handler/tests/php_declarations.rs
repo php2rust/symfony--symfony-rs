@@ -18,8 +18,8 @@ use mago_syntax::cst::{
     Identifier, Literal, Method, Modifier, NamespaceBody, Program, Property, PropertyItem,
     Sequence, Statement, UseItems,
 };
-use php_value::{Thrown, Value};
-use symfony_error_handler::engine::{
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_error_handler::engine::{
     self, ClassEntry, ClassKind, ConstantEntry, MethodEntry, Modifiers, PropertyEntry, Visibility,
 };
 
@@ -30,8 +30,8 @@ pub fn install() {
 
 /// `include $file`.
 pub fn include_file(file: &str) -> Result<bool, Thrown> {
-    let Some(source) =
-        php_value::path::to_path(file.as_bytes()).and_then(|p| std::fs::read(p).ok())
+    let Some(source) = php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
+        .and_then(|p| std::fs::read(p).ok())
     else {
         return Ok(false);
     };

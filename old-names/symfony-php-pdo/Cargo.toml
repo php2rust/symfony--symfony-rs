@@ -1,0 +1,13 @@
+[package]
+name = "symfony-php-pdo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-ext-pdo; use that crate instead"
+
+[dependencies]
+php2rs-ext-pdo = { path = "../../crates/php-pdo" }
+
+[lints]
+workspace = true

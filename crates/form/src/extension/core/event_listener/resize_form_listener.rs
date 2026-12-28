@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{
     Callable as DispatcherCallable, EventDispatcherInterface, EventObject, EventSubscriber,
     Subscription, Throwable, UndefinedMethod,

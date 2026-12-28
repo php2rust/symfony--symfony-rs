@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::abstract_renderer_engine::{AbstractRendererEngine, ResourceLoader};
 use symfony_form::exception::Error;
 use symfony_form::extension::core::types::{collection_type, form_type, text_type};

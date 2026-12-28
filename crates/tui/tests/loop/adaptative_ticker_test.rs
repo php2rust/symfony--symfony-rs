@@ -7,8 +7,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::r#loop::{AdaptativeTicker, TickRuntimeInterface};
 use revolt_event_loop::EventLoop;
-use symfony_tui::r#loop::{AdaptativeTicker, TickRuntimeInterface};
 
 /// `TestTickRuntime`.
 struct TestTickRuntime;

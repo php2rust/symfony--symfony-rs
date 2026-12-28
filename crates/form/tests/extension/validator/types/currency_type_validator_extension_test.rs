@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Validator/Type/CurrencyTypeValidatorExtensionTest.php
 
-use symfony_form::extension::core::types::currency_type;
+use php2rs_rustfony_form::extension::core::types::currency_type;
 
 use super::base_validator_extension_test_case::{self as base, Result};
 

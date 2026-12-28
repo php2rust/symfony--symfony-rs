@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/tui Loop/PeriodicStepper.php
 
-use php_value::numeric::float_to_string;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use super::{FixedStepAccumulator, LoopClock};
 use crate::exception::{Exception, Result};

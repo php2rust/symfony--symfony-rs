@@ -7,15 +7,15 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
-use session_handlers::{MockHandler, TestResult};
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     ClearableSessionHandlerInterface, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::streamed_response::Throwable;
+use php2rs_rustfony_http_foundation::streamed_response::Throwable;
+use session_handlers::{MockHandler, TestResult};
 
 use crate::session_handlers;
 

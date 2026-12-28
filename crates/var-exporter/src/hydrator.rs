@@ -8,8 +8,8 @@
 //!
 //! Upstream: symfony/var-exporter Hydrator.php Internal/Hydrator.php
 
-use php_value::value::Object;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::Exception;
 use crate::{deep_clone, internal_classes};

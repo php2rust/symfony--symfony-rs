@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 /// `ObjectParameter::class`.
 pub const CLASS: &str = "Symfony\\Bridge\\Doctrine\\DataCollector\\ObjectParameter";

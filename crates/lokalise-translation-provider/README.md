@@ -3,7 +3,7 @@
 Port of
 [symfony/lokalise-translation-provider](https://github.com/symfony/lokalise-translation-provider)
 (pin in `parity/packages.tsv`): the [Lokalise](https://lokalise.com)
-translation provider of `symfony-translation`.
+translation provider of `php2rs-rustfony-translation`.
 
 ```text
 lokalise://PROJECT_ID:API_KEY@default

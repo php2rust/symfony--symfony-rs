@@ -9,7 +9,7 @@ mod security_route_loader_test;
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::resource::ResourceInterface;
 use symfony_dependency_injection::config::container_parameters_resource::ContainerParametersResource;
 use symfony_routing::exception::Error;

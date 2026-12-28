@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/mailer Transport/Dsn.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
 
@@ -47,7 +47,7 @@ impl Dsn {
     /// The `InvalidArgumentException` for a DSN `parse_url()` refuses, or
     /// without a scheme or a host.
     pub fn from_string(dsn: &str) -> Result<Self> {
-        let Some(params) = php_value::url::parse_url(dsn.as_bytes()) else {
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
             return Err(Error::invalid_argument("The mailer DSN is invalid."));
         };
         let text = |part: &Option<Vec<u8>>| {
@@ -65,14 +65,15 @@ impl Dsn {
             ));
         };
         let decoded = |part: &Option<Vec<u8>>| {
-            part.as_ref()
-                .filter(|b| !b.is_empty())
-                .map(|b| String::from_utf8_lossy(&php_value::url::rawurldecode(b)).into_owned())
+            part.as_ref().filter(|b| !b.is_empty()).map(|b| {
+                String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurldecode(b))
+                    .into_owned()
+            })
         };
         let user = decoded(&params.user);
         let password = decoded(&params.pass);
         let query = params.query.unwrap_or_default();
-        let options = php_value::vars::parse_str(&query);
+        let options = php2rs_compatibility_tools::value::vars::parse_str(&query);
         Ok(Self::new(
             scheme,
             host,
@@ -121,10 +122,10 @@ impl Dsn {
     /// which is deprecated since Symfony 8.2.
     pub fn get_boolean_option(&self, key: &str, default: bool) -> bool {
         let value = self.get_option(key, Value::Bool(default));
-        let boolean = php_value::filter::filter_var(
+        let boolean = php2rs_compatibility_tools::value::filter::filter_var(
             &value,
-            php_value::filter::FILTER_VALIDATE_BOOLEAN,
-            &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
+            php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_BOOLEAN,
+            &Value::Int(php2rs_compatibility_tools::value::filter::FILTER_NULL_ON_FAILURE),
         );
         if let Ok(Value::Bool(boolean)) = boolean {
             return boolean;

@@ -20,9 +20,9 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, LazyLock};
 
-use php_pcre::Pcre;
-use php_value::handle::Handle;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::handle::Handle;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::file_bag;
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request::{ContentValue, Request};

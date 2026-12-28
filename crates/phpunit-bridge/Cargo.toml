@@ -1,10 +1,17 @@
 [package]
-name = "symfony-phpunit-bridge"
-version = "0.1.0"
+name = "php2rs-rustfony-phpunit-bridge"
+# This crate's own version, then the version of symfony/phpunit-bridge it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/phpunit-bridge component: ClockMock, DnsMock, ClassExistsMock and the deprecation handler's configuration"
+description = "Unofficial Rust port of the symfony/phpunit-bridge component: ClockMock, DnsMock, ClassExistsMock and the deprecation handler's configuration. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "phpunit-bridge"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -28,16 +35,12 @@ error-handler = ["dep:symfony-error-handler"]
 [dependencies]
 # The mocked clock that the workspace's time-sensitive tests share
 # (php_value::clock), PHP values for the deprecation handler.
-php-value = { workspace = true }
-# date(), gmdate() and strtotime() on the mocked clock.
-php-date = { workspace = true }
-# preg_match() for the deprecation handler's ignore patterns.
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # class_exists(), interface_exists(), trait_exists() and enum_exists().
-symfony-php-classes = { path = "../php-classes" }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
-symfony-http-client = { path = "../http-client", optional = true }
-symfony-error-handler = { path = "../error-handler", optional = true }
+symfony-php-classes = { package = "php2rs-class-runtime", version = "0.1.0", path = "../php-classes" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler", optional = true }
 
 [dev-dependencies]
 rstest = "0.26.1"

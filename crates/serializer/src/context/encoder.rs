@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/serializer Context/Encoder/CsvEncoderContextBuilder.php Context/Encoder/JsonEncoderContextBuilder.php Context/Encoder/XmlEncoderContextBuilder.php Context/Encoder/YamlEncoderContextBuilder.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{ContextBuilderTrait, context_builder, nullable};
 use crate::encoder::csv_encoder::{

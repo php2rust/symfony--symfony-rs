@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/PercentToLocalizedStringTransformer.php
 
-use php_intl_format::{Number as IntlNumber, NumberFormatter};
-use php_value::Value;
-use php_value::numeric::Number;
+use php2rs_compatibility_tools::intl_format::{Number as IntlNumber, NumberFormatter};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::numeric::Number;
 
 use super::number_to_localized_string_transformer::{
     at_least_int_max, check_nan, divide, infinity, intl_number, multiply, number_value, numeric,
@@ -26,7 +26,8 @@ pub struct PercentToLocalizedStringTransformer {
     rounding_mode: i32,
     html5_format: bool,
     /// A subclass's `getNumberFormatter()`.
-    number_formatter: Option<fn() -> Result<NumberFormatter, php_intl_format::Error>>,
+    number_formatter:
+        Option<fn() -> Result<NumberFormatter, php2rs_compatibility_tools::intl_format::Error>>,
 }
 
 impl PercentToLocalizedStringTransformer {
@@ -70,7 +71,10 @@ impl PercentToLocalizedStringTransformer {
     #[must_use]
     pub fn with_number_formatter(
         mut self,
-        number_formatter: fn() -> Result<NumberFormatter, php_intl_format::Error>,
+        number_formatter: fn() -> Result<
+            NumberFormatter,
+            php2rs_compatibility_tools::intl_format::Error,
+        >,
     ) -> Self {
         self.number_formatter = Some(number_formatter);
         self
@@ -84,7 +88,7 @@ impl PercentToLocalizedStringTransformer {
         let locale = if self.html5_format {
             "en".to_owned()
         } else {
-            php_intl::Locale::get_default()
+            php2rs_compatibility_tools::intl::Locale::get_default()
         };
         let mut formatter = NumberFormatter::new(Some(&locale), NumberFormatter::DECIMAL)
             .map_err(php::intl_error)?;
@@ -179,7 +183,7 @@ impl DataTransformerInterface for PercentToLocalizedStringTransformer {
         let result = formatter
             .parse(&parsed_value, ty, Some(&mut position))
             .map_err(|error| match error {
-                php_intl_format::Error::IntlException(message) => {
+                php2rs_compatibility_tools::intl_format::Error::IntlException(message) => {
                     Error::transformation_failed(message)
                 }
                 error => php::intl_error(error),

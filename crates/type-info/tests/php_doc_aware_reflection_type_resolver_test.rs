@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::Key;
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
-use rstest::rstest;
-use symfony_type_info::class_table::{ClassKind, ClassSource};
-use symfony_type_info::reflection::{Function, Subject};
-use symfony_type_info::type_context_factory::TypeContextFactory;
-use symfony_type_info::type_resolver::{
+use php2rs_compatibility_tools::value::Key;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, ParameterInfo};
+use php2rs_rustfony_type_info::class_table::{ClassKind, ClassSource};
+use php2rs_rustfony_type_info::reflection::{Function, Subject};
+use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_resolver::{
     PhpDocAwareReflectionTypeResolver, StringTypeResolver, TypeResolver, TypeResolverInterface,
 };
-use symfony_type_info::{Exception, IsList, Type, class_table};
+use php2rs_rustfony_type_info::{Exception, IsList, Type, class_table};
+use rstest::rstest;
 
 use crate::common::{ABSTRACT_DUMMY, DUMMY, DUMMY_IN_DIFFERENT_NS, NAMESPACE, TestResult, class};
 

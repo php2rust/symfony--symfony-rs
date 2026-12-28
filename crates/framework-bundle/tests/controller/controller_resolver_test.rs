@@ -9,11 +9,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::constants::Registry;
-use php_value::value::Thrown;
-use php_value::{Handle, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_framework_bundle::controller::controller_resolver;
 use symfony_dependency_injection::container::Container;
-use symfony_framework_bundle::controller::controller_resolver;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::controller::{Controller, ControllerResolverInterface, ControllerResult};
@@ -117,7 +117,7 @@ fn declare_program() {
 /// `new Container()` as a value, and the container.
 fn new_container() -> (Arc<Container>, Value) {
     let container = Container::new(None);
-    let value = Value::Object(Arc::clone(&container) as php_value::Object);
+    let value = Value::Object(Arc::clone(&container) as php2rs_compatibility_tools::value::Object);
     (container, value)
 }
 

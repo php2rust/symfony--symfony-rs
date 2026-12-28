@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/DataTransformer/CollectionToArrayTransformer.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rust_doctrine_orm::collection_object::{
     self as collection, ArrayCollectionObject, CollectionRef,
 };

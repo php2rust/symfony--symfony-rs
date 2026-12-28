@@ -16,12 +16,12 @@
 )]
 
 use files::{Scratch, TestResult, exists, fixture, fixtures, realpath, skipped_without_guesser};
-use php_value::{Number, PhpString};
-use symfony_http_foundation::php::{
+use php2rs_compatibility_tools::value::{Number, PhpString};
+use php2rs_rustfony_http_foundation::php::{
     UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_INI_SIZE,
     UPLOAD_ERR_NO_FILE, UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL,
 };
-use symfony_http_foundation::uploaded_file::UploadedFile;
+use php2rs_rustfony_http_foundation::uploaded_file::UploadedFile;
 
 use crate::files;
 

@@ -8,7 +8,35 @@ mod parallel;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, Object, PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, clock};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
+    WorkerRateLimitedEvent, WorkerRunningEvent, WorkerStartedEvent, WorkerStoppedEvent,
+};
+use php2rs_rustfony_messenger::event_listener::{
+    ResetServicesListener, SendFailedMessageForRetryListener, StopWorkerOnMessageLimitListener,
+};
+use php2rs_rustfony_messenger::exception::{
+    ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable,
+    WrappedExceptions, downcast, thrown, wrapped_exceptions,
+};
+use php2rs_rustfony_messenger::handler::{
+    Acknowledger, BatchHandler, BatchHandlerInterface, BatchProcess, HandlerDescriptor,
+    HandlersLocator, Job, acknowledger_of,
+};
+use php2rs_rustfony_messenger::middleware::{
+    HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface,
+};
+use php2rs_rustfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
+use php2rs_rustfony_messenger::stamp::{
+    AckStamp, ConsumedByWorkerStamp, FlushBatchHandlersStamp, HandledStamp, NoAutoAckStamp,
+    ReceivedStamp, SentStamp, Stamp, stamp_as,
+};
+use php2rs_rustfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::worker::{RunOptions, WorkerOptions};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 use psr_log::{LogLevel, LoggerInterface, context};
 use rstest::rstest;
 use symfony_clock::{ClockInterface, MockClock, PsrClockInterface};
@@ -18,34 +46,6 @@ use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventObject, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::event::{
-    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
-    WorkerRateLimitedEvent, WorkerRunningEvent, WorkerStartedEvent, WorkerStoppedEvent,
-};
-use symfony_messenger::event_listener::{
-    ResetServicesListener, SendFailedMessageForRetryListener, StopWorkerOnMessageLimitListener,
-};
-use symfony_messenger::exception::{
-    ExceptionClass, HandlerFailedException, MessengerException, Result, Throwable,
-    WrappedExceptions, downcast, thrown, wrapped_exceptions,
-};
-use symfony_messenger::handler::{
-    Acknowledger, BatchHandler, BatchHandlerInterface, BatchProcess, HandlerDescriptor,
-    HandlersLocator, Job, acknowledger_of,
-};
-use symfony_messenger::middleware::{
-    HandleMessageMiddleware, Middleware, MiddlewareInterface, StackInterface,
-};
-use symfony_messenger::retry::{MultiplierRetryStrategy, RetryStrategyInterface};
-use symfony_messenger::stamp::{
-    AckStamp, ConsumedByWorkerStamp, FlushBatchHandlersStamp, HandledStamp, NoAutoAckStamp,
-    ReceivedStamp, SentStamp, Stamp, stamp_as,
-};
-use symfony_messenger::transport::receiver::{Receiver, ReceiverInterface};
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::worker::{RunOptions, WorkerOptions};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{RateLimiterFactory, RateLimiterFactoryInterface};
 
@@ -1025,7 +1025,7 @@ fn testWorkerRateLimitMessages() {
         },
     );
 
-    let mut config = php_value::PhpArray::new();
+    let mut config = php2rs_compatibility_tools::value::PhpArray::new();
     config.insert("id", Value::from("bus"));
     config.insert("policy", Value::from("fixed_window"));
     config.insert("limit", Value::Int(1));

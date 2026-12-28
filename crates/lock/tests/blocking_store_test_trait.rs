@@ -11,8 +11,8 @@
 use std::sync::mpsc;
 use std::thread;
 
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::BlockingStoreInterface;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::BlockingStoreInterface;
 
 const METHOD: &str =
     "Symfony\\Component\\Lock\\Tests\\Store\\BlockingStoreTestTrait::testBlockingLocks";
@@ -32,7 +32,7 @@ where
     let get_store = &get_store;
     thread::scope(|scope| {
         let child = scope.spawn(move || {
-            let run = || -> symfony_lock::exception::Result<()> {
+            let run = || -> php2rs_rustfony_lock::exception::Result<()> {
                 let store = get_store();
                 // The child's own key on the resource (the child process
                 // has its own copy of the key).
@@ -43,7 +43,7 @@ where
                 // Wait for the parent to be ready.
                 let _ = from_parent.recv();
                 // Wait ClockDelay to let parent assert to finish.
-                symfony_lock::php::usleep(clock_delay);
+                php2rs_rustfony_lock::php::usleep(clock_delay);
                 store.delete(&key)?;
                 Ok(())
             };

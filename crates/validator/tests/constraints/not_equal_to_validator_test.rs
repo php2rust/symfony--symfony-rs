@@ -3,9 +3,9 @@
 //! Upstream: symfony/validator Tests/Constraints/NotEqualToValidatorTest.php
 use std::sync::Arc;
 
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::comparisons::{NotEqualTo, NotEqualToValidator};
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::comparisons::{NotEqualTo, NotEqualToValidator};
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case::{
     self as case, Arg, InvalidRow, NULL, Spec,

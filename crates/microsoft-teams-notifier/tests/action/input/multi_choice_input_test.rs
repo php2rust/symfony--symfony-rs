@@ -1,11 +1,11 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/Input/MultiChoiceInputTest.php
 
-use php_value::Value;
-use rstest::rstest;
-use symfony_microsoft_teams_notifier::action::input::{InputInterface, MultiChoiceInput};
-use symfony_microsoft_teams_notifier::test::action::input::abstract_input_test_case::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::input::{InputInterface, MultiChoiceInput};
+use php2rs_rustfony_microsoft_teams_notifier::test::action::input::abstract_input_test_case::{
     self as test_case, AbstractInputTestCase,
 };
+use rstest::rstest;
 
 use crate::{assert_same, entry, json};
 

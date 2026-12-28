@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_notifier::message::{MessageInterface, NullMessage, SharedMessage};
 use rstest::rstest;
-use symfony_notifier::message::{MessageInterface, NullMessage, SharedMessage};
 
 use crate::support::DummyMessage;
 

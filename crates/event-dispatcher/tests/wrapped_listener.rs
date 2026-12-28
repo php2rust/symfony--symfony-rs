@@ -17,8 +17,8 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::debug::WrappedListener;
-use symfony_event_dispatcher::{
+use php2rs_rustfony_event_dispatcher::debug::WrappedListener;
+use php2rs_rustfony_event_dispatcher::{
     Callable, Closure, Event, EventDispatcher, EventDispatcherInterface, EventObject, Factory,
     Listener, Object, Throwable, UndefinedMethod,
 };

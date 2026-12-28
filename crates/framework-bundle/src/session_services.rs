@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value, ops};
 use symfony_cache::dependency_injection::redis_services::RedisConnectionObject;
 use symfony_cache::marshaller::MarshallerObject;
 use symfony_cache::session::session_handler_factory::Connection;
@@ -401,9 +401,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             || "_sf2_meta".to_owned(),
             |s| s.to_string_lossy().into_owned(),
         );
-        let threshold = php_value::ops::to_int(&argument(arguments, 1, "updateThreshold"));
+        let threshold = ops::to_int(&argument(arguments, 1, "updateThreshold"));
         let lifetime = argument(arguments, 2, "cookieLifetime");
-        let lifetime = (!lifetime.is_null()).then(|| php_value::ops::to_int(&lifetime));
+        let lifetime = (!lifetime.is_null()).then(|| ops::to_int(&lifetime));
         let clock = ValueClock::of(&argument(arguments, 3, "clock"))
             .map(|clock| Arc::new(clock) as Arc<dyn PsrClockInterface>);
         Ok(Wrapped::value(

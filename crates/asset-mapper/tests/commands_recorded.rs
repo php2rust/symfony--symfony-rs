@@ -7,17 +7,17 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
-use serde_json::Value as Json;
-use symfony_asset_mapper::command::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::command::{
     CompressAssetsCommand, ImportMapAuditCommand, ImportMapOutdatedCommand, ImportMapRemoveCommand,
 };
-use symfony_asset_mapper::compressor::CompressorInterface;
-use symfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::compressor::CompressorInterface;
+use php2rs_rustfony_asset_mapper::import_map::resolver::JsDelivrEsmResolver;
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapAuditor, ImportMapConfigReader, ImportMapManager, ImportMapUpdateChecker,
     RemotePackageDownloader, RemotePackageStorage,
 };
+use serde_json::Value as Json;
 use symfony_console::command::command::Command;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_http_client::{
@@ -170,8 +170,11 @@ fn advisory(severity: &str, name: &str, patched: Option<&str>, cve: Option<&str>
 }
 
 fn audit(dir: &ScratchDir, advisories: &[Json]) -> BoxResult<Command> {
-    let body =
-        php_value::json::decode_assoc(serde_json::to_string(advisories)?.as_bytes(), 512, false)?;
+    let body = php2rs_compatibility_tools::value::json::decode_assoc(
+        serde_json::to_string(advisories)?.as_bytes(),
+        512,
+        false,
+    )?;
     let response = JsonMockResponse::new(&body, PhpArray::new())?;
     let client = MockHttpClient::new(ResponseFactory::response(response), None);
     let auditor = ImportMapAuditor::new(config_reader(dir), Some(Arc::new(client)))?;
@@ -263,7 +266,7 @@ fn remove_command() -> TestResult {
 struct RecordingCompressor(Mutex<Vec<String>>);
 
 impl CompressorInterface for RecordingCompressor {
-    fn compress(&self, path: &[u8]) -> symfony_asset_mapper::Result<()> {
+    fn compress(&self, path: &[u8]) -> php2rs_rustfony_asset_mapper::Result<()> {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

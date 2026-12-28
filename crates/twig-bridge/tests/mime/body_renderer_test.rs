@@ -16,8 +16,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_mime::html_to_text_converter::DefaultHtmlToTextConverter;
 use symfony_mime::part::{Body, DataPart, Part};
 use symfony_mime::{AnyMessage, BodyRendererInterface, Class, Email};

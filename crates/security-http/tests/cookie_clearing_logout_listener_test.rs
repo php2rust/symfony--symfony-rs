@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/security-http Tests/EventListener/CookieClearingLogoutListenerTest.php
 
-use php_value::{Handle, Key};
+use php2rs_compatibility_tools::value::{Handle, Key};
+use php2rs_rustfony_security_http::event::LogoutEvent;
+use php2rs_rustfony_security_http::event_listener::{CookieClearingLogoutListener, CookieData};
 use symfony_http_foundation::cookie::SameSite;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_security_http::event::LogoutEvent;
-use symfony_security_http::event_listener::{CookieClearingLogoutListener, CookieData};
 
 use crate::common::{request, response_event};
 

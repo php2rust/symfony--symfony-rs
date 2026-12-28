@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/notifier Transport/Dsn.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::{Error, Result};
 
@@ -34,7 +34,7 @@ impl Dsn {
     /// `InvalidArgumentException` for a DSN `parse_url()` refuses, or one
     /// without a scheme or a host.
     pub fn new(dsn: &str) -> Result<Self> {
-        let Some(params) = php_value::url::parse_url(dsn.as_bytes()) else {
+        let Some(params) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
             return Err(Error::invalid_argument("The notifier DSN is invalid."));
         };
         let Some(scheme) = params.scheme.as_deref().map(text) else {
@@ -48,8 +48,10 @@ impl Dsn {
             ));
         };
         let decoded = |part: Option<&Vec<u8>>| {
-            part.filter(|b| !b.is_empty())
-                .map(|b| String::from_utf8_lossy(&php_value::url::rawurldecode(b)).into_owned())
+            part.filter(|b| !b.is_empty()).map(|b| {
+                String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurldecode(b))
+                    .into_owned()
+            })
         };
         Ok(Self {
             scheme,
@@ -58,7 +60,9 @@ impl Dsn {
             password: decoded(params.pass.as_ref()),
             port: params.port,
             path: params.path.as_deref().map(text),
-            options: php_value::vars::parse_str(&params.query.unwrap_or_default()),
+            options: php2rs_compatibility_tools::value::vars::parse_str(
+                &params.query.unwrap_or_default(),
+            ),
             original_dsn: dsn.to_owned(),
         })
     }
@@ -132,10 +136,10 @@ impl Dsn {
     /// which is deprecated since Symfony 8.2.
     pub fn get_boolean_option(&self, key: &str, default: bool) -> bool {
         let value = self.get_option(key, Value::Bool(default));
-        let boolean = php_value::filter::filter_var(
+        let boolean = php2rs_compatibility_tools::value::filter::filter_var(
             &value,
-            php_value::filter::FILTER_VALIDATE_BOOLEAN,
-            &Value::Int(php_value::filter::FILTER_NULL_ON_FAILURE),
+            php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_BOOLEAN,
+            &Value::Int(php2rs_compatibility_tools::value::filter::FILTER_NULL_ON_FAILURE),
         );
         if let Ok(Value::Bool(boolean)) = boolean {
             return boolean;

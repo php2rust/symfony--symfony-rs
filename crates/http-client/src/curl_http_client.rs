@@ -24,7 +24,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use curl::easy::{Auth, Easy2, HttpVersion, IpResolve, List, SslVersion};
-use php_value::{Key, PhpArray, Value, stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, stream};
 use psr_log::LoggerInterface;
 
 use crate::callback::Callback;
@@ -359,7 +359,7 @@ impl CurlHttpClient {
         let url = url.unwrap_or_default();
         let scheme = url.scheme.clone().unwrap_or_default();
         let authority = url.authority.clone().unwrap_or_default();
-        let parsed = php_value::url::parse_url(&authority);
+        let parsed = php2rs_compatibility_tools::value::url::parse_url(&authority);
         let host = parsed
             .as_ref()
             .and_then(|p| p.host.clone())
@@ -586,7 +586,9 @@ impl CurlHttpClient {
 
             if let Some(length) = first_header(&normalized, "content-length") {
                 let size = length.get("Content-Length: ".len()..).unwrap_or_default();
-                in_file_size = Some(php_value::numeric::int_cast(&Value::String(size.into())));
+                in_file_size = Some(php2rs_compatibility_tools::value::numeric::int_cast(
+                    &Value::String(size.into()),
+                ));
             }
             if !normalized.contains_key(&Key::from("transfer-encoding")) {
                 http_header.push(if in_file_size.is_some() {
@@ -941,7 +943,7 @@ fn bind_host_port(bindto: &str) -> Option<(&str, &str)> {
 /// "Curl option ... is not supported." for the others.
 fn apply_extra_option(easy: &mut Easy2<CurlHandler>, opt: i64, value: &Value) -> Result<()> {
     let name = find_constant_name(opt).map_or_else(|| opt.to_string(), str::to_owned);
-    let int = php_value::numeric::int_cast(value);
+    let int = php2rs_compatibility_tools::value::numeric::int_cast(value);
     let uint = u64::try_from(int).unwrap_or(0);
     let flag = value.is_truthy();
     let text = String::from_utf8_lossy(&bytes(value)).into_owned();
@@ -1079,9 +1081,11 @@ fn check_https_proxy_support(proxy: Option<&[u8]>, url: &UrlParts, no_proxy: &st
         return Ok(());
     }
 
-    let host = php_value::url::parse_url(url.authority.as_deref().unwrap_or_default())
-        .and_then(|p| p.host)
-        .map_or_else(String::new, |h| String::from_utf8_lossy(&h).into_owned());
+    let host = php2rs_compatibility_tools::value::url::parse_url(
+        url.authority.as_deref().unwrap_or_default(),
+    )
+    .and_then(|p| p.host)
+    .map_or_else(String::new, |h| String::from_utf8_lossy(&h).into_owned());
 
     // Matching "no_proxy" should follow the behavior of curl
     for rule in split_no_proxy(no_proxy, true) {
@@ -1313,13 +1317,13 @@ fn array_option(options: &PhpArray, name: &str) -> PhpArray {
 fn float_option(options: &PhpArray, name: &str) -> f64 {
     options
         .get(&Key::from(name))
-        .map_or(0.0, php_value::numeric::float_cast)
+        .map_or(0.0, php2rs_compatibility_tools::value::numeric::float_cast)
 }
 
 fn int_option(options: &PhpArray, name: &str) -> i64 {
     options
         .get(&Key::from(name))
-        .map_or(0, php_value::numeric::int_cast)
+        .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast)
 }
 
 fn bool_option(options: &PhpArray, name: &str) -> bool {

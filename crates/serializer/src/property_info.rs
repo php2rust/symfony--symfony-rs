@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_property_info::{Context, PropertyListExtractor};
 use symfony_type_info::Exception;
 

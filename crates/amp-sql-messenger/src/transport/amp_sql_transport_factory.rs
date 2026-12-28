@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::url::{Url, parse_url, rawurldecode};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, vars};
+use php2rs_compatibility_tools::value::url::{Url, parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, vars};
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::transport::serialization::SerializerInterface;
 use symfony_messenger::transport::{Transport, TransportFactoryInterface};

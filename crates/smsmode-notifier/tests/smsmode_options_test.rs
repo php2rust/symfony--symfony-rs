@@ -1,9 +1,9 @@
 //! Upstream: symfony/smsmode-notifier Tests/SmsmodeOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_smsmode_notifier::SmsmodeOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
-use symfony_smsmode_notifier::SmsmodeOptions;
 
 #[test]
 fn testSmsmodeOptions() {

@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_cache_contracts::RESERVED_CHARACTERS;
 
 use crate::callback::{self, Callback};
@@ -222,7 +222,8 @@ impl PhpObject for CachePolicy {
         let result = match name.to_ascii_lowercase().as_str() {
             "tag" => self.tag(argument).map(|_| ()),
             "expiresafter" => {
-                let ttl = (!argument.is_null()).then(|| php_value::numeric::int_cast(&argument));
+                let ttl = (!argument.is_null())
+                    .then(|| php2rs_compatibility_tools::value::numeric::int_cast(&argument));
                 self.expires_after(ttl).map(|_| ())
             }
             "tagfrombody" => {

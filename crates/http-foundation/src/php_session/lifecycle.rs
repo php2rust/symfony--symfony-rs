@@ -27,7 +27,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use super::{
     SessionVar, Status, files, ini_bool, ini_get, ini_int, random_below, random_id,

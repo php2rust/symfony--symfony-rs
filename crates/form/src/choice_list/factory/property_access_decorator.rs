@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_property_access::property_path_builder::PathArg;
 use symfony_property_access::{PropertyAccess, PropertyAccessorInterface, PropertyPath};

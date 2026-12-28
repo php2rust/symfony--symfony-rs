@@ -19,12 +19,12 @@ use std::sync::{Arc, Barrier, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use php_value::object::Closure;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_cache::lock_registry::{LockRegistry, TimeLimit};
+use php2rs_rustfony_cache::{ArrayAdapter, CacheItem, CallbackWrapper, FilesystemAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_cache::lock_registry::{LockRegistry, TimeLimit};
-use symfony_cache::{ArrayAdapter, CacheItem, CallbackWrapper, FilesystemAdapter};
 use symfony_cache_contracts::{CacheInterface, Callback, METADATA_SAVE_FAILED};
 
 /// The tests share the registry.

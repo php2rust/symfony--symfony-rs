@@ -13,7 +13,9 @@
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_validator::dependency_injection::AttributeMetadataPass;
+use php2rs_rustfony_validator::validator::ValidatorInterface as _;
 use serde_json::Value as Json;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{
@@ -24,8 +26,6 @@ use symfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface, ResolveInstanceofConditionalsPass,
 };
 use symfony_dependency_injection::container_builder::AttributeConfiguratorReflector;
-use symfony_validator::dependency_injection::AttributeMetadataPass;
-use symfony_validator::validator::ValidatorInterface as _;
 
 use crate::class_def::{ClassDef, first};
 
@@ -64,8 +64,11 @@ fn file_of(recorded: &str) -> String {
     } else {
         tests_dir().join(recorded)
     };
-    let path = php_value::path::from_path(&path);
-    String::from_utf8_lossy(&php_value::path::realpath(&path).unwrap_or(path)).into_owned()
+    let path = php2rs_compatibility_tools::value::path::from_path(&path);
+    String::from_utf8_lossy(
+        &php2rs_compatibility_tools::value::path::realpath(&path).unwrap_or(path),
+    )
+    .into_owned()
 }
 
 fn text(json: &Json, key: &str) -> String {
@@ -399,7 +402,7 @@ fn testNonPublicMembersAreValidatedWhenConstraintsAreDiscoveredAtCompileTimeOnly
 
     process_passes(&mut container);
 
-    let mut builder = symfony_validator::validation::create_validator_builder();
+    let mut builder = php2rs_rustfony_validator::validation::create_validator_builder();
     for (method, arguments) in method_calls(&container) {
         assert_eq!("addAttributeMappings", method);
         builder

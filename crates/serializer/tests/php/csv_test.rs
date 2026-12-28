@@ -3,9 +3,9 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_serializer::php::csv::{CsvReader, fputcsv};
 use serde_json::Value as Json;
-use symfony_serializer::php::csv::{CsvReader, fputcsv};
 
 fn data() -> Json {
     serde_json::from_str(include_str!("../data/csv.json")).unwrap()
@@ -66,7 +66,7 @@ fn fputcsv_writes_records_as_php_does() {
             .unwrap()
             .iter()
             .map(|field| {
-                php_value::ops::to_string(&value(field))
+                php2rs_compatibility_tools::value::ops::to_string(&value(field))
                     .unwrap()
                     .as_bytes()
                     .to_vec()

@@ -2,15 +2,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_date::DateTimeImmutable;
-use php_value::serialize::serialize;
-use php_value::{PhpObject, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpObject, Value};
+use php2rs_rustfony_rate_limiter::policy::window::Window;
+use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
+use php2rs_rustfony_rate_limiter::storage::cache_storage::CacheStorage;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{State, php};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
-use symfony_rate_limiter::policy::window::Window;
-use symfony_rate_limiter::state_classes::StateClasses;
-use symfony_rate_limiter::storage::cache_storage::CacheStorage;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{State, php};
 
 use crate::support::time_sensitive;
 

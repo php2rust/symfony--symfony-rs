@@ -7,7 +7,7 @@
 //! Upstream: symfony/framework-bundle Tests/Functional/RateLimiterTest.php
 #![allow(non_snake_case)]
 
-use symfony_framework_bundle::test::web_test_case::SharedClient;
+use php2rs_rustfony_framework_bundle::test::web_test_case::SharedClient;
 
 use super::functional_app::{Case, with_test_case};
 use super::functional_client::{client_of, request};

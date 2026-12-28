@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/uid Tests/UlidTest.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::ulid::{self, Static};
+use php2rs_rustfony_uid::{AbstractUid, Error, Ulid, UlidClass, Uuid};
 use rstest::rstest;
-use symfony_uid::ulid::{self, Static};
-use symfony_uid::{AbstractUid, Error, Ulid, UlidClass, Uuid};
 
 /// Tests\Fixtures\CustomUlid.
 const CUSTOM_ULID: &str = "Symfony\\Component\\Uid\\Tests\\Fixtures\\CustomUlid";
@@ -59,10 +59,12 @@ fn tail(ulid: &Ulid) -> i64 {
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testGenerate() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     let a = new();
     let b = new();
-    php_value::clock::usleep(-10000);
+    php2rs_compatibility_tools::value::clock::usleep(-10000);
     let c = new();
 
     assert_eq!(a.uid()[..20], b.uid()[..20]);
@@ -151,9 +153,11 @@ fn testBase58() {
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testGetDateTime() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     // microtime(false): substr($time, 11).substr($time, 1, 4)
-    let now = php_value::clock::microtime();
+    let now = php2rs_compatibility_tools::value::clock::microtime();
     let ulid = new();
     let seconds = now.floor();
     let micros = format!("{:.8}", now - seconds);
@@ -272,7 +276,9 @@ fn testEquals() {
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testCompare() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     let a = new();
     let b = new();
 
@@ -280,7 +286,7 @@ fn testCompare() {
     assert!(a.compare(&b) < 0);
     assert!(b.compare(&a) > 0);
 
-    php_value::clock::usleep(1001);
+    php2rs_compatibility_tools::value::clock::usleep(1001);
     let c = new();
 
     assert!(b.compare(&c) < 0);
@@ -445,7 +451,7 @@ fn testCreateBoundariesWithoutTime() {
 
     assert_eq!(min.uid()[..10], max.uid()[..10]);
     let time: i64 = date_time(&min).format("U").parse().unwrap_or(0);
-    assert!((php_value::clock::time() - time).abs() <= 1);
+    assert!((php2rs_compatibility_tools::value::clock::time() - time).abs() <= 1);
 }
 
 #[test]
@@ -462,7 +468,7 @@ fn testCreateBoundariesLeavesTheGeneratorClockAlone() {
     boundaries(Some(&date("4102444800.0")));
 
     let time: i64 = date_time(&new()).format("U").parse().unwrap_or(i64::MAX);
-    assert!(time < php_value::clock::time() + 86_400);
+    assert!(time < php2rs_compatibility_tools::value::clock::time() + 86_400);
 }
 
 #[test]

@@ -6,6 +6,8 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_security_http::event::CheckRefreshedUserEvent;
+use php2rs_rustfony_security_http::event_listener::RefreshedUserCheckerListener;
 use rstest::rstest;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::{
@@ -14,8 +16,6 @@ use symfony_security_core::authentication::token::{
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::event::CheckRefreshedUserEvent;
-use symfony_security_http::event_listener::RefreshedUserCheckerListener;
 
 /// `class ThrowingUserChecker`.
 #[derive(Default)]

@@ -21,11 +21,11 @@
 
 use std::path::PathBuf;
 
-use php_value::path::from_path;
-use php_value::{Key, PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::path::from_path;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_http_foundation::php::is_uploaded_file;
+use php2rs_rustfony_http_foundation::sapi::{self, CgiRequest, Ini, Sapi, SetCookie};
 use serde_json::Value as Json;
-use symfony_http_foundation::php::is_uploaded_file;
-use symfony_http_foundation::sapi::{self, CgiRequest, Ini, Sapi, SetCookie};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -120,7 +120,7 @@ fn mark_files(value: &mut Value, dir: &[u8], files: &mut Vec<(bool, Vec<u8>)>) {
             }
         }
         Value::String(s) if s.as_bytes().starts_with(dir) => {
-            let path = php_value::path::to_path(s.as_bytes()).unwrap();
+            let path = php2rs_compatibility_tools::value::path::to_path(s.as_bytes()).unwrap();
             let content = std::fs::read(&path).unwrap_or_default();
             files.push((is_uploaded_file(s.as_bytes()), content));
             *s = PhpString::from(format!("#{}", files.len() - 1));
@@ -282,7 +282,11 @@ fn builds_the_superglobals_php_fpm_builds() -> Result<(), TestError> {
 fn answer_list(list: &[PhpString]) -> Json {
     Json::Array(
         list.iter()
-            .map(|l| Json::String(php_value::base64::encode(l.as_bytes())))
+            .map(|l| {
+                Json::String(php2rs_compatibility_tools::value::base64::encode(
+                    l.as_bytes(),
+                ))
+            })
             .collect(),
     )
 }

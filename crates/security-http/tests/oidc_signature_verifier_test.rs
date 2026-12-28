@@ -4,17 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::oidc::jose::base64url_encode;
+use php2rs_rustfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
+use php2rs_rustfony_security_http::authenticator::oidc::OidcSignatureVerifier;
+use php2rs_rustfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_http_client::mock_http_client::MockHttpClient;
 use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
-use symfony_security_http::access_token::oidc::jose::base64url_encode;
-use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;
-use symfony_security_http::authenticator::oidc::OidcSignatureVerifier;
-use symfony_security_http::authenticator::oidc::oidc_signature_verifier::OidcSignatureVerifierOptions;
 
 use crate::oidc_support::{
     Recorder, StubCache, client, ec_jwk, es256, foreign_ec_jwk, json, json_response_with,
@@ -492,12 +492,12 @@ fn testVerifyRefetchesTheKeysWhenTheTokenAnnouncesAnUnknownKid() {
 
 #[rstest]
 fn testVerifyRefetchesTheKeysAfterTheCooldownWithoutAClock() {
-    let _clock = php_value::clock::mock(1_750_000_000);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_750_000_000);
     let verifier =
         Arguments::publishing(vec![php_array![foreign_jwk()], php_array![rotated_jwk()]]).create();
     warm_the_jwks_cache(&verifier);
 
-    php_value::clock::sleep(120);
+    php2rs_compatibility_tools::value::clock::sleep(120);
 
     assert_verified(&verifier, &token_of("rotated-key"));
 }

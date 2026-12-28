@@ -3,15 +3,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::serialize::serialize;
-use php_value::{Handle, PhpArray, PhpObject, PhpString, Value, php_array};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::thrown;
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::thrown;
+use php2rs_rustfony_messenger::middleware::{
     Middleware, MiddlewareInterface, RouterContextMiddleware, StackMiddleware,
 };
-use symfony_messenger::stamp::{ConsumedByWorkerStamp, RouterContextStamp, Stamp};
-use symfony_messenger::transport::serialization::classes;
+use php2rs_rustfony_messenger::stamp::{ConsumedByWorkerStamp, RouterContextStamp, Stamp};
+use php2rs_rustfony_messenger::transport::serialization::classes;
 use symfony_routing::request_context::{RequestContext, RequestContextAwareInterface};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;

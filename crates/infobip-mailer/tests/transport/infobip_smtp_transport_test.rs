@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/infobip-mailer Tests/Transport/InfobipSmtpTransportTest.php
 
-use symfony_infobip_mailer::transport::InfobipSmtpTransport;
+use php2rs_rustfony_infobip_mailer::transport::InfobipSmtpTransport;
 use symfony_mailer::test::api::NativeTracking;
 use symfony_mime::Email;
 

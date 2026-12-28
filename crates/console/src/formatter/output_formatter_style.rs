@@ -7,8 +7,6 @@
 
 use std::cell::Cell;
 
-use php2rs_compatibility_tools::value as php_value;
-
 use crate::color::Color;
 use crate::env::{getenv, server};
 use crate::exception::Result;
@@ -122,5 +120,5 @@ impl OutputFormatterStyle {
 
 /// `(int) $string`.
 fn php_int(value: &str) -> i64 {
-    php_value::numeric::string_to_int(value.as_bytes())
+    php2rs_compatibility_tools::value::numeric::string_to_int(value.as_bytes())
 }

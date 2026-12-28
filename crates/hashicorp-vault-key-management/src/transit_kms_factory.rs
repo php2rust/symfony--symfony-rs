@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_client::shared::ConfigurableClient;
 use symfony_key_management::exception::{Result, invalid_argument, text, unsupported_scheme};
 use symfony_key_management::factory::KmsFactoryInterface;

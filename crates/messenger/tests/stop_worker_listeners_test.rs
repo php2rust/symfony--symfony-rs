@@ -2,20 +2,24 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, clock};
-use psr_log::{LogLevel, LoggerInterface, context};
-use symfony_clock::MockClock;
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
-use symfony_messenger::event::{WorkerMessageFailedEvent, WorkerRunningEvent, WorkerStartedEvent};
-use symfony_messenger::event_listener::{
+use php2rs_compatibility_tools::value::{Value, clock};
+use php2rs_rustfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerRunningEvent, WorkerStartedEvent,
+};
+use php2rs_rustfony_messenger::event_listener::{
     StopWorkerOnCustomStopExceptionListener, StopWorkerOnFailureLimitListener,
     StopWorkerOnIdleListener, StopWorkerOnMemoryLimitListener, StopWorkerOnMessageLimitListener,
     StopWorkerOnTimeLimitListener,
 };
-use symfony_messenger::exception::{HandlerFailedException, MessengerException, Throwable, thrown};
-use symfony_messenger::transport::receiver::Receiver;
-use symfony_messenger::worker::{RunOptions, WorkerOptions};
-use symfony_messenger::{Envelope, MessageBus, Worker};
+use php2rs_rustfony_messenger::exception::{
+    HandlerFailedException, MessengerException, Throwable, thrown,
+};
+use php2rs_rustfony_messenger::transport::receiver::Receiver;
+use php2rs_rustfony_messenger::worker::{RunOptions, WorkerOptions};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, Worker};
+use psr_log::{LogLevel, LoggerInterface, context};
+use symfony_clock::MockClock;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
 
 use crate::dummy_receiver::DummyReceiver;
 use crate::support::{

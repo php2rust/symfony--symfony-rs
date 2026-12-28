@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_property_access::bundle::PropertyAccessBundle;
+use php2rs_rustfony_property_access::dependency_injection::{self, PropertyAccessorObject};
+use php2rs_rustfony_property_access::{PathArg, PropertyAccessor, PropertyAccessorInterface as _};
 use symfony_bundle_test::{TestKernel, get, public_aliases, registry, try_get};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::kernel::AbstractKernel;
-use symfony_property_access::bundle::PropertyAccessBundle;
-use symfony_property_access::dependency_injection::{self, PropertyAccessorObject};
-use symfony_property_access::{PathArg, PropertyAccessor, PropertyAccessorInterface as _};
 
 fn classes(registry: &mut ClassRegistry) {
     symfony_cache::dependency_injection::register_classes(registry);

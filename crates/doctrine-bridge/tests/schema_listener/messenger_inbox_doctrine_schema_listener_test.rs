@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php2rust_doctrine_dbal::Connection;
-use rstest::rstest;
-use symfony_doctrine_bridge::schema_listener::{
+use php2rs_rustfony_doctrine_bridge::schema_listener::{
     MessengerInboxDoctrineSchemaListener, SchemaConfigurable,
 };
+use php2rust_doctrine_dbal::Connection;
+use rstest::rstest;
 use symfony_doctrine_messenger::inbox::DoctrineInbox;
 
 use super::{connection, event, has_table, new_schema};

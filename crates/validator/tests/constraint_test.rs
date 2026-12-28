@@ -2,12 +2,14 @@
 //!
 //! Upstream: symfony/validator Tests/ConstraintTest.php
 
-use php_value::Value;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint::{Constraint, Target, Targets, get_error_name};
-use symfony_validator::constraints::regex::{Regex, RegexOptions};
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::serialization::{serialize_constraint, unserialize_constraint};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint::{Constraint, Target, Targets, get_error_name};
+use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::serialization::{
+    serialize_constraint, unserialize_constraint,
+};
 
 use crate::class_def::declare_fixtures;
 use crate::common::{TestResult, shared};
@@ -29,7 +31,7 @@ fn foo_bar(groups: Option<&[&str]>) -> ConstraintRef {
 fn round_trip(
     constraint: &ConstraintRef,
     case: &str,
-) -> Result<ConstraintA, symfony_validator::Error> {
+) -> Result<ConstraintA, php2rs_rustfony_validator::Error> {
     let serialized = serialize_constraint(constraint)?;
     assert_eq!(serialized.as_bytes(), recorded(case));
     let restored = unserialize_constraint(serialized.as_bytes())?;
@@ -110,7 +112,7 @@ fn testSerializeKeepsCustomGroups() -> TestResult {
 
 /// `CustomRegex extends Regex`: its constructor calls
 /// `parent::__construct(pattern: '/^xxxxx$/')`.
-fn custom_regex() -> Result<Regex, symfony_validator::Error> {
+fn custom_regex() -> Result<Regex, php2rs_rustfony_validator::Error> {
     Regex::new(RegexOptions {
         pattern: Some("/^xxxxx$/".to_owned()),
         ..RegexOptions::default()

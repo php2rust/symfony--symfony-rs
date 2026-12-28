@@ -4,8 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::url::http_build_query;
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::url::http_build_query;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_security_http::http_utils::UrlGenerator;
+use php2rs_rustfony_security_http::logout::LogoutUrlGenerator;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_kernel::exception::{instance_of, message_of};
@@ -15,8 +17,6 @@ use symfony_security_core::authentication::token::UsernamePasswordToken;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::user::InMemoryUser;
 use symfony_security_csrf::{CsrfToken, CsrfTokenManagerInterface, Error as CsrfError};
-use symfony_security_http::http_utils::UrlGenerator;
-use symfony_security_http::logout::LogoutUrlGenerator;
 
 use crate::common::request;
 
@@ -305,7 +305,7 @@ fn testGetLogoutFormNamesNoCsrfFieldWhenTheRouteTakesTheTokenAsAPlaceholder(subj
         let mut url = b"/logout/".to_vec();
         url.extend(
             parameters
-                .get(&php_value::Key::from("_csrf_token"))
+                .get(&php2rs_compatibility_tools::value::Key::from("_csrf_token"))
                 .and_then(Value::to_php_string)
                 .unwrap()
                 .as_bytes(),

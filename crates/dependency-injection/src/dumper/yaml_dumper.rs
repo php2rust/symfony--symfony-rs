@@ -10,9 +10,9 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_yaml::{Flags, Parser, TaggedValue};
 
 use super::xml_dumper::{

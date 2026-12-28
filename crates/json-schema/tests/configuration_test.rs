@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/json-schema Tests/ConfigurationTest.php
 
-use php_value::PhpArray;
-use symfony_json_schema::{Configuration, Dialect, Options};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_json_schema::{Configuration, Dialect, Options};
 
 use crate::support::{assert_same, strings};
 

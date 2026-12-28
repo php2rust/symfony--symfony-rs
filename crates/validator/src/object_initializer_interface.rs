@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/validator ObjectInitializerInterface.php
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use crate::exception::Error;
 

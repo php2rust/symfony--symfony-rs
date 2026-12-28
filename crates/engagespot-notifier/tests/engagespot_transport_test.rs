@@ -1,7 +1,7 @@
 //! Upstream: symfony/engagespot-notifier Tests/EngagespotTransportTest.php
 
+use php2rs_rustfony_engagespot_notifier::EngagespotTransport;
 use rstest::rstest;
-use symfony_engagespot_notifier::EngagespotTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{dummy, push, sms};

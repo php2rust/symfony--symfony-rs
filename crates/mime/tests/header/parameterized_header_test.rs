@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mime Tests/Header/ParameterizedHeaderTest.php
 
-use symfony_mime::header::{HeaderBody, ParameterizedHeader};
+use php2rs_rustfony_mime::header::{HeaderBody, ParameterizedHeader};
 
 use super::to_string;
 
@@ -285,7 +285,7 @@ const INVALID_PARAMETER_NAMES: [(&str, &str); 7] = [
     ("quote", "na\"me"),
 ];
 
-fn assert_rfc_compliance(result: symfony_mime::Result<impl std::fmt::Debug>, case: &str) {
+fn assert_rfc_compliance(result: php2rs_rustfony_mime::Result<impl std::fmt::Debug>, case: &str) {
     let error = result.unwrap_err();
     assert!(
         error.is_a("Symfony\\Component\\Mime\\Exception\\RfcComplianceException"),

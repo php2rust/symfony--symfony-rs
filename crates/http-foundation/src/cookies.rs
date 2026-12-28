@@ -12,7 +12,7 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::query::{Decode, Duplicate, MAX_INPUT_VARS, Query, QueryValue, lookup};
 

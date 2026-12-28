@@ -1,8 +1,8 @@
 //! Upstream: symfony/microsoft-teams-notifier Tests/Action/Input/TextInputTest.php
 
-use php_value::Value;
-use symfony_microsoft_teams_notifier::action::input::{InputInterface, TextInput};
-use symfony_microsoft_teams_notifier::test::action::input::abstract_input_test_case::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_microsoft_teams_notifier::action::input::{InputInterface, TextInput};
+use php2rs_rustfony_microsoft_teams_notifier::test::action::input::abstract_input_test_case::{
     self as test_case, AbstractInputTestCase,
 };
 

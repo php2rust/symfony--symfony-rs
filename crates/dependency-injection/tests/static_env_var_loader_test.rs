@@ -5,8 +5,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, php_array};
-use symfony_dependency_injection::{EnvVarLoaderInterface, Result, StaticEnvVarLoader};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_dependency_injection::{EnvVarLoaderInterface, Result, StaticEnvVarLoader};
 
 struct InnerLoader {
     env_vars: Mutex<PhpArray>,

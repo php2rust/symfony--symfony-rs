@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/json-streamer Tests/DataModel/Write/ObjectNodeTest.php
 
-use php_value::Key;
-use symfony_json_streamer::data_model::write::Node;
+use php2rs_compatibility_tools::value::Key;
+use php2rs_rustfony_json_streamer::data_model::write::Node;
 use symfony_type_info::Type;
 
 const SELF_CLASS: &str =

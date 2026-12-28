@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-use php_value::Thrown;
-use php_value::json::JsonError;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::json::JsonError;
 
 /// The PHP class of an [`Error`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

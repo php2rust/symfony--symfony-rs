@@ -15,13 +15,13 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_error_handler::debug_class_loader::DebugClassLoader;
+use php2rs_rustfony_error_handler::engine::{self, Autoloader, ClassEntry, ClassLoader, E_ERROR};
+use php2rs_rustfony_error_handler::error::{self, CLASS_NOT_FOUND_ERROR, FATAL_ERROR};
+use php2rs_rustfony_error_handler::error_enhancer::ErrorEnhancerInterface;
+use php2rs_rustfony_error_handler::error_enhancer::class_not_found_error_enhancer::ClassNotFoundErrorEnhancer;
 use rstest::{fixture, rstest};
-use symfony_error_handler::debug_class_loader::DebugClassLoader;
-use symfony_error_handler::engine::{self, Autoloader, ClassEntry, ClassLoader, E_ERROR};
-use symfony_error_handler::error::{self, CLASS_NOT_FOUND_ERROR, FATAL_ERROR};
-use symfony_error_handler::error_enhancer::ErrorEnhancerInterface;
-use symfony_error_handler::error_enhancer::class_not_found_error_enhancer::ClassNotFoundErrorEnhancer;
 
 const PEAR_CLASS: &str = "Symfony_Component_ErrorHandler_Tests_Fixtures_PEARClass";
 

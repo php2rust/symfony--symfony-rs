@@ -7,16 +7,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_json_streamer::mapping::read::AttributePropertyMetadataLoader;
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_streamer::mapping::read::AttributePropertyMetadataLoader;
+use php2rs_rustfony_json_streamer::mapping::{
     Context, GenericTypePropertyMetadataLoader, Metadata, PropertyMetadata, PropertyMetadataLoader,
     PropertyMetadataLoaderInterface, ValueTransformerRef,
 };
-use symfony_json_streamer::php::Closure;
-use symfony_json_streamer::read::StreamReaderGenerator;
-use symfony_json_streamer::transformer::DateTimeValueObjectTransformer;
+use php2rs_rustfony_json_streamer::php::Closure;
+use php2rs_rustfony_json_streamer::read::StreamReaderGenerator;
+use php2rs_rustfony_json_streamer::transformer::DateTimeValueObjectTransformer;
+use rstest::rstest;
 use symfony_type_info::Type;
 
 use crate::declared::{declare, fixture, model, upstream_tests};
@@ -317,7 +317,9 @@ fn testGenerateRepeatedNullableObjectsOnlyOnce() {
 fn testCallPropertyMetadataLoaderWithProperContext() {
     declare();
     let class = "Symfony\\Component\\JsonStreamer\\Tests\\Read\\StreamReaderGeneratorTest";
-    symfony_type_info::class_table::declare_class(php_value::reflection::ClassInfo::new(class));
+    symfony_type_info::class_table::declare_class(
+        php2rs_compatibility_tools::value::reflection::ClassInfo::new(class),
+    );
     let ty = Type::object_of(class);
     let loader = Arc::new(Recording {
         calls: Mutex::new(Vec::new()),
@@ -353,9 +355,13 @@ fn testStreamedNameIsEscapedInGeneratedReader() {
 fn testAcceptsClosureFromNamedCallable() {
     declare();
     symfony_php_classes::register_function("intval", |arguments| {
-        Ok(php_value::Value::Int(php_value::ops::to_int(
-            arguments.first().unwrap_or(&php_value::Value::Null),
-        )))
+        Ok(php2rs_compatibility_tools::value::Value::Int(
+            php2rs_compatibility_tools::value::ops::to_int(
+                arguments
+                    .first()
+                    .unwrap_or(&php2rs_compatibility_tools::value::Value::Null),
+            ),
+        ))
     });
     let dummy = model("DummyWithValueTransformerAttributes");
     let generator = plain_generator(
@@ -392,10 +398,14 @@ fn testAcceptsClosureFromNamedCallable() {
 #[test]
 fn testRejectsAnonymousClosureValueTransformer() {
     declare();
-    let closure = Closure::from_callable(&php_value::Value::new_object(
+    let closure = Closure::from_callable(&php2rs_compatibility_tools::value::Value::new_object(
         symfony_php_classes::Callback::new(|arguments| {
-            Ok(php_value::Value::Int(
-                php_value::ops::to_int(arguments.first().unwrap_or(&php_value::Value::Null)) + 1,
+            Ok(php2rs_compatibility_tools::value::Value::Int(
+                php2rs_compatibility_tools::value::ops::to_int(
+                    arguments
+                        .first()
+                        .unwrap_or(&php2rs_compatibility_tools::value::Value::Null),
+                ) + 1,
             ))
         }),
     ))
@@ -461,7 +471,7 @@ impl PropertyMetadataLoaderInterface for ExtraLoader {
         _class_name: &str,
         options: &PhpArray,
         _context: &Context,
-    ) -> symfony_json_streamer::Result<Metadata> {
+    ) -> php2rs_rustfony_json_streamer::Result<Metadata> {
         let mut properties = Metadata::default();
         properties.set(
             "id",

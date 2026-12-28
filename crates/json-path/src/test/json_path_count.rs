@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/json-path Test/JsonPathCount.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{Constraint, find};
 use crate::json_path::JsonPath;

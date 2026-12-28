@@ -8,9 +8,11 @@
 
 use std::fmt::Write as _;
 
-use php_value::compare::loose_equals;
-use php_value::json::{JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, encode};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::json::{
+    JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE, encode,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use sha1::{Digest, Sha1};
 
 /// `(string) $value` of a scalar, `null` or a `\Stringable` object; an

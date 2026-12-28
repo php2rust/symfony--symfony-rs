@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Test/BrowserKitAssertionsTraitTest.php
 
-use symfony_framework_bundle::test::web_test_assertions as tester;
+use php2rs_rustfony_framework_bundle::test::web_test_assertions as tester;
 
 use crate::web_test_case_test::{failure, get_response_tester, response};
 

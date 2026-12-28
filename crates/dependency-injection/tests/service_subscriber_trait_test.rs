@@ -7,17 +7,17 @@
 //!
 //! Upstream: none
 
-use php_value::serialize::serialize;
-use php_value::{PhpArray, Value};
-use rstest::{fixture, rstest};
-use serde_json::Value as Json;
-use symfony_dependency_injection::attribute::target;
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::attribute::target;
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassKind, ClassMetadata, ClassRegistry, MethodMetadata, PropertyMetadata,
 };
-use symfony_dependency_injection::compiler::SUBSCRIBED_SERVICE;
-use symfony_dependency_injection::service_methods_subscriber::subscribed_services;
-use symfony_dependency_injection::service_subscriber::SERVICE_SUBSCRIBER_TRAIT;
+use php2rs_rustfony_dependency_injection::compiler::SUBSCRIBED_SERVICE;
+use php2rs_rustfony_dependency_injection::service_methods_subscriber::subscribed_services;
+use php2rs_rustfony_dependency_injection::service_subscriber::SERVICE_SUBSCRIBER_TRAIT;
+use rstest::{fixture, rstest};
+use serde_json::Value as Json;
 
 const SUBSCRIBER: &str = "Symfony\\Contracts\\Service\\ServiceSubscriberInterface";
 

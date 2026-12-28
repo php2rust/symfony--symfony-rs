@@ -16,7 +16,7 @@
 //!
 //! Upstream: symfony/key-management EnvelopeFormat.php SelfContainedFormat.php StoredFormat.php
 
-use php_value::{PhpArray, PhpObject, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString};
 
 use crate::envelope::Envelope;
 use crate::exception::{Result, invalid_argument, logic};
@@ -31,7 +31,7 @@ pub enum EnvelopeFormat {
     Stored,
 }
 
-fn invalid_frame() -> php_value::Thrown {
+fn invalid_frame() -> php2rs_compatibility_tools::value::Thrown {
     invalid_argument("Invalid envelope frame.")
 }
 

@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/rate-limiter Tests/DependencyInjection/DefaultLockFactoryPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_rate_limiter_dependency_injection::DefaultLockFactoryPass;
 use symfony_dependency_injection::compiler::CompilerPassInterface as _;
 use symfony_dependency_injection::{Alias, ContainerBuilder, Definition, Reference};
 use symfony_lock::dependency_injection::LOCK_FACTORY;
 use symfony_rate_limiter::service_object::RATE_LIMITER_FACTORY;
-use symfony_rate_limiter_dependency_injection::DefaultLockFactoryPass;
 
 const LOCK_FACTORIES: &str = ".rate_limiter.lock_factories";
 

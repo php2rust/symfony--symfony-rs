@@ -13,8 +13,8 @@
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_finder::Finder;
 
 /// `Symfony\Bundle\TwigBundle\TemplateIterator`.

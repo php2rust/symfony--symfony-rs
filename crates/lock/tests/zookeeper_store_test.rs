@@ -7,11 +7,11 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use symfony_lock::Key;
-use symfony_lock::store::StoreFactory;
-use symfony_lock::store::store_factory::Connection;
-use symfony_lock::store::zookeeper_store::{self, ZookeeperStore};
-use symfony_lock::zookeeper::Zookeeper;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::store::StoreFactory;
+use php2rs_rustfony_lock::store::store_factory::Connection;
+use php2rs_rustfony_lock::store::zookeeper_store::{self, ZookeeperStore};
+use php2rs_rustfony_lock::zookeeper::Zookeeper;
 
 use crate::{
     abstract_store_test_case as base, fresh_key_test_trait as fresh, unserializable_test_trait,
@@ -32,7 +32,7 @@ fn setup() -> Option<(String, MutexGuard<'static, ()>)> {
 }
 
 /// `getStore()`.
-fn get_store(host: &str) -> symfony_lock::Store {
+fn get_store(host: &str) -> php2rs_rustfony_lock::Store {
     let zookeeper_server = format!("{host}:2181");
 
     let zookeeper = Zookeeper::new(&zookeeper_server);

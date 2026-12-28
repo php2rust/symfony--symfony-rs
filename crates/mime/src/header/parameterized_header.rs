@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/mime Header/ParameterizedHeader.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 
 use super::abstract_header::{
     HeaderBase, NeedsEncoding, generate_token_lines, split_crlf, to_tokens,

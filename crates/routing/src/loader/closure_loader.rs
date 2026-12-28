@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::{Arc, Weak};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::loader::{Loader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
 

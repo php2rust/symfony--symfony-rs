@@ -16,10 +16,10 @@
     clippy::disallowed_names
 )]
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, DecoratorServicePass};
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, DecoratorServicePass};
+use php2rs_rustfony_dependency_injection::{
     Alias, ContainerBuilder, Definition, ErrorKind, InvalidBehavior, Reference, Result,
 };
 

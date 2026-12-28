@@ -1,7 +1,7 @@
 //! Upstream: symfony/rate-limiter Tests/Policy/WindowTest.php
 
-use php_value::Value;
-use symfony_rate_limiter::policy::window::Window;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_rate_limiter::policy::window::Window;
 
 use crate::support::{assert_rejected, gadget_payload};
 

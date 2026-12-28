@@ -22,8 +22,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
@@ -467,7 +467,7 @@ impl KernelValue {
 
 impl time_data_collector::StartTime for KernelValue {
     fn get_start_time(&self) -> f64 {
-        php_value::numeric::float_cast(&self.call("getStartTime"))
+        php2rs_compatibility_tools::value::numeric::float_cast(&self.call("getStartTime"))
     }
 }
 

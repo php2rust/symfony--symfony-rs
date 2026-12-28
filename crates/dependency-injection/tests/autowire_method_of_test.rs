@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireMethodOfTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::Reference;
-use symfony_dependency_injection::attribute::autowire_method_of::{
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::Reference;
+use php2rs_rustfony_dependency_injection::attribute::autowire_method_of::{
     Arguments, build_definition, new,
 };
-use symfony_dependency_injection::attribute::property;
+use php2rs_rustfony_dependency_injection::attribute::property;
 
 #[test]
 fn testConstructor() {

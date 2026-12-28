@@ -166,5 +166,5 @@ pub fn bin2hex(bytes: &[u8]) -> String {
 
 /// `base64_encode($bytes)`.
 pub fn base64_encode(bytes: &[u8]) -> String {
-    php_value::base64::encode(bytes)
+    php2rs_compatibility_tools::value::base64::encode(bytes)
 }

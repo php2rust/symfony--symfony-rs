@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::serialize_controller_result_attribute_listener::ResultMapper;
 

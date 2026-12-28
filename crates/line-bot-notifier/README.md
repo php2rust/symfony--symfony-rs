@@ -2,7 +2,7 @@
 
 Port of [symfony/line-bot-notifier](https://github.com/symfony/line-bot-notifier)
 (pin in `parity/packages.tsv`): the [LINE](https://developers.line.biz/en/docs/messaging-api/)
-bot chat transport of `symfony-notifier`.
+bot chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 linebot://ACCESS_TOKEN@default?receiver=RECEIVER

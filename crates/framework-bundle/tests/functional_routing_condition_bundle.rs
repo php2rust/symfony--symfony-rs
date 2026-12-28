@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Handle, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as DiRegistry};
 use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -135,7 +135,7 @@ fn action(method: &str) -> Method {
     .with_name(&name);
     Method::new(method, unbound).with_this(|_, _| {
         let response = Response::new(
-            None::<php_value::PhpString>,
+            None::<php2rs_compatibility_tools::value::PhpString>,
             200,
             ResponseHeaderBag::empty(),
         )

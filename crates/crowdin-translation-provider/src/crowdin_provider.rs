@@ -17,7 +17,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_http_client::shared::ResponseValue;
@@ -571,7 +571,9 @@ impl CrowdinProvider {
         let mut headers = PhpArray::new();
         headers.insert(
             "Crowdin-API-FileName",
-            Value::string(php_value::url::urlencode(&file_name(domain))),
+            Value::string(php2rs_compatibility_tools::value::url::urlencode(
+                &file_name(domain),
+            )),
         );
         headers.insert("Content-Type", Value::from("application/octet-stream"));
         let mut options = PhpArray::new();

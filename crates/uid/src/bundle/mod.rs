@@ -8,7 +8,7 @@ mod remove_uuid47_transformer_pass;
 pub mod services;
 mod uid_config;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 pub use remove_uuid47_transformer_pass::RemoveUuid47TransformerPass;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};

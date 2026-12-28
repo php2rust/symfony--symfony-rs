@@ -1,8 +1,8 @@
 //! Upstream: symfony/sevenio-notifier Tests/SevenIoTransportFactoryTest.php
 
+use php2rs_rustfony_sevenio_notifier::SevenIoTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_sevenio_notifier::SevenIoTransportFactory;
 
 #[fixture]
 fn factory() -> SevenIoTransportFactory {

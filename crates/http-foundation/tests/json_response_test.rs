@@ -14,13 +14,13 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::json::{
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::json::{
     JSON_FORCE_OBJECT, JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT, JSON_HEX_TAG, JSON_PRETTY_PRINT,
 };
-use php_value::object::{StdClass, StringableObject};
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
-use symfony_http_foundation::json_response::{JsonResponse, JsonResponseError};
+use php2rs_compatibility_tools::value::object::{StdClass, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_http_foundation::json_response::{JsonResponse, JsonResponseError};
 
 const NO_HEADERS: [(&str, &str); 0] = [];
 

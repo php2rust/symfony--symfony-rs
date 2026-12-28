@@ -10,7 +10,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_options_resolver::OptionsResolver;
 

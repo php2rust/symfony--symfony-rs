@@ -9,14 +9,14 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use php_value::url::parse_url;
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_amp_sql_messenger::sql::{
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_amp_sql_messenger::sql::{
     PostgresConfig, SqlConnection, SqlConnectionPool, SqlExecutor, rows_of,
 };
-use symfony_amp_sql_messenger::transport::backend::{BackendInterface, PostgresBackend};
-use symfony_amp_sql_messenger::transport::{AmpSqlTransport, AmpSqlTransportFactory};
+use php2rs_rustfony_amp_sql_messenger::transport::backend::{BackendInterface, PostgresBackend};
+use php2rs_rustfony_amp_sql_messenger::transport::{AmpSqlTransport, AmpSqlTransportFactory};
+use rstest::rstest;
 use symfony_messenger::transport::CloseableTransportInterface;
 use symfony_messenger::transport::receiver::{MessageCountAwareInterface, ReceiverInterface};
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};

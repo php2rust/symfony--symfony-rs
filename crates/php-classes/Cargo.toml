@@ -1,16 +1,22 @@
 [package]
-name = "symfony-php-classes"
+name = "php2rs-class-runtime"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
 description = "A small PHP class runtime (user classes, lazy objects, callables) for the Symfony ports"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "php-classes"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
 # The whole numbers of PHP's `\GMP` class.
 num-bigint = "0.5.1"
 # Objects, reflection and the property engine as PHP has them.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [lints]
 workspace = true

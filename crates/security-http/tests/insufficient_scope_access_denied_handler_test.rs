@@ -4,8 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::{Challenge, SenderConstraintInterface};
+use php2rs_rustfony_security_http::authorization::oauth2_scope_voter::REQUIRED_SCOPES;
+use php2rs_rustfony_security_http::authorization::{
+    AccessDeniedHandlerInterface, InsufficientScopeAccessDeniedHandler,
+};
 use rstest::rstest;
 use symfony_expression_language::Expression;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -17,11 +22,6 @@ use symfony_security_core::authorization::voter::voter_interface::{
     ACCESS_DENIED, ACCESS_GRANTED, Vote,
 };
 use symfony_security_core::exception::Class;
-use symfony_security_http::access_token::{Challenge, SenderConstraintInterface};
-use symfony_security_http::authorization::oauth2_scope_voter::REQUIRED_SCOPES;
-use symfony_security_http::authorization::{
-    AccessDeniedHandlerInterface, InsufficientScopeAccessDeniedHandler,
-};
 
 use crate::common::{create_request, response_header};
 

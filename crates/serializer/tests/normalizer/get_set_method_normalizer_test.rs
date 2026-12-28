@@ -4,25 +4,25 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_property_info::PropertyInfoExtractor;
-use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
-use symfony_serializer::mapping::ClassDiscriminatorFromClassMetadata;
-use symfony_serializer::mapping::factory::ClassMetadataFactory;
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::name_converter::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::mapping::ClassDiscriminatorFromClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
 };
-use symfony_serializer::normalizer::get_set_method_normalizer::setter_accessible_cache_keys;
-use symfony_serializer::normalizer::{
+use php2rs_rustfony_serializer::normalizer::get_set_method_normalizer::setter_accessible_cache_keys;
+use php2rs_rustfony_serializer::normalizer::{
     ArrayDenormalizer, DenormalizerInterface, GetSetMethodNormalizer, GetSetMethodNormalizerArgs,
     NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
-use symfony_serializer::{
+use php2rs_rustfony_serializer::{
     Component, Context, Link, Result, Serializer, SerializerAwareInterface, SerializerComponent,
 };
+use rstest::rstest;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use super::object_normalizer_test::StdClassNormalizer;
 use crate::declared::{self, assert_equals};
@@ -59,7 +59,8 @@ impl SupportedTypesInterface for ScalarNormalizer {
 
 impl NormalizerInterface for ScalarNormalizer {
     fn normalize(&self, object: &Value, _: Option<&str>, _: &Context) -> Result<Value> {
-        let data = php_value::ops::to_string(object).map_err(symfony_serializer::Error::php)?;
+        let data = php2rs_compatibility_tools::value::ops::to_string(object)
+            .map_err(php2rs_rustfony_serializer::Error::php)?;
         Ok(Value::from(data.to_string_lossy().to_ascii_uppercase()))
     }
 
@@ -132,7 +133,7 @@ fn call(object: &Value, method: &str) -> Value {
     declared::call(object.as_object().unwrap(), method, &[])
 }
 
-fn set(object: &php_value::Object, method: &str, value: impl Into<Value>) {
+fn set(object: &php2rs_compatibility_tools::value::Object, method: &str, value: impl Into<Value>) {
     declared::call(object, method, &[value.into()]);
 }
 
@@ -959,7 +960,9 @@ fn testDenormalizeShouldNotSetStaticAttribute() {
 #[test]
 fn testNoTraversableSupport() {
     let (normalizer, _serializer) = normalizer();
-    let array_object = Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()));
+    let array_object = Value::new_object(
+        php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+    );
     assert!(!supports_normalization(&normalizer, &array_object));
 }
 

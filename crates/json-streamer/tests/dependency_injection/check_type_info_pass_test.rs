@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/json-streamer Tests/DependencyInjection/CheckTypeInfoPassTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_json_streamer::dependency_injection::CheckTypeInfoPass;
+use php2rs_rustfony_json_streamer::dependency_injection::services::JSON_STREAM_WRITER;
 use symfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind, Reference};
-use symfony_json_streamer::dependency_injection::CheckTypeInfoPass;
-use symfony_json_streamer::dependency_injection::services::JSON_STREAM_WRITER;
 use symfony_type_info::services::TYPE_RESOLVER;
 
 const ERROR: &str = "JsonStreamer support cannot be enabled as the TypeInfo component is not enabled. Try setting \"type_info.enabled\" to true.";

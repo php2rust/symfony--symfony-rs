@@ -12,7 +12,7 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value, ops};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, ops};
 use symfony_options_resolver::exception::Error as ResolverError;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 use symfony_translation_contracts::{TranslatorInterface, strtr};
@@ -192,7 +192,7 @@ impl ChoiceType {
         let locale = match option(options, "choice_translation_locale") {
             Value::Null => translator_locale
                 .clone()
-                .unwrap_or_else(php_intl::Locale::get_default),
+                .unwrap_or_else(php2rs_compatibility_tools::intl::Locale::get_default),
             locale => php::string_cast(&locale)?.to_string_lossy().into_owned(),
         };
         let domain = match translation_domain {
@@ -766,7 +766,9 @@ impl FormTypeInterface for ChoiceType {
             view.with_vars(|vars| {
                 vars.insert(
                     Key::from("full_name"),
-                    Value::String(php_value::PhpString::from(full_name)),
+                    Value::String(php2rs_compatibility_tools::value::PhpString::from(
+                        full_name,
+                    )),
                 );
             });
         }
@@ -798,7 +800,9 @@ impl FormTypeInterface for ChoiceType {
                 child_name.extend_from_slice(b"[]");
             }
 
-            let child_name = Value::String(php_value::PhpString::from(child_name));
+            let child_name = Value::String(php2rs_compatibility_tools::value::PhpString::from(
+                child_name,
+            ));
             for (_, child_view) in view.children() {
                 child_view.with_vars(|vars| {
                     vars.insert(Key::from("full_name"), child_name.clone());

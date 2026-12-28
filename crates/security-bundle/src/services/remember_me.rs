@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -104,7 +104,7 @@ fn remember_me_options(value: &Value) -> RememberMeOptions {
         options.name = name;
     }
     if let Some(lifetime) = option(given, "lifetime") {
-        options.lifetime = php_value::ops::to_int(lifetime);
+        options.lifetime = php2rs_compatibility_tools::value::ops::to_int(lifetime);
     }
     if let Some(path) = text(given, "path") {
         options.path = path;
@@ -199,7 +199,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             ServiceObject::<ExpiredSignatureStorageService>::of,
         )?;
         let max_uses = argument(arguments, 4, "maxUses");
-        let max_uses = (!max_uses.is_null()).then(|| php_value::ops::to_int(&max_uses));
+        let max_uses = (!max_uses.is_null())
+            .then(|| php2rs_compatibility_tools::value::ops::to_int(&max_uses));
         let clock = super::clock(arguments, SIGNATURE_HASHER, 5, "clock")?;
         let purpose = string(arguments, 6, "purpose");
         let mut hasher = SignatureHasher::with_secrets(
@@ -267,7 +268,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         let ttl = if ttl.is_null() {
             60
         } else {
-            php_value::ops::to_int(&ttl)
+            php2rs_compatibility_tools::value::ops::to_int(&ttl)
         };
         let prefix = string(arguments, 2, "cacheKeyPrefix")
             .unwrap_or_else(|| "rememberme-stale-".to_owned());

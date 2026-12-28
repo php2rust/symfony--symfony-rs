@@ -7,16 +7,16 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_kernel::cache_attribute;
+use php2rs_rustfony_http_kernel::cache_warmer::expression_collector::ExpressionCollector;
+use php2rs_rustfony_http_kernel::dependency_injection::RegisterCompiledExpressionLanguagesPass;
+use php2rs_rustfony_http_kernel::rate_limit_attribute_listener::RateLimit;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind, Reference, Result};
-use symfony_http_kernel::cache_attribute;
-use symfony_http_kernel::cache_warmer::expression_collector::ExpressionCollector;
-use symfony_http_kernel::dependency_injection::RegisterCompiledExpressionLanguagesPass;
-use symfony_http_kernel::rate_limit_attribute_listener::RateLimit;
 
 use crate::expression_controllers::{
     self, CACHE_ATTRIBUTE_CONTROLLER, EXPRESSIONS_CONTROLLER, list, options,

@@ -13,7 +13,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::Error;
@@ -352,7 +352,7 @@ impl PhpObject for FormObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let form = &self.0;
         let thrown = |error: Error| error.to_thrown();
         let name = name.to_ascii_lowercase();
@@ -416,7 +416,8 @@ pub fn form_object(form: &FormRef) -> Value {
         return Value::Object(object);
     }
     objects.retain(|_, object| object.strong_count() > 0);
-    let object: php_value::Object = php_value::value::new_object(FormObject(Arc::clone(form)));
+    let object: php2rs_compatibility_tools::value::Object =
+        php2rs_compatibility_tools::value::value::new_object(FormObject(Arc::clone(form)));
     objects.insert(address, Arc::downgrade(&object));
     Value::Object(object)
 }

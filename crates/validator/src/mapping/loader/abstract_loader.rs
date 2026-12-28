@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/validator Mapping/Loader/AbstractLoader.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_type_info::class_table;
 
 use crate::ConstraintRef;
@@ -85,7 +85,7 @@ pub(crate) fn constraint_argument(value: &Value, method: &str) -> Result<Constra
     {
         return Ok(constraint.0.clone());
     }
-    Err(Error::php(php_value::Thrown::new(
+    Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
         "TypeError",
         format!(
             "Symfony\\Component\\Validator\\Mapping\\ClassMetadata::{method}(): Argument #{} ($constraint) must be of type Symfony\\Component\\Validator\\Constraint, {} given",

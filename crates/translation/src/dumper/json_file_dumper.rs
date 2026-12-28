@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/translation Dumper/JsonFileDumper.php
 
-use php_value::json::{self, JSON_PRETTY_PRINT};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::json::{self, JSON_PRETTY_PRINT};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper, option};
 use super::relative_path_template;
@@ -51,8 +51,10 @@ impl FileDumper for JsonFileDumper {
         domain: &[u8],
         options: &PhpArray,
     ) -> Result<Vec<u8>, Error> {
-        let flags =
-            option(options, "json_encoding").map_or(JSON_PRETTY_PRINT, php_value::ops::to_int);
+        let flags = option(options, "json_encoding").map_or(
+            JSON_PRETTY_PRINT,
+            php2rs_compatibility_tools::value::ops::to_int,
+        );
         let encoded = json::encode(&Value::Array(messages.all(Some(domain))), flags, 512)
             .map_err(|_| json_failed())?;
         encoded.json.map(String::into_bytes).ok_or_else(json_failed)

@@ -184,12 +184,14 @@ impl RemotePackageStore for RemotePackageStorage {
         let mut filename = package_name.clone();
         // `if ($packagePathString)`: "0" is falsy
         filename.push(b'/');
-        if php_value::string::truthy(&package_path_string) {
+        if php2rs_compatibility_tools::value::string::truthy(&package_path_string) {
             filename.extend_from_slice(ltrim_slash(&package_path_string));
         } else {
             // a bare package goes into its directory, named after the
             // package with ".index"
-            filename.extend_from_slice(php_value::path::basename(&package_name));
+            filename.extend_from_slice(php2rs_compatibility_tools::value::path::basename(
+                &package_name,
+            ));
             filename.extend_from_slice(b".index");
         }
         let extension = [b".".as_slice(), import_map_type.value().as_bytes()].concat();

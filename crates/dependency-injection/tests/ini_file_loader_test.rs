@@ -13,14 +13,14 @@
 use std::sync::Arc;
 
 use loader_support::{assert_error, di};
-use php_value::constants::Registry;
-use php_value::{Key, PhpArray, Value, php_array};
-use symfony_config::FileLocator;
-use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_dependency_injection::loader::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::ContainerBuilder;
+use php2rs_rustfony_dependency_injection::loader::{
     IniFileLoader, ScannerMode, SharedContainer, parse_ini_string, shared,
 };
+use symfony_config::FileLocator;
+use symfony_config::loader::LoaderInterface;
 
 use crate::loader_support;
 

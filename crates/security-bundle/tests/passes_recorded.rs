@@ -8,11 +8,11 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::{ClassMetadata, ContainerBuilder, recorded_classes};
-use symfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
     HTTP_CLIENT_INTERFACE, JOSE_ALGORITHM,
 };
 
@@ -51,7 +51,7 @@ pub(crate) fn container() -> ContainerBuilder {
 /// gives the security extension: its configs, its imports' included.
 pub(crate) fn fixture(name: &str) -> Option<PhpArray> {
     let typed = DATA["fixtures"].get(name)?;
-    php_value::vectors::decode(typed)
+    php2rs_compatibility_tools::value::vectors::decode(typed)
         .ok()
         .and_then(|value| value.as_array().cloned())
 }

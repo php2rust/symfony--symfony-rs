@@ -20,13 +20,13 @@ use std::sync::{Arc, Mutex};
 
 use aes_gcm::aead::{Aead as _, KeyInit as _};
 use aes_gcm::{Aes256Gcm, Nonce};
-use php_value::{Key, PhpArray, PhpString, Value, base64, clock};
-use rsa::pkcs8::DecodePrivateKey as _;
-use rsa::signature::{SignatureEncoding as _, Signer as _};
-use symfony_hashicorp_vault_key_management::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64, clock};
+use php2rs_rustfony_hashicorp_vault_key_management::{
     KubernetesAuthTokenProvider, StaticTokenProvider, TokenProviderInterface, TransitKms,
     TransitKmsFactory,
 };
+use rsa::pkcs8::DecodePrivateKey as _;
+use rsa::signature::{SignatureEncoding as _, Signer as _};
 use symfony_http_client::HttpClient;
 use symfony_http_client::shared::ConfigurableClient;
 use symfony_key_management::exception::{

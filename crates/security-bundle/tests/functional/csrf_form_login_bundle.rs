@@ -10,8 +10,8 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_form::dependency_injection::services::{form_factory_of, form_type_value};
@@ -114,7 +114,7 @@ fn pre_set_data(request: &RequestHandle, event: &mut FormEvent) -> Result<(), Fo
         other => php_array![0 => other.clone()],
     };
     data.insert(
-        php_value::Key::from("username"),
+        php2rs_compatibility_tools::value::Key::from("username"),
         session_get(request, SecurityRequestAttributes::LAST_USERNAME)?,
     );
     event.set_data(Value::Array(data))
@@ -258,8 +258,10 @@ pub fn register_services(registry: &mut Classes) {
     registry.add_implementation(ClassMetadata::class(LOGIN_CONTROLLER).with_constructor(
         |arguments| {
             let container = arguments
-                .get(&php_value::Key::Int(0))
-                .or_else(|| arguments.get(&php_value::Key::from("container")))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                .or_else(|| {
+                    arguments.get(&php2rs_compatibility_tools::value::Key::from("container"))
+                })
                 .cloned()
                 .unwrap_or(Value::Null);
             Ok(Value::new_object(ControllerService {
@@ -272,8 +274,8 @@ pub fn register_services(registry: &mut Classes) {
     registry.add_implementation(ClassMetadata::class(USER_LOGIN_TYPE).with_constructor(
         |arguments| {
             let stack = arguments
-                .get(&php_value::Key::Int(0))
-                .or_else(|| arguments.get(&php_value::Key::from("requestStack")))
+                .get(&php2rs_compatibility_tools::value::Key::Int(0))
+                .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("requestStack")))
                 .and_then(RequestStackObject::stack)
                 .ok_or_else(|| {
                     symfony_dependency_injection::Error::new(

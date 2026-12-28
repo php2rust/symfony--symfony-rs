@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsSetCommandTest.php
 
+use php2rs_rustfony_framework_bundle::command::secrets_set_command::SecretsSetCommand;
 use rstest::rstest;
 use symfony_console::completion::suggestion::PathSuggestion;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_framework_bundle::command::secrets_set_command::SecretsSetCommand;
 
 use super::{StubVault, names, shared};
 use crate::command_mocks::path_suggestion;

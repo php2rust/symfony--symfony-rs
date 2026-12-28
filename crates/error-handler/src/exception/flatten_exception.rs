@@ -23,8 +23,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::engine;
 use crate::throwable::Throwable;
@@ -770,9 +770,9 @@ fn flatten_args(args: &PhpArray, level: usize, count: &mut usize) -> Option<PhpA
             Value::Float(_) => pair("float", value.clone()),
             Value::Resource(resource) => pair(
                 "resource",
-                Value::String(PhpString::from(php_value::stream::get_resource_type(
-                    resource,
-                ))),
+                Value::String(PhpString::from(
+                    php2rs_compatibility_tools::value::stream::get_resource_type(resource),
+                )),
             ),
             Value::String(_) => pair("string", value.clone()),
         };
@@ -799,7 +799,7 @@ fn anonymous_class_name(class: &str) -> String {
 /// `parseAnonymousClass($message)`: an anonymous class's name becomes its
 /// parent's (or first interface's) followed by `@anonymous`.
 pub(crate) fn parse_anonymous_class(message: &[u8]) -> Vec<u8> {
-    let Ok(pattern) = php_pcre::Pcre::new(
+    let Ok(pattern) = php2rs_compatibility_tools::regex::Pcre::new(
         br"/[a-zA-Z_\x7f-\xff][\\a-zA-Z0-9_\x7f-\xff]*+@anonymous\x00.*?\.php(?:0x?|:[0-9]++\$)?[0-9a-fA-F]++/",
     ) else {
         return message.to_vec();

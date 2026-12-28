@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/CheckReferenceValidityPass.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,

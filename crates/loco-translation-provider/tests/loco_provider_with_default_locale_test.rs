@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_loco_translation_provider::LocoProvider;
 use psr_log::NullLogger;
 use rstest::rstest;
 use symfony_http_client::{MockHttpClient, ResponseFactory};
-use symfony_loco_translation_provider::LocoProvider;
 use symfony_translation::loader::ArrayLoader;
 use symfony_translation::provider::ProviderInterface;
 

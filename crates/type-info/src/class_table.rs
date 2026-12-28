@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::reflection::{ClassInfo, MethodInfo};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo};
 
 use crate::TypeIdentifier;
 
@@ -67,16 +67,19 @@ pub struct ClassSource {
     /// `isPromoted()`: the constructor-promoted properties.
     pub promoted_properties: Vec<String>,
     /// `getTentativeReturnType()` of PHP's own methods, by name.
-    pub tentative_return_types: Vec<(String, php_value::reflection::Type)>,
+    pub tentative_return_types: Vec<(String, php2rs_compatibility_tools::value::reflection::Type)>,
     /// `isAbstract()` of a class (not of an interface or a trait).
     pub is_abstract: bool,
     /// The `set` hooks of properties that declare their parameter
     /// (`getHook(PropertyHookType::Set)`), by property name: the method
     /// is named `$name::set` and takes the one parameter.
-    pub set_hooks: Vec<(String, php_value::reflection::MethodInfo)>,
+    pub set_hooks: Vec<(
+        String,
+        php2rs_compatibility_tools::value::reflection::MethodInfo,
+    )>,
     /// `getReflectionConstants()`: name and value of each constant,
     /// inherited ones included, in PHP's order.
-    pub constants: Vec<(String, php_value::Value)>,
+    pub constants: Vec<(String, php2rs_compatibility_tools::value::Value)>,
     /// `getAttributes()` of properties, by property name, in source order.
     pub property_attributes: Vec<(String, AttributeSource)>,
 }
@@ -88,7 +91,7 @@ pub struct AttributeSource {
     pub name: String,
     /// The arguments: positional ones with their index, named ones with
     /// their name.
-    pub arguments: php_value::PhpArray,
+    pub arguments: php2rs_compatibility_tools::value::PhpArray,
 }
 
 impl ClassSource {
@@ -126,7 +129,10 @@ impl ClassSource {
     }
 
     /// The tentative return type of method `name`.
-    pub fn tentative_return_type(&self, name: &str) -> Option<&php_value::reflection::Type> {
+    pub fn tentative_return_type(
+        &self,
+        name: &str,
+    ) -> Option<&php2rs_compatibility_tools::value::reflection::Type> {
         self.tentative_return_types
             .iter()
             .find(|(m, _)| m.eq_ignore_ascii_case(name))
@@ -134,7 +140,10 @@ impl ClassSource {
     }
 
     /// The `set` hook of property `name`, when it declares one.
-    pub fn set_hook(&self, name: &str) -> Option<&php_value::reflection::MethodInfo> {
+    pub fn set_hook(
+        &self,
+        name: &str,
+    ) -> Option<&php2rs_compatibility_tools::value::reflection::MethodInfo> {
         self.set_hooks
             .iter()
             .find(|(p, _)| p == name)
@@ -505,12 +514,16 @@ thread_local! {
     /// The values assigned to static properties, by declaring class and
     /// property name. A thread is one PHP program run: each test thread
     /// has its own statics, as each PHP process has.
-    static STATIC_VALUES: std::cell::RefCell<HashMap<(String, String), php_value::Value>> =
+    static STATIC_VALUES: std::cell::RefCell<HashMap<(String, String), php2rs_compatibility_tools::value::Value>> =
         std::cell::RefCell::new(HashMap::new());
 }
 
 /// `$class::$name = $value` for a static property that `class` declares.
-pub fn set_static_property(class: &str, name: &str, value: php_value::Value) {
+pub fn set_static_property(
+    class: &str,
+    name: &str,
+    value: php2rs_compatibility_tools::value::Value,
+) {
     STATIC_VALUES.with(|values| {
         values
             .borrow_mut()
@@ -521,6 +534,9 @@ pub fn set_static_property(class: &str, name: &str, value: php_value::Value) {
 /// The value assigned to the static property `name` of `class` (its
 /// declaring class), if one was; its default otherwise lives in the
 /// declaration.
-pub fn static_property(class: &str, name: &str) -> Option<php_value::Value> {
+pub fn static_property(
+    class: &str,
+    name: &str,
+) -> Option<php2rs_compatibility_tools::value::Value> {
     STATIC_VALUES.with(|values| values.borrow().get(&(key(class), name.to_owned())).cloned())
 }

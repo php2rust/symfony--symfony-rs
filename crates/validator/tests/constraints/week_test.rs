@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/WeekTest.php
 
-use symfony_validator::constraints::week::{Week, WeekOptions};
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::constraints::week::{Week, WeekOptions};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn new_week(min: Option<&str>, max: Option<&str>) -> Result<Week, Error> {
     Week::new(WeekOptions {

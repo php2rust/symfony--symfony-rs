@@ -4,14 +4,14 @@
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_webhook::ExceptionClass;
+use php2rs_rustfony_webhook::client::{Parsed, RequestParser, RequestParserInterface};
+use php2rs_rustfony_webhook::server::SignatureFormat;
+use php2rs_rustfony_webhook::test::RequestFactory;
 use rstest::rstest;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_remote_event::Event;
-use symfony_webhook::ExceptionClass;
-use symfony_webhook::client::{Parsed, RequestParser, RequestParserInterface};
-use symfony_webhook::server::SignatureFormat;
-use symfony_webhook::test::RequestFactory;
 
 use crate::signatures::clock;
 
@@ -169,7 +169,9 @@ fn test_a_request_signed_with_another_secret_is_rejected() {
 
     assert_eq!(
         Some(ExceptionClass::RejectWebhook),
-        error.as_webhook().map(symfony_webhook::Exception::class)
+        error
+            .as_webhook()
+            .map(php2rs_rustfony_webhook::Exception::class)
     );
     assert_eq!("Signature is wrong.", error.message());
 }
@@ -182,7 +184,9 @@ fn assert_cannot_sign(secrets: &[(&str, &str)], ty: &str, expected: &str) {
 
     assert_eq!(
         Some(ExceptionClass::InvalidArgument),
-        error.as_webhook().map(symfony_webhook::Exception::class)
+        error
+            .as_webhook()
+            .map(php2rs_rustfony_webhook::Exception::class)
     );
     assert_eq!(expected, error.message());
 }

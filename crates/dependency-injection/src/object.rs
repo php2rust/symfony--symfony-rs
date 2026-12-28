@@ -18,8 +18,8 @@ use std::any::Any;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 /// The state of a shared object class.
 pub trait ObjectData: Send + 'static {

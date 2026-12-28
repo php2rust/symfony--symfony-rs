@@ -13,7 +13,7 @@ pub use bundle_entry_reader::BundleEntryReader;
 pub(crate) use bundle_entry_reader::array_merge;
 pub use json_bundle_reader::JsonBundleReader;
 pub use php_bundle_reader::PhpBundleReader;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::Error;
 

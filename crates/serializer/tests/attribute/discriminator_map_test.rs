@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/DiscriminatorMapTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_serializer::attribute::DiscriminatorMap;
-use symfony_serializer::exception::Class;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::attribute::DiscriminatorMap;
+use php2rs_rustfony_serializer::exception::Class;
 
 fn mapping(pairs: &[(&str, &str)]) -> PhpArray {
     let mut mapping = PhpArray::new();

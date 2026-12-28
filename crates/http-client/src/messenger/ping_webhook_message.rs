@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// A request to send to a webhook: `method`, `url` and `options` as for
 /// `HttpClientInterface::request()`; with `throw`, a 3xx/4xx/5xx answer is

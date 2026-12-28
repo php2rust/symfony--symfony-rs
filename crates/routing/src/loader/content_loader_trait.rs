@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/routing Loader/ContentLoaderTrait.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::FileLoader;
 
@@ -331,7 +331,7 @@ impl ContentLoader<'_> {
         Self::special_keys(config, &mut defaults, &mut options);
 
         self.file_loader
-            .set_current_dir(&php_value::path::dirname(path));
+            .set_current_dir(&php2rs_compatibility_tools::value::path::dirname(path));
         let resource = config
             .get(&Key::from("resource"))
             .cloned()

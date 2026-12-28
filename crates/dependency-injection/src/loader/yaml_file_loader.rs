@@ -15,7 +15,7 @@
 
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
@@ -81,7 +81,9 @@ impl YamlFileLoader {
             ))));
         }
 
-        if !php_value::path::to_path(file.as_bytes()).is_some_and(|p| p.is_file()) {
+        if !php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
+            .is_some_and(|p| p.is_file())
+        {
             return Err(cfg(Error::invalid_argument(format!(
                 "The file \"{file}\" does not exist."
             ))));

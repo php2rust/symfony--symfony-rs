@@ -1,13 +1,13 @@
 //! MixedPartTest.php at symfony/mime v8.2.2. The `serialize()` tests use
-//! `symfony_mime::serialization`; `createPayload()` is
+//! `php2rs_rustfony_mime::serialization`; `createPayload()` is
 //! `serialize_payload()`.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/MixedPartTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_mime::Class;
-use symfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mime::Class;
+use php2rs_rustfony_mime::part::{DataPart, MultipartPart, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{
     part_object, serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
 

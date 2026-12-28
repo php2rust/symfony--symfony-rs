@@ -10,17 +10,17 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use symfony_form::exception::Error;
-use symfony_form::extension::dependency_injection::{
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::dependency_injection::{
     DependencyInjectionExtension, Services, TypeContainer,
 };
-use symfony_form::form_extension_interface::FormExtensionInterface;
-use symfony_form::form_type_extension_interface::{
+use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
+use php2rs_rustfony_form::form_type_extension_interface::{
     FormTypeExtensionInterface, FormTypeExtensionRef,
 };
-use symfony_form::form_type_guesser_chain::FormTypeGuesserChain;
-use symfony_form::form_type_guesser_interface::FormTypeGuesserRef;
-use symfony_form::form_type_interface::FormTypeRef;
+use php2rs_rustfony_form::form_type_guesser_chain::FormTypeGuesserChain;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserRef;
+use php2rs_rustfony_form::form_type_interface::FormTypeRef;
 
 const NS: &str = "Symfony\\Component\\Form\\Tests\\Extension\\DependencyInjection\\";
 
@@ -34,7 +34,7 @@ impl TypeContainer for EmptyContainer {
 
     fn get(&self, id: &str) -> Result<FormTypeRef, Error> {
         Err(Error::new(
-            symfony_form::exception::Class::InvalidArgument,
+            php2rs_rustfony_form::exception::Class::InvalidArgument,
             format!("You have requested a non-existent service \"{id}\"."),
         ))
     }

@@ -1,5 +1,5 @@
 //! The constructors of the run-time Twig services
-//! ([`symfony_twig_bundle::services`]): the `twig` service built from
+//! ([`php2rs_rustfony_twig_bundle::services`]): the `twig` service built from
 //! them, and `EnvironmentConfigurator::configure()` (upstream's
 //! `twig.date` and `twig.number_format` settings), and the
 //! `twig.runtime.escaper` service's safe classes.
@@ -8,11 +8,11 @@
 
 use std::slice;
 
-use php_value::object::StringableObject;
-use php_value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_twig_bundle::services::{ENVIRONMENT_CONFIGURATOR, register_classes};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_twig_bridge::service::{CONTAINER_RUNTIME_LOADER, EnvironmentObject};
-use symfony_twig_bundle::services::{ENVIRONMENT_CONFIGURATOR, register_classes};
 
 const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 

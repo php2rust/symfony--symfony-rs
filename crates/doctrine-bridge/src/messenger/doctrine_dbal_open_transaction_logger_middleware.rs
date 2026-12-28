@@ -8,7 +8,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::Result;

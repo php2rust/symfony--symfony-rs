@@ -7,7 +7,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_security_bundle::security::{
+    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
+    FirewallContextLocator, FirewallMap,
+};
 use rstest::rstest;
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::RequestStack;
@@ -15,10 +19,6 @@ use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
-use symfony_security_bundle::security::{
-    FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
-    FirewallContextLocator, FirewallMap,
-};
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{SwitchUserToken, UsernamePasswordToken};
 use symfony_security_core::user::{InMemoryUser, UserRef};

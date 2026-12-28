@@ -12,12 +12,12 @@ use std::sync::Arc;
 
 use opis_json_schema::error_formatter::Multiple;
 use opis_json_schema::{ErrorFormatter, StopAt, Validator};
-use php_value::object::{EnumCase, StdClass};
-use php_value::{PhpArray, Value, json, php_array};
+use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json, php_array};
+use php2rs_rustfony_routing::loader::YamlFileLoader;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::loader::LoaderInterface;
 use symfony_config::{Error as ConfigError, FileLocator, FileLocatorInterface, Located};
-use symfony_routing::loader::YamlFileLoader;
-use symfony_routing::route_collection::RouteCollection;
 use symfony_yaml::{Flags, TaggedValue};
 
 use crate::common::{assert_collection_eq, has_glob_resource, list, loaded, routing_fixtures};
@@ -185,7 +185,7 @@ fn testLoadWithRoute() {
         Some(b"\\w+".as_slice()),
         route
             .requirement(b"locale")
-            .map(php_value::PhpString::as_bytes)
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
     );
     assert_eq!(
         Some("RouteCompiler".to_owned()),
@@ -216,7 +216,7 @@ fn testLoadWithResource() {
             Some(b"\\d+".as_slice()),
             route
                 .requirement(b"foo")
-                .map(php_value::PhpString::as_bytes)
+                .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
         );
         assert_eq!(Some("bar".to_owned()), s(route.option(b"foo")));
         assert_eq!(b"", route.host().as_bytes());
@@ -815,8 +815,8 @@ fn testImportingAliases() {
 /// `new LoaderResolver([$loader, (new Psr4DirectoryLoader($locator)),
 /// new class extends AttributeClassLoader {...}])`.
 fn attribute_loader(dir: &str, psr4: bool) -> Arc<YamlFileLoader> {
+    use php2rs_rustfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
     use symfony_config::loader::LoaderResolver;
-    use symfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
 
     use crate::attribute_fixtures::{ControllerLoader, classes};
 
@@ -911,8 +911,8 @@ fn testImportAttributesFromClass() {
 
 #[test]
 fn testSchemaAcceptsTheFilesTheLoaderAccepts() {
+    use php2rs_rustfony_routing::loader::{DirectoryLoader, PhpFileLoader, Psr4DirectoryLoader};
     use symfony_config::loader::LoaderResolver;
-    use symfony_routing::loader::{DirectoryLoader, PhpFileLoader, Psr4DirectoryLoader};
 
     use crate::attribute_fixtures::{classes, traceable};
     use crate::loader_fixtures::register_php_fixtures;

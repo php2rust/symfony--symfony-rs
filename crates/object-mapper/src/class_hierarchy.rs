@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/object-mapper ClassHierarchyTrait.php
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Type};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Type};
 
 use crate::php;
 

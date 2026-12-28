@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/twig-bridge Attribute/Template.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 /// `Symfony\Bridge\Twig\Attribute\Template`.
 pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Attribute\\Template";

@@ -8,13 +8,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_translation::extractor::visitor::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::extractor::visitor::{
     ConstraintVisitor, NodeVisitor, TransMethodVisitor, TranslatableMessageVisitor,
 };
-use symfony_translation::extractor::{ExtractorInterface, PhpAstExtractor, Resource};
-use symfony_translation::message_catalogue::MessageCatalogue;
+use php2rs_rustfony_translation::extractor::{ExtractorInterface, PhpAstExtractor, Resource};
+use php2rs_rustfony_translation::message_catalogue::MessageCatalogue;
+use rstest::rstest;
 
 /// `PhpAstExtractorTest::OTHER_DOMAIN`.
 const OTHER_DOMAIN: &[u8] = b"not_messages";

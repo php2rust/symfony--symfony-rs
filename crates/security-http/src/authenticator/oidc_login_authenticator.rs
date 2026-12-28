@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use sha2::Digest as _;
 use symfony_clock::PsrClockInterface;
 use symfony_event_dispatcher::EventDispatcherInterface;
@@ -223,7 +223,7 @@ impl OidcLoginAuthenticator {
     fn max_age(&self) -> Option<i64> {
         Some(self.option("max_age"))
             .filter(|max_age| !max_age.is_null())
-            .map(php_value::ops::to_int)
+            .map(php2rs_compatibility_tools::value::ops::to_int)
     }
 
     /// `startAuthorizationRequest($request, $forcedParams)`: the forced
@@ -682,7 +682,9 @@ impl OidcLoginAuthenticator {
             "oidc_auth_time",
             claim("auth_time")
                 .filter(|time| is_numeric(time))
-                .map_or(Value::Null, |time| Value::Int(php_value::ops::to_int(time))),
+                .map_or(Value::Null, |time| {
+                    Value::Int(php2rs_compatibility_tools::value::ops::to_int(time))
+                }),
         );
         // "amr" names the methods that the provider actually used (RFC 8176)
         passport.set_attribute(

@@ -8,12 +8,12 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use php_dom::{Document, LoadOptions, load_xml};
-use php_pcre::Pcre;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, load_xml};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_validator::translations::{CATALOGUES, DOMAIN};
 use symfony_translation::{IdentityTranslator, XliffUtils};
 use symfony_translation_contracts::{LocaleAwareInterface as _, TranslatorInterface as _};
-use symfony_validator::translations::{CATALOGUES, DOMAIN};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

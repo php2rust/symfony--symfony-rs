@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/aha-send-mailer Tests/Transport/AhaSendSmtpTransportTest.php
 
-use symfony_aha_send_mailer::transport::AhaSendSmtpTransport;
+use php2rs_rustfony_aha_send_mailer::transport::AhaSendSmtpTransport;
 use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::stream::{AbstractStream, Stream};

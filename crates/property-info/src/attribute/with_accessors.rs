@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/property-info Attribute/WithAccessors.php
 
-use php_value::{Key, PhpArray, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown};
 
 use crate::exception::logic_exception;
 
@@ -78,7 +78,7 @@ impl WithAccessors {
                 .get(&Key::Int(position))
                 .or_else(|| arguments.get(&Key::from(name)))
                 .filter(|value| !value.is_null())
-                .and_then(php_value::Value::to_php_string)
+                .and_then(php2rs_compatibility_tools::value::Value::to_php_string)
                 .map(|value| value.to_string_lossy().into_owned())
         };
         Self::new(

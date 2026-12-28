@@ -3,15 +3,15 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/MemberMetadataTest.php
 
-use php_value::{Key, Value};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
-use symfony_validator::constraints::existence::Required;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::MetadataInterface;
-use symfony_validator::mapping::member_metadata::MemberMetadata;
-use symfony_validator::mapping::serialization::{
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
+use php2rs_rustfony_validator::constraints::existence::Required;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::MetadataInterface;
+use php2rs_rustfony_validator::mapping::member_metadata::MemberMetadata;
+use php2rs_rustfony_validator::mapping::serialization::{
     serialize_member_metadata, unserialize_member_metadata,
 };
 
@@ -24,7 +24,7 @@ use crate::mapping::serialization_test::recorded;
 
 /// `setUp()`: `new TestMemberMetadata(Entity::class, 'getLastName',
 /// 'lastName')`.
-fn metadata() -> Result<MemberMetadata, symfony_validator::Error> {
+fn metadata() -> Result<MemberMetadata, php2rs_rustfony_validator::Error> {
     declare_fixtures();
     MemberMetadata::getter(
         &fixture("NestedAttribute\\Entity"),
@@ -71,8 +71,8 @@ fn testAddCompositeConstraintAcceptsNestedPropertyConstraints() -> TestResult {
 
 /// `new Collection(['field1' => new Required([$constraint])])`.
 fn collection_of(
-    constraint: symfony_validator::ConstraintRef,
-) -> Result<symfony_validator::ConstraintRef, symfony_validator::Error> {
+    constraint: php2rs_rustfony_validator::ConstraintRef,
+) -> Result<php2rs_rustfony_validator::ConstraintRef, php2rs_rustfony_validator::Error> {
     let required = shared(Required::new(vec![constraint.into()], Common::default())?);
     Ok(shared(Collection::new(
         Some(vec![(Key::from("field1"), Field::One(required.into()))]),

@@ -15,7 +15,7 @@ pub use discord_embed::DiscordEmbed;
 pub use discord_field_embed_object::DiscordFieldEmbedObject;
 pub use discord_footer_embed_object::DiscordFooterEmbedObject;
 pub use discord_media_embed_object::DiscordMediaEmbedObject;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `DiscordEmbedInterface` (`AbstractDiscordEmbed`).
 pub trait DiscordEmbedInterface {

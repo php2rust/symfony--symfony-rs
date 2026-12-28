@@ -6,17 +6,17 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::clock::{self, MockClock};
-use php_value::date_interval::DateInterval;
-use php_value::object::GenericObject;
-use php_value::serialize::serialize;
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_rate_limiter::limiter_interface::LIMITER_STATE_INTERFACE;
-use symfony_rate_limiter::state_classes::StateClasses;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{Error, LimiterStateInterface, State};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_rate_limiter::limiter_interface::LIMITER_STATE_INTERFACE;
+use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{Error, LimiterStateInterface, State};
 
 /// `#[Group('time-sensitive')]`: phpunit-bridge mocks the clock for the
 /// test, starting from the real time; `sleep()` and `usleep()` move it.
@@ -64,7 +64,7 @@ pub fn date_in(text: &str, zone: &str) -> DateTimeImmutable {
 
 /// `$timestamp` as a float, for `ClockMock::withClockMock()`.
 pub fn seconds(date: &DateTimeImmutable) -> f64 {
-    symfony_rate_limiter::php::float(date.get_timestamp())
+    php2rs_rustfony_rate_limiter::php::float(date.get_timestamp())
 }
 
 /// `assertEqualsWithDelta($expected, $actual, $delta)`.

@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
 use crate::request_context::RequestContext;
@@ -32,7 +32,9 @@ fn bytes(arguments: &[Value], i: usize) -> PhpString {
 }
 
 fn int(arguments: &[Value], i: usize) -> i64 {
-    arguments.get(i).map_or(0, php_value::ops::to_int)
+    arguments
+        .get(i)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 impl RequestContextObject {

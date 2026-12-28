@@ -8,14 +8,14 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
-use session_handlers::{MockHandler, MockMarshaller, TestResult};
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::session::storage::handler::marshalling_session_handler::MarshallingSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     ClearableSessionHandlerInterface, SessionHandlerInterface,
     SessionUpdateTimestampHandlerInterface,
 };
+use session_handlers::{MockHandler, MockMarshaller, TestResult};
 
 use crate::session_handlers;
 

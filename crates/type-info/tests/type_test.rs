@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/type-info Tests/TypeTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_type_info::reflection::Subject;
+use php2rs_rustfony_type_info::ty::{ArrayShapeType, ObjectShapeType};
+use php2rs_rustfony_type_info::type_resolver::{TypeResolver, TypeResolverInterface};
+use php2rs_rustfony_type_info::{Exception, IsList, Traversal, Type, TypeIdentifier, TypeMismatch};
 use rstest::rstest;
-use symfony_type_info::reflection::Subject;
-use symfony_type_info::ty::{ArrayShapeType, ObjectShapeType};
-use symfony_type_info::type_resolver::{TypeResolver, TypeResolverInterface};
-use symfony_type_info::{Exception, IsList, Traversal, Type, TypeIdentifier, TypeMismatch};
 
 use crate::common::{Entries, TestResult, arr, i, item, k, list, s, std_object};
 

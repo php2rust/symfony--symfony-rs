@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Value};
 
 /// `ServiceCallMessage::class`.
 pub const SERVICE_CALL_MESSAGE: &str =

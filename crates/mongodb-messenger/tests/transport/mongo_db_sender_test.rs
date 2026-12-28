@@ -6,15 +6,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
+use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
+use php2rs_rustfony_mongodb_messenger::transport::{MongoDbSender, SentBatch};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{BatchSendFailedException, downcast};
 use symfony_messenger::stamp::{
     DelayStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp, stamp,
 };
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};
-use symfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
-use symfony_mongodb_messenger::transport::{MongoDbSender, SentBatch};
 use symfony_php_mongodb::ObjectId;
 
 use crate::support::{

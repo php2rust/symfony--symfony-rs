@@ -12,8 +12,8 @@
 
 use std::sync::Arc;
 
-use php_value::clock::time;
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_dependency_injection::{ContainerInterface, InvalidBehavior};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,

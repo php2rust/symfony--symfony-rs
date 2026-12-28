@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
 
 use super::{PersistentToken, PersistentTokenRef, TokenProviderInterface};
 use crate::exception::{Class, Error};

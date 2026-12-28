@@ -66,8 +66,12 @@ pub fn http_client(client: Option<SharedHttpClient>) -> Result<SharedHttpClient>
     match client {
         Some(client) => Ok(client),
         None => Ok(Arc::new(
-            symfony_http_client::HttpClient::create(php_value::PhpArray::new(), 6, 50)
-                .map_err(|error| Error::from_throwable(Box::new(error)))?,
+            symfony_http_client::HttpClient::create(
+                php2rs_compatibility_tools::value::PhpArray::new(),
+                6,
+                50,
+            )
+            .map_err(|error| Error::from_throwable(Box::new(error)))?,
         )),
     }
 }

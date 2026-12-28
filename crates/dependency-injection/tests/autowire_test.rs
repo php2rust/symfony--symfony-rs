@@ -5,11 +5,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Attribute/AutowireTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::Reference;
+use php2rs_rustfony_dependency_injection::attribute::autowire::{Arguments, new};
+use php2rs_rustfony_dependency_injection::attribute::{AUTOWIRE, property};
 use rstest::rstest;
-use symfony_dependency_injection::Reference;
-use symfony_dependency_injection::attribute::autowire::{Arguments, new};
-use symfony_dependency_injection::attribute::{AUTOWIRE, property};
 use symfony_expression_language::Expression;
 
 const LOGIC: &str = "Symfony\\Component\\DependencyInjection\\Exception\\LogicException";

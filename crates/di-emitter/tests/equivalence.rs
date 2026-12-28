@@ -26,7 +26,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_di_emitter::model::ArgDef;
+use php2rs_rustfony_di_emitter::{Config, DumperParameters, Error, Graph, Location, compile};
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::argument::IteratorArgument;
@@ -34,8 +36,6 @@ use symfony_dependency_injection::class_metadata::ClassMetadata;
 use symfony_dependency_injection::dumper::XmlDumper;
 use symfony_dependency_injection::loader::{YamlFileLoader, shared};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_di_emitter::model::ArgDef;
-use symfony_di_emitter::{Config, DumperParameters, Error, Graph, Location, compile};
 
 use crate::{containers, loader_support};
 

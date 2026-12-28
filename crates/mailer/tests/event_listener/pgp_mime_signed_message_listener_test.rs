@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::PgpMimeSignedMessageListener;
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::PgpMimeSignedMessageListener;
 use symfony_mime::Message;
 use symfony_mime::part::{MultipartPart, Part, TextPart};
 

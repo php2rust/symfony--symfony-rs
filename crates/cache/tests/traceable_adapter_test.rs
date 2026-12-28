@@ -9,10 +9,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::traceable_adapter::TraceableAdapterEvent;
+use php2rs_rustfony_cache::{FilesystemAdapter, ResettableInterface as _, TraceableAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::traceable_adapter::TraceableAdapterEvent;
-use symfony_cache::{FilesystemAdapter, ResettableInterface as _, TraceableAdapter};
 
 use crate::adapter_test_case::{self as cases, Pool, create_cache_pool};
 use crate::reset_adapters::reset_forwards_the_shutdown_flag;

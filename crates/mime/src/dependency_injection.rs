@@ -12,7 +12,7 @@ pub mod mime_types_object;
 
 pub use add_mime_type_guesser_pass::AddMimeTypeGuesserPass;
 use mailer_objects::HeadersObject;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::Pass;

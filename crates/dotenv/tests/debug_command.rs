@@ -13,16 +13,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dotenv::command::SharedGlobals;
+use php2rs_rustfony_dotenv::command::debug_command::DebugCommand;
+use php2rs_rustfony_dotenv::{Dotenv, Globals};
 use symfony_console::ConsoleError;
 use symfony_console::application::Application;
 use symfony_console::helper::formatter_helper::FormatterHelper;
 use symfony_console::helper::helper_set::HelperSet;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_dotenv::command::SharedGlobals;
-use symfony_dotenv::command::debug_command::DebugCommand;
-use symfony_dotenv::{Dotenv, Globals};
 
 type R = Result<(), ConsoleError>;
 

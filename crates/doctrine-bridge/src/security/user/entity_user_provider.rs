@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::entity_manager_of;
 use php2rust_doctrine_orm::entity_repository::EntityRepository;
 use php2rust_doctrine_orm::run_now::run_now;

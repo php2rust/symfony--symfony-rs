@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Controller/ProtectedResourceMetadataControllerTest.php
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::controller::ProtectedResourceMetadataController;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::response::Response;
-use symfony_security_bundle::controller::ProtectedResourceMetadataController;
 
 use super::{assert_not_found, content, decoded, header};
 

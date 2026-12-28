@@ -10,11 +10,11 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use php_value::value::{PhpObject, Thrown};
-use php_value::{PhpArray, Value};
-use symfony_http_kernel::cache_warmer::CacheWarmerAggregate;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_http_kernel::cache_warmer::CacheWarmerAggregate;
 
 /// `__DIR__`.
 fn dir() -> String {

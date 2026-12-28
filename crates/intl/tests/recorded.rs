@@ -10,12 +10,14 @@
 //! Upstream: none
 #![allow(clippy::expect_used)]
 
-use php_date::{DateTimeImmutable, DateTimeZone, date_default_timezone_set};
-use php_value::PhpArray;
-use serde_json::{Value, json};
-use symfony_intl::{
+use php2rs_compatibility_tools::date::{
+    DateTimeImmutable, DateTimeZone, date_default_timezone_set,
+};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_intl::{
     Countries, Currencies, Error, Intl, Languages, Locale, Locales, Scripts, Timezones, Validity,
 };
+use serde_json::{Value, json};
 
 const ORACLE_DATA: &str = "/work/upstream/symfony/intl/Resources/data";
 
@@ -27,7 +29,7 @@ pub fn data() -> Value {
 /// What the recorder set before recording: `\Locale::setDefault('en')`,
 /// `Locale::setDefaultFallback('en')` and the UTC time zone.
 pub fn setup() {
-    php_intl::Locale::set_default("en");
+    php2rs_compatibility_tools::intl::Locale::set_default("en");
     Locale::set_default_fallback(Some("en"));
     date_default_timezone_set("UTC");
 }

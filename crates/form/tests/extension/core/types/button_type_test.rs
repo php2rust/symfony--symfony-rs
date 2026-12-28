@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/ButtonTypeTest.php
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::Button;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::button_type;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_view::FormViewRef;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::Button;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::button_type;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_view::FormViewRef;
 
 use super::base_type_test_case::{self as base, Case, FORM_TYPE, assert_identical};
 use crate::common::assert_exception;

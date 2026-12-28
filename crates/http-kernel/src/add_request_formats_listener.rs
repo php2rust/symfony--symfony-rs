@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel EventListener/AddRequestFormatsListener.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

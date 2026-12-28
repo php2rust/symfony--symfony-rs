@@ -17,7 +17,7 @@
 use std::ops::Deref;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::parameter_bag::ParameterBag;

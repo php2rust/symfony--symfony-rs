@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AutoconfigureTag.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::autoconfigure::{self, single_tag};
 use super::{AUTOCONFIGURE_TAG, arg, non_null_arg, object};

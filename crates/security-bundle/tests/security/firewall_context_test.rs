@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use symfony_security_bundle::security::{
+use php2rs_rustfony_security_bundle::security::{
     FirewallConfig, FirewallConfigOptions, FirewallContext, FirewallContextInterface,
 };
 use symfony_security_http::firewall::FirewallListenerInterface;

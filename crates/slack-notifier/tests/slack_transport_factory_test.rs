@@ -1,8 +1,8 @@
 //! Upstream: symfony/slack-notifier Tests/SlackTransportFactoryTest.php
 
+use php2rs_rustfony_slack_notifier::SlackTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_slack_notifier::SlackTransportFactory;
 
 #[fixture]
 fn factory() -> SlackTransportFactory {

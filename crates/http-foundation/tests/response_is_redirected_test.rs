@@ -4,9 +4,9 @@
 //! Upstream: symfony/http-foundation Tests/Test/Constraint/ResponseIsRedirectedTest.php
 #![allow(clippy::unwrap_used, reason = "test code; a panic is a test failure")]
 
-use symfony_http_foundation::header_bag::ResponseHeaderBag;
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::test::constraint::{Constraint, Error, ResponseIsRedirected};
+use php2rs_rustfony_http_foundation::header_bag::ResponseHeaderBag;
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::test::constraint::{Constraint, Error, ResponseIsRedirected};
 
 /// `new Response($content, $status)`.
 fn response(content: &str, status: i64) -> Response {

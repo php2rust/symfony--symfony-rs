@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Thrown, Value};
 
 use super::{OpenSslKms, SealedBoxKms, SodiumKms};
 use crate::base64_url_safe;

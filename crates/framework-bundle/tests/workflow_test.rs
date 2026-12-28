@@ -11,9 +11,9 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::object::EnumCase;
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{Object, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value, php_array};
 use psr_log::{LogLevel, LoggerInterface};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};

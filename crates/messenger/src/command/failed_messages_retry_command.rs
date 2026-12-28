@@ -20,8 +20,8 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use php_value::numeric::int_cast;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;

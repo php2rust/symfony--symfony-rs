@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AsTaggedItem.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AS_TAGGED_ITEM, arg, object};
 use crate::class_metadata::AttributeMetadata;

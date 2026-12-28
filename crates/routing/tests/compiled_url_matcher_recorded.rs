@@ -16,15 +16,15 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value, vectors};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, vectors};
+use php2rs_rustfony_routing::compiled_url_matcher::CompiledUrlMatcher;
+use php2rs_rustfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
+use php2rs_rustfony_routing::exception::{Detail, Error};
+use php2rs_rustfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use serde_json::Value as Json;
-use symfony_routing::compiled_url_matcher::CompiledUrlMatcher;
-use symfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
-use symfony_routing::exception::{Detail, Error};
-use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 

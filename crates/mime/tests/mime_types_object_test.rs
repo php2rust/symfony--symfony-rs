@@ -5,8 +5,8 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpObject, Value, php_array};
-use symfony_mime::dependency_injection::mime_types_object::{MimeTypesObject, construct};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
+use php2rs_rustfony_mime::dependency_injection::mime_types_object::{MimeTypesObject, construct};
 
 /// A guesser service: `isGuesserSupported()` is true, `guessMimeType()`
 /// gives a fixed type.
@@ -39,7 +39,7 @@ impl PhpObject for FixedGuesser {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         match name {
             "isGuesserSupported" => Some(Ok(Value::Bool(true))),
             "guessMimeType" => Some(Ok(Value::from("application/x-fixed"))),

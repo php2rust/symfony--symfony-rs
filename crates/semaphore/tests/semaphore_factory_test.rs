@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_semaphore::{Key, SemaphoreFactory, SemaphoreInterface as _};
 use psr_log::NullLogger;
 use rstest::rstest;
-use symfony_semaphore::{Key, SemaphoreFactory, SemaphoreInterface as _};
 
 use crate::support::{MockStore, store};
 

@@ -10,7 +10,6 @@
 use std::collections::BTreeMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
@@ -227,7 +226,11 @@ impl PhpObject for PdoObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let int = |at: usize| arguments.get(at).map_or(0, php_value::ops::to_int);
+        let int = |at: usize| {
+            arguments
+                .get(at)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
+        };
         Some(match name.to_ascii_lowercase().as_str() {
             "getattribute" => self.get_attribute(int(0)),
             "setattribute" => self
@@ -235,9 +238,11 @@ impl PhpObject for PdoObject {
                 .map(|()| Value::Bool(true)),
             "intransaction" => Ok(Value::Bool(self.in_transaction())),
             "errorinfo" => Ok(Value::Array(self.error_info())),
-            "exec" => php_value::ops::to_string(&arguments.first().cloned().unwrap_or_default())
-                .and_then(|s| self.exec(&String::from_utf8_lossy(s.as_bytes())))
-                .map(Value::Int),
+            "exec" => php2rs_compatibility_tools::value::ops::to_string(
+                &arguments.first().cloned().unwrap_or_default(),
+            )
+            .and_then(|s| self.exec(&String::from_utf8_lossy(s.as_bytes())))
+            .map(Value::Int),
             _ => return None,
         })
     }

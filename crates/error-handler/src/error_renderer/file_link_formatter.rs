@@ -16,7 +16,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 

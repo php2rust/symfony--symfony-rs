@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use symfony_form::FormRegistry;
-use symfony_form::form_extension_interface::FormExtensionRef;
-use symfony_form::form_registry_interface::FormRegistryInterface;
-use symfony_form::form_type_guesser_chain::FormTypeGuesserChain;
-use symfony_form::form_type_interface::FormTypeRef;
-use symfony_form::preloaded_extension::PreloadedExtension;
-use symfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
+use php2rs_rustfony_form::FormRegistry;
+use php2rs_rustfony_form::form_extension_interface::FormExtensionRef;
+use php2rs_rustfony_form::form_registry_interface::FormRegistryInterface;
+use php2rs_rustfony_form::form_type_guesser_chain::FormTypeGuesserChain;
+use php2rs_rustfony_form::form_type_interface::FormTypeRef;
+use php2rs_rustfony_form::preloaded_extension::PreloadedExtension;
+use php2rs_rustfony_form::resolved_form_type_factory::ResolvedFormTypeFactory;
 
 use crate::common::{EXCEPTION, assert_exception};
 use crate::fixtures::types::{

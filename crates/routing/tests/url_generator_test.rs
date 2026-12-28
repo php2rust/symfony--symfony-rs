@@ -9,17 +9,17 @@
 use std::sync::{Arc, Mutex, OnceLock};
 
 use common::{TestResult, s, strings, values};
-use php_value::object::{GenericObject, StdClass, StringableObject};
-use php_value::{PhpArray, PhpObject, PhpString, Value};
-use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_deprecation_contracts::collect;
-use symfony_routing::exception::Error;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::RouteCollection;
-use symfony_routing::url_generator::{
+use php2rs_compatibility_tools::value::object::{GenericObject, StdClass, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::url_generator::{
     ConfigurableRequirementsInterface, ReferenceType, UrlGenerator, UrlGeneratorInterface,
 };
+use psr_log::{Context, LogLevel, LoggerInterface};
+use symfony_deprecation_contracts::collect;
 
 use crate::common;
 

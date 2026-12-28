@@ -1,8 +1,8 @@
 //! Upstream: symfony/redlink-notifier Tests/RedlinkTransportFactoryTest.php
 
+use php2rs_rustfony_redlink_notifier::RedlinkTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_redlink_notifier::RedlinkTransportFactory;
 
 #[fixture]
 fn factory() -> RedlinkTransportFactory {

@@ -19,7 +19,7 @@ pub use date_interval_value_object_transformer::DateIntervalValueObjectTransform
 pub use date_time_value_object_transformer::DateTimeValueObjectTransformer;
 pub use date_time_zone_value_object_transformer::DateTimeZoneValueObjectTransformer;
 pub use gmp_number_value_object_transformer::GmpNumberValueObjectTransformer;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use property_value_transformer_interface::PropertyValueTransformerInterface;
 pub use ulid_value_object_transformer::UlidValueObjectTransformer;
 pub use uuid_value_object_transformer::UuidValueObjectTransformer;

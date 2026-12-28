@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/AliasDeprecatedPublicServicesPass.php
 
-use php_value::Value;
-use php_value::array::Key;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::array::Key;
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -46,7 +46,7 @@ impl AliasDeprecatedPublicServicesPass {
 }
 
 /// `$tags[0][$name] ?? null`, as a string.
-fn attribute(tags: &php_value::PhpArray, name: &str) -> Option<String> {
+fn attribute(tags: &php2rs_compatibility_tools::value::PhpArray, name: &str) -> Option<String> {
     let value = tags
         .get(&Key::Int(0))
         .and_then(Value::as_array)

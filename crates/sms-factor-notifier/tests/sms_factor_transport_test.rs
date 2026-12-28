@@ -1,12 +1,12 @@
 //! Upstream: symfony/sms-factor-notifier Tests/SmsFactorTransportTest.php
 
+use php2rs_rustfony_sms_factor_notifier::{SmsFactorPushType, SmsFactorTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
-use symfony_sms_factor_notifier::{SmsFactorPushType, SmsFactorTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmsFactorTransport {
     {

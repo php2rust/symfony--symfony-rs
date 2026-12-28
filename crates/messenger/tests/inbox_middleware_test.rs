@@ -3,19 +3,19 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::{PhpArray, Value};
-use psr_log::{ContextValue, LogLevel};
-use symfony_messenger::Envelope;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::inbox::InboxInterface;
-use symfony_messenger::middleware::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::inbox::InboxInterface;
+use php2rs_rustfony_messenger::middleware::{
     InboxMiddleware, Middleware, MiddlewareInterface as _, StackMiddleware,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     FlushBatchHandlersStamp, MessageIdStamp, NoAutoAckStamp, ReceivedStamp,
     SentToFailureTransportStamp, Stamp, stamp,
 };
+use psr_log::{ContextValue, LogLevel};
 
 use crate::support::{
     CallbackMiddleware, DUMMY_MESSAGE, DummyInbox, RecordingLogger, dummy_message, get_stack_mock,
@@ -66,7 +66,7 @@ impl Fixture {
                     let ContextValue::Value(value) = value else {
                         continue;
                     };
-                    let value = php_value::ops::to_string(&value).unwrap();
+                    let value = php2rs_compatibility_tools::value::ops::to_string(&value).unwrap();
                     message = message.replace(&format!("{{{key}}}"), &value.to_string_lossy());
                 }
                 let level = match level {

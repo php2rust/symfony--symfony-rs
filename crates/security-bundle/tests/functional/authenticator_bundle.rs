@@ -8,8 +8,14 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
+    AbstractFactory, AuthenticatorFactoryInterface, Authenticators,
+};
+use php2rs_rustfony_security_bundle::services::router::Router;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ArrayNodeDefinition;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
@@ -32,10 +38,6 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program::Program;
 use symfony_http_kernel::services::arc_of;
 use symfony_routing::url_generator::ReferenceType;
-use symfony_security_bundle::dependency_injection::security::factory::{
-    AbstractFactory, AuthenticatorFactoryInterface, Authenticators,
-};
-use symfony_security_bundle::services::router::Router;
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::exception::Class as SecurityClass;
@@ -78,7 +80,7 @@ fn class(name: &str) -> String {
 pub fn build(container: &mut ContainerBuilder) -> DiResult<()> {
     let extension = container.get_extension("security")?;
     let Some(security) =
-        symfony_security_bundle::dependency_injection::SecurityExtension::of(&*extension)
+        php2rs_rustfony_security_bundle::dependency_injection::SecurityExtension::of(&*extension)
     else {
         return Err(DiError::logic(
             "The \"security\" extension is not SecurityExtension.",

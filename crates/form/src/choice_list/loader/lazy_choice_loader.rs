@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::callable::Callable;
 use crate::choice_list::loader::choice_loader_interface::{ChoiceLoaderInterface, ChoiceLoaderRef};

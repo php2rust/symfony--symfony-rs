@@ -16,9 +16,9 @@
 
 use std::fmt;
 
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::expression::Expression;
 use crate::node::{

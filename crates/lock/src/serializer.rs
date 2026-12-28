@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/lock Serializer/LockKeyNormalizer.php
 
-use php_value::{Key as ArrayKey, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key as ArrayKey, PhpArray, Value};
 use symfony_serializer::exception::Error;
 use symfony_serializer::normalizer::{
     DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface,

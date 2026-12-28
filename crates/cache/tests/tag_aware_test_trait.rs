@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/TagAwareTestTrait.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_cache::TagAwareAdapterInterface;
+use php2rs_rustfony_cache::exception::{Exception, Kind};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::TagAwareAdapterInterface;
-use symfony_cache::exception::{Exception, Kind};
 use symfony_cache_contracts::{
     ItemInterface, METADATA_EXPIRY, METADATA_TAGS, NamespacedPoolInterface,
 };

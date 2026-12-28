@@ -4,25 +4,25 @@
 
 use std::sync::Arc;
 
-use php_value::url::bin2hex;
-use php_value::{PhpArray, PhpString, php_array};
-use symfony_console::command::command::{Command, FAILURE, INVALID, SUCCESS};
-use symfony_console::output::output::VERBOSITY_VERBOSE;
-use symfony_console::tester::command_completion_tester::CommandCompletionTester;
-use symfony_console::tester::command_tester::ExecuteOptions;
-use symfony_key_management::command::RewrapDataKeysCommand;
-use symfony_key_management::container::KmsLocator;
-use symfony_key_management::exception::{Result, runtime};
-use symfony_key_management::local::OpenSslKms;
-use symfony_key_management::test::{
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, php_array};
+use php2rs_rustfony_key_management::command::RewrapDataKeysCommand;
+use php2rs_rustfony_key_management::container::KmsLocator;
+use php2rs_rustfony_key_management::exception::{Result, runtime};
+use php2rs_rustfony_key_management::local::OpenSslKms;
+use php2rs_rustfony_key_management::test::{
     InMemoryDataKeyStore, InMemoryDataKeyStoreOptions, InMemoryKms,
 };
-use symfony_key_management::{
+use php2rs_rustfony_key_management::{
     Ciphertext, DataKey, DataKeyGeneratorInterface, DataKeyKms, DataKeyStoreInterface as _,
     DecrypterInterface, EncrypterInterface, EnvelopeDecrypterInterface as _,
     EnvelopeEncrypterInterface as _, KmsInterface, RewrappableDataKeyStoreInterface, StoredDataKey,
     StoredEnvelopeEncrypter,
 };
+use symfony_console::command::command::{Command, FAILURE, INVALID, SUCCESS};
+use symfony_console::output::output::VERBOSITY_VERBOSE;
+use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::ExecuteOptions;
 
 use super::{Run, run, run_with};
 use crate::fixtures::{

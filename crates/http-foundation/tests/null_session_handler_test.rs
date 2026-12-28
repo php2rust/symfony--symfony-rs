@@ -8,18 +8,18 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::php_session::{ini_get, set_session_id};
-use symfony_http_foundation::session::Session;
-use symfony_http_foundation::session::session_interface::SessionInterface;
-use symfony_http_foundation::session::storage::handler::abstract_session_handler::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::php_session::{ini_get, set_session_id};
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::handler::abstract_session_handler::{
     AbstractSessionHandler, Backend,
 };
-use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_rustfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     HandlerResult, SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler,
 };
 

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use symfony_cache::{
+use php2rs_rustfony_cache::{
     FilesystemAdapter, TagAwareAdapter, TagAwareAdapterInterface, TraceableTagAwareAdapter,
 };
 
@@ -21,11 +21,11 @@ use crate::traceable_adapter_test::{self as traceable, create_pool};
 pub struct Case;
 
 impl cases::Case for Case {
-    type Pool = symfony_cache::TraceableAdapter;
+    type Pool = php2rs_rustfony_cache::TraceableAdapter;
 
     const LABEL: &'static str = "traceable-tag-aware";
 
-    fn create(dir: &[u8], default_lifetime: i64) -> symfony_cache::TraceableAdapter {
+    fn create(dir: &[u8], default_lifetime: i64) -> php2rs_rustfony_cache::TraceableAdapter {
         <traceable::Case as cases::Case>::create(dir, default_lifetime)
     }
 }

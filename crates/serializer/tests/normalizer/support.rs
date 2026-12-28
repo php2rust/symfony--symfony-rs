@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_serializer::normalizer::ObjectNormalizer;
-use symfony_serializer::{Component, Context, Error, Link, Result, Serializer};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::normalizer::ObjectNormalizer;
+use php2rs_rustfony_serializer::{Component, Context, Error, Link, Result, Serializer};
 
 /// `$normalizer->normalize($data, $format, $context)`.
 pub fn normalize(

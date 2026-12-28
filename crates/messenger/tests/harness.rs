@@ -4,26 +4,28 @@
 
 use std::sync::{Arc, Mutex, Once, OnceLock, Weak};
 
-use php_value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_messenger::event::WorkerMessageFailedEvent;
+use php2rs_rustfony_messenger::exception::{BatchSendFailedException, Result, Throwable, thrown};
+use php2rs_rustfony_messenger::retry::MultiplierRetryStrategy;
+use php2rs_rustfony_messenger::stamp::{
+    CausationStamp, CorrelationStamp, MessageIdStamp, PROPAGATED_STAMP_INTERFACE, ReceivedStamp,
+    SENDER_STAMP_INTERFACE, STAMP_INTERFACE, Stamp, StampInterface, TransportMessageIdStamp,
+    TrustStamp, stamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::receiver::Receiver;
+use php2rs_rustfony_messenger::transport::sender::{
+    BatchSenderInterface, KeyedEnvelopes, SenderInterface,
+};
+use php2rs_rustfony_messenger::transport::serialization::{SerializerInterface, classes};
+use php2rs_rustfony_messenger::worker::{RunOptions, WorkerOptions};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 use symfony_clock::{ClockInterface, MockClock};
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_messenger::event::WorkerMessageFailedEvent;
-use symfony_messenger::exception::{BatchSendFailedException, Result, Throwable, thrown};
-use symfony_messenger::retry::MultiplierRetryStrategy;
-use symfony_messenger::stamp::{
-    CausationStamp, CorrelationStamp, MessageIdStamp, PROPAGATED_STAMP_INTERFACE, ReceivedStamp,
-    SENDER_STAMP_INTERFACE, STAMP_INTERFACE, Stamp, StampInterface, TransportMessageIdStamp,
-    TrustStamp, stamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::Receiver;
-use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
-use symfony_messenger::transport::serialization::{SerializerInterface, classes};
-use symfony_messenger::worker::{RunOptions, WorkerOptions};
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface, Worker};
 
 use crate::support::Plain;
 
@@ -185,7 +187,7 @@ pub fn trust(envelope: &Envelope) -> Vec<bool> {
     envelope
         .all_of(TrustStamp::CLASS)
         .iter()
-        .filter_map(symfony_messenger::stamp::stamp_as::<TrustStamp>)
+        .filter_map(php2rs_rustfony_messenger::stamp::stamp_as::<TrustStamp>)
         .map(TrustStamp::is_trusted)
         .collect()
 }
@@ -305,8 +307,8 @@ impl SenderInterface for FlakySender {
 
 /// `new TransportException($message)`.
 pub fn transport_exception(message: &str) -> Throwable {
-    symfony_messenger::exception::MessengerException::new(
-        symfony_messenger::exception::ExceptionClass::Transport,
+    php2rs_rustfony_messenger::exception::MessengerException::new(
+        php2rs_rustfony_messenger::exception::ExceptionClass::Transport,
         message,
     )
     .into()

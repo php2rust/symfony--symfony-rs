@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use psr_cache::{CacheItemInterface, Ttl};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_cache_contracts::{CacheInterface, ItemInterface, METADATA_EXPIRY};
@@ -356,7 +356,10 @@ impl OidcTokenHandler {
                     .iter()
                     .map(|(issuer, _)| issuer.as_deref().map_or(Value::Null, Value::from)),
             );
-            let hash = xxh128(php_value::serialize::serialize(&Value::Array(issuers)).as_bytes());
+            let hash = xxh128(
+                php2rs_compatibility_tools::value::serialize::serialize(&Value::Array(issuers))
+                    .as_bytes(),
+            );
             cache_key.push('.');
             cache_key.push_str(&hash[..8]);
         }
@@ -624,7 +627,14 @@ impl OidcTokenHandler {
 
         let claims = jws
             .get_payload()
-            .and_then(|payload| php_value::json::decode_assoc(payload.as_bytes(), 512, false).ok())
+            .and_then(|payload| {
+                php2rs_compatibility_tools::value::json::decode_assoc(
+                    payload.as_bytes(),
+                    512,
+                    false,
+                )
+                .ok()
+            })
             .unwrap_or(Value::Null);
         let jwkset = match key_set {
             KeySet::Single(jwkset) => jwkset,
@@ -759,7 +769,8 @@ impl OidcTokenHandler {
             .ok_or_else(|| {
                 missing_claim(&format!("\"{}\" claim not found.", self.options.claim))
             })?;
-        let identifier = php_value::ops::to_string(&identifier).map_err(Error::thrown)?;
+        let identifier = php2rs_compatibility_tools::value::ops::to_string(&identifier)
+            .map_err(Error::thrown)?;
 
         // UserLoader argument can be overridden by a UserProvider on
         // AccessTokenAuthenticator::authenticate

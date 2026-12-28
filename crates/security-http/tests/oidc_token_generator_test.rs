@@ -6,16 +6,16 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use rstest::rstest;
-use symfony_clock::{Clock, MockClock, PsrClockInterface};
-use symfony_security_http::access_token::AccessTokenHandlerInterface;
-use symfony_security_http::access_token::oidc::jose::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface;
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
     AlgorithmManager, Es256, Es512, Jwk, JwkSet, Jws, base64url_decode,
 };
-use symfony_security_http::access_token::oidc::{
+use php2rs_rustfony_security_http::access_token::oidc::{
     OidcTokenGenerator, OidcTokenHandler, OidcTokenHandlerOptions,
 };
+use rstest::rstest;
+use symfony_clock::{Clock, MockClock, PsrClockInterface};
 
 fn s(value: &str) -> Value {
     Value::from(value)
@@ -35,9 +35,12 @@ fn get_jwk_set() -> JwkSet {
 /// `decodePayload($token)`.
 fn decode_payload(token: &str) -> PhpArray {
     let jws = Jws::unserialize(token.as_bytes()).unwrap();
-    let Value::Array(claims) =
-        php_value::json::decode_assoc(jws.get_payload().unwrap().as_bytes(), 512, false).unwrap()
-    else {
+    let Value::Array(claims) = php2rs_compatibility_tools::value::json::decode_assoc(
+        jws.get_payload().unwrap().as_bytes(),
+        512,
+        false,
+    )
+    .unwrap() else {
         panic!("not an object");
     };
     claims
@@ -153,7 +156,7 @@ fn testGenerateWithInvalid(
 
 #[rstest]
 fn testDatesTheTokenWithTheSystemTimeWithoutAClock() {
-    let _clock = php_value::clock::mock(900_276_300);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(900_276_300);
 
     let generator = OidcTokenGenerator::new(
         AlgorithmManager::new(vec![Arc::new(Es256)]),

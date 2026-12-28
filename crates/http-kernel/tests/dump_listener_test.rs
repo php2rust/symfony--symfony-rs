@@ -9,7 +9,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_rustfony_http_kernel::dump_listener::{DumpListener, SharedCloner, SharedDumper};
 use rstest::rstest;
 use symfony_console::console_events;
 use symfony_console::event::console_command_event::ConsoleCommandEvent;
@@ -21,7 +22,6 @@ use symfony_console::input::input_definition::{InputDefinition, Item};
 use symfony_console::input::input_option::{self, InputOption, Shortcut};
 use symfony_console::output::null_output::NullOutput;
 use symfony_event_dispatcher::Subscription;
-use symfony_http_kernel::dump_listener::{DumpListener, SharedCloner, SharedDumper};
 use symfony_var_dumper::cloner::abstract_cloner::ClonerInterface;
 use symfony_var_dumper::dumper::abstract_dumper::DataDumperInterface;
 use symfony_var_dumper::{Data, var_dumper};

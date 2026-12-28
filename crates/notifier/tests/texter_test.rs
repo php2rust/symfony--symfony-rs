@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use symfony_notifier::Chatter;
-use symfony_notifier::message::same;
-use symfony_notifier::transport::TransportInterface;
+use php2rs_rustfony_notifier::Chatter;
+use php2rs_rustfony_notifier::message::same;
+use php2rs_rustfony_notifier::transport::TransportInterface;
 
 use crate::support::{DummyMessage, MockBus, MockTransport, Send};
 

@@ -19,13 +19,13 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use php_value::Thrown;
-use rstest::{fixture, rstest};
-use symfony_error_handler::debug_class_loader::{DebugClassLoader, Vendor};
-use symfony_error_handler::engine::{
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_error_handler::debug_class_loader::{DebugClassLoader, Vendor};
+use php2rs_rustfony_error_handler::engine::{
     self, Autoloader, ClassFinder, ClassKind, ClassLoader as ComposerClassLoader, E_ALL,
     E_USER_DEPRECATED, E_USER_NOTICE, ErrorCallable,
 };
+use rstest::{fixture, rstest};
 
 use crate::php_declarations;
 
@@ -37,7 +37,7 @@ fn tests_dir() -> PathBuf {
 }
 
 fn path(path: &std::path::Path) -> String {
-    String::from_utf8_lossy(&php_value::path::from_path(path)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(path)).into_owned()
 }
 
 /// The suite's bootstrap and `setUp()`: `None` when `upstream/` is not

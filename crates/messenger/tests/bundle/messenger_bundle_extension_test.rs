@@ -12,7 +12,12 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::bundle::MessengerBundle;
+use php2rs_rustfony_messenger::dependency_injection::MessengerPass;
+use php2rs_rustfony_messenger::dependency_injection::services::{middleware_of, register_classes};
+use php2rs_rustfony_messenger::middleware::StackMiddleware;
 use rstest::rstest;
 use symfony_bundle_test::{configured, container, plain, reference_id, registry};
 use symfony_dependency_injection::argument::{Argument, IteratorArgument};
@@ -28,11 +33,6 @@ use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Parameter, Reference, Result,
 };
 use symfony_deprecation_contracts::collect;
-use symfony_messenger::Envelope;
-use symfony_messenger::bundle::MessengerBundle;
-use symfony_messenger::dependency_injection::MessengerPass;
-use symfony_messenger::dependency_injection::services::{middleware_of, register_classes};
-use symfony_messenger::middleware::StackMiddleware;
 use symfony_uid::uuid::{Uuid, UuidClass};
 
 use crate::harness::message_id;

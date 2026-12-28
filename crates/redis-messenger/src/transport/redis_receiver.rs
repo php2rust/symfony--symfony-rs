@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::json::{JsonError, decode_assoc};
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::json::{JsonError, decode_assoc};
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
@@ -34,7 +34,7 @@ pub struct RedisReceiver {
 
 /// `(string) $value`.
 fn string_of(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -242,7 +242,7 @@ impl RedisReceiver {
                 .without_all(TransportMessageIdStamp::CLASS)
                 .with(stamps)),
             Err(e) if e.is_a(MESSAGE_DECODING_FAILED_EXCEPTION) => {
-                let code = php_value::ops::to_int(&e.code());
+                let code = php2rs_compatibility_tools::value::ops::to_int(&e.code());
                 Ok(wrap(&encoded, e.message(), code, Some(e)).with(stamps))
             }
             Err(e) => Err(e),

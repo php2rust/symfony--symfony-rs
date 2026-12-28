@@ -7,13 +7,13 @@
 use std::sync::Arc;
 
 use common::TestResult;
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_config::definition::base_node::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_config::definition::base_node::{
     reset_placeholders, set_placeholder, set_placeholder_resolver, set_placeholder_unique_prefix,
 };
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_config::definition::{CustomNode, DEFAULT_PATH_SEPARATOR};
-use symfony_config::{Class, Error, Node, Processor};
+use php2rs_rustfony_config::definition::builder::TreeBuilder;
+use php2rs_rustfony_config::definition::{CustomNode, DEFAULT_PATH_SEPARATOR};
+use php2rs_rustfony_config::{Class, Error, Node, Processor};
 
 use crate::common;
 

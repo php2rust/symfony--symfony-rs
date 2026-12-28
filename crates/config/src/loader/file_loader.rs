@@ -18,7 +18,7 @@
 use std::cell::RefCell;
 use std::sync::{Arc, RwLock, Weak};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_finder::fs;
 
 use super::{Loader, LoaderInterface};

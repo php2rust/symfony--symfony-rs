@@ -4,7 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, PhpArray};
+use php2rs_compatibility_tools::value::{Handle, PhpArray};
+use php2rs_rustfony_security_http::remember_me::{
+    RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions, ResponseListener,
+    SignatureRememberMeHandler,
+};
 use rstest::{fixture, rstest};
 use symfony_clock::MockClock;
 use symfony_http_foundation::header_bag::{Cookies, ResponseHeaderBag};
@@ -17,10 +21,6 @@ use symfony_property_access::PropertyAccess;
 use symfony_security_core::signature::SignatureHasher;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::{InMemoryUser, UserRef};
-use symfony_security_http::remember_me::{
-    RememberMeDetails, RememberMeHandlerInterface, RememberMeOptions, ResponseListener,
-    SignatureRememberMeHandler,
-};
 
 use crate::common::{kernel, remember_me_cookie};
 
@@ -72,10 +72,12 @@ fn wouter() -> UserRef {
 #[rstest]
 fn testCreateRememberMeCookie(setup: Setup) {
     // #[Group('time-sensitive')]
-    let _clock = php_value::clock::mock(php_value::clock::time());
+    let _clock = php2rs_compatibility_tools::value::clock::mock(
+        php2rs_compatibility_tools::value::clock::time(),
+    );
 
     let user = wouter();
-    let expire = php_value::clock::time() + 31_536_000;
+    let expire = php2rs_compatibility_tools::value::clock::time() + 31_536_000;
     let signature = setup
         .signature_hasher
         .compute_signature_hash(&user, expire)
@@ -102,7 +104,7 @@ fn testClearRememberMeCookie(setup: Setup) {
 #[rstest]
 fn testConsumeRememberMeCookieValid(setup: Setup) {
     let user = wouter();
-    let expire = php_value::clock::time() + 3600;
+    let expire = php2rs_compatibility_tools::value::clock::time() + 3600;
     let signature = setup
         .signature_hasher
         .compute_signature_hash(&user, expire)
@@ -128,7 +130,7 @@ fn testConsumeRememberMeCookieInvalidHash(setup: Setup) {
         .handler
         .consume_remember_me_cookie(&RememberMeDetails::new(
             "wouter",
-            php_value::clock::time() + 600,
+            php2rs_compatibility_tools::value::clock::time() + 600,
             "badsignature",
         ))
         .unwrap_err();

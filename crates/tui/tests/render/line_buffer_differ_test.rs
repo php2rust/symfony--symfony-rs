@@ -1,7 +1,9 @@
 //! Upstream: symfony/tui Tests/Render/LineBufferDifferTest.php
 
+use php2rs_rustfony_tui::render::{
+    ArrayLineBuffer, ChangedRange, LineBufferDiffer, SharedLineBuffer,
+};
 use rstest::rstest;
-use symfony_tui::render::{ArrayLineBuffer, ChangedRange, LineBufferDiffer, SharedLineBuffer};
 
 use super::counting_line_buffer::{CountingLineBuffer, after_transcript};
 

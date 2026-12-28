@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::FilesystemAdapter;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::FilesystemAdapter;
 
 use crate::adapter_test_case as cases;
 
@@ -126,7 +126,7 @@ fn removed_directory(test: &str) -> std::path::PathBuf {
 }
 
 fn in_directory(directory: &std::path::Path) -> FilesystemAdapter {
-    let directory = php_value::path::from_path(directory);
+    let directory = php2rs_compatibility_tools::value::path::from_path(directory);
     FilesystemAdapter::create(b"ns", 0, Some(&directory), None).unwrap()
 }
 

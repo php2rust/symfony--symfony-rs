@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/tui Terminal/ProgramStatus/ProgramStatus.php
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 
 use super::{ProgramBlockKind, ProgramState};
 use crate::ansi::AnsiUtils;

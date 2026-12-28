@@ -8,7 +8,7 @@
 //!
 //! Upstream: none
 
-use php_value::base64;
+use php2rs_compatibility_tools::value::base64;
 
 /// The tags of the universal types this code writes.
 pub mod tag {

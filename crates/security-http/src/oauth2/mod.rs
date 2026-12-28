@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_security_core::Error;
 
 pub mod access_token_type;
@@ -13,7 +13,7 @@ pub mod jws_algorithms;
 
 /// `json_encode($value, JSON_THROW_ON_ERROR)`.
 fn json(value: PhpArray) -> Result<String, Error> {
-    let encoded = php_value::json::encode(&Value::Array(value), 0, 512)
+    let encoded = php2rs_compatibility_tools::value::json::encode(&Value::Array(value), 0, 512)
         .map_err(|e| Error::php("JsonException", format!("{e:?}")))?;
     match (encoded.json, encoded.error) {
         (Some(json), None) => Ok(json),
@@ -23,7 +23,7 @@ fn json(value: PhpArray) -> Result<String, Error> {
 
 /// `$options[$name][$key] = $value`.
 fn set_in(options: &mut PhpArray, name: &str, key: &str, value: Value) {
-    let mut values = match options.get(&php_value::Key::from(name)) {
+    let mut values = match options.get(&php2rs_compatibility_tools::value::Key::from(name)) {
         Some(Value::Array(values)) => values.clone(),
         _ => PhpArray::new(),
     };

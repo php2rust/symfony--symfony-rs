@@ -4,12 +4,14 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/TextDescriptorTest.php
 
-use php_value::Value;
-use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
-use symfony_framework_bundle::console::descriptor::descriptor::{Describable, DescribeOptions};
-use symfony_framework_bundle::console::descriptor::text_descriptor::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
+    Describable, DescribeOptions,
+};
+use php2rs_rustfony_framework_bundle::console::descriptor::text_descriptor::{
     TextDescriptor, register_method_location,
 };
+use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
 

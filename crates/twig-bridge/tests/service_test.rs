@@ -13,7 +13,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Once};
 use std::thread;
 
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use symfony_twig_bridge::service::{
     ContainerRuntimeLoader, EnvironmentObject, ExtensionObject, FilesystemLoaderObject,
     RuntimeObject, new_filesystem_loader, register_templates,

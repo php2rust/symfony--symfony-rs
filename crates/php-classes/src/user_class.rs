@@ -10,9 +10,11 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::types::{self, Scope};
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterKind, display_class_name};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterKind, display_class_name,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::user_object::UserObject;
 

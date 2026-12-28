@@ -8,9 +8,11 @@
 
 use std::sync::Arc;
 
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, ResolveClassPass};
-use symfony_dependency_injection::{ContainerBuilder, Definition, DefinitionError, ErrorKind};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, ResolveClassPass};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, DefinitionError, ErrorKind,
+};
 
 const CASE_SENSITIVE_CLASS: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\CaseSensitiveClass";
@@ -33,7 +35,7 @@ fn container() -> ContainerBuilder {
     container
 }
 
-fn process(container: &mut ContainerBuilder) -> symfony_dependency_injection::Result<()> {
+fn process(container: &mut ContainerBuilder) -> php2rs_rustfony_dependency_injection::Result<()> {
     ResolveClassPass::new().process(container)
 }
 

@@ -18,8 +18,8 @@ use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};

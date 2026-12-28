@@ -10,13 +10,13 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/TestServiceContainerTest.php
 
-use php_value::value::same_object;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::value::same_object;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::{BrowserContainer, KernelBrowserMethods};
+use php2rs_rustfony_framework_bundle::test::{SharedClient, TestContainer, WebTestCase};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::service_object::{ServiceObject, call_method};
 use symfony_dependency_injection::services_resetter::ServicesResetter;
-use symfony_framework_bundle::kernel_browser::{BrowserContainer, KernelBrowserMethods};
-use symfony_framework_bundle::test::{SharedClient, TestContainer, WebTestCase};
 
 use super::functional_app::{
     APP_KERNEL, AbstractWebTestCase, SERVICES, booted, data, with_test_case,
@@ -75,7 +75,7 @@ fn property(object: &Value, name: &str) -> Value {
 
 /// `new \stdClass()`.
 fn std_class() -> Value {
-    php_value::object::StdClass::object(PhpArray::new())
+    php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())
 }
 
 /// `new PrivateService()`.

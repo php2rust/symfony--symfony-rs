@@ -5,8 +5,8 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::value::Object;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_type_info::{Type, TypeIdentifier, TypeValue};
 use symfony_var_exporter::Error;
 use symfony_var_exporter::deep_clone::{

@@ -12,7 +12,7 @@
 
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;

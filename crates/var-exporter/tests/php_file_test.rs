@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, io, process};
 
-use php_value::Value;
-use php_value::path::{from_path, realpath};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::path::{from_path, realpath};
+use php2rs_rustfony_var_exporter::php_file::{self, Returned};
 use rstest::rstest;
-use symfony_var_exporter::php_file::{self, Returned};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

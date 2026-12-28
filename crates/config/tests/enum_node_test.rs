@@ -7,10 +7,10 @@
 //! Upstream: symfony/config Tests/Definition/EnumNodeTest.php
 
 use common::{TestResult, case, enums, expect_exception, fixture};
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::Class;
-use symfony_config::definition::{EnumNode, reset_placeholders, set_placeholder};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::Class;
+use php2rs_rustfony_config::definition::{EnumNode, reset_placeholders, set_placeholder};
 
 use crate::common;
 

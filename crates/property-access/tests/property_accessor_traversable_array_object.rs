@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/property-access Tests/PropertyAccessorTraversableArrayObjectTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::fixtures::{array_object_contents, traversable_array_object};
 

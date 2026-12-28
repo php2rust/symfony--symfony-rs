@@ -34,25 +34,25 @@
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::array::Key;
-use php_value::compare::loose_equals;
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{
     IteratorArgument, LazyProxyArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
-use symfony_dependency_injection::attribute::{autowire, property};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_rustfony_dependency_injection::attribute::{autowire, property};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata, Visibility,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AutowireAsDecoratorPass, AutowirePass, AutowireRequiredMethodsPass, CompilerPassInterface,
     DecoratorServicePass, ResolveClassPass, ResolveLazyProxyPass, ResolveReferencesToAliasesPass,
     TagDecoratorPass, new_autowire_attribute,
 };
-use symfony_dependency_injection::container_builder::EnvFormat;
-use symfony_dependency_injection::service_object::call_method;
-use symfony_dependency_injection::{
+use php2rs_rustfony_dependency_injection::container_builder::EnvFormat;
+use php2rs_rustfony_dependency_injection::service_object::call_method;
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 use symfony_expression_language::Expression;
@@ -509,7 +509,11 @@ fn fixtures() -> Arc<ClassRegistry> {
     ));
     add(class("DateTimeImmutable")
         .with_interfaces(&["DateTimeInterface"])
-        .with_constructor(|_| Ok(Value::new_object(php_date::DateTimeImmutable::now()))));
+        .with_constructor(|_| {
+            Ok(Value::new_object(
+                php2rs_compatibility_tools::date::DateTimeImmutable::now(),
+            ))
+        }));
     add(ClassMetadata::interface("DateTimeInterface"));
     add(k("AutowireAttributeEnv").with_method(ctor(vec![
         with(

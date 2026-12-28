@@ -18,7 +18,13 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::command::cache_clear_command::{
+    CacheClearCommand, CacheClearFilesystem,
+};
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_config::loader::LoaderInterface;
 use symfony_console::input::input::Input;
 use symfony_console::output::null_output::NullOutput;
@@ -33,12 +39,6 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, Throwable, UndefinedMethod,
 };
 use symfony_filesystem::Error as FilesystemError;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::command::cache_clear_command::{
-    CacheClearCommand, CacheClearFilesystem,
-};
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelInterface, KernelSubclass};
 
 use crate::functional_app::recorded_kernel_parts;
@@ -254,7 +254,7 @@ fn testConsoleTerminateListenersAreCalled() {
     let Some(fixture) = Fixture::set_up("terminate") else {
         return;
     };
-    let kernel = fixture.kernel(php_value::clock::time());
+    let kernel = fixture.kernel(php2rs_compatibility_tools::value::clock::time());
 
     fixture.calls.store(0, Ordering::SeqCst);
 
@@ -269,12 +269,14 @@ fn testCacheIsWarmedWhenCalledTwice() {
     let Some(fixture) = Fixture::set_up("twice") else {
         return;
     };
-    let kernel = fixture.kernel(php_value::clock::time());
-    let mut application = Fixture::application(&fixture.kernel(php_value::clock::time()));
+    let kernel = fixture.kernel(php2rs_compatibility_tools::value::clock::time());
+    let mut application =
+        Fixture::application(&fixture.kernel(php2rs_compatibility_tools::value::clock::time()));
     Fixture::clear(&mut application);
 
     // `$_SERVER['REQUEST_TIME'] = time() + 1;`
-    let mut application = Fixture::application(&fixture.kernel(php_value::clock::time() + 1));
+    let mut application =
+        Fixture::application(&fixture.kernel(php2rs_compatibility_tools::value::clock::time() + 1));
     Fixture::clear(&mut application);
 
     assert!(Path::new(&format!("{}/dummy.txt", kernel.get_cache_dir())).is_file());
@@ -307,7 +309,7 @@ fn testCacheIsClearedWhenBuildDirIsRecreatedConcurrently() {
     let Some(fixture) = Fixture::set_up("concurrently") else {
         return;
     };
-    let kernel = fixture.kernel(php_value::clock::time());
+    let kernel = fixture.kernel(php2rs_compatibility_tools::value::clock::time());
     // Boot once to learn the exact build dir path the command will use.
     kernel.boot().unwrap();
     let real_build_dir = kernel
@@ -340,7 +342,7 @@ fn testCacheIsClearedWhenBuildDirIsRecreatedConcurrently() {
     // "cache is fresh" shortcut, so the final rename is actually exercised.
     kernel.globals().server.insert(
         Key::from("REQUEST_TIME"),
-        Value::from(php_value::clock::time() + 1),
+        Value::from(php2rs_compatibility_tools::value::clock::time() + 1),
     );
     Fixture::clear(&mut application);
 

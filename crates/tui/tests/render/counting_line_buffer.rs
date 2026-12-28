@@ -5,9 +5,9 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use symfony_tui::Result;
-use symfony_tui::render::{ArrayLineBuffer, LineBufferInterface, SharedLineBuffer};
-use symfony_tui::widget::Lines;
+use php2rs_rustfony_tui::Result;
+use php2rs_rustfony_tui::render::{ArrayLineBuffer, LineBufferInterface, SharedLineBuffer};
+use php2rs_rustfony_tui::widget::Lines;
 
 /// `CountingLineBuffer`. PHP makes a line when it is read; here the lines
 /// exist from the start, and only the reads are counted.
@@ -74,7 +74,7 @@ pub(super) fn after_transcript(
     transcript: &Rc<CountingLineBuffer>,
     lines: &[&str],
 ) -> SharedLineBuffer {
-    symfony_tui::render::ConcatenatedLineBuffer::shared([
+    php2rs_rustfony_tui::render::ConcatenatedLineBuffer::shared([
         Rc::clone(transcript) as SharedLineBuffer,
         ArrayLineBuffer::shared(lines.iter().map(|line| line.as_bytes().to_vec()).collect()),
     ])

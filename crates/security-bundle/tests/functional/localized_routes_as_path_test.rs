@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/LocalizedRoutesAsPathTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
 use rstest::rstest;
 
 use super::form_login_test::{assert_redirect, get, scenario};

@@ -9,9 +9,9 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::object::GenericObject;
-use php_value::value::Object;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::value::Object;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_var_exporter::Error as ExportError;
 use symfony_var_exporter::deep_clone::{
     Build, Describe, Property, Restored, State, register_resolver,

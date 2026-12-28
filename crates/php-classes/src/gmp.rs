@@ -6,7 +6,7 @@
 //! Upstream: none
 
 use num_bigint::BigInt;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// A `\GMP` object.
 #[derive(Debug, Clone, PartialEq, Eq)]

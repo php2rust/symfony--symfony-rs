@@ -4,12 +4,12 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ValidValidatorTest.php
 
-use php_value::object::ArrayObject;
-use php_value::reflection::engine;
-use php_value::{PhpArray, Thrown, Value};
-use symfony_validator::ValidatorBuilder;
-use symfony_validator::groups::{Group, Groups};
-use symfony_validator::validator::ValidatorInterface;
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_rustfony_validator::ValidatorBuilder;
+use php2rs_rustfony_validator::groups::{Group, Groups};
+use php2rs_rustfony_validator::validator::ValidatorInterface;
 
 use crate::class_def::{ClassDef, declare_fixtures};
 use crate::common::TestResult;

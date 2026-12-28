@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/ldap Security/MemberOfRoles.php
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use super::role_fetcher_interface::RoleFetcherInterface;
 use crate::entry::Entry;

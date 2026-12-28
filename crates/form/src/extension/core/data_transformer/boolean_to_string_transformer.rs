@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/BooleanToStringTransformer.php
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::{Class, Error};

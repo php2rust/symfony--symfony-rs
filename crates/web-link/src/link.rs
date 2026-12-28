@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/web-link Link.php
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// `Symfony\Component\WebLink\Link`.
 pub const CLASS: &str = "Symfony\\Component\\WebLink\\Link";

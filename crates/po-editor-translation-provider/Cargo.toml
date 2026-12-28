@@ -1,10 +1,17 @@
 [package]
-name = "symfony-po-editor-translation-provider"
-version = "0.1.0"
+name = "php2rs-rustfony-po-editor-translation-provider"
+# This crate's own version, then the version of symfony/po-editor-translation-provider it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/po-editor-translation-provider: the POEditor translation provider"
+description = "Unofficial Rust port of symfony/po-editor-translation-provider : the POEditor translation provider. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -20,14 +27,14 @@ dependency-injection = [
 ]
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 psr-log = { workspace = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-http-client = { path = "../http-client" }
-symfony-translation = { path = "../translation" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
+symfony-translation = { package = "php2rs-rustfony-translation", version = "0.1.0", path = "../translation" }
 
 [dev-dependencies]
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 rstest = "0.26.1"
 
 [lints]

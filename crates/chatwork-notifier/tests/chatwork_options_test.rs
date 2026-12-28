@@ -1,7 +1,7 @@
 //! Upstream: symfony/chatwork-notifier Tests/ChatworkOptionsTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_chatwork_notifier::ChatworkOptions;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_chatwork_notifier::ChatworkOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 
 #[test]

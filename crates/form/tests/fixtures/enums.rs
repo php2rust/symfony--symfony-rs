@@ -5,8 +5,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::object::EnumCase;
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_translation_contracts::translatable_object::TranslatableObject;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 
@@ -126,7 +126,7 @@ pub fn case(cases: fn() -> Vec<Value>, name: &str) -> Value {
                 .and_then(|object| {
                     object
                         .properties()
-                        .get(&php_value::Key::from("name"))
+                        .get(&php2rs_compatibility_tools::value::Key::from("name"))
                         .cloned()
                 })
                 .is_some_and(|n| n.identical(&Value::from(name)))
@@ -136,10 +136,10 @@ pub fn case(cases: fn() -> Vec<Value>, name: &str) -> Value {
 
 /// Declares the enums (PHP loads them).
 pub fn register() {
-    symfony_form::php::register_enum(ANSWER, false, answer_cases);
-    symfony_form::php::register_enum(NUMBER, true, number_cases);
-    symfony_form::php::register_enum(SUIT, true, suit_cases);
-    symfony_form::php::register_enum(
+    php2rs_rustfony_form::php::register_enum(ANSWER, false, answer_cases);
+    php2rs_rustfony_form::php::register_enum(NUMBER, true, number_cases);
+    php2rs_rustfony_form::php::register_enum(SUIT, true, suit_cases);
+    php2rs_rustfony_form::php::register_enum(
         TRANSLATABLE_TEXT_ALIGN,
         false,
         translatable_text_align_cases,

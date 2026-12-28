@@ -11,7 +11,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, add_interfaces, argument, string_argument, type_error,

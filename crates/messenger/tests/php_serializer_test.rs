@@ -9,21 +9,23 @@
 
 use std::sync::{Arc, Mutex, Once};
 
-use php_value::object::EnumCase;
-use php_value::serialize::serialize;
-use php_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::MessengerException;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{
+    Object, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler,
+};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::MessengerException;
+use php2rs_rustfony_messenger::stamp::{
     BusNameStamp, DelayStamp, HandledStamp, MessageDecodingFailedStamp,
     NON_SENDABLE_STAMP_INTERFACE, RedeliveryStamp, STAMP_INTERFACE, SentToFailureTransportStamp,
     StampInterface, stamp,
 };
-use symfony_messenger::transport::serialization::classes::{
+use php2rs_rustfony_messenger::transport::serialization::classes::{
     self, declared, spl_autoload_register, spl_autoload_unregister, type_error, uninitialized,
 };
-use symfony_messenger::transport::serialization::php_serializer::addslashes;
-use symfony_messenger::transport::serialization::{
+use php2rs_rustfony_messenger::transport::serialization::php_serializer::addslashes;
+use php2rs_rustfony_messenger::transport::serialization::{
     MessageTypeAwareSerializerInterface, PhpSerializer, SerializerInterface,
 };
 
@@ -289,7 +291,8 @@ fn testDecodingRejectsABodyWithCharactersOutsideTheBase64Alphabet(serializer: &P
     let encoded = serializer
         .encode(&Envelope::new(dummy_message("Hello"), vec![]))
         .unwrap();
-    let mut text = php_value::base64::encode(&body_of(&encoded)).into_bytes();
+    let mut text =
+        php2rs_compatibility_tools::value::base64::encode(&body_of(&encoded)).into_bytes();
     text.push(b'!');
     let envelope = serializer.decode(&body(text)).unwrap();
     assert!(decoding_failure(&envelope).is_some());
@@ -300,7 +303,7 @@ fn testDecodingAcceptsAWrappedBase64Body(serializer: &PhpSerializer) {
     let encoded = serializer
         .encode(&Envelope::new(dummy_message("Hello"), vec![]))
         .unwrap();
-    let text = php_value::base64::encode(&body_of(&encoded));
+    let text = php2rs_compatibility_tools::value::base64::encode(&body_of(&encoded));
     // chunk_split($body, 20, "\n")
     let mut wrapped = String::new();
     for chunk in text.as_bytes().chunks(20) {
@@ -412,7 +415,7 @@ fn testEncodedSkipsNonEncodeableStamps(serializer: &PhpSerializer) {
 }
 
 fn testEncodedHandledStampsKeepTheHandlerNamesButNotTheResults(serializer: &PhpSerializer) {
-    let closure = php_value::object::Closure::object(|_| Value::Null);
+    let closure = php2rs_compatibility_tools::value::object::Closure::object(|_| Value::Null);
     let envelope = Envelope::new(
         dummy_message("Hello"),
         vec![

@@ -1,7 +1,7 @@
 //! Upstream: symfony/messenger Tests/Stamp/CausationStampTest.php
 
-use php_value::PhpObject;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::PhpObject;
+use php2rs_rustfony_messenger::stamp::{
     CausationStamp, NON_SENDABLE_STAMP_INTERFACE, PROPAGATED_STAMP_INTERFACE,
 };
 

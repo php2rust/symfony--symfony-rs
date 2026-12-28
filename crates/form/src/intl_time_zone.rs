@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
-use php_intl::IntlTimeZone;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::intl::IntlTimeZone;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `\IntlTimeZone::class`.
 pub const CLASS: &str = "IntlTimeZone";

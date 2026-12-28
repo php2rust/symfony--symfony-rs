@@ -14,8 +14,8 @@ use std::any::Any;
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 use symfony_error_handler::exception::silenced_error_context::{self, SilencedErrorContext};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
@@ -70,7 +70,7 @@ fn int_of(object: &Object, method: &str, property: &str) -> i64 {
         .and_then(Result::ok)
         .or_else(|| object.properties().get(&Key::from(property)).cloned())
         .unwrap_or_default();
-    php_value::ops::to_int(&value)
+    php2rs_compatibility_tools::value::ops::to_int(&value)
 }
 
 fn text_of(object: &Object, method: &str, property: &str) -> PhpString {
@@ -107,7 +107,7 @@ fn silenced_count(exception: &Object) -> i64 {
                 exception
                     .properties()
                     .get(&Key::from("count"))
-                    .map_or(0, php_value::ops::to_int)
+                    .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
             },
             SilencedErrorContext::count,
         )
@@ -132,7 +132,7 @@ fn is_silenced_or_deprecation_error_log(log: &PhpArray) -> bool {
 
 /// `(new \DateTimeImmutable())->setTimestamp($time)->format($format)`.
 fn format_time(time: i64, format: &str) -> Value {
-    php_date::DateTimeImmutable::new("now", None).map_or(Value::Null, |d| {
+    php2rs_compatibility_tools::date::DateTimeImmutable::new("now", None).map_or(Value::Null, |d| {
         Value::string(d.set_timestamp(time).format(format))
     })
 }
@@ -203,7 +203,8 @@ impl LoggerDataCollector {
     }
 
     fn count(&self, key: &str) -> i64 {
-        self.data(key).map_or(0, |v| php_value::ops::to_int(&v))
+        self.data(key)
+            .map_or(0, |v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     /// `getLogs()`: a `Data` after `lateCollect()`, else `[]`.
@@ -251,7 +252,7 @@ impl LoggerDataCollector {
             };
             let priority = field("priority").unwrap_or_default();
             let scream = field("scream");
-            let log_type = if php_value::ops::to_int(&priority) > 300 {
+            let log_type = if php2rs_compatibility_tools::value::ops::to_int(&priority) > 300 {
                 "error"
             } else if matches!(scream, Some(Value::Bool(false))) {
                 "deprecation"
@@ -279,7 +280,7 @@ impl LoggerDataCollector {
                     .cloned()
                     .unwrap_or_default()
             };
-            php_value::ops::spaceship(&time(a), &time(b)).cmp(&0)
+            php2rs_compatibility_tools::value::ops::spaceship(&time(a), &time(b)).cmp(&0)
         });
 
         self.processed_logs = Some(logs.clone());
@@ -424,7 +425,7 @@ impl LoggerDataCollector {
         let Some(Value::Array(entries)) = unserialize(
             content,
             &Classes::new(),
-            &php_value::constants::Registry::empty(),
+            &php2rs_compatibility_tools::value::constants::Registry::empty(),
         ) else {
             return Vec::new();
         };
@@ -440,12 +441,14 @@ impl LoggerDataCollector {
                 _ => PhpArray::new(),
             };
             let silenced = SilencedErrorContext::new(
-                php_value::ops::to_int(&get("type")),
+                php2rs_compatibility_tools::value::ops::to_int(&get("type")),
                 get("file").to_php_string().unwrap_or_default(),
-                php_value::ops::to_int(&get("line")),
+                php2rs_compatibility_tools::value::ops::to_int(&get("line")),
             )
             .with_trace(trace)
-            .with_count(php_value::ops::to_int(&get("count")));
+            .with_count(php2rs_compatibility_tools::value::ops::to_int(&get(
+                "count",
+            )));
             let mut log = PhpArray::new();
             for (key, value) in entry.iter() {
                 let name = key.bytes();
@@ -479,7 +482,9 @@ impl LoggerDataCollector {
         let Some(path) = path.filter(|p| !p.as_bytes().is_empty()) else {
             return logs;
         };
-        let Some(path) = php_value::path::to_path(path.as_bytes()).filter(|p| p.is_file()) else {
+        let Some(path) = php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+            .filter(|p| p.is_file())
+        else {
             return logs;
         };
         let Ok(content) = std::fs::read(path) else {
@@ -513,7 +518,7 @@ impl LoggerDataCollector {
         let add_count = |log: &mut PhpArray, by: i64| {
             let count = log
                 .get(&Key::from("errorCount"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             log.insert("errorCount", Value::Int(count + by));
         };
 
@@ -606,7 +611,7 @@ impl LoggerDataCollector {
         for log in logger.get_logs(request) {
             let priority = log
                 .get(&Key::from("priority"))
-                .map_or(0, php_value::ops::to_int);
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int);
             let name = log
                 .get(&Key::from("priorityName"))
                 .cloned()

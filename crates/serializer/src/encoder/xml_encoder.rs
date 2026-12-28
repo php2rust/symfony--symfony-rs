@@ -13,11 +13,11 @@
 //!
 //! Upstream: symfony/serializer Encoder/XmlEncoder.php
 
-use php_dom::dom::NodeId;
-use php_dom::modern::{XMLNS_NAMESPACE, XmlDocument, XmlOptions};
-use php_dom::{LoadOptions, NodeType, load_xml};
-use php_pcre::{Pcre, PcreError};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::dom::dom::NodeId;
+use php2rs_compatibility_tools::dom::modern::{XMLNS_NAMESPACE, XmlDocument, XmlOptions};
+use php2rs_compatibility_tools::dom::{LoadOptions, NodeType, load_xml};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_php_call_stack::with_room;
 
 use super::{DecoderInterface, EncoderInterface, document_type};
@@ -119,7 +119,7 @@ struct Call<'a> {
 
 /// `(string) $value` as bytes.
 fn to_bytes(value: &Value) -> Result<Vec<u8>> {
-    php_value::ops::to_string(value)
+    php2rs_compatibility_tools::value::ops::to_string(value)
         .map(|s| s.as_bytes().to_vec())
         .map_err(Error::php)
 }
@@ -161,7 +161,7 @@ fn preg_match(pattern: &Value, subject: &[u8]) -> Result<bool> {
 fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()),
         _ => false,
     }
 }
@@ -172,7 +172,7 @@ fn var_export(value: &Value) -> String {
         Value::Null => "NULL".to_owned(),
         Value::Bool(b) => (if *b { "true" } else { "false" }).to_owned(),
         Value::Int(i) => i.to_string(),
-        Value::Float(f) => php_value::numeric::var_export_float(*f),
+        Value::Float(f) => php2rs_compatibility_tools::value::numeric::var_export_float(*f),
         Value::String(s) => {
             let mut out = String::from("'");
             for c in String::from_utf8_lossy(s.as_bytes()).chars() {
@@ -672,7 +672,7 @@ impl XmlEncoder {
                 return self.select_node_type(node, at_root, &normalized, call, root);
             }
             _ if is_numeric(val) => {
-                let nan = php_value::ops::to_float(val).is_nan();
+                let nan = php2rs_compatibility_tools::value::ops::to_float(val).is_nan();
                 let text = if nan { b"NAN".to_vec() } else { to_bytes(val)? };
                 node.append(Node::Text(text));
                 return Ok(true);
@@ -744,14 +744,17 @@ impl XmlEncoder {
             let bytes = value.as_bytes();
             let leading_zero =
                 bytes.len() > 1 && bytes.first() == Some(&b'0') && bytes.get(1) != Some(&b'.');
-            if !php_value::numeric::is_numeric(bytes) || !type_cast || leading_zero {
+            if !php2rs_compatibility_tools::value::numeric::is_numeric(bytes)
+                || !type_cast
+                || leading_zero
+            {
                 data.insert(key, Value::from(value));
                 continue;
             }
 
-            let int = php_value::filter::filter_var(
+            let int = php2rs_compatibility_tools::value::filter::filter_var(
                 &Value::from(value.as_str()),
-                php_value::filter::FILTER_VALIDATE_INT,
+                php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_INT,
                 &Value::Null,
             )
             .map_err(|e| Error::php(Thrown::new("Unsupported", e.to_string(), 0)))?;
@@ -762,7 +765,9 @@ impl XmlEncoder {
 
             data.insert(
                 key,
-                Value::Float(php_value::numeric::string_to_float(bytes)),
+                Value::Float(php2rs_compatibility_tools::value::numeric::string_to_float(
+                    bytes,
+                )),
             );
         }
 
@@ -905,7 +910,8 @@ impl EncoderInterface for XmlEncoder {
             }
         }
 
-        let options = php_value::ops::to_int(&self.option(context, SAVE_OPTIONS));
+        let options =
+            php2rs_compatibility_tools::value::ops::to_int(&self.option(context, SAVE_OPTIONS));
         Self::save_xml(&dom, ignore_pi_node, options)
     }
 
@@ -932,7 +938,8 @@ impl DecoderInterface for XmlEncoder {
             return Err(Error::not_encodable("Document types are not allowed."));
         }
 
-        let load_options = php_value::ops::to_int(&self.option(context, LOAD_OPTIONS));
+        let load_options =
+            php2rs_compatibility_tools::value::ops::to_int(&self.option(context, LOAD_OPTIONS));
         let unsupported = load_options & !(LIBXML_NONET | LIBXML_NOBLANKS | LIBXML_COMPACT);
         if unsupported != 0 {
             return Err(Error::invalid_argument(format!(

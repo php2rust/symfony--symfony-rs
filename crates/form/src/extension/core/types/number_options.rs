@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/Type/IntegerType.php Extension/Core/Type/NumberType.php Extension/Core/Type/MoneyType.php Extension/Core/Type/PercentType.php
 
-use php_intl_format::NumberFormatter;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::OptionClosure;
 use symfony_options_resolver::exception::Error as ResolverError;
 

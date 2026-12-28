@@ -5,15 +5,17 @@
 
 use std::sync::Once;
 
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo};
-use php_value::{Key, PhpArray, Value};
-use symfony_form::FormRef;
-use symfony_form::callable::Callable;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo,
+};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::FormRef;
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     bounds_type, choice_type, date_type, enum_type, form_type, integer_type, money_type,
 };
-use symfony_form::form_view::FormViewRef;
+use php2rs_rustfony_form::form_view::FormViewRef;
 use symfony_php_classes::{Body, UserClass};
 
 use super::base_type_test_case::{self as base, Case, assert_identical};

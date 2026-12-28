@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/rate-limiter DependencyInjection/DefaultLockFactoryPass.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::bundle_support::config::key;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Error, Reference, Result};

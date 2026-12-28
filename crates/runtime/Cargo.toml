@@ -1,25 +1,32 @@
 [package]
-name = "symfony-runtime"
-version = "0.1.0"
+name = "php2rs-rustfony-runtime"
+# This crate's own version, then the version of symfony/runtime it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Symfony Runtime's HttpKernelRunner, and an Axum adapter that serves a ported Symfony kernel as nginx and PHP-FPM would"
+description = "Unofficial Rust port of symfony/runtime: Symfony Runtime's HttpKernelRunner, and an Axum adapter that serves a ported Symfony kernel as nginx and PHP-FPM would. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "runtime"]
+include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
 axum = "0.8.9"
 # The Body trait's Frame, for a body passed on as PHP flushes it; axum
 # re-exports the trait but not Frame. Already in the lock through axum.
 http-body = "1.1.0"
-php-value = { workspace = true }
-symfony-http-foundation = { path = "../http-foundation" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # `ArgvInput` (`--env`, `--no-debug`, `InputInterface` arguments).
-symfony-console = { package = "php2rs-rustfony-console", path = "../console" }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "../console" }
 # `.env` files, and `$_SERVER` / `$_ENV` (`Globals`).
-symfony-dotenv = { path = "../dotenv" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", version = "0.1.0", path = "../dotenv" }
 # The error handlers the runtimes register.
-symfony-error-handler = { path = "../error-handler" }
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The oneshot that sends the response at fastcgi_finish_request(), the
 # semaphore that limits the PHP requests that run at once, and the runtime
 # handle for their threads; already in the lock through axum.
@@ -28,8 +35,8 @@ tokio = { version = "1.54.1", features = ["rt", "sync"] }
 [dev-dependencies]
 rstest = "0.26.1"
 serde_json = "1.0.154"
-php-value = { workspace = true, features = ["vectors"] }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "time"] }
 tower = { version = "0.5.3", features = ["util"] }
 

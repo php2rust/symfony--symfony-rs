@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/CompositeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraint::{Constraint, ConstraintBase, constraints_eq};
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::composite::{self, Nested};
-use symfony_validator::constraints::length::{Length, LengthOptions};
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::exception::{Class, Error};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraint::{Constraint, ConstraintBase, constraints_eq};
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::composite::{self, Nested};
+use php2rs_rustfony_validator::constraints::length::{Length, LengthOptions};
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 use crate::common::{TestResult, shared};
 
@@ -60,7 +60,7 @@ impl ConcreteComposite {
     }
 }
 
-symfony_validator::constraint!(ConcreteComposite, extends [composite::CLASS] {
+php2rs_rustfony_validator::constraint!(ConcreteComposite, extends [composite::CLASS] {
     fn add_implicit_group_name(&self, group: &str) {
         let mut nested = self.constraints.clone();
         nested.extend(self.other_nested.iter().cloned());
@@ -334,9 +334,9 @@ fn testFailIfNoConstraintInAnotherNested() {
 }
 
 fn array_object() -> Nested {
-    Nested::Value(Value::new_object(php_value::object::ArrayObject::new(
-        PhpArray::new(),
-    )))
+    Nested::Value(Value::new_object(
+        php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
+    ))
 }
 
 #[test]

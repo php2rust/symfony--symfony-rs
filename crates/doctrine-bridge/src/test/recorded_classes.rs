@@ -15,7 +15,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, Object, PhpArray, Thrown, Value, vectors};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, vectors};
 use php2rust_doctrine_orm::mapping::attributes::{
     self as attr, ClassAttributes, JoinColumnProperties, MappingAttribute,
 };

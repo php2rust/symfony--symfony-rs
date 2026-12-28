@@ -4,15 +4,15 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/AddBehaviorDescribingTagsPassTest.php
 
-use php_value::array::Key;
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
     AddBehaviorDescribingTagsPass, CompilerPassInterface, DecoratorServicePass,
     ResolveInstanceofConditionalsPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, InvalidBehavior};
 
 fn list(items: &[&str]) -> Value {
     Value::Array(PhpArray::list(items.iter().map(|t| Value::from(*t))))

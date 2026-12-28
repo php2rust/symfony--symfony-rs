@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/css-selector Tests/Parser/TokenStreamTest.php
 
-use symfony_css_selector::Kind;
-use symfony_css_selector::parser::{Token, TokenStream, TokenType};
+use php2rs_rustfony_css_selector::Kind;
+use php2rs_rustfony_css_selector::parser::{Token, TokenStream, TokenType};
 
 fn t(type_: TokenType, value: &[u8], position: usize) -> Token {
     Token::new(Some(type_), Some(value), Some(position))

@@ -1,7 +1,9 @@
 //! Upstream: symfony/tui Tests/Terminal/TeeTerminalTest.php
 
-use symfony_tui::terminal::program_status::{ProgramState, ProgramStatus, ProgramStatusOptions};
-use symfony_tui::terminal::{TeeTerminal, TerminalInterface, VirtualTerminal};
+use php2rs_rustfony_tui::terminal::program_status::{
+    ProgramState, ProgramStatus, ProgramStatusOptions,
+};
+use php2rs_rustfony_tui::terminal::{TeeTerminal, TerminalInterface, VirtualTerminal};
 
 #[test]
 fn testProgramStatusIsReportedToBothTerminals() {

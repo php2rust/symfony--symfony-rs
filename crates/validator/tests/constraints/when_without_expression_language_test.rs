@@ -6,21 +6,20 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::object::Closure;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::when::{When, WhenExpression, WhenOptions};
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::when::{When, WhenExpression, WhenOptions};
+use php2rs_rustfony_validator::exception::Error;
 
 #[test]
 fn testClosureDoesNotRequireExpressionLanguage() -> Result<(), Error> {
     let when = When::new(
         WhenExpression::closure(|_| Value::Bool(true)),
-        Some(list([
-            Arc::new(NotNull::new(None, Common::default())) as symfony_validator::ConstraintRef
-        ])),
+        Some(list([Arc::new(NotNull::new(None, Common::default()))
+            as php2rs_rustfony_validator::ConstraintRef])),
         WhenOptions::default(),
     )?;
     assert!(matches!(

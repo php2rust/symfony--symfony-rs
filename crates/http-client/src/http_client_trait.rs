@@ -25,11 +25,11 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::{fmt, mem};
 
-use php_value::object::EnumCase;
-use php_value::stream::{self, Resource};
-use php_value::url::{self as php_url, QueryEncoding};
-use php_value::value::debug_class_name;
-use php_value::{
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::url::{self as php_url, QueryEncoding};
+use php2rs_compatibility_tools::value::value::debug_class_name;
+use php2rs_compatibility_tools::value::{
     Key, PhpArray, PhpObject, PhpString, Thrown, Value, base64, json, numeric, ops, php_array,
 };
 use symfony_http_client_contracts as contracts;
@@ -535,8 +535,9 @@ impl HttpClientTrait {
                     clippy::cast_precision_loss,
                     reason = "PHP compares the distance with strlen($name) / 3, a float"
                 )]
-                let close =
-                    php_value::string::levenshtein(&name, &k) as f64 <= name.len() as f64 / 3.0;
+                let close = php2rs_compatibility_tools::value::string::levenshtein(&name, &k)
+                    as f64
+                    <= name.len() as f64 / 3.0;
                 if close || contains(&k, &name) {
                     alternatives.push(k.into_owned());
                 }
@@ -1261,7 +1262,7 @@ fn stream_part_head(head: &mut Vec<u8>, k: &[u8], stream: &Resource) -> Result<O
     let filename = meta_string("filename")
         .or_else(|| meta_string("uri"))
         .unwrap_or_else(|| b"unknown".to_vec());
-    let filename = escape_name(php_value::path::basename(&filename));
+    let filename = escape_name(php2rs_compatibility_tools::value::path::basename(&filename));
     let mut content_type = meta_string("content_type");
 
     // `$m['wrapper_data']`: a `StreamWrapper`'s response headers, or the
@@ -1497,7 +1498,7 @@ pub fn normalize_peer_fingerprint(fingerprint: &Value) -> Result<PhpArray> {
         Value::Array(fingerprints) => {
             for (algo, hash) in fingerprints.iter() {
                 let value = if algo.bytes().as_ref() == b"pin-sha256" {
-                    Value::Array(php_value::object::to_array(hash))
+                    Value::Array(php2rs_compatibility_tools::value::object::to_array(hash))
                 } else {
                     let hash = ops::to_string(hash)?;
                     Value::String(
@@ -1530,7 +1531,7 @@ pub fn normalize_peer_fingerprint(fingerprint: &Value) -> Result<PhpArray> {
 ///
 /// An `InvalidArgumentException` when the value cannot be encoded.
 pub fn json_encode(value: &Value, flags: Option<i64>, max_depth: usize) -> Result<String> {
-    use php_value::json::{
+    use php2rs_compatibility_tools::value::json::{
         JSON_HEX_AMP, JSON_HEX_APOS, JSON_HEX_QUOT, JSON_HEX_TAG, JSON_PRESERVE_ZERO_FRACTION,
         JSON_THROW_ON_ERROR,
     };
@@ -2168,7 +2169,7 @@ pub fn get_proxy(
         return Ok(None);
     };
 
-    let parsed = php_value::url::parse_url(&proxy);
+    let parsed = php2rs_compatibility_tools::value::url::parse_url(&proxy);
     let host = parsed.as_ref().and_then(|p| p.host.clone());
     let Some(host) = host else {
         return Err(Exception::transport("Invalid HTTP proxy: host is missing."));
@@ -2230,14 +2231,14 @@ pub fn get_proxy(
             .and_then(|p| p.pass.clone())
             .unwrap_or_default();
         let credentials = [
-            php_value::url::rawurldecode(&user),
+            php2rs_compatibility_tools::value::url::rawurldecode(&user),
             b":".to_vec(),
-            php_value::url::rawurldecode(&pass),
+            php2rs_compatibility_tools::value::url::rawurldecode(&pass),
         ]
         .concat();
         [
             b"Basic ".as_slice(),
-            php_value::base64::encode(&credentials).as_bytes(),
+            php2rs_compatibility_tools::value::base64::encode(&credentials).as_bytes(),
         ]
         .concat()
     });

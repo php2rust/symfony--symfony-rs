@@ -28,7 +28,7 @@ pub mod services;
 mod template_iterator;
 mod twig_bundle;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
 pub use template_iterator::{TEMPLATE_ITERATOR, TemplateIterator};

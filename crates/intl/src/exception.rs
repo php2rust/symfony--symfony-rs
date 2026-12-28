@@ -105,10 +105,10 @@ impl error::Error for Error {
     }
 }
 
-impl From<php_date::DateError> for Error {
-    fn from(e: php_date::DateError) -> Self {
+impl From<php2rs_compatibility_tools::date::DateError> for Error {
+    fn from(e: php2rs_compatibility_tools::date::DateError) -> Self {
         match e {
-            php_date::DateError::Unsupported(m) => Self::Unsupported(m),
+            php2rs_compatibility_tools::date::DateError::Unsupported(m) => Self::Unsupported(m),
             e => Self::Date {
                 class: e.class(),
                 message: e.message().to_owned(),

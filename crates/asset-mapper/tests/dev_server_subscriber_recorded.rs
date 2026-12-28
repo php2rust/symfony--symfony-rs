@@ -10,11 +10,11 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
 
-use php_value::{Handle, Key};
+use php2rs_compatibility_tools::value::{Handle, Key};
+use php2rs_rustfony_asset_mapper::asset_mapper_dev_server_subscriber::AssetMapperDevServerSubscriber;
+use php2rs_rustfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset, MappedAssetArgs};
 use psr_cache::{CacheItemInterface as _, CacheItemPoolInterface as _};
 use serde_json::{Map, Value as Json, json};
-use symfony_asset_mapper::asset_mapper_dev_server_subscriber::AssetMapperDevServerSubscriber;
-use symfony_asset_mapper::{AssetMapperInterface, Assets, MappedAsset, MappedAssetArgs};
 use symfony_cache::ArrayAdapter;
 use symfony_event_dispatcher::Subscription;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
@@ -55,7 +55,7 @@ impl AssetMapperInterface for ListMapper {
     fn get_asset(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(self
             .assets
             .iter()
@@ -71,14 +71,14 @@ impl AssetMapperInterface for ListMapper {
     fn get_asset_from_source_path(
         &self,
         _: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Arc<MappedAsset>>> {
         Ok(None)
     }
 
     fn get_public_path(
         &self,
         logical_path: &[u8],
-    ) -> symfony_asset_mapper::Result<Option<Vec<u8>>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Option<Vec<u8>>> {
         Ok(self
             .get_asset(logical_path)?
             .and_then(|asset| asset.public_path().ok().map(<[u8]>::to_vec)))
@@ -212,7 +212,7 @@ fn response_data(response: &Response) -> Json {
                 .get_content()
                 .map_or(Json::Bool(false), |content| Json::from(content.to_string_lossy()))
         },
-        "file": binary.map(|file| s(php_value::path::basename(file.get_file().get_pathname()))),
+        "file": binary.map(|file| s(php2rs_compatibility_tools::value::path::basename(file.get_file().get_pathname()))),
     })
 }
 

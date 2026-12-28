@@ -2,7 +2,7 @@
 
 Port of [symfony/octopush-notifier](https://github.com/symfony/octopush-notifier)
 (pin in `parity/packages.tsv`): the [Octopush](https://www.octopush.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 octopush://USER_LOGIN:API_KEY@default?from=FROM&type=TYPE

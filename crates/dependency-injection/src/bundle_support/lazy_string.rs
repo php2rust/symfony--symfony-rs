@@ -2,7 +2,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_string::lazy_string::{self, Callable, LazyString, Returned};
 
 use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};

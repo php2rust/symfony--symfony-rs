@@ -8,16 +8,16 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::object::{Closure, GenericObject};
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
+use php2rs_rustfony_http_kernel::event::ExpressionEvaluator;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 use symfony_expression_language::expression::Expression;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
-use symfony_http_kernel::event::ExpressionEvaluator;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelRef};
 
 pub const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 
@@ -81,8 +81,9 @@ pub fn method_callable(object: &Value, method: &str) -> Value {
 
 /// `[new AttributeController(), 'action']`: the `string $baz` parameter.
 pub fn action(object: &Value) -> Controller {
-    controller(method_callable(object, "action"), false)
-        .with_parameters([symfony_http_kernel::controller::Parameter::new("baz").typed("string")])
+    controller(method_callable(object, "action"), false).with_parameters([
+        php2rs_rustfony_http_kernel::controller::Parameter::new("baz").typed("string"),
+    ])
 }
 
 /// `static function () {}`.
@@ -137,11 +138,15 @@ pub fn called_once_with(
     let [(called, values)] = calls.as_slice() else {
         return false;
     };
-    let get = |name: &str| values.get(&php_value::Key::from(name)).cloned();
+    let get = |name: &str| {
+        values
+            .get(&php2rs_compatibility_tools::value::Key::from(name))
+            .cloned()
+    };
     *called == Expression::new(expression)
         && values.len() == 3
         && get("request")
-            .and_then(|r| symfony_http_kernel::controller::as_request(&r))
+            .and_then(|r| php2rs_rustfony_http_kernel::controller::as_request(&r))
             .is_some_and(|r| r.same(request))
         && get("args").is_some_and(|a| a == Value::Array(args.clone()))
         && get("this").is_some_and(|t| t.identical(this))
@@ -149,7 +154,7 @@ pub fn called_once_with(
 
 /// `assertEquals($expected, $actual)`.
 pub fn equals(expected: &Value, actual: &Value) -> bool {
-    php_value::compare::loose_equals(expected, actual)
+    php2rs_compatibility_tools::value::compare::loose_equals(expected, actual)
 }
 
 /// `$value instanceof $class` for a fixture object (its own class too).

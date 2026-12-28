@@ -1,0 +1,13 @@
+[package]
+name = "symfony-error-handler"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-error-handler; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-error-handler = { path = "../../crates/error-handler" }
+
+[lints]
+workspace = true

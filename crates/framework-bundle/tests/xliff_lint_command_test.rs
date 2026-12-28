@@ -6,11 +6,11 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/XliffLintCommandTest.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_framework_bundle::command::xliff_lint_command::XliffLintCommand;
 use symfony_console::command::command::Command;
 use symfony_console::output::output::VERBOSITY_VERBOSE;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_framework_bundle::command::xliff_lint_command::XliffLintCommand;
 
 use crate::command_mocks::MockKernel;
 

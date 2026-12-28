@@ -18,7 +18,7 @@ server.
 
 Differences from PHP:
 
-- The client is the one of this workspace (`symfony-php-mongodb`). It has
+- The client is the one of this workspace (`php2rs-ext-mongodb`). It has
   no authentication, no TLS, no `mongodb+srv://` hosts and no URI options:
   a DSN with an account or this scheme fails at the first use, and other
   options of the DSN have no effect. It sends no driver information to the

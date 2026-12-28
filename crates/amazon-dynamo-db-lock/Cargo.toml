@@ -1,10 +1,17 @@
 [package]
-name = "symfony-amazon-dynamo-db-lock"
-version = "0.1.0"
+name = "php2rs-rustfony-amazon-dynamo-db-lock"
+# This crate's own version, then the version of symfony/amazon-dynamo-db-lock it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/amazon-dynamo-db-lock: the Amazon DynamoDB store of symfony/lock"
+description = "Unofficial Rust port of symfony/amazon-dynamo-db-lock : the Amazon DynamoDB store of symfony/lock. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The tests build as one binary (tests/main.rs) instead of one per file:
 # one link and one set of build artifacts.
 autotests = false
@@ -14,14 +21,14 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-async-aws-core = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
-async-aws-dynamo-db = { git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
-php-value = { workspace = true }
-symfony-lock = { path = "../lock" }
+async-aws-core = { package = "php2rs-async-aws-core", version = "0.1.0", git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
+async-aws-dynamo-db = { package = "php2rs-async-aws-dynamo-db", version = "0.1.0", git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock" }
 
 [dev-dependencies]
 psr-log = { workspace = true }
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", path = "../http-client" }
 
 [lints]
 workspace = true

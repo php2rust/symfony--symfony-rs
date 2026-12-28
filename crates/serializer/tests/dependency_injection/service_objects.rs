@@ -1,18 +1,16 @@
 //! The constructors of the serializer services
-//! ([`symfony_serializer::dependency_injection::service_objects`]), with
+//! ([`php2rs_rustfony_serializer::dependency_injection::service_objects`]), with
 //! the arguments `FrameworkBundle`'s `serializer.php` and the
 //! `SerializerPass` give them.
 //!
 //! Upstream: none
 
-use php_date::object::DateTime;
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_property_access::dependency_injection as property_access_dependency_injection;
-use symfony_serializer::dependency_injection::register_classes;
-use symfony_serializer::dependency_injection::service_objects::{
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::dependency_injection::register_classes;
+use php2rs_rustfony_serializer::dependency_injection::service_objects::{
     ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
     CLASS_METADATA_FACTORY, CONSTRAINT_VIOLATION_LIST_NORMALIZER, CUSTOM_NORMALIZER,
     ComponentObject, DATE_INTERVAL_NORMALIZER, DATE_TIME_NORMALIZER, DATE_TIME_ZONE_NORMALIZER,
@@ -20,6 +18,8 @@ use symfony_serializer::dependency_injection::service_objects::{
     MIME_MESSAGE_NORMALIZER, NUMBER_NORMALIZER, OBJECT_NORMALIZER, PROPERTY_NORMALIZER, SERIALIZER,
     UID_NORMALIZER, XML_ENCODER,
 };
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_property_access::dependency_injection as property_access_dependency_injection;
 
 fn registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
@@ -255,7 +255,7 @@ fn the_number_and_date_interval_normalizers_have_constructors() {
     .unwrap();
     let component = ComponentObject::of(&service).unwrap();
     let interval = Value::new_object(
-        php_value::date_interval::DateInterval::new(b"P3D")
+        php2rs_compatibility_tools::value::date_interval::DateInterval::new(b"P3D")
             .unwrap()
             .unwrap(),
     );
@@ -300,7 +300,7 @@ fn the_constraint_violation_list_normalizer_takes_its_default_context() {
 #[derive(Debug)]
 struct Uid;
 
-impl php_value::PhpObject for Uid {
+impl php2rs_compatibility_tools::value::PhpObject for Uid {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Uid\\UuidV4"
     }
@@ -313,7 +313,7 @@ impl php_value::PhpObject for Uid {
         class == "Symfony\\Component\\Uid\\AbstractUid"
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
         Some("9b7541de-6f87-43ae-ad1c-e5e6b2f5e5a1".into())
     }
 
@@ -325,7 +325,7 @@ impl php_value::PhpObject for Uid {
         &self,
         name: &str,
         _arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         (name == "toBase58").then(|| Ok(Value::from("LCJtDQ4rWvWBjRp2HdvV8N")))
     }
 }
@@ -393,7 +393,7 @@ fn the_form_error_uid_property_and_mime_message_normalizers_have_constructors() 
 
 #[test]
 fn the_data_uri_normalizer_has_a_constructor() {
-    use symfony_serializer::dependency_injection::service_objects::DATA_URI_NORMALIZER;
+    use php2rs_rustfony_serializer::dependency_injection::service_objects::DATA_URI_NORMALIZER;
 
     let registry = registry();
     let service = construct(&registry, DATA_URI_NORMALIZER, &php_array![Value::Null]).unwrap();

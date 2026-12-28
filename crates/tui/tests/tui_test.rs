@@ -4,20 +4,20 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use rstest::rstest;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{EventDispatcher, InputEvent, TickEvent};
-use symfony_tui::input::{Keybindings, key};
-use symfony_tui::render::{RenderContext, Renderer};
-use symfony_tui::style::{Style, StyleSheet};
-use symfony_tui::terminal::env::{getenv, putenv};
-use symfony_tui::terminal::terminal_interface::{Callback, InputCallback};
-use symfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::event::{EventDispatcher, InputEvent, TickEvent};
+use php2rs_rustfony_tui::input::{Keybindings, key};
+use php2rs_rustfony_tui::render::{RenderContext, Renderer};
+use php2rs_rustfony_tui::style::{Style, StyleSheet};
+use php2rs_rustfony_tui::terminal::env::{getenv, putenv};
+use php2rs_rustfony_tui::terminal::terminal_interface::{Callback, InputCallback};
+use php2rs_rustfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
+use php2rs_rustfony_tui::widget::{
     AbstractWidget, ContainerWidget, InputWidget, Lines, SelectItem, SelectListWidget, TextWidget,
     Widget, WidgetRef, same_widget,
 };
-use symfony_tui::{Exception, Result, Tui, TuiOptions};
+use php2rs_rustfony_tui::{Exception, Result, Tui, TuiOptions};
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, contains, show};
 

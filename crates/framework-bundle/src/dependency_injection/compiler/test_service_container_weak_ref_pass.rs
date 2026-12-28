@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Compiler/TestServiceContainerWeakRefPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::{CompilerPassInterface, ServiceLocatorTagPass};
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference, Result};
 

@@ -11,13 +11,13 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::dom::{Document, LoadOptions, NodeId, NodeType, load_xml};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_translation::provider::{FilteringProvider, ProviderInterface};
+use php2rs_rustfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
+use php2rs_rustfony_translation::{ArrayLoader, LoaderInterface, MessageCatalogue};
 use symfony_console::env::putenv;
-use symfony_translation::provider::{FilteringProvider, ProviderInterface};
-use symfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
-use symfony_translation::{ArrayLoader, LoaderInterface, MessageCatalogue};
 
 use crate::common::{DefaultLocale, messages};
 
@@ -145,18 +145,18 @@ pub fn provider_collection(
     provider_names: &[&str],
     locales: &[&str],
     domains: &[&str],
-) -> symfony_translation::provider::TranslationProviderCollection {
+) -> php2rs_rustfony_translation::provider::TranslationProviderCollection {
     let provider: Arc<dyn ProviderInterface> = provider.clone();
-    symfony_translation::provider::TranslationProviderCollection::new(provider_names.iter().map(
-        |&name| {
+    php2rs_rustfony_translation::provider::TranslationProviderCollection::new(
+        provider_names.iter().map(|&name| {
             let filtering: Arc<dyn ProviderInterface> = Arc::new(FilteringProvider::new(
                 provider.clone(),
                 &list(locales),
                 list(domains),
             ));
             (Key::from(name), filtering)
-        },
-    ))
+        }),
+    )
 }
 
 /// A PHP list of strings.
@@ -177,7 +177,7 @@ pub fn array_load(pairs: &[(&str, &str)], locale: &str, domain: &str) -> Message
 
 /// `$xliffLoader->load($filename, $locale, $domain)`.
 pub fn xliff_load(filename: &std::path::Path, locale: &str, domain: &str) -> MessageCatalogue {
-    symfony_translation::XliffFileLoader::default()
+    php2rs_rustfony_translation::XliffFileLoader::default()
         .load(
             filename.to_string_lossy().as_bytes(),
             locale.as_bytes(),

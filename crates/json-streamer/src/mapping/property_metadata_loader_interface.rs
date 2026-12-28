@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Mapping/PropertyMetadataLoaderInterface.php
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_type_info::Type;
 
 use crate::Result;

@@ -7,10 +7,10 @@
 //!
 //! Upstream: none
 
-use symfony_mime::Message;
-use symfony_mime::crypto::{SMimeEncrypter, SMimeSigner};
-use symfony_mime::header::Headers;
-use symfony_mime::part::{Part, TextPart};
+use php2rs_rustfony_mime::Message;
+use php2rs_rustfony_mime::crypto::{SMimeEncrypter, SMimeSigner};
+use php2rs_rustfony_mime::header::Headers;
+use php2rs_rustfony_mime::part::{Part, TextPart};
 
 use super::smime_test_case::{date, sample};
 

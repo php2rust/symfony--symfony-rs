@@ -234,7 +234,7 @@ impl Callable for SuggestMissingPackageSubscriber {
             "onConsoleError" => {
                 let Some(event) = event.downcast_mut::<ConsoleErrorEvent>() else {
                     return Err(Box::new(ConsoleError::Thrown(
-                        php_value::value::Thrown::new(
+                        php2rs_compatibility_tools::value::value::Thrown::new(
                             "TypeError",
                             format!(
                                 "{CLASS}::onConsoleError(): Argument #1 ($event) must be of type Symfony\\Component\\Console\\Event\\ConsoleErrorEvent"

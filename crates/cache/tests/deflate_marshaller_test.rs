@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value, php_array};
-use symfony_cache::deflate_marshaller::{DeflateMarshaller, gzinflate};
-use symfony_cache::marshaller::to_array;
-use symfony_cache::{DefaultMarshaller, MarshallerInterface};
+use php2rs_compatibility_tools::value::{PhpString, Value, php_array};
+use php2rs_rustfony_cache::deflate_marshaller::{DeflateMarshaller, gzinflate};
+use php2rs_rustfony_cache::marshaller::to_array;
+use php2rs_rustfony_cache::{DefaultMarshaller, MarshallerInterface};
 
 /// `['abc' => [str_repeat('def', 100)]]`.
 fn values() -> Vec<(Vec<u8>, Value)> {

@@ -8,8 +8,8 @@ PHP.
 ```rust
 use std::sync::Arc;
 
-use symfony_lock::store::FlockStore;
-use symfony_lock::{LockFactory, LockInterface};
+use php2rs_rustfony_lock::store::FlockStore;
+use php2rs_rustfony_lock::{LockFactory, LockInterface};
 
 let factory = LockFactory::new(Arc::new(FlockStore::new(None).unwrap()));
 let lock = factory.create_lock("pdf-invoice-generation", Some(300.0), true);
@@ -30,7 +30,7 @@ lock.release().unwrap();
 | `MemcachedStore` (feature `memcached`): one key per lock (`add()`, then `cas()` to refresh or release it), expirations over 30 days as a Unix time capped at 2038, key names that memcached rejects hashed (text or binary protocol, prefix included); over symfony/cache's ext-memcached client or a `MemcachedInterface` | `Store/MemcachedStore.php` | MemcachedStoreTest (14 of 15) |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:`, `pgsql:` and `mysql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (19 of 20) |
 | `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (25 of 26) |
-| `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the workspace's own `MongoDB\Driver\Manager` (`symfony-php-mongodb`, re-exported as `mongodb`: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
+| `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the workspace's own `MongoDB\Driver\Manager` (`php2rs-ext-mongodb`, re-exported as `mongodb`: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
 | `ZookeeperStore` (feature `zookeeper`): one ephemeral node per lock at the root (`/` in a resource made `-` and the SHA-1 added, the empty resource as its SHA-1), owned by the session (no expiry), `createConnection()` for `zookeeper://` DSNs; over the crate's own `\Zookeeper` client (`zookeeper` module: a session with pings, `create()`, `get()`, `delete()`, the C client's error codes) | `Store/ZookeeperStore.php` | ZookeeperStoreTest (12 of 12), ZookeeperStoreFactoryTest (3 of 3) |
 | `PostgreSqlStore` (feature `pdo`) and `DoctrineDbalPostgreSqlStore` (feature `doctrine-dbal`): PostgreSQL advisory locks (`crc32()` of the key), read locks, blocking waits, promotion and demotion that keep the old lock when they fail, one `InMemoryStore` per connection (freed with the connection), locks the session lost forgotten; `pgsql+advisory` DSNs | `Store/PostgreSqlStore.php`, `Store/DoctrineDbalPostgreSqlStore.php` | PostgreSqlStoreTest (21 of 21), DoctrineDbalPostgreSqlStoreTest (23 of 23) |
 | `MysqlStore` (feature `pdo`) and `DoctrineDbalMysqlStore` (feature `doctrine-dbal`): MySQL and MariaDB advisory locks (`GET_LOCK()` of the key's SHA-256), blocking waits, no read locks, one `InMemoryStore` per connection; `mysql+advisory` DSNs | `Store/MysqlStore.php`, `Store/DoctrineDbalMysqlStore.php` | MysqlStoreTest, DoctrineDbalMysqlStoreTest |
@@ -38,7 +38,7 @@ lock.release().unwrap();
 | `LockKeyNormalizer` (feature `serializer`), with the XML encoder's empty strings and numeric strings | `Serializer/LockKeyNormalizer.php` | LockKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |
 | Feature `dependency-injection`: the container constructors of `LockFactory` (`setLogger()`), `FlockStore` and `InMemoryStore`, and the factory `StoreFactory::createStore()` for a DSN (`with_create_store()` lets the crate that has a connection object give its store); `as_any()` tells a store's class | `Resources/config/lock.php` of symfony/framework-bundle | FrameworkBundle SchedulerTest, `tests/dependency_injection_test.rs` |
-| `LockBundle` and its `Resources/config/lock.php` (feature `dependency-injection`); `CloseableStore` gives a store's `close()`, which the kernel calls at shutdown | `LockBundle.php` | LockBundleTest, LockBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `LockBundle` and its `Resources/config/lock.php` (feature `dependency-injection`); `CloseableStore` gives a store's `close()`, which the kernel calls at shutdown | `LockBundle.php` | LockBundleTest, LockBundleExtensionTest, ConfigurationTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 | symfony/console's `LockableTrait` (feature `console`, as console cannot depend on lock): `lock($name, $blocking)` with the command's name by default, `release()`, one lock at a time (`LogicException`), a `FlockStore` factory unless the command sets its own (`LockFactoryInterface`); `SemaphoreStore` is not supported here | symfony/console `Command/LockableTrait.php` | symfony/console LockableTraitTest (13 of 13) |
 
 462 upstream tests are ported and 56 are n/a: 41 of them are the Relay
@@ -88,8 +88,8 @@ the key names.
   with or without the `exceptions` option.
 - **PDO.** `PdoStore` takes a `PdoInterface`: the PDO methods the store
   calls (`prepare()`, `exec()`, the error mode, the driver name,
-  `inTransaction()`). `symfony_lock::pdo` is the workspace's
-  `symfony-php-pdo` crate (shared with http-foundation's
+  `inTransaction()`). `php2rs_rustfony_lock::pdo` is the workspace's
+  `php2rs-ext-pdo` crate (shared with http-foundation's
   `PdoSessionHandler`), whose `Pdo` opens `sqlite:` and `pgsql:` DSNs
   with the Doctrine DBAL port's PDO drivers; other drivers give PDO's
   `could not find driver`.

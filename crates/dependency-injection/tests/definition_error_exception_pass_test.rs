@@ -4,9 +4,11 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/DefinitionErrorExceptionPassTest.php
 
-use php_value::PhpArray;
-use symfony_dependency_injection::compiler::{CompilerPassInterface, DefinitionErrorExceptionPass};
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, DefinitionErrorExceptionPass,
+};
+use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, Definition, DefinitionError, InvalidBehavior, Reference,
 };
 

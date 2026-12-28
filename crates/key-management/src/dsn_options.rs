@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, PhpString, Value, numeric};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, numeric};
 
 use crate::dsn::Dsn;
 use crate::exception::{Result, invalid_argument, text};

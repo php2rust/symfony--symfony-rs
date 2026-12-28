@@ -2,7 +2,7 @@
 
 Port of [symfony/rocket-chat-notifier](https://github.com/symfony/rocket-chat-notifier)
 (pin in `parity/packages.tsv`): the [Rocket.Chat](https://rocket.chat)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 rocketchat://ACCESS_TOKEN@default?channel=CHANNEL

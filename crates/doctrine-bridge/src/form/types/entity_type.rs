@@ -7,7 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::query::Parameter;
 use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
 use symfony_form::callable::Callable;

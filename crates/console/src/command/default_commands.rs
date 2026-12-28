@@ -20,7 +20,6 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use symfony_filesystem::php::sys_get_temp_dir;
 use symfony_process::Process;
 
@@ -101,7 +100,7 @@ fn description_suggestions(shared: &SharedApplication, namespaces: bool) -> Valu
         .unwrap_or_else(PoisonError::into_inner)
         .clone();
     let Some(handle) = handle else {
-        return Value::Array(php_value::PhpArray::new());
+        return Value::Array(php2rs_compatibility_tools::value::PhpArray::new());
     };
     let mut application = handle.application();
     let mut description = ApplicationDescription::new(None, false);
@@ -116,7 +115,7 @@ fn description_suggestions(shared: &SharedApplication, namespaces: bool) -> Valu
             |list| list.iter().map(|(name, _)| name.clone()).collect(),
         )
     };
-    Value::Array(php_value::PhpArray::list(
+    Value::Array(php2rs_compatibility_tools::value::PhpArray::list(
         names.into_iter().map(Value::from),
     ))
 }
@@ -124,7 +123,7 @@ fn description_suggestions(shared: &SharedApplication, namespaces: bool) -> Valu
 /// `static fn () => (new DescriptorHelper())->getFormats()`.
 fn format_suggestions() -> SuggestedValues {
     SuggestedValues::Closure(Arc::new(|_, _| {
-        Value::Array(php_value::PhpArray::list(
+        Value::Array(php2rs_compatibility_tools::value::PhpArray::list(
             DescriptorHelper::new()
                 .get_formats()
                 .into_iter()
@@ -505,7 +504,7 @@ impl CompleteCommand {
 
         if self.is_debug {
             let argv = crate::env::server_argv().unwrap_or_default().join(" ");
-            let date = php_date::DateTimeImmutable::new("now", None)
+            let date = php2rs_compatibility_tools::date::DateTimeImmutable::new("now", None)
                 .map_or_else(|_| String::new(), |d| d.format("Y-m-d H:i:s"));
             self.log(&[
                 "",
@@ -681,7 +680,7 @@ impl CompleteCommand {
         }
 
         let file = debug_file(&program_name());
-        let Some(path) = php_value::path::to_path(&file) else {
+        let Some(path) = php2rs_compatibility_tools::value::path::to_path(&file) else {
             return;
         };
         let mut text = messages.join("\n");
@@ -1083,7 +1082,7 @@ fn guess_shell() -> String {
 /// `tailDebugLog($commandName, $output)`.
 fn tail_debug_log(command_name: &str, output: &mut dyn OutputInterface) -> Result<()> {
     let file = debug_file(command_name);
-    if let Some(path) = php_value::path::to_path(&file) {
+    if let Some(path) = php2rs_compatibility_tools::value::path::to_path(&file) {
         // touch() only warns when it cannot write.
         let _ = std::fs::OpenOptions::new()
             .create(true)
@@ -1119,10 +1118,11 @@ impl CommandHandler for DumpCompletionCommand {
     fn configure(&mut self, command: &mut Command) -> Result<()> {
         let full_command = server("PHP_SELF").unwrap_or_default();
         let command_name = basename(&full_command).to_owned();
-        let full_command = php_value::path::realpath(full_command.as_bytes())
-            .and_then(|p| String::from_utf8(p).ok())
-            .filter(|p| !p.is_empty())
-            .unwrap_or(full_command);
+        let full_command =
+            php2rs_compatibility_tools::value::path::realpath(full_command.as_bytes())
+                .and_then(|p| String::from_utf8(p).ok())
+                .filter(|p| !p.is_empty())
+                .unwrap_or(full_command);
 
         let shell = guess_shell();
         let (rc_file, completion_file) = match shell.as_str() {

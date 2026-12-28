@@ -3,13 +3,13 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use symfony_tui::Tui;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::event::{ChangeEvent, CollapseEvent, EventClass, ExpandEvent};
-use symfony_tui::render::RenderContext;
-use symfony_tui::style::{Style, StyleSheet};
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::event::{ChangeEvent, CollapseEvent, EventClass, ExpandEvent};
+use php2rs_rustfony_tui::render::RenderContext;
+use php2rs_rustfony_tui::style::{Style, StyleSheet};
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::{
     CollapsibleOptions, CollapsibleWidget, EditorWidget, InputWidget, TextWidget, Widget,
     WidgetRef, same_widget,
 };

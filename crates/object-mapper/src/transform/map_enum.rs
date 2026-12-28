@@ -7,8 +7,8 @@
 //!
 //! Upstream: symfony/object-mapper Transform/MapEnum.php
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::exception::{Class, Error, Result};
 use crate::{php, transform_callable_interface};

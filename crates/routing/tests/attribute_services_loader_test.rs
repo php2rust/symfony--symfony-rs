@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::AttributeServicesLoader;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
-use symfony_routing::loader::AttributeServicesLoader;
 
 use crate::attribute_fixtures::{FIXTURES, traceable};
 

@@ -8,8 +8,8 @@ use std::any::Any;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::url::rawurlencode;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_resolver::{TypeResolver, TypeResolverInterface};
 use symfony_type_info::{Type, TypeIdentifier};

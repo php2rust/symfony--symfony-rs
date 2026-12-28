@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/DigestPartTest.php
 
-use symfony_mime::message::Message;
-use symfony_mime::part::{MessagePart, MultipartPart, Part};
+use php2rs_rustfony_mime::message::Message;
+use php2rs_rustfony_mime::part::{MessagePart, MultipartPart, Part};
 
 #[test]
 fn testConstructor() {

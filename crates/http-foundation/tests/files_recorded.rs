@@ -16,14 +16,14 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::vectors::{Outcome, decode, outcome};
-use php_value::{Number, PhpArray, PhpString, Value};
-use serde_json::Value as Json;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::file_bag::{FileBag, uploaded_file};
-use symfony_http_foundation::uploaded_file::{
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome};
+use php2rs_compatibility_tools::value::{Number, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::file_bag::{FileBag, uploaded_file};
+use php2rs_rustfony_http_foundation::uploaded_file::{
     UploadedFile, exception_message, max_filesize, parse_filesize,
 };
+use serde_json::Value as Json;
 
 use crate::files;
 

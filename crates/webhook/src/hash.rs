@@ -4,7 +4,7 @@
 //! Upstream: none
 
 use hmac::{Hmac, KeyInit, Mac};
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 use subtle::ConstantTimeEq;
 
 /// `hash_hmac($algo, $data, $key)`: lowercase hexadecimal.

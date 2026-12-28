@@ -11,8 +11,28 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::datetime::{self, DateTimeImmutable, TimeZone};
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::datetime::{self, DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{
+    Handle, Key, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
+use php2rs_rustfony_http_kernel::argument_resolver::ArgumentResolver;
+use php2rs_rustfony_http_kernel::cache_attribute::{self, Cache, Dynamic};
+use php2rs_rustfony_http_kernel::cache_attribute_listener::CacheAttributeListener;
+use php2rs_rustfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, ResponseHandle,
+};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use php2rs_rustfony_http_kernel::controller_resolver::{
+    ClassRegistry, ClosureObject, ControllerResolver,
+};
+use php2rs_rustfony_http_kernel::event::{ControllerArgumentsEvent, ExceptionEvent, ResponseEvent};
+use php2rs_rustfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
+};
+use php2rs_rustfony_http_kernel::is_signature_valid_attribute_listener::{
+    IsSignatureValid, IsSignatureValidAttributeListener,
+};
 use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
 use symfony_expression_language::expression::Expression;
@@ -21,20 +41,6 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::uri_signer::UriSigner;
-use symfony_http_kernel::argument_resolver::ArgumentResolver;
-use symfony_http_kernel::cache_attribute::{self, Cache, Dynamic};
-use symfony_http_kernel::cache_attribute_listener::CacheAttributeListener;
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, ResponseHandle};
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
-use symfony_http_kernel::controller_resolver::{ClassRegistry, ClosureObject, ControllerResolver};
-use symfony_http_kernel::event::{ControllerArgumentsEvent, ExceptionEvent, ResponseEvent};
-use symfony_http_kernel::exception::{HttpArgs, HttpException, Throwable};
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
-};
-use symfony_http_kernel::is_signature_valid_attribute_listener::{
-    IsSignatureValid, IsSignatureValidAttributeListener,
-};
 
 use crate::event_fixtures::{BAZ, baz};
 
@@ -566,7 +572,7 @@ fn testCacheMaxAgeIgnoresDaylightSavingTime() {
     let f = Fixture::new();
     datetime::date_default_timezone_set("America/Los_Angeles");
     // `2025-11-01 12:00:00` in America/Los_Angeles (PDT).
-    let _clock = php_value::clock::mock(1_762_023_600);
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_762_023_600);
 
     f.set_cache(one_day());
 
@@ -1017,8 +1023,8 @@ fn testExpiresDuringTheRepeatedHourOfADaylightSavingTimeChange(
     let _timezone = DefaultTimezone::save();
     let f = Fixture::new();
     datetime::date_default_timezone_set(timezone);
-    let _clock = php_value::clock::mock(
-        php_date::DateTimeImmutable::new(now, None)
+    let _clock = php2rs_compatibility_tools::value::clock::mock(
+        php2rs_compatibility_tools::date::DateTimeImmutable::new(now, None)
             .unwrap()
             .get_timestamp(),
     );
@@ -1076,7 +1082,7 @@ fn date_is_past(arguments: &PhpArray) -> Result<bool, Thrown> {
         .as_object()
         .and_then(|o| o.downcast_ref::<DateTimeImmutable>())
         .map_or(0, DateTimeImmutable::timestamp);
-    Ok(timestamp <= php_value::clock::time())
+    Ok(timestamp <= php2rs_compatibility_tools::value::clock::time())
 }
 
 /// `$controller->cache`.
@@ -1180,7 +1186,7 @@ fn testErrorIsThrownWhenIfEvaluatesToNonBool() {
     let Err(e) = listener.on_kernel_controller_arguments(&event) else {
         panic!("a TypeError");
     };
-    let thrown = symfony_http_kernel::exception::to_thrown(&*e);
+    let thrown = php2rs_rustfony_http_kernel::exception::to_thrown(&*e);
     assert_eq!(thrown.class, "TypeError");
     assert_eq!(
         thrown.message.as_bytes(),

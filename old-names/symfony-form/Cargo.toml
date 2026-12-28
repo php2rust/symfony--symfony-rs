@@ -1,0 +1,18 @@
+[package]
+name = "symfony-form"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-form; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-form/dependency-injection"]
+data-collector = ["php2rs-rustfony-form/data-collector"]
+console = ["php2rs-rustfony-form/console"]
+
+[dependencies]
+php2rs-rustfony-form = { path = "../../crates/form" }
+
+[lints]
+workspace = true

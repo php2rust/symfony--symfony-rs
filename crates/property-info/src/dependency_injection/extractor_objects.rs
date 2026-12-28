@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::exception::{Error, ErrorKind};

@@ -27,9 +27,9 @@
 
 use std::sync::{Arc, PoisonError};
 
-use php_value::array::Key;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::loader::{LoaderInterface, LoaderObject};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -457,7 +457,7 @@ pub mod micro {
                     "Call to a member function setCurrentDir() on false",
                 )
             })?;
-        let current_dir = php_value::path::dirname_str(&file);
+        let current_dir = php2rs_compatibility_tools::value::path::dirname_str(&file);
         if let Some(file_loader) = kernel_loader.as_file_loader() {
             file_loader.set_current_dir(current_dir.as_bytes());
         }

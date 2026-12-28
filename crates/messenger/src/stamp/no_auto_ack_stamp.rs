@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/messenger Stamp/NoAutoAckStamp.php
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 
 use super::{StampInterface, stamp_instance_of};
 use crate::handler::HandlerDescriptor;

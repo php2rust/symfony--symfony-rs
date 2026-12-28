@@ -2,7 +2,7 @@
 
 Port of [symfony/engagespot-notifier](https://github.com/symfony/engagespot-notifier)
 (pin in `parity/packages.tsv`): the [Engagespot](https://engagespot.co)
-push transport of `symfony-notifier`.
+push transport of `php2rs-rustfony-notifier`.
 
 ```text
 engagespot://API_KEY@default?campaign_name=CAMPAIGN_NAME

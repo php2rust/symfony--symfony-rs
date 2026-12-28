@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use symfony_asset_mapper::compiler::{
+use php2rs_rustfony_asset_mapper::compiler::{
     AssetCompilerInterface, CssAssetUrlCompiler, MissingImportMode,
 };
-use symfony_asset_mapper::{MappedAsset, MappedAssetArgs};
+use php2rs_rustfony_asset_mapper::{MappedAsset, MappedAssetArgs};
 
 use crate::common::{FnAssetMapper, TestResult, bytes, list, opt_bytes, provider, s};
 

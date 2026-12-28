@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use super::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use crate::Error;

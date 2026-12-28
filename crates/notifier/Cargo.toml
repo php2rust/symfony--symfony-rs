@@ -1,10 +1,17 @@
 [package]
-name = "symfony-notifier"
-version = "0.1.0"
+name = "php2rs-rustfony-notifier"
+# This crate's own version, then the version of symfony/notifier it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/notifier component"
+description = "Unofficial Rust port of the symfony/notifier component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "notifier"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -17,39 +24,37 @@ required-features = ["mailer", "http-foundation", "messenger", "clock"]
 [dependencies]
 # parse_url(), parse_str(), rawurldecode(), FILTER_VALIDATE_BOOLEAN for Dsn;
 # the messages are PHP objects.
-php-value = { workspace = true }
-# TransportTestCase's assertMatchesRegularExpression().
-php-pcre = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # MessageEvent, SentMessageEvent and FailedMessageEvent.
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
 # The listeners are event subscribers.
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
 symfony-deprecation-contracts = { workspace = true }
 # The global clock of RoundRobinTransport's retry period (feature `clock`;
 # symfony/clock is only suggested upstream).
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
 # random_int() of RoundRobinTransport.
 getrandom = "0.4"
 # The message bus (feature `messenger`): SendFailedMessageToNotifierListener,
 # MessengerBus (symfony/messenger is in upstream's require-dev only).
-symfony-messenger = { path = "../messenger", optional = true }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", optional = true }
 # BrowserChannel (feature `http-foundation`, require-dev upstream).
-symfony-http-foundation = { path = "../http-foundation", optional = true }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
 # EmailChannel and EmailMessage (feature `mailer`): upstream uses
 # symfony/mailer when it is installed.
-symfony-mailer = { path = "../mailer", optional = true }
-symfony-mime = { path = "../mime", optional = true }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer", optional = true }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime", optional = true }
 # NotifierBundle and the container services (feature
 # `dependency-injection`).
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # NotificationDataCollector (feature `data-collector`; symfony/http-kernel
 # is in upstream's require-dev only).
-symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 
 # The HTTP client of the bridges' transports (feature `http-client`):
 # AbstractTransport's `$client`, TransportException's response.
-symfony-http-client = { path = "../http-client", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true }
 
 [features]
 clock = ["dep:symfony-clock"]
@@ -75,20 +80,20 @@ data-collector = ["dependency-injection", "http-foundation", "dep:symfony-http-k
 [dev-dependencies]
 symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
 rstest = "0.26.1"
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # The webhook request parsers of NotifierBundleTest.
-symfony-bluesky-notifier = { path = "../bluesky-notifier", features = ["dependency-injection"] }
-symfony-fake-chat-notifier = { path = "../fake-chat-notifier", features = ["dependency-injection"] }
-symfony-fake-sms-notifier = { path = "../fake-sms-notifier", features = ["dependency-injection"] }
-symfony-lox24-notifier = { path = "../lox24-notifier", features = ["dependency-injection"] }
-symfony-slack-notifier = { path = "../slack-notifier", features = ["dependency-injection"] }
-symfony-smsbox-notifier = { path = "../smsbox-notifier", features = ["dependency-injection"] }
-symfony-sweego-notifier = { path = "../sweego-notifier", features = ["dependency-injection"] }
-symfony-twilio-notifier = { path = "../twilio-notifier", features = ["dependency-injection"] }
-symfony-vonage-notifier = { path = "../vonage-notifier", features = ["dependency-injection"] }
+symfony-bluesky-notifier = { package = "php2rs-rustfony-bluesky-notifier", path = "../bluesky-notifier", features = ["dependency-injection"] }
+symfony-fake-chat-notifier = { package = "php2rs-rustfony-fake-chat-notifier", path = "../fake-chat-notifier", features = ["dependency-injection"] }
+symfony-fake-sms-notifier = { package = "php2rs-rustfony-fake-sms-notifier", path = "../fake-sms-notifier", features = ["dependency-injection"] }
+symfony-lox24-notifier = { package = "php2rs-rustfony-lox24-notifier", path = "../lox24-notifier", features = ["dependency-injection"] }
+symfony-slack-notifier = { package = "php2rs-rustfony-slack-notifier", path = "../slack-notifier", features = ["dependency-injection"] }
+symfony-smsbox-notifier = { package = "php2rs-rustfony-smsbox-notifier", path = "../smsbox-notifier", features = ["dependency-injection"] }
+symfony-sweego-notifier = { package = "php2rs-rustfony-sweego-notifier", path = "../sweego-notifier", features = ["dependency-injection"] }
+symfony-twilio-notifier = { package = "php2rs-rustfony-twilio-notifier", path = "../twilio-notifier", features = ["dependency-injection"] }
+symfony-vonage-notifier = { package = "php2rs-rustfony-vonage-notifier", path = "../vonage-notifier", features = ["dependency-injection"] }
 # The tests' messages, envelopes and sessions.
-symfony-messenger = { path = "../messenger" }
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", path = "../messenger" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", path = "../http-foundation" }
 
 [lints]
 workspace = true

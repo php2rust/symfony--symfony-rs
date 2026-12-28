@@ -1,6 +1,6 @@
 //! EmailTest.php at symfony/mime v8.2.2. `assertSame()` of addresses and
 //! parts compares values. The serialization tests use
-//! `symfony_mime::serialization`; the testSymfony... tests need
+//! `php2rs_rustfony_mime::serialization`; the testSymfony... tests need
 //! symfony/serializer and are in the serializer crate
 //! (`crates/serializer/tests/mime_component/email_test.rs`). The `...ToStringGadget` class does not exist in
 //! Rust: it reads as an object of an unknown class, and no `__toString()`
@@ -10,18 +10,18 @@
 
 use std::time::{Duration, Instant};
 
-use php_pcre::Pcre;
-use php_value::Value;
-use rstest::rstest;
-use symfony_mime::address::AddressArg;
-use symfony_mime::header::{Header, MailboxListHeader};
-use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_mime::address::AddressArg;
+use php2rs_rustfony_mime::header::{Header, MailboxListHeader};
+use php2rs_rustfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
+use php2rs_rustfony_mime::serialization::{
     serialize_message, serialize_message_data, serialize_payload, unserialize_message,
 };
-use symfony_mime::stream::Stream;
-use symfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error};
-use symfony_mime::{Address, AddressListEntry, AnyMessage, Class, Email, Group};
+use php2rs_rustfony_mime::stream::Stream;
+use php2rs_rustfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error};
+use php2rs_rustfony_mime::{Address, AddressListEntry, AnyMessage, Class, Email, Group};
+use rstest::rstest;
 
 use crate::common::{assert_matches_format, fixture, fixtures, gadget, std_class};
 
@@ -142,7 +142,7 @@ fn testSubject() {
 #[test]
 fn testDate() {
     let mut e = Email::default();
-    let d = php_date::DateTimeImmutable::now();
+    let d = php2rs_compatibility_tools::date::DateTimeImmutable::now();
     e.date(d.clone()).unwrap();
     assert_eq!(Some(d), e.get_date());
 }
@@ -178,7 +178,7 @@ fn testFromWithNoAddress() {
     assert!(error.is_a("Symfony\\Component\\Mime\\Exception\\LogicException"));
 }
 
-type Set = fn(&mut Email, Vec<AddressArg>) -> symfony_mime::Result<&mut Email>;
+type Set = fn(&mut Email, Vec<AddressArg>) -> php2rs_rustfony_mime::Result<&mut Email>;
 type Get = fn(&Email) -> Vec<Address>;
 
 /// The body of testFrom, testReplyTo, testTo, testCc and testBcc.
@@ -1007,7 +1007,7 @@ fn testSerialize() {
 }
 
 /// `$email->__serialize()` of an e-mail with a text and an HTML body.
-fn template() -> php_value::PhpArray {
+fn template() -> php2rs_compatibility_tools::value::PhpArray {
     let mut email = Email::new(None, None);
     email.text(Some("text body".into()), "utf-8").unwrap();
     email.html(Some("html body".into()), "utf-8").unwrap();

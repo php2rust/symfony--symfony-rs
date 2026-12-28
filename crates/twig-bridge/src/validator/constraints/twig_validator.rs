@@ -14,7 +14,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use regex::bytes::Regex;
 use symfony_validator::constraint::Constraint;
 use symfony_validator::constraint_validator::ConstraintValidatorInterface;

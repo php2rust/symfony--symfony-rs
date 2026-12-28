@@ -11,8 +11,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use crate::exception::{Exception, Result};
 use crate::http_client_trait::BodyCallback;

@@ -9,7 +9,15 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_http_kernel::controller::{
+    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult, Parameter,
+};
+use php2rs_rustfony_http_kernel::debug::traceable_event_dispatcher::traceable_event_dispatcher;
+use php2rs_rustfony_http_kernel::exception::Throwable;
+use php2rs_rustfony_http_kernel::http_kernel::{
+    HttpKernel, HttpKernelInterface, Options, TerminableInterface,
+};
 use symfony_event_dispatcher::debug::Options as TraceableOptions;
 use symfony_event_dispatcher::{
     ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface, Listener,
@@ -18,14 +26,6 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{
-    ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult, Parameter,
-};
-use symfony_http_kernel::debug::traceable_event_dispatcher::traceable_event_dispatcher;
-use symfony_http_kernel::exception::Throwable;
-use symfony_http_kernel::http_kernel::{
-    HttpKernel, HttpKernelInterface, Options, TerminableInterface,
-};
 use symfony_stopwatch::{Stopwatch, StopwatchEvent, StopwatchSubclass, SystemHost};
 
 /// The mocked `ControllerResolverInterface`: `getController()` (counted)

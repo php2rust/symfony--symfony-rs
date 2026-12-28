@@ -2,7 +2,8 @@
 //!
 //! Upstream: symfony/sweego-mailer Tests/Transport/SweegoApiTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sweego_mailer::transport::SweegoApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::header::MetadataHeader;
@@ -12,7 +13,6 @@ use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
-use symfony_sweego_mailer::transport::SweegoApiTransport;
 
 fn transport(client: Option<SharedHttpClient>) -> SweegoApiTransport {
     SweegoApiTransport::new("ACCESS_KEY", client, None, None).expect("transport")

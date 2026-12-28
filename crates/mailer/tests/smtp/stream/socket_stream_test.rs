@@ -8,9 +8,9 @@
 
 use std::net::TcpListener;
 
-use php_pcre::Pcre;
-use php_value::{PhpArray, Value};
-use symfony_mailer::transport::smtp::stream::{SocketStream, Stream};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailer::transport::smtp::stream::{SocketStream, Stream};
 
 fn matches(pattern: &str, subject: &str) -> bool {
     Pcre::new(pattern.as_bytes())

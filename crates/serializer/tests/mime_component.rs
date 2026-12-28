@@ -9,18 +9,20 @@ mod message_test;
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_object, encode};
-use php_value::{PhpArray, PhpString};
-use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::normalizer::ObjectNormalizer;
-use symfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
-use symfony_serializer::normalizer::mime_message_normalizer::MimeMessageNormalizer;
-use symfony_serializer::normalizer::object_normalizer::ObjectNormalizerArgs;
-use symfony_serializer::normalizer::property_normalizer::{
+use php2rs_compatibility_tools::value::json::{
+    JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, decode_object, encode,
+};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::normalizer::ObjectNormalizer;
+use php2rs_rustfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
+use php2rs_rustfony_serializer::normalizer::mime_message_normalizer::MimeMessageNormalizer;
+use php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectNormalizerArgs;
+use php2rs_rustfony_serializer::normalizer::property_normalizer::{
     PropertyNormalizer, PropertyNormalizerArgs,
 };
-use symfony_serializer::{Component, Serializer, mime};
+use php2rs_rustfony_serializer::{Component, Serializer, mime};
+use symfony_property_info::extractor::PhpDocExtractor;
 
 /// The serializer of the tests: `ArrayDenormalizer`,
 /// `MimeMessageNormalizer($propertyNormalizer)`, `ObjectNormalizer` and

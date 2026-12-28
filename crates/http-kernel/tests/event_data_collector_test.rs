@@ -7,8 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::serialize::serialize;
-use php_value::{Handle, Key, PhpArray, Value, WeakHandle, php_array};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value, WeakHandle, php_array};
+use php2rs_rustfony_http_kernel::data_collector::event_data_collector::EventDispatcherEntry;
+use php2rs_rustfony_http_kernel::data_collector::{
+    DataCollectorInterface, EventDataCollector, LateDataCollectorInterface,
+};
+use php2rs_rustfony_http_kernel::profiler::ProfiledCollector;
 use symfony_event_dispatcher::debug::TraceableEventDispatcher;
 use symfony_event_dispatcher::{
     Callable, ContractsEventDispatcherInterface, Event, EventDispatcher, EventDispatcherInterface,
@@ -17,11 +22,6 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::data_collector::event_data_collector::EventDispatcherEntry;
-use symfony_http_kernel::data_collector::{
-    DataCollectorInterface, EventDataCollector, LateDataCollectorInterface,
-};
-use symfony_http_kernel::profiler::ProfiledCollector;
 use symfony_stopwatch::Stopwatch;
 use symfony_var_dumper::caster::class_stub;
 use symfony_var_dumper::{

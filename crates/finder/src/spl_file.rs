@@ -1,7 +1,7 @@
 //! PHP's `\SplFileInfo` and `\SplFileObject` as PHP objects, for the
 //! code that receives or creates them (a `File`'s `openFile()`, the
 //! serializer's `DataUriNormalizer`). Only the methods those callers use
-//! are here; the file is a stream of `php_value::stream` (`fopen()` reads
+//! are here; the file is a stream of `php2rs_compatibility_tools::value::stream` (`fopen()` reads
 //! `data:` URIs, `file://` URIs and paths).
 //!
 //! As PHP's: `\SplFileInfo` drops all trailing `/` of its path,

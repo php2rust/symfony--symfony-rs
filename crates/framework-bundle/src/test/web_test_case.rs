@@ -17,8 +17,8 @@ use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::array::Key;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
 use symfony_browser_kit::test::constraint::Browser;
 use symfony_browser_kit::{AbstractBrowser, Error as BrowserError};
 use symfony_dependency_injection::closure::Closure;

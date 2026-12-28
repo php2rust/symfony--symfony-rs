@@ -4,7 +4,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `$array[$key]`, `null` when missing.
 pub fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
@@ -41,7 +41,7 @@ pub fn assert_same(expected: &PhpArray, actual: &PhpArray) {
 #[track_caller]
 pub fn assert_equals(expected: &PhpArray, actual: &PhpArray) {
     assert!(
-        php_value::vectors::phpunit_equals(
+        php2rs_compatibility_tools::value::vectors::phpunit_equals(
             &Value::Array(expected.clone()),
             &Value::Array(actual.clone())
         ),

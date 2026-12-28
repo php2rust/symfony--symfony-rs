@@ -1,9 +1,9 @@
 //! Upstream: symfony/workflow Tests/DependencyInjection/WorkflowGuardListenerPassTest.php
 
+use php2rs_rustfony_workflow::dependency_injection::WorkflowGuardListenerPass;
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, ErrorKind};
-use symfony_workflow::dependency_injection::WorkflowGuardListenerPass;
 
 const TOKEN_STORAGE_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\Authentication\\Token\\Storage\\TokenStorageInterface";

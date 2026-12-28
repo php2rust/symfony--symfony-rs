@@ -7,17 +7,17 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, Hooks, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
     PropertyKind, Type as ReflectionType, Visibility,
 };
-use php_value::{PhpArray, Value, vectors};
-use serde_json::Value as Json;
-use symfony_property_info::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, vectors};
+use php2rs_rustfony_property_info::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
     PropertyDescriptionExtractor, PropertyInfoExtractor, PropertyInitializableExtractor,
     PropertyListExtractor, PropertyNameExtractor, PropertyTypeExtractor,
 };
+use serde_json::Value as Json;
 use symfony_type_info::class_table::{self, AttributeSource, ClassKind, ClassSource};
 use symfony_type_info::type_context_factory::collect_uses;
 use symfony_type_info::{Exception, Type, TypeIdentifier};

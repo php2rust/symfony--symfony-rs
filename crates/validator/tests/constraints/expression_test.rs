@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/ExpressionTest.php
 
-use symfony_validator::constraints::expression::{Expression, ExpressionOptions};
-use symfony_validator::exception::Class;
+use php2rs_rustfony_validator::constraints::expression::{Expression, ExpressionOptions};
+use php2rs_rustfony_validator::exception::Class;
 
 #[test]
 fn testMissingPattern() {
@@ -23,8 +23,8 @@ fn testMissingPattern() {
 
 #[test]
 fn testAttributes() {
-    use php_value::{PhpArray, Value};
-    use symfony_validator::constraints::expression::ExpressionSource;
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
+    use php2rs_rustfony_validator::constraints::expression::ExpressionSource;
 
     use crate::common::{attached_data, default_groups, load_attributes, property_constraint};
 

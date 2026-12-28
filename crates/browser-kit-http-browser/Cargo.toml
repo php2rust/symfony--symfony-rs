@@ -1,10 +1,16 @@
 [package]
-name = "symfony-browser-kit-http-browser"
+name = "php2rs-rustfony-browser-kit-http-browser"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/browser-kit's HttpBrowser: a browser that sends its requests through an HttpClientInterface"
+description = "Port of symfony/browser-kit's HttpBrowser: a browser that sends its requests through an HttpClientInterface. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # A crate of its own: symfony-http-kernel depends on symfony-browser-kit
 # (HttpKernelBrowser), and symfony-http-client's data-collector feature
 # depends on symfony-http-kernel, so symfony-browser-kit itself cannot
@@ -19,19 +25,19 @@ path = "tests/main.rs"
 
 [dependencies]
 # Arrays, http_build_query(), the exceptions other components throw.
-php-value = { workspace = true }
-symfony-browser-kit = { path = "../browser-kit" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-browser-kit = { package = "php2rs-rustfony-browser-kit", version = "0.1.0", path = "../browser-kit" }
 # HttpClientInterface, HttpClient::create(), the BodyCallback of a
 # streamed body.
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # UploadedFile
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # TextPart, DataPart and FormDataPart for request bodies.
-symfony-mime = { path = "../mime" }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 
 [dev-dependencies]
 # phpunit_equals() for assertEquals().
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 rstest = "0.26.1"
 
 [lints]

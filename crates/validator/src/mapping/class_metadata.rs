@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, Type};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Type};
 use symfony_type_info::class_table;
 
 use crate::constraint::{Constraint, ConstraintRef, Target};
@@ -542,7 +542,7 @@ fn check_constraint(constraint: &dyn Constraint) -> Result<(), Error> {
             Class::ConstraintDefinition,
             format!(
                 "The constraint \"{}\" cannot be put on classes.",
-                php_value::value::debug_class_name(constraint.class())
+                php2rs_compatibility_tools::value::value::debug_class_name(constraint.class())
             ),
         ));
     }

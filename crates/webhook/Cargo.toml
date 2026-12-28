@@ -1,10 +1,17 @@
 [package]
-name = "symfony-webhook"
-version = "0.1.0"
+name = "php2rs-rustfony-webhook"
+# This crate's own version, then the version of symfony/webhook it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/webhook component"
+description = "Unofficial Rust port of the symfony/webhook component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "webhook"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -24,26 +31,25 @@ sha1 = { version = "0.11.0", default-features = false }
 sha2 = { version = "0.11.2", default-features = false }
 subtle = { version = "2.6.1", default-features = false }
 # test::recorded_fixtures(): the dates of the recorded remote events.
-php-date = { workspace = true, optional = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # test::recorded_fixtures(): the recorded remote events, as typed JSON.
 serde_json = { version = "1.0.154", optional = true }
 # The timestamps of the Standard Webhooks signatures.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # A webhook exception as messenger passes it on.
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # Transport's HttpClientInterface and HttpOptions.
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # The parsers' Request, Response and request matchers.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # WebhookController's bus, SendWebhookMessage and its handler.
-symfony-messenger = { path = "../messenger" }
-symfony-remote-event = { path = "../remote-event" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
+symfony-remote-event = { package = "php2rs-rustfony-remote-event", version = "0.1.0", path = "../remote-event" }
 # JsonBodyConfigurator's SerializerPayloadSerializer.
-symfony-serializer = { path = "../serializer" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer" }
 # WebhookBundle and its configuration tree.
-symfony-config = { path = "../config", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 
 [features]
 # WebhookBundle, its compiler pass and its services (symfony/config and
@@ -57,14 +63,18 @@ dependency-injection = [
 ]
 # test::recorded_fixtures() and test::equals_recorded(), for the request
 # parser tests of the bridges (scripts/record.sh webhook-fixtures).
-fixtures = ["dep:php-date", "dep:serde_json", "php-value/vectors"]
+fixtures = [
+    "php2rs-compatibility-tools/date",
+    "dep:serde_json",
+    "php2rs-compatibility-tools/vectors",
+]
 
 [dev-dependencies]
 rstest = "0.26.1"
 # WebhookBundleTest's kernel.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-remote-event = { path = "../remote-event", features = ["dependency-injection"] }
-symfony-webhook = { path = ".", features = ["dependency-injection"] }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-remote-event = { package = "php2rs-rustfony-remote-event", path = "../remote-event", features = ["dependency-injection"] }
+symfony-webhook = { package = "php2rs-rustfony-webhook", path = ".", features = ["dependency-injection"] }
 
 [lints]
 workspace = true

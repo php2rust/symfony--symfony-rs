@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::Error;
 use crate::mapping::factory::ClassMetadataFactoryInterface;
@@ -537,14 +537,18 @@ impl MetadataAwareNameConverter {
         let mut key = class.to_owned();
         if let Some(groups) = context.get_str(GROUPS).filter(|g| !g.is_null()) {
             key.push(' ');
-            key.push_str(&php_value::serialize::serialize(groups).to_string_lossy());
+            key.push_str(
+                &php2rs_compatibility_tools::value::serialize::serialize(groups).to_string_lossy(),
+            );
         }
         if let Some(enabled) = context
             .get_str(ENABLE_DEFAULT_GROUPS)
             .filter(|enabled| enabled.is_truthy())
         {
             key.push(' ');
-            key.push_str(&php_value::serialize::serialize(enabled).to_string_lossy());
+            key.push_str(
+                &php2rs_compatibility_tools::value::serialize::serialize(enabled).to_string_lossy(),
+            );
         }
         key
     }

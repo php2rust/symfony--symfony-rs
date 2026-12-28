@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/UnionTypeTest.php
 
-use php_value::Value;
-use symfony_type_info::ty::{CollectionType, ShapeItem, UnionType};
-use symfony_type_info::{Exception, IsList, Type, TypeIdentifier};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_type_info::ty::{CollectionType, ShapeItem, UnionType};
+use php2rs_rustfony_type_info::{Exception, IsList, Type, TypeIdentifier};
 
 use crate::common::{TestResult, arr, fixtures, k, list, s, types_with_the_same_string};
 

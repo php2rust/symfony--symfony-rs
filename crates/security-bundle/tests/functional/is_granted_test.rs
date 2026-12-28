@@ -12,11 +12,12 @@
 use std::fmt;
 use std::sync::{Arc, Once};
 
-use php_value::constants::Registry;
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_dependency_injection::exception::Error as DiError;
@@ -36,7 +37,6 @@ use symfony_http_kernel::map_payload_attribute::MapRequestPayload;
 use symfony_http_kernel::program::{self, Program};
 use symfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
 use symfony_http_kernel::services::SubscribingValueResolver;
-use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authorization::voter::voter::{self, Voter};
 use symfony_security_core::authorization::voter::{Vote, VoterInterface};

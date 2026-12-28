@@ -7,12 +7,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/NumberToLocalizedStringTransformerTest.php
 
-use php_intl::Locale;
-use php_intl_format::NumberFormatter;
-use php_value::Value;
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::NumberToLocalizedStringTransformer;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::NumberToLocalizedStringTransformer;
 
 use crate::common::{assert_equals, assert_exception};
 
@@ -1448,7 +1448,7 @@ fn testReverseTransformBigInt() -> Result<(), Error> {
     let result = transformer.reverse_transform(&Value::from((i64::MAX - 1).to_string()))?;
     let int = match result {
         Value::Int(int) => int,
-        Value::Float(float) => php_value::numeric::float_to_int(float),
+        Value::Float(float) => php2rs_compatibility_tools::value::numeric::float_to_int(float),
         other => panic!("{other:?}"),
     };
     assert_equals(&Value::Int(i64::MAX - 1), &Value::Int(int));

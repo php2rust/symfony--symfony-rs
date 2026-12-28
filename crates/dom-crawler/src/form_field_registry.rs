@@ -8,7 +8,7 @@
 //! [`Group`] of entries with PHP array keys (`name[]` appends at the next
 //! integer key, `"0"` is the key `0`).
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::error::Error;
 use crate::field::FormField;

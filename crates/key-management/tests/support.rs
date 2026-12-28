@@ -5,12 +5,12 @@
 use std::path::{Path, PathBuf};
 
 use hmac::{Hmac, KeyInit as _, Mac as _};
-use php_value::url::{bin2hex, hex2bin};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::url::{bin2hex, hex2bin};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_rustfony_key_management::crypto::random_bytes;
+use php2rs_rustfony_key_management::exception::{EXCEPTION_INTERFACE, Result, is_a};
+use php2rs_rustfony_key_management::{DataKey, DataKeyHandle};
 use sha2::Sha256;
-use symfony_key_management::crypto::random_bytes;
-use symfony_key_management::exception::{EXCEPTION_INTERFACE, Result, is_a};
-use symfony_key_management::{DataKey, DataKeyHandle};
 
 /// `random_bytes($length)`.
 pub fn random(length: usize) -> Vec<u8> {
@@ -109,7 +109,7 @@ impl TempDir {
 
     /// The path as PHP has it.
     pub fn bytes(&self) -> Vec<u8> {
-        php_value::path::from_path(&self.0)
+        php2rs_compatibility_tools::value::path::from_path(&self.0)
     }
 
     pub fn write(&self, name: &str, content: &[u8]) {

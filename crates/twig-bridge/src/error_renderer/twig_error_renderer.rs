@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_error_handler::error_renderer::ErrorRendererInterface;
 use symfony_error_handler::error_renderer::html_error_renderer::{Debug, HtmlErrorRenderer};
 use symfony_error_handler::{Error, FlattenException, Throwable};

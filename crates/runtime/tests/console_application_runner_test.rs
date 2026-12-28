@@ -15,7 +15,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_runtime::console_application_runner::ConsoleApplicationRunner;
+use php2rs_rustfony_runtime::runtime_interface::RunnerInterface;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_console::application::Application;
@@ -24,8 +26,6 @@ use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_option::{InputOption, Shortcut, VALUE_OPTIONAL};
 use symfony_console::output::output::BufferedOutput;
-use symfony_runtime::console_application_runner::ConsoleApplicationRunner;
-use symfony_runtime::runtime_interface::RunnerInterface;
 
 fn case(title: &str) -> Json {
     let text = std::fs::read_to_string(concat!(

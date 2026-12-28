@@ -21,8 +21,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
-use php_value::value::PhpObject;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::loader::LoaderInterface;
 use symfony_dotenv::Globals;
 
@@ -142,7 +142,7 @@ pub trait KernelSubclass: Send + Sync + Sized + 'static {
         _kernel: &AbstractKernel<Self>,
         _name: &str,
         _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         None
     }
 
@@ -728,13 +728,13 @@ impl<K: KernelSubclass> AbstractKernel<K> {
                 ),
             ));
         };
-        let root_dir = php_value::path::dirname_str(&file);
+        let root_dir = php2rs_compatibility_tools::value::path::dirname_str(&file);
         let mut dir = root_dir.clone();
         let found = loop {
             if symfony_finder::fs::is_file(format!("{dir}/composer.json").as_bytes()) {
                 break dir;
             }
-            let parent = php_value::path::dirname_str(&dir);
+            let parent = php2rs_compatibility_tools::value::path::dirname_str(&dir);
             if parent == dir {
                 break root_dir;
             }
@@ -848,7 +848,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let optional = |dir: Option<String>| dir.map_or(Value::Null, Value::from);
         let value = match name.to_ascii_lowercase().as_str() {
             "getbundles" => {
@@ -866,7 +866,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
                 match self.get_bundle(&name) {
                     Ok(bundle) => BundleObject::into_value(bundle),
                     Err(e) => {
-                        return Some(Err(php_value::value::Thrown::new(
+                        return Some(Err(php2rs_compatibility_tools::value::value::Thrown::new(
                             e.class(),
                             e.message(),
                             e.code(),
@@ -890,7 +890,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
                 match KernelInterface::locate_resource(self, &name) {
                     Ok(path) => Value::from(path),
                     Err(e) => {
-                        return Some(Err(php_value::value::Thrown::new(
+                        return Some(Err(php2rs_compatibility_tools::value::value::Thrown::new(
                             e.class(),
                             e.message(),
                             e.code(),
@@ -904,7 +904,7 @@ impl<K: KernelSubclass> PhpObject for AbstractKernel<K> {
                     crate::container_interface::ContainerProtected::to_value,
                 ),
                 Err(e) => {
-                    return Some(Err(php_value::value::Thrown::new(
+                    return Some(Err(php2rs_compatibility_tools::value::value::Thrown::new(
                         e.class(),
                         e.message(),
                         e.code(),

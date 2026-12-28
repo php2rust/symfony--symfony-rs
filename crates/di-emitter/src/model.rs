@@ -13,8 +13,8 @@
 
 use std::collections::HashMap;
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::object::downcast;
 
 use crate::Location;

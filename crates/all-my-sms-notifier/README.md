@@ -2,7 +2,7 @@
 
 Port of [symfony/all-my-sms-notifier](https://github.com/symfony/all-my-sms-notifier)
 (pin in `parity/packages.tsv`): the [AllMySms](https://www.allmysms.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 allmysms://LOGIN:APIKEY@default?from=FROM

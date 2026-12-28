@@ -14,19 +14,21 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
+use php2rs_rustfony_doctrine_messenger::transport::ConnectionInterface;
+use php2rs_rustfony_doctrine_messenger::transport::connection::{ExecuteStatement, NewMessage};
+use php2rs_rustfony_doctrine_messenger::transport::dbal::{
+    DBAL_EXCEPTION, DbalConnection, DbalQueryBuilder, DbalResult, DbalThrowable,
+    QueryBuilderInterface, SchemaManagerInterface,
+};
 use php2rust_doctrine_dbal::platforms::{MySQLPlatform, SharedPlatform};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::{Schema, SchemaConfig, SchemaDiff, SchemaDiffParts, Table};
 use php2rust_doctrine_dbal::{Configuration, Exception as DbalException, ParameterTypes};
-use symfony_doctrine_messenger::transport::ConnectionInterface;
-use symfony_doctrine_messenger::transport::connection::{ExecuteStatement, NewMessage};
-use symfony_doctrine_messenger::transport::dbal::{
-    DBAL_EXCEPTION, DbalConnection, DbalQueryBuilder, DbalResult, DbalThrowable,
-    QueryBuilderInterface, SchemaManagerInterface,
-};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Result, Throwable};
 use symfony_messenger::transport::serialization::class_model::{ClassModel, ModelObject};
@@ -211,7 +213,7 @@ impl Drop for Mock {
 
 /// `(string) $value`.
 pub fn string_of(value: &Value) -> String {
-    php_value::ops::to_string(value).map_or_else(
+    php2rs_compatibility_tools::value::ops::to_string(value).map_or_else(
         |_| String::new(),
         |s| String::from_utf8_lossy(s.as_bytes()).into_owned(),
     )
@@ -237,7 +239,7 @@ pub fn list_of(values: Vec<Value>) -> Value {
 
 /// `json_encode($value)`.
 pub fn json_encode(value: &Value) -> String {
-    php_value::json::encode(value, 0, 512)
+    php2rs_compatibility_tools::value::json::encode(value, 0, 512)
         .ok()
         .and_then(|e| e.json)
         .unwrap_or_default()
@@ -615,7 +617,7 @@ impl DbalConnection for MockDbal {
             "executeStatement",
             &[Value::from(sql), Value::Array(params.clone())],
         )
-        .map(|v| php_value::ops::to_int(&v))
+        .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn fetch_first_column(
@@ -648,7 +650,7 @@ impl DbalConnection for MockDbal {
 
     fn insert(&self, table: &str, data: &PhpArray, _types: &ParameterTypes) -> Result<i64> {
         self.call("insert", &[Value::from(table), Value::Array(data.clone())])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn delete(&self, table: &str, criteria: &PhpArray) -> Result<i64> {
@@ -656,7 +658,7 @@ impl DbalConnection for MockDbal {
             "delete",
             &[Value::from(table), Value::Array(criteria.clone())],
         )
-        .map(|v| php_value::ops::to_int(&v))
+        .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn create_schema_manager(&self) -> Result<Box<dyn SchemaManagerInterface + '_>> {
@@ -803,7 +805,7 @@ impl ConnectionInterface for MockConnection {
     fn get_message_count(&self) -> Result<i64> {
         self.mock
             .call("getMessageCount", &[])
-            .map(|v| php_value::ops::to_int(&v))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_int(&v))
     }
 
     fn find_all(&self, limit: Option<i64>) -> Result<Vec<PhpArray>> {
@@ -851,7 +853,7 @@ impl ConnectionInterface for MockConnection {
 pub static DUMMY: LazyLock<Arc<ClassModel>> = LazyLock::new(|| {
     ClassModel::new(DUMMY_MESSAGE)
         .promoted(
-            php_value::reflection::Visibility::Private,
+            php2rs_compatibility_tools::value::reflection::Visibility::Private,
             "string",
             "message",
         )
@@ -1122,7 +1124,7 @@ pub fn count_inserts(statements: &Mutex<Vec<String>>) -> usize {
 
 /// `$connection->executeStatement($sql)`.
 pub fn execute(driver: &php2rust_doctrine_dbal::Connection, sql: &str) {
-    symfony_doctrine_messenger::transport::dbal::run(driver.execute_statement(
+    php2rs_rustfony_doctrine_messenger::transport::dbal::run(driver.execute_statement(
         sql,
         &PhpArray::new(),
         &ParameterTypes::new(),
@@ -1132,7 +1134,7 @@ pub fn execute(driver: &php2rust_doctrine_dbal::Connection, sql: &str) {
 
 /// `$connection->fetchFirstColumn($sql)`, as strings.
 pub fn fetch_first_column(driver: &php2rust_doctrine_dbal::Connection, sql: &str) -> Vec<String> {
-    symfony_doctrine_messenger::transport::dbal::run(driver.fetch_first_column(
+    php2rs_rustfony_doctrine_messenger::transport::dbal::run(driver.fetch_first_column(
         sql,
         &PhpArray::new(),
         &ParameterTypes::new(),
@@ -1152,8 +1154,8 @@ pub fn count_rows(driver: &php2rust_doctrine_dbal::Connection, table: &str) -> u
 
 /// `tearDown()`: drops `queue_table` and closes the connection.
 pub fn drop_queue_table(driver: &php2rust_doctrine_dbal::Connection) {
+    use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
     use php2rust_doctrine_dbal::schema::AbstractSchemaManager as _;
-    use symfony_doctrine_messenger::transport::dbal::run;
 
     let schema_manager = run(driver.create_schema_manager()).unwrap();
     run(schema_manager.drop_table("queue_table")).unwrap();

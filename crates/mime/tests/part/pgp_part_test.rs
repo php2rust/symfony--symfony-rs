@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/PgpEncryptedPartTest.php Tests/Part/Multipart/PgpSignedPartTest.php Tests/Part/PgpEncryptedInitializationPartTest.php Tests/Part/PgpEncryptedMessagePartTest.php Tests/Part/PgpKeyPartTest.php Tests/Part/PgpSignaturePartTest.php
 
-use symfony_mime::Class;
-use symfony_mime::part::{MultipartPart, Part, Pgp, PgpPart, TextPart};
-use symfony_mime::serialization::{
+use php2rs_rustfony_mime::Class;
+use php2rs_rustfony_mime::part::{MultipartPart, Part, Pgp, PgpPart, TextPart};
+use php2rs_rustfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
 

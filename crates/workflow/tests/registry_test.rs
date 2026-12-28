@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::Object;
-use php_value::object::is_instance;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::object::is_instance;
+use php2rs_rustfony_workflow::{Definition, InitialPlaces, Registry, Workflow, WorkflowInterface};
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::EventDispatcher;
-use symfony_workflow::{Definition, InitialPlaces, Registry, Workflow, WorkflowInterface};
 
 use crate::fixtures::{SUBJECT1, SUBJECT2, std_class, subject1, subject2};
 
@@ -27,7 +27,7 @@ fn workflow(name: &str) -> Arc<dyn WorkflowInterface> {
 /// `createWorkflowSupportStrategy($supportedClassName)`.
 fn strategy(
     class: &'static str,
-) -> Arc<dyn symfony_workflow::support_strategy::WorkflowSupportStrategyInterface> {
+) -> Arc<dyn php2rs_rustfony_workflow::support_strategy::WorkflowSupportStrategyInterface> {
     Arc::new(move |_: &Arc<dyn WorkflowInterface>, subject: &Object| {
         is_instance(subject.as_ref(), class)
     })

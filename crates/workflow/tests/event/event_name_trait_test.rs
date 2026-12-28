@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/workflow Tests/Event/EventNameTraitTest.php
 
-use rstest::rstest;
-use symfony_workflow::event::{
+use php2rs_rustfony_workflow::event::{
     AnnounceEvent, CompletedEvent, EnterEvent, EnteredEvent, GuardEvent, LeaveEvent,
     TransitionEvent,
 };
+use rstest::rstest;
 
 /// `$class::getName(...)`.
-type GetName = fn(Option<&str>, Option<&str>) -> symfony_workflow::Result<String>;
+type GetName = fn(Option<&str>, Option<&str>) -> php2rs_rustfony_workflow::Result<String>;
 
 /// `getEvents()`.
 #[rstest]

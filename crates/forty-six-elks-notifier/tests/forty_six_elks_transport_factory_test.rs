@@ -1,7 +1,7 @@
 //! Upstream: symfony/forty-six-elks-notifier Tests/FortySixElksTransportFactoryTest.php
 
+use php2rs_rustfony_forty_six_elks_notifier::FortySixElksTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_forty_six_elks_notifier::FortySixElksTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

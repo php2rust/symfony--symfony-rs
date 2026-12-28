@@ -5,11 +5,11 @@
 
 use std::sync::LazyLock;
 
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
 /// `Author::class`.
 pub const AUTHOR: &str = "Symfony\\Component\\Form\\Tests\\Fixtures\\Author";
@@ -68,9 +68,9 @@ impl Author {
         if symfony_type_info::class_table::get(AUTHOR).is_none() {
             symfony_type_info::class_table::declare_class(CLASS.clone());
         }
-        symfony_form::php::register_class(AUTHOR, Self::object);
-        symfony_form::php::declare_class(ABSTRACT_AUTHOR);
-        symfony_form::php::declare_class(AUTHOR_INTERFACE);
+        php2rs_rustfony_form::php::register_class(AUTHOR, Self::object);
+        php2rs_rustfony_form::php::declare_class(ABSTRACT_AUTHOR);
+        php2rs_rustfony_form::php::declare_class(AUTHOR_INTERFACE);
     }
 
     /// `$author->$name`, read from outside: a public property.
@@ -97,7 +97,9 @@ impl PhpObject for Author {
                 store.set_bytes(name.as_bytes(), value.clone());
             }
         }
-        Ok(php_value::value::new_object(Self { store }))
+        Ok(php2rs_compatibility_tools::value::value::new_object(Self {
+            store,
+        }))
     }
 
     fn class(&self) -> &'static str {

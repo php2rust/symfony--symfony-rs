@@ -1,10 +1,17 @@
 [package]
-name = "symfony-var-exporter"
-version = "0.1.0"
+name = "php2rs-rustfony-var-exporter"
+# This crate's own version, then the version of symfony/var-exporter it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/var-exporter component (VarExporter::export(), with symfony/polyfill-deepclone's payload for objects)"
+description = "Unofficial Rust port of the symfony/var-exporter component (VarExporter::export(), with symfony/polyfill-deepclone's payload for objects). Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "var-exporter"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -20,12 +27,10 @@ path = "tests/deep_clone/main.rs"
 
 [dependencies]
 # The values exported, and var_export() of numbers.
-php-value = { workspace = true }
-# The date classes DeepCloner copies.
-php-date = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 
 [dev-dependencies]
-php2rust-test-support = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support"] }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 

@@ -1,6 +1,6 @@
 //! Upstream: symfony/phpunit-bridge Tests/DeprecationErrorHandler/DeprecationGroupTest.php
 
-use symfony_phpunit_bridge::deprecation_error_handler::deprecation_group::DeprecationGroup;
+use php2rs_rustfony_phpunit_bridge::deprecation_error_handler::deprecation_group::DeprecationGroup;
 
 #[test]
 fn testItGroupsByMessage() {

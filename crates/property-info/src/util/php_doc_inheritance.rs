@@ -7,7 +7,9 @@
 //!
 //! Upstream: symfony/property-info Util/PhpDocInheritance.php
 
-use php_value::reflection::{MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility};
+use php2rs_compatibility_tools::value::reflection::{
+    MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility,
+};
 use symfony_type_info::class_table::{self, ClassEntry};
 
 /// `\ReflectionMethod|\ReflectionParameter|\ReflectionProperty`: a member

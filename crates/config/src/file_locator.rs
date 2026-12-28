@@ -29,8 +29,8 @@ pub enum Located {
 
 impl Located {
     /// The value as PHP holds it (`string|string[]`).
-    pub fn to_value(&self) -> php_value::Value {
-        use php_value::{PhpArray, Value};
+    pub fn to_value(&self) -> php2rs_compatibility_tools::value::Value {
+        use php2rs_compatibility_tools::value::{PhpArray, Value};
         match self {
             Self::Path(p) => Value::string(p.clone()),
             Self::Paths(ps) => {

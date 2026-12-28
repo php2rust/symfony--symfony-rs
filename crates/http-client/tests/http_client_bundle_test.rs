@@ -8,7 +8,14 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::bundle::HttpClientBundle;
+use php2rs_rustfony_http_client::data_collector::http_client_data_collector::HttpClientDataCollector;
+use php2rs_rustfony_http_client::dependency_injection::register_classes;
+use php2rs_rustfony_http_client::dependency_injection::services::{
+    HTTP_CLIENT, HTTP_CLIENT_INTERFACE, HttpClientObject, SharedClient, mock_response_value,
+};
+use php2rs_rustfony_http_client::{CurlHttpClient, HttpClientInterface as _, MockResponse};
 use rstest::rstest;
 use symfony_bundle_test::{
     TestKernel, VarDir, assert_instance_of, get, load, public_aliases, reference_id,
@@ -29,13 +36,6 @@ use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface as _, KernelInterface as _};
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
 use symfony_dependency_injection::{ContainerBuilder, Result, logger_object};
-use symfony_http_client::bundle::HttpClientBundle;
-use symfony_http_client::data_collector::http_client_data_collector::HttpClientDataCollector;
-use symfony_http_client::dependency_injection::register_classes;
-use symfony_http_client::dependency_injection::services::{
-    HTTP_CLIENT, HTTP_CLIENT_INTERFACE, HttpClientObject, SharedClient, mock_response_value,
-};
-use symfony_http_client::{CurlHttpClient, HttpClientInterface as _, MockResponse};
 use symfony_http_kernel::profiler::services::collector_of;
 
 use crate::http_client_test_case::set_up;

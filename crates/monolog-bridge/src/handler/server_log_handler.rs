@@ -15,8 +15,8 @@ use monolog::handler::{
 use monolog::{
     JsonSerializableDateTimeImmutable, LevelSpec, LogRecord, SharedFormatter, SharedProcessor,
 };
-use php_value::serialize::serialize;
-use php_value::{Key, Thrown, Value, base64};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, Thrown, Value, base64};
 
 use crate::formatter::VarDumperFormatter;
 

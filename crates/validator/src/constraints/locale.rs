@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/validator Constraints/Locale.php Constraints/LocaleValidator.php
 
-use php_intl::locale_canonicalize;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::intl::locale_canonicalize;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_intl::locales::Locales;
 
 use crate::constraint::{Constraint, ConstraintBase};

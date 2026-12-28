@@ -1,8 +1,8 @@
 //! Upstream: symfony/mailer Tests/Transport/DsnTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mailer::transport::Dsn;
 use rstest::rstest;
-use symfony_mailer::transport::Dsn;
 
 fn dsn(
     scheme: &str,

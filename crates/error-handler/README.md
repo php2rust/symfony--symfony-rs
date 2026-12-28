@@ -6,9 +6,9 @@ SVG icons in `resources/`) copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php_value::Thrown;
-use symfony_error_handler::error_renderer::html_error_renderer::Debug;
-use symfony_error_handler::{ErrorRendererInterface, HtmlErrorRenderer};
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_error_handler::error_renderer::html_error_renderer::Debug;
+use php2rs_rustfony_error_handler::{ErrorRendererInterface, HtmlErrorRenderer};
 
 let error = Thrown::new("RuntimeException", "Foo", 0);
 let page = HtmlErrorRenderer::new(Debug::Bool(false)).render(&error).unwrap();
@@ -38,7 +38,7 @@ assert!(page.get_as_string().as_bytes().starts_with(b"<!DOCTYPE html>"));
 
 - A Rust error has no PHP file, line or stack trace (PLAN.md decision
   23). The [`Throwable`](src/throwable.rs) trait gives what an error has;
-  `php_value::Thrown` gives its `file` and `line` properties. The
+  `php2rs_compatibility_tools::value::Thrown` gives its `file` and `line` properties. The
   `FlattenExceptionTest::testToString*` tests compare with PHP's own
   stack traces and are not applicable.
 - An error says its own properties and the file of its class

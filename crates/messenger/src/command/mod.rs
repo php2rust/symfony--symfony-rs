@@ -24,7 +24,7 @@ pub use failed_messages_retry_command::{
     FailedMessagesRetryCommand, RetryOptions, SIGALRM, SIGINT, SIGQUIT, SIGTERM,
 };
 pub use failed_messages_show_command::FailedMessagesShowCommand;
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 pub use setup_transports_command::{InboxLocator, SetupTransportsCommand};
 pub use show_messages_command::ShowMessagesCommand;
 pub use stats_command::StatsCommand;

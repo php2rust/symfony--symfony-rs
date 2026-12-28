@@ -1,10 +1,17 @@
 [package]
-name = "symfony-validator"
-version = "0.1.0"
+name = "php2rs-rustfony-validator"
+# This crate's own version, then the version of symfony/validator it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/validator component"
+description = "Unofficial Rust port of the symfony/validator component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "validator"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -19,7 +26,7 @@ path = "tests/main.rs"
 yaml = ["dep:symfony-yaml"]
 # Mapping/Loader/XmlFileLoader.php and XmlFilesLoader.php, which read the
 # file with symfony/config's XmlUtils (upstream's require-dev).
-xml = ["dep:symfony-config", "dep:php-dom"]
+xml = ["dep:symfony-config", "php2rs-compatibility-tools/dom"]
 # The compiler passes (DependencyInjection/*), ContainerConstraintValidatorFactory
 # and the constructors of the validator services of a container.
 dependency-injection = [
@@ -54,60 +61,51 @@ http-kernel = ["dep:symfony-http-kernel"]
 console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder", "dep:symfony-event-dispatcher"]
 # Email's strict mode (egulias/email-validator is in upstream's suggest
 # only); without it a strict validation is an error.
-email-strict = ["dep:egulias-email-validator"]
+email-strict = ["dep:email-validator"]
 
 [dependencies]
-egulias-email-validator = { workspace = true, optional = true }
+email-validator = { workspace = true, optional = true }
 # Values under validation, objects and their reflection.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "intl", "intl-format", "regex", "value"] }
 # Recursion as deep as the object graph, as PHP's call stack permits:
 # `Valid` follows the 511 nested objects that the Serializer reads.
-symfony-php-call-stack = { path = "../php-call-stack" }
+symfony-php-call-stack = { package = "php2rs-call-stack", version = "0.1.0", path = "../php-call-stack" }
 # The declared classes: class_exists(), parents, interfaces, members.
-symfony-type-info = { path = "../type-info" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 # Message translation and the default translator.
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # mb_strlen(), mb_check_encoding() and grapheme_strlen() for Length.
-symfony-string = { package = "php2rs-rustfony-string", path = "../string" }
-# Dates under validation and as limits (Range, comparisons).
-php-date = { workspace = true }
+symfony-string = { package = "php2rs-rustfony-string", version = "0.1.0", path = "../string" }
 # The clock relative date limits are read against.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # minPropertyPath / maxPropertyPath and propertyPath options.
-symfony-property-access = { path = "../property-access" }
-# preg_match() for Regex.
-php-pcre = { workspace = true }
+symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access" }
 # Countries, Languages, Currencies, Locales and Timezones for the intl
 # constraints.
-symfony-intl = { path = "../intl" }
-# DateTimeZone::listIdentifiers() is in php-date; IntlTimeZone and
-# Locale::canonicalize() for Timezone and Locale.
-php-intl = { workspace = true }
-php-intl-format = { workspace = true }
+symfony-intl = { package = "php2rs-rustfony-intl", version = "0.1.0", path = "../intl" }
 # The Expression, ExpressionSyntax and When constraints.
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # The PSR-6 pool of the metadata factory (setMappingCache()).
 psr-cache = { workspace = true }
-symfony-yaml = { path = "../yaml", optional = true }
-symfony-config = { path = "../config", optional = true }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml", optional = true }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 # The DOM of an XML mapping file, as XmlUtils::loadFile() returns it.
-php-dom = { workspace = true, optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-property-info = { path = "../property-info", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info", optional = true }
 # File: http-foundation's File and UploadedFile (getMaxFilesize()),
 # symfony/mime's MimeTypes for the types of paths and extensions.
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-mime = { path = "../mime" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # PHP's round() for File's sizes (the stopwatch port's php::round).
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
 # ContainerConstraintValidatorFactory's container.
 psr-container = { workspace = true, optional = true }
-symfony-http-client = { path = "../http-client", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper", optional = true }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 symfony-console = { workspace = true, optional = true }
-symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder", optional = true }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder", optional = true }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
 # WordCount: IntlBreakIterator's word boundaries (PLAN.md stack row "Word
@@ -124,41 +122,37 @@ encoding_rs = "0.8.44"
 
 # The pool services `setMappingCache()` of `validator.builder` takes
 # (feature dependency-injection).
-symfony-cache = { path = "../cache", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", optional = true }
 # ValidatorCacheWarmer: the metadata objects in the PHP cache file.
-symfony-var-exporter = { path = "../var-exporter", optional = true }
+symfony-var-exporter = { package = "php2rs-rustfony-var-exporter", version = "0.1.0", path = "../var-exporter", optional = true }
 
 [dev-dependencies]
 # ValidationBundleTest builds containers with the bundle.
-symfony-bundle-test = { path = "../bundle-test" }
-symfony-config = { path = "../config" }
-symfony-dotenv = { path = "../dotenv" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
 # Parametrized tests (#[case]).
 rstest = "0.26.1"
 # testSchemaAcceptsTheFilesTheLoaderAccepts checks the YAML files with
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
-symfony-yaml = { path = "../yaml", features = ["json-schema"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # The metadata cache tests keep metadata in an ArrayAdapter.
-symfony-cache = { path = "../cache" }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 # The tests cover the YAML and XML loaders too.
-symfony-validator = { path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector", "console", "http-kernel"] }
-php2rust-test-support = { workspace = true }
+symfony-validator = { package = "php2rs-rustfony-validator", path = ".", features = ["yaml", "xml", "dependency-injection", "property-info", "http-client", "data-collector", "console", "http-kernel"] }
+php2rs-compatibility-tools = { workspace = true, features = ["dom", "test-support", "value", "vectors"] }
 # The containers of the compiler pass and ContainerConstraintValidatorFactory tests.
-symfony-dependency-injection = { path = "../dependency-injection" }
-# Decodes the recorded property defaults.
-php-value = { workspace = true, features = ["vectors"] }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }
 # Reads the recorded fixture reflection (tests/data/fixtures.json) and
 # filter_var() answers (tests/data/filter_domain.json).
 serde_json = "1.0.154"
 # ValidatorDataCollectorTest calls the collector interfaces.
-symfony-http-kernel = { path = "../http-kernel" }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", path = "../http-kernel" }
 # ValidationFailedExceptionTest reads the kernel's log.
 psr-log = { workspace = true }
 # TranslationFilesTest checks the XLIFF files with XliffUtils::validateSchema.
-symfony-translation = { path = "../translation" }
-# TranslationFilesTest reads the XLIFF files.
-php-dom = { workspace = true }
+symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
 
 [lints]
 workspace = true

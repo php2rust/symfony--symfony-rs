@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::loader::ContainerFileTracker;
 use symfony_config::definition::{ConfigurableInterface, Configuration, ConfigurationInterface};
 

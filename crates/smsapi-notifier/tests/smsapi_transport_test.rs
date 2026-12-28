@@ -1,6 +1,7 @@
 //! Upstream: symfony/smsapi-notifier Tests/SmsapiTransportTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_smsapi_notifier::SmsapiTransport;
 use rstest::rstest;
 use symfony_http_client::MockResponse;
 use symfony_notifier::message::SharedMessage;
@@ -10,7 +11,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_smsapi_notifier::SmsapiTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> SmsapiTransport {
     create_transport_with(client, "", false, false)

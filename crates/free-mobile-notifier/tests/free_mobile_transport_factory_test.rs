@@ -1,7 +1,7 @@
 //! Upstream: symfony/free-mobile-notifier Tests/FreeMobileTransportFactoryTest.php
 
+use php2rs_rustfony_free_mobile_notifier::FreeMobileTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_free_mobile_notifier::FreeMobileTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

@@ -118,7 +118,7 @@ impl FakeSmsEmailTransport {
         Ok(SentMessage::new(
             message.clone(),
             self.dsn_string(),
-            php_value::PhpArray::new(),
+            php2rs_compatibility_tools::value::PhpArray::new(),
         ))
     }
 }

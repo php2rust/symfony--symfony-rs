@@ -1,0 +1,13 @@
+[package]
+name = "symfony-web-profiler-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-web-profiler-bundle; use that crate instead"
+
+[dependencies]
+port = { package = "php2rs-rustfony-web-profiler-bundle", path = "../../crates/web-profiler-bundle" }
+
+[lints]
+workspace = true

@@ -9,10 +9,12 @@
 )]
 
 use common::TestResult;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::{ArrayNode, PrototypedArrayNode, ScalarNode, VariableNode};
-use symfony_config::{Error, Node};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_config::definition::{
+    ArrayNode, PrototypedArrayNode, ScalarNode, VariableNode,
+};
+use php2rs_rustfony_config::{Error, Node};
 
 use crate::common;
 

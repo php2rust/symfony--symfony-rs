@@ -32,9 +32,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use php_pcre::{Pcre, PcreError};
-use php_value::url::rawurldecode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 

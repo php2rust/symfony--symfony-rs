@@ -10,12 +10,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{IteratorArgument, RewindableGenerator};
+use php2rs_rustfony_dependency_injection::container_interface::{
+    ContainerProtected as _, InvalidBehavior,
+};
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference};
 use rstest::rstest;
-use symfony_dependency_injection::argument::{IteratorArgument, RewindableGenerator};
-use symfony_dependency_injection::container_interface::{ContainerProtected as _, InvalidBehavior};
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::{ContainerBuilder, Reference};
 
 /// A compiled builder: the public service `foo` and its public aliases
 /// `bar` and `baz` (`baz` names `bar`).

@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/ValueObjectTransformerInterface.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::Type;
 
 use crate::Result;

@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
 
 use crate::argument_resolver::VALUE_RESOLVER_CLASS;
 use crate::controller_metadata::ArgumentMetadata;

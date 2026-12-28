@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/web-profiler-bundle Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_config::Processor;
 use symfony_web_profiler_bundle::dependency_injection::Configuration;

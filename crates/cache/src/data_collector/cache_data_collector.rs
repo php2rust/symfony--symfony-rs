@@ -17,8 +17,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::data_collector::{
@@ -155,14 +155,17 @@ impl PhpObject for EventObject {
 fn add(a: &Value, b: &Value) -> Value {
     match (a, b) {
         (Value::Int(a), Value::Int(b)) => Value::Int(a.saturating_add(*b)),
-        _ => Value::Float(php_value::ops::to_float(a) + php_value::ops::to_float(b)),
+        _ => Value::Float(
+            php2rs_compatibility_tools::value::ops::to_float(a)
+                + php2rs_compatibility_tools::value::ops::to_float(b),
+        ),
     }
 }
 
 fn int(statistics: &PhpArray, name: &str) -> i64 {
     statistics
         .get(&Key::from(name))
-        .map_or(0, php_value::ops::to_int)
+        .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
 }
 
 fn increment(statistics: &mut PhpArray, name: &str, by: i64) {

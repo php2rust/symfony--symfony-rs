@@ -1,10 +1,17 @@
 [package]
-name = "symfony-sendgrid-mailer"
-version = "0.1.0"
+name = "php2rs-rustfony-sendgrid-mailer"
+# This crate's own version, then the version of symfony/sendgrid-mailer it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/sendgrid-mailer: the Sendgrid transports and webhook of symfony/mailer"
+description = "Unofficial Rust port of symfony/sendgrid-mailer : the Sendgrid transports and webhook of symfony/mailer. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "sendgrid-mailer"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -13,27 +20,26 @@ path = "tests/main.rs"
 
 [dependencies]
 # SendgridPayloadConverter's dates.
-php-date = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 psr-log = { workspace = true }
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
-symfony-http-client = { path = "../http-client" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # SendgridRequestParser's Request and request matchers.
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-mailer = { path = "../mailer", features = ["http-client"] }
-symfony-mime = { path = "../mime" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer", features = ["http-client"] }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # SendgridPayloadConverter's mailer events.
-symfony-remote-event = { path = "../remote-event" }
+symfony-remote-event = { package = "php2rs-rustfony-remote-event", version = "0.1.0", path = "../remote-event" }
 # SendgridRequestParser (an AbstractRequestParser).
-symfony-webhook = { path = "../webhook" }
+symfony-webhook = { package = "php2rs-rustfony-webhook", version = "0.1.0", path = "../webhook" }
 # SendgridRequestParser's openssl_verify() of RSA and EC P-256 keys
 # (PLAN.md "Sendgrid's webhook signatures").
 p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pkcs8", "std"] }
 rsa = { version = "0.10.0", features = ["pkcs1v15"] }
 sha2 = "0.11.2"
 # The services of MailerBundle (feature `dependency-injection`).
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
 
 [features]
 # The bridge's classes for a container's class registry
@@ -47,7 +53,7 @@ dependency-injection = [
 
 [dev-dependencies]
 rstest = "0.26.1"
-symfony-webhook = { path = "../webhook", features = ["fixtures"] }
+symfony-webhook = { package = "php2rs-rustfony-webhook", path = "../webhook", features = ["fixtures"] }
 
 [lints]
 workspace = true

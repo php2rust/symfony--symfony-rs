@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use async_aws_core::configuration::Configuration;
 use async_aws_sns::SnsClient;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::transport::{
     AbstractTransportFactory, ConfigurableTransport, Dsn, SharedHttpClient, SharedTransport,

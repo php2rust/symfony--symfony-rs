@@ -4,11 +4,11 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/SymfonyCasterTest.php
 
-use php_value::object::StdClass;
-use php_value::reflection::MethodInfo;
-use php_value::{PhpArray, Value};
-use symfony_messenger::envelope::Envelope;
-use symfony_messenger::stamp::{ErrorDetailsStamp, HandledStamp, SentStamp};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::MethodInfo;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::envelope::Envelope;
+use php2rs_rustfony_messenger::stamp::{ErrorDetailsStamp, HandledStamp, SentStamp};
 use symfony_var_dumper::HtmlDumper;
 use symfony_var_dumper::cloner::var_cloner::VarCloner;
 use symfony_var_dumper::reflection::{self, FunctionInfo};

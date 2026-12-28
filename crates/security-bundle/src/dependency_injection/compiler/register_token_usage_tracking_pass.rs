@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Compiler/RegisterTokenUsageTrackingPass.php
 
-use php_value::{Key, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
@@ -77,7 +77,7 @@ impl CompilerPassInterface for RegisterTokenUsageTrackingPass {
                     .get_definition("security.context_listener")?
                     .set_argument(
                         6,
-                        Value::Array(php_value::php_array![
+                        Value::Array(php2rs_compatibility_tools::value::php_array![
                             ref_value("security.token_storage"),
                             "enableUsageTracking"
                         ]),

@@ -1,6 +1,7 @@
 //! Upstream: symfony/prelude-notifier Tests/PreludeTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_prelude_notifier::{PreludeOptions, PreludeTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
@@ -10,7 +11,6 @@ use symfony_notifier::test::http::{
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_prelude_notifier::{PreludeOptions, PreludeTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> PreludeTransport {
     let transport = PreludeTransport::new(
@@ -133,7 +133,7 @@ fn testSendWithOptions() {
         // `assertEqualsCanonicalizing()`: the same entries, in any order.
         let sent = json_body(options);
         assert!(
-            php_value::compare::loose_equals(&expected_body, &sent),
+            php2rs_compatibility_tools::value::compare::loose_equals(&expected_body, &sent),
             "{expected_body:?} != {sent:?}"
         );
 

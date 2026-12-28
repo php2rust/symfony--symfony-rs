@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/uid Tests/Command/InspectUuidCommandTest.php
 
+use php2rs_rustfony_uid::command::inspect_uuid_command::InspectUuidCommand;
 use symfony_console::tester::command_tester::CommandTester;
-use symfony_uid::command::inspect_uuid_command::InspectUuidCommand;
 
 use super::Arg::S;
 use super::{display, run};

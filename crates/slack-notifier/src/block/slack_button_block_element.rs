@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/slack-notifier Block/SlackButtonBlockElement.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{SlackBlockElementInterface, options_to_array, text_object, typed};
 

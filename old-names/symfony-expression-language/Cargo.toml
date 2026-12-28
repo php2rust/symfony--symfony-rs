@@ -1,0 +1,13 @@
+[package]
+name = "symfony-expression-language"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-expression-language; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-expression-language = { path = "../../crates/expression-language" }
+
+[lints]
+workspace = true

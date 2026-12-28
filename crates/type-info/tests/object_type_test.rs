@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/ObjectTypeTest.php
 
-use php_value::PhpArray;
-use php_value::object::StdClass;
-use symfony_type_info::TypeIdentifier;
-use symfony_type_info::ty::ObjectType;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_rustfony_type_info::TypeIdentifier;
+use php2rs_rustfony_type_info::ty::ObjectType;
 
 use crate::common::{TEST_CASE, fixtures, s, this};
 

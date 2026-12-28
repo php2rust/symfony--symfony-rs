@@ -3,21 +3,21 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value};
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::exception::{
     DelayedMessageHandlingException, Result, WrappedExceptions as _, downcast, thrown,
 };
-use symfony_messenger::handler::HandlerDescriptor;
-use symfony_messenger::middleware::{
+use php2rs_rustfony_messenger::handler::HandlerDescriptor;
+use php2rs_rustfony_messenger::middleware::{
     DispatchAfterCurrentBusMiddleware, FlowContextMiddleware, Middleware, MiddlewareInterface as _,
     SendMessageMiddleware, StackMiddleware,
 };
-use symfony_messenger::stamp::{
+use php2rs_rustfony_messenger::stamp::{
     CausationStamp, CorrelationStamp, DispatchAfterCurrentBusStamp, MessageIdStamp, Stamp, stamp,
 };
-use symfony_messenger::transport::sender::SendersLocator;
-use symfony_messenger::transport::sync::SyncTransport;
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::transport::sender::SendersLocator;
+use php2rs_rustfony_messenger::transport::sync::SyncTransport;
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
 
 use crate::harness::{
     LateBus, ValueStamp, causation_id, correlation_id, message_id, message_text, received,
@@ -208,7 +208,7 @@ fn testStampsPropagateAcrossSeveralLevels() {
 /// A handler that dispatches `$message()` on `bus`.
 fn dispatching(
     bus: impl MessageBusInterface + 'static,
-    message: fn() -> php_value::Object,
+    message: fn() -> php2rs_compatibility_tools::value::Object,
 ) -> HandlerDescriptor {
     HandlerDescriptor::closure(
         move |_| bus.dispatch(message(), vec![]).map(|_| Value::Null),

@@ -1,10 +1,17 @@
 [package]
-name = "symfony-mongodb-messenger"
-version = "0.1.0"
+name = "php2rs-rustfony-mongodb-messenger"
+# This crate's own version, then the version of symfony/mongodb-messenger it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/mongodb-messenger: the MongoDB transport of symfony/messenger"
+description = "Unofficial Rust port of symfony/mongodb-messenger : the MongoDB transport of symfony/messenger. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "mongodb-messenger"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,13 +22,13 @@ path = "tests/main.rs"
 
 [dependencies]
 getrandom = "0.4.3"
-php-value = { workspace = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # `pcntl_signal_dispatch()` after a fetch (feature `console`).
 symfony-console = { workspace = true, optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-messenger = { path = "../messenger" }
-symfony-php-mongodb = { path = "../php-mongodb" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
+symfony-php-mongodb = { package = "php2rs-ext-mongodb", version = "0.1.0", path = "../php-mongodb" }
 
 [features]
 # The constructor of the transport factory of `MessengerBundle`.
@@ -33,7 +40,7 @@ console = ["dep:symfony-console"]
 [dev-dependencies]
 rstest = "0.26.1"
 symfony-console = { workspace = true }
-symfony-mongodb-messenger = { path = ".", features = ["console"] }
+symfony-mongodb-messenger = { package = "php2rs-rustfony-mongodb-messenger", path = ".", features = ["console"] }
 
 [lints]
 workspace = true

@@ -8,14 +8,16 @@
 use std::ops::RangeInclusive;
 use std::sync::{Arc, Mutex};
 
-use php_value::date_create::date_create;
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::date_create::date_create;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::connection::NewMessage;
+use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
+use php2rs_rustfony_doctrine_messenger::transport::{
+    Connection, ConnectionInterface, DbalConnection,
+};
 use php2rust_doctrine_dbal::ParameterTypes;
 use php2rust_doctrine_dbal::schema::AbstractSchemaManager;
-use symfony_doctrine_messenger::transport::connection::NewMessage;
-use symfony_doctrine_messenger::transport::dbal::run;
-use symfony_doctrine_messenger::transport::{Connection, ConnectionInterface, DbalConnection};
 
 use crate::support::{
     count_inserts, driver_connection, dummy_headers, from_now, json_encode, list_of, map, string_of,
@@ -379,7 +381,7 @@ fn no_headers() -> Value {
 
 #[test]
 fn testDatesAreComputedFromNow() {
-    let _clock = php_value::clock::mock_at(1_000_000_000.5);
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(1_000_000_000.5);
     let (driver, connection) = set_up();
 
     let id = send_hi(&connection, "{\"message\": \"Hi\"}", 2000);
@@ -397,7 +399,7 @@ fn testDatesAreComputedFromNow() {
     assert_eq!(vec!["2001-09-09 01:46:40 2001-09-09 01:46:43"; 2], dates);
     assert!(connection.get(1).unwrap().is_none());
 
-    php_value::clock::sleep(3);
+    php2rs_compatibility_tools::value::clock::sleep(3);
     let next = connection.get(1).unwrap().unwrap();
     assert_eq!(id, string_of(next[0].get(&"id".into()).unwrap()));
     let id_value = Value::from(id.as_str());
@@ -406,7 +408,7 @@ fn testDatesAreComputedFromNow() {
         delivered_at(&driver, &id_value)
     );
 
-    php_value::clock::sleep(10);
+    php2rs_compatibility_tools::value::clock::sleep(10);
     connection.keepalive(&id, None).unwrap();
     assert_eq!(
         Some(Value::from("2001-09-09 01:46:53")),

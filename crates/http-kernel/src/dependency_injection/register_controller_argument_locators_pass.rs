@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/http-kernel DependencyInjection/RegisterControllerArgumentLocatorsPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::argument::BoundArgument;
 use symfony_dependency_injection::attribute::{self, autowire};
 use symfony_dependency_injection::class_metadata::{
@@ -229,9 +229,9 @@ impl RegisterControllerArgumentLocatorsPass {
             }
             for k in ["action", "argument", "id"] {
                 if !isset_first(&attributes, k) {
-                    let json = php_value::json::encode(
+                    let json = php2rs_compatibility_tools::value::json::encode(
                         &Value::Array(attributes),
-                        php_value::json::JSON_UNESCAPED_UNICODE,
+                        php2rs_compatibility_tools::value::json::JSON_UNESCAPED_UNICODE,
                         512,
                     )
                     .ok()

@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use php_value::clock::{sleep, usleep};
-use php_value::date_interval::DateInterval;
-use symfony_rate_limiter::policy::rate::Rate;
-use symfony_rate_limiter::policy::token_bucket::TokenBucket;
-use symfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
-use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::storage::storage_interface::StorageInterface;
-use symfony_rate_limiter::{LimiterInterface, RateLimit, php};
+use php2rs_compatibility_tools::value::clock::{sleep, usleep};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_rustfony_rate_limiter::policy::rate::Rate;
+use php2rs_rustfony_rate_limiter::policy::token_bucket::TokenBucket;
+use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
+use php2rs_rustfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
+use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
+use php2rs_rustfony_rate_limiter::{LimiterInterface, RateLimit, php};
 
 use crate::support::{
     DummyWindow, assert_delta, assert_error, interval, shared, storage, time_sensitive,

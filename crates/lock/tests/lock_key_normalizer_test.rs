@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_lock::Key;
-use symfony_lock::key::CLASS;
-use symfony_lock::serializer::LockKeyNormalizer;
-use symfony_lock::store::in_memory_store;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::key::CLASS;
+use php2rs_rustfony_lock::serializer::LockKeyNormalizer;
+use php2rs_rustfony_lock::store::in_memory_store;
 use symfony_serializer::encoder::xml_encoder::XmlEncoder;
 use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 use symfony_serializer::{Component, Serializer, SerializerInterface};

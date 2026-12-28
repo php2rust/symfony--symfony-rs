@@ -8,13 +8,13 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_lock::bundle::LockBundle;
+use php2rs_rustfony_lock::dependency_injection::{LOCK_FACTORY, register_classes};
+use php2rs_rustfony_lock::store::{SemaphoreStore, flock_store, semaphore_store};
 use symfony_bundle_test::{Passes, container, container_from, registry};
 use symfony_dependency_injection::loader::{ConfigArguments, lock};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
-use symfony_lock::bundle::LockBundle;
-use symfony_lock::dependency_injection::{LOCK_FACTORY, register_classes};
-use symfony_lock::store::{SemaphoreStore, flock_store, semaphore_store};
 
 fn create_container(
     file: impl Fn(&ConfigArguments) -> Result<()> + Send + Sync + 'static,

@@ -15,9 +15,9 @@
 
 use std::collections::HashMap;
 
-use php_dom::NodeType as XmlType;
 use php_dom_xpath::{AttributeNode, NodeType, QName, Tree, XNode};
-use php2rust_dom_html::{Attribute, Document, Kind, NodeId};
+use php2rs_compatibility_tools::dom::NodeType as XmlType;
+use php2rs_compatibility_tools::dom_html::{Attribute, Document, Kind, NodeId};
 
 pub(super) const XML_NAMESPACE: &str = "http://www.w3.org/XML/1998/namespace";
 
@@ -28,7 +28,7 @@ pub fn is_declaration(name: &str) -> bool {
 
 /// The copy of a parsed XML document.
 #[must_use]
-pub fn copy(source: &php_dom::Document) -> Document {
+pub fn copy(source: &php2rs_compatibility_tools::dom::Document) -> Document {
     let root = source.root();
     let mut prefixes: Vec<Option<String>> = vec![None];
     let mut stack = vec![root];
@@ -46,7 +46,7 @@ pub fn copy(source: &php_dom::Document) -> Document {
     }
 
     let mut target = Document::new();
-    let mut stack: Vec<(php_dom::NodeId, NodeId)> = source
+    let mut stack: Vec<(php2rs_compatibility_tools::dom::NodeId, NodeId)> = source
         .children(root)
         .iter()
         .rev()

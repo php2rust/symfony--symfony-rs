@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/routing Exception/ExceptionInterface.php Exception/InvalidArgumentException.php Exception/InvalidParameterException.php Exception/LogicException.php Exception/MethodNotAllowedException.php Exception/MissingMandatoryParametersException.php Exception/NoConfigurationException.php Exception/ResourceNotFoundException.php Exception/RouteCircularReferenceException.php Exception/RouteNotFoundException.php Exception/RuntimeException.php
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 /// The exception classes this crate throws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -299,7 +299,7 @@ impl Error {
             .collect();
         let joined: Vec<&[u8]> = parameters
             .iter()
-            .map(php_value::PhpString::as_bytes)
+            .map(php2rs_compatibility_tools::value::PhpString::as_bytes)
             .collect();
         let message = concat(&[
             b"Some mandatory parameters are missing (\"",

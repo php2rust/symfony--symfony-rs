@@ -12,7 +12,7 @@
 use std::any::Any;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Error;
 use crate::user::UserRef;

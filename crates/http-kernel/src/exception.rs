@@ -26,7 +26,7 @@
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// A PHP `\Throwable`: shared, so `===` is [`same`].
 pub type Throwable = Arc<dyn std::error::Error + Send + Sync + 'static>;
@@ -51,7 +51,8 @@ pub fn from_box(error: symfony_event_dispatcher::Throwable) -> Throwable {
 #[derive(Clone, Copy)]
 pub struct ThrowableConversion {
     /// The throwable; `None` for an error of another type.
-    pub to_thrown: fn(&(dyn std::error::Error + 'static)) -> Option<php_value::Thrown>,
+    pub to_thrown:
+        fn(&(dyn std::error::Error + 'static)) -> Option<php2rs_compatibility_tools::value::Thrown>,
     /// `$e instanceof $class`, for an error of the type.
     pub instance_of: fn(&(dyn std::error::Error + 'static), &str) -> bool,
     /// The status code of the class's `#[WithHttpStatus]`, for an error of
@@ -79,7 +80,11 @@ const LIMITS: [ThrowableConversion; 2] = [
     ThrowableConversion {
         to_thrown: |e| {
             let e = e.downcast_ref::<symfony_rate_limiter::Error>()?;
-            Some(php_value::Thrown::new(e.class(), e.message(), 0))
+            Some(php2rs_compatibility_tools::value::Thrown::new(
+                e.class(),
+                e.message(),
+                0,
+            ))
         },
         instance_of: |e, class| {
             e.downcast_ref::<symfony_rate_limiter::Error>()
@@ -90,7 +95,7 @@ const LIMITS: [ThrowableConversion; 2] = [
     ThrowableConversion {
         to_thrown: |e| {
             let e = e.downcast_ref::<symfony_rate_limiter::LockError>()?;
-            Some(php_value::Thrown::new(
+            Some(php2rs_compatibility_tools::value::Thrown::new(
                 e.class.as_str(),
                 e.message.as_str(),
                 0,
@@ -107,7 +112,10 @@ const LIMITS: [ThrowableConversion; 2] = [
 /// The registered conversion of `$e`'s type, with the throwable it gives.
 fn conversion_of(
     e: &(dyn std::error::Error + 'static),
-) -> Option<(ThrowableConversion, php_value::Thrown)> {
+) -> Option<(
+    ThrowableConversion,
+    php2rs_compatibility_tools::value::Thrown,
+)> {
     let conversions = CONVERSIONS.read().unwrap_or_else(PoisonError::into_inner);
     LIMITS
         .iter()
@@ -116,7 +124,9 @@ fn conversion_of(
 }
 
 /// An error of a registered type as the PHP throwable it is.
-pub fn converted(e: &(dyn std::error::Error + 'static)) -> Option<php_value::Thrown> {
+pub fn converted(
+    e: &(dyn std::error::Error + 'static),
+) -> Option<php2rs_compatibility_tools::value::Thrown> {
     conversion_of(e).map(|(_, thrown)| thrown)
 }
 
@@ -137,8 +147,10 @@ pub fn attribute_status(e: &(dyn std::error::Error + 'static)) -> Option<i64> {
 /// A throwable as the PHP throwable it is, with its previous ones: a
 /// `Thrown`, a registered
 /// error type, or the class and message this crate gives it.
-pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
-    if let Some(e) = e.downcast_ref::<php_value::Thrown>() {
+pub fn to_thrown(
+    e: &(dyn std::error::Error + 'static),
+) -> php2rs_compatibility_tools::value::Thrown {
+    if let Some(e) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
         return e.clone();
     }
     if let Some(e) = e.downcast_ref::<symfony_dependency_injection::exception::Error>() {
@@ -147,7 +159,7 @@ pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
     if let Some(thrown) = converted(e) {
         return thrown;
     }
-    let mut thrown = php_value::Thrown::new(class_of(e), message_of(e), 0);
+    let mut thrown = php2rs_compatibility_tools::value::Thrown::new(class_of(e), message_of(e), 0);
     thrown.previous =
         crate::throwable_object::previous_of(e).map(|previous| Box::new(to_thrown(&*previous)));
     thrown
@@ -155,8 +167,11 @@ pub fn to_thrown(e: &(dyn std::error::Error + 'static)) -> php_value::Thrown {
 
 /// An error of the container (a service whose creation threw) as the
 /// PHP throwable it is, with its previous ones.
-fn container_thrown(e: &symfony_dependency_injection::exception::Error) -> php_value::Thrown {
-    let mut thrown = php_value::Thrown::new(e.class(), e.message(), e.code());
+fn container_thrown(
+    e: &symfony_dependency_injection::exception::Error,
+) -> php2rs_compatibility_tools::value::Thrown {
+    let mut thrown =
+        php2rs_compatibility_tools::value::Thrown::new(e.class(), e.message(), e.code());
     thrown.previous = e
         .previous()
         .map(|previous| Box::new(container_thrown(previous)));

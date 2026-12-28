@@ -9,7 +9,7 @@ mod console_config;
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
@@ -510,8 +510,9 @@ fn get_public_directory(container: &mut ContainerBuilder) -> Result<String> {
                 String::from_utf8_lossy(e.message()).into_owned(),
             )
         })?;
-    let composer_config = php_value::json::decode_assoc(&contents, 512, false)
-        .map_err(|e| Error::new(ErrorKind::Other("JsonException".to_owned()), e.message()))?;
+    let composer_config =
+        php2rs_compatibility_tools::value::json::decode_assoc(&contents, 512, false)
+            .map_err(|e| Error::new(ErrorKind::Other("JsonException".to_owned()), e.message()))?;
 
     Ok(
         match config::at(config::at(&composer_config, "extra"), "public-dir") {

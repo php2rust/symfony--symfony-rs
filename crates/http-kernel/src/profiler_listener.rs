@@ -15,10 +15,10 @@ use std::fmt;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_pcre::Pcre;
-use php_value::filter::{FILTER_VALIDATE_BOOL, filter_var};
-use php_value::url::rawurldecode;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOL, filter_var};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };

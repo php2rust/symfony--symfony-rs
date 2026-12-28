@@ -5,13 +5,13 @@
 use std::any::Any;
 use std::sync::LazyLock;
 
-use php_value::reflection::{
+use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility,
 };
-use php_value::{PhpArray, PhpObject, Thrown, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{password_type, repeated_type};
-use symfony_form::form_type_interface::FormTypeInterface;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{password_type, repeated_type};
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 
 /// `User::class`.
@@ -54,7 +54,7 @@ impl User {
             );
             symfony_type_info::class_table::declare_class(CLASS.clone());
         }
-        symfony_form::php::register_class(USER, Self::object);
+        php2rs_rustfony_form::php::register_class(USER, Self::object);
     }
 
     /// `$user->getPassword()`.

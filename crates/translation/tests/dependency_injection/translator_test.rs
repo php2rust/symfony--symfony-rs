@@ -12,7 +12,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::dependency_injection::Translator;
+use php2rs_rustfony_translation::loader::LoaderObject;
+use php2rs_rustfony_translation::{
+    LoaderInterface, MessageCatalogue, MessageFormatter, YamlFileLoader,
+};
 use rstest::{fixture, rstest};
 use symfony_config::resource::ResourceInterface;
 use symfony_config::resource::directory_resource::DirectoryResource;
@@ -20,9 +25,6 @@ use symfony_config::resource::file_existence_resource::FileExistenceResource;
 use symfony_config::resource::file_resource::FileResource;
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
-use symfony_translation::dependency_injection::Translator;
-use symfony_translation::loader::LoaderObject;
-use symfony_translation::{LoaderInterface, MessageCatalogue, MessageFormatter, YamlFileLoader};
 use symfony_translation_contracts::TranslatorInterface;
 
 use super::vendor_dir;
@@ -137,7 +139,7 @@ impl LoaderInterface for MockLoader {
         resource: &[u8],
         locale: &[u8],
         domain: &[u8],
-    ) -> Result<MessageCatalogue, symfony_translation::Error> {
+    ) -> Result<MessageCatalogue, php2rs_rustfony_translation::Error> {
         assert!(!self.never, "load() was not expected to be called");
         self.calls.fetch_add(1, Ordering::SeqCst);
         let (expected, catalogue) = self

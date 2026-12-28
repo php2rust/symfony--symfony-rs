@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/lox24-notifier Lox24Options.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, Value};
 
 use crate::{Type, VoiceLanguage};
 

@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
-use symfony_cache::ArrayAdapter;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     checkbox_type, date_interval_type, date_time_type, integer_type, number_type,
 };
-use symfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
-use symfony_form::guess::{LOW_CONFIDENCE, MEDIUM_CONFIDENCE, TypeGuess, ValueGuess};
-use symfony_form::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
+use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
+use php2rs_rustfony_form::guess::{LOW_CONFIDENCE, MEDIUM_CONFIDENCE, TypeGuess, ValueGuess};
+use php2rs_rustfony_form::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
+use symfony_cache::ArrayAdapter;
 use symfony_type_info::reflection::Subject;
 use symfony_type_info::type_context::TypeContext;
 use symfony_type_info::type_resolver::TypeResolverInterface;

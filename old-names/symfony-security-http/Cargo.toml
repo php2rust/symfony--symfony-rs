@@ -1,0 +1,19 @@
+[package]
+name = "symfony-security-http"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-security-http; use that crate instead"
+
+[features]
+http-client = ["php2rs-rustfony-security-http/http-client"]
+oidc = ["php2rs-rustfony-security-http/oidc"]
+console = ["php2rs-rustfony-security-http/console"]
+notifier = ["php2rs-rustfony-security-http/notifier"]
+
+[dependencies]
+php2rs-rustfony-security-http = { path = "../../crates/security-http" }
+
+[lints]
+workspace = true

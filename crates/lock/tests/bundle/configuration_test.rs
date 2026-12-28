@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/lock Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_lock::bundle::LockBundle;
 use rstest::rstest;
 use symfony_bundle_test::process;
-use symfony_lock::bundle::LockBundle;
 
 fn advisory() -> PhpArray {
     php_array!["service_id" => "my_connection", "advisory" => true]

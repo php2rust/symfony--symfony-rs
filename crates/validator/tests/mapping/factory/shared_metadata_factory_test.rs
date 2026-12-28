@@ -6,11 +6,13 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::Value;
-use symfony_validator::Error;
-use symfony_validator::mapping::MetadataRef;
-use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
-use symfony_validator::mapping::factory::{MetadataFactoryInterface, SharedMetadataFactory};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::Error;
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::{
+    MetadataFactoryInterface, SharedMetadataFactory,
+};
 
 use crate::class_def::entity;
 use crate::common::TestResult;

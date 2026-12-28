@@ -2,7 +2,7 @@
 
 Port of [symfony/smsbox-notifier](https://github.com/symfony/smsbox-notifier)
 (pin in `parity/packages.tsv`): the [SMSBOX](https://www.smsbox.net) SMS
-transport of `symfony-notifier`, and its delivery-report webhook.
+transport of `php2rs-rustfony-notifier`, and its delivery-report webhook.
 
 ```text
 smsbox://API_KEY@default?mode=MODE&strategy=STRATEGY&sender=SENDER
@@ -15,7 +15,7 @@ smsbox://API_KEY@default?mode=MODE&strategy=STRATEGY&sender=SENDER
 - `SmsboxOptions` holds the options. PHP keeps the `dateTime()` object
   in the options array; here an array holds values only, so it is kept
   beside the array (`get_date_time()`) and `to_array()` leaves it out.
-  `dest_iso()` checks the code with `symfony-intl`'s `Countries`.
+  `dest_iso()` checks the code with `php2rs-rustfony-intl`'s `Countries`.
 - `enums` holds the `Enum\` namespace: `Charset`, `Day`, `Encoding`,
   `Mode`, `Strategy`, `Udh`.
 - `webhook::SmsboxRequestParser` turns a delivery report (a GET from

@@ -15,8 +15,8 @@ mod listener;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 pub use listener::{CLASS as LISTENER_CLASS, Listener};
-use php_value::PhpArray;
-use php_value::clock::time;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::clock::time;
 use php2rust_doctrine_dbal::driver::api::ExceptionConverter;
 use php2rust_doctrine_dbal::driver::middleware::AbstractDriverMiddleware;
 use php2rust_doctrine_dbal::driver::{

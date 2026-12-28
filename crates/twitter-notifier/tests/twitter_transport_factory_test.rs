@@ -1,8 +1,8 @@
 //! Upstream: symfony/twitter-notifier Tests/TwitterTransportFactoryTest.php
 
+use php2rs_rustfony_twitter_notifier::TwitterTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_twitter_notifier::TwitterTransportFactory;
 
 #[fixture]
 fn factory() -> TwitterTransportFactory {

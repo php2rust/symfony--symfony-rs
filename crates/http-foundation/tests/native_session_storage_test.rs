@@ -10,21 +10,23 @@
 use std::sync::Arc;
 
 use native_session::{SavePath, TestResult};
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::php::with_globals;
-use symfony_http_foundation::php_session::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::php::with_globals;
+use php2rs_rustfony_http_foundation::php_session::{
     self, SessionVar, ini_get, ini_set, session_get_cookie_params, session_id, session_start,
 };
-use symfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
-use symfony_http_foundation::session::flash::flash_bag::FlashBag;
-use symfony_http_foundation::session::session_bag_interface::{SessionBagInterface, same_bag};
-use symfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
-use symfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_rustfony_http_foundation::session::attribute::attribute_bag::AttributeBag;
+use php2rs_rustfony_http_foundation::session::flash::flash_bag::FlashBag;
+use php2rs_rustfony_http_foundation::session::session_bag_interface::{
+    SessionBagInterface, same_bag,
+};
+use php2rs_rustfony_http_foundation::session::storage::handler::native_file_session_handler::NativeFileSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::null_session_handler::NullSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler, SaveHandlerProxy, session_value,
 };
-use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
-use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
+use php2rs_rustfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+use php2rs_rustfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 
 use crate::native_session;
 
@@ -49,7 +51,7 @@ fn storage() -> Result<NativeSessionStorage, Box<dyn std::error::Error>> {
 
 fn attributes(
     storage: &NativeSessionStorage,
-) -> Result<Arc<dyn symfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface>, Box<dyn std::error::Error>>{
+) -> Result<Arc<dyn php2rs_rustfony_http_foundation::session::attribute::attribute_bag_interface::AttributeBagInterface>, Box<dyn std::error::Error>>{
     Ok(storage
         .get_bag("attributes")?
         .into_attribute_bag()
@@ -227,7 +229,7 @@ fn testCookieOptions() -> TestResult {
         );
     }
 
-    assert!(php_value::compare::loose_equals(
+    assert!(php2rs_compatibility_tools::value::compare::loose_equals(
         &Value::Array(expected),
         &Value::Array(gco)
     ));
@@ -359,7 +361,7 @@ fn tampered_cookie() {
     let name = php_session::session_name();
     with_globals(|g| {
         g.cookie.insert(
-            php_value::Key::from_bytes(name.as_bytes()),
+            php2rs_compatibility_tools::value::Key::from_bytes(name.as_bytes()),
             Value::string("&~["),
         );
     });

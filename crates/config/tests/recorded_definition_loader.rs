@@ -18,20 +18,20 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use common::fs::TempDir;
-use php_value::{Key, PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_config::definition::builder::tree_builder::CLASS as TREE_BUILDER;
-use symfony_config::definition::builder::{ArrayNodeDefinition, TreeBuilder};
-use symfony_config::definition::configurator::definition_configurator::CLASS as CONFIGURATOR;
-use symfony_config::definition::loader::definition_file_loader::CLASS as LOADER;
-use symfony_config::definition::loader::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_config::definition::builder::tree_builder::CLASS as TREE_BUILDER;
+use php2rs_rustfony_config::definition::builder::{ArrayNodeDefinition, TreeBuilder};
+use php2rs_rustfony_config::definition::configurator::definition_configurator::CLASS as CONFIGURATOR;
+use php2rs_rustfony_config::definition::loader::definition_file_loader::CLASS as LOADER;
+use php2rs_rustfony_config::definition::loader::{
     Argument, DefinitionCallable, DefinitionFile, DefinitionFileLoader, Returned,
 };
-use symfony_config::definition::{
+use php2rs_rustfony_config::definition::{
     ConfigurableInterface, Configuration, ConfigurationInterface, DefinitionConfigurator, Node,
 };
-use symfony_config::loader::LoaderInterface;
-use symfony_config::{Class, Error, FileLocator};
+use php2rs_rustfony_config::loader::LoaderInterface;
+use php2rs_rustfony_config::{Class, Error, FileLocator};
+use serde_json::{Value as Json, json};
 
 use crate::common;
 

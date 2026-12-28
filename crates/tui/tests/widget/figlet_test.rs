@@ -3,13 +3,13 @@
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
+use php2rs_rustfony_tui::style::{Style, StyleSheet, TailwindStylesheet};
+use php2rs_rustfony_tui::widget::figlet::FontRegistry;
+use php2rs_rustfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::{RenderContext, Renderer, WidgetRendererInterface};
-use symfony_tui::style::{Style, StyleSheet, TailwindStylesheet};
-use symfony_tui::widget::figlet::FontRegistry;
-use symfony_tui::widget::{ContainerWidget, TextWidget, Widget, WidgetRef};
 
 use crate::support::assert_contains;
 

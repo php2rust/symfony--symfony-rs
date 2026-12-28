@@ -11,13 +11,13 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_expression_language::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_expression_language::{
     Class, ConstantFunctionProvider, Error, Exception, ExpressionLanguage,
 };
+use serde_json::{Value as Json, json};
 
 const FIXTURES: &str = "Symfony\\Component\\ExpressionLanguage\\Tests\\Fixtures";
 

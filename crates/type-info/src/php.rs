@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
-use php_value::object::is_instance;
-use php_value::{PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::is_instance;
+use php2rs_compatibility_tools::value::{PhpObject, Thrown, Value};
 
 use crate::class_table;
 

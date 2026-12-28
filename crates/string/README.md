@@ -42,9 +42,9 @@ oracle's recorded answers.
 (graphemes), from unicode-rs, checked against the oracle above, not
 trusted; `php-pcre` (the workspace's PCRE translator, moved out of
 symfony-finder) and `php-value` (what `match()` and `wrap()` return).
-`icu-transliterator` (this workspace: ext-intl's `Transliterator` on ICU4X
+`php2rs-icu-transliterator` (this workspace: ext-intl's `Transliterator` on ICU4X
 and CLDR's rules, see its README) for `ascii()`, the `locale*()` methods
-and AsciiSlugger; `symfony-translation-contracts` for
+and AsciiSlugger; `php2rs-rustfony-translation-contracts` for
 `LocaleAwareInterface`.
 
 ## Differences

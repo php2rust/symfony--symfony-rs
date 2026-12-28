@@ -5,11 +5,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_workflow::dumper::{DumperInterface, PlantUmlDumper};
+use php2rs_rustfony_workflow::metadata::InMemoryMetadataStore;
+use php2rs_rustfony_workflow::{Definition, InitialPlaces, Marking};
 use rstest::rstest;
-use symfony_workflow::dumper::{DumperInterface, PlantUmlDumper};
-use symfony_workflow::metadata::InMemoryMetadataStore;
-use symfony_workflow::{Definition, InitialPlaces, Marking};
 
 use super::check;
 use crate::workflow_builder::{

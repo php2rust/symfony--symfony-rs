@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::{
     ConnectionInterface, DoctrineReceivedStamp, DoctrineTransport,
 };
 use symfony_messenger::Envelope;
@@ -140,7 +140,7 @@ fn testConfigureSchema() {
     let dbal_connection = MockDbal::new();
 
     let mut is_same_database_checker =
-        |_: &symfony_doctrine_messenger::transport::connection::ExecuteStatement<'_>| true;
+        |_: &php2rs_rustfony_doctrine_messenger::transport::connection::ExecuteStatement<'_>| true;
     connection.on("configureSchema", Expect::once());
 
     transport

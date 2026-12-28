@@ -33,11 +33,13 @@ pub mod mt_rand;
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::filter::{FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var};
-use php_value::numeric::{Number, numeric_value};
-use php_value::object::{EnumFromError, backed_enum_from};
-use php_value::{Key, PhpArray, PhpString, Value, base64, json, url, vars};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
+};
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value};
+use php2rs_compatibility_tools::value::object::{EnumFromError, backed_enum_from};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64, json, url, vars};
 use symfony_dotenv::{Dotenv, Globals};
 
 use crate::class_metadata::{SharedGlobals, current_globals};
@@ -564,7 +566,8 @@ impl EnvVarProcessor {
         }
         let path = string_of(&file);
         let found = !path.is_empty()
-            && php_value::path::to_path(path.as_bytes()).is_some_and(|p| p.is_file());
+            && php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+                .is_some_and(|p| p.is_file());
         if !found {
             return Err(Error::env_not_found(format!(
                 "File \"{}\" not found (resolved from \"{name}\").",
@@ -573,9 +576,11 @@ impl EnvVarProcessor {
         }
         if prefix == "file" {
             // file_get_contents() is false (with a warning) when the read fails.
-            return Ok(php_value::path::to_path(path.as_bytes())
-                .and_then(|p| std::fs::read(p).ok())
-                .map_or(Value::Bool(false), bytes));
+            return Ok(
+                php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+                    .and_then(|p| std::fs::read(p).ok())
+                    .map_or(Value::Bool(false), bytes),
+            );
         }
         Err(runtime(format!(
             "Cannot process env var \"require:{name}\": running a PHP file is not supported."
@@ -684,7 +689,7 @@ impl EnvVarProcessor {
         let query = parsed.as_ref().and_then(|u| u.query.clone());
         let query = query.unwrap_or_else(|| {
             let scheme = parsed.and_then(|u| u.scheme);
-            if scheme.is_some_and(|s| php_value::string::truthy(&s)) {
+            if scheme.is_some_and(|s| php2rs_compatibility_tools::value::string::truthy(&s)) {
                 Vec::new()
             } else {
                 env.to_vec()
@@ -851,9 +856,9 @@ impl EnvVarProcessor {
             } else {
                 builtins::str_getcsv(subject)
             })),
-            "trim" => Ok(Value::from(PhpString::from(php_value::string::trim(
-                subject,
-            )))),
+            "trim" => Ok(Value::from(PhpString::from(
+                php2rs_compatibility_tools::value::string::trim(subject),
+            ))),
             "urlencode" => Ok(Value::from(PhpString::from(url::rawurlencode(subject)))),
             _ => Err(runtime(format!(
                 "Unsupported env var prefix \"{prefix}\" for env name \"{name}\"."

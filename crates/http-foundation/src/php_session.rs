@@ -41,9 +41,9 @@ pub mod serializers;
 
 use std::sync::Arc;
 
-use php_value::datetime::gmdate;
-use php_value::url::urlencode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::datetime::gmdate;
+use php2rs_compatibility_tools::value::url::urlencode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 pub use self::files::SessionHandler;
 pub use self::lifecycle::*;
@@ -320,7 +320,10 @@ pub fn ini_get(name: &str) -> Option<PhpString> {
 
 /// An ini setting as PHP reads a number: its leading digits.
 pub(crate) fn ini_int(name: &str) -> i64 {
-    php_value::numeric::int_argument(ini_get(name).unwrap_or_default().as_bytes()).unwrap_or(0)
+    php2rs_compatibility_tools::value::numeric::int_argument(
+        ini_get(name).unwrap_or_default().as_bytes(),
+    )
+    .unwrap_or(0)
 }
 
 /// An ini setting as PHP reads a boolean (`on`, `yes`, `true`, or a
@@ -335,7 +338,7 @@ pub(crate) fn ini_bool(name: &str) -> bool {
 /// `=,;.[` and the whitespace characters.
 fn valid_name(name: &[u8]) -> bool {
     !name.is_empty()
-        && !php_value::numeric::is_numeric(name)
+        && !php2rs_compatibility_tools::value::numeric::is_numeric(name)
         && !name.iter().any(|b| b"=,;.[ \t\r\n\x0b\x0c\0".contains(b))
 }
 
@@ -504,7 +507,10 @@ pub fn session_get_cookie_params() -> PhpArray {
         params.insert(
             "lifetime",
             Value::Int(
-                php_value::numeric::int_argument(text("cookie_lifetime").as_bytes()).unwrap_or(0),
+                php2rs_compatibility_tools::value::numeric::int_argument(
+                    text("cookie_lifetime").as_bytes(),
+                )
+                .unwrap_or(0),
             ),
         );
         params.insert("path", Value::String(text("cookie_path")));

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-http AccessToken/Oidc/OidcTrait.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_security_core::Error;
 use symfony_security_core::user::OidcUser;
 
@@ -41,7 +41,7 @@ pub(crate) fn check_discovered_endpoint(
         ));
     };
 
-    let scheme = php_value::url::parse_url(endpoint.as_bytes())
+    let scheme = php2rs_compatibility_tools::value::url::parse_url(endpoint.as_bytes())
         .and_then(|url| url.scheme)
         .filter(|scheme| !scheme.is_empty() && scheme != b"0");
 

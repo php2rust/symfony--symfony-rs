@@ -8,8 +8,10 @@
 use std::io::Read;
 use std::sync::Arc;
 
-use symfony_asset_mapper::compressor::GzipCompressor;
-use symfony_asset_mapper::path::{LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface};
+use php2rs_rustfony_asset_mapper::compressor::GzipCompressor;
+use php2rs_rustfony_asset_mapper::path::{
+    LocalPublicAssetsFilesystem, PublicAssetsFilesystemInterface,
+};
 use symfony_filesystem::Filesystem;
 
 use crate::common::{ScratchDir, TestResult, exists, fixture};

@@ -1,9 +1,9 @@
 //! Upstream: symfony/mailer Tests/EventListener/MessageListenerTest.php
 
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::MessageListener;
+use php2rs_rustfony_mailer::{EnvelopeRef, SharedMessage};
 use rstest::rstest;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::MessageListener;
-use symfony_mailer::{EnvelopeRef, SharedMessage};
 use symfony_mime::header::{Header, Headers, MailboxListHeader, UnstructuredHeader};
 use symfony_mime::{AddressListEntry, Group, Message};
 

@@ -6,14 +6,16 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::AttributeLoader;
-use symfony_serializer::mapping::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::mapping::{
     ClassDiscriminatorFromClassMetadata, ClassDiscriminatorResolverInterface, ClassMetadata,
 };
-use symfony_serializer::{ClassOrObject, Result};
+use php2rs_rustfony_serializer::{ClassOrObject, Result};
 
 use crate::declared;
 

@@ -6,15 +6,15 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Handle, Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, Object, PhpArray, PhpObject, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::exception::{instance_of, message_of};
+use php2rs_rustfony_http_kernel::value_resolver::RequestAttributeValueResolver;
 use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::exception::{instance_of, message_of};
-use symfony_http_kernel::value_resolver::RequestAttributeValueResolver;
 
 const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
 const NOT_FOUND: &str = "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException";

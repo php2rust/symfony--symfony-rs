@@ -83,7 +83,7 @@ pub mod yaml;
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_property_access::exception::Class as AccessClass;
 use symfony_property_access::{PropertyAccess, PropertyAccessorInterface};
 
@@ -361,10 +361,10 @@ macro_rules! message_constraint {
             }
 
             /// `(array) $constraint`.
-            pub fn php_properties(&self) -> ::php_value::PhpArray {
-                let mut properties = ::php_value::PhpArray::new();
+            pub fn php_properties(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
+                let mut properties = ::php2rs_compatibility_tools::value::PhpArray::new();
                 self.base.properties(&mut properties);
-                properties.insert("message", ::php_value::Value::from(self.message.as_str()));
+                properties.insert("message", ::php2rs_compatibility_tools::value::Value::from(self.message.as_str()));
                 properties
             }
         }
@@ -392,11 +392,15 @@ pub struct Normalizer {
 }
 
 /// The function of a [`Normalizer`].
-pub type NormalizerFn = dyn Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync;
+pub type NormalizerFn =
+    dyn Fn(&php2rs_compatibility_tools::value::PhpString) -> Result<Value, Error> + Send + Sync;
 
 impl Normalizer {
     pub fn new(
-        normalizer: impl Fn(&php_value::PhpString) -> Result<Value, Error> + Send + Sync + 'static,
+        normalizer: impl Fn(&php2rs_compatibility_tools::value::PhpString) -> Result<Value, Error>
+        + Send
+        + Sync
+        + 'static,
     ) -> Self {
         Self {
             function: Arc::new(normalizer),
@@ -409,9 +413,11 @@ impl Normalizer {
         Self {
             name: Some("trim"),
             ..Self::new(|s| {
-                Ok(Value::String(php_value::PhpString::from(
-                    php_value::string::trim(s.as_bytes()).to_vec(),
-                )))
+                Ok(Value::String(
+                    php2rs_compatibility_tools::value::PhpString::from(
+                        php2rs_compatibility_tools::value::string::trim(s.as_bytes()).to_vec(),
+                    ),
+                ))
             })
         }
     }
@@ -436,7 +442,7 @@ impl Normalizer {
     /// `$normalizer(...)`: the callable as a `Closure` object.
     pub fn closure(&self) -> Value {
         let function = Arc::clone(&self.function);
-        php_value::object::Closure::object(move |arguments| {
+        php2rs_compatibility_tools::value::object::Closure::object(move |arguments| {
             let value = arguments
                 .first()
                 .and_then(Value::to_php_string)
@@ -446,7 +452,10 @@ impl Normalizer {
     }
 
     /// `($normalizer)($value)`.
-    pub fn call(&self, value: &php_value::PhpString) -> Result<Value, Error> {
+    pub fn call(
+        &self,
+        value: &php2rs_compatibility_tools::value::PhpString,
+    ) -> Result<Value, Error> {
         (self.function)(value)
     }
 }

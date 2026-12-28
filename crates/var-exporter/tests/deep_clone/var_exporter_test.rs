@@ -21,24 +21,30 @@
 
 use std::sync::{Arc, LazyLock, Once, PoisonError, RwLock};
 
-use php_date::object::DateTime;
-use php_date::{DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd};
-use php_value::bcmath::BcNumber;
-use php_value::constants::Registry as Constants;
-use php_value::date_interval::DateInterval;
-use php_value::hash_context::HashContext;
-use php_value::object::{ArrayIterator, ArrayObject, Closure, GenericObject, StdClass};
-use php_value::serialize::{Classes, Unserializer, serialize, unserialize};
-use php_value::spl::SplObjectStorage;
-use php_value::stream::fopen;
-use php_value::value::{Object, Thrown, new_object};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, error_handler, php_array};
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{
+    DateDiff, DatePeriod, DateTimeImmutable, DateTimeZone, PeriodEnd,
+};
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::constants::Registry as Constants;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::hash_context::HashContext;
+use php2rs_compatibility_tools::value::object::{
+    ArrayIterator, ArrayObject, Closure, GenericObject, StdClass,
+};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize, unserialize};
+use php2rs_compatibility_tools::value::spl::SplObjectStorage;
+use php2rs_compatibility_tools::value::stream::fopen;
+use php2rs_compatibility_tools::value::value::{Object, Thrown, new_object};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Value, error_handler, php_array,
+};
+use php2rs_rustfony_var_exporter::deep_clone::{self, MutableClass, State};
+use php2rs_rustfony_var_exporter::internal::Registry;
+use php2rs_rustfony_var_exporter::php_file::include_exported;
+use php2rs_rustfony_var_exporter::throwable::Throwable;
+use php2rs_rustfony_var_exporter::{Error, Exception, VarExporter};
 use rstest::rstest;
-use symfony_var_exporter::deep_clone::{self, MutableClass, State};
-use symfony_var_exporter::internal::Registry;
-use symfony_var_exporter::php_file::include_exported;
-use symfony_var_exporter::throwable::Throwable;
-use symfony_var_exporter::{Error, Exception, VarExporter};
 
 use crate::deep_clone_test::{FOO_READONLY, GOOD_NIGHT, MY_WAKEUP, fixture, tests};
 use crate::user_class::{UserClass, UserObject, Visibility};
@@ -753,7 +759,11 @@ fn more_user_case(name: &str) -> Option<(Value, bool)> {
         }
         "unit-enum" => (
             Value::Array(php_array![Value::new_object(
-                php_value::object::EnumCase::new(fixture("FooUnitEnum"), "Bar", None)
+                php2rs_compatibility_tools::value::object::EnumCase::new(
+                    fixture("FooUnitEnum"),
+                    "Bar",
+                    None
+                )
             )]),
             true,
         ),

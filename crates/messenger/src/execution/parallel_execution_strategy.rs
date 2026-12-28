@@ -438,7 +438,11 @@ impl ParallelExecutionStrategy {
                             context([
                                 (
                                     "error",
-                                    ContextValue::Value(php_value::Value::String(e.message())),
+                                    ContextValue::Value(
+                                        php2rs_compatibility_tools::value::Value::String(
+                                            e.message(),
+                                        ),
+                                    ),
                                 ),
                                 (
                                     "exception",
@@ -639,7 +643,7 @@ impl ParallelExecutionStrategy {
             {
                 released_keys.push(request.affinity_key.clone());
             }
-            let mut error = php_value::Thrown::new(
+            let mut error = php2rs_compatibility_tools::value::Thrown::new(
                 "RuntimeException",
                 "The parallel worker stopped before returning a result.",
                 0,

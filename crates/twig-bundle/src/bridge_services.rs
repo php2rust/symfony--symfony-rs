@@ -26,7 +26,7 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_asset::service_object::{PACKAGES, PackagesObject};
 use symfony_asset_mapper::import_map::ImportMapRenderer;
 use symfony_asset_mapper::service_object::{IMPORT_MAP_RENDERER, ServiceObject};

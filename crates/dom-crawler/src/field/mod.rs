@@ -13,7 +13,7 @@ pub use choice_form_field::ChoiceFormField;
 pub use file_form_field::FileFormField;
 pub use form_field::FormFieldState;
 pub use input_form_field::InputFormField;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 pub use textarea_form_field::TextareaFormField;
 
 use crate::dom::DomNode;

@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/UidNormalizerTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::uid_normalizer::UidNormalizer;
+use php2rs_rustfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
+use php2rs_rustfony_serializer::php;
+use php2rs_rustfony_serializer::uid::{self, Parent, Uid, UidObject};
 use rstest::{fixture, rstest};
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::uid_normalizer::UidNormalizer;
-use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
-use symfony_serializer::php;
-use symfony_serializer::uid::{self, Parent, Uid, UidObject};
 use symfony_uid::{Ulid, Uuid};
 
 const NS: &str = "Symfony\\Component\\Uid\\";
@@ -39,7 +39,7 @@ fn class(name: &str) -> String {
 }
 
 /// `$class::fromString($uid)`.
-fn from_string(name: &str, text: &str) -> Result<Value, php_value::Thrown> {
+fn from_string(name: &str, text: &str) -> Result<Value, php2rs_compatibility_tools::value::Thrown> {
     php::call_static(&class(name), "fromString", &php_array![0 => text])
 }
 
@@ -362,7 +362,7 @@ fn testDenormalize(normalizer: UidNormalizer, #[case] uuid_string: &str, #[case]
 }
 
 /// The `\Error` of a denormalization.
-fn php_error(normalizer: &UidNormalizer, ty: &str) -> php_value::Thrown {
+fn php_error(normalizer: &UidNormalizer, ty: &str) -> php2rs_compatibility_tools::value::Thrown {
     let error = normalizer
         .denormalize(
             Value::from("1ea6ecef-eb9a-66fe-b62b-957b45f17e43"),

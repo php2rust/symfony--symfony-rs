@@ -5,15 +5,20 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{Object, Value, php_array};
-use symfony_serializer::Component;
-use symfony_serializer::php::Callback;
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_serializer::Component;
+use php2rs_rustfony_serializer::php::Callback;
 
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::normalize;
 
 fn set(object: &Object, name: &str, value: impl Into<Value>) {
-    php_value::reflection::engine::write_property(object, name, value.into()).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        object,
+        name,
+        value.into(),
+    )
+    .unwrap();
 }
 
 /// Four `MaxDepthDummy` objects, each the child of the one before.

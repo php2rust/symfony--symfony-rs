@@ -12,7 +12,7 @@ pub mod shared_metadata_factory;
 pub use black_hole_metadata_factory::BlackHoleMetadataFactory;
 pub use lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
 pub use metadata_cache::{ClassMetadataObject, MetadataCache};
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 pub use shared_metadata_factory::SharedMetadataFactory;
 
 use crate::exception::Error;

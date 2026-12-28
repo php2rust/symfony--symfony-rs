@@ -13,8 +13,8 @@
 
 use std::fmt;
 
-use php_value::json::{JsonFlags, encode_string};
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::json::{JsonFlags, encode_string};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 /// Thrown when an error occurs during parsing.
 #[derive(Debug, Clone, PartialEq, Eq)]

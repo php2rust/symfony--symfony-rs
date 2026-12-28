@@ -12,10 +12,10 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_console_dependency_injection::RegisterCommandArgumentLocatorsPass;
 use serde_json::{Value as Json, json};
-use symfony_console_dependency_injection::RegisterCommandArgumentLocatorsPass;
 use symfony_dependency_injection::argument::{
     BoundArgument, ServiceClosureArgument, ServiceLocatorArgument,
 };
@@ -77,7 +77,7 @@ fn invokable(class: &str, parameters: Vec<ParameterMetadata>) -> ClassMetadata {
 #[expect(clippy::too_many_lines, reason = "one class per fixture")]
 fn registry() -> Arc<ClassRegistry> {
     let mut r = ClassRegistry::new();
-    symfony_console_dependency_injection::register_classes(&mut r);
+    php2rs_rustfony_console_dependency_injection::register_classes(&mut r);
     r.add_class(ClassMetadata::interface(LOGGER));
     r.add_class(ClassMetadata::interface(MAILER));
     let mut suit = ClassMetadata::class("App\\Suit").with_interfaces(&["UnitEnum"]);

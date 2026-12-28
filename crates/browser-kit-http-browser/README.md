@@ -5,14 +5,14 @@ v8.1.9 (`90f77a84`). MIT; Symfony source and tests copyright Fabien
 Potencier. No PHP source code is used. Unofficial, not affiliated with or
 endorsed by Symfony or PHP.
 
-It is a crate of its own because `symfony-http-kernel` depends on
-`symfony-browser-kit`, and `symfony-http-client` (with its data collector)
-depends on `symfony-http-kernel`.
+It is a crate of its own because `php2rs-rustfony-http-kernel` depends on
+`php2rs-rustfony-browser-kit`, and `php2rs-rustfony-http-client` (with its data collector)
+depends on `php2rs-rustfony-http-kernel`.
 
 ```rust
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_browser_kit::RequestOptions;
-use symfony_browser_kit_http_browser::HttpBrowser;
+use php2rs_rustfony_browser_kit_http_browser::HttpBrowser;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory};
 
 let client = MockHttpClient::new(

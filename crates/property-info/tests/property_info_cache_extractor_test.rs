@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/property-info Tests/PropertyInfoCacheExtractorTest.php
 
+use php2rs_rustfony_property_info::{PropertyInfoCacheExtractor, PropertyInfoExtractor};
 use symfony_cache::ArrayAdapter;
-use symfony_property_info::{PropertyInfoCacheExtractor, PropertyInfoExtractor};
 use symfony_type_info::Exception;
 
 use crate::abstract_property_info_extractor_test::{

@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use php_date::DateTimeImmutable;
-use php_value::date_interval::DateInterval;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::compound_rate_limiter_factory::CompoundRateLimiterFactory;
 use crate::exception::Error;

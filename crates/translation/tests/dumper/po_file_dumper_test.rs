@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/PoFileDumperTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::dumper::PoFileDumper;
+use php2rs_rustfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use rstest::rstest;
-use symfony_translation::dumper::PoFileDumper;
-use symfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 
 use super::{assert_equals_fixture, catalogue_with, format};
 

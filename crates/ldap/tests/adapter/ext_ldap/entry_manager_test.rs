@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_ldap::Entry;
-use symfony_ldap::adapter::EntryManagerInterface;
-use symfony_ldap::adapter::ext_ldap::{Connection, EntryManager};
-use symfony_ldap::exception::Class;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_ldap::Entry;
+use php2rs_rustfony_ldap::adapter::EntryManagerInterface;
+use php2rs_rustfony_ldap::adapter::ext_ldap::{Connection, EntryManager};
+use php2rs_rustfony_ldap::exception::Class;
 
 #[test]
 fn testMove() {

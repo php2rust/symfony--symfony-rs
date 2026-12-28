@@ -12,7 +12,7 @@
 
 use std::collections::HashSet;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dom_crawler::{Crawler, Extracted, Form, Link, UriElement};
 
 use crate::cookie_jar::CookieJar;
@@ -320,22 +320,24 @@ impl<C: Client> AbstractBrowser<C> {
         server: PhpArray,
         change_history: bool,
     ) -> Result<Crawler, Error> {
-        let content = php_value::json::encode(
+        let content = php2rs_compatibility_tools::value::json::encode(
             &Value::Array(parameters.clone()),
-            php_value::json::JSON_PRESERVE_ZERO_FRACTION,
+            php2rs_compatibility_tools::value::json::JSON_PRESERVE_ZERO_FRACTION,
             512,
         )
         .ok()
         .and_then(|encoded| encoded.json);
         let Some(content) = content else {
-            return Err(Error::Thrown(php_value::Thrown::new(
-                "TypeError",
-                format!(
-                    "{}::request(): Argument #6 ($content) must be of type ?string, bool given",
-                    "Symfony\\Component\\BrowserKit\\AbstractBrowser"
+            return Err(Error::Thrown(
+                php2rs_compatibility_tools::value::Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{}::request(): Argument #6 ($content) must be of type ?string, bool given",
+                        "Symfony\\Component\\BrowserKit\\AbstractBrowser"
+                    ),
+                    0,
                 ),
-                0,
-            )));
+            ));
         };
 
         self.set_server_parameter("CONTENT_TYPE", "application/json");
@@ -826,10 +828,10 @@ impl<C: Client> AbstractBrowser<C> {
             .filter("head meta[http-equiv=\"refresh\"]")?;
         // `(?|...)` (branch reset) as three groups, one of which matched.
         let (Ok(refresh), Ok(url)) = (
-            php_pcre::Pcre::new(
+            php2rs_compatibility_tools::regex::Pcre::new(
                 br"/^[\t\n\f\r ]*+(?:([0-9]++)|(?=\.))[0-9.]*+(?:(?=[;,\t\n\f\r ])[\t\n\f\r ]*+[;,]?[\t\n\f\r ]*+(.*+))?+\z/s",
             ),
-            php_pcre::Pcre::new(
+            php2rs_compatibility_tools::regex::Pcre::new(
                 br#"/^(?:url[\t\n\f\r ]*+=[\t\n\f\r ]*+)?+(?:'([^']*+)|"([^"]*+)|(.*+)).*+\z/is"#,
             ),
         ) else {

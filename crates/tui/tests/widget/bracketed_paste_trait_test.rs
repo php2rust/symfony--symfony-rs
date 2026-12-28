@@ -1,7 +1,7 @@
 //! Upstream: symfony/tui Tests/Widget/BracketedPasteTraitTest.php
 
+use php2rs_rustfony_tui::widget::BracketedPasteTrait;
 use rstest::rstest;
-use symfony_tui::widget::BracketedPasteTrait;
 
 /// `BracketedPasteHandler`: a class using the trait, its methods made
 /// public.

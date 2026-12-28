@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_clock::PsrClockInterface;
 use symfony_messenger::exception::Result;
 use symfony_messenger::transport::serialization::SerializerInterface;

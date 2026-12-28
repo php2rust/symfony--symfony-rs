@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::Service;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -82,7 +82,7 @@ impl TwigService {
         };
         match called {
             Some(result) => result.map_err(|e| -> Throwable { Arc::new(e) }),
-            None => Err(Arc::new(php_value::Thrown::new(
+            None => Err(Arc::new(php2rs_compatibility_tools::value::Thrown::new(
                 "Error",
                 format!(
                     "Call to undefined method {}::{method}()",

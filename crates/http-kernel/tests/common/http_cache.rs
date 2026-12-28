@@ -9,12 +9,12 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use php2rs_rustfony_http_kernel::controller::ResponseHandle;
 use symfony_http_foundation::header_bag::{HeaderValues, ResponseHeaderBag};
 use symfony_http_foundation::request::{Content, ContentValue, Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::ResponseHandle;
 
 /// A directory of the test's own, removed with it.
 pub struct CacheDir(pub PathBuf);
@@ -140,7 +140,7 @@ impl Drop for MockCache {
     }
 }
 
-impl symfony_http_kernel::http_cache::SurrogateCache for MockCache {
+impl php2rs_rustfony_http_kernel::http_cache::SurrogateCache for MockCache {
     fn get_request(&self) -> RequestHandle {
         self.get_request_calls.fetch_add(1, Ordering::SeqCst);
         self.request.clone()
@@ -151,7 +151,7 @@ impl symfony_http_kernel::http_cache::SurrogateCache for MockCache {
         _request: &RequestHandle,
         _request_type: i64,
         _catch: bool,
-    ) -> Result<ResponseHandle, symfony_http_kernel::exception::Throwable> {
+    ) -> Result<ResponseHandle, php2rs_rustfony_http_kernel::exception::Throwable> {
         Ok(self
             .responses
             .lock()

@@ -5,19 +5,19 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::url::bin2hex;
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_key_management::crypto::hmac_sha256;
-use symfony_key_management::exception::{Result, is_a};
-use symfony_key_management::{DataKey, Dsn};
-use symfony_kmip_key_management::kmip::request_client_interface::{
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_kmip_key_management::kmip::request_client_interface::{
     AAD, CRYPTOGRAPHIC_PARAMETERS, DATA, DECRYPT, ENCRYPT, IV, TAG, UNIQUE_IDENTIFIER,
 };
-use symfony_kmip_key_management::kmip::stream_transport::Files;
-use symfony_kmip_key_management::kmip::{
+use php2rs_rustfony_kmip_key_management::kmip::stream_transport::Files;
+use php2rs_rustfony_kmip_key_management::kmip::{
     Fields, Item, OperationFailed, ProtocolClient, ProtocolVersion, RequestClientInterface,
     StreamTransport, ttlv,
 };
+use symfony_key_management::crypto::hmac_sha256;
+use symfony_key_management::exception::{Result, is_a};
+use symfony_key_management::{DataKey, Dsn};
 
 /// `expectException($class)`, with a class of the component or its parent.
 #[track_caller]

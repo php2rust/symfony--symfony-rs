@@ -2,9 +2,11 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/Factory/BlackHoleMetadataFactoryTest.php
 
-use php_value::Value;
-use symfony_validator::exception::Class;
-use symfony_validator::mapping::factory::{BlackHoleMetadataFactory, MetadataFactoryInterface};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::mapping::factory::{
+    BlackHoleMetadataFactory, MetadataFactoryInterface,
+};
 
 #[test]
 fn testGetMetadataForThrowsALogicException() {

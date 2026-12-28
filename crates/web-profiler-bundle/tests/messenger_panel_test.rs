@@ -20,8 +20,8 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_error_handler::FileLinkFormatter;
 use symfony_http_kernel::data_collector::LateDataCollectorInterface;
 use symfony_http_kernel::profiler::ProfiledCollector;

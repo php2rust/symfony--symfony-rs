@@ -15,7 +15,7 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::completion::completion_input::CompletionInput;
@@ -321,7 +321,7 @@ impl TranslationExtractCommand {
 pub fn filter_duplicate_trans_paths(trans_paths: &[String]) -> Vec<String> {
     let mut trans_paths: Vec<String> = trans_paths
         .iter()
-        .filter_map(|p| php_value::path::realpath(p.as_bytes()))
+        .filter_map(|p| php2rs_compatibility_tools::value::path::realpath(p.as_bytes()))
         .map(|p| String::from_utf8_lossy(&p).into_owned())
         .filter(|p| !p.is_empty())
         .collect();

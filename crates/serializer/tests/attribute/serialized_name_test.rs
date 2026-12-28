@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/serializer Tests/Attribute/SerializedNameTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use symfony_serializer::attribute::SerializedName;
-use symfony_serializer::exception::Class;
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::attribute::SerializedName;
+use php2rs_rustfony_serializer::exception::Class;
 
 #[test]
 fn testNotAStringSerializedNameParameter() {

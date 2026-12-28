@@ -4,10 +4,10 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/BaseDateTimeTransformerTestCase.php Tests/Extension/Core/DataTransformer/Traits/DateTimeEqualsTrait.php
 
-use php_date::object::{DateTime, date_of};
-use php_date::{DateTimeImmutable, DateTimeZone};
-use php_value::Value;
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::exception::Error;
 
 /// `new \DateTimeZone($name)`.
 pub fn zone(name: &str) -> DateTimeZone {

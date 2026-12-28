@@ -20,12 +20,12 @@ use monolog::handler::{
 };
 use monolog::processor::ProcessIdProcessor;
 use monolog::{Level, SharedFormatter};
-use php_date::DateTimeImmutable;
-use php_value::constants::Registry;
-use php_value::serialize::{Classes, unserialize};
-use php_value::{Key, PhpArray, Value, base64};
-use symfony_monolog_bridge::formatter::VarDumperFormatter;
-use symfony_monolog_bridge::handler::ServerLogHandler;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, unserialize};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
+use php2rs_rustfony_monolog_bridge::formatter::VarDumperFormatter;
+use php2rs_rustfony_monolog_bridge::handler::ServerLogHandler;
 
 use crate::record_factory::RecordFactory;
 

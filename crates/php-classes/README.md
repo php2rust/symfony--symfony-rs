@@ -1,6 +1,6 @@
 # PHP classes
 
-Private workspace crate (`symfony-php-classes`): a small PHP class runtime
+Private workspace crate (`php2rs-class-runtime`): a small PHP class runtime
 for the ports that work on objects of user classes. It ports no PHP file.
 symfony/object-mapper (`symfony_object_mapper::php`, which re-exports it)
 and symfony/json-streamer use it. MIT. Unofficial, not affiliated with or
@@ -8,12 +8,12 @@ endorsed by Symfony or PHP.
 
 PHP creates an object of any declared class; Rust needs the code of the
 class. A program declares the classes it works with: their description as
-PHP reflects it (`php_value::reflection::ClassInfo`), their attributes and
+PHP reflects it (`php2rs_compatibility_tools::value::reflection::ClassInfo`), their attributes and
 the bodies of their methods (plain statements or Rust functions).
 
 ```rust
-use php_value::reflection::{ClassInfo, PropertyInfo};
-use symfony_php_classes::{UserClass, declare, new_instance_without_constructor};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
+use php2rs_class_runtime::{UserClass, declare, new_instance_without_constructor};
 
 let mut info = ClassInfo::new("App\\Dummy");
 info.properties.push(PropertyInfo::new("id"));

@@ -5,7 +5,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::Error;
 
@@ -143,18 +143,22 @@ fn coerce(
         | (Type::Bool, Value::Bool(_))
         | (Type::Int, Value::Int(_)) => Some(value.clone()),
         (Type::String | Type::StringOrArray, Value::Int(_) | Value::Float(_) | Value::Bool(_)) => {
-            php_value::ops::to_string(value).ok().map(Value::String)
+            php2rs_compatibility_tools::value::ops::to_string(value)
+                .ok()
+                .map(Value::String)
         }
         (Type::String | Type::StringOrArray, Value::Object(object)) if object.is_stringable() => {
-            php_value::ops::to_string(value).ok().map(Value::String)
+            php2rs_compatibility_tools::value::ops::to_string(value)
+                .ok()
+                .map(Value::String)
         }
         (Type::Bool, Value::Int(_) | Value::Float(_) | Value::String(_)) => {
             Some(Value::Bool(value.is_truthy()))
         }
         (Type::Int, Value::Bool(b)) => Some(Value::Int(i64::from(*b))),
-        (Type::Int, Value::Float(f)) if f.fract() == 0.0 => {
-            Some(Value::Int(php_value::ops::float_to_int(*f)))
-        }
+        (Type::Int, Value::Float(f)) if f.fract() == 0.0 => Some(Value::Int(
+            php2rs_compatibility_tools::value::ops::float_to_int(*f),
+        )),
         (Type::Int, Value::String(s)) => {
             let text = s.to_string_lossy();
             text.trim().parse::<i64>().ok().map(Value::Int)
@@ -216,7 +220,7 @@ pub(crate) fn roles(value: &Value) -> Vec<String> {
     match value {
         Value::Array(roles) => roles
             .values()
-            .filter_map(|role| php_value::ops::to_string(role).ok())
+            .filter_map(|role| php2rs_compatibility_tools::value::ops::to_string(role).ok())
             .map(|role| role.to_string_lossy().into_owned())
             .collect(),
         _ => Vec::new(),
@@ -227,8 +231,10 @@ pub(crate) fn roles(value: &Value) -> Vec<String> {
 /// makes of the claims of an OIDC provider.
 #[cfg(feature = "string")]
 pub(crate) fn from_oidc(given: &PhpArray) -> PhpArray {
-    use php_value::datetime::{DateTimeImmutable, TimeZone};
-    use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, filter_var};
+    use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+    use php2rs_compatibility_tools::value::filter::{
+        FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOLEAN, filter_var,
+    };
     use symfony_string::AbstractString;
 
     let mut claims = given.clone();
@@ -251,7 +257,7 @@ pub(crate) fn from_oidc(given: &PhpArray) -> PhpArray {
     }
 
     if let Some(updated_at) = claims.get(&Key::from("updatedAt")).cloned() {
-        let timestamp = php_value::ops::to_int(&updated_at);
+        let timestamp = php2rs_compatibility_tools::value::ops::to_int(&updated_at);
         let date = DateTimeImmutable::from_timestamp(timestamp, 0, TimeZone::Offset(0));
         claims.insert("updatedAt", date.object());
     }
@@ -288,7 +294,9 @@ fn fits(name: &str, value: &Value) -> bool {
         "emailVerified" | "phoneNumberVerified" => is_scalar,
         "updatedAt" => match value {
             Value::Int(_) | Value::Float(_) => true,
-            Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+            Value::String(s) => {
+                php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes())
+            }
             _ => false,
         },
         "userIdentifier" | "sub" | "name" | "givenName" | "familyName" | "middleName"

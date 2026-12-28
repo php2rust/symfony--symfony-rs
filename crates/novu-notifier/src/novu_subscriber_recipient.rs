@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/novu-notifier NovuSubscriberRecipient.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_notifier::recipient::RecipientInterface;
 
 use crate::NovuOptions;

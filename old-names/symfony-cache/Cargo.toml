@@ -1,0 +1,27 @@
+[package]
+name = "symfony-cache"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-cache; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-cache/dependency-injection"]
+messenger = ["php2rs-rustfony-cache/messenger"]
+sodium = ["php2rs-rustfony-cache/sodium"]
+pdo = ["php2rs-rustfony-cache/pdo"]
+doctrine-dbal = ["php2rs-rustfony-cache/doctrine-dbal"]
+redis = ["php2rs-rustfony-cache/redis"]
+memcached = ["php2rs-rustfony-cache/memcached"]
+couchbase = ["php2rs-rustfony-cache/couchbase"]
+mongodb = ["php2rs-rustfony-cache/mongodb"]
+simple-cache = ["php2rs-rustfony-cache/simple-cache"]
+session = ["php2rs-rustfony-cache/session"]
+data-collector = ["php2rs-rustfony-cache/data-collector"]
+
+[dependencies]
+php2rs-rustfony-cache = { path = "../../crates/cache" }
+
+[lints]
+workspace = true

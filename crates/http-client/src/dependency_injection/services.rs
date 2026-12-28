@@ -19,7 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_log::LoggerInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::closure::Closure;
@@ -466,7 +466,7 @@ fn response_factory(value: Value) -> Result<ResponseFactory> {
             let returned = closure
                 .invoke(&[
                     Value::from(method),
-                    Value::from(php_value::PhpString::from(url)),
+                    Value::from(php2rs_compatibility_tools::value::PhpString::from(url)),
                     Value::Array(options.clone()),
                 ])
                 .map_err(|e| crate::exception::Exception::transport(e.message()))?;
@@ -496,7 +496,7 @@ fn response_factory(value: Value) -> Result<ResponseFactory> {
                     "__invoke",
                     &[
                         Value::from(method),
-                        Value::from(php_value::PhpString::from(url)),
+                        Value::from(php2rs_compatibility_tools::value::PhpString::from(url)),
                         Value::Array(options.clone()),
                     ],
                 )
@@ -573,7 +573,7 @@ fn new_uri_template_http_client(arguments: &PhpArray) -> Result<Value> {
             };
             let expanded = closure
                 .invoke(&[
-                    Value::from(php_value::PhpString::from(url)),
+                    Value::from(php2rs_compatibility_tools::value::PhpString::from(url)),
                     Value::Array(vars.clone()),
                 ])
                 .map_err(|e| crate::exception::Exception::invalid_argument(e.to_string()))?;

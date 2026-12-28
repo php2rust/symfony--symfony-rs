@@ -12,20 +12,22 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lock::exception::{
+    Exception as LockException, ExceptionClass, Result as LockResult,
+};
+use php2rs_rustfony_lock::lock::Lock;
+use php2rs_rustfony_lock::lock_factory::{DEFAULT_TTL, LockFactory};
+use php2rs_rustfony_lock::lock_interface::LockInterface;
+use php2rs_rustfony_lock::lockable_trait::{COMMAND_TTL, LockFactoryInterface, LockableTrait};
+use php2rs_rustfony_lock::store::flock_store::FlockStore;
 use rstest::rstest;
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Code, Command, FAILURE, SUCCESS};
 use symfony_console::command::invokable_command::Function;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_lock::exception::{Exception as LockException, ExceptionClass, Result as LockResult};
-use symfony_lock::lock::Lock;
-use symfony_lock::lock_factory::{DEFAULT_TTL, LockFactory};
-use symfony_lock::lock_interface::LockInterface;
-use symfony_lock::lockable_trait::{COMMAND_TTL, LockFactoryInterface, LockableTrait};
-use symfony_lock::store::flock_store::FlockStore;
 
 type R = Result<(), ConsoleError>;
 

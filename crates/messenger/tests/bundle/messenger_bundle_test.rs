@@ -7,8 +7,39 @@ use std::any::Any;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::reflection::Visibility;
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::Visibility;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_messenger::bundle::MessengerBundle;
+use php2rs_rustfony_messenger::dependency_injection::services::{
+    HandlerObject, MESSAGE_BUS_INTERFACE, MIDDLEWARE_INTERFACE, MiddlewareObject,
+    TRANSPORT_FACTORY_INTERFACE, TransportFactoryObject, bus_of, receiver_of, register_classes,
+    serializer_of, stamp_header_mapper_value, traceable_bus_of, transport_of,
+};
+use php2rs_rustfony_messenger::event::WorkerMessageFailedEvent;
+use php2rs_rustfony_messenger::event_listener::StopWorkerOnMessageLimitListener;
+use php2rs_rustfony_messenger::exception::{
+    HandlerFailedException, MessengerException, Result, WrappedExceptions as _, downcast, thrown,
+    to_thrown,
+};
+use php2rs_rustfony_messenger::middleware::{MiddlewareInterface, StackInterface};
+use php2rs_rustfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
+use php2rs_rustfony_messenger::stamp::{
+    BusNameStamp, CorrelationStamp, DeduplicateStamp, DispatchAfterCurrentBusStamp,
+    ErrorDetailsStamp, HandledStamp, MessageIdStamp, PROPAGATED_STAMP_INTERFACE, ReceivedStamp,
+    RedeliveryStamp, STAMP_INTERFACE, SentToFailureTransportStamp, Stamp, StampInterface,
+    UnverifiedDecodingFailureStamp, stamp,
+};
+use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
+use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface;
+use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use php2rs_rustfony_messenger::transport::serialization::class_model::ClassModel;
+use php2rs_rustfony_messenger::transport::serialization::{
+    PhpSerializer, SerializerInterface, StampHeaderMapperInterface, classes,
+};
+use php2rs_rustfony_messenger::transport::{
+    CloseableTransportInterface, Transport, TransportFactoryInterface, TransportInterface,
+};
+use php2rs_rustfony_messenger::{Envelope, MessageBusInterface};
 use rstest::rstest;
 use symfony_bundle_test::{
     TestKernel, assert_instance_of, get, public_aliases, registry as bundle_registry,
@@ -26,37 +57,6 @@ use symfony_event_dispatcher::EventDispatcher;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 use symfony_lock::LockInterface as _;
 use symfony_lock::dependency_injection::{LOCK_FACTORY, lock_factory_of};
-use symfony_messenger::bundle::MessengerBundle;
-use symfony_messenger::dependency_injection::services::{
-    HandlerObject, MESSAGE_BUS_INTERFACE, MIDDLEWARE_INTERFACE, MiddlewareObject,
-    TRANSPORT_FACTORY_INTERFACE, TransportFactoryObject, bus_of, receiver_of, register_classes,
-    serializer_of, stamp_header_mapper_value, traceable_bus_of, transport_of,
-};
-use symfony_messenger::event::WorkerMessageFailedEvent;
-use symfony_messenger::event_listener::StopWorkerOnMessageLimitListener;
-use symfony_messenger::exception::{
-    HandlerFailedException, MessengerException, Result, WrappedExceptions as _, downcast, thrown,
-    to_thrown,
-};
-use symfony_messenger::middleware::{MiddlewareInterface, StackInterface};
-use symfony_messenger::redispatch_message::{RedispatchMessage, TransportNames};
-use symfony_messenger::stamp::{
-    BusNameStamp, CorrelationStamp, DeduplicateStamp, DispatchAfterCurrentBusStamp,
-    ErrorDetailsStamp, HandledStamp, MessageIdStamp, PROPAGATED_STAMP_INTERFACE, ReceivedStamp,
-    RedeliveryStamp, STAMP_INTERFACE, SentToFailureTransportStamp, Stamp, StampInterface,
-    UnverifiedDecodingFailureStamp, stamp,
-};
-use symfony_messenger::transport::in_memory::InMemoryTransport;
-use symfony_messenger::transport::receiver::ReceiverInterface;
-use symfony_messenger::transport::sender::SenderInterface;
-use symfony_messenger::transport::serialization::class_model::ClassModel;
-use symfony_messenger::transport::serialization::{
-    PhpSerializer, SerializerInterface, StampHeaderMapperInterface, classes,
-};
-use symfony_messenger::transport::{
-    CloseableTransportInterface, Transport, TransportFactoryInterface, TransportInterface,
-};
-use symfony_messenger::{Envelope, MessageBusInterface};
 
 use super::messenger_bundle_extension_test::register_optional_classes;
 use crate::harness::{

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Routing/OidcLoginRouteLoaderTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_routing::route::Route;
-use symfony_security_bundle::routing::oidc_login_route_loader::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::routing::oidc_login_route_loader::{
     FirewallPaths, OidcLoginRouteLoader,
 };
+use symfony_routing::route::Route;
 
 use super::{array, assert_logic_exception, parameters, paths};
 

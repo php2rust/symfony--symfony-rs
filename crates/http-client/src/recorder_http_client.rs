@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
 use std::thread::{self, ThreadId};
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 use crate::async_decorator_trait;
 use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
@@ -377,7 +377,9 @@ impl<C: HttpClientInterface + 'static> RecorderHttpClient<C> {
         record_missing: bool,
     ) -> Result<Response> {
         let path = self.configuration.get_har_file_path();
-        if !php_value::path::to_path(&path).is_some_and(|path| path.is_file()) {
+        if !php2rs_compatibility_tools::value::path::to_path(&path)
+            .is_some_and(|path| path.is_file())
+        {
             let message = [
                 b"No HAR file found at \"".as_slice(),
                 &path,

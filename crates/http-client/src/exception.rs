@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use symfony_http_client_contracts::exception::ExceptionInterface;
 
 use crate::contracts::Response;
@@ -211,7 +211,7 @@ impl Exception {
     pub fn http(kind: Kind, response: Response, error_body: Option<&dyn Fn() -> Vec<u8>>) -> Self {
         let code = match response.get_info(Some("http_code")) {
             Value::Int(code) => code,
-            other => php_value::numeric::int_cast(&other),
+            other => php2rs_compatibility_tools::value::numeric::int_cast(&other),
         };
         let url = response
             .get_info(Some("url"))
@@ -226,7 +226,7 @@ impl Exception {
 
         let headers = match response.get_info(Some("response_headers")) {
             Value::Array(headers) => headers,
-            _ => php_value::PhpArray::new(),
+            _ => php2rs_compatibility_tools::value::PhpArray::new(),
         };
         let lines: Vec<Vec<u8>> = headers
             .values()
@@ -373,7 +373,9 @@ fn has_json_word(h: &[u8]) -> bool {
 /// The message Hydra, RFC 7807 or JSON:API error fields make, if the body
 /// has them.
 fn api_error_message(body: &[u8]) -> Option<Vec<u8>> {
-    let Ok(Value::Array(body)) = php_value::json::decode_assoc(body, 512, false) else {
+    let Ok(Value::Array(body)) =
+        php2rs_compatibility_tools::value::json::decode_assoc(body, 512, false)
+    else {
         return None;
     };
     if body.is_empty() {

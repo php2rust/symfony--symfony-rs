@@ -6,7 +6,7 @@
 //! translator:
 //!
 //! ```ignore
-//! for (locale, contents) in symfony_validator::translations::CATALOGUES {
+//! for (locale, contents) in php2rs_rustfony_validator::translations::CATALOGUES {
 //!     translator.add_resource("xlf", Value::from(*contents), locale, Some(DOMAIN))?;
 //! }
 //! ```

@@ -10,19 +10,19 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
-use php_value::object::StdClass;
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::definition::ConfigurationInterface;
-use symfony_config::definition::builder::TreeBuilder;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ExtensionConfigTrees, JsonSchemaConfigDumpPass,
     PhpConfigReferenceDumpPass,
 };
-use symfony_dependency_injection::extension::ExtensionInterface;
-use symfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
-use symfony_dependency_injection::{ContainerBuilder, Result};
+use php2rs_rustfony_dependency_injection::extension::ExtensionInterface;
+use php2rs_rustfony_dependency_injection::kernel::{BundleInterface, ServicesBundle};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Result};
+use symfony_config::definition::ConfigurationInterface;
+use symfony_config::definition::builder::TreeBuilder;
 
 const PASSES: &str = "Symfony\\Component\\DependencyInjection\\Compiler\\";
 

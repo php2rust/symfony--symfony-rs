@@ -1,15 +1,17 @@
 //! SMimePartTest.php at symfony/mime v8.2.2: its `unserialize()` tests,
-//! through `symfony_mime::serialization`. The `...ToStringGadget` class
+//! through `php2rs_rustfony_mime::serialization`. The `...ToStringGadget` class
 //! does not exist in Rust, so a gadget `body` reads as an object of an
 //! unknown class: PHP refuses such a body with a `TypeError` (it is not
 //! `Stringable`), and no `__toString()` can run.
 //!
 //! Upstream: symfony/mime Tests/Part/SMimePartTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_mime::Class;
-use symfony_mime::part::SMimePart;
-use symfony_mime::serialization::{serialize_part_data, serialize_payload, unserialize_part};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_mime::Class;
+use php2rs_rustfony_mime::part::SMimePart;
+use php2rs_rustfony_mime::serialization::{
+    serialize_part_data, serialize_payload, unserialize_part,
+};
 
 use crate::common::{gadget, std_class};
 

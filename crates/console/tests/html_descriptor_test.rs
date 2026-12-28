@@ -7,7 +7,6 @@
 //! Upstream: symfony/var-dumper Tests/Command/Descriptor/HtmlDescriptorTest.php
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
-use php2rs_compatibility_tools::{date as php_date, value as php_value};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::output::output::BufferedOutput;
@@ -51,7 +50,7 @@ fn describe(
     descriptor: &mut HtmlDescriptor,
     context: Vec<(&str, Value)>,
 ) -> Result<String, ConsoleError> {
-    php_date::date_default_timezone_set("UTC");
+    php2rs_compatibility_tools::date::date_default_timezone_set("UTC");
     let mut context = arr(context);
     context.insert("timestamp", Value::Float(1_544_804_268.366_8));
     let mut output = BufferedOutput::new(None, false, None);
@@ -141,7 +140,9 @@ fn testItKeepsContextStringsThatAreNotValidUtf8() -> R {
     command_line.insert("identifier", Value::from("d8bece1c"));
     command_line.insert(
         "command_line",
-        Value::String(php_value::PhpString::from(&b"bin/phpunit \xB1"[..])),
+        Value::String(php2rs_compatibility_tools::value::PhpString::from(
+            &b"bin/phpunit \xB1"[..],
+        )),
     );
     let dump = describe(&mut descriptor, vec![("cli", Value::Array(command_line))])?;
     assert!(dump.contains("<code>$ </code>bin/phpunit "), "{dump}");

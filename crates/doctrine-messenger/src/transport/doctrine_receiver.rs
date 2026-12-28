@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp, stamp};
@@ -123,7 +123,7 @@ impl DoctrineReceiver {
                 .without_all(TransportMessageIdStamp::CLASS)
                 .with(stamps)),
             Err(e) if e.is_a(MESSAGE_DECODING_FAILED_EXCEPTION) => {
-                let code = php_value::ops::to_int(&e.code());
+                let code = php2rs_compatibility_tools::value::ops::to_int(&e.code());
                 Ok(decoding_failed(&encoded, e.message(), code, e).with(stamps))
             }
             Err(e) => Err(e),
@@ -197,11 +197,11 @@ impl DoctrineReceiver {
     /// back, up to the timeout, and tells whether the failed call can be
     /// replayed.
     fn wait_for_reconnection(&self, exception: &Throwable) -> Result<bool> {
-        let deadline = php_value::clock::microtime() + RECONNECT_TIMEOUT;
+        let deadline = php2rs_compatibility_tools::value::clock::microtime() + RECONNECT_TIMEOUT;
         let mut attempts = 0;
 
         while self.connection.close_if_disconnected()? {
-            if php_value::clock::microtime() >= deadline {
+            if php2rs_compatibility_tools::value::clock::microtime() >= deadline {
                 return Ok(false);
             }
 
@@ -216,8 +216,8 @@ impl DoctrineReceiver {
 
 /// `sleep($seconds)`, under the mocked clock too.
 fn sleep(seconds: u32) {
-    if php_value::clock::is_mocked() {
-        php_value::clock::sleep(i64::from(seconds));
+    if php2rs_compatibility_tools::value::clock::is_mocked() {
+        php2rs_compatibility_tools::value::clock::sleep(i64::from(seconds));
     } else {
         std::thread::sleep(Duration::from_secs(u64::from(seconds)));
     }

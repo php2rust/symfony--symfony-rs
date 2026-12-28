@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use symfony_form::form_renderer::FormRenderer;
+use php2rs_rustfony_form::form_renderer::FormRenderer;
 use symfony_security_csrf::{CsrfToken, CsrfTokenManager, CsrfTokenManagerInterface, Namespace};
 
 use crate::common::assert_exception;

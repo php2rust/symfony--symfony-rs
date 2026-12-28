@@ -5,7 +5,7 @@
 //! Upstream: none
 
 /// `(bool) $string`: false for `""` and `"0"`.
-pub(crate) use php_value::string::truthy;
+pub(crate) use php2rs_compatibility_tools::value::string::truthy;
 
 /// `(bool) $nullableString`.
 pub(crate) fn truthy_opt(s: Option<&[u8]>) -> bool {
@@ -23,7 +23,7 @@ pub(crate) fn strtolower(s: &[u8]) -> Vec<u8> {
 }
 
 /// `trim()` with its default characters (`" \t\n\r\0\x0B"`).
-pub(crate) use php_value::string::trim;
+pub(crate) use php2rs_compatibility_tools::value::string::trim;
 
 /// `substr($string, $start, $length)` for non-negative `$start` and
 /// `$length`.
@@ -50,7 +50,9 @@ pub(crate) fn strpos(haystack: &[u8], needle: &[u8], offset: usize) -> Option<us
 pub(crate) fn int_string(value: i128) -> Vec<u8> {
     match i64::try_from(value) {
         Ok(v) => v.to_string().into_bytes(),
-        Err(_) => php_value::numeric::float_to_string(value as f64).into_bytes(),
+        Err(_) => {
+            php2rs_compatibility_tools::value::numeric::float_to_string(value as f64).into_bytes()
+        }
     }
 }
 

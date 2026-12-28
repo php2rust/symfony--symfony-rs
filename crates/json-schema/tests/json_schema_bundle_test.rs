@@ -5,7 +5,18 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_json_schema::bundle::JsonSchemaBundle;
+use php2rs_rustfony_json_schema::bundle::services::{
+    CLASS_SCHEMA_RESOLVER_INTERFACE, DEFINITION_PROCESSOR_INTERFACE,
+    PROPERTY_SCHEMA_ENRICHER_INTERFACE, PROPERTY_SCHEMA_PROVIDER_INTERFACE,
+    SCHEMA_GENERATOR_INTERFACE, class_schema_resolver_value, definition_processor_value,
+    generator_of, property_schema_enricher_value, property_schema_provider_value, register_classes,
+};
+use php2rs_rustfony_json_schema::property_schema_enricher::{
+    PropertySchema, PropertySchemaEnricherInterface,
+};
+use php2rs_rustfony_json_schema::{Configuration, Result, SchemaDocument};
 use symfony_bundle_test::{TestKernel, VarDir, get, registry as bundle_registry};
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dependency_injection::argument::IteratorArgument;
@@ -18,17 +29,6 @@ use symfony_dependency_injection::kernel::{
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{SharedContainer, lock};
 use symfony_dependency_injection::{ContainerBuilder, Result as DiResult};
-use symfony_json_schema::bundle::JsonSchemaBundle;
-use symfony_json_schema::bundle::services::{
-    CLASS_SCHEMA_RESOLVER_INTERFACE, DEFINITION_PROCESSOR_INTERFACE,
-    PROPERTY_SCHEMA_ENRICHER_INTERFACE, PROPERTY_SCHEMA_PROVIDER_INTERFACE,
-    SCHEMA_GENERATOR_INTERFACE, class_schema_resolver_value, definition_processor_value,
-    generator_of, property_schema_enricher_value, property_schema_provider_value, register_classes,
-};
-use symfony_json_schema::property_schema_enricher::{
-    PropertySchema, PropertySchemaEnricherInterface,
-};
-use symfony_json_schema::{Configuration, Result, SchemaDocument};
 use symfony_property_info::bundle::PropertyInfoBundle;
 use symfony_serializer::bundle::SerializerBundle;
 use symfony_type_info::bundle::TypeInfoBundle;

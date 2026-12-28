@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 
@@ -34,7 +34,7 @@ const PDO_ADAPTER_TYPES: &[&str] = &[
 #[derive(Debug)]
 pub struct PdoAdapterObject(pub Arc<PdoAdapter>);
 
-impl php_value::PhpObject for PdoAdapterObject {
+impl php2rs_compatibility_tools::value::PhpObject for PdoAdapterObject {
     fn class(&self) -> &str {
         pdo_adapter::CLASS
     }
@@ -58,7 +58,7 @@ impl php_value::PhpObject for PdoAdapterObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }
@@ -105,7 +105,9 @@ fn new_pdo_adapter(arguments: &PhpArray) -> Result<Value> {
 }
 
 /// The pool of a [`PdoAdapterObject`].
-pub(super) fn pdo_pool_of(object: &php_value::value::Object) -> Option<Arc<dyn AdapterInterface>> {
+pub(super) fn pdo_pool_of(
+    object: &php2rs_compatibility_tools::value::value::Object,
+) -> Option<Arc<dyn AdapterInterface>> {
     object
         .downcast_ref::<PdoAdapterObject>()
         .map(|pool| pool.0.clone() as Arc<dyn AdapterInterface>)

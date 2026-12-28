@@ -4,35 +4,41 @@
 
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use php_value::{PhpArray, PhpObject, Value};
-use rstest::rstest;
-use symfony_expression_language::expression::Expression;
-use symfony_expression_language::syntax_error::Error as ExpressionError;
-use symfony_security_core::authentication::AuthenticationTrustResolver;
-use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
-use symfony_security_core::authentication::token::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_security_core::authentication::AuthenticationTrustResolver;
+use php2rs_rustfony_security_core::authentication::token::storage::{
+    TokenStorage, TokenStorageInterface,
+};
+use php2rs_rustfony_security_core::authentication::token::{
     NullToken, RememberMeToken, TokenRef, UsernamePasswordToken,
 };
-use symfony_security_core::authorization::access_decision::AccessDecision;
-use symfony_security_core::authorization::authorization_checker::{
+use php2rs_rustfony_security_core::authorization::access_decision::AccessDecision;
+use php2rs_rustfony_security_core::authorization::authorization_checker::{
     AuthorizationCheckerInterface, AuthorizationCheckerObject,
 };
-use symfony_security_core::authorization::expression_language::{Evaluate, expression_language};
-use symfony_security_core::authorization::voter::authenticated_voter::{
+use php2rs_rustfony_security_core::authorization::expression_language::{
+    Evaluate, expression_language,
+};
+use php2rs_rustfony_security_core::authorization::voter::authenticated_voter::{
     IS_AUTHENTICATED_RECENTLY, IS_AUTHENTICATED_VERY_RECENTLY,
 };
-use symfony_security_core::authorization::voter::expression_voter::ExpressionVoter;
-use symfony_security_core::authorization::voter::voter::Voter;
-use symfony_security_core::authorization::voter::voter_interface::{
+use php2rs_rustfony_security_core::authorization::voter::expression_voter::ExpressionVoter;
+use php2rs_rustfony_security_core::authorization::voter::voter::Voter;
+use php2rs_rustfony_security_core::authorization::voter::voter_interface::{
     ACCESS_ABSTAIN, ACCESS_DENIED, ACCESS_GRANTED, Vote,
 };
-use symfony_security_core::authorization::voter::{AuthenticatedVoter, RoleVoter, VoterInterface};
-use symfony_security_core::authorization::{
+use php2rs_rustfony_security_core::authorization::voter::{
+    AuthenticatedVoter, RoleVoter, VoterInterface,
+};
+use php2rs_rustfony_security_core::authorization::{
     AccessDecisionManager, AccessDecisionManagerInterface, AuthorizationChecker,
     TokenAuthorizationChecker, UserAuthorizationCheckerInterface,
 };
-use symfony_security_core::exception::Error;
-use symfony_security_core::user::user_interface::user_value;
+use php2rs_rustfony_security_core::exception::Error;
+use php2rs_rustfony_security_core::user::user_interface::user_value;
+use rstest::rstest;
+use symfony_expression_language::expression::Expression;
+use symfony_expression_language::syntax_error::Error as ExpressionError;
 
 use crate::common::{ConcreteToken, roles, user_token};
 use crate::voter_test::{ExpectOnce, get_token_with_role_names};
@@ -215,7 +221,7 @@ impl VoterInterface for RecencyCheckingOwnerVoter {
         attributes: &[Value],
         vote: Option<&mut Vote>,
     ) -> Result<i32, Error> {
-        symfony_security_core::authorization::voter::voter::vote(
+        php2rs_rustfony_security_core::authorization::voter::voter::vote(
             self, token, subject, attributes, vote,
         )
     }

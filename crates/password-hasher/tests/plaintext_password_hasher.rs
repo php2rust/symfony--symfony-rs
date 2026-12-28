@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/PlaintextPasswordHasherTest.php
 
-use symfony_password_hasher::{Class, PasswordHasherInterface, PlaintextPasswordHasher};
+use php2rs_rustfony_password_hasher::{Class, PasswordHasherInterface, PlaintextPasswordHasher};
 
 #[test]
 fn testVerify() {

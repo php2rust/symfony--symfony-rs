@@ -1,0 +1,17 @@
+[package]
+name = "symfony-yaml"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-yaml; use that crate instead"
+
+[features]
+console = ["php2rs-rustfony-yaml/console"]
+json-schema = ["php2rs-rustfony-yaml/json-schema"]
+
+[dependencies]
+php2rs-rustfony-yaml = { path = "../../crates/yaml" }
+
+[lints]
+workspace = true

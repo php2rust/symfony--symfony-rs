@@ -2,7 +2,7 @@
 
 Port of [symfony/mailjet-notifier](https://github.com/symfony/mailjet-notifier)
 (pin in `parity/packages.tsv`): the [Mailjet](https://www.mailjet.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 mailjet://FROM:TOKEN@default

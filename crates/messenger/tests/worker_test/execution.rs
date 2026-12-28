@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/messenger Tests/WorkerTest.php
 
-use symfony_messenger::event_listener::StopWorkerOnIdleListener;
-use symfony_messenger::execution::{Force, MessageExecutionStrategyInterface, OnHandled};
-use symfony_messenger::stamp::BusNameStamp;
+use php2rs_rustfony_messenger::event_listener::StopWorkerOnIdleListener;
+use php2rs_rustfony_messenger::execution::{Force, MessageExecutionStrategyInterface, OnHandled};
+use php2rs_rustfony_messenger::stamp::BusNameStamp;
 
 use super::*;
 

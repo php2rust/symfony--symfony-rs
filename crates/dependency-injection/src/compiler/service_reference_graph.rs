@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ServiceReferenceGraph.php Compiler/ServiceReferenceGraphEdge.php Compiler/ServiceReferenceGraphNode.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::alias::Alias;
 use crate::definition::Definition;

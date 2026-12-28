@@ -12,7 +12,7 @@
 //! [`BodyCallback`] that gives the parts' pieces one by one, the way
 //! symfony-http-client takes a streamed body.
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_browser_kit::php::array_merge;
 use symfony_browser_kit::{AbstractBrowser, Client, CookieJar, Error, History, Request, Response};
 use symfony_http_client::http_client_trait::BodyCallback;
@@ -146,7 +146,8 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
         }
 
         let fields = cast_objects(fields);
-        let body = php_value::url::http_build_query(&fields, b"&").unwrap_or_default();
+        let body = php2rs_compatibility_tools::value::url::http_build_query(&fields, b"&")
+            .unwrap_or_default();
 
         Ok((
             Value::String(body.into()),

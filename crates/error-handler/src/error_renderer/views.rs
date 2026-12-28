@@ -14,7 +14,7 @@
     reason = "the Upstream line names files as scripts/sources.sh reads them"
 )]
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// `E_DEPRECATED`.
 const E_DEPRECATED: i64 = 8192;
@@ -491,7 +491,7 @@ impl Log {
     fn new(log: &PhpArray) -> Self {
         let field = |name: &str| log.get(&Key::from(name)).cloned().unwrap_or(Value::Null);
         let bytes = |name: &str| {
-            php_value::ops::to_string(&field(name))
+            php2rs_compatibility_tools::value::ops::to_string(&field(name))
                 .map_or_else(|_| Vec::new(), |text| text.as_bytes().to_vec())
         };
         let int = |name: &str| match field(name) {
@@ -501,7 +501,7 @@ impl Log {
                 reason = "PHP's (int) of a float timestamp or priority"
             )]
             Value::Float(f) => f as i64,
-            other => php_value::ops::to_string(&other)
+            other => php2rs_compatibility_tools::value::ops::to_string(&other)
                 .ok()
                 .and_then(|text| {
                     std::str::from_utf8(text.as_bytes())
@@ -614,7 +614,8 @@ fn log_line(
     let tag = if has_detail { "button" } else { "div" };
     let priority_name = r.escape(&log.priority_name);
     let channel = r.escape(&log.channel);
-    let date = php_date::DateTimeImmutable::now().set_timestamp(log.timestamp);
+    let date =
+        php2rs_compatibility_tools::date::DateTimeImmutable::now().set_timestamp(log.timestamp);
     let time = log
         .timestamp_rfc3339
         .clone()
@@ -728,7 +729,7 @@ fn log_status(priority: i64, context: &PhpArray) -> &'static str {
 }
 
 /// `$object instanceof $class`: its own class, or a parent or interface.
-fn is_a(object: &dyn php_value::value::PhpObject, class: &str) -> bool {
+fn is_a(object: &dyn php2rs_compatibility_tools::value::value::PhpObject, class: &str) -> bool {
     object.class().eq_ignore_ascii_case(class) || object.instance_of(class)
 }
 

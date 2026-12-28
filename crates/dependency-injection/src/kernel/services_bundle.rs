@@ -23,7 +23,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 
@@ -272,7 +272,7 @@ impl ConfigurableExtensionInterface for ServicesBundle {
                     let mut tag_attributes = attribute_vars(&registry, attribute)?;
                     if let Reflector::Method { class, method } = reflector {
                         let method_set = tag_attributes
-                            .get(&php_value::array::Key::from("method"))
+                            .get(&php2rs_compatibility_tools::value::array::Key::from("method"))
                             .is_some_and(|m| !m.is_null());
                         if method_set {
                             return Err(Error::logic(format!(

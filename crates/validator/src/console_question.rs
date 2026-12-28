@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_console::console_events::QUESTION_ANSWERED;
 use symfony_console::event::question_answered_event::QuestionAnsweredEvent;
 use symfony_console::exception::ConsoleError;
@@ -41,7 +41,7 @@ fn constraints_of(constraints: &[Constraint]) -> Result<Vec<ConstraintRef>, Cons
         .iter()
         .map(|c| {
             c.downcast_ref::<ConstraintRef>().cloned().ok_or_else(|| {
-                ConsoleError::Thrown(php_value::value::Thrown::new(
+                ConsoleError::Thrown(php2rs_compatibility_tools::value::value::Thrown::new(
                     "TypeError",
                     "A question's constraint must be a Symfony\\Component\\Validator\\Constraint",
                     0,
@@ -152,15 +152,17 @@ impl Callable for ValidateQuestionInputListener {
         match method {
             "onQuestionAnswered" => {
                 let Some(event) = event.downcast_mut::<QuestionAnsweredEvent>() else {
-                    return Err(Box::new(php_value::value::Thrown::new(
-                        "TypeError",
-                        format!(
-                            "{}::onQuestionAnswered(): Argument #1 ($event) must be of type {}",
-                            Self::CLASS,
-                            QuestionAnsweredEvent::CLASS
+                    return Err(Box::new(
+                        php2rs_compatibility_tools::value::value::Thrown::new(
+                            "TypeError",
+                            format!(
+                                "{}::onQuestionAnswered(): Argument #1 ($event) must be of type {}",
+                                Self::CLASS,
+                                QuestionAnsweredEvent::CLASS
+                            ),
+                            0,
                         ),
-                        0,
-                    )));
+                    ));
                 };
                 self.on_question_answered(event)
                     .map_err(|e| Box::new(e) as symfony_event_dispatcher::Throwable)

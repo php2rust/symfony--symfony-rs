@@ -23,8 +23,8 @@ use std::any::Any;
 use std::rc::Rc;
 use std::sync::atomic::Ordering;
 
-use php_value::Value;
-use php_value::value::same_object;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::value::same_object;
 use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_twig_bridge::service::ExtensionObject;
 use twig::extension::Extension;

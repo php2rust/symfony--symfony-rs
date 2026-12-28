@@ -64,7 +64,7 @@ and other Unix only; stage log
   same as PHP's one thread, and separate for parallel tests.
 - Parents are strong references, as in PHP, so a tree is a reference cycle
   that is not freed; trees are built at build time.
-- PHP's class table is `php_value::constants::Registry`: EnumNode looks up
+- PHP's class table is `php2rs_compatibility_tools::value::constants::Registry`: EnumNode looks up
   `$enumFqcn` there. Whether an enum is backed is read from its cases.
 - `trigger_deprecation()` is `symfony-deprecation-contracts`: a deprecated
   child that is set reaches the handler installed on the thread.
@@ -113,7 +113,7 @@ and other Unix only; stage log
   `dumpAtPath()` on a tree already built, the steps after `buildTree()`.
   XmlReferenceDumper renames a prototype that is itself a
   PrototypedArrayNode, as upstream's `setName()` does.
-- XmlUtils works on `php_dom::Document`. `$schemaOrCallable` is
+- XmlUtils works on `php2rs_compatibility_tools::dom::Document`. `$schemaOrCallable` is
   `Option<Validation>`: `Validation::Schema(path)` or
   `Validation::Callable(f)`, where `f(&dom, internal_errors, &mut
   errors)` returns a `Value` and pushes the libxml errors of what it

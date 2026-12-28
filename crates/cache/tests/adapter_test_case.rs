@@ -5,7 +5,7 @@
 //! Names and assertions are PHPUnit's. The classes are in the
 //! `time-sensitive` group: phpunit-bridge's `ClockMock` mocks `time()`,
 //! `microtime()` and `sleep()`, here php-value's clock
-//! (`php_value::clock::mock`).
+//! (`php2rs_compatibility_tools::value::clock::mock`).
 //!
 //! Each test has its own directory (upstream's share
 //! `sys_get_temp_dir().'/symfony-cache'`, but PHPUnit runs them one at a
@@ -16,14 +16,14 @@
 use std::cell::Cell;
 use std::path::PathBuf;
 
-use php_value::clock::{mock, sleep};
-use php_value::date_interval::DateInterval;
-use php_value::object::Closure;
-use php_value::{Key, PhpArray, PhpObject, Value};
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
-use symfony_cache::{
+use php2rs_compatibility_tools::value::clock::{mock, sleep};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_cache::{
     AdapterInterface, CacheItem, FilesystemAdapter, PhpFilesAdapter, PruneableInterface,
 };
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use symfony_cache_contracts::{
     CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
     NamespacedPoolInterface,
@@ -113,7 +113,7 @@ impl<P> Pool<P> {
     /// The directory, as PHP sees it: another pool there shares the
     /// items (upstream's pools share `sys_get_temp_dir().'/symfony-cache'`).
     pub fn dir(&self) -> Vec<u8> {
-        php_value::path::from_path(&self.dir)
+        php2rs_compatibility_tools::value::path::from_path(&self.dir)
     }
 }
 
@@ -144,13 +144,13 @@ pub fn create_cache_pool_with<C: Case>(test: &str, default_lifetime: i64) -> Poo
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
-    let bytes = php_value::path::from_path(&dir);
+    let bytes = php2rs_compatibility_tools::value::path::from_path(&dir);
     let cache = C::create_for(&bytes, default_lifetime, test);
     Pool { cache, dir }
 }
 
 /// The clock of a test of `C`: mocked for a `time-sensitive` class.
-pub fn clock<C: Case>() -> Option<php_value::clock::MockClock> {
+pub fn clock<C: Case>() -> Option<php2rs_compatibility_tools::value::clock::MockClock> {
     C::TIME_SENSITIVE.then(time_sensitive)
 }
 
@@ -165,7 +165,7 @@ pub fn pause<C: Case>(seconds: i64) {
 }
 
 /// `@group time-sensitive`: the clock stands still until `sleep()`.
-pub fn time_sensitive() -> php_value::clock::MockClock {
+pub fn time_sensitive() -> php2rs_compatibility_tools::value::clock::MockClock {
     mock(1_700_000_000)
 }
 
@@ -347,7 +347,7 @@ pub fn test_get_metadata<C: Case>() {
         .get(&Key::from(METADATA_EXPIRY))
         .expect("the metadata has an expiry");
     assert!(
-        (int(expiry) - (9 + php_value::clock::time())).abs() <= 1,
+        (int(expiry) - (9 + php2rs_compatibility_tools::value::clock::time())).abs() <= 1,
         "{expiry:?}"
     );
 }
@@ -445,7 +445,7 @@ impl<C: FileCase> PruneCase for C {
     /// The item's file is gone.
     fn is_pruned(cache: &C::Pool, name: &[u8]) -> bool {
         let file = C::get_file(cache, name);
-        !php_value::path::to_path(&file).is_some_and(|p| p.exists())
+        !php2rs_compatibility_tools::value::path::to_path(&file).is_some_and(|p| p.exists())
     }
 }
 
@@ -739,7 +739,8 @@ pub fn test_delete_items_when_unlink_fails<C: FileCase>() {
     save(&*cache, b"foo", Value::from("foo"));
     save(&*cache, b"bar", Value::from("bar"));
 
-    let file = php_value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
+    let file =
+        php2rs_compatibility_tools::value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
     while_protected(&file, || {
         assert!(!cache.delete_items(&[b"foo", b"bar"]).unwrap());
         assert!(cache.has_item(b"foo").unwrap());
@@ -755,7 +756,8 @@ pub fn test_delete_items_when_file_is_not_readable<C: FileCase>() {
     let cache = create_cache_pool::<C>("testDeleteItemsWhenFileIsNotReadable");
 
     save(&*cache, b"foo", Value::from("foo"));
-    let file = php_value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
+    let file =
+        php2rs_compatibility_tools::value::path::to_path(&C::get_file(&cache, b"foo")).unwrap();
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
 
     assert!(cache.delete_items(&[b"foo"]).unwrap());

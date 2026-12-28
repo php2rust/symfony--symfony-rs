@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/http-foundation Tests/RequestMatcher/HeaderRequestMatcherTest.php
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_http_foundation::request::{Content, Create, Request};
-use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_http_foundation::request::{Content, Create, Request};
+use php2rs_rustfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -44,7 +44,7 @@ fn matches(
         .map_err(|e| -> Box<dyn std::error::Error> { e.to_string().into() })
 }
 
-use symfony_http_foundation::request_matcher::header_request_matcher::HeaderRequestMatcher;
+use php2rs_rustfony_http_foundation::request_matcher::header_request_matcher::HeaderRequestMatcher;
 
 type Headers = &'static [(&'static str, &'static str)];
 

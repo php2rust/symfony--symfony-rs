@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::Result as DiResult;
 use symfony_dependency_injection::bundle_support::Service;
 use symfony_dependency_injection::class_metadata::{
@@ -309,16 +309,18 @@ fn new_listener_attribute(kind: Kind, node: &str, arguments: &PhpArray) -> DiRes
             ("before", argument(arguments, 5, "before")),
             ("after", argument(arguments, 6, "after")),
         ]
-        .map(|(name, value)| (php_value::Key::from(name), value)),
+        .map(|(name, value)| (php2rs_compatibility_tools::value::Key::from(name), value)),
     );
     let attribute = AsEventListener::from_attribute(&AttributeMetadata {
         class: AsEventListener::CLASS.to_owned(),
         arguments: given,
     })?;
-    Ok(Value::new_object(php_value::object::GenericObject::new(
-        kind.class(),
-        attribute.to_vars(),
-    )))
+    Ok(Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(
+            kind.class(),
+            attribute.to_vars(),
+        ),
+    ))
 }
 
 /// The listener attributes: subclasses of `AsEventListener`, which
@@ -412,7 +414,7 @@ mod dump_command {
 
     use std::sync::Arc;
 
-    use php_value::{PhpArray, Value};
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use symfony_console::application::SharedCommand;
     use symfony_dependency_injection::class_metadata::ClassRegistry;
     use symfony_dependency_injection::object::downcast;

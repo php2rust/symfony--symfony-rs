@@ -10,10 +10,27 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::iteration::{Generator, Keys, foreach};
-use php_value::reflection::{ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind};
-use php_value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::iteration::{Generator, Keys, foreach};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind,
+};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
+use php2rs_rustfony_http_kernel::controller_attribute_event::{
+    AttributeKernelEvent, ControllerAttributeEvent,
+};
+use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
+use php2rs_rustfony_http_kernel::event::{
+    ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ViewEvent,
+};
+use php2rs_rustfony_http_kernel::exception::{Throwable, message_of};
+use php2rs_rustfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
+use php2rs_rustfony_http_kernel::serialize_attribute::{self, Serialize, SerializeObject};
+use php2rs_rustfony_http_kernel::serialize_controller_result_attribute_listener::{
+    Dependency, ResultMapper, ResultSerializer, ResultStreamWriter,
+    SerializeControllerResultAttributeListener, SerializeError, TypeCache,
+};
 use rstest::rstest;
 use symfony_cache::array_adapter::ArrayAdapter;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface};
@@ -21,21 +38,6 @@ use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::controller::{Controller, ControllerResult, ResponseHandle};
-use symfony_http_kernel::controller_attribute_event::{
-    AttributeKernelEvent, ControllerAttributeEvent,
-};
-use symfony_http_kernel::controller_attributes_listener::ControllerAttributesListener;
-use symfony_http_kernel::event::{
-    ControllerArgumentsEvent, ControllerArgumentsMetadata, ControllerEvent, ViewEvent,
-};
-use symfony_http_kernel::exception::{Throwable, message_of};
-use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents, KernelRef};
-use symfony_http_kernel::serialize_attribute::{self, Serialize, SerializeObject};
-use symfony_http_kernel::serialize_controller_result_attribute_listener::{
-    Dependency, ResultMapper, ResultSerializer, ResultStreamWriter,
-    SerializeControllerResultAttributeListener, SerializeError, TypeCache,
-};
 use symfony_json_streamer::JsonStreamWriter;
 use symfony_object_mapper::ObjectMapper;
 use symfony_object_mapper::http_kernel::ResultMapperAdapter;
@@ -447,8 +449,9 @@ fn listener_without_serializer_throws_a_logic_exception() {
         Serialize::default().value(),
         AttributeKernelEvent::View(view_event),
     );
-    let thrown =
-        symfony_http_kernel::exception::to_thrown(&*listener.on_view(&mut event).unwrap_err());
+    let thrown = php2rs_rustfony_http_kernel::exception::to_thrown(
+        &*listener.on_view(&mut event).unwrap_err(),
+    );
 
     assert_eq!(
         (thrown.class.as_str(), thrown.message.as_bytes()),
@@ -518,8 +521,9 @@ fn unsupported_format_is_an_unsupported_media_type_http_exception() {
         Serialize::default().value(),
         AttributeKernelEvent::View(view_event),
     );
-    let thrown =
-        symfony_http_kernel::exception::to_thrown(&*listener.on_view(&mut event).unwrap_err());
+    let thrown = php2rs_rustfony_http_kernel::exception::to_thrown(
+        &*listener.on_view(&mut event).unwrap_err(),
+    );
 
     assert_eq!(
         (thrown.class.as_str(), thrown.message.as_bytes()),
@@ -644,7 +648,7 @@ fn on_view_error(
         ControllerAttributeEvent::new(attribute.value(), AttributeKernelEvent::View(view_event));
     let e = listener.on_view(&mut event).unwrap_err();
     (
-        symfony_http_kernel::exception::to_thrown(&*e).class,
+        php2rs_rustfony_http_kernel::exception::to_thrown(&*e).class,
         message_of(&*e).to_string_lossy().into_owned(),
     )
 }

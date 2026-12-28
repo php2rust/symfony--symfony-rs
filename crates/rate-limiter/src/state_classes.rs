@@ -11,12 +11,12 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::date_interval::DateInterval;
-use php_value::object::GenericObject;
-use php_value::serialize::{Classes, Constructor, unserialize};
-use php_value::value::new_object;
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::{Classes, Constructor, unserialize};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::limiter_interface::{LimiterStateInterface, State};
 use crate::policy::calendar_aligned_window::CalendarAlignedWindow;

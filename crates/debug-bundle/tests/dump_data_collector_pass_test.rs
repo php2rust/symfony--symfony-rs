@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/debug-bundle Tests/DependencyInjection/Compiler/DumpDataCollectorPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_debug_bundle::dependency_injection::compiler::DumpDataCollectorPass;
 use rstest::{fixture, rstest};
-use symfony_debug_bundle::dependency_injection::compiler::DumpDataCollectorPass;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
 

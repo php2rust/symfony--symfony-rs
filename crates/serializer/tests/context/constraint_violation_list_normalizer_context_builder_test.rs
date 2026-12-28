@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/ConstraintViolationListNormalizerContextBuilderTest.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::normalizer::ConstraintViolationListNormalizerContextBuilder;
-use symfony_serializer::normalizer::constraint_violation_list_normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::normalizer::ConstraintViolationListNormalizerContextBuilder;
+use php2rs_rustfony_serializer::normalizer::constraint_violation_list_normalizer::{
     INSTANCE, PAYLOAD_FIELDS, STATUS, TITLE, TYPE,
 };
+use rstest::rstest;
 
 /// `withersDataProvider()`.
 #[rstest]

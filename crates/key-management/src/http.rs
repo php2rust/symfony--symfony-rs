@@ -10,7 +10,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value, clock, numeric};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, clock, numeric};
 use symfony_http_client::shared::ConfigurableClient;
 use symfony_http_client::{Exception, HttpClient, HttpClientInterface, Response};
 
@@ -303,7 +303,12 @@ impl TokenRequest<'_> {
         let body: Vec<Vec<u8>> = form
             .iter()
             .map(|(name, value)| {
-                [name.as_bytes(), b"=", &php_value::url::urlencode(value)].concat()
+                [
+                    name.as_bytes(),
+                    b"=",
+                    &php2rs_compatibility_tools::value::url::urlencode(value),
+                ]
+                .concat()
             })
             .collect();
         let mut headers = PhpArray::new();

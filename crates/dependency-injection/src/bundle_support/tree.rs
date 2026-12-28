@@ -4,7 +4,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::{Class, Error};
 
 /// `$value[$key]` read for `isset()` and `??`: an array's element; a
@@ -193,7 +193,7 @@ pub fn text(value: &Value) -> Vec<u8> {
 pub fn backed_value(value: &Value) -> Option<Value> {
     value
         .as_object()
-        .and_then(|o| o.downcast_ref::<php_value::object::EnumCase>())
+        .and_then(|o| o.downcast_ref::<php2rs_compatibility_tools::value::object::EnumCase>())
         .and_then(|c| c.value().cloned())
 }
 

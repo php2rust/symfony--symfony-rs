@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_yaml::{Environment, Flags, Parser};
 
 use super::file_loader::{FileLoader, file_loader_interface};

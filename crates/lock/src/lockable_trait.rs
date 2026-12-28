@@ -19,7 +19,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_console::command::invokable_command::InvokableCommand;
 use symfony_console::exception::{ConsoleError, Result};
 

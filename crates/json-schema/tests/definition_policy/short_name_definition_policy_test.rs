@@ -2,16 +2,16 @@
 //!
 //! Upstream: symfony/json-schema Tests/DefinitionPolicy/ShortNameDefinitionPolicyTest.php
 
-use php_value::php_array;
-use php_value::serialize::serialize;
-use rstest::rstest;
-use sha2::{Digest, Sha256};
-use symfony_json_schema::definition_policy::{
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_rustfony_json_schema::definition_policy::{
     DefinitionPolicyInterface, ShortNameDefinitionPolicy,
 };
-use symfony_json_schema::{
+use php2rs_rustfony_json_schema::{
     Configuration, DefinitionParent, Direction, Options, SchemaDocument, ValidationGroup,
 };
+use rstest::rstest;
+use sha2::{Digest, Sha256};
 use symfony_type_info::{Type, TypeIdentifier};
 use symfony_validator::constraints::group_sequence::GroupSequence;
 

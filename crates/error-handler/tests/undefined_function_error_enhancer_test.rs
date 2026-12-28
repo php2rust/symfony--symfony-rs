@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/error-handler Tests/ErrorEnhancer/UndefinedFunctionErrorEnhancerTest.php
 
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_rustfony_error_handler::engine;
+use php2rs_rustfony_error_handler::error::{self, UNDEFINED_FUNCTION_ERROR};
+use php2rs_rustfony_error_handler::error_enhancer::ErrorEnhancerInterface;
+use php2rs_rustfony_error_handler::error_enhancer::undefined_function_error_enhancer::UndefinedFunctionErrorEnhancer;
 use rstest::rstest;
-use symfony_error_handler::engine;
-use symfony_error_handler::error::{self, UNDEFINED_FUNCTION_ERROR};
-use symfony_error_handler::error_enhancer::ErrorEnhancerInterface;
-use symfony_error_handler::error_enhancer::undefined_function_error_enhancer::UndefinedFunctionErrorEnhancer;
 
 #[rstest]
 #[case::global_with_candidate(

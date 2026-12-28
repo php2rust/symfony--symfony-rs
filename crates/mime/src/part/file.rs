@@ -6,7 +6,7 @@
 
 use std::sync::LazyLock;
 
-use php_value::path;
+use php2rs_compatibility_tools::value::path;
 
 use crate::exception::{Class, Error, Result};
 use crate::mime_types::MimeTypes;

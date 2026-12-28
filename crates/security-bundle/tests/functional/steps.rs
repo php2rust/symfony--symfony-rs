@@ -7,7 +7,7 @@
 use std::cell::Cell;
 use std::sync::{Arc, Once};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_browser_kit::abstract_browser::{AbstractBrowser, RequestOptions};
 use symfony_clock::php::DateTimeImmutable;
 use symfony_clock::{Clock, NativeClock, PsrClockInterface};
@@ -139,7 +139,7 @@ pub fn form_value(button: &'static str, field: &'static str) -> Step {
 /// The token of the `security.token_storage` service.
 pub fn token(client: &SharedClient) -> Option<TokenRef> {
     let storage = private_service(client, "security.token_storage");
-    symfony_security_bundle::services::token_storage_of(&storage)
+    php2rs_rustfony_security_bundle::services::token_storage_of(&storage)
         .expect("a token storage")
         .get_token()
         .expect("getToken")

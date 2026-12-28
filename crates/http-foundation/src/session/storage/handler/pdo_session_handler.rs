@@ -25,9 +25,9 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::clock::time;
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::time;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{Column, Index, PrimaryKeyConstraint, Schema, Table};
 use symfony_php_pdo::{
@@ -139,10 +139,12 @@ impl Options {
             .get(&Key::from("lock_mode"))
             .filter(|v| !v.is_null())
         {
-            out.lock_mode = php_value::numeric::int_cast(mode);
+            out.lock_mode = php2rs_compatibility_tools::value::numeric::int_cast(mode);
         }
         if let Some(ttl) = options.get(&Key::from("ttl")).filter(|v| !v.is_null()) {
-            out.ttl = Some(Ttl::Seconds(php_value::numeric::int_cast(ttl)));
+            out.ttl = Some(Ttl::Seconds(
+                php2rs_compatibility_tools::value::numeric::int_cast(ttl),
+            ));
         }
         out
     }
@@ -831,8 +833,10 @@ impl PdoSessionHandler {
             ..
         } = self;
         let at_least = |version: &str| {
-            php_value::version::version_compare(pdo.server_version().as_bytes(), version.as_bytes())
-                >= 0
+            php2rs_compatibility_tools::value::version::version_compare(
+                pdo.server_version().as_bytes(),
+                version.as_bytes(),
+            ) >= 0
         };
         let merge_sql = match driver {
             "mysql" => format!(
@@ -902,12 +906,12 @@ fn memory_stream(data: &[u8]) -> HandlerResult<Value> {
             "Failed to open the php://memory stream.",
         ))
     };
-    let stream = php_value::stream::fopen(b"php://memory", b"r+")
+    let stream = php2rs_compatibility_tools::value::stream::fopen(b"php://memory", b"r+")
         .ok()
         .flatten()
         .ok_or_else(memory_error)?;
-    php_value::stream::fwrite(&stream, data).map_err(|_| memory_error())?;
-    php_value::stream::rewind(&stream).map_err(|_| memory_error())?;
+    php2rs_compatibility_tools::value::stream::fwrite(&stream, data).map_err(|_| memory_error())?;
+    php2rs_compatibility_tools::value::stream::rewind(&stream).map_err(|_| memory_error())?;
     Ok(Value::Resource(stream))
 }
 
@@ -944,13 +948,15 @@ fn build_dsn_from_url(dsn_or_url: &str, state: &mut State) -> HandlerResult<Stri
             break;
         }
     }
-    let Some(parsed) = php_value::url::parse_url(url.as_bytes()) else {
+    let Some(parsed) = php2rs_compatibility_tools::value::url::parse_url(url.as_bytes()) else {
         // If the URL is not valid, let's assume it might be a DSN already.
         return Ok(dsn_or_url.to_owned());
     };
     let decode = |part: &Option<Vec<u8>>| {
-        part.as_ref()
-            .map(|part| String::from_utf8_lossy(&php_value::url::rawurldecode(part)).into_owned())
+        part.as_ref().map(|part| {
+            String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurldecode(part))
+                .into_owned()
+        })
     };
     let host = decode(&parsed.host);
     let port = parsed.port.map(|port| port.to_string());
@@ -986,7 +992,8 @@ fn build_dsn_from_url(dsn_or_url: &str, state: &mut State) -> HandlerResult<Stri
             if driver == "mysql" {
                 dsn.push_str("mysql:");
                 if let Some(query) = query.as_deref().filter(|q| !q.is_empty()) {
-                    let params = php_value::vars::parse_str(query.as_bytes());
+                    let params =
+                        php2rs_compatibility_tools::value::vars::parse_str(query.as_bytes());
                     let param = |name: &str| {
                         params
                             .get(&Key::from(name))
@@ -1023,7 +1030,9 @@ fn build_dsn_from_url(dsn_or_url: &str, state: &mut State) -> HandlerResult<Stri
                 let _ = write!(dsn, "dbname={};", without_first(path));
             }
             if driver == "pgsql" {
-                let params = php_value::vars::parse_str(query.unwrap_or_default().as_bytes());
+                let params = php2rs_compatibility_tools::value::vars::parse_str(
+                    query.unwrap_or_default().as_bytes(),
+                );
                 for option in PGSQL_OPTIONS {
                     if let Some(Value::String(value)) = params.get(&Key::from(option))
                         && !value.is_empty()
@@ -1094,16 +1103,20 @@ impl Backend for PdoSessionHandler {
             select.execute().map_err(pdo_error)?;
             let rows = select.fetch_all_num().map_err(pdo_error)?;
             if let Some(row) = rows.first() {
-                let expiry = row.get(1).map_or(0, php_value::numeric::int_cast);
+                let expiry = row
+                    .get(1)
+                    .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast);
                 if expiry < time() {
                     self.state().session_expired = true;
                     return Ok(Some(PhpString::default()));
                 }
                 let data = match row.first() {
                     Some(Value::Resource(stream)) => {
-                        php_value::stream::stream_get_contents(stream, None, -1)
-                            .map_err(|e| throwable(Error::new(Class::PhpError, e.to_string())))?
-                            .unwrap_or_default()
+                        php2rs_compatibility_tools::value::stream::stream_get_contents(
+                            stream, None, -1,
+                        )
+                        .map_err(|e| throwable(Error::new(Class::PhpError, e.to_string())))?
+                        .unwrap_or_default()
                     }
                     Some(value) => value.to_php_string().unwrap_or_default(),
                     None => PhpString::default(),

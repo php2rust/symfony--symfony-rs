@@ -1,10 +1,17 @@
 [package]
-name = "symfony-monolog-bridge"
-version = "0.1.0"
+name = "php2rs-rustfony-monolog-bridge"
+# This crate's own version, then the version of symfony/monolog-bridge it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/monolog-bridge component"
+description = "Unofficial Rust port of the symfony/monolog-bridge component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "monolog-bridge"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -13,40 +20,35 @@ path = "tests/main.rs"
 
 [dependencies]
 # monolog/monolog: records, levels, handlers, processors, formatters.
-monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main" }
+monolog = { package = "php2rs-seldaek-monolog", version = "0.1.0", git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main" }
 # preg_match for the HttpCodeActivationStrategy URL list.
-php-pcre = { workspace = true }
-# PHP arrays, strings and values in records.
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # ConsoleCommandProcessor and ConsoleHandler listen to console events.
 symfony-console = { workspace = true }
 # Event subscribers (RouteProcessor, WebProcessor, ConsoleHandler).
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
 # MailerHandler sends e-mails.
-symfony-mailer = { path = "../mailer" }
-symfony-mime = { path = "../mime" }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer" }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # NotifierHandler's deprecated notifiers.
 symfony-deprecation-contracts = { workspace = true }
 # NotifierHandler sends notifications.
-symfony-notifier = { path = "../notifier" }
+symfony-notifier = { package = "php2rs-rustfony-notifier", version = "0.1.0", path = "../notifier" }
 # ElasticsearchLogstashHandler posts records.
-symfony-http-client = { path = "../http-client" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # Request and RequestStack.
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # Kernel events, DebugLoggerInterface, HttpExceptionInterface.
-symfony-http-kernel = { path = "../http-kernel", features = ["monolog"] }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", features = ["monolog"] }
 # TokenProcessor and SwitchUserTokenProcessor read the token storage.
-symfony-security-core = { path = "../security-core" }
-# ServerLogCommand reads the record dates (createFromFormat()).
-php-date = { workspace = true }
+symfony-security-core = { package = "php2rs-rustfony-security-core", version = "0.1.0", path = "../security-core" }
 # ServerLogCommand's --filter.
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # ConsoleFormatter and VarDumperFormatter clone and dump context data.
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 
 [dev-dependencies]
-php-date = { workspace = true }
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value", "vectors"] }
 rstest = "0.26.1"
 # Reading tests/data/server_log_command.json.
 serde_json = "1.0.154"

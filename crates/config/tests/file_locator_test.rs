@@ -8,7 +8,7 @@
 
 use common::fs::{TempDir, touch};
 use common::{TestResult, expect_class, expect_exception};
-use symfony_config::{Class, FileLocator, FileLocatorInterface, Located};
+use php2rs_rustfony_config::{Class, FileLocator, FileLocatorInterface, Located};
 
 use crate::common;
 

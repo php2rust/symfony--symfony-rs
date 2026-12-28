@@ -1,8 +1,8 @@
 //! Upstream: symfony/mobyt-notifier Tests/MobytOptionsTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_mobyt_notifier::MobytOptions;
 use rstest::rstest;
-use symfony_mobyt_notifier::MobytOptions;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::{
     IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_MEDIUM, IMPORTANCE_URGENT, Notification,

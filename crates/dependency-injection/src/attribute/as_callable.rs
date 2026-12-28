@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/dependency-injection Attribute/AsCallable.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::{AS_CALLABLE, arg, object, string_arg};
 use crate::class_metadata::AttributeMetadata;

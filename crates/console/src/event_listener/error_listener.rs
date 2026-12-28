@@ -11,7 +11,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use psr_log::{ContextValue, LoggerInterface};
 
 use crate::console_events;
@@ -87,7 +86,7 @@ impl ErrorListener {
             return;
         }
 
-        let code = ContextValue::Value(php_value::Value::Int(exit_code));
+        let code = ContextValue::Value(php2rs_compatibility_tools::value::Value::Int(exit_code));
         let input_string = Self::get_input_string(event);
         if input_string.is_empty() {
             logger.debug(

@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/form Util/OptionsResolverWrapper.php
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::exception::{Class, Error};
 

@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle DependencyInjection/Compiler/AddExpressionLanguageProvidersPass.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 

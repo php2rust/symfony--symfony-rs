@@ -5,13 +5,19 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
+use php2rs_rustfony_serializer::mapping::loader::{
+    AttributeLoader, LoaderInterface, YamlFileLoader,
+};
+use php2rs_rustfony_serializer::name_converter::{
+    MetadataAwareNameConverter, NameConverterInterface,
+};
+use php2rs_rustfony_serializer::{ClassOrObject, Context, Result};
 use rstest::rstest;
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::factory::{ClassMetadataFactory, ClassMetadataFactoryInterface};
-use symfony_serializer::mapping::loader::{AttributeLoader, LoaderInterface, YamlFileLoader};
-use symfony_serializer::name_converter::{MetadataAwareNameConverter, NameConverterInterface};
-use symfony_serializer::{ClassOrObject, Context, Result};
 
 use crate::normalizer::support::expect_error;
 use crate::{declared, fixtures};

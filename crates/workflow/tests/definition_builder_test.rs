@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
-use symfony_workflow::DefinitionBuilder;
-use symfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_workflow::DefinitionBuilder;
+use php2rs_rustfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
 
 use crate::workflow_builder::{range, transition};
 

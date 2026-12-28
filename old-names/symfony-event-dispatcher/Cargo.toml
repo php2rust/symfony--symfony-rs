@@ -1,0 +1,18 @@
+[package]
+name = "symfony-event-dispatcher"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-event-dispatcher; use that crate instead"
+
+[features]
+debug = ["php2rs-rustfony-event-dispatcher/debug"]
+dependency-injection = ["php2rs-rustfony-event-dispatcher/dependency-injection"]
+php2rs-compatibility-tools = ["php2rs-rustfony-event-dispatcher/php2rs-compatibility-tools"]
+
+[dependencies]
+php2rs-rustfony-event-dispatcher = { path = "../../crates/event-dispatcher" }
+
+[lints]
+workspace = true

@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/brevo-mailer Tests/Transport/BrevoApiTransportTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_brevo_mailer::transport::BrevoApiTransport;
 use rstest::rstest;
-use symfony_brevo_mailer::transport::BrevoApiTransport;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};

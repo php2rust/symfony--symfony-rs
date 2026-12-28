@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/validator Constraints/DivisibleBy.php Constraints/DivisibleByValidator.php
 
-use php_value::numeric::numeric_value;
-use php_value::{Number, Value};
+use php2rs_compatibility_tools::value::numeric::numeric_value;
+use php2rs_compatibility_tools::value::{Number, Value};
 
 use crate::constraints::abstract_comparison::{comparison_constraint, comparison_validator};
 use crate::exception::Error;

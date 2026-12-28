@@ -1,8 +1,8 @@
 //! Upstream: symfony/tui Tests/Style/ColorTest.php
 
+use php2rs_rustfony_tui::Exception;
+use php2rs_rustfony_tui::style::{Color, ColorValue};
 use rstest::rstest;
-use symfony_tui::Exception;
-use symfony_tui::style::{Color, ColorValue};
 
 #[rstest]
 #[case::black("black", "\x1b[30m", "\x1b[40m")]

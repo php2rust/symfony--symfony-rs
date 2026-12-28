@@ -4,21 +4,23 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value};
-use rstest::rstest;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::{
     collection_type, form_type, integer_type, submit_type, text_type,
 };
-use symfony_form::extension::validator::constraints::Form;
-use symfony_form::extension::validator::validator_extension::{FORM_CLASS, validator_extension};
-use symfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
-use symfony_form::form_error_iterator::FormErrorIterator;
-use symfony_form::form_event::{FormEvent, listener};
-use symfony_form::form_factory_builder::FormFactoryBuilder;
-use symfony_form::form_factory_interface::FormFactoryRef;
-use symfony_form::form_interface::{Child, FormRef};
-use symfony_form::{Callable, FormError, form_events};
+use php2rs_rustfony_form::extension::validator::constraints::Form;
+use php2rs_rustfony_form::extension::validator::validator_extension::{
+    FORM_CLASS, validator_extension,
+};
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderRef};
+use php2rs_rustfony_form::form_error_iterator::FormErrorIterator;
+use php2rs_rustfony_form::form_event::{FormEvent, listener};
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
+use php2rs_rustfony_form::{Callable, FormError, form_events};
+use rstest::rstest;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraint_violation::ViolationObject;
 use symfony_validator::constraint_violation_list::ViolationRef;
@@ -215,7 +217,7 @@ fn testSubmitValidatesData() -> Result {
         options(vec![("validation_groups", Value::from("group"))]),
     )?;
     builder.add(
-        symfony_form::form_builder_interface::BuilderChild::from("firstName"),
+        php2rs_rustfony_form::form_builder_interface::BuilderChild::from("firstName"),
         Some(text_type::CLASS),
         options(vec![(
             "constraints",
@@ -272,7 +274,7 @@ fn testInvalidConstraint() {
             options(vec![("constraints", Value::Array(arr! { "foo" => "bar" }))]),
         )
         .map(drop)
-        .map_err(|e| match e.downcast::<symfony_form::Error>() {
+        .map_err(|e| match e.downcast::<php2rs_rustfony_form::Error>() {
             Ok(e) => *e,
             Err(e) => panic!("{e}"),
         }),

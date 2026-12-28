@@ -10,15 +10,15 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, GhostInitializer, MethodMetadata,
 };
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::is_uninitialized_lazy_object;
-use symfony_dependency_injection::{ContainerBuilder, Reference};
+use php2rs_rustfony_dependency_injection::container_interface::InvalidBehavior;
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_object::is_uninitialized_lazy_object;
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Reference};
 
 const GHOSTED: &str = "App\\Ghosted";
 const CONFIGURATOR: &str = "App\\Configurator";
@@ -70,7 +70,7 @@ impl PhpObject for Ghosted {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let argument = arguments
             .first()
             .and_then(Value::to_php_string)

@@ -15,7 +15,6 @@ use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
@@ -191,7 +190,7 @@ impl DumpServer {
         if let Some(logger) = &self.logger {
             logger.info("Received a payload from client {clientId}", client());
         }
-        let decoded = php_value::base64::decode(message);
+        let decoded = php2rs_compatibility_tools::value::base64::decode(message);
         let payload = Unserializer::new(classes, registry)
             .unserialize(&decoded)
             .ok()
@@ -209,8 +208,12 @@ impl DumpServer {
             if a.len() < 2 {
                 return None;
             }
-            let data = Data::from_value(a.get(&php_value::Key::Int(0))?)?.clone();
-            let context = a.get(&php_value::Key::Int(1))?.as_array()?.clone();
+            let data =
+                Data::from_value(a.get(&php2rs_compatibility_tools::value::Key::Int(0))?)?.clone();
+            let context = a
+                .get(&php2rs_compatibility_tools::value::Key::Int(1))?
+                .as_array()?
+                .clone();
             Some((data, context))
         });
         let Some((data, context)) = parts else {

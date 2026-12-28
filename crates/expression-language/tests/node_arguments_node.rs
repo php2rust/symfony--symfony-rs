@@ -5,8 +5,8 @@
 //! Upstream: symfony/expression-language Tests/Node/ArgumentsNodeTest.php
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
-use php_value::php_array;
-use symfony_expression_language::node::{ArrayNode, Node};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_rustfony_expression_language::node::{ArrayNode, Node};
 
 use crate::common;
 

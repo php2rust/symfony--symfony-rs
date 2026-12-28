@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/yaml Tag/TaggedValue.php
 
-use php_value::{PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
 
 /// A value with a custom tag (`!my_tag value`, under `PARSE_CUSTOM_TAGS`).
 #[derive(Debug, Clone, PartialEq)]

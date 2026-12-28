@@ -13,17 +13,17 @@
 
 use std::sync::{Arc, OnceLock};
 
-use php_value::{PhpArray, Value};
-use serde_json::{Value as Json, json};
-use symfony_password_hasher::php::argon2::{self, Variant};
-use symfony_password_hasher::php::crypt::{Crypt, crypt};
-use symfony_password_hasher::php::hash::{HashAlgorithm, bin2hex};
-use symfony_password_hasher::php::password::password_verify;
-use symfony_password_hasher::{
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_password_hasher::php::argon2::{self, Variant};
+use php2rs_rustfony_password_hasher::php::crypt::{Crypt, crypt};
+use php2rs_rustfony_password_hasher::php::hash::{HashAlgorithm, bin2hex};
+use php2rs_rustfony_password_hasher::php::password::password_verify;
+use php2rs_rustfony_password_hasher::{
     Error, HasherConfig, HasherSubject, MessageDigestPasswordHasher, MigratingPasswordHasher,
     NativePasswordHasher, PasswordHasherFactory, PasswordHasherFactoryInterface,
     PasswordHasherInterface, Pbkdf2PasswordHasher, PlaintextPasswordHasher, SodiumPasswordHasher,
 };
+use serde_json::{Value as Json, json};
 
 fn data() -> &'static Json {
     static DATA: OnceLock<Json> = OnceLock::new();
@@ -514,7 +514,9 @@ fn factory(config: &Json) -> PasswordHasherFactory {
             panic!("{config}");
         };
         let instance = options
-            .remove(&php_value::Key::from_bytes(b"instance"))
+            .remove(&php2rs_compatibility_tools::value::Key::from_bytes(
+                b"instance",
+            ))
             .map(|_| digest.clone());
         HasherConfig::Options { instance, options }
     };

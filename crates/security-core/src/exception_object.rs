@@ -11,7 +11,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::authentication::token::token_interface::{token_of, token_value};
 use crate::exception::{Class, Error, SafeMessage};
@@ -296,13 +296,13 @@ impl ExceptionObject {
             return Err(cannot_unserialize("AuthenticationException"));
         }
         self.error.token = token_of(&at(data, 0));
-        self.error.code = php_value::ops::to_int(&at(data, 1));
+        self.error.code = php2rs_compatibility_tools::value::ops::to_int(&at(data, 1));
         self.error.message = to_text(&at(data, 2));
         self.file = match at(data, 3) {
             Value::String(file) => file,
             _ => PhpString::from(""),
         };
-        self.line = php_value::ops::to_int(&at(data, 4));
+        self.line = php2rs_compatibility_tools::value::ops::to_int(&at(data, 4));
         Ok(())
     }
 
@@ -335,7 +335,7 @@ fn stringable(data: &PhpArray, index: i64) -> bool {
 fn to_text(value: &Value) -> String {
     match value {
         Value::Object(_) | Value::Array(_) => String::new(),
-        value => php_value::ops::to_string(value)
+        value => php2rs_compatibility_tools::value::ops::to_string(value)
             .map_or_else(|_| String::new(), |s| s.to_string_lossy().into_owned()),
     }
 }

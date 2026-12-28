@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_doctrine_bridge::messenger::DoctrineDbalTransactionMiddleware;
 use rstest::rstest;
-use symfony_doctrine_bridge::messenger::DoctrineDbalTransactionMiddleware;
 use symfony_messenger::exception::{HandlerFailedException, WrappedExceptions, downcast, thrown};
 use symfony_messenger::middleware::MiddlewareInterface;
 use symfony_messenger::stamp::HandledStamp;

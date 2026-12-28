@@ -11,7 +11,7 @@
 use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use crate::contracts::ChunkInterface;
 use crate::exception::{Exception, Result};

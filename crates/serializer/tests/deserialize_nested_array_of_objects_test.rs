@@ -6,15 +6,17 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::engine;
-use php_value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::encoder::JsonEncoder;
+use php2rs_rustfony_serializer::normalizer::abstract_normalizer::OBJECT_TO_POPULATE;
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::DEEP_OBJECT_TO_POPULATE;
+use php2rs_rustfony_serializer::normalizer::{
+    ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs,
+};
+use php2rs_rustfony_serializer::{Serializer, SerializerInterface};
 use rstest::rstest;
 use symfony_property_info::extractor::PhpDocExtractor;
-use symfony_serializer::encoder::JsonEncoder;
-use symfony_serializer::normalizer::abstract_normalizer::OBJECT_TO_POPULATE;
-use symfony_serializer::normalizer::abstract_object_normalizer::DEEP_OBJECT_TO_POPULATE;
-use symfony_serializer::normalizer::{ArrayDenormalizer, ObjectNormalizer, ObjectNormalizerArgs};
-use symfony_serializer::{Serializer, SerializerInterface};
 
 use crate::declared;
 

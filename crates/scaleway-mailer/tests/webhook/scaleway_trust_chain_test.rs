@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/scaleway-mailer Tests/Webhook/ScalewayTrustChainTest.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use rstest::rstest;
 use symfony_http_client::{HttpClient, HttpClientInterface as _};
 

@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
-use symfony_serializer::normalizer::custom_normalizer::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_rustfony_serializer::normalizer::custom_normalizer::{
     DENORMALIZABLE_INTERFACE, NORMALIZABLE_INTERFACE,
 };
 use symfony_type_info::class_table;
@@ -149,9 +149,9 @@ fn declare_with_properties(
     }
     info.interfaces = interfaces.iter().map(|i| (*i).to_owned()).collect();
     class_table::declare_class(info);
-    symfony_serializer::php::register_class(
+    php2rs_rustfony_serializer::php::register_class(
         class,
-        Arc::new(move || php_value::value::new_object(make())),
+        Arc::new(move || php2rs_compatibility_tools::value::value::new_object(make())),
     );
     class
 }
@@ -195,7 +195,7 @@ fn traversable_properties() -> PropertyStore {
 /// `new ScalarDummy()` (declares the class on first use).
 pub fn new_scalar_dummy() -> Object {
     declare("ScalarDummy", NORMALIZABLE_BOTH, scalar_dummy);
-    php_value::value::new_object(scalar_dummy())
+    php2rs_compatibility_tools::value::value::new_object(scalar_dummy())
 }
 
 /// `new ScalarTraversableDummy()`: normalizes to `'normalized'`.
@@ -209,7 +209,7 @@ pub fn new_scalar_traversable_dummy() -> Object {
         traversable: true,
     };
     declare("ScalarTraversableDummy", NORMALIZABLE, make);
-    php_value::value::new_object(make())
+    php2rs_compatibility_tools::value::value::new_object(make())
 }
 
 /// `new TraversableDummy()`: an `IteratorAggregate` over its two
@@ -225,7 +225,7 @@ pub fn new_traversable_dummy() -> Object {
         traversable: true,
     };
     declare_with_properties("TraversableDummy", TRAVERSABLE, &["foo", "bar"], make);
-    php_value::value::new_object(make())
+    php2rs_compatibility_tools::value::value::new_object(make())
 }
 
 /// `new NormalizableTraversableDummy()`.
@@ -241,7 +241,7 @@ pub fn new_normalizable_traversable_dummy() -> Object {
         traversable: true,
     };
     declare("NormalizableTraversableDummy", NORMALIZABLE_BOTH, make);
-    php_value::value::new_object(make())
+    php2rs_compatibility_tools::value::value::new_object(make())
 }
 
 /// `new Dummy()`: normalizes to its four properties.
@@ -271,7 +271,7 @@ pub fn new_dummy() -> Object {
         &["foo", "bar", "baz", "qux"],
         make,
     );
-    php_value::value::new_object(make())
+    php2rs_compatibility_tools::value::value::new_object(make())
 }
 
 /// Declares `DenormalizableDummy`.
@@ -302,8 +302,8 @@ pub const DUMMY_CLASS_TWO: &str = "Symfony\\Component\\Serializer\\Tests\\Dummy\
 /// Declares `DummyClassOne` and `DummyClassTwo` with their properties and
 /// attributes, as PHP reflects them.
 pub fn declare_dummy_classes() {
-    use php_value::reflection::PropertyInfo;
-    use symfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
+    use php2rs_compatibility_tools::value::reflection::PropertyInfo;
+    use php2rs_rustfony_serializer::php::attribute::{self, Attribute, ClassAttributes};
 
     const ATTRIBUTE: &str = "Symfony\\Component\\Serializer\\Attribute\\";
     let attr = |short: &str, arguments: PhpArray| {
@@ -361,15 +361,14 @@ pub fn declare_dummy_classes() {
 /// `new DummyClassOne()` or `new DummyClassTwo()`: typed properties stay
 /// uninitialized.
 pub fn new_dummy_class(class: &str) -> Value {
-    Value::new_object(php_value::object::GenericObject::new(
-        class,
-        PhpArray::new(),
-    ))
+    Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(class, PhpArray::new()),
+    )
 }
 
 /// Declares symfony/uid's classes (`Uuid::fromString()` refuses a
 /// non-string with PHP's `TypeError` and a string that is no UUID with
 /// `InvalidArgumentException('Invalid UUID.')`).
 pub fn declare_uid() {
-    symfony_serializer::uid::declare_classes();
+    php2rs_rustfony_serializer::uid::declare_classes();
 }

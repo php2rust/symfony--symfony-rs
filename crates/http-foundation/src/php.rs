@@ -33,8 +33,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
-use php_value::numeric::int_argument;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::int_argument;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 
@@ -136,10 +136,10 @@ pub fn intval_prefixed(s: &[u8], base: u32) -> i64 {
 }
 
 /// `basename($path)` (no suffix), `/` being the separator.
-pub use php_value::path::basename;
+pub use php2rs_compatibility_tools::value::path::basename;
 /// `pathinfo($name, PATHINFO_EXTENSION)` of a name without `/`: what
 /// follows its last `.`, or `""`.
-pub use php_value::path::pathinfo_extension;
+pub use php2rs_compatibility_tools::value::path::pathinfo_extension;
 
 /// The `TypeError` PHP throws for argument `n` of `new UploadedFile()`.
 fn type_error(n: usize, name: &str, expected: &str, given: &Value) -> Error {
@@ -561,7 +561,11 @@ impl Reference {
 /// `$array[$key][] = $value` on the element `key` of `array`: a missing,
 /// null or `false` element becomes a list; a string or another scalar
 /// throws PHP's `\Error`.
-pub fn push_onto(array: &mut PhpArray, key: &php_value::Key, value: Value) -> Result<()> {
+pub fn push_onto(
+    array: &mut PhpArray,
+    key: &php2rs_compatibility_tools::value::Key,
+    value: Value,
+) -> Result<()> {
     if array.get(key).is_none() {
         array.insert(key.clone(), Value::Array(PhpArray::new()));
     }

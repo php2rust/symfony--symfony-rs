@@ -1,10 +1,17 @@
 [package]
-name = "symfony-doctrine-dbal-key-management"
-version = "0.1.0"
+name = "php2rs-rustfony-doctrine-dbal-key-management"
+# This crate's own version, then the version of symfony/doctrine-dbal-key-management it ports.
+version = "0.1.0+8.2.1"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/doctrine-dbal-key-management: a data key store and an encrypted column type for Doctrine DBAL"
+description = "Unofficial Rust port of symfony/doctrine-dbal-key-management : a data key store and an encrypted column type for Doctrine DBAL. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -21,12 +28,12 @@ dependency-injection = [
 ]
 
 [dependencies]
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 php2rust-doctrine-dbal = { workspace = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-key-management = { path = "../key-management" }
-symfony-uid = { path = "../uid" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-key-management = { package = "php2rs-rustfony-key-management", version = "0.1.0", path = "../key-management" }
+symfony-uid = { package = "php2rs-rustfony-uid", version = "0.1.0", path = "../uid" }
 
 [dev-dependencies]
 # `sodium_crypto_box_keypair()`, as symfony/key-management uses it.
@@ -34,7 +41,7 @@ crypto_box = { version = "0.9.1", default-features = false, features = ["alloc",
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_sqlite"] }
 psr-log = { workspace = true }
 rstest = "0.26.1"
-symfony-key-management = { path = "../key-management", features = ["test"] }
+symfony-key-management = { package = "php2rs-rustfony-key-management", path = "../key-management", features = ["test"] }
 
 [lints]
 workspace = true

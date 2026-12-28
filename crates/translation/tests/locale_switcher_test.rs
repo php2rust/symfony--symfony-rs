@@ -10,11 +10,11 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_intl::Locale;
-use php_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_rustfony_translation::LocaleSwitcher;
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
-use symfony_translation::LocaleSwitcher;
 
 /// `DummyLocaleAware`.
 #[derive(Debug)]

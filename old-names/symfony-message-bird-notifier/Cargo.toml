@@ -1,0 +1,16 @@
+[package]
+name = "symfony-message-bird-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-message-bird-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-message-bird-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-message-bird-notifier = { path = "../../crates/message-bird-notifier" }
+
+[lints]
+workspace = true

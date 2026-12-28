@@ -7,15 +7,15 @@
 
 use std::sync::Arc;
 
-use php_value::{Object, Value, php_array};
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
+use php2rs_rustfony_doctrine_bridge::form::types::entity_type;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
 use php2rust_doctrine_persistence::ObjectManager;
 use rstest::{fixture, rstest};
-use symfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
-use symfony_doctrine_bridge::form::types::entity_type;
 use symfony_form::callable::Callable;
 use symfony_form::choice_list::view::ChoiceView;
 use symfony_form::form_factory::FormFactory;

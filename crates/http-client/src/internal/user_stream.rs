@@ -25,8 +25,8 @@
 //!
 //! Upstream: none
 
-use php_value::stream::Resource;
-use php_value::{PhpArray, PhpString};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use crate::exception::Result;
 
@@ -254,7 +254,7 @@ impl<W: UserWrapper> UserStream<W> {
     /// target.
     pub fn stream_copy_to_stream(&mut self, to: &Resource) -> Result<i64> {
         let data = self.read_all()?;
-        php_value::stream::fwrite(to, &data)?;
+        php2rs_compatibility_tools::value::stream::fwrite(to, &data)?;
         Ok(len_i64(data.len()))
     }
 

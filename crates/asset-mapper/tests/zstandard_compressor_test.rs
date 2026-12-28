@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Compressor/ZstandardCompressorTest.php
 
-use symfony_asset_mapper::compressor::{
+use php2rs_rustfony_asset_mapper::compressor::{
     CompressorInterface, SupportedCompressorInterface, ZstandardCompressor,
 };
 use symfony_filesystem::Filesystem;

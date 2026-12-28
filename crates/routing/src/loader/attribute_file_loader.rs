@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::file_locator::{FileLocatorInterface, Located};
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::{Class as ConfigClass, Error as ConfigError};
@@ -127,7 +127,7 @@ pub(crate) fn class_routes<S: AttributeClassLoaderSubclass + 'static>(
 pub fn find_class_in(path: &[u8]) -> Result<Option<Vec<u8>>, Error> {
     // file_get_contents() of an unreadable file warns and returns false:
     // no tokens.
-    let contents = php_value::path::to_path(path)
+    let contents = php2rs_compatibility_tools::value::path::to_path(path)
         .and_then(|p| std::fs::read(p).ok())
         .unwrap_or_default();
     find_class(path, &contents)
@@ -248,7 +248,7 @@ impl<S: AttributeClassLoaderSubclass + 'static> LoaderInterface for AttributeFil
     }
 
     fn supports(&self, resource: &Value, r#type: Option<&[u8]>) -> bool {
-        matches!(resource, Value::String(s) if php_value::path::pathinfo_extension(s.as_bytes()) == b"php")
+        matches!(resource, Value::String(s) if php2rs_compatibility_tools::value::path::pathinfo_extension(s.as_bytes()) == b"php")
             && (no_type(r#type) || r#type == Some(b"attribute"))
     }
 

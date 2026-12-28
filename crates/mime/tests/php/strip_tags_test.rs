@@ -4,8 +4,8 @@
 //!
 //! Upstream: none
 
-use php_value::base64;
-use symfony_mime::php::strip_tags;
+use php2rs_compatibility_tools::value::base64;
+use php2rs_rustfony_mime::php::strip_tags;
 
 #[test]
 fn strip_tags_matches_php() {

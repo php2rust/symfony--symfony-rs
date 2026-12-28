@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/http-kernel DependencyInjection/ControllerArgumentValueResolverPass.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::argument::{IteratorArgument, ServiceLocatorArgument};
 use symfony_dependency_injection::class_metadata::ClassKind;
 use symfony_dependency_injection::compiler::{

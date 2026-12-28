@@ -10,12 +10,14 @@ use common::{
     FOO_ENUM, foo_bar, foo_enum_registry, provide_invalid_filter_array_values,
     provide_valid_filter_array_values,
 };
-use php_value::filter::{FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FORCE_ARRAY, FILTER_VALIDATE_INT};
-use php_value::object::{Closure, GenericObject, StringableObject};
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_CALLBACK, FILTER_DEFAULT, FILTER_FORCE_ARRAY, FILTER_VALIDATE_INT,
+};
+use php2rs_compatibility_tools::value::object::{Closure, GenericObject, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::input_bag::InputBag;
 use rstest::rstest;
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::input_bag::InputBag;
 
 use crate::common;
 

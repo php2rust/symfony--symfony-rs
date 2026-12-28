@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/ChoicesToValuesTransformer.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::choice_list::ChoiceListRef;
 use crate::data_transformer_interface::DataTransformerInterface;

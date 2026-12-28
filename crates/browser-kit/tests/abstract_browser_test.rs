@@ -7,7 +7,7 @@
 //! `HttpBrowserTest` inherits these tests: symfony-browser-kit-http-browser
 //! mounts this file too, where `TestClient` is its `TestHttpClient`.
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_browser_kit::{
     AbstractBrowser, Cookie, CookieJar, Error, History, Request, RequestOptions, Response,
 };

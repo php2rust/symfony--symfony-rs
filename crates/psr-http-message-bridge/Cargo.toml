@@ -1,10 +1,17 @@
 [package]
-name = "symfony-psr-http-message-bridge"
-version = "0.1.0"
+name = "php2rs-rustfony-psr-http-message-bridge"
+# This crate's own version, then the version of symfony/psr-http-message-bridge it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/psr-http-message-bridge: PSR-7 messages to and from HttpFoundation"
+description = "Unofficial Rust port of the symfony/psr-http-message-bridge: PSR-7 messages to and from HttpFoundation. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony"]
+include = ["/src", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -14,19 +21,19 @@ path = "tests/main.rs"
 [dependencies]
 # The default PSR-17 factories (upstream discovers nyholm/psr7).
 nyholm-psr7 = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 psr-http-factory = { workspace = true }
 psr-http-message = { workspace = true }
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # PsrServerRequestResolver and PsrResponseListener (upstream: suggested).
-symfony-event-dispatcher = { path = "../event-dispatcher", optional = true }
-symfony-http-kernel = { path = "../http-kernel", optional = true }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
+symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
 
 [features]
 http-kernel = ["dep:symfony-event-dispatcher", "dep:symfony-http-kernel"]
 
 [dev-dependencies]
-symfony-browser-kit = { path = "../browser-kit" }
+symfony-browser-kit = { package = "php2rs-rustfony-browser-kit", path = "../browser-kit" }
 rstest = "0.26.1"
 
 [lints]

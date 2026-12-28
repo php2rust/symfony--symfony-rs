@@ -11,8 +11,8 @@
 
 use std::fmt;
 
-use php_value::url::{parse_url, rawurldecode};
-use php_value::{Key, PhpArray, PhpString, Value, vars};
+use php2rs_compatibility_tools::value::url::{parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, vars};
 
 use crate::exception::{Result, invalid_argument, text};
 

@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/uid Tests/Command/GenerateUlidCommandTest.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_rustfony_uid::command::generate_ulid_command::GenerateUlidCommand;
+use php2rs_rustfony_uid::factory::UlidFactory;
+use php2rs_rustfony_uid::ulid::{self, Static};
+use php2rs_rustfony_uid::{Ulid, UlidClass};
 use rstest::rstest;
 use symfony_console::command::command::Command;
-use symfony_uid::command::generate_ulid_command::GenerateUlidCommand;
-use symfony_uid::factory::UlidFactory;
-use symfony_uid::ulid::{self, Static};
-use symfony_uid::{Ulid, UlidClass};
 
 use super::Arg::S;
 use super::{complete, execute};
@@ -22,9 +22,11 @@ const ULID: Static<'static> = Static::Class(UlidClass::Ulid);
 /// `#[Group('time-sensitive')]`: `ClockMock` fixes the clock.
 #[test]
 fn testDefaults() {
-    let _clock = php_value::clock::mock_at(php_value::clock::microtime());
+    let _clock = php2rs_compatibility_tools::value::clock::mock_at(
+        php2rs_compatibility_tools::value::clock::microtime(),
+    );
     // microtime(false): substr($time, 11).substr($time, 1, 4)
-    let now = php_value::clock::microtime();
+    let now = php2rs_compatibility_tools::value::clock::microtime();
     let seconds = now.floor();
     let fraction = format!("{:.8}", now - seconds);
     let time = format!("{seconds}{}", &fraction[1..5]);

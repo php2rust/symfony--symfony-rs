@@ -4,17 +4,19 @@
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_PRESERVE_ZERO_FRACTION, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES};
-use php_value::reflection::{MethodInfo, ParameterInfo};
-use php_value::{PhpArray, PhpString, Value, php_array};
-use rstest::rstest;
-use symfony_json_schema::class_schema_resolver::NativeClassSchemaResolver;
-use symfony_json_schema::definition_policy::ShortNameDefinitionPolicy;
-use symfony_json_schema::property_schema_enricher::AttributePropertySchemaEnricher;
-use symfony_json_schema::{
+use php2rs_compatibility_tools::value::json::{
+    JSON_PRESERVE_ZERO_FRACTION, JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES,
+};
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_json_schema::class_schema_resolver::NativeClassSchemaResolver;
+use php2rs_rustfony_json_schema::definition_policy::ShortNameDefinitionPolicy;
+use php2rs_rustfony_json_schema::property_schema_enricher::AttributePropertySchemaEnricher;
+use php2rs_rustfony_json_schema::{
     Configuration, DefinitionParent, Dialect, Direction, GeneratorOptions, NullSyntax, Options,
     Parameter, SchemaDocument, SchemaGenerator, SchemaGeneratorInterface, ValidationGroup,
 };
+use rstest::rstest;
 use symfony_property_info::PropertyInfoExtractor;
 use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 use symfony_serializer::name_converter::CamelCaseToSnakeCaseNameConverter;

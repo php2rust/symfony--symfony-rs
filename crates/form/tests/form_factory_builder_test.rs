@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use symfony_form::form_factory_builder::FormFactoryBuilder;
+use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
 
 use crate::fixtures::types::{FooType, NullFormTypeGuesser};
 

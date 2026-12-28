@@ -1,13 +1,13 @@
 //! Upstream: symfony/unifonic-notifier Tests/UnifonicTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_unifonic_notifier::UnifonicTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{json_response, mock_client, responses_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
-use symfony_unifonic_notifier::UnifonicTransport;
 
 /// `createTransport($client, $host)`.
 fn create_transport_on(client: Option<SharedHttpClient>, host: Option<&str>) -> UnifonicTransport {

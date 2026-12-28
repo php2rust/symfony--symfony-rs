@@ -4,7 +4,7 @@
 //!
 //! Upstream: none (PHP's argument passing)
 
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use twig::error::Error;
 
 /// `{method}(): Argument #{position} (${name}) must be of type {type},
@@ -62,10 +62,10 @@ pub fn int(value: &Value, method: &str, position: usize, name: &str) -> Result<i
     let converted = match value {
         Value::Int(i) => Some(*i),
         Value::Bool(b) => Some(i64::from(*b)),
-        Value::Float(f) => {
-            php_value::numeric::int_argument(php_value::numeric::float_to_string(*f).as_bytes())
-        }
-        Value::String(s) => php_value::numeric::int_argument(s.as_bytes()),
+        Value::Float(f) => php2rs_compatibility_tools::value::numeric::int_argument(
+            php2rs_compatibility_tools::value::numeric::float_to_string(*f).as_bytes(),
+        ),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::int_argument(s.as_bytes()),
         _ => None,
     };
     converted.ok_or_else(|| type_error(method, position, name, "int", value))

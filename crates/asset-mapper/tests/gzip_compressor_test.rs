@@ -8,10 +8,10 @@
 use std::io::Read;
 use std::sync::Arc;
 
-use psr_log::LogLevel;
-use symfony_asset_mapper::compressor::{
+use php2rs_rustfony_asset_mapper::compressor::{
     CompressorInterface, GzipCompressor, SupportedCompressorInterface, ZopfliCompressor,
 };
+use psr_log::LogLevel;
 use symfony_filesystem::Filesystem;
 use symfony_process::process::escape_windows_argument;
 

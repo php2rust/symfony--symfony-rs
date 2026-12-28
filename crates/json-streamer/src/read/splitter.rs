@@ -12,7 +12,7 @@
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use super::decoder;
 use crate::exception::Class;
@@ -234,7 +234,7 @@ fn decode_key(raw: &[u8]) -> Result<Vec<u8>> {
         return Ok(raw.to_vec());
     }
     let json = [b"\"", raw, b"\""].concat();
-    match php_value::json::decode_assoc(&json, MAX_DEPTH, false) {
+    match php2rs_compatibility_tools::value::json::decode_assoc(&json, MAX_DEPTH, false) {
         Ok(Value::String(key)) => Ok(key.as_bytes().to_vec()),
         _ => Err(expected("dict key", &json)),
     }

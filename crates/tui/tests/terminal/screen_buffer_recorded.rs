@@ -6,9 +6,9 @@
 //!
 //! Upstream: none
 
+use php2rs_rustfony_tui::ansi::ScreenBufferHtmlRenderer;
+use php2rs_rustfony_tui::terminal::ScreenBuffer;
 use serde_json::Value;
-use symfony_tui::ansi::ScreenBufferHtmlRenderer;
-use symfony_tui::terminal::ScreenBuffer;
 
 use crate::support::{recorded as bytes, show};
 

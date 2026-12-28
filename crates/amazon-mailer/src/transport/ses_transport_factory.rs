@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use async_aws_core::configuration::Configuration;
 use async_aws_ses::SesClient;
-use php_value::{PhpArray, Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::transport_interface::SharedTransport;
 use symfony_mailer::transport::{AbstractTransportFactory, Dsn, TransportFactoryInterface};

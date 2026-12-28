@@ -13,8 +13,8 @@
 
 use std::sync::Arc;
 
-use php_value::url::bin2hex;
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::url::bin2hex;
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::Parameter;

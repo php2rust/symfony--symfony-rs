@@ -16,7 +16,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use psr_cache::{CacheItemInterface as _, Ttl};
 use serde_json::Value as Json;
 use symfony_cache::dependency_injection::pool_of;

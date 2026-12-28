@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_cache_contracts::NamespacedPoolInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::closure::Closure;
@@ -150,8 +150,8 @@ fn traceable_instance_of(value: &Value) -> Option<Arc<dyn TraceableInstance>> {
 /// `$arguments[$i]` or `$arguments[$name]`.
 fn argument(arguments: &PhpArray, i: i64, name: &str) -> Value {
     arguments
-        .get(&php_value::Key::Int(i))
-        .or_else(|| arguments.get(&php_value::Key::from(name)))
+        .get(&php2rs_compatibility_tools::value::Key::Int(i))
+        .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from(name)))
         .cloned()
         .unwrap_or_default()
 }

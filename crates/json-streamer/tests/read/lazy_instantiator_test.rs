@@ -8,9 +8,11 @@
 
 use std::sync::Arc;
 
-use php_value::reflection::{ClassInfo, MethodInfo, PropertyInfo, Visibility};
-use php_value::{Object, Thrown, Value};
-use symfony_json_streamer::read::LazyInstantiator;
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, PropertyInfo, Visibility,
+};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_rustfony_json_streamer::read::LazyInstantiator;
 use symfony_php_classes::{Body, UserClass, UserObject};
 
 use crate::declared::{declare, get, model};
@@ -30,7 +32,11 @@ fn reflection_set(object: &Object, name: &str, value: Value) {
 fn testCreateLazyGhostUsingPhp() {
     declare();
     let ghost = LazyInstantiator::instantiate(&model("ClassicDummy"), |object| {
-        php_value::reflection::engine::write_property(object, "id", Value::Int(123))
+        php2rs_compatibility_tools::value::reflection::engine::write_property(
+            object,
+            "id",
+            Value::Int(123),
+        )
     })
     .unwrap();
     assert_eq!(Value::Int(123), get(&ghost, "id"));
@@ -74,7 +80,8 @@ fn testInstantiateClassWithPrivateProperties() {
     .unwrap();
     assert_eq!(
         Value::Int(42),
-        php_value::reflection::engine::call(&ghost, "getValue", &[]).unwrap()
+        php2rs_compatibility_tools::value::reflection::engine::call(&ghost, "getValue", &[])
+            .unwrap()
     );
 }
 
@@ -97,11 +104,19 @@ fn testReusesCachedReflectionAcrossCalls() {
     declare();
     let class = model("ClassicDummy");
     let first = LazyInstantiator::instantiate(&class, |object| {
-        php_value::reflection::engine::write_property(object, "id", Value::Int(1))
+        php2rs_compatibility_tools::value::reflection::engine::write_property(
+            object,
+            "id",
+            Value::Int(1),
+        )
     })
     .unwrap();
     let second = LazyInstantiator::instantiate(&class, |object| {
-        php_value::reflection::engine::write_property(object, "id", Value::Int(2))
+        php2rs_compatibility_tools::value::reflection::engine::write_property(
+            object,
+            "id",
+            Value::Int(2),
+        )
     })
     .unwrap();
     assert_eq!(Value::Int(1), get(&first, "id"));
@@ -116,7 +131,8 @@ fn testInitializerErrorPropagates() {
         Err(Thrown::new("DomainException", "initializer failed", 0))
     })
     .unwrap();
-    let error = php_value::reflection::engine::read_property(&ghost, "id").unwrap_err();
+    let error = php2rs_compatibility_tools::value::reflection::engine::read_property(&ghost, "id")
+        .unwrap_err();
     assert_eq!("DomainException", error.class);
     assert_eq!("initializer failed", error.message.to_string_lossy());
 }

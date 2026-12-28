@@ -1,7 +1,7 @@
 //! HeaderUtilsTest.php at symfony/http-foundation
 //! 30fa3efe6e736b0d06f5331cc6abe813582c0a26. Names and assertions are
 //! PHPUnit's; a provider's cases run in a loop. `http_build_query()` is
-//! `php_value::url`'s.
+//! `php2rs_compatibility_tools::value::url`'s.
 //!
 //! Upstream: symfony/http-foundation Tests/HeaderUtilsTest.php
 #![allow(
@@ -9,11 +9,11 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::{PhpArray, PhpString, Value, php_array, url};
-use rstest::rstest;
-use symfony_http_foundation::header_utils::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array, url};
+use php2rs_rustfony_http_foundation::header_utils::{
     combine, make_disposition, parse_query, quote, split, to_string, unquote,
 };
+use rstest::rstest;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -404,10 +404,11 @@ fn testParseQuery() -> TestResult {
 #[case::parameter("x=1")]
 #[case::empty_pair("")]
 fn testParseQueryCountsPairsLikePhp(#[case] pair: &str) -> TestResult {
-    let pairs = format!("&{pair}").repeat(php_value::vars::MAX_INPUT_VARS - 1);
+    let pairs =
+        format!("&{pair}").repeat(php2rs_compatibility_tools::value::vars::MAX_INPUT_VARS - 1);
     let query = format!("a=1{pairs}&a=2&b=3");
 
-    let expected = php_value::vars::parse_str(query.as_bytes());
+    let expected = php2rs_compatibility_tools::value::vars::parse_str(query.as_bytes());
 
     assert_eq!(expected, parse_query(query.as_bytes(), false, b"&")?);
     Ok(())
@@ -420,7 +421,10 @@ fn testParseQuerySplitsPairsLikePhp() -> TestResult {
     let query = b"a=1;b=2&c=3";
     let expected = php_array!["a" => "1;b=2", "c" => "3"];
 
-    assert_eq!(expected, php_value::vars::parse_str(query));
+    assert_eq!(
+        expected,
+        php2rs_compatibility_tools::value::vars::parse_str(query)
+    );
     assert_eq!(expected, parse_query(query, false, b"&")?);
     Ok(())
 }
@@ -483,13 +487,13 @@ fn testParseQueryIgnoreBrackets() -> TestResult {
     Ok(())
 }
 
-/// PHP's warning is not reproduced at all (`php_value::vars::parse_str()`),
+/// PHP's warning is not reproduced at all (`php2rs_compatibility_tools::value::vars::parse_str()`),
 /// so only the result is compared.
 #[test]
 fn testParseQueryDoesNotWarnAboutKeysNestedBeyondMaxInputNestingLevel() -> TestResult {
     let deep_key = format!(
         "a{}",
-        "[b]".repeat(php_value::vars::MAX_INPUT_NESTING_LEVEL + 1)
+        "[b]".repeat(php2rs_compatibility_tools::value::vars::MAX_INPUT_NESTING_LEVEL + 1)
     );
     let query = parse_query(format!("{deep_key}=1&x=2").as_bytes(), false, b"&")?;
     assert_eq!(php_array!["x" => "2"], query);

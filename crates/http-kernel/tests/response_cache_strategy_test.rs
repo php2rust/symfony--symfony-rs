@@ -6,14 +6,16 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/ResponseCacheStrategyTest.php
 
-use php_value::clock::{self, MockClock};
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::clock::{self, MockClock};
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_http_kernel::http_cache::{
+    ResponseCacheStrategy, ResponseCacheStrategyInterface,
+};
 use rstest::rstest;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::response::Response;
-use symfony_http_kernel::http_cache::{ResponseCacheStrategy, ResponseCacheStrategyInterface};
 
 /// `@group time-sensitive`: the clock stands still.
 fn mocked() -> MockClock {

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
 use symfony_http_client::HttpClient;
 use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;

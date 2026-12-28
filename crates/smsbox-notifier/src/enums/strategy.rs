@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/smsbox-notifier Enum/Strategy.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_notifier::Result;
 
 /// `enum Strategy: int`.

@@ -13,8 +13,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::datetime::DateTimeImmutable;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{Column, PrimaryKeyConstraint, Schema, Table};
 use php2rust_doctrine_dbal::{
@@ -229,15 +229,16 @@ impl DoctrineTokenProvider {
                 .map_or_else(String::new, |s| s.to_string_lossy().into_owned())
         };
         let (username, value, last_used) = (column(1), column(2), column(3));
-        let last_used = php_value::date_create::date_create(last_used.as_bytes(), None)
-            .ok()
-            .and_then(Result::ok)
-            .ok_or_else(|| {
-                Error::php(
-                    "DateMalformedStringException",
-                    format!("Failed to parse time string ({last_used})"),
-                )
-            })?;
+        let last_used =
+            php2rs_compatibility_tools::value::date_create::date_create(last_used.as_bytes(), None)
+                .ok()
+                .and_then(Result::ok)
+                .ok_or_else(|| {
+                    Error::php(
+                        "DateMalformedStringException",
+                        format!("Failed to parse time string ({last_used})"),
+                    )
+                })?;
         PersistentToken::new(&username, series, &value, &last_used)
     }
 
@@ -339,7 +340,7 @@ impl TokenVerifierInterface for DoctrineTokenProvider {
         };
 
         let last_used: i64 = tmp_token.get_last_used().format("U").parse().unwrap_or(0);
-        if last_used + 60 < php_value::clock::time() {
+        if last_used + 60 < php2rs_compatibility_tools::value::clock::time() {
             return Ok(false);
         }
 

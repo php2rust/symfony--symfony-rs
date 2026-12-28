@@ -9,12 +9,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
-use symfony_http_client::data_collector::http_client_data_collector::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_http_client::data_collector::http_client_data_collector::{
     HttpClientDataCollector, TracedClient,
 };
-use symfony_http_client::{
+use php2rs_rustfony_http_client::{
     CurlHttpClient, Exception, FactoryItem, HttpClientInterface, MockHttpClient, MockResponse,
     NativeHttpClient, Response, ResponseFactory, ResponseStream, TraceableHttpClient,
 };
@@ -657,7 +657,7 @@ fn testItDoesGenerateCurlCommandsForBigData() {
 #[expect(non_snake_case, reason = "upstream's test name")]
 fn testItDoesNotGeneratesCurlCommandsForUploadedFiles() {
     let _guard = set_up();
-    let file = php_value::stream::fopen(b"php://temp", b"r")
+    let file = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"r")
         .unwrap()
         .expect("the stream");
     let curl_command = curl_command(req_with(
@@ -680,7 +680,7 @@ fn testGeneratingCurlCommandForArraysWithResourcesAndUnreachableHost() {
         None,
         None,
     ));
-    let file = php_value::stream::fopen(b"php://temp", b"r")
+    let file = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"r")
         .unwrap()
         .expect("the stream");
     match http_client.request(

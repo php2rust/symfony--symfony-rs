@@ -11,7 +11,11 @@ use std::ptr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_psr_http_message_bridge::argument_value_resolver::psr_server_request_resolver::PsrServerRequestResolver;
+use php2rs_rustfony_psr_http_message_bridge::{
+    HttpMessageFactoryInterface, Result, ServerRequestObject,
+};
 use psr_http_message::{
     MESSAGE_INTERFACE, MessageInterface, REQUEST_INTERFACE, SERVER_REQUEST_INTERFACE,
 };
@@ -20,8 +24,6 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::{ArgumentResolver, ValueResolverInterface};
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_psr_http_message_bridge::argument_value_resolver::psr_server_request_resolver::PsrServerRequestResolver;
-use symfony_psr_http_message_bridge::{HttpMessageFactoryInterface, Result, ServerRequestObject};
 
 use crate::fixtures::{Response, ServerRequest, Stream, Uri};
 

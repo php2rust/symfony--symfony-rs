@@ -3,7 +3,7 @@
 Port of [symfony/contact-everyone-notifier](https://github.com/symfony/contact-everyone-notifier)
 (pin in `parity/packages.tsv`): the Orange Business
 [Contact Everyone](https://contact-everyone.orange-business.com) SMS
-transport of `symfony-notifier`.
+transport of `php2rs-rustfony-notifier`.
 
 ```text
 contact-everyone://TOKEN@default[?diffusionname=NAME&category=CATEGORY]

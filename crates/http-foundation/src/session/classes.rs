@@ -7,7 +7,7 @@
 
 use std::sync::{LazyLock, PoisonError, RwLock};
 
-use php_value::serialize::Classes;
+use php2rs_compatibility_tools::value::serialize::Classes;
 
 /// What adds classes to the table a session is unserialized with.
 pub type AddClasses = fn(&mut Classes);

@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/json-path Tests/JsonPathUtilsTest.php
 
-use rstest::rstest;
-use symfony_json_path::JsonPath;
-use symfony_json_path::json_path_utils::{
+use php2rs_rustfony_json_path::JsonPath;
+use php2rs_rustfony_json_path::json_path_utils::{
     Reduced, find_smallest_deserializable_string_and_path, parse_comma_separated_values,
 };
-use symfony_json_path::tokenizer::{JsonPathToken, JsonPathTokenizer, TokenType};
+use php2rs_rustfony_json_path::tokenizer::{JsonPathToken, JsonPathTokenizer, TokenType};
+use rstest::rstest;
 use symfony_json_streamer::stream::Stream;
 
 const BOOKS: &str = r#"[

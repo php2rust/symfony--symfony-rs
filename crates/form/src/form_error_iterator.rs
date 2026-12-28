@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::{Class, Error};
 use crate::form_error::FormErrorRef;
@@ -217,7 +217,7 @@ impl<'a> IntoIterator for &'a FormErrorIterator {
 #[derive(Debug, Clone)]
 pub struct FormErrorIteratorObject(pub FormErrorIterator);
 
-impl php_value::PhpObject for FormErrorIteratorObject {
+impl php2rs_compatibility_tools::value::PhpObject for FormErrorIteratorObject {
     fn class(&self) -> &'static str {
         "Symfony\\Component\\Form\\FormErrorIterator"
     }
@@ -242,16 +242,20 @@ impl php_value::PhpObject for FormErrorIteratorObject {
         .any(|c| c.eq_ignore_ascii_case(class))
     }
 
-    fn php_count(&self) -> Option<Result<i64, php_value::Thrown>> {
+    fn php_count(&self) -> Option<Result<i64, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(i64::try_from(self.0.count()).unwrap_or(i64::MAX)))
     }
 
-    fn to_php_string(&self) -> Option<php_value::PhpString> {
-        Some(php_value::PhpString::from(self.0.to_string()))
+    fn to_php_string(&self) -> Option<php2rs_compatibility_tools::value::PhpString> {
+        Some(php2rs_compatibility_tools::value::PhpString::from(
+            self.0.to_string(),
+        ))
     }
 
     /// `foreach`: the errors and nested iterators, by position.
-    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, php_value::Thrown>> {
+    fn traverse(
+        &self,
+    ) -> Option<Result<Vec<(Value, Value)>, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(self
             .0
             .iter()

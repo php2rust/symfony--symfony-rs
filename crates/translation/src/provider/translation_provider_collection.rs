@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString};
+use php2rs_compatibility_tools::value::{Key, PhpString};
 
 use super::ProviderInterface;
 use crate::exception::{Class, Error};

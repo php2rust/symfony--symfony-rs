@@ -110,7 +110,7 @@ pub fn hash(
 }
 
 fn b64_encode(bytes: &[u8]) -> String {
-    let mut text = php_value::base64::encode(bytes);
+    let mut text = php2rs_compatibility_tools::value::base64::encode(bytes);
     while text.ends_with('=') {
         text.pop();
     }

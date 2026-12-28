@@ -1,8 +1,8 @@
 //! Upstream: symfony/zulip-notifier Tests/ZulipOptionsTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_zulip_notifier::ZulipOptions;
 use symfony_notifier::message::MessageOptionsInterface;
-use symfony_zulip_notifier::ZulipOptions;
 
 /// `['topic' => $topic, 'recipient' => $recipient]`.
 fn expected(topic: Option<&str>, recipient: Option<&str>) -> Value {

@@ -5,13 +5,13 @@
 //!
 //! Upstream: symfony/dependency-injection Tests/Compiler/ResolveTaggedIteratorArgumentPassTest.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value, php_array};
-use symfony_dependency_injection::argument::IteratorArgument;
-use symfony_dependency_injection::compiler::{
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::IteratorArgument;
+use php2rs_rustfony_dependency_injection::compiler::{
     CompilerPassInterface, ResolveTaggedIteratorArgumentPass,
 };
-use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
 
 fn typed(id: &str, class: &str) -> Value {
     Value::from(Reference::typed(

@@ -19,8 +19,8 @@
 use std::sync::LazyLock;
 
 use base64::Engine as _;
-use php_pcre::Pcre;
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 use symfony_finder::spl_file;
 
 use super::date_time_zone_normalizer::deserialization_path;
@@ -32,7 +32,7 @@ use crate::{Context, Result, SerializerComponent, php};
 /// subclasses of `\SplFileInfo`, once (`class_exists(File::class)`).
 #[cfg(feature = "http-foundation")]
 pub(crate) fn declare_file_classes() {
-    use php_value::reflection::ClassInfo;
+    use php2rs_compatibility_tools::value::reflection::ClassInfo;
     use symfony_type_info::class_table;
 
     static DECLARED: std::sync::Once = std::sync::Once::new();
@@ -83,15 +83,17 @@ pub const FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\File";
 const SUPPORTED_TYPES: [&str; 3] = [SPL_FILE_INFO, SPL_FILE_OBJECT, FILE];
 
 /// The `data:` URI the denormalizer takes.
-static DATA_URI: LazyLock<std::result::Result<Pcre, php_pcre::PcreError>> = LazyLock::new(|| {
-    Pcre::new(
+static DATA_URI: LazyLock<std::result::Result<Pcre, php2rs_compatibility_tools::regex::PcreError>> =
+    LazyLock::new(|| {
+        Pcre::new(
         br"/^data:([a-z0-9][a-z0-9\!\#\$\&\-\^\_\+\.]{0,126}\/[a-z0-9][a-z0-9\!\#\$\&\-\^\_\+\.]{0,126}(;[a-z0-9\-]+\=[a-z0-9\-]+)?)?(;base64)?,[a-z0-9\!\$\&\\\'\,\(\)\*\+\;\=\-\.\_\~\:\@\/\?\%\s]*\s*$/i",
     )
-});
+    });
 
 /// The media type of a `data:` path, for a guesser's `LogicException`.
-static DATA_PATH: LazyLock<std::result::Result<Pcre, php_pcre::PcreError>> =
-    LazyLock::new(|| Pcre::new(br"{^data:(?://)?([^,]*?)(?:;base64)?,}"));
+static DATA_PATH: LazyLock<
+    std::result::Result<Pcre, php2rs_compatibility_tools::regex::PcreError>,
+> = LazyLock::new(|| Pcre::new(br"{^data:(?://)?([^,]*?)(?:;base64)?,}"));
 
 /// `DataUriNormalizer`.
 #[derive(Debug, Clone, Default)]
@@ -233,7 +235,9 @@ impl NormalizerInterface for DataUriNormalizer {
         let uri = if mime_type.split('/').next() == Some("text") {
             format!(
                 "data:{mime_type},{}",
-                String::from_utf8_lossy(&php_value::url::rawurlencode(&file_data))
+                String::from_utf8_lossy(&php2rs_compatibility_tools::value::url::rawurlencode(
+                    &file_data
+                ))
             )
         } else {
             format!(
@@ -361,7 +365,9 @@ fn new_file(uri: &[u8]) -> std::result::Result<Value, Thrown> {
             media_type.truncate(media_type.len() - 7);
         }
         media_type.push(b',');
-        media_type.extend_from_slice(&php_value::url::rawurlencode(&content));
+        media_type.extend_from_slice(&php2rs_compatibility_tools::value::url::rawurlencode(
+            &content,
+        ));
         data = media_type;
     }
     File::new(data, false)

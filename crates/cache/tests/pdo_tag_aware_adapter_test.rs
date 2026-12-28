@@ -12,11 +12,11 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::pdo_adapter::{ConnOrDsn, Options, PdoConnection};
+use php2rs_rustfony_cache::pdo_tag_aware_adapter::{PdoTagAwareAdapter, TagOptions};
+use php2rs_rustfony_cache::{PruneableInterface, TagAwareAdapterInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
-use symfony_cache::pdo_adapter::{ConnOrDsn, Options, PdoConnection};
-use symfony_cache::pdo_tag_aware_adapter::{PdoTagAwareAdapter, TagOptions};
-use symfony_cache::{PruneableInterface, TagAwareAdapterInterface};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::abstract_pdo_adapter_test_case::{

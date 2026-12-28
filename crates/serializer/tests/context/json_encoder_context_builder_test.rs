@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Encoder/JsonEncoderContextBuilderTest.php
 
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::encoder::JsonEncoderContextBuilder;
+use php2rs_rustfony_serializer::encoder::{JsonDecode, JsonEncode};
 use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::encoder::JsonEncoderContextBuilder;
-use symfony_serializer::encoder::{JsonDecode, JsonEncode};
 
 /// `\JSON_PRETTY_PRINT`.
 const JSON_PRETTY_PRINT: i64 = 128;

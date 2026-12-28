@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/form FormEvent.php Event/PostValidateEvent.php Event/PreSetDataEvent.php Event/PostSetDataEvent.php Event/PreSubmitEvent.php Event/SubmitEvent.php Event/PostSubmitEvent.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_event_dispatcher::{EventObject, Listener, Throwable};
 
 use crate::exception::{Class, Error};
@@ -145,6 +145,10 @@ pub fn listener(
 pub fn from_throwable(error: Throwable) -> Error {
     match error.downcast::<Error>() {
         Ok(error) => *error,
-        Err(error) => Error::php(php_value::Thrown::new("Error", error.to_string(), 0)),
+        Err(error) => Error::php(php2rs_compatibility_tools::value::Thrown::new(
+            "Error",
+            error.to_string(),
+            0,
+        )),
     }
 }

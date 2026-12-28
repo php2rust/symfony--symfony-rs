@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/UuidTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::uuid_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::uuid_type;
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
 
@@ -17,7 +17,11 @@ const UUID: &str = "123e4567-e89b-12d3-a456-426655440000";
 
 /// `uid` errors as form errors, for `?`.
 fn uid_error(e: &symfony_uid::Error) -> Error {
-    Error::php(php_value::Thrown::new(e.class().name(), e.message(), 0))
+    Error::php(php2rs_compatibility_tools::value::Thrown::new(
+        e.class().name(),
+        e.message(),
+        0,
+    ))
 }
 
 #[test]

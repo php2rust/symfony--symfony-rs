@@ -4,13 +4,13 @@
 //!
 //! Upstream: symfony/doctrine-bridge Tests/DependencyInjection/CompilerPass/RegisterEventListenersAndSubscribersPassTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterEventListenersAndSubscribersPass;
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::argument::Argument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::exception::ErrorKind;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
-use symfony_doctrine_bridge::dependency_injection::compiler_pass::RegisterEventListenersAndSubscribersPass;
 
 /// `ContainerAwareEventManager::class`.
 const CONTAINER_AWARE_EVENT_MANAGER: &str = "Symfony\\Bridge\\Doctrine\\ContainerAwareEventManager";

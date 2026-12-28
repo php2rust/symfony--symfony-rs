@@ -8,9 +8,9 @@ mod login_throttling_factory_test;
 mod oidc_login_factory_test;
 mod remember_me_factory_test;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
 use symfony_config::definition::builder::ArrayNodeDefinition;
-use symfony_security_bundle::dependency_injection::security::factory::AuthenticatorFactoryInterface;
 
 /// `$factory->addConfiguration($nodeDefinition = new ArrayNodeDefinition($name))`,
 /// then `$node->finalize($node->normalize($config))`.

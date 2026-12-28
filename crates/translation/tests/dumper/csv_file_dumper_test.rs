@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/CsvFileDumperTest.php
 
-use php_value::PhpArray;
-use symfony_translation::CsvFileLoader;
-use symfony_translation::dumper::CsvFileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::CsvFileLoader;
+use php2rs_rustfony_translation::dumper::CsvFileDumper;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 use crate::common::{load_contents, messages};

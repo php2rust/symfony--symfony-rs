@@ -8,13 +8,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_serializer::SerializerInterface;
+use php2rs_rustfony_serializer::data_collector::{SerializerDataCollector, TraceCollector};
+use php2rs_rustfony_serializer::debug::TraceableSerializer;
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_rustfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 use symfony_http_kernel::data_collector::LateDataCollectorInterface;
-use symfony_serializer::SerializerInterface;
-use symfony_serializer::data_collector::{SerializerDataCollector, TraceCollector};
-use symfony_serializer::debug::TraceableSerializer;
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
-use symfony_serializer::normalizer::{DenormalizerInterface, NormalizerInterface};
 
 use super::{Interfaces, Nested, Recorder, unique_name};
 
@@ -217,7 +217,8 @@ fn expected_caller(line: u32) -> Value {
 
 fn new_serializer(collector: &Arc<SerializerDataCollector>) -> TraceableSerializer {
     let serializer =
-        symfony_serializer::Serializer::new(Vec::new(), Vec::new(), PhpArray::new()).unwrap();
+        php2rs_rustfony_serializer::Serializer::new(Vec::new(), Vec::new(), PhpArray::new())
+            .unwrap();
     let collector: Arc<dyn TraceCollector> = collector.clone();
     TraceableSerializer::new(serializer, collector, "default").unwrap()
 }

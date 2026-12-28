@@ -26,8 +26,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::Closure;
-use php_value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
 use symfony_event_dispatcher::{Event, EventObject};
 use symfony_expression_language::expression::Expression;
 use symfony_expression_language::expression_language::ExpressionLanguage;

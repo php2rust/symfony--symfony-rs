@@ -9,13 +9,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::{fixture, rstest};
-use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::command::translation_extract_command::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_translation::command::translation_extract_command::{
     NoFillCatalogue, TranslationExtractCommand, filter_duplicate_trans_paths,
     remove_no_fill_translations,
 };
+use rstest::{fixture, rstest};
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::{StubExtractor, StubReader, StubWriter, TranslationDir, TranslationKernel};
 
@@ -267,7 +267,10 @@ fn write(dir: &TranslationDir, sort: Option<&str>, writer_messages: Vec<&'static
     );
     let mut input = php_array!["locale" => "en", "bundle" => "foo", "--force" => true];
     if let Some(sort) = sort {
-        input.insert(php_value::array::Key::from("--sort"), Value::from(sort));
+        input.insert(
+            php2rs_compatibility_tools::value::array::Key::from("--sort"),
+            Value::from(sort),
+        );
     }
     tester.execute(&input);
     assert!(
@@ -353,8 +356,10 @@ fn testFilterDuplicateTransPaths(dir: TranslationDir) {
 
     let filtered_trans_paths = filter_duplicate_trans_paths(&trans_paths);
 
-    let realpath =
-        |p: String| String::from_utf8(php_value::path::realpath(p.as_bytes()).unwrap()).unwrap();
+    let realpath = |p: String| {
+        String::from_utf8(php2rs_compatibility_tools::value::path::realpath(p.as_bytes()).unwrap())
+            .unwrap()
+    };
     let expected_paths = vec![
         realpath(format!("{path}/a/different/test/folder")),
         realpath(format!("{path}/a/test/folder")),

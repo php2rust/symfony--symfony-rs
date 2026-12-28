@@ -12,20 +12,20 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
     PropertyMetadata, Reflector,
 };
-use symfony_dependency_injection::compiler::{
+use php2rs_rustfony_dependency_injection::compiler::{
     AttributeAutoconfigurationPass, CompilerPassInterface,
 };
-use symfony_dependency_injection::container_builder::{
+use php2rs_rustfony_dependency_injection::container_builder::{
     AttributeConfigurator, AttributeConfiguratorReflector,
 };
-use symfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, Definition, ErrorKind};
 
 const AS_TAGGED_ITEM: &str = "Symfony\\Component\\DependencyInjection\\Attribute\\AsTaggedItem";
 const TEST_SERVICE: &str =
@@ -196,7 +196,7 @@ fn configurators_are_called_for_the_reflectors_their_type_names() {
     let mut method = MethodMetadata::public("run").with_parameters(vec![parameter.clone()]);
     method.attributes = vec![as_tagged_item()];
     let mut private = MethodMetadata::public("hidden")
-        .with_visibility(symfony_dependency_injection::class_metadata::Visibility::Private);
+        .with_visibility(php2rs_rustfony_dependency_injection::class_metadata::Visibility::Private);
     private.attributes = vec![as_tagged_item()];
     let constructor = MethodMetadata::public("__construct").with_parameters(vec![parameter]);
     class = class
@@ -251,7 +251,7 @@ fn configurators_are_called_for_the_reflectors_their_type_names() {
 /// class (a bundle's configurator reads the attributed class's parent).
 #[test]
 fn configurators_see_the_container_classes_as_the_current_registry() {
-    use symfony_dependency_injection::class_metadata::current_class_registry;
+    use php2rs_rustfony_dependency_injection::class_metadata::current_class_registry;
 
     assert!(current_class_registry().is_none());
     let mut container = container();

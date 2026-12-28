@@ -4,11 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::length::{CountUnit, Length, LengthOptions, LengthValidator};
-use symfony_validator::exception::Class;
-use symfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::length::{
+    CountUnit, Length, LengthOptions, LengthValidator,
+};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::common::{TestResult, std_class};
 

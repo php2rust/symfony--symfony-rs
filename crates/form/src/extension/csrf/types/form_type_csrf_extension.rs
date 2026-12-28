@@ -8,7 +8,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionsResolver};
 use symfony_security_csrf::CsrfTokenManagerRef;
 use symfony_security_csrf::values::{CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of};

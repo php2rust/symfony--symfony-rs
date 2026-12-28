@@ -21,7 +21,6 @@ use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::value::Thrown;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
 use symfony_filesystem::php as fs;
@@ -489,7 +488,7 @@ fn normalize_path(path: &[u8]) -> Result<Vec<u8>> {
         };
 
         // "+" is a valid path character, so only decode percent-encoded bytes.
-        path = php_value::url::rawurldecode(rest);
+        path = php2rs_compatibility_tools::value::url::rawurldecode(rest);
         if cfg!(windows)
             && path.len() >= 4
             && path[0] == b'/'

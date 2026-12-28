@@ -7,14 +7,16 @@
 //!
 //! Upstream: symfony/kmip-key-management Tests/ProtocolClientTest.php
 
-use rstest::rstest;
-use symfony_key_management::exception::{RUNTIME, Result};
-use symfony_kmip_key_management::kmip::aead::{AES_GCM, payload};
-use symfony_kmip_key_management::kmip::protocol_client::require_criticality_indicator;
-use symfony_kmip_key_management::kmip::request_client_interface::{
+use php2rs_rustfony_kmip_key_management::kmip::aead::{AES_GCM, payload};
+use php2rs_rustfony_kmip_key_management::kmip::protocol_client::require_criticality_indicator;
+use php2rs_rustfony_kmip_key_management::kmip::request_client_interface::{
     DATA, DECRYPT, ENCRYPT, IV, TAG, UNIQUE_IDENTIFIER,
 };
-use symfony_kmip_key_management::kmip::{Fields, Item, OperationFailed, ProtocolVersion, ttlv};
+use php2rs_rustfony_kmip_key_management::kmip::{
+    Fields, Item, OperationFailed, ProtocolVersion, ttlv,
+};
+use rstest::rstest;
+use symfony_key_management::exception::{RUNTIME, Result};
 
 use crate::support::{assert_throws, assert_throws_message, hex, protocol_client};
 

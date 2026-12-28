@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use php_value::clock::{sleep, usleep};
-use php_value::serialize::serialize;
-use php_value::{PhpObject, Value};
-use symfony_rate_limiter::policy::sliding_window::SlidingWindow;
-use symfony_rate_limiter::state_classes::StateClasses;
-use symfony_rate_limiter::{LimiterStateInterface, State};
+use php2rs_compatibility_tools::value::clock::{sleep, usleep};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpObject, Value};
+use php2rs_rustfony_rate_limiter::policy::sliding_window::SlidingWindow;
+use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
+use php2rs_rustfony_rate_limiter::{LimiterStateInterface, State};
 
 use crate::support::{assert_delta, assert_error, assert_rejected, gadget_payload, time_sensitive};
 

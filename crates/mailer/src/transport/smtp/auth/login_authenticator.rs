@@ -22,12 +22,12 @@ impl AuthenticatorInterface for LoginAuthenticator {
         client.execute_command(b"AUTH LOGIN\r\n", &[334])?;
         let username = format!(
             "{}\r\n",
-            php_value::base64::encode(client.get_username().as_bytes())
+            php2rs_compatibility_tools::value::base64::encode(client.get_username().as_bytes())
         );
         client.execute_command(username.as_bytes(), &[334])?;
         let password = format!(
             "{}\r\n",
-            php_value::base64::encode(client.get_password().as_bytes())
+            php2rs_compatibility_tools::value::base64::encode(client.get_password().as_bytes())
         );
         client.execute_command(password.as_bytes(), &[235])?;
         Ok(())

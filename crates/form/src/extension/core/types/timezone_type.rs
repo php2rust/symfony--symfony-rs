@@ -11,9 +11,9 @@ use std::any::Any;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
-use php_date::DateTimeZone;
-use php_intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_intl::Timezones;
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 

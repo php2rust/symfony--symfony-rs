@@ -11,9 +11,9 @@
 
 use std::sync::LazyLock;
 
-use php_date::DateTimeZone;
-use php_pcre::Pcre;
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use super::{ContextBuilderTrait, context_builder, nullable};
 use crate::normalizer::abstract_normalizer::{
@@ -150,8 +150,9 @@ fn group_list(groups: Option<Value>) -> Value {
 
 /// Every `sprintf()` specifier of a pattern: `%` and a letter, after an
 /// even number of `%`.
-static SPECIFIERS: LazyLock<std::result::Result<Pcre, php_pcre::PcreError>> =
-    LazyLock::new(|| Pcre::new(br"/(?<!%)(?:%{2})*%(?<specifier>[a-z])/"));
+static SPECIFIERS: LazyLock<
+    std::result::Result<Pcre, php2rs_compatibility_tools::regex::PcreError>,
+> = LazyLock::new(|| Pcre::new(br"/(?<!%)(?:%{2})*%(?<specifier>[a-z])/"));
 
 /// The letters of `preg_match_all()`'s `specifier` group.
 fn specifiers(pattern: &str) -> Vec<u8> {

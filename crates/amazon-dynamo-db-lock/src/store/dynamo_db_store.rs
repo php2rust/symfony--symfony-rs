@@ -17,8 +17,12 @@ use async_aws_dynamo_db::input::{
 use async_aws_dynamo_db::value_object::{
     AttributeDefinition, AttributeValue, KeySchemaElement, ProvisionedThroughput, attribute,
 };
-use php_value::filter::{FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var};
-use php_value::{Key as ArrayKey, PhpArray, PhpString, Value, ops, url, vars};
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var,
+};
+use php2rs_compatibility_tools::value::{
+    Key as ArrayKey, PhpArray, PhpString, Value, ops, url, vars,
+};
 use symfony_lock::exception::{Exception, ExceptionClass, Result};
 use symfony_lock::key::Key;
 use symfony_lock::persisting_store_interface::PersistingStoreInterface;

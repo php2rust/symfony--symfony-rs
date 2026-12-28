@@ -6,7 +6,7 @@ mod oidc_login_back_channel_logout_controller_test;
 mod oidc_login_start_controller_test;
 mod protected_resource_metadata_controller_test;
 
-use php_value::{Value, json};
+use php2rs_compatibility_tools::value::{Value, json};
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::{HttpException, Throwable};
 

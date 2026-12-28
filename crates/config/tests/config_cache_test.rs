@@ -10,8 +10,10 @@ use std::sync::Arc;
 use common::TestResult;
 use common::cache::{ResourceStub, classes, set_up, this_file};
 use common::fs::unlink;
-use symfony_config::resource::{FileResource, ResourceInterface, SelfCheckingResourceChecker};
-use symfony_config::{ConfigCache, ConfigCacheInterface};
+use php2rs_rustfony_config::resource::{
+    FileResource, ResourceInterface, SelfCheckingResourceChecker,
+};
+use php2rs_rustfony_config::{ConfigCache, ConfigCacheInterface};
 
 use crate::common;
 

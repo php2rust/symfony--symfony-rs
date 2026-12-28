@@ -1,7 +1,7 @@
 //! Upstream: symfony/chatwork-notifier Tests/ChatworkTransportFactoryTest.php
 
+use php2rs_rustfony_chatwork_notifier::ChatworkTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_chatwork_notifier::ChatworkTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

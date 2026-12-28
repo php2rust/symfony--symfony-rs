@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use php_value::Object;
-use php_value::object::is_instance;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::object::is_instance;
 
 use crate::exception::Result;
 use crate::support_strategy::workflow_support_strategy_interface::WorkflowSupportStrategyInterface;

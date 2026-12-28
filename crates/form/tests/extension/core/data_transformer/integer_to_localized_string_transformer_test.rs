@@ -5,12 +5,12 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/DataTransformer/IntegerToLocalizedStringTransformerTest.php
 
-use php_intl::Locale;
-use php_intl_format::NumberFormatter;
-use php_value::Value;
-use symfony_form::DataTransformerInterface;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_transformer::IntegerToLocalizedStringTransformer;
+use php2rs_compatibility_tools::intl::Locale;
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_transformer::IntegerToLocalizedStringTransformer;
 
 use crate::common::{assert_equals, assert_exception};
 

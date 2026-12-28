@@ -12,7 +12,7 @@
 use std::any::Any;
 use std::fmt;
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::email::Email;
 use crate::exception::{Class, Error, Result};

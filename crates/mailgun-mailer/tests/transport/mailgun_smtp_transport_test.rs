@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/mailgun-mailer Tests/Transport/MailgunSmtpTransportTest.php
 
+use php2rs_rustfony_mailgun_mailer::transport::add_mailgun_headers;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::NativeTracking;
-use symfony_mailgun_mailer::transport::add_mailgun_headers;
 use symfony_mime::Email;
 use symfony_mime::header::Header;
 

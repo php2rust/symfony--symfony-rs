@@ -9,7 +9,7 @@ their documentation and from PHP's recorded answers. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_password_hasher::{NativePasswordHasher, PasswordHasherInterface};
+use php2rs_rustfony_password_hasher::{NativePasswordHasher, PasswordHasherInterface};
 
 let hasher = NativePasswordHasher::new(None, None, Some(4), None).unwrap();
 let hash = hasher.hash("s3cret", None).unwrap();

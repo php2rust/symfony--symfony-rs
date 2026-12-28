@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Form/EventListener/MergeDoctrineCollectionListener.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use php2rust_doctrine_orm::collection_object::{self as collection, CollectionRef};
 use php2rust_doctrine_orm::run_now::run_now;
 use symfony_event_dispatcher::{

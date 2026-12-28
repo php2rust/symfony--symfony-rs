@@ -1,7 +1,7 @@
 //! Upstream: symfony/facebook-page-notifier Tests/FacebookPageTransportFactoryTest.php
 
+use php2rs_rustfony_facebook_page_notifier::FacebookPageTransportFactory;
 use rstest::{fixture, rstest};
-use symfony_facebook_page_notifier::FacebookPageTransportFactory;
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
 
 #[fixture]

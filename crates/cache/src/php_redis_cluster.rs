@@ -16,7 +16,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 
 use crate::marshaller::PhpException;
@@ -155,8 +155,14 @@ fn nodes_of(
             return None;
         };
         let mut parts = range.values();
-        let start = usize::try_from(php_value::ops::to_int(parts.next()?)).ok()?;
-        let end = usize::try_from(php_value::ops::to_int(parts.next()?)).ok()?;
+        let start = usize::try_from(php2rs_compatibility_tools::value::ops::to_int(
+            parts.next()?,
+        ))
+        .ok()?;
+        let end = usize::try_from(php2rs_compatibility_tools::value::ops::to_int(
+            parts.next()?,
+        ))
+        .ok()?;
         let Value::Array(master) = parts.next()? else {
             return None;
         };
@@ -166,7 +172,10 @@ fn nodes_of(
             .to_php_string()?
             .to_string_lossy()
             .into_owned();
-        let port = u16::try_from(php_value::ops::to_int(fields.next()?)).ok()?;
+        let port = u16::try_from(php2rs_compatibility_tools::value::ops::to_int(
+            fields.next()?,
+        ))
+        .ok()?;
         let index = if let Some(i) = masters
             .iter()
             .position(|(h, p, _)| *h == host && *p == port)
@@ -465,7 +474,7 @@ impl RedisCluster {
             let group: Vec<Vec<u8>> = positions.iter().map(|&i| keys[i].clone()).collect();
             match self.run_on(&redis, &Command::keys(name, group))? {
                 Value::Bool(false) => return Ok(Value::Bool(false)),
-                reply => total += php_value::ops::to_int(&reply),
+                reply => total += php2rs_compatibility_tools::value::ops::to_int(&reply),
             }
         }
         Ok(Value::Int(total))

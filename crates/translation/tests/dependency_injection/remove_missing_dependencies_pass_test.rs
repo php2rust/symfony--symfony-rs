@@ -7,15 +7,15 @@
 //!
 //! Upstream: symfony/translation Tests/DependencyInjection/RemoveMissingDependenciesPassTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::bundle::TranslationBundle;
+use php2rs_rustfony_translation::dependency_injection::RemoveMissingDependenciesPass;
 use symfony_bundle_test::{container, load};
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface as _,
     RemoveMissingDependenciesPass as ContainerRemoveMissingDependenciesPass,
 };
-use symfony_translation::bundle::TranslationBundle;
-use symfony_translation::dependency_injection::RemoveMissingDependenciesPass;
 
 use crate::translation_bundle_test::registry;
 

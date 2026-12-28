@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility};
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 #[cfg(feature = "property-access")]
 use symfony_property_access::property_accessor::{MAGIC_CALL, MAGIC_GET, MAGIC_SET};
 #[cfg(feature = "property-access")]
@@ -371,7 +371,10 @@ impl ReflectionPropertyMetadataFactory {
             .property_accessor
             .as_ref()
             .filter(|accessor| accessor.is_property_accessor())
-            && !php::instance_of(target, php_value::object::StdClass::CLASS)
+            && !php::instance_of(
+                target,
+                php2rs_compatibility_tools::value::object::StdClass::CLASS,
+            )
             && !property.contains(['.', '['])
         {
             return accessor
@@ -422,7 +425,7 @@ impl ReflectionPropertyMetadataFactory {
         }
         let read_info = extractor
             .get_read_info(refl, property, &accessor_context(None))
-            .map_err(|error| Error::from(php_value::Thrown::from(error)))?;
+            .map_err(|error| Error::from(php2rs_compatibility_tools::value::Thrown::from(error)))?;
         Ok(read_info.is_some_and(|info| {
             info.get_type() == ReadType::Property && info.get_name() == property
         }))
@@ -445,7 +448,9 @@ impl ReflectionPropertyMetadataFactory {
         for adder_remover in [true, false] {
             let write_info = extractor
                 .get_write_info(refl, property, &accessor_context(Some(adder_remover)))
-                .map_err(|error| Error::from(php_value::Thrown::from(error)))?;
+                .map_err(|error| {
+                    Error::from(php2rs_compatibility_tools::value::Thrown::from(error))
+                })?;
             let is_direct = write_info.is_some_and(|info| {
                 info.get_type() == WriteType::Property
                     && info.get_name().is_ok_and(|name| name == property)
@@ -511,7 +516,7 @@ fn is_plain_public_property(refl: &ClassInfo, property: &str) -> bool {
     php::property(refl, property).is_some_and(|property| {
         php::is_public(&property)
             && !property.is_static()
-            && property.hooks == php_value::reflection::Hooks::None
+            && property.hooks == php2rs_compatibility_tools::value::reflection::Hooks::None
     })
 }
 

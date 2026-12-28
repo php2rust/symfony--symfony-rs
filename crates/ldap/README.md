@@ -6,9 +6,9 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
 
 ```rust
-use php_value::PhpArray;
-use symfony_ldap::{Ldap, LdapInterface as _};
-use symfony_ldap::ldap_interface::ESCAPE_FILTER;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_ldap::{Ldap, LdapInterface as _};
+use php2rs_rustfony_ldap::ldap_interface::ESCAPE_FILTER;
 
 let ldap = Ldap::create("ext_ldap", PhpArray::new()).unwrap();
 assert_eq!("\\2a", ldap.escape("*", "", ESCAPE_FILTER));

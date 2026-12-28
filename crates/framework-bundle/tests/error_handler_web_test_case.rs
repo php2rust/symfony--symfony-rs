@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Functional/ErrorHandlerWebTestCase.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 
 use super::functional_app::{data, with_test_case};

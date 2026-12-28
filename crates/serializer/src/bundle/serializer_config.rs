@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/serializer Resources/config/serializer.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, inline_service, param, service, tagged_iterator,
 };

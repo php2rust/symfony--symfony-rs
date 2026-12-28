@@ -11,10 +11,14 @@
 
 use std::sync::Arc;
 
-use php_value::{Value, php_array};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
-use symfony_dependency_injection::compiler::{CompilerPassInterface, RegisterEnvVarProcessorsPass};
-use symfony_dependency_injection::{ContainerBuilder, ErrorKind};
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata,
+};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, RegisterEnvVarProcessorsPass,
+};
+use php2rs_rustfony_dependency_injection::{ContainerBuilder, ErrorKind};
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
 const INTERFACE: &str = "Symfony\\Component\\DependencyInjection\\EnvVarProcessorInterface";
@@ -49,7 +53,10 @@ fn testSimpleProcessor() {
     container
         .register("foo", Some(&format!("{NS}SimpleProcessor")))
         .unwrap()
-        .add_tag("container.env_var_processor", php_value::PhpArray::new());
+        .add_tag(
+            "container.env_var_processor",
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        );
 
     RegisterEnvVarProcessorsPass
         .process(&mut container)
@@ -118,7 +125,10 @@ fn testBadProcessor() {
     container
         .register("foo", Some(&format!("{NS}BadProcessor")))
         .unwrap()
-        .add_tag("container.env_var_processor", php_value::PhpArray::new());
+        .add_tag(
+            "container.env_var_processor",
+            php2rs_compatibility_tools::value::PhpArray::new(),
+        );
 
     let e = RegisterEnvVarProcessorsPass
         .process(&mut container)

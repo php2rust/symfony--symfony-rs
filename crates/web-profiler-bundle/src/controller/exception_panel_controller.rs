@@ -8,7 +8,7 @@
 use std::fmt;
 use std::sync::{Arc, PoisonError};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 use symfony_error_handler::error_renderer::html_error_renderer::HtmlErrorRenderer;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;

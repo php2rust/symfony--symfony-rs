@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/TypeEnforcementTestTrait.php
 
-use php_value::{Value, php_array};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::Component;
 
 use super::class;
 use crate::declared;

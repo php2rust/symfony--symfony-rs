@@ -3,7 +3,7 @@
 //! tests it inherits. Names and assertions are PHPUnit's. The class is in
 //! the `time-sensitive` group: phpunit-bridge's `ClockMock` mocks
 //! `microtime()` and `sleep()`, here php-value's clock
-//! (`php_value::clock::mock`). The tests `ArrayAdapterTest` skips are `n/a`
+//! (`php2rs_compatibility_tools::value::clock::mock`). The tests `ArrayAdapterTest` skips are `n/a`
 //! in the parity manifest.
 //!
 //! Upstream: symfony/cache Tests/Adapter/ArrayAdapterTest.php Tests/Adapter/AdapterTestCase.php
@@ -11,18 +11,18 @@
 use std::cell::Cell;
 use std::sync::Arc;
 
-use php_value::clock::{mock, sleep};
-use php_value::date_interval::DateInterval;
-use php_value::deep_clone::{DeepCloner, NotInstantiable};
-use php_value::object::{Closure, EnumCase};
-use php_value::serialize::serialize;
-use php_value::value::{Object, new_object, same_object};
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::clock::{mock, sleep};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rs_compatibility_tools::value::object::{Closure, EnumCase};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::value::{Object, new_object, same_object};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_rustfony_cache::array_adapter::StoredValue;
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::{AdapterInterface, ArrayAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 use psr_log::{Context, LogLevel, LoggerInterface};
-use symfony_cache::array_adapter::StoredValue;
-use symfony_cache::exception::{Exception, Kind};
-use symfony_cache::{AdapterInterface, ArrayAdapter};
 use symfony_cache_contracts::{CacheInterface, METADATA_SAVE_FAILED, NamespacedPoolInterface};
 use symfony_clock::MockClock;
 
@@ -31,7 +31,7 @@ fn create_cache_pool(default_lifetime: i64) -> ArrayAdapter {
 }
 
 /// `@group time-sensitive`: the clock stands still until `sleep()`.
-fn time_sensitive() -> php_value::clock::MockClock {
+fn time_sensitive() -> php2rs_compatibility_tools::value::clock::MockClock {
     mock(1_700_000_000)
 }
 

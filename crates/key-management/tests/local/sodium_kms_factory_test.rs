@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/key-management Tests/Local/SodiumKmsFactoryTest.php
 
+use php2rs_rustfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
+use php2rs_rustfony_key_management::factory::KmsFactoryInterface as _;
+use php2rs_rustfony_key_management::local::{SodiumKms, SodiumKmsFactory};
+use php2rs_rustfony_key_management::{Dsn, base64_url_safe};
 use rstest::rstest;
-use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
-use symfony_key_management::factory::KmsFactoryInterface as _;
-use symfony_key_management::local::{SodiumKms, SodiumKmsFactory};
-use symfony_key_management::{Dsn, base64_url_safe};
 
 use crate::support::{TempDir, assert_throws, assert_throws_message, random};
 
@@ -52,7 +52,7 @@ fn testCreateOnUnsupportedSchemeThrows() {
 
 #[test]
 fn testInMemoryDsnRejectsAKeyWhosePlusBecameASpace() {
-    let key = php_value::base64::encode(&b"\xfb\xef\xbe".repeat(11));
+    let key = php2rs_compatibility_tools::value::base64::encode(&b"\xfb\xef\xbe".repeat(11));
     assert_throws_message(
         INVALID_ARGUMENT,
         "Key \"app\" in the DSN contains whitespace: inline keys must be base64url-encoded or percent-encoded (\"+\" as \"%2B\").",
@@ -86,7 +86,7 @@ fn testInMemoryDsnRoundTrips() {
 #[test]
 fn testInMemoryDsnAcceptsAPercentEncodedStandardBase64Key() {
     let key = [&b"\xfb\xef\xbe".repeat(10)[..], b"xx"].concat();
-    let key = php_value::base64::encode(&key)
+    let key = php2rs_compatibility_tools::value::base64::encode(&key)
         .replace('+', "%2B")
         .replace('/', "%2F")
         .replace('=', "%3D");
@@ -120,6 +120,6 @@ fn testFilesystemDsnHonoursExtensionOption() {
     let dir = TempDir::new("factory");
     dir.write("app.bin", &random(32));
     let mut dsn = directory(&dir);
-    dsn.options = php_value::php_array!["ext" => ".bin"];
+    dsn.options = php2rs_compatibility_tools::value::php_array!["ext" => ".bin"];
     assert_round_trip(&dsn);
 }

@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_dependency_injection::service_object::call_method;
 
 use crate::exception::{Class, Error, Result};
@@ -65,7 +65,9 @@ impl MimeTypeGuesser for ObjectGuesser {
         match call_method(
             &self.0,
             "guessMimeType",
-            &[Value::from(php_value::PhpString::from(path))],
+            &[Value::from(
+                php2rs_compatibility_tools::value::PhpString::from(path),
+            )],
         ) {
             Ok(Value::Null) => Ok(None),
             Ok(value) => Ok(value
@@ -126,7 +128,7 @@ impl PhpObject for MimeTypesObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         let first = arguments.first().cloned().unwrap_or_default();
         let string = || {
             first
@@ -134,7 +136,7 @@ impl PhpObject for MimeTypesObject {
                 .map_or_default(|s| s.to_string_lossy().into_owned())
         };
         let type_error = |method: &str, expected: &str| {
-            php_value::value::Thrown::new(
+            php2rs_compatibility_tools::value::value::Thrown::new(
                 "TypeError",
                 format!(
                     "{MIME_TYPES}::{method}(): Argument #1 must be of type {expected}, {} given",
@@ -167,7 +169,7 @@ impl PhpObject for MimeTypesObject {
             "isguessersupported" => Ok(Value::Bool(self.0.is_guesser_supported())),
             "guessmimetype" => match self.0.guess_mime_type(string().as_bytes()) {
                 Ok(guess) => Ok(guess.map_or(Value::Null, Value::from)),
-                Err(e) => Err(php_value::value::Thrown::new(
+                Err(e) => Err(php2rs_compatibility_tools::value::value::Thrown::new(
                     e.class_name(),
                     e.message().to_owned(),
                     0,
@@ -185,8 +187,8 @@ impl PhpObject for MimeTypesObject {
 /// A map that is not an array of lists of strings.
 pub fn construct(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let map = arguments
-        .get(&php_value::Key::Int(0))
-        .or_else(|| arguments.get(&php_value::Key::from("map")))
+        .get(&php2rs_compatibility_tools::value::Key::Int(0))
+        .or_else(|| arguments.get(&php2rs_compatibility_tools::value::Key::from("map")))
         .cloned()
         .unwrap_or_default();
     let mut rows: Vec<(String, Vec<String>)> = Vec::new();

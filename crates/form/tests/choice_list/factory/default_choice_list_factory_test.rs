@@ -11,20 +11,20 @@
 
 use std::sync::Arc;
 
-use php_value::object::{ArrayIterator, StringableObject};
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_form::Callable;
-use symfony_form::choice_list::factory::{
+use php2rs_compatibility_tools::value::object::{ArrayIterator, StringableObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::choice_list::factory::{
     ChoiceListFactoryInterface, DefaultChoiceListFactory, ViewOptions,
 };
-use symfony_form::choice_list::loader::FilterChoiceLoaderDecorator;
-use symfony_form::choice_list::view::{
+use php2rs_rustfony_form::choice_list::loader::FilterChoiceLoaderDecorator;
+use php2rs_rustfony_form::choice_list::view::{
     ChoiceGroupView, ChoiceListView, ChoiceListViewRef, ChoiceView,
 };
-use symfony_form::choice_list::{
+use php2rs_rustfony_form::choice_list::{
     ArrayChoiceList, ChoiceListInterface, ChoiceListRef, LazyChoiceList,
 };
-use symfony_form::exception::Error;
+use php2rs_rustfony_form::exception::Error;
 use symfony_translation::translatable_message::TranslatableMessage;
 
 use crate::choice_list::assertion::assert_equals_lazy_choice_list;
@@ -105,7 +105,9 @@ fn is(value: &Value, string: &str) -> bool {
 fn switch(x: &Value, cases: &[(&str, &str)]) -> Value {
     cases
         .iter()
-        .find(|(case, _)| php_value::compare::loose_equals(x, &Value::from(*case)))
+        .find(|(case, _)| {
+            php2rs_compatibility_tools::value::compare::loose_equals(x, &Value::from(*case))
+        })
         .map_or(Value::Null, |(_, result)| Value::from(*result))
 }
 
@@ -942,7 +944,10 @@ fn groups(groups: &PhpArray) -> Vec<(Value, PhpArray)> {
 #[track_caller]
 fn assert_message(message: &str, label: &Value) {
     let label = TranslatableMessage::of(label).expect("a TranslatableMessage");
-    assert_eq!(&php_value::PhpString::from(message), label.get_message());
+    assert_eq!(
+        &php2rs_compatibility_tools::value::PhpString::from(message),
+        label.get_message()
+    );
 }
 
 #[test]
@@ -957,7 +962,7 @@ fn testCreateViewFlatGroupByTranslatableMessageDoesntCastItToString() -> Result<
         indices
             .iter()
             .filter_map(|index| {
-                let key = php_value::Key::Int(*index);
+                let key = php2rs_compatibility_tools::value::Key::Int(*index);
                 all.get(&key).cloned().map(|view| (key, view))
             })
             .collect::<PhpArray>()
@@ -1179,7 +1184,7 @@ fn testCreateViewFlatAttrClosureReceivesValue() -> Result<(), Error> {
 /// The label of the first choice view.
 fn first_label(view: &ChoiceListView) -> Value {
     view.choices
-        .get(&php_value::Key::Int(0))
+        .get(&php2rs_compatibility_tools::value::Key::Int(0))
         .and_then(Value::as_object)
         .and_then(|o| o.downcast_ref::<ChoiceView>())
         .map_or(Value::Null, |view| view.label.clone())
@@ -1201,13 +1206,13 @@ fn testPassTranslatableMessageAsLabelDoesntCastItToString() -> Result<(), Error>
     assert!(label.is_some(), "not a TranslatableMessage");
     if let Some(label) = label {
         assert_eq!(
-            &php_value::PhpString::from("my_message"),
+            &php2rs_compatibility_tools::value::PhpString::from("my_message"),
             label.get_message()
         );
         assert!(
             label
                 .get_parameters()
-                .contains_key(&php_value::Key::from("param1"))
+                .contains_key(&php2rs_compatibility_tools::value::Key::from("param1"))
         );
     }
     Ok(())

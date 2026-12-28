@@ -7,7 +7,8 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
+use php2rs_rustfony_doctrine_bridge::test::recorded_classes;
 use php2rust_doctrine_dbal::DriverManager;
 use php2rust_doctrine_dbal::types::{GuidType, TypeArgument, add_type, has_type};
 use php2rust_doctrine_event_manager::EventManager;
@@ -16,7 +17,6 @@ use php2rust_doctrine_orm::configuration::Configuration;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
 use php2rust_doctrine_orm::mapping::driver::AttributeDriver;
 use php2rust_doctrine_orm::object::{EntityObject, method, register_method};
-use symfony_doctrine_bridge::test::recorded_classes;
 
 /// The fixtures' namespace.
 pub const FIXTURES: &str = "Symfony\\Bridge\\Doctrine\\Tests\\Fixtures\\";

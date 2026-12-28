@@ -8,14 +8,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, Value, vars};
+use php2rs_compatibility_tools::value::{PhpArray, Value, vars};
+use php2rs_rustfony_microsoft_graph_mailer::{TokenManager, TokenManagerInterface};
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_clock::{Clock, MockClock};
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::test::api::{at, callback_client, json_response, string_of};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_microsoft_graph_mailer::{TokenManager, TokenManagerInterface};
 
 /// `new TokenManager('graph', 'auth', 'tenant', 'client', 'key', $client)`.
 fn manager(client: SharedHttpClient) -> TokenManager {

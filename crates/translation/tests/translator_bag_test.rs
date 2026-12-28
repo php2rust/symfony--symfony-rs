@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/translation Tests/TranslatorBagTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::MessageCatalogue;
+use php2rs_rustfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
 use rstest::rstest;
-use symfony_translation::MessageCatalogue;
-use symfony_translation::translator_bag::{TranslatorBag, TranslatorBagInterface};
 
 use crate::common::messages;
 

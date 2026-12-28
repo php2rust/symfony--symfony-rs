@@ -6,15 +6,15 @@
 
 use std::sync::Arc;
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::not_tagged_controller_value_resolver::NotTaggedControllerValueResolver;
 use symfony_dependency_injection::exception::Error as DiError;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::not_tagged_controller_value_resolver::NotTaggedControllerValueResolver;
 
 const RUNTIME_EXCEPTION: &str =
     "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException";

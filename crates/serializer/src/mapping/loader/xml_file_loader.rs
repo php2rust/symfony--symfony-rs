@@ -15,8 +15,8 @@
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 
-use php_dom::{Document, NodeId, NodeType};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::dom::{Document, NodeId, NodeType};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_config::util::xml_utils::{Validation, XmlUtils};
 use symfony_property_access::PropertyPath;
 
@@ -211,7 +211,9 @@ impl XmlFileLoader {
         }
 
         if let Some(max_depth) = attribute.attribute("max-depth") {
-            metadata.set_max_depth(Some(php_value::ops::to_int(&Value::from(max_depth))));
+            metadata.set_max_depth(Some(php2rs_compatibility_tools::value::ops::to_int(
+                &Value::from(max_depth),
+            )));
         }
 
         if let Some(serialized_name) = attribute.attribute("serialized-name") {

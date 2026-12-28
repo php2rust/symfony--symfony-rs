@@ -2,10 +2,10 @@
 //!
 //! Upstream: none
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_doctrine_bridge::serializer::normalizer::CollectionDenormalizer;
+use php2rs_rustfony_doctrine_bridge::serializer::register_classes;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_doctrine_bridge::serializer::normalizer::CollectionDenormalizer;
-use symfony_doctrine_bridge::serializer::register_classes;
 use symfony_serializer::component_object::ComponentObject;
 
 #[test]

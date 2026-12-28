@@ -1,10 +1,17 @@
 [package]
-name = "symfony-doctrine-messenger"
-version = "0.1.0"
+name = "php2rs-rustfony-doctrine-messenger"
+# This crate's own version, then the version of symfony/doctrine-messenger it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/doctrine-messenger: the Doctrine DBAL transport of symfony/messenger"
+description = "Unofficial Rust port of symfony/doctrine-messenger : the Doctrine DBAL transport of symfony/messenger. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "doctrine-messenger"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -16,21 +23,21 @@ path = "tests/main.rs"
 [dependencies]
 # random_int() of DoctrineInbox (PLAN.md decision 15: the OS CSPRNG).
 getrandom = "0.4"
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # The pgsql driver's native connection has `pg_get_notify()`, which
 # `PostgreSqlConnection` waits on.
 php2rust-doctrine-dbal = { workspace = true, features = ["pgsql"] }
 psr-log = { workspace = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
-symfony-error-handler = { path = "../error-handler" }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
-symfony-messenger = { path = "../messenger" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
 
 [dev-dependencies]
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql"] }
 rstest = "0.26.1"
-symfony-messenger = { path = "../messenger", features = ["serializer"] }
-symfony-serializer = { path = "../serializer" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", path = "../messenger", features = ["serializer"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
 
 [lints]
 workspace = true

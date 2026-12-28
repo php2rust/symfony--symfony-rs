@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_log::ContextValue;
 use symfony_mime::crypto::MessageRef;
 use symfony_mime::header::HeaderBody;

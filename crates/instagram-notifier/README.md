@@ -2,7 +2,7 @@
 
 Port of [symfony/instagram-notifier](https://github.com/symfony/instagram-notifier)
 (pin in `parity/packages.tsv`): the [Instagram](https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/content-publishing)
-chat transport of `symfony-notifier`.
+chat transport of `php2rs-rustfony-notifier`.
 
 ```text
 instagram://ACCESS_TOKEN@default?user_id=IG_USER_ID&api_version=v22.0

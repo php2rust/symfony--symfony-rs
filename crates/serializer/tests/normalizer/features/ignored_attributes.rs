@@ -2,15 +2,20 @@
 //!
 //! Upstream: symfony/serializer Tests/Normalizer/Features/IgnoredAttributesTestTrait.php
 
-use php_value::{Object, Value, php_array};
-use symfony_serializer::Component;
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
+use php2rs_rustfony_serializer::Component;
 
 use super::class;
 use crate::declared::{self, assert_equals};
 use crate::normalizer::support::{denormalize, normalize};
 
 fn set(object: &Object, name: &str, value: impl Into<Value>) {
-    php_value::reflection::engine::write_property(object, name, value.into()).unwrap();
+    php2rs_compatibility_tools::value::reflection::engine::write_property(
+        object,
+        name,
+        value.into(),
+    )
+    .unwrap();
 }
 
 pub fn test_ignored_attributes_normalize(normalizer: &Component) {

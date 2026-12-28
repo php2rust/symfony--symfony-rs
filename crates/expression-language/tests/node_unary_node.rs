@@ -4,8 +4,8 @@
 //! Upstream: symfony/expression-language Tests/Node/UnaryNodeTest.php
 
 use common::{assert_compile, assert_dump, assert_evaluate, c, no_functions, no_values};
-use php_value::Value;
-use symfony_expression_language::node::{Node, UnaryNode};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_expression_language::node::{Node, UnaryNode};
 
 use crate::common;
 

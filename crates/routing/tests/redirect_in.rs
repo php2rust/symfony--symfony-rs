@@ -13,14 +13,14 @@
 
 use std::sync::Mutex;
 
-use php_value::{PhpArray, PhpString, Value};
-use symfony_routing::exception::Error;
-use symfony_routing::redirectable_url_matcher::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::redirectable_url_matcher::{
     RedirectableUrlMatcher, RedirectableUrlMatcherInterface,
 };
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::RouteCollection;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 
 /// Records the scheme and HTTP port of each context it is given.
 #[derive(Default)]
@@ -97,6 +97,6 @@ fn the_default_redirect_in_calls_redirect() {
     let attributes = matcher.match_path(b"/foo").unwrap();
     assert_eq!(
         Some(&Value::string("/foo/")),
-        attributes.get(&php_value::Key::from("path"))
+        attributes.get(&php2rs_compatibility_tools::value::Key::from("path"))
     );
 }

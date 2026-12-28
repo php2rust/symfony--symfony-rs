@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/web-link HttpHeaderSerializer.php
 
-use php_value::{PhpString, Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value, ops};
 
 use crate::link::Link;
 
@@ -108,13 +108,13 @@ impl HttpHeaderSerializer {
     }
 }
 
-impl php_value::PhpObject for HttpHeaderSerializer {
+impl php2rs_compatibility_tools::value::PhpObject for HttpHeaderSerializer {
     fn class(&self) -> &str {
         CLASS
     }
 
-    fn properties(&self) -> php_value::PhpArray {
-        php_value::PhpArray::new()
+    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
+        php2rs_compatibility_tools::value::PhpArray::new()
     }
 
     fn instance_of(&self, class: &str) -> bool {

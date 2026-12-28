@@ -677,10 +677,12 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
 1. **Name.** "Symfony" is a trademark. Recommended: keep `symfony-*` crate
    names while private; choose a neutral public name before any publication.
 
-   **December 24:** the 14 crates that doctrine/dbal needs have the names of
-   the owner's crates.io convention, `php2rs-rustfony-<component>` (and
-   `php2rs-icu-transliterator`), with the version
-   `0.1.0+<version of the Symfony component>`. The other crates keep a
+   **December 28:** every crate has a name of the owner's crates.io
+   convention, `php2rs-rustfony-<component>`, with the version
+   `0.1.0+<version of the Symfony component>`. The helper crates that are no
+   Symfony component are `php2rs-icu-transliterator`, `php2rs-dom-xpath`,
+   `php2rs-dom-html5`, `php2rs-ext-mongodb`, `php2rs-ext-pdo`,
+   `php2rs-call-stack` and `php2rs-class-runtime`. Dependents keep a
    dependency key such as `symfony-clock`, so their code does not change; the
    old names forward from `old-names/`. "Rustfony" stands for "Symfony" in
    these names, for the trademark's sake. It is provisional until Symfony SAS

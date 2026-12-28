@@ -9,17 +9,17 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use session_handlers::{MockHandler, TestResult};
-use symfony_http_foundation::php_session::SessionHandler;
-use symfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
-use symfony_http_foundation::session::storage::handler::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_http_foundation::php_session::SessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::strict_session_handler::StrictSessionHandler;
+use php2rs_rustfony_http_foundation::session::storage::handler::{
     SessionHandlerInterface, SessionUpdateTimestampHandlerInterface,
 };
-use symfony_http_foundation::session::storage::native_session_storage::{
+use php2rs_rustfony_http_foundation::session::storage::native_session_storage::{
     NativeSessionStorage, SaveHandler,
 };
-use symfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+use php2rs_rustfony_http_foundation::session::storage::proxy::session_handler_proxy::SessionHandlerProxy;
+use session_handlers::{MockHandler, TestResult};
 
 use crate::session_handlers;
 

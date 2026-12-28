@@ -2,9 +2,11 @@
 
 use std::rc::Rc;
 
-use symfony_tui::Result;
-use symfony_tui::render::RenderContext;
-use symfony_tui::widget::{AbstractWidget, Lines, TextWidget, Widget, WidgetRef, same_widget};
+use php2rs_rustfony_tui::Result;
+use php2rs_rustfony_tui::render::RenderContext;
+use php2rs_rustfony_tui::widget::{
+    AbstractWidget, Lines, TextWidget, Widget, WidgetRef, same_widget,
+};
 
 /// `ChildWidgetTest_Owner`. Its `own()` and `release()` are the base
 /// class's `attachChild()` and `detachChild()`, which are public here.

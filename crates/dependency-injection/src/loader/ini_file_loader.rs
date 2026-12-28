@@ -23,8 +23,8 @@
 
 use std::sync::{Arc, PoisonError, RwLock, Weak};
 
-use php_value::constants::Registry;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
@@ -149,7 +149,8 @@ impl LoaderInterface for IniFileLoader {
             .map_err(cfg)?;
 
         let constants = self.constants();
-        let content = php_value::path::to_path(&path).and_then(|p| std::fs::read(p).ok());
+        let content = php2rs_compatibility_tools::value::path::to_path(&path)
+            .and_then(|p| std::fs::read(p).ok());
 
         // first pass to catch parsing errors
         let result = content
@@ -221,7 +222,7 @@ impl LoaderInterface for IniFileLoader {
 
 /// `pathinfo($path, PATHINFO_EXTENSION)`.
 pub(crate) fn extension(path: &[u8]) -> &[u8] {
-    let base = php_value::path::basename(path);
+    let base = php2rs_compatibility_tools::value::path::basename(path);
     match base.iter().rposition(|&b| b == b'.') {
         Some(i) => &base[i + 1..],
         None => b"",

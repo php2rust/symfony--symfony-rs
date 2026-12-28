@@ -18,7 +18,7 @@
 use std::io::Write as _;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value, php_array};
 use symfony_event_dispatcher::ListenerIntrospectionInterface;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response;
@@ -90,7 +90,9 @@ impl PhpObject for MarkingObject {
 
 /// A PHP object of `class` with `properties`.
 fn object(class: &'static str, properties: PhpArray) -> Value {
-    Value::new_object(php_value::object::GenericObject::new(class, properties))
+    Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(class, properties),
+    )
 }
 
 /// A `Transition` as PHP's object.
@@ -203,10 +205,12 @@ fn call_value(call: &Call) -> Value {
             );
             entry.insert(
                 "exception",
-                Value::new_object(php_value::object::GenericObject::new(
-                    error.class.clone(),
-                    exception,
-                )),
+                Value::new_object(
+                    php2rs_compatibility_tools::value::object::GenericObject::new(
+                        error.class.clone(),
+                        exception,
+                    ),
+                ),
             );
         }
     }
@@ -389,7 +393,7 @@ impl WorkflowDataCollector {
             "mermaid" => "{\"theme\": \"default\"}",
             "autoSync" => false,
         ];
-        let json = php_value::json::encode(&Value::Array(payload), 0, 512)
+        let json = php2rs_compatibility_tools::value::json::encode(&Value::Array(payload), 0, 512)
             .ok()
             .and_then(|encoded| encoded.json)
             .unwrap_or_default();
@@ -401,7 +405,7 @@ impl WorkflowDataCollector {
             .and_then(|()| encoder.finish())
             .unwrap_or_default();
 
-        let suffix: String = php_value::base64::encode(&compressed)
+        let suffix: String = php2rs_compatibility_tools::value::base64::encode(&compressed)
             .chars()
             .map(|c| match c {
                 '+' => '-',
@@ -533,7 +537,7 @@ impl ProfiledCollector for WorkflowDataCollector {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php_value::Thrown>> {
+    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::Thrown>> {
         let string = || {
             arguments
                 .first()

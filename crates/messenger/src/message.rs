@@ -1,7 +1,7 @@
 //! Port of `Symfony\Component\Messenger\Message\DefaultStampsProviderInterface`:
 //! a message that gives the stamps to add to its envelope.
 //!
-//! A message is a [`php_value::Object`], so `$message instanceof
+//! A message is a [`php2rs_compatibility_tools::value::Object`], so `$message instanceof
 //! DefaultStampsProviderInterface` is a lookup: each message type that
 //! implements the trait is registered once with
 //! [`register_default_stamps_provider`].
@@ -12,8 +12,8 @@
 
 use std::sync::{PoisonError, RwLock};
 
-use php_value::Object;
-use php_value::value::PhpObject;
+use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::value::PhpObject;
 
 use crate::stamp::Stamp;
 

@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/MimeMessageNormalizer.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::date_time_zone_normalizer::deserialization_path;
 use super::property_normalizer::CLASS as PROPERTY_NORMALIZER;
@@ -273,7 +273,7 @@ impl DenormalizerInterface for MimeMessageNormalizer {
                         .as_array()
                         .and_then(|header| header.get(&Key::from("name")))
                         .map_or_default(|name| {
-                            php_value::ops::to_string(name).map_or_else(
+                            php2rs_compatibility_tools::value::ops::to_string(name).map_or_else(
                                 |_| String::new(),
                                 |s| s.to_string_lossy().to_lowercase(),
                             )

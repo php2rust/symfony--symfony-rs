@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_rustfony_scaleway_key_management::{ScalewayKms, ScalewayKmsFactory};
 use rstest::rstest;
 use symfony_http_client::shared::ConfigurableClient;
 use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
 use symfony_key_management::factory::KmsFactoryInterface as _;
 use symfony_key_management::{Dsn, EncrypterInterface as _};
-use symfony_scaleway_key_management::{ScalewayKms, ScalewayKmsFactory};
 
 use crate::support::{
     Request, assert_throws, assert_throws_message, float, mock_with, ok, with_own_timeouts,

@@ -13,7 +13,6 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
@@ -708,7 +707,9 @@ pub(crate) fn debug_type(value: &Value) -> String {
         Value::Float(_) => "float".to_owned(),
         Value::String(_) => "string".to_owned(),
         Value::Array(_) => "array".to_owned(),
-        Value::Object(o) => php_value::value::debug_class_name(o.class()).to_owned(),
+        Value::Object(o) => {
+            php2rs_compatibility_tools::value::value::debug_class_name(o.class()).to_owned()
+        }
         Value::Resource(r) => r.debug_type().to_owned(),
     }
 }
@@ -774,7 +775,7 @@ impl PhpObject for Data {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let argument = |i: usize| arguments.get(i).unwrap_or(&Value::Null);
-        let int = |i: usize| php_value::ops::to_int(argument(i));
+        let int = |i: usize| php2rs_compatibility_tools::value::ops::to_int(argument(i));
         let nullable = |data: Option<Self>| data.map_or(Value::Null, |data| data.to_value());
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "gettype" => self

@@ -4,15 +4,15 @@
 
 use std::sync::LazyLock;
 
-use php_value::object::StdClass;
-use php_value::{Object, PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::exception::Class;
-use symfony_serializer::normalizer::backed_enum_normalizer::ALLOW_INVALID_VALUES;
-use symfony_serializer::normalizer::{
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::exception::Class;
+use php2rs_rustfony_serializer::normalizer::backed_enum_normalizer::ALLOW_INVALID_VALUES;
+use php2rs_rustfony_serializer::normalizer::{
     BackedEnumNormalizer, DenormalizerInterface, NormalizerInterface,
 };
-use symfony_serializer::php;
+use php2rs_rustfony_serializer::php;
+use rstest::rstest;
 
 const STRING_BACKED: &str =
     "Symfony\\Component\\Serializer\\Tests\\Fixtures\\StringBackedEnumDummy";
@@ -66,7 +66,11 @@ fn supports_denormalization(ty: &str) -> bool {
         .unwrap()
 }
 
-fn denormalize(data: Value, ty: &str, context: &PhpArray) -> symfony_serializer::Result<Value> {
+fn denormalize(
+    data: Value,
+    ty: &str,
+    context: &PhpArray,
+) -> php2rs_rustfony_serializer::Result<Value> {
     LazyLock::force(&ENUMS);
     BackedEnumNormalizer::new().denormalize(data, ty, None, context)
 }
@@ -78,7 +82,7 @@ fn assert_same(expected: &Object, actual: &Value) {
     );
 }
 
-fn assert_not_normalizable(error: &symfony_serializer::Error, message: &str) {
+fn assert_not_normalizable(error: &php2rs_rustfony_serializer::Error, message: &str) {
     assert!(
         matches!(error.class, Class::NotNormalizableValue(_)),
         "{error:?}"

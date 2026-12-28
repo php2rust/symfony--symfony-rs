@@ -8,18 +8,18 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_date::DateTimeZone;
-use php_value::bcmath::BcNumber;
-use php_value::date_interval::DateInterval;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
-use rstest::rstest;
-use symfony_json_streamer::exception::Previous;
-use symfony_json_streamer::transformer::{
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_rustfony_json_streamer::exception::Previous;
+use php2rs_rustfony_json_streamer::transformer::{
     DateIntervalValueObjectTransformer, DateTimeValueObjectTransformer,
     PropertyValueTransformerInterface, UuidValueObjectTransformer,
 };
-use symfony_json_streamer::transformers::{Transformer, TransformerMap};
-use symfony_json_streamer::{JsonStreamWriter, Result};
+use php2rs_rustfony_json_streamer::transformers::{Transformer, TransformerMap};
+use php2rs_rustfony_json_streamer::{JsonStreamWriter, Result};
+use rstest::rstest;
 use symfony_php_classes::gmp::Gmp;
 use symfony_type_info::{IsList, Type};
 use symfony_uid::value::{Uid, UidValue};
@@ -165,10 +165,12 @@ fn testWriteScalar() {
     );
     assert_written(
         "{\"foo\":\"bar\"}",
-        php_value::object::StdClass::object(match array(vec![("foo", s("bar"))]) {
-            Value::Array(a) => a,
-            _ => unreachable!(),
-        }),
+        php2rs_compatibility_tools::value::object::StdClass::object(
+            match array(vec![("foo", s("bar"))]) {
+                Value::Array(a) => a,
+                _ => unreachable!(),
+            },
+        ),
         &Type::object(),
     );
     assert_written("1", one(), &backed_enum());
@@ -290,7 +292,7 @@ fn testWriteDictionaryOfCollectionsOrMixedValues() {
 
 #[test]
 fn testWrittenEmptyDictionaryCanBeReadFromStream() {
-    let stream = symfony_json_streamer::stream::Stream::temp();
+    let stream = php2rs_rustfony_json_streamer::stream::Stream::temp();
     let ty = dict(Type::int());
     for chunk in writer("empty_dictionary_read", Vec::new())
         .write(Value::Array(PhpArray::new()), &ty, &PhpArray::new())
@@ -303,7 +305,7 @@ fn testWrittenEmptyDictionaryCanBeReadFromStream() {
         .join("symfony_json_streamer_test")
         .join("json_stream_writer")
         .join("empty_dictionary_read_reader");
-    let reader = symfony_json_streamer::JsonStreamReader::create(
+    let reader = php2rs_rustfony_json_streamer::JsonStreamReader::create(
         Vec::new(),
         Some(dir.to_string_lossy().as_bytes()),
     );
@@ -311,7 +313,7 @@ fn testWrittenEmptyDictionaryCanBeReadFromStream() {
         Value::Array(PhpArray::new()),
         reader
             .read(
-                symfony_json_streamer::json_stream_reader::Input::Stream(&stream),
+                php2rs_rustfony_json_streamer::json_stream_reader::Input::Stream(&stream),
                 &ty,
                 &PhpArray::new()
             )
@@ -324,7 +326,9 @@ fn testThrowWhenDictionaryKeyCannotBeEncoded() {
     declare();
     let mut data = PhpArray::new();
     data.insert(
-        Key::from(php_value::PhpString::from(b"invalid\xB1key".to_vec())),
+        Key::from(php2rs_compatibility_tools::value::PhpString::from(
+            b"invalid\xB1key".to_vec(),
+        )),
         dummy("ClassicDummy"),
     );
     let error = write(
@@ -1092,7 +1096,10 @@ fn testThrowWhenEncodeError() {
     let Some(Previous::Json(json)) = error.previous() else {
         panic!("a JsonException: {error}");
     };
-    assert_eq!(php_value::json::JsonError::InfOrNan, *json);
+    assert_eq!(
+        php2rs_compatibility_tools::value::json::JsonError::InfOrNan,
+        *json
+    );
     assert_eq!("Inf and NaN cannot be JSON encoded", json.message());
     assert_eq!(
         format!("Cannot encode \"int\" to JSON: {}", json.message()),
@@ -1238,7 +1245,7 @@ fn testWriteObjectWithMixedNullableProperties() {
 
 /// `json_encode($data, $flags)`.
 fn json_encode(data: &Value, flags: i64) -> String {
-    php_value::json::encode(data, flags, 512)
+    php2rs_compatibility_tools::value::json::encode(data, flags, 512)
         .unwrap()
         .json
         .unwrap()
@@ -1474,7 +1481,8 @@ fn testCreateUsesADirectorySpecificToTheInstallationByDefault() {
 /// test program.
 pub(crate) fn default_dir(name: &str) -> std::path::PathBuf {
     let program = std::env::current_exe().unwrap();
-    let installation = php_value::path::from_path(program.parent().unwrap());
+    let installation =
+        php2rs_compatibility_tools::value::path::from_path(program.parent().unwrap());
     std::env::temp_dir()
         .join(format!(
             "json_streamer_{:032x}",

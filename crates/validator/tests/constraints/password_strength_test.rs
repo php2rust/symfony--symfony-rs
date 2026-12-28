@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/PasswordStrengthTest.php
 
-use symfony_validator::constraints::password_strength::{
+use php2rs_rustfony_validator::constraints::password_strength::{
     PasswordStrength, PasswordStrengthOptions,
 };
-use symfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::exception::{Class, Error};
 
 fn with_min_score(min_score: i64) -> Result<PasswordStrength, Error> {
     PasswordStrength::new(PasswordStrengthOptions {

@@ -7,9 +7,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use symfony_serializer::Result;
-use symfony_serializer::mapping::ClassMetadata;
-use symfony_serializer::mapping::loader::{LoaderChain, LoaderInterface};
+use php2rs_rustfony_serializer::Result;
+use php2rs_rustfony_serializer::mapping::ClassMetadata;
+use php2rs_rustfony_serializer::mapping::loader::{LoaderChain, LoaderInterface};
 
 use crate::normalizer::support::expect_error;
 

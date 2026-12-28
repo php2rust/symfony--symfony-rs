@@ -6,7 +6,7 @@ code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
 
 ```rust
-use symfony_mailer::{SharedMessage, Transport};
+use php2rs_rustfony_mailer::{SharedMessage, Transport};
 use symfony_mime::raw_message::RawMessage;
 
 let transport = Transport::from_dsn("null://null", None, None).unwrap();

@@ -4,20 +4,20 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_event_dispatcher::EventDispatcher;
-use symfony_form::callback_transformer::CallbackTransformer;
-use symfony_form::data_mapper_interface::DataMapperRef;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::data_mapper::DataMapper;
-use symfony_form::extension::validator::violation_mapper::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::validator::violation_mapper::{
     ViolationMapper, ViolationMapperInterface,
 };
-use symfony_form::form_config_interface::{FormConfigBuilderInterface, FormConfigRef};
-use symfony_form::form_error::FormError;
-use symfony_form::form_interface::{Child, FormRef};
-use symfony_form::form_renderer::FormRenderer;
-use symfony_form::{Form, FormConfigBuilder, FormErrorRef};
+use php2rs_rustfony_form::form_config_interface::{FormConfigBuilderInterface, FormConfigRef};
+use php2rs_rustfony_form::form_error::FormError;
+use php2rs_rustfony_form::form_interface::{Child, FormRef};
+use php2rs_rustfony_form::form_renderer::FormRenderer;
+use php2rs_rustfony_form::{Form, FormConfigBuilder, FormErrorRef};
+use symfony_event_dispatcher::EventDispatcher;
 use symfony_property_access::PropertyPath;
 use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_translation_contracts::TranslatorInterface;
@@ -273,7 +273,7 @@ fn mapper() -> ViolationMapper {
 
 #[test]
 fn testMappingErrorsWhenFormIsNotMapped() -> Result<(), Error> {
-    symfony_form::php::declare_class(ISSUE);
+    php2rs_rustfony_form::php::declare_class(ISSUE);
     let form = get_form_with(
         "name",
         None,
@@ -286,7 +286,7 @@ fn testMappingErrorsWhenFormIsNotMapped() -> Result<(), Error> {
 
     let violation = violation_with_root(
         "children[child1].data",
-        symfony_form::form_interface::form_object(&form),
+        php2rs_rustfony_form::form_interface::form_object(&form),
     );
 
     let unmapped = || {

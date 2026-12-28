@@ -9,22 +9,22 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_dependency_injection::reference::Reference;
 use symfony_dependency_injection::{ClassMetadata, ClassRegistry, ContainerBuilder, Definition};
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
-use symfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::oidc_token_handler_factory::{
     HTTP_CLIENT_INTERFACE, JOSE_ALGORITHM, OIDC_TOKEN_GENERATE_COMMAND,
 };
-use symfony_security_bundle::dependency_injection::security::access_token::oidc_user_info_token_handler_factory::CACHE_INTERFACE;
-use symfony_security_bundle::dependency_injection::security::access_token::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::oidc_user_info_token_handler_factory::CACHE_INTERFACE;
+use php2rs_rustfony_security_bundle::dependency_injection::security::access_token::{
     CasTokenHandlerFactory, OAuth2TokenHandlerFactory, OidcTokenHandlerFactory,
     OidcUserInfoTokenHandlerFactory, ServiceTokenHandlerFactory,
 };
-use symfony_security_bundle::dependency_injection::security::factory::{
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
     AccessTokenFactory, AuthenticatorFactoryInterface,
 };
 use symfony_security_http::access_token::oidc::oidc_token_handler::DiscoveryCache;

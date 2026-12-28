@@ -4,14 +4,14 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpString, Thrown, Value};
-use symfony_translation_contracts::{TranslatorInterface, TranslatorTrait};
-use symfony_validator::constraint_violation::{ConstraintViolation, Message};
-use symfony_validator::constraint_violation_list::ConstraintViolationList;
-use symfony_validator::constraints::valid::Valid;
-use symfony_validator::violation::constraint_violation_builder::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_validator::constraint_violation::{ConstraintViolation, Message};
+use php2rs_rustfony_validator::constraint_violation_list::ConstraintViolationList;
+use php2rs_rustfony_validator::constraints::valid::Valid;
+use php2rs_rustfony_validator::violation::constraint_violation_builder::{
     ConstraintViolationBuilder, TranslationDomain,
 };
+use symfony_translation_contracts::{TranslatorInterface, TranslatorTrait};
 
 use crate::common::shared;
 
@@ -131,10 +131,12 @@ fn testCodeCanBeSet() {
 
 #[test]
 fn testCauseCanBeSet() {
-    let cause = Value::new_object(php_value::object::GenericObject::new(
-        "LogicException",
-        PhpArray::new(),
-    ));
+    let cause = Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(
+            "LogicException",
+            PhpArray::new(),
+        ),
+    );
     let mut violations = ConstraintViolationList::new();
     let translator = TranslatorTrait::new();
     builder(&mut violations, &translator)
@@ -186,7 +188,9 @@ fn testTranslationDomainFalse() {
 #[test]
 #[expect(clippy::approx_constant, reason = "upstream's value")]
 fn testNonStringParametersAreSupported() {
-    let date = Value::new_object(php_date::DateTimeImmutable::new("2024-01-01", None).unwrap());
+    let date = Value::new_object(
+        php2rs_compatibility_tools::date::DateTimeImmutable::new("2024-01-01", None).unwrap(),
+    );
     let translator = CountingTranslator::default();
     let mut violations = ConstraintViolationList::new();
     builder(&mut violations, &translator)

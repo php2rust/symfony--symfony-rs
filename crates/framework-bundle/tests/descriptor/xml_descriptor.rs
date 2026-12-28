@@ -2,11 +2,13 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/XmlDescriptorTest.php
 
-use php_value::serialize::serialize;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
+    Describable, DescribeOptions,
+};
+use php2rs_rustfony_framework_bundle::console::descriptor::xml_descriptor::XmlDescriptor;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
-use symfony_framework_bundle::console::descriptor::descriptor::{Describable, DescribeOptions};
-use symfony_framework_bundle::console::descriptor::xml_descriptor::XmlDescriptor;
 
 use super::{
     assert_text_description, fixture, raw_text, route_collections,

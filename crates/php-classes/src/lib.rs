@@ -19,10 +19,12 @@ pub mod user_object;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::object::StdClass;
-use php_value::reflection::types::{self, Scope};
-use php_value::reflection::{ClassInfo, PropertyInfo, Visibility, display_class_name, engine};
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, PropertyInfo, Visibility, display_class_name, engine,
+};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 pub use self::callable::{Callback, call, call_static, is_callable, register_function};
 pub use self::user_class::{Attribute, Attributes, Body, Expr, RustBody, Stmt, This, UserClass};
@@ -58,7 +60,8 @@ pub fn class(name: &str) -> Option<Arc<UserClass>> {
 /// `stdClass` as PHP reflects it.
 fn std_class() -> ClassInfo {
     let mut info = ClassInfo::new(StdClass::CLASS).internal();
-    info.dynamic_properties = php_value::reflection::DynamicProperties::Internal;
+    info.dynamic_properties =
+        php2rs_compatibility_tools::value::reflection::DynamicProperties::Internal;
     info
 }
 
@@ -127,9 +130,9 @@ pub fn new_instance_without_constructor(name: &str) -> Result<Object, Thrown> {
         .trim_start_matches('\\')
         .eq_ignore_ascii_case(StdClass::CLASS)
     {
-        return Ok(php_value::value::new_object(StdClass::from_array(
-            PhpArray::new(),
-        )));
+        return Ok(php2rs_compatibility_tools::value::value::new_object(
+            StdClass::from_array(PhpArray::new()),
+        ));
     }
     let class = declared(name)?;
     Ok(UserObject::instantiate(&class))
@@ -148,7 +151,11 @@ pub fn new_instance(name: &str, arguments: &[Value]) -> Result<Object, Thrown> {
         .class_info()
         .is_some_and(|info| info.constructor().is_some())
     {
-        php_value::reflection::engine::call(&object, "__construct", arguments)?;
+        php2rs_compatibility_tools::value::reflection::engine::call(
+            &object,
+            "__construct",
+            arguments,
+        )?;
     }
     Ok(object)
 }
@@ -224,7 +231,9 @@ pub fn clone_object(object: &Object) -> Result<Object, Thrown> {
         return Ok(user.clone_object());
     }
     if let Some(std) = object.downcast_ref::<StdClass>() {
-        return Ok(php_value::value::new_object(std.clone()));
+        return Ok(php2rs_compatibility_tools::value::value::new_object(
+            std.clone(),
+        ));
     }
     Err(Thrown::new(
         "Error",
@@ -260,7 +269,7 @@ pub fn is_initialized(object: &Object, property: &str) -> bool {
         || {
             object
                 .properties()
-                .contains_key(&php_value::Key::from(property))
+                .contains_key(&php2rs_compatibility_tools::value::Key::from(property))
         },
         |s| s.contains(property),
     )
@@ -275,7 +284,7 @@ pub fn object_vars(object: &Object) -> PhpArray {
     }
     object.property_store().map_or_else(
         || object.properties(),
-        php_value::reflection::PropertyStore::to_array,
+        php2rs_compatibility_tools::value::reflection::PropertyStore::to_array,
     )
 }
 
@@ -291,7 +300,7 @@ pub(crate) fn in_declared_order(object: &UserObject, values: &PhpArray) -> PhpAr
         .chain(&info.parent_private_properties)
         .collect();
     let mut add = |name: &str| {
-        let key = php_value::Key::from(name);
+        let key = php2rs_compatibility_tools::value::Key::from(name);
         if !ordered.contains_key(&key)
             && let Some(value) = values.get(&key)
         {
@@ -389,7 +398,7 @@ pub fn raw_value(object: &Object, property: &str) -> Option<Value> {
         return user.raw_store().get(property);
     }
     object_vars(object)
-        .get(&php_value::Key::from(property))
+        .get(&php2rs_compatibility_tools::value::Key::from(property))
         .cloned()
 }
 
@@ -427,7 +436,8 @@ pub fn call_with_names(
         .chain(named.iter().map(|(_, value)| value))
         .cloned()
         .collect();
-    let result = php_value::reflection::engine::call(object, method, &arguments);
+    let result =
+        php2rs_compatibility_tools::value::reflection::engine::call(object, method, &arguments);
     if let Some(user) = object.downcast_ref::<UserObject>() {
         // The call can fail before the method takes the names.
         user.name_arguments(Vec::new());
@@ -502,10 +512,11 @@ static ENUMS: LazyLock<RwLock<HashMap<String, Vec<Object>>>> =
 /// singletons): [`enum_cases`] and [`enum_from`] answer these same
 /// objects.
 pub fn declare_enum(class: &str, cases: &[(String, Option<Value>)]) -> Vec<Object> {
-    let objects: Vec<Object> = php_value::object::EnumCase::declare(class, cases)
-        .into_iter()
-        .map(php_value::object::EnumCase::object)
-        .collect();
+    let objects: Vec<Object> =
+        php2rs_compatibility_tools::value::object::EnumCase::declare(class, cases)
+            .into_iter()
+            .map(php2rs_compatibility_tools::value::object::EnumCase::object)
+            .collect();
     ENUMS
         .write()
         .unwrap_or_else(PoisonError::into_inner)
@@ -544,13 +555,13 @@ pub fn enum_from(class: &str, value: &Value) -> Result<Object, Thrown> {
     let name = cases
         .first()
         .map_or_else(|| class.to_owned(), |c| c.class().to_owned());
-    match php_value::object::backed_enum_from(&name, &cases, value) {
+    match php2rs_compatibility_tools::value::object::backed_enum_from(&name, &cases, value) {
         Some(Ok(case)) => Ok(case),
         Some(Err(error)) => Err(match error {
-            php_value::object::EnumFromError::TypeError(message) => {
+            php2rs_compatibility_tools::value::object::EnumFromError::TypeError(message) => {
                 Thrown::new("TypeError", message, 0)
             }
-            php_value::object::EnumFromError::ValueError(message) => {
+            php2rs_compatibility_tools::value::object::EnumFromError::ValueError(message) => {
                 Thrown::new("ValueError", message, 0)
             }
         }),

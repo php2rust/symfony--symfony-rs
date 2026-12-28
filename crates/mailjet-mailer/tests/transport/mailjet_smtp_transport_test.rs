@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/mailjet-mailer Tests/Transport/MailjetSmtpTransportTest.php
 
+use php2rs_rustfony_mailjet_mailer::transport::MailjetSmtpTransport;
 use symfony_mailer::test::api::NativeTracking;
-use symfony_mailjet_mailer::transport::MailjetSmtpTransport;
 use symfony_mime::Email;
 
 const TRACKING: NativeTracking = NativeTracking {

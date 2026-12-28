@@ -3,13 +3,13 @@
 //!
 //! Upstream: none
 
-use symfony_form::extension::core::types::form_type;
-use symfony_form::extension::http_foundation::{
+use php2rs_rustfony_form::extension::core::types::form_type;
+use php2rs_rustfony_form::extension::http_foundation::{
     FormFlowTypeSessionDataStorageExtension, FormTypeHttpFoundationExtension,
     http_foundation_extension,
 };
-use symfony_form::flow::types::form_flow_type;
-use symfony_form::form_extension_interface::FormExtensionInterface;
+use php2rs_rustfony_form::flow::types::form_flow_type;
+use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
 
 #[test]
 fn has_no_type_extensions_for_other_types() {

@@ -37,9 +37,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
-use php_pcre::{Pcre, PcreError};
-use php_value::url::rawurldecode;
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::regex::{Pcre, PcreError};
+use php2rs_compatibility_tools::value::url::rawurldecode;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_expression_language::{
     ConstantFunctionProvider, ExpressionFunctionProvider, ExpressionLanguage,
 };
@@ -92,8 +92,14 @@ pub struct ExpressionLanguageProviderObject {
 }
 
 /// The other methods of a provider class (`$provider->$name(...)`).
-pub type ProviderMethods =
-    Arc<dyn Fn(&str, &[Value]) -> Option<Result<Value, php_value::value::Thrown>> + Send + Sync>;
+pub type ProviderMethods = Arc<
+    dyn Fn(
+            &str,
+            &[Value],
+        ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>>
+        + Send
+        + Sync,
+>;
 
 impl std::fmt::Debug for ExpressionLanguageProviderObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -139,7 +145,7 @@ impl ExpressionLanguageProviderObject {
     }
 }
 
-impl php_value::PhpObject for ExpressionLanguageProviderObject {
+impl php2rs_compatibility_tools::value::PhpObject for ExpressionLanguageProviderObject {
     fn class(&self) -> &str {
         &self.class
     }
@@ -157,7 +163,7 @@ impl php_value::PhpObject for ExpressionLanguageProviderObject {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<Result<Value, php_value::value::Thrown>> {
+    ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         self.methods.as_ref()?(name, arguments)
     }
 }

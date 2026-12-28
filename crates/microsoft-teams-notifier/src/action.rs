@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/microsoft-teams-notifier Action/ActionInterface.php Action/ActionCardCompatibleActionInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 pub mod action_card;
 pub mod element;

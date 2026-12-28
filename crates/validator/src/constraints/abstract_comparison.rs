@@ -12,8 +12,8 @@
 //!
 //! Upstream: symfony/validator Constraints/AbstractComparison.php Constraints/AbstractComparisonValidator.php Constraints/ZeroComparisonConstraintTrait.php
 
-use php_date::object::date_of;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::object::date_of;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_clock::SharedClock;
 
 use crate::constraint::{Constraint, ConstraintBase};
@@ -195,7 +195,7 @@ macro_rules! comparison_constraint {
         pub struct $name {
             pub base: $crate::constraint::ConstraintBase,
             pub message: String,
-            pub value: ::php_value::Value,
+            pub value: ::php2rs_compatibility_tools::value::Value,
             pub property_path: Option<String>,
         }
 
@@ -234,7 +234,7 @@ macro_rules! comparison_constraint {
             }
 
             /// `(array) $constraint`.
-            pub fn php_properties(&self) -> ::php_value::PhpArray {
+            pub fn php_properties(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
                 $crate::constraints::abstract_comparison::php_properties(
                     &self.base,
                     self.comparison(),
@@ -272,7 +272,7 @@ macro_rules! zero_comparison_constraint {
         pub struct $name {
             pub base: $crate::constraint::ConstraintBase,
             pub message: String,
-            pub value: ::php_value::Value,
+            pub value: ::php2rs_compatibility_tools::value::Value,
             pub property_path: Option<String>,
         }
 
@@ -290,7 +290,7 @@ macro_rules! zero_comparison_constraint {
                         options.common.payload,
                     ),
                     message: options.message.unwrap_or_else(|| $message.to_owned()),
-                    value: ::php_value::Value::Int(0),
+                    value: ::php2rs_compatibility_tools::value::Value::Int(0),
                     property_path: None,
                 }
             }
@@ -304,7 +304,7 @@ macro_rules! zero_comparison_constraint {
             }
 
             /// `(array) $constraint`.
-            pub fn php_properties(&self) -> ::php_value::PhpArray {
+            pub fn php_properties(&self) -> ::php2rs_compatibility_tools::value::PhpArray {
                 $crate::constraints::abstract_comparison::php_properties(
                     &self.base,
                     self.comparison(),
@@ -361,7 +361,7 @@ macro_rules! comparison_validator {
         impl $crate::constraint_validator::ConstraintValidatorInterface for $name {
             fn validate(
                 &self,
-                value: &::php_value::Value,
+                value: &::php2rs_compatibility_tools::value::Value,
                 constraint: &dyn $crate::constraint::Constraint,
                 context: &mut $crate::context::execution_context::ExecutionContext,
             ) -> Result<(), $crate::exception::Error> {

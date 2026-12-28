@@ -6,9 +6,9 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/RedisClusterSessionHandlerTest.php
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
 use rstest::rstest;
-use symfony_cache::redis_trait::{self, RedisConnection};
 
 use crate::abstract_redis_session_handler_test_case as base;
 use crate::redis_adapter_test::options;

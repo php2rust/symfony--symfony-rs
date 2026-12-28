@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::CallbackTransformer;
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::textarea_type;
-use symfony_form::form_interface::FormRef;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::CallbackTransformer;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::textarea_type;
+use php2rs_rustfony_form::form_interface::FormRef;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 

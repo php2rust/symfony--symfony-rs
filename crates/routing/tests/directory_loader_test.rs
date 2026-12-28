@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::{DirectoryLoader, YamlFileLoader};
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
-use symfony_routing::loader::{DirectoryLoader, YamlFileLoader};
-use symfony_routing::route_collection::RouteCollection;
 
 use crate::common::{loaded, routing_fixtures};
 

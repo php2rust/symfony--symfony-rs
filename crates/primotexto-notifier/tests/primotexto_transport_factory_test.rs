@@ -1,8 +1,8 @@
 //! Upstream: symfony/primotexto-notifier Tests/PrimotextoTransportFactoryTest.php
 
+use php2rs_rustfony_primotexto_notifier::PrimotextoTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_primotexto_notifier::PrimotextoTransportFactory;
 
 #[fixture]
 fn factory() -> PrimotextoTransportFactory {

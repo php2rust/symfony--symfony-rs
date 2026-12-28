@@ -8,7 +8,7 @@
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Value, clock};
+use php2rs_compatibility_tools::value::{Value, clock};
 use psr_log::{LoggerInterface, context};
 
 use super::subscriber;

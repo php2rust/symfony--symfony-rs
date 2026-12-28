@@ -10,18 +10,18 @@ pub mod fixture;
 use php2rs_compatibility_tools::test_support::vectors;
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::vectors::decode;
-use php2rs_compatibility_tools::{test_support as php2rust_test_support, value as php_value};
 use serde_json::Value as Json;
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
 pub fn providers_json() -> &'static Json {
-    php2rust_test_support::vectors!("providers.json")
+    php2rs_compatibility_tools::test_support::vectors!("providers.json")
         .unwrap_or_else(|e| panic!("providers.json: {e}"))
 }
 
 pub fn php_json() -> &'static Json {
-    php2rust_test_support::vectors!("php.json").unwrap_or_else(|e| panic!("php.json: {e}"))
+    php2rs_compatibility_tools::test_support::vectors!("php.json")
+        .unwrap_or_else(|e| panic!("php.json: {e}"))
 }
 
 /// The provider rows of `class::test`: (row name, arguments).
@@ -72,6 +72,6 @@ pub fn strings(v: &Value) -> Vec<String> {
 }
 
 pub fn b64(json: &Json) -> Vec<u8> {
-    php_value::vectors::base64(json.as_str().unwrap_or_default())
+    php2rs_compatibility_tools::value::vectors::base64(json.as_str().unwrap_or_default())
         .unwrap_or_else(|e| panic!("base64: {e}"))
 }

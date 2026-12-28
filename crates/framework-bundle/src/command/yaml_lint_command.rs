@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::path::to_path;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::path::to_path;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_console::application::ApplicationHandle;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};

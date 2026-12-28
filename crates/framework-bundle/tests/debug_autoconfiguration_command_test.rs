@@ -9,15 +9,15 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::command::debug_autoconfiguration_command::DebugAutoconfigurationCommand;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::test::TestKernel;
 use symfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_dependency_injection::loader::{
     ConfigCallable, IgnoreErrors, PhpFile, PhpFileLoader, lock,
 };
-use symfony_framework_bundle::command::debug_autoconfiguration_command::DebugAutoconfigurationCommand;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::test::TestKernel;
 
 use super::functional_app::{Case, with_test_case};
 

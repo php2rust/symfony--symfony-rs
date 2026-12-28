@@ -3,11 +3,11 @@
 //! Upstream: symfony/validator Tests/Constraints/LessThanValidatorTest.php
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::object::StringableObject;
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::comparisons::{LessThan, LessThanValidator};
-use symfony_validator::exception::Error;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::StringableObject;
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::comparisons::{LessThan, LessThanValidator};
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::abstract_comparison_validator_test_case::{
     self as case, Arg, InvalidRow, NULL, Spec,

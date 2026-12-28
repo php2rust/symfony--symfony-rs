@@ -2,12 +2,12 @@
 //!
 //! Upstream: symfony/property-info Tests/DependencyInjection/PropertyInfoPassTest.php
 
-use php_value::vectors::phpunit_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_property_info::dependency_injection::PropertyInfoPass;
 use symfony_dependency_injection::argument::IteratorArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_property_info::dependency_injection::PropertyInfoPass;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

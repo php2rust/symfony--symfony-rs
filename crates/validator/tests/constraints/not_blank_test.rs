@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/NotBlankTest.php
 
-use symfony_validator::constraints::Normalizer;
-use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
+use php2rs_rustfony_validator::constraints::Normalizer;
+use php2rs_rustfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 
 use crate::common::{load_attributes, property_constraint};
 

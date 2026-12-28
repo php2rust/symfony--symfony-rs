@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use symfony_messenger::stamp::{DelayStamp, FailedMessageStamp};
+use php2rs_rustfony_messenger::stamp::{DelayStamp, FailedMessageStamp};
 
 use crate::support::{assert_unserializable, dummy_message, enveloped};
 

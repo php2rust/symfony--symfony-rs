@@ -4,16 +4,18 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::date_create::date_create;
-use php_value::datetime::{DateTimeImmutable, TimeZone};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::date_create::date_create;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::{
+    Connection, ConnectionInterface, DbalConnection,
+};
 use php2rust_doctrine_dbal::platforms::{
     MariaDB1060Platform, MariaDBPlatform, MySQL80Platform, MySQLPlatform, OraclePlatform,
     PostgreSQLPlatform, SQLServerPlatform, SQLitePlatform, SharedPlatform,
 };
 use php2rust_doctrine_dbal::schema::Table;
 use rstest::rstest;
-use symfony_doctrine_messenger::transport::{Connection, ConnectionInterface, DbalConnection};
 use symfony_messenger::exception::Throwable;
 
 use crate::support::{
@@ -425,7 +427,7 @@ fn testBuildConfiguration(
     let actual = (
         field(&config, "connection"),
         field(&config, "table_name"),
-        php_value::ops::to_int(&field(&config, "redeliver_timeout")),
+        php2rs_compatibility_tools::value::ops::to_int(&field(&config, "redeliver_timeout")),
         field(&config, "queue_name"),
         field(&config, "auto_setup").is_truthy(),
     );
@@ -667,7 +669,8 @@ fn testGeneratedSql(#[case] platform: SharedPlatform, #[case] expected_sql: &str
 /// `$isSameDatabase` of `configureSchema()`.
 fn same_database(
     answer: bool,
-) -> impl FnMut(&symfony_doctrine_messenger::transport::connection::ExecuteStatement<'_>) -> bool {
+) -> impl FnMut(&php2rs_rustfony_doctrine_messenger::transport::connection::ExecuteStatement<'_>) -> bool
+{
     move |_| answer
 }
 

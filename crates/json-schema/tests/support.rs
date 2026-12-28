@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
-use php_value::{Key, PhpArray, Value};
-use symfony_json_schema::{
+use php2rs_compatibility_tools::value::json::{JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, encode};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_json_schema::{
     Configuration, Error, GeneratorOptions, Parameter, Result, Schema, SchemaDocument,
     SchemaGenerator, SchemaGeneratorInterface, class_name,
 };
@@ -133,7 +133,9 @@ impl Source for &PhpArray {
 
 /// `new \ArrayObject()`.
 pub fn object() -> Value {
-    Value::new_object(php_value::object::ArrayObject::new(PhpArray::new()))
+    Value::new_object(php2rs_compatibility_tools::value::object::ArrayObject::new(
+        PhpArray::new(),
+    ))
 }
 
 fn find(array: &Value, path: &[&str]) -> Option<Value> {
@@ -281,7 +283,7 @@ pub fn assert_contains(needle: &str, text: &str) {
 
 /// The static constructors of `Type`, by reference.
 pub mod ty {
-    use php_value::Key;
+    use php2rs_compatibility_tools::value::Key;
     use symfony_type_info::{IsList, ShapeItem, Type};
 
     /// `Type::object($class)`.

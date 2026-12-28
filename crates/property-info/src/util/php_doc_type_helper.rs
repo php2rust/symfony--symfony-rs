@@ -81,8 +81,8 @@ fn is_intersection(ty: &DocType) -> bool {
     }
 }
 
-fn value_error(message: &str) -> php_value::Thrown {
-    php_value::Thrown::new("ValueError", message, 0)
+fn value_error(message: &str) -> php2rs_compatibility_tools::value::Thrown {
+    php2rs_compatibility_tools::value::Thrown::new("ValueError", message, 0)
 }
 
 impl PhpDocTypeHelper {

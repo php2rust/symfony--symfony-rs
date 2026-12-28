@@ -3,7 +3,7 @@
 Port of
 [symfony/po-editor-translation-provider](https://github.com/symfony/po-editor-translation-provider)
 (pin in `parity/packages.tsv`): the [POEditor](https://poeditor.com)
-translation provider of `symfony-translation`.
+translation provider of `php2rs-rustfony-translation`.
 
 ```text
 poeditor://PROJECT_ID:API_KEY@default

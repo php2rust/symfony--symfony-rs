@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/termii-notifier TermiiOptions.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 symfony_notifier::array_options! {
     /// `final class TermiiOptions implements MessageOptionsInterface`.

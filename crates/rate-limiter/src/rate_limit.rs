@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/rate-limiter RateLimit.php
 
-use php_date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 
 use crate::exception::Error;
 use crate::php;

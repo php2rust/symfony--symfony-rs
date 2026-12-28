@@ -6,14 +6,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_security_http::access_token::oidc::OidcTokenGenerator;
+use php2rs_rustfony_security_http::access_token::oidc::jose::{
+    AlgorithmManager, Es256, Jwk, JwkSet, Jws,
+};
+use php2rs_rustfony_security_http::command::OidcTokenGenerateCommand;
 use rstest::rstest;
 use symfony_clock::{MockClock, PsrClockInterface};
 use symfony_console::exception::ConsoleError;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_security_http::access_token::oidc::OidcTokenGenerator;
-use symfony_security_http::access_token::oidc::jose::{AlgorithmManager, Es256, Jwk, JwkSet, Jws};
-use symfony_security_http::command::OidcTokenGenerateCommand;
 
 /// `getJWKSet()`.
 fn get_jwk_set() -> JwkSet {
@@ -72,9 +74,12 @@ fn generate_claims(
 
     let display = tester.get_display(false)?;
     let jws = Jws::unserialize(display.trim().as_bytes()).unwrap();
-    let Value::Array(claims) =
-        php_value::json::decode_assoc(jws.get_payload().unwrap().as_bytes(), 512, false).unwrap()
-    else {
+    let Value::Array(claims) = php2rs_compatibility_tools::value::json::decode_assoc(
+        jws.get_payload().unwrap().as_bytes(),
+        512,
+        false,
+    )
+    .unwrap() else {
         panic!("not an object");
     };
     Ok(claims)
@@ -82,14 +87,14 @@ fn generate_claims(
 
 fn claim(claims: &PhpArray, name: &str) -> Value {
     claims
-        .get(&php_value::Key::from(name))
+        .get(&php2rs_compatibility_tools::value::Key::from(name))
         .cloned()
         .unwrap_or(Value::Null)
 }
 
 #[rstest]
 fn testRelativeNotBeforeFollowsTheClock() {
-    let _clock_mock = php_value::clock::mock(1_893_456_000);
+    let _clock_mock = php2rs_compatibility_tools::value::clock::mock(1_893_456_000);
 
     let claims = generate_claims(
         "-5 minutes",
@@ -106,7 +111,7 @@ fn testRelativeNotBeforeFollowsTheClock() {
 
 #[rstest]
 fn testRelativeNotBeforeFollowsClockMockWithoutAClock() {
-    let _clock_mock = php_value::clock::mock(1_577_836_800);
+    let _clock_mock = php2rs_compatibility_tools::value::clock::mock(1_577_836_800);
 
     let claims = generate_claims("-5 minutes", None).unwrap();
 

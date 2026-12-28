@@ -65,6 +65,11 @@ impl Extension for TestExtension {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    // The published crate has no tests, so it has no fixtures.
+    if !Path::new("tests/fixtures").exists() {
+        return;
+    }
     compile("functional", vec![Rc::new(YamlExtension)]);
     compile("template_controller", Vec::new());
     compile("template_route", Vec::new());

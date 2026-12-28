@@ -1,10 +1,10 @@
 //! Upstream: symfony/tui Tests/Style/StyleTest.php
 
-use rstest::rstest;
-use symfony_tui::style::border_pattern::{self, BorderPattern};
-use symfony_tui::style::{
+use php2rs_rustfony_tui::style::border_pattern::{self, BorderPattern};
+use php2rs_rustfony_tui::style::{
     Align, Border, Color, CursorShape, Direction, Padding, Style, TextAlign, VerticalAlign,
 };
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, count, position};
 

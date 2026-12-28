@@ -12,12 +12,14 @@
 
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_cache::exception::Exception;
-use symfony_cache::php_redis::Redis;
-use symfony_cache::redis_trait::RedisConnection;
-use symfony_cache::session::redis_session_handler;
-use symfony_cache::session::session_handler_factory::{Connection, Handler, create_handler};
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_cache::exception::Exception;
+use php2rs_rustfony_cache::php_redis::Redis;
+use php2rs_rustfony_cache::redis_trait::RedisConnection;
+use php2rs_rustfony_cache::session::redis_session_handler;
+use php2rs_rustfony_cache::session::session_handler_factory::{
+    Connection, Handler, create_handler,
+};
 use symfony_http_foundation::session::storage::handler::{
     Ttl, session_handler_factory as hf_factory,
 };

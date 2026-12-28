@@ -11,8 +11,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use php_value::json::JsonError;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::json::JsonError;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_php_call_stack::with_room;
 use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
@@ -140,12 +140,12 @@ fn null_guard(node: &Node, value: Value, subject: Option<&str>) -> Result<Value>
 fn to_object(value: Value) -> Value {
     match value {
         Value::Object(_) => value,
-        Value::Array(array) => php_value::object::StdClass::object(array),
-        Value::Null => php_value::object::StdClass::object(PhpArray::new()),
+        Value::Array(array) => php2rs_compatibility_tools::value::object::StdClass::object(array),
+        Value::Null => php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new()),
         other => {
             let mut properties = PhpArray::new();
             properties.insert("scalar", other);
-            php_value::object::StdClass::object(properties)
+            php2rs_compatibility_tools::value::object::StdClass::object(properties)
         }
     }
 }
@@ -253,8 +253,15 @@ enum Branch<'a> {
 /// `try { $object->{$name} = $value; } catch (\TypeError $e) { throw new
 /// UnexpectedValueException($e->getMessage(), 0, $e); }`, from a file with
 /// `declare(strict_types=1)`: no scalar is converted.
-fn write_property(object: &php_value::Object, name: &str, value: Value) -> Result<()> {
-    php_value::reflection::engine::write_property_strict(object, name, value).map_err(|thrown| {
+fn write_property(
+    object: &php2rs_compatibility_tools::value::Object,
+    name: &str,
+    value: Value,
+) -> Result<()> {
+    php2rs_compatibility_tools::value::reflection::engine::write_property_strict(
+        object, name, value,
+    )
+    .map_err(|thrown| {
         if thrown.class == "TypeError" {
             Error::unexpected_value(thrown.message.to_string_lossy().into_owned())
                 .with_previous(Previous::Thrown(thrown))
@@ -817,7 +824,7 @@ impl StreamReader {
     /// The lazy ghost's initializer.
     fn initialize(
         &self,
-        (class, object): (&str, &php_value::Object),
+        (class, object): (&str, &php2rs_compatibility_tools::value::Object),
         properties: &[(Key, Property)],
         stream: &Stream,
         boundaries: Boundaries,

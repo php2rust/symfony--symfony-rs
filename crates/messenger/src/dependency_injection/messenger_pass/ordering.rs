@@ -3,8 +3,8 @@
 //!
 //! Upstream: none
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::compiler::BeforeAfterSorter;
 use symfony_dependency_injection::compiler::before_after_sorter::{
     Constraint, Names, constraint_of, follow_aliases, trigger_alias_deprecation,

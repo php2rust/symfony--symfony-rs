@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/json-streamer Read/Decoder.php
 
-use php_value::Value;
-use php_value::json::{JsonError, decode_assoc, decode_object};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::json::{JsonError, decode_assoc, decode_object};
 
 use crate::exception::Previous;
 use crate::stream::Stream;

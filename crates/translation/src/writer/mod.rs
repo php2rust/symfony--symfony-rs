@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
+use php2rs_compatibility_tools::value::{Key, PhpArray};
 
 use crate::dumper::DumperInterface;
 use crate::exception::{Class, Error};
@@ -74,10 +74,11 @@ impl TranslationWriterInterface for TranslationWriter {
         // get the right dumper
         if let Some(path) = options
             .get(&Key::from("path"))
-            .filter(|v| !matches!(v, php_value::Value::Null))
+            .filter(|v| !matches!(v, php2rs_compatibility_tools::value::Value::Null))
         {
             let path = path.to_php_string().unwrap_or_default();
-            let dir = php_value::path::to_path(path.as_bytes()).unwrap_or_default();
+            let dir = php2rs_compatibility_tools::value::path::to_path(path.as_bytes())
+                .unwrap_or_default();
             if !dir.is_dir() && std::fs::create_dir_all(&dir).is_err() && !dir.is_dir() {
                 return Err(Error::new(
                     Class::Runtime,

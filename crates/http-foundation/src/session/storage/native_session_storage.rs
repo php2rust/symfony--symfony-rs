@@ -19,9 +19,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::compare::loose_equals;
-use php_value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_BOOLEAN, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::handler::SessionHandlerInterface;
 use super::handler::strict_session_handler::StrictSessionHandler;

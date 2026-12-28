@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use php2rs_rustfony_fake_chat_notifier::FakeChatTransportFactory;
 use psr_log::{LoggerInterface, NullLogger};
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, Throwable};
-use symfony_fake_chat_notifier::FakeChatTransportFactory;
 use symfony_mailer::transport::NullTransport;
 use symfony_mailer::{Mailer, MailerInterface};
 use symfony_notifier::test::{DummyMailer, abstract_transport_factory_test_case as test_case};

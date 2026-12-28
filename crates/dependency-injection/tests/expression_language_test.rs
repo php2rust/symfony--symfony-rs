@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::object::EnumCase;
-use php_value::{Value, php_array};
-use symfony_dependency_injection::expression_language;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_dependency_injection::expression_language;
 
 const STRING_BACKED_ENUM: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\StringBackedEnum";

@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use php_value::PhpArray;
-use symfony_asset_mapper::event::PreAssetsCompileEvent;
-use symfony_asset_mapper::import_map::ENTRIES_REACHABLE;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_asset_mapper::event::PreAssetsCompileEvent;
+use php2rs_rustfony_asset_mapper::import_map::ENTRIES_REACHABLE;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_event_dispatcher::{EventDispatcherInterface as _, Listener};
 

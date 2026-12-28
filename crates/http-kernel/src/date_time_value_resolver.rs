@@ -18,10 +18,12 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use php_date::object::{DateTime, date_of};
-use php_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse};
-use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
+use php2rs_compatibility_tools::date::{
+    DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse,
+};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_INT, filter_var};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_clock::PsrClockInterface;
 use symfony_http_foundation::request_stack::RequestHandle;
 
@@ -73,7 +75,7 @@ impl MapDateTime {
     }
 }
 
-impl php_value::PhpObject for MapDateTime {
+impl php2rs_compatibility_tools::value::PhpObject for MapDateTime {
     fn class(&self) -> &str {
         Self::CLASS
     }
@@ -285,7 +287,7 @@ fn parsed_format_fields(format: &str) -> [bool; 6] {
 
 /// A date error as the exception PHP throws.
 fn date_error(error: &DateError) -> Throwable {
-    Arc::new(php_date::object::thrown(error))
+    Arc::new(php2rs_compatibility_tools::date::object::thrown(error))
 }
 
 /// `$class::createFromFormat($format, $value, $timezone)` with

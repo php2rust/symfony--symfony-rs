@@ -11,14 +11,14 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rstest::rstest;
-use symfony_asset_mapper::import_map::resolver::{
+use php2rs_rustfony_asset_mapper::import_map::resolver::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
-use symfony_asset_mapper::import_map::{
+use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntries, ImportMapEntry, ImportMapType, PackageDownloader, PackageRequireOptions,
     RemotePackageDownloader, RemotePackageStorage,
 };
+use rstest::rstest;
 use symfony_filesystem::Filesystem;
 
 use crate::common::{FnImportMapConfig, ScratchDir, TestResult, exists, s, set_launcher};
@@ -50,7 +50,7 @@ impl PackageResolverInterface for MockResolver {
     fn resolve_packages(
         &self,
         _packages_to_require: &[PackageRequireOptions],
-    ) -> symfony_asset_mapper::Result<Vec<ResolvedImportMapPackage>> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Vec<ResolvedImportMapPackage>> {
         Ok(Vec::new())
     }
 
@@ -58,7 +58,7 @@ impl PackageResolverInterface for MockResolver {
         &self,
         import_map_entries: &[(Vec<u8>, ImportMapEntry)],
         progress_callback: Option<ProgressCallback<'_>>,
-    ) -> symfony_asset_mapper::Result<Contents> {
+    ) -> php2rs_rustfony_asset_mapper::Result<Contents> {
         self.download_calls
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -93,14 +93,15 @@ fn remote(
 
 /// The recorded `installed.php` of a scenario.
 fn recorded(name: &str) -> Vec<u8> {
-    let json: &serde_json::Value = php2rust_test_support::vectors!("downloader.json")
-        .unwrap_or_else(|e| panic!("downloader.json: {e}"));
+    let json: &serde_json::Value =
+        php2rs_compatibility_tools::test_support::vectors!("downloader.json")
+            .unwrap_or_else(|e| panic!("downloader.json: {e}"));
     let encoded = json
         .get(name)
         .and_then(|row| row.get("base64"))
         .and_then(serde_json::Value::as_str)
         .unwrap_or_else(|| panic!("downloader.json has no {name}"));
-    php_value::base64::decode(encoded.as_bytes())
+    php2rs_compatibility_tools::value::base64::decode(encoded.as_bytes())
 }
 
 #[test]
@@ -309,7 +310,10 @@ fn testMissingDependencySuggestsCurrentLauncher(#[case] symfony_cli: bool, #[cas
     let error = downloader
         .get_dependencies(b"missing-package")
         .expect_err("the package is missing");
-    assert_eq!(symfony_asset_mapper::Class::InvalidArgument, error.class());
+    assert_eq!(
+        php2rs_rustfony_asset_mapper::Class::InvalidArgument,
+        error.class()
+    );
     assert!(
         error.message_lossy().contains(expected),
         "{}",

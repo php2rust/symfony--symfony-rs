@@ -8,8 +8,8 @@ implements `Tree`; `php2rust-dom-html`'s `Document` (what
 MIT. Unofficial, not affiliated with or endorsed by PHP or libxml.
 
 ```rust
-use php_dom_xpath::{DomXPath, Value};
-use php2rust_dom_html::load_html;
+use php2rs_dom_xpath::{DomXPath, Value};
+use php2rs_compatibility_tools::dom_html::load_html;
 
 let doc = load_html(b"<ul><li>1</li><li class=odd>2</li></ul>").unwrap();
 let xpath = DomXPath::new(&doc);

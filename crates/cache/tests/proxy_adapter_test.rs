@@ -15,12 +15,12 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
-use symfony_cache::{
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, ProxyAdapter,
     ResettableInterface as _,
 };
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 
 use crate::adapter_test_case as cases;
 use crate::reset_adapters::reset_forwards_the_shutdown_flag;

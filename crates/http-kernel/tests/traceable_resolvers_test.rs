@@ -8,15 +8,15 @@
 
 use std::sync::Arc;
 
-use php_value::{Handle, Value};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::controller::{
+use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_rustfony_http_kernel::controller::{
     ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult, Parameter,
 };
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
-use symfony_http_kernel::traceable_argument_resolver::TraceableArgumentResolver;
-use symfony_http_kernel::traceable_controller_resolver::TraceableControllerResolver;
+use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use php2rs_rustfony_http_kernel::traceable_argument_resolver::TraceableArgumentResolver;
+use php2rs_rustfony_http_kernel::traceable_controller_resolver::TraceableControllerResolver;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_stopwatch::Stopwatch;
 
 struct ThrowingResolver;

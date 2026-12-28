@@ -7,9 +7,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use php_value::{Key, PhpArray, Value};
-use symfony_doctrine_messenger::transport::connection::NewMessage;
-use symfony_doctrine_messenger::transport::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::connection::NewMessage;
+use php2rs_rustfony_doctrine_messenger::transport::{
     ConnectionInterface, DbalConnection, DoctrineReceiver, PostgreSqlConnection,
 };
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
@@ -27,7 +27,7 @@ use crate::support::{
     postgre_sql_driver_connection, register_dummy, send_and_get, serial, string_of,
 };
 
-fn table(extra: Vec<(&str, Value)>) -> php_value::PhpArray {
+fn table(extra: Vec<(&str, Value)>) -> php2rs_compatibility_tools::value::PhpArray {
     let mut configuration = map(extra);
     configuration.insert("table_name", Value::from("queue_table"));
     configuration

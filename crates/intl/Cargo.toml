@@ -1,10 +1,17 @@
 [package]
-name = "symfony-intl"
-version = "0.1.0"
+name = "php2rs-rustfony-intl"
+# This crate's own version, then the version of symfony/intl it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/intl component: Countries, Currencies, Languages, Locales, Scripts and Timezones on symfony/intl's own data"
+description = "Unofficial Rust port of the symfony/intl component: Countries, Currencies, Languages, Locales, Scripts and Timezones on symfony/intl's own data. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "intl"]
+include = ["/src", "/Resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -14,11 +21,9 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php-value.workspace = true
 # Locale::getDefault(), locale_parse()/locale_compose() and Collator.
-php-intl.workspace = true
 # DateTimeZone and DateTimeImmutable (Timezones, Currencies).
-php-date.workspace = true
+php2rs-compatibility-tools = { workspace = true, features = ["date", "intl", "value"] }
 
 [dev-dependencies]
 serde_json = { version = "1.0.154", features = ["preserve_order"] }

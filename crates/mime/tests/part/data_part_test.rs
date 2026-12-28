@@ -1,18 +1,18 @@
 //! DataPartTest.php at symfony/mime v8.2.2. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body); testFromPathWithUrl
 //! is `n/a` (a `File` is a local path: no `http://` stream wrapper). The
-//! `serialize()` tests use `symfony_mime::serialization`.
+//! `serialize()` tests use `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/DataPartTest.php
 
-use php_value::{PhpArray, Value, base64};
-use symfony_mime::Class;
-use symfony_mime::header::{Header, IdentificationHeader};
-use symfony_mime::part::{DataPart, Part};
-use symfony_mime::serialization::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_mime::Class;
+use php2rs_rustfony_mime::header::{Header, IdentificationHeader};
+use php2rs_rustfony_mime::part::{DataPart, Part};
+use php2rs_rustfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
-use symfony_mime::stream::Stream;
+use php2rs_rustfony_mime::stream::Stream;
 
 use super::{headers, join, parameterized, unstructured};
 use crate::common::{fixture, fixtures, gadget, new_headers, std_class};

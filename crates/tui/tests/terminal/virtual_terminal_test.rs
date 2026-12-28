@@ -7,10 +7,12 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
+use php2rs_rustfony_tui::terminal::program_status::{
+    ProgramState, ProgramStatus, ProgramStatusOptions,
+};
+use php2rs_rustfony_tui::terminal::{TerminalInterface, VirtualTerminal};
 use rstest::rstest;
-use symfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
-use symfony_tui::terminal::program_status::{ProgramState, ProgramStatus, ProgramStatusOptions};
-use symfony_tui::terminal::{TerminalInterface, VirtualTerminal};
 
 /// A started terminal, and what its input callback received.
 fn started() -> (VirtualTerminal, Rc<RefCell<Vec<Vec<u8>>>>) {

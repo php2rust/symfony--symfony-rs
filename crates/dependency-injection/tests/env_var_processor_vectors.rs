@@ -18,14 +18,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::constants::PHP_EOL;
-use php_value::vectors::{base64, decode};
-use php_value::{PhpArray, Value};
-use serde_json::Value as Json;
-use symfony_dependency_injection::{
+use php2rs_compatibility_tools::value::constants::PHP_EOL;
+use php2rs_compatibility_tools::value::vectors::{base64, decode};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_dependency_injection::{
     ContainerInterface, EnvVarProcessor, EnvVarProcessorInterface, Error, ErrorKind,
     InvalidBehavior, ParameterBag, Result,
 };
+use serde_json::Value as Json;
 use symfony_dotenv::Globals;
 
 /// `new Container(new FrozenParameterBag($params))`.

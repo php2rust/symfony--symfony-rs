@@ -7,8 +7,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_rustfony_lokalise_translation_provider::LokaliseProvider;
 use psr_log::{LoggerInterface, NullLogger};
 use rstest::rstest;
 use symfony_http_client::mock_http_client::FactoryFn;
@@ -16,7 +17,6 @@ use symfony_http_client::{
     FactoryItem, HttpClientInterface, JsonMockResponse, MockHttpClient, MockResponse, Response,
     ResponseFactory, Returned,
 };
-use symfony_lokalise_translation_provider::LokaliseProvider;
 use symfony_translation::dumper::{FileDumper, XliffFileDumper};
 use symfony_translation::exception::Error;
 use symfony_translation::loader::{ArrayLoader, LoaderInterface, XliffFileLoader};
@@ -114,7 +114,7 @@ fn body(options: &PhpArray) -> Value {
 }
 
 fn decode(json: &str) -> Value {
-    php_value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
+    php2rs_compatibility_tools::value::json::decode_assoc(json.as_bytes(), 512, false).unwrap()
 }
 
 /// `$this->assertJsonStringEqualsJsonString($expected, $options['body'])`.
@@ -1167,7 +1167,7 @@ fn testReadDoesNotLoadLocalFiles() {
     let mut by_locale = PhpArray::new();
     by_locale.insert("en", Value::Array(files));
     answer.insert("files", Value::Array(by_locale));
-    let body = php_value::json::encode(&Value::Array(answer), 0, 512)
+    let body = php2rs_compatibility_tools::value::json::encode(&Value::Array(answer), 0, 512)
         .ok()
         .and_then(|e| e.json)
         .unwrap();

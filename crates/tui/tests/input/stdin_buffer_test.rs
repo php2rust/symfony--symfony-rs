@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::rc::Rc;
 
+use php2rs_rustfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
+use php2rs_rustfony_tui::input::StdinBuffer;
 use rstest::rstest;
-use symfony_tui::event::{EventDispatcher, PasteCompletedEvent, PasteStartedEvent};
-use symfony_tui::input::StdinBuffer;
 
 /// What a callback received, in order.
 type Received = Rc<RefCell<Vec<Vec<u8>>>>;

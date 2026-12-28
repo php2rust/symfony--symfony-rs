@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{array, at, get, request, text};
@@ -158,7 +158,7 @@ impl SmsSluzbaTransport {
                 format!(
                     "Unable to send the SMS: \"{}\" ({}).",
                     message_text.to_string_lossy(),
-                    php_value::ops::to_int(&Value::from(prefix.as_str()))
+                    php2rs_compatibility_tools::value::ops::to_int(&Value::from(prefix.as_str()))
                 ),
                 &response,
             ));

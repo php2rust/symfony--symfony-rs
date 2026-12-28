@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/notifier Message/EmailMessage.php
 
-use php_value::{PhpArray, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject};
 use symfony_mailer::shared::{EnvelopeRef, SharedMessage as MailerMessage};
 use symfony_mime::Email;
 use symfony_mime::header::HeaderBody;

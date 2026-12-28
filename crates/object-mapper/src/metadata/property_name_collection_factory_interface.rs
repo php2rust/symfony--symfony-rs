@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use crate::exception::Result;
 

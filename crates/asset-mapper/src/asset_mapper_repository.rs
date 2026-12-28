@@ -13,7 +13,7 @@
 
 use std::sync::OnceLock;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 use symfony_filesystem::Filesystem;
 use symfony_finder::fs;
 
@@ -173,7 +173,8 @@ impl AssetMapperRepository {
                     continue;
                 }
                 // avoid potentially exposing PHP files
-                if php_value::path::pathinfo_extension(&pathname) == b"php" {
+                if php2rs_compatibility_tools::value::path::pathinfo_extension(&pathname) == b"php"
+                {
                     continue;
                 }
                 let prefix = if namespace.is_empty() {
@@ -243,7 +244,8 @@ impl AssetMapperRepository {
                 return true;
             }
         }
-        self.exclude_dot_files && php_value::path::basename(normalized).starts_with(b".")
+        self.exclude_dot_files
+            && php2rs_compatibility_tools::value::path::basename(normalized).starts_with(b".")
     }
 }
 

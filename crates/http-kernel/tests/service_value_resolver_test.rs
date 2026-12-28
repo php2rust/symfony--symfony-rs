@@ -5,8 +5,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::object::GenericObject;
-use php_value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
+use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
+use php2rs_rustfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
+use php2rs_rustfony_http_kernel::service_value_resolver::ServiceValueResolver;
+use php2rs_rustfony_http_kernel::services::ValueResolverObject;
 use symfony_dependency_injection::ContainerBuilder;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
@@ -16,11 +21,6 @@ use symfony_dependency_injection::container_interface::{ContainerInterface, Inva
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::ValueResolverInterface;
-use symfony_http_kernel::controller_metadata::ArgumentMetadata;
-use symfony_http_kernel::dependency_injection::RegisterControllerArgumentLocatorsPass;
-use symfony_http_kernel::service_value_resolver::ServiceValueResolver;
-use symfony_http_kernel::services::ValueResolverObject;
 
 const DUMMY_SERVICE: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\DummyService";
@@ -133,7 +133,7 @@ fn testControllerNameIsAnArray() {
 /// (`ServiceValueResolver`, `ServiceLocator`).
 fn error_registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
-    symfony_http_kernel::services::register_classes(&mut registry);
+    php2rs_rustfony_http_kernel::services::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     registry.add_class(ClassMetadata::class(DUMMY_SERVICE));
     registry.add_class(
@@ -192,7 +192,7 @@ fn testErrorIsTruncated() {
         .unwrap();
     let resolver = ValueResolverObject::of(&resolver).expect("a value resolver");
     let e = resolver.resolve(&request, &argument).unwrap_err();
-    let thrown = symfony_http_kernel::exception::to_thrown(&*e);
+    let thrown = php2rs_rustfony_http_kernel::exception::to_thrown(&*e);
 
     assert_eq!(
         (

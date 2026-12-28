@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/lock Tests/Store/ExpiringStoreTestTrait.php
 
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
-use symfony_lock::{Key, php};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_rustfony_lock::{Key, php};
 
 const METHOD: &str = "Symfony\\Component\\Lock\\Tests\\Store\\ExpiringStoreTestTrait::";
 
@@ -104,7 +104,9 @@ pub fn put_off_expiration_on_fresh_key_throws(store: &dyn PersistingStoreInterfa
 
     let state = key.serialize_data().unwrap();
     assert_eq!(
-        Some(&php_value::Value::Array(php_value::PhpArray::new())),
-        state.get(&php_value::Key::from("state"))
+        Some(&php2rs_compatibility_tools::value::Value::Array(
+            php2rs_compatibility_tools::value::PhpArray::new()
+        )),
+        state.get(&php2rs_compatibility_tools::value::Key::from("state"))
     );
 }

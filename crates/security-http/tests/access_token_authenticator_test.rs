@@ -4,7 +4,19 @@
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{Handle, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::access_token::dpop::exception::{
+    INVALID_DPOP_PROOF_EXCEPTION, invalid_dpop_proof,
+};
+use php2rs_rustfony_security_http::access_token::{
+    AccessTokenExtractorInterface, AccessTokenHandlerInterface, Challenge,
+    HeaderAccessTokenExtractor, SenderConstraintInterface,
+};
+use php2rs_rustfony_security_http::authentication::AuthenticatorInterface;
+use php2rs_rustfony_security_http::authenticator::access_token_authenticator::SCOPE_ATTRIBUTE;
+use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
+use php2rs_rustfony_security_http::authenticator::{AccessTokenAuthenticator, FallbackUserLoader};
+use php2rs_rustfony_security_http::entry_point::AuthenticationEntryPointInterface;
 use rstest::{fixture, rstest};
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -15,18 +27,6 @@ use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::user_interface::UserRef;
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
-use symfony_security_http::access_token::dpop::exception::{
-    INVALID_DPOP_PROOF_EXCEPTION, invalid_dpop_proof,
-};
-use symfony_security_http::access_token::{
-    AccessTokenExtractorInterface, AccessTokenHandlerInterface, Challenge,
-    HeaderAccessTokenExtractor, SenderConstraintInterface,
-};
-use symfony_security_http::authentication::AuthenticatorInterface;
-use symfony_security_http::authenticator::access_token_authenticator::SCOPE_ATTRIBUTE;
-use symfony_security_http::authenticator::passport::badge::UserBadge;
-use symfony_security_http::authenticator::{AccessTokenAuthenticator, FallbackUserLoader};
-use symfony_security_http::entry_point::AuthenticationEntryPointInterface;
 use symfony_translation::{ArrayLoader, Translator};
 
 use crate::common::{collect_unsupported_reasons, create_request, response_header, security_error};

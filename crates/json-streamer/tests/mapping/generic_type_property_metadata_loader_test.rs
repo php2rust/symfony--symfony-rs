@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray};
-use symfony_json_streamer::Result;
-use symfony_json_streamer::mapping::{
+use php2rs_compatibility_tools::value::{Key, PhpArray};
+use php2rs_rustfony_json_streamer::Result;
+use php2rs_rustfony_json_streamer::mapping::{
     Context, GenericTypePropertyMetadataLoader, Metadata, PropertyMetadataLoader,
     PropertyMetadataLoaderInterface,
 };

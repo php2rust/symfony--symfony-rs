@@ -6,7 +6,7 @@
 
 use std::sync::LazyLock;
 
-use php_pcre::Pcre;
+use php2rs_compatibility_tools::regex::Pcre;
 
 use super::HtmlToTextConverterInterface;
 use crate::exception::{Class, Error, Result};

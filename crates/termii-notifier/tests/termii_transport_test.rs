@@ -1,13 +1,13 @@
 //! Upstream: symfony/termii-notifier Tests/TermiiTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_termii_notifier::{TermiiOptions, TermiiTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{Returned, callback_client, json_response, mock_client};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
-use symfony_termii_notifier::{TermiiOptions, TermiiTransport};
 
 /// `createTransport($client, $from = 'from')`.
 fn create_transport_from(client: Option<SharedHttpClient>, from: &str) -> TermiiTransport {

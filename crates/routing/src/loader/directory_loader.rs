@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::resource::DirectoryResource;
@@ -38,12 +38,14 @@ fn scandir(path: &[u8]) -> Result<Vec<Vec<u8>>, ConfigError> {
             ),
         )
     };
-    let dir = php_value::path::to_path(path).ok_or_else(failed)?;
+    let dir = php2rs_compatibility_tools::value::path::to_path(path).ok_or_else(failed)?;
     let entries = std::fs::read_dir(dir).map_err(|_| failed())?;
     let mut names = vec![b".".to_vec(), b"..".to_vec()];
     for entry in entries {
         let entry = entry.map_err(|_| failed())?;
-        names.push(php_value::path::from_os_str(&entry.file_name()));
+        names.push(php2rs_compatibility_tools::value::path::from_os_str(
+            &entry.file_name(),
+        ));
     }
     names.sort();
     Ok(names)
@@ -85,7 +87,9 @@ impl DirectoryLoader {
                 self.file.set_current_dir(&path);
                 let mut sub_path = [path.as_slice(), b"/", &dir].concat();
                 let sub_type: Option<&[u8]> =
-                    if php_value::path::to_path(&sub_path).is_some_and(|p| p.is_dir()) {
+                    if php2rs_compatibility_tools::value::path::to_path(&sub_path)
+                        .is_some_and(|p| p.is_dir())
+                    {
                         sub_path.push(b'/');
                         Some(b"directory")
                     } else {

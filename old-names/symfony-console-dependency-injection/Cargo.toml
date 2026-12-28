@@ -1,0 +1,13 @@
+[package]
+name = "symfony-console-dependency-injection"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-console-dependency-injection; use that crate instead"
+
+[dependencies]
+php2rs-rustfony-console-dependency-injection = { path = "../../crates/console-dependency-injection" }
+
+[lints]
+workspace = true

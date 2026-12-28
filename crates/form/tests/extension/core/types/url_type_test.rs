@@ -3,9 +3,9 @@
 //!
 //! Upstream: symfony/form Tests/Extension/Core/Type/UrlTypeTest.php
 
-use php_value::{PhpArray, Value};
-use symfony_form::exception::Error;
-use symfony_form::extension::core::types::url_type;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::url_type;
 
 use super::base_type_test_case::{self as base, Case, assert_identical};
 use crate::common::assert_exception;
@@ -13,7 +13,7 @@ use crate::common::assert_exception;
 const CASE: Case = Case::new(url_type::CLASS);
 
 /// `$this->factory->create(static::TESTED_TYPE, null, $options)`.
-fn create(options: PhpArray) -> Result<symfony_form::FormRef, Error> {
+fn create(options: PhpArray) -> Result<php2rs_rustfony_form::FormRef, Error> {
     base::factory().create(CASE.tested_type, Value::Null, options)
 }
 
@@ -73,7 +73,10 @@ fn testThrowExceptionIfDefaultProtocolIsInvalid() {
 fn testSubmitNullUsesDefaultEmptyData() -> Result<(), Error> {
     let (empty_data, expected_data) = (Value::from("empty"), Value::from("http://empty"));
     let mut options = arr!["default_protocol" => "http"];
-    options.insert(php_value::Key::from("empty_data"), empty_data);
+    options.insert(
+        php2rs_compatibility_tools::value::Key::from("empty_data"),
+        empty_data,
+    );
     let form = create(options)?;
     form.submit(Value::Null, true)?;
 
@@ -119,7 +122,7 @@ fn provide_zeros() -> [(Value, &'static str); 3] {
 fn testSetDataThroughParamsWithZero() -> Result<(), Error> {
     for (data, data_as_string) in provide_zeros() {
         let mut options = PhpArray::new();
-        options.insert(php_value::Key::from("data"), data);
+        options.insert(php2rs_compatibility_tools::value::Key::from("data"), data);
         let form = CASE.create(&options)?;
         let view = form.create_view(None)?;
 

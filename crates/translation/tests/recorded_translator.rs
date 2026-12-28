@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::translator::{get_all_messages, read_cached_catalogue};
+use php2rs_rustfony_translation::{ArrayLoader, Translator};
 use serde_json::Value as Json;
-use symfony_translation::translator::{get_all_messages, read_cached_catalogue};
-use symfony_translation::{ArrayLoader, Translator};
 
 use crate::common::{DefaultLocale, TmpDir};
 

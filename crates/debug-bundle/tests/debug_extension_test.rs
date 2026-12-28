@@ -1,18 +1,20 @@
 //! Port of Symfony\Bundle\DebugBundle\Tests\DependencyInjection\DebugExtensionTest.php.
 //!
 //! The container's class registry has the bundle's service constructors
-//! ([`symfony_debug_bundle::services`]) and the test's `RequestStack`.
+//! ([`php2rs_rustfony_debug_bundle::services`]) and the test's `RequestStack`.
 //!
 //! Upstream: symfony/debug-bundle Tests/DependencyInjection/DebugExtensionTest.php
 
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_debug_bundle::dependency_injection::DebugExtension;
+use php2rs_rustfony_debug_bundle::dependency_injection::compiler::DumpDataCollectorPass;
+use php2rs_rustfony_debug_bundle::services::{
+    CLI_DUMPER, CONNECTION, DUMP_DATA_COLLECTOR, DUMP_SERVER,
+};
 use rstest::rstest;
 use symfony_config::loader::LoaderInterface;
-use symfony_debug_bundle::dependency_injection::DebugExtension;
-use symfony_debug_bundle::dependency_injection::compiler::DumpDataCollectorPass;
-use symfony_debug_bundle::services::{CLI_DUMPER, CONNECTION, DUMP_DATA_COLLECTOR, DUMP_SERVER};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::kernel::BundleInterface as BaseBundleInterface;
@@ -31,7 +33,7 @@ const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
 /// The classes the container creates.
 fn registry() -> Arc<ClassRegistry> {
     let mut registry = ClassRegistry::new();
-    symfony_debug_bundle::services::register_classes(&mut registry);
+    php2rs_rustfony_debug_bundle::services::register_classes(&mut registry);
     registry.add_class(
         ClassMetadata::class(request_stack_object::CLASS)
             .with_constructor(|_| Ok(RequestStackObject::value(RequestStack::default()))),

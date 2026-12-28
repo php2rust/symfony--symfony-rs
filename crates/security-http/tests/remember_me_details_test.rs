@@ -3,11 +3,11 @@
 //!
 //! Upstream: symfony/security-http Tests/RememberMe/RememberMeDetailsTest.php
 
-use php_value::base64;
-use php_value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_compatibility_tools::value::base64;
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, date_default_timezone_get};
+use php2rs_rustfony_security_http::remember_me::RememberMeDetails;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::remember_me::PersistentToken;
-use symfony_security_http::remember_me::RememberMeDetails;
 
 /// `class RememberMeDetailsChild extends RememberMeDetails` (with a
 /// constructor of the parent's signature).

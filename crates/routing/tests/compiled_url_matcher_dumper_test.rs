@@ -11,14 +11,14 @@
 
 use std::cell::RefCell;
 
-use php_value::{PhpArray, PhpString};
-use symfony_routing::compiled_url_matcher::CompiledUrlMatcher;
-use symfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
-use symfony_routing::exception::Error;
-use symfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
-use symfony_routing::request_context::RequestContext;
-use symfony_routing::route::Route;
-use symfony_routing::route_collection::RouteCollection;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
+use php2rs_rustfony_routing::compiled_url_matcher::CompiledUrlMatcher;
+use php2rs_rustfony_routing::compiled_url_matcher_dumper::CompiledUrlMatcherDumper;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::redirectable_url_matcher::RedirectableUrlMatcherInterface;
+use php2rs_rustfony_routing::request_context::RequestContext;
+use php2rs_rustfony_routing::route::Route;
+use php2rs_rustfony_routing::route_collection::RouteCollection;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

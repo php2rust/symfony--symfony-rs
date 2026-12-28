@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_messenger::command::StopWorkersCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_messenger::command::StopWorkersCommand;
 
 use crate::stop_worker_on_restart_signal_listener_test::MockPool;
 

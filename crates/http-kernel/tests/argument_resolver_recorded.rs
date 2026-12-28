@@ -17,22 +17,26 @@
 use std::sync::Arc;
 
 use base64::Engine;
-use php_value::{Handle, Value, vectors};
-use serde_json::{Value as Json, json};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::argument_resolver::{
+use php2rs_compatibility_tools::value::{Handle, Value, vectors};
+use php2rs_rustfony_http_kernel::argument_resolver::{
     ArgumentResolver, NamedResolvers, Resolvers, ValueResolver, ValueResolverInterface,
 };
-use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter, as_request};
-use symfony_http_kernel::controller_metadata::{
+use php2rs_rustfony_http_kernel::controller::{
+    Controller, ControllerResult, Parameter, as_request,
+};
+use php2rs_rustfony_http_kernel::controller_metadata::{
     ArgumentMetadata, ArgumentMetadataFactory, ArgumentMetadataFactoryInterface,
 };
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, class_of, message_of};
-use symfony_http_kernel::value_resolver::{
+use php2rs_rustfony_http_kernel::exception::{
+    PhpClass, PhpException, Throwable, class_of, message_of,
+};
+use php2rs_rustfony_http_kernel::value_resolver::{
     DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
     SessionValueResolver, VariadicValueResolver,
 };
+use serde_json::{Value as Json, json};
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_stack::RequestHandle;
 
 const DATA: &str = include_str!("data/argument_resolver.json");
 

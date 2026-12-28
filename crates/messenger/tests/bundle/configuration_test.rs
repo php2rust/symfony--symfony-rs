@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/messenger Tests/DependencyInjection/ConfigurationTest.php
 
-use php_value::compare::loose_equals;
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_messenger::bundle::MessengerBundle;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
-use symfony_messenger::bundle::MessengerBundle;
 
 fn process(config: PhpArray) -> PhpArray {
     process_configs(MessengerBundle, "messenger", vec![config.into()]).unwrap()

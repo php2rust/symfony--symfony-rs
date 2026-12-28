@@ -14,8 +14,8 @@
 
 use std::ops::{Deref, DerefMut};
 
-use php_value::PhpString;
-use php_value::html::htmlspecialchars;
+use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::html::htmlspecialchars;
 
 use crate::exception::{Class, Error, Result};
 use crate::header_bag::{HeaderValues, ResponseHeaderBag};

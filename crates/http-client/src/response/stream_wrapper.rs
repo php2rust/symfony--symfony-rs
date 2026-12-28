@@ -19,8 +19,8 @@
 
 use std::fmt;
 
-use php_value::stream::{self, Resource};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::stream::{self, Resource};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
@@ -351,7 +351,7 @@ impl UserWrapper for StreamWrapper {
         let Some(size) = first("content-length") else {
             return Ok(None);
         };
-        let size = php_value::numeric::int_cast(&size);
+        let size = php2rs_compatibility_tools::value::numeric::int_cast(&size);
         let modified = first("last-modified")
             .and_then(|v| v.to_php_string())
             .unwrap_or_default();
@@ -401,7 +401,7 @@ impl StreamWrapperObject {
     }
 }
 
-impl php_value::PhpObject for StreamWrapperObject {
+impl php2rs_compatibility_tools::value::PhpObject for StreamWrapperObject {
     fn class(&self) -> &str {
         CLASS
     }
@@ -442,7 +442,10 @@ struct ResourceStream {
 
 impl ResourceStream {
     /// Raises the wrapper's warnings, then gives `result`.
-    fn warned<T>(&mut self, result: Result<T>) -> std::result::Result<T, php_value::Thrown> {
+    fn warned<T>(
+        &mut self,
+        result: Result<T>,
+    ) -> std::result::Result<T, php2rs_compatibility_tools::value::Thrown> {
         for warning in self.stream.wrapper_mut().take_warnings() {
             stream::warn_custom(warning);
         }
@@ -451,7 +454,10 @@ impl ResourceStream {
 }
 
 impl stream::CustomStream for ResourceStream {
-    fn read(&mut self, length: usize) -> std::result::Result<Option<Vec<u8>>, php_value::Thrown> {
+    fn read(
+        &mut self,
+        length: usize,
+    ) -> std::result::Result<Option<Vec<u8>>, php2rs_compatibility_tools::value::Thrown> {
         let result = self
             .stream
             .fread(length)
@@ -459,12 +465,15 @@ impl stream::CustomStream for ResourceStream {
         self.warned(result)
     }
 
-    fn write(&mut self, _data: &[u8]) -> std::result::Result<Option<i64>, php_value::Thrown> {
+    fn write(
+        &mut self,
+        _data: &[u8],
+    ) -> std::result::Result<Option<i64>, php2rs_compatibility_tools::value::Thrown> {
         // The wrapper has no stream_write(): PHP's fwrite() fails.
         Ok(Some(0))
     }
 
-    fn eof(&mut self) -> std::result::Result<bool, php_value::Thrown> {
+    fn eof(&mut self) -> std::result::Result<bool, php2rs_compatibility_tools::value::Thrown> {
         let eof = self.stream.feof();
         self.warned(Ok(eof))
     }
@@ -473,7 +482,11 @@ impl stream::CustomStream for ResourceStream {
         Some(self.stream.ftell())
     }
 
-    fn seek(&mut self, offset: i64, whence: i64) -> std::result::Result<i64, php_value::Thrown> {
+    fn seek(
+        &mut self,
+        offset: i64,
+        whence: i64,
+    ) -> std::result::Result<i64, php2rs_compatibility_tools::value::Thrown> {
         let result = self.stream.fseek(offset, whence);
         self.warned(result)
     }
@@ -481,7 +494,7 @@ impl stream::CustomStream for ResourceStream {
     fn contents(
         &mut self,
         length: Option<usize>,
-    ) -> std::result::Result<Option<Vec<u8>>, php_value::Thrown> {
+    ) -> std::result::Result<Option<Vec<u8>>, php2rs_compatibility_tools::value::Thrown> {
         let result = match length {
             None => self
                 .stream
@@ -528,12 +541,14 @@ impl stream::CustomStream for ResourceStream {
         meta
     }
 
-    fn flush(&mut self) -> std::result::Result<bool, php_value::Thrown> {
+    fn flush(&mut self) -> std::result::Result<bool, php2rs_compatibility_tools::value::Thrown> {
         // The wrapper has no stream_flush(): PHP's fflush() fails.
         Ok(false)
     }
 
-    fn stat(&mut self) -> std::result::Result<Option<PhpArray>, php_value::Thrown> {
+    fn stat(
+        &mut self,
+    ) -> std::result::Result<Option<PhpArray>, php2rs_compatibility_tools::value::Thrown> {
         let result = self.stream.wrapper_mut().stream_stat();
         let Some(named) = self.warned(result)? else {
             return Ok(None);

@@ -13,10 +13,10 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{PhpString, base64, clock};
+use php2rs_compatibility_tools::value::{PhpString, base64, clock};
+use php2rs_rustfony_http_foundation::cookie::{Cookie, Expire, Options};
+use php2rs_rustfony_http_foundation::exception::{Class, Result};
 use serde_json::Value as Json;
-use symfony_http_foundation::cookie::{Cookie, Expire, Options};
-use symfony_http_foundation::exception::{Class, Result};
 
 fn bytes(field: &Json) -> Option<Vec<u8>> {
     field
@@ -65,7 +65,7 @@ fn check(label: &str, outcome: Result<Cookie>, expected: &Json, refused: &mut Ve
             assert_eq!(
                 cookie
                     .same_site()
-                    .map(symfony_http_foundation::cookie::SameSite::as_str),
+                    .map(php2rs_rustfony_http_foundation::cookie::SameSite::as_str),
                 expected[9].as_str(),
                 "{label}: samesite"
             );

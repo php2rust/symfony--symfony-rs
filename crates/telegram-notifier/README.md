@@ -2,7 +2,7 @@
 
 Port of [symfony/telegram-notifier](https://github.com/symfony/telegram-notifier)
 (pin in `parity/packages.tsv`): the [Telegram](https://telegram.org) chat
-transport of `symfony-notifier`, through the Bot API.
+transport of `php2rs-rustfony-notifier`, through the Bot API.
 
 ```text
 telegram://TOKEN@default?channel=CHAT_ID&ssl=false

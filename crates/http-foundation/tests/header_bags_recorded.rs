@@ -14,13 +14,13 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use php_value::{Key, PhpString, Value, base64, clock};
-use serde_json::Value as Json;
-use symfony_http_foundation::cookie::Cookie;
-use symfony_http_foundation::exception::Result;
-use symfony_http_foundation::header_bag::{
+use php2rs_compatibility_tools::value::{Key, PhpString, Value, base64, clock};
+use php2rs_rustfony_http_foundation::cookie::Cookie;
+use php2rs_rustfony_http_foundation::exception::Result;
+use php2rs_rustfony_http_foundation::header_bag::{
     ClearCookie, HeaderBag, HeaderValues, Ordered, ResponseHeaderBag, Values,
 };
+use serde_json::Value as Json;
 
 fn bytes(field: &Json) -> Option<Vec<u8>> {
     field

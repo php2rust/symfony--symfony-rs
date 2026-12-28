@@ -27,8 +27,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::serialize::serialize;
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::definition::{Node, PlaceholderResolver, Processor, set_placeholder_resolver};
 
 use super::compiler_pass_interface::CompilerPassInterface;

@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::{GlobFileLoader, YamlFileLoader};
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_config::resource::{GlobResource, ResourceInterface};
-use symfony_routing::loader::{GlobFileLoader, YamlFileLoader};
 
 use crate::common::routing_fixtures;
 
@@ -47,7 +47,7 @@ fn testLoadAddsTheGlobResourceToTheContainer() {
         b"/*.yml",
         false,
         false,
-        php_value::PhpArray::new(),
+        php2rs_compatibility_tools::value::PhpArray::new(),
     )
     .unwrap();
     let resources = collection.lock().resources();

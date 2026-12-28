@@ -18,7 +18,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 const fn is_blank(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\0' | b'\x0B')

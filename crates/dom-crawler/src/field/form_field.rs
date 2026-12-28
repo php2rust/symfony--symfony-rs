@@ -7,7 +7,7 @@
 //! The abstract class's state and its concrete methods; the subclasses
 //! hold a [`FormFieldState`].
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 use crate::crawler::Crawler;
 use crate::dom::DomNode;

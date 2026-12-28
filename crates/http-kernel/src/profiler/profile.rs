@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use super::collector::Collector;
 use crate::exception::{PhpClass, PhpException, Throwable};

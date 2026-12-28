@@ -14,7 +14,10 @@
 
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::SecurityExtension;
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::AddSessionDomainConstraintPass;
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -28,9 +31,6 @@ use symfony_dependency_injection::{
 use symfony_framework_bundle::dependency_injection::{FrameworkExtension, Platform};
 use symfony_http_foundation::request::Request;
 use symfony_routing::bundle::RouterBundle;
-use symfony_security_bundle::dependency_injection::SecurityExtension;
-use symfony_security_bundle::dependency_injection::compiler::AddSessionDomainConstraintPass;
-use symfony_security_bundle::services::object::ServiceObject;
 use symfony_security_http::http_utils::HttpUtils;
 
 use crate::functional::app::vendor_root;
@@ -54,7 +54,7 @@ static CLASSES: LazyLock<Option<Arc<ClassRegistry>>> = LazyLock::new(|| {
     let root = vendor_root(&DATA)?;
     let mut classes = recorded_classes::registry(&DATA["classes"], root);
     classes.adopt_implementations(&symfony_framework_bundle::run_time_classes());
-    classes.adopt_implementations(&symfony_security_bundle::run_time_classes());
+    classes.adopt_implementations(&php2rs_rustfony_security_bundle::run_time_classes());
     Some(Arc::new(classes))
 });
 

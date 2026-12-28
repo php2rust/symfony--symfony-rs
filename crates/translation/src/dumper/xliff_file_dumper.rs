@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/translation Dumper/XliffFileDumper.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
 use super::relative_path_template;
@@ -28,7 +28,7 @@ fn string_of(value: &Value) -> String {
 /// `strtr(substr(base64_encode(hash('xxh128', $source, true)), 0, 7), '/+', '._')`.
 fn unit_id(source: &[u8]) -> String {
     let hash = twox_hash::XxHash3_128::oneshot(source).to_be_bytes();
-    php_value::base64::encode(&hash)
+    php2rs_compatibility_tools::value::base64::encode(&hash)
         .chars()
         .take(7)
         .map(|c| match c {
@@ -328,7 +328,7 @@ impl FileDumper for XliffFileDumper {
         let xliff_version = options.get(&Key::from("xliff_version"));
         let default_locale = match options.get(&Key::from("default_locale")) {
             Some(locale) => string_of(locale),
-            None => php_intl::Locale::get_default(),
+            None => php2rs_compatibility_tools::intl::Locale::get_default(),
         };
 
         match xliff_version {

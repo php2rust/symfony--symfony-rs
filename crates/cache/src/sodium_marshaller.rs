@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use crypto_box::aead::OsRng;
 use crypto_box::{KEY_SIZE, PublicKey, SecretKey};
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use psr_cache::Throwable;
 
 use crate::exception::Exception;

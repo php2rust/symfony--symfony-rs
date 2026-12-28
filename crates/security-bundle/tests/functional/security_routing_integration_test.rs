@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/SecurityRoutingIntegrationTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use rstest::rstest;
 
 use super::form_login_test::{assert_redirect, get, scenario};

@@ -9,7 +9,7 @@ ignace nyamagana butera. No PHP source code is used. Unofficial, not
 affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use symfony_html_sanitizer::{HtmlSanitizer, HtmlSanitizerConfig};
+use php2rs_rustfony_html_sanitizer::{HtmlSanitizer, HtmlSanitizerConfig};
 
 let sanitizer = HtmlSanitizer::new(HtmlSanitizerConfig::new().allow_safe_elements());
 assert_eq!(
@@ -26,7 +26,7 @@ assert_eq!(
 | `UrlAttributeSanitizer` (link policy for `a`, `area`, `action`, `formaction` and `cite`, media policy otherwise; the candidates of `srcset` and `imagesrcset`; no SVG animation of a link; no data URLs in elements that load a document when the media hosts are limited), `MetaRefreshAttributeSanitizer` (the refresh grammar of browsers) and `LinkTargetAttributeSanitizer` (no `opener`, named targets as `_blank`) | `Visitor/AttributeSanitizer/*.php` | HtmlSanitizerCustomTest |
 | `UrlSanitizer::sanitize()` and `parse()`, on league/uri's `UriString::parse()`, `build()` and `HostRecord::from()` (IPv4, IPv6 with a link-local zone, IPvFuture, registered names, IDN hosts through UTS #46) | `TextSanitizer/UrlSanitizer.php` | UrlSanitizerTest (2 tests, 606 provider rows) |
 | `StringSanitizer::htmlLower()` and `encodeHtmlEntities()`; the W3C reference lists | `TextSanitizer/StringSanitizer.php`, `Reference/W3CReference.php` | StringSanitizerTest (2), W3CReferenceTest (2, upstream's fixtures copied to `tests/fixtures`) |
-| `HtmlSanitizerBundle` and its `Resources/config/html_sanitizer.php` (feature `dependency-injection`), with the container constructors of the sanitizer and its configuration | `HtmlSanitizerBundle.php` | HtmlSanitizerBundleTest, HtmlSanitizerBundleExtensionTest; the tests boot a kernel (`symfony-bundle-test`) |
+| `HtmlSanitizerBundle` and its `Resources/config/html_sanitizer.php` (feature `dependency-injection`), with the container constructors of the sanitizer and its configuration | `HtmlSanitizerBundle.php` | HtmlSanitizerBundleTest, HtmlSanitizerBundleExtensionTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
 
 ## Rust shape
 

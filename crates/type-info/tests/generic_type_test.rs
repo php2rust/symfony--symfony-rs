@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/type-info Tests/Type/GenericTypeTest.php
 
-use symfony_type_info::ty::GenericType;
-use symfony_type_info::{Type, TypeIdentifier};
+use php2rs_rustfony_type_info::ty::GenericType;
+use php2rs_rustfony_type_info::{Type, TypeIdentifier};
 
 use crate::common::{TEST_CASE, TestResult, fixtures, s, this};
 

@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Security/Factory/LoginLinkFactoryTest.php
 
-use php_value::{Key, Value, php_array};
-use symfony_dependency_injection::ContainerBuilder;
-use symfony_security_bundle::dependency_injection::security::factory::{
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
+use php2rs_rustfony_security_bundle::dependency_injection::security::factory::{
     AuthenticatorFactoryInterface, LoginLinkFactory,
 };
+use symfony_dependency_injection::ContainerBuilder;
 
 use super::process_config;
 

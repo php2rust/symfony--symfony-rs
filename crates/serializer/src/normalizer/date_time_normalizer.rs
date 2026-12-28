@@ -10,9 +10,9 @@
 //!
 //! Upstream: symfony/serializer Normalizer/DateTimeNormalizer.php
 
-use php_date::object::{DateTime, thrown, zone_of};
-use php_date::{DateTimeImmutable, DateTimeZone, FormatError};
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{DateTime, thrown, zone_of};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone, FormatError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::date_time_zone_normalizer::{deserialization_path, new_date_time_zone};
 use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, SupportedTypesInterface};
@@ -134,7 +134,7 @@ impl DateTimeNormalizer {
         if let Some(zone) = zone_of(value) {
             return Ok(Some(zone));
         }
-        let name = php_value::ops::to_string(value)
+        let name = php2rs_compatibility_tools::value::ops::to_string(value)
             .map_err(Error::php)?
             .to_string_lossy()
             .into_owned();
@@ -163,8 +163,10 @@ impl DateTimeNormalizer {
         format: &str,
         data: &str,
         timezone: Option<&DateTimeZone>,
-    ) -> std::result::Result<std::result::Result<DateTimeImmutable, php_date::LastErrors>, Thrown>
-    {
+    ) -> std::result::Result<
+        std::result::Result<DateTimeImmutable, php2rs_compatibility_tools::date::LastErrors>,
+        Thrown,
+    > {
         if data.contains('\0') {
             return Err(Thrown::new(
                 "ValueError",
@@ -314,7 +316,7 @@ impl NormalizerInterface for DateTimeNormalizer {
 
         let format = self
             .option(context, FORMAT_KEY)
-            .map(|v| php_value::ops::to_string(v).map_err(Error::php))
+            .map(|v| php2rs_compatibility_tools::value::ops::to_string(v).map_err(Error::php))
             .transpose()?
             .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
         if let Some(timezone) = self.get_timezone(context)? {
@@ -329,17 +331,22 @@ impl NormalizerInterface for DateTimeNormalizer {
             && formatted.starts_with('-')
             && let Some((seconds, fraction)) = formatted.split_once('.')
         {
-            let float = |text: &str| php_value::ops::to_float(&Value::from(text));
-            return Ok(Value::Float(php_value::numeric::round(
-                float(seconds) + float(&format!("0.{fraction}")),
-                i64::try_from(fraction.len()).unwrap_or(i64::MAX),
-            )));
+            let float =
+                |text: &str| php2rs_compatibility_tools::value::ops::to_float(&Value::from(text));
+            return Ok(Value::Float(
+                php2rs_compatibility_tools::value::numeric::round(
+                    float(seconds) + float(&format!("0.{fraction}")),
+                    i64::try_from(fraction.len()).unwrap_or(i64::MAX),
+                ),
+            ));
         }
 
         let formatted = Value::from(formatted);
         Ok(match cast.as_deref() {
-            Some("int") => Value::Int(php_value::ops::to_int(&formatted)),
-            Some("float") => Value::Float(php_value::ops::to_float(&formatted)),
+            Some("int") => Value::Int(php2rs_compatibility_tools::value::ops::to_int(&formatted)),
+            Some("float") => {
+                Value::Float(php2rs_compatibility_tools::value::ops::to_float(&formatted))
+            }
             _ => formatted,
         })
     }
@@ -389,18 +396,26 @@ impl DenormalizerInterface for DateTimeNormalizer {
                 == Some("float")
             && crate::php::is_numeric(&data)
         {
-            data = Value::Float(php_value::ops::to_float(&data));
+            data = Value::Float(php2rs_compatibility_tools::value::ops::to_float(&data));
         }
         if matches!(data, Value::Int(_) | Value::Float(_)) {
             match format.as_deref() {
                 Some("U") => {
-                    data = Value::from(php_value::ops::to_int(&data).to_string());
+                    data = Value::from(
+                        php2rs_compatibility_tools::value::ops::to_int(&data).to_string(),
+                    );
                 }
                 Some("U.u") => {
-                    data = Value::from(timestamp(php_value::ops::to_float(&data), 6));
+                    data = Value::from(timestamp(
+                        php2rs_compatibility_tools::value::ops::to_float(&data),
+                        6,
+                    ));
                 }
                 Some("U.v") => {
-                    data = Value::from(timestamp(php_value::ops::to_float(&data), 3));
+                    data = Value::from(timestamp(
+                        php2rs_compatibility_tools::value::ops::to_float(&data),
+                        3,
+                    ));
                 }
                 _ => {}
             }

@@ -16,15 +16,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use php_pcre::Pcre;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use rstest::rstest;
-use symfony_error_handler::error_renderer::html_error_renderer::{
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_rustfony_error_handler::error_renderer::html_error_renderer::{
     Debug, DebugLogger, Nonce, OutputBuffer,
 };
-use symfony_error_handler::{
+use php2rs_rustfony_error_handler::{
     ErrorRendererInterface, FileLinkFormatter, FlattenException, HtmlErrorRenderer, Throwable, php,
 };
+use rstest::rstest;
 
 /// `__DIR__`.
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
@@ -282,7 +282,7 @@ fn testComposerHintsUseSymfonyCli(#[case] binary_name: Option<&str>, #[case] pre
     assert_eq!(message.as_bytes(), rendered.get_message().as_bytes());
     assert_eq!(
         Some(Value::String(PhpString::from(
-            php_value::url::rawurlencode(message.as_bytes()).as_slice()
+            php2rs_compatibility_tools::value::url::rawurlencode(message.as_bytes()).as_slice()
         ))),
         header(&rendered, "X-Debug-Exception")
     );
@@ -356,7 +356,9 @@ fn testComposerHintsDoNotChangeLogsSourceOrTraceArguments() {
     );
     exception.properties.insert(
         "file",
-        Value::String(PhpString::from(php_value::path::from_path(&source))),
+        Value::String(PhpString::from(
+            php2rs_compatibility_tools::value::path::from_path(&source),
+        )),
     );
     let renderer = HtmlErrorRenderer::new(Debug::Bool(true)).with_logger(Some(Arc::new(
         RecordedLogger("Try running \"composer require acme/log\"."),
@@ -475,7 +477,9 @@ fn highlighted() -> Option<Thrown> {
     let mut exception = thrown("ErrorException", "Failure", 6);
     exception.properties.insert(
         "file",
-        Value::String(PhpString::from(php_value::path::from_path(&file))),
+        Value::String(PhpString::from(
+            php2rs_compatibility_tools::value::path::from_path(&file),
+        )),
     );
     Some(exception)
 }

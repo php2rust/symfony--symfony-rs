@@ -10,9 +10,11 @@ use std::cell::Cell;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::datetime::DateTimeImmutable;
-use php_value::{Handle, Key, PhpObject, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::datetime::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpObject, Value};
+use php2rs_rustfony_security_bundle::services::object::ServiceObject;
+use php2rs_rustfony_security_bundle::services::user_provider_of;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry as Classes};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
@@ -20,8 +22,6 @@ use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::program::Program;
-use symfony_security_bundle::services::object::ServiceObject;
-use symfony_security_bundle::services::user_provider_of;
 use symfony_security_core::authentication::remember_me::{
     PersistentToken, PersistentTokenRef, TokenProviderInterface,
 };

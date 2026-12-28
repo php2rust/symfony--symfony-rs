@@ -8,7 +8,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::RegisterEncryptedColumnsPass;
+use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::services::{
+    listener_of, register_classes,
+};
+use php2rs_rustfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use php2rust_doctrine_dbal::Configuration as DbalConfiguration;
 use php2rust_doctrine_event_manager::{EventListenerRegistry as _, EventManager};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
@@ -28,11 +33,6 @@ use symfony_dependency_injection::loader::{lock, shared};
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
-use symfony_doctrine_orm_key_management::dependency_injection::RegisterEncryptedColumnsPass;
-use symfony_doctrine_orm_key_management::dependency_injection::services::{
-    listener_of, register_classes,
-};
-use symfony_doctrine_orm_key_management::event_listener::EncryptedColumnListener;
 use symfony_key_management::dependency_injection::services::store_value;
 use symfony_key_management::test::{InMemoryDataKeyStore, InMemoryDataKeyStoreOptions};
 use symfony_key_management::{Envelope, StoredEnvelopeEncrypter};

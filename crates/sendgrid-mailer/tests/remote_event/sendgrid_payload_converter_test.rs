@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/sendgrid-mailer Tests/RemoteEvent/SendgridPayloadConverterTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_sendgrid_mailer::remote_event::SendgridPayloadConverter;
 use rstest::rstest;
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, ExceptionClass, PayloadConverterInterface};
-use symfony_sendgrid_mailer::remote_event::SendgridPayloadConverter;
 
 /// A payload of `pairs`.
 fn payload(pairs: &[(&str, &str)]) -> PhpArray {

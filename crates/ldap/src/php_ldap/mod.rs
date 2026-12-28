@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::time::Duration;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 
 use self::ber::{
     BOOLEAN, ENUMERATED, Element, INTEGER, OCTET_STRING, SEQUENCE, SET, constructed, integer,
@@ -348,7 +348,12 @@ impl Link {
         ) {
             return false;
         }
-        if option == OPT_PROTOCOL_VERSION && !matches!(php_value::ops::to_int(&value), 2 | 3) {
+        if option == OPT_PROTOCOL_VERSION
+            && !matches!(
+                php2rs_compatibility_tools::value::ops::to_int(&value),
+                2 | 3
+            )
+        {
             return false;
         }
         self.options.insert(option, value);
@@ -373,7 +378,7 @@ impl Link {
 
     fn duration_option(&self, option: i64) -> Option<Duration> {
         let seconds = self.options.get(&option)?;
-        let seconds = php_value::ops::to_float(seconds);
+        let seconds = php2rs_compatibility_tools::value::ops::to_float(seconds);
         (seconds > 0.0).then(|| Duration::from_secs_f64(seconds))
     }
 
@@ -389,7 +394,7 @@ impl Link {
             require_cert: self
                 .options
                 .get(&OPT_X_TLS_REQUIRE_CERT)
-                .map_or(2, php_value::ops::to_int),
+                .map_or(2, php2rs_compatibility_tools::value::ops::to_int),
             ca_file: self
                 .text_option(OPT_X_TLS_CACERTFILE)
                 .or_else(stream::configured_ca_file),
@@ -556,7 +561,7 @@ impl Link {
     fn version(&self) -> i64 {
         self.options
             .get(&OPT_PROTOCOL_VERSION)
-            .map_or(3, php_value::ops::to_int)
+            .map_or(3, php2rs_compatibility_tools::value::ops::to_int)
     }
 
     /// `ldap_bind($link, $dn, $password)`.
@@ -670,7 +675,7 @@ impl Link {
         } else {
             self.options
                 .get(&OPT_SIZELIMIT)
-                .map_or(0, php_value::ops::to_int)
+                .map_or(0, php2rs_compatibility_tools::value::ops::to_int)
         };
         let attributes: Vec<Vec<u8>> = search
             .attributes
@@ -854,7 +859,7 @@ fn parse_uri(uri: &str) -> Option<Address> {
     };
     let authority = rest.split('/').next().unwrap_or_default();
     if transport == Transport::Unix {
-        let path = php_value::url::rawurldecode(authority.as_bytes());
+        let path = php2rs_compatibility_tools::value::url::rawurldecode(authority.as_bytes());
         let path = String::from_utf8_lossy(&path).into_owned();
         let path = if path.is_empty() {
             "/var/run/ldapi".to_owned()

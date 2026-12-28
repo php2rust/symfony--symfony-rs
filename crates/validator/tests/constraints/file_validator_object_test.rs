@@ -3,7 +3,7 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/FileValidatorObjectTest.php
 
-use symfony_validator::exception::Error;
+use php2rs_rustfony_validator::exception::Error;
 
 use crate::constraints::file_validator_test_case::{self as case, GetFile};
 

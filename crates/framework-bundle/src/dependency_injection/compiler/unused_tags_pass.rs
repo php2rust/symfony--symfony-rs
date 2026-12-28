@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/framework-bundle DependencyInjection/Compiler/UnusedTagsPass.php
 
-use php_value::string::levenshtein;
+use php2rs_compatibility_tools::value::string::levenshtein;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Result};
 

@@ -19,7 +19,7 @@ use php_http_promise::promise::{
     PROMISE_INTERFACE, PROMISE_METHODS, call_promise_method, register_promise_type,
 };
 use php_http_promise::{Callback, Promise, PromiseRef, State, Throws, as_promise};
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `HttplugPromise`.
 pub struct HttplugPromise {
@@ -105,9 +105,9 @@ impl Promise for HttplugPromise {
     }
 
     fn to_value(&self) -> Value {
-        self.this
-            .upgrade()
-            .map_or(Value::Null, |this| Value::Object(this as php_value::Object))
+        self.this.upgrade().map_or(Value::Null, |this| {
+            Value::Object(this as php2rs_compatibility_tools::value::Object)
+        })
     }
 }
 

@@ -8,7 +8,7 @@
 
 use std::fmt::Write as _;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::definition::Definition;
 use crate::dumper::DumperInterface;

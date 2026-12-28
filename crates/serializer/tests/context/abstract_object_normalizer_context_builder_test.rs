@@ -2,18 +2,18 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Normalizer/AbstractObjectNormalizerContextBuilderTest.php
 
-use php_value::{PhpArray, Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::normalizer::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_serializer::context::normalizer::{
     AbstractNormalizerContextBuilder, AbstractObjectNormalizerContextBuilder,
 };
-use symfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
-use symfony_serializer::normalizer::abstract_object_normalizer::{
+use php2rs_rustfony_serializer::context::{ContextBuilderInterface, ContextBuilderTrait};
+use php2rs_rustfony_serializer::normalizer::abstract_object_normalizer::{
     DEEP_OBJECT_TO_POPULATE, DEPTH_KEY_PATTERN, DISABLE_TYPE_ENFORCEMENT, ENABLE_MAX_DEPTH,
     ENABLE_TYPE_CONVERSION, EXCLUDE_FROM_CACHE_KEY, MAX_DEPTH_HANDLER, PRESERVE_EMPTY_OBJECTS,
     SKIP_NULL_VALUES, SKIP_UNINITIALIZED_VALUES,
 };
-use symfony_serializer::php::Callback;
+use php2rs_rustfony_serializer::php::Callback;
+use rstest::rstest;
 
 /// `new class extends AbstractObjectNormalizerContextBuilder {}`.
 #[derive(Debug, Default)]

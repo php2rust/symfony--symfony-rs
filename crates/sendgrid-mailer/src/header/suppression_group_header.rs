@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/sendgrid-mailer Header/SuppressionGroupHeader.php
 
-use php_value::{PhpArray, Value, json, ops};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json, ops};
 use symfony_mime::Result;
 use symfony_mime::header::{Header, UnstructuredHeader};
 

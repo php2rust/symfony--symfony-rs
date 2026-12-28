@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/type-info Type.php Type/UnionType.php
 
-use php_value::Key;
+use php2rs_compatibility_tools::value::Key;
 
 use super::{
     ArrayShapeType, CollectionType, GenericType, IntersectionType, NullableType, ObjectShapeType,

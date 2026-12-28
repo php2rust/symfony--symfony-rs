@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/security-bundle Tests/DependencyInjection/Compiler/AddExpressionLanguageProvidersPassTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_security_bundle::dependency_injection::compiler::AddExpressionLanguageProvidersPass;
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_security_bundle::dependency_injection::compiler::AddExpressionLanguageProvidersPass;
 
 /// The container with the pass and a tagged provider.
 fn container() -> ContainerBuilder {

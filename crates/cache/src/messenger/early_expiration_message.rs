@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::ReverseContainer;
 use symfony_dependency_injection::closure::Closure;

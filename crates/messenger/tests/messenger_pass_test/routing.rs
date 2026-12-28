@@ -5,6 +5,9 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_rustfony_messenger::command::{DebugCommand, DebugRouting};
+use php2rs_rustfony_messenger::dependency_injection::MessengerPass;
+use php2rs_rustfony_messenger::transport::sender::AsMessageMap;
 use symfony_console::tester::command_tester::CommandTester;
 use symfony_dependency_injection::Definition;
 use symfony_dependency_injection::class_metadata::{
@@ -12,9 +15,6 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::{Pass, PassType};
 use symfony_deprecation_contracts::collect;
-use symfony_messenger::command::{DebugCommand, DebugRouting};
-use symfony_messenger::dependency_injection::MessengerPass;
-use symfony_messenger::transport::sender::AsMessageMap;
 
 use super::{
     ContainerBuilder, H, IteratorArgument, Key, MESSAGE_BUS_INTERFACE, PhpArray, Value, argument,

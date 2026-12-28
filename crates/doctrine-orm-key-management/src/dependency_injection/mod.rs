@@ -12,7 +12,7 @@ mod register_encrypted_columns_pass;
 pub mod services;
 
 pub use configure_encrypted_columns::{ConfigureEncryptedColumns, PreviousConfigurator};
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use register_blind_indexes_pass::RegisterBlindIndexesPass;
 pub use register_encrypted_columns_pass::RegisterEncryptedColumnsPass;
 pub use services::register_classes;

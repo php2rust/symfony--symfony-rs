@@ -16,9 +16,9 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, Once};
 
-use php_value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
-use php_value::value::{Object, PhpObject};
-use php_value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
+use php2rs_compatibility_tools::value::value::{Object, PhpObject};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::yaml_encoder::YamlEncoder;
 use symfony_serializer::exception::Error;
@@ -90,10 +90,11 @@ fn new_fixture() -> Value {
         );
     });
     let info = fixture_class();
-    let object: Object = php_value::value::new_object(SerializerModelFixture {
-        store: PropertyStore::new(&info),
-        info,
-    });
+    let object: Object =
+        php2rs_compatibility_tools::value::value::new_object(SerializerModelFixture {
+            store: PropertyStore::new(&info),
+            info,
+        });
     let store = object.property_store().unwrap();
     store.set("name", Value::from("howdy"));
     store.set("title", Value::from("fixture"));

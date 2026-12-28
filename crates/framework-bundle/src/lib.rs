@@ -50,7 +50,7 @@ pub mod test;
 pub mod translation;
 
 pub use framework_bundle::FrameworkBundle;
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::{Error, ErrorKind, Reference};
 
 /// `(string) $value` of a reference, an alias or a string.

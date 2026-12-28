@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/json-streamer Tests/Transformer/BcMathNumberValueObjectTransformerTest.php
 
-use php_value::bcmath::BcNumber;
-use php_value::{PhpArray, Value};
-use symfony_json_streamer::transformer::{
+use php2rs_compatibility_tools::value::bcmath::BcNumber;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_json_streamer::transformer::{
     BcMathNumberValueObjectTransformer, ValueObjectTransformerInterface,
 };
 

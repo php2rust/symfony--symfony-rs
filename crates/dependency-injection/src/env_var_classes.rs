@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::reflection::engine::call;
-use php_value::value::{PhpObject, Thrown};
-use php_value::{Object, PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::reflection::engine::call;
+use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use crate::argument::RewindableGenerator;
 use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};

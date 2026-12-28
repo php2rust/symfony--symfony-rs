@@ -16,7 +16,7 @@ use std::fmt;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use super::classes::{self, ClassKind};
 use super::with;
@@ -167,7 +167,7 @@ fn find_in(dirs: &[PathBuf], path: &str) -> Option<String> {
 }
 
 fn file_name(path: &std::path::Path) -> String {
-    String::from_utf8_lossy(&php_value::path::from_path(path)).into_owned()
+    String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(path)).into_owned()
 }
 
 fn add_prefix(prefixes: &mut Vec<(String, Vec<PathBuf>)>, prefix: &str, path: PathBuf) {

@@ -5,20 +5,22 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, PhpObject, Value};
-use symfony_dependency_injection::ErrorKind;
-use symfony_dependency_injection::services_resetter::ServicesResetterInterface;
-use symfony_messenger::container::ServiceMap;
-use symfony_messenger::exception::{Result, thrown};
-use symfony_messenger::execution::{WorkerFactory, WorkerServices};
-use symfony_messenger::handler::{BatchHandler, HandlerDescriptor, HandlersLocator, Job};
-use symfony_messenger::middleware::{HandleMessageMiddleware, MiddlewareInterface, StackInterface};
-use symfony_messenger::routable_message_bus::RoutableMessageBus;
-use symfony_messenger::stamp::{
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_rustfony_messenger::container::ServiceMap;
+use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::execution::{WorkerFactory, WorkerServices};
+use php2rs_rustfony_messenger::handler::{BatchHandler, HandlerDescriptor, HandlersLocator, Job};
+use php2rs_rustfony_messenger::middleware::{
+    HandleMessageMiddleware, MiddlewareInterface, StackInterface,
+};
+use php2rs_rustfony_messenger::routable_message_bus::RoutableMessageBus;
+use php2rs_rustfony_messenger::stamp::{
     FlushBatchHandlersStamp, NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, Stamp, StampInterface,
     TrustStamp,
 };
-use symfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use php2rs_rustfony_messenger::{Envelope, MessageBus, MessageBusInterface};
+use symfony_dependency_injection::ErrorKind;
+use symfony_dependency_injection::services_resetter::ServicesResetterInterface;
 
 use crate::harness::message_text;
 use crate::support::{

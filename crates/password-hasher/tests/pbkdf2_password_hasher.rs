@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/password-hasher Tests/Hasher/Pbkdf2PasswordHasherTest.php
 
-use symfony_password_hasher::{Class, PasswordHasherInterface, Pbkdf2PasswordHasher};
+use php2rs_rustfony_password_hasher::{Class, PasswordHasherInterface, Pbkdf2PasswordHasher};
 
 #[test]
 fn testVerify() {

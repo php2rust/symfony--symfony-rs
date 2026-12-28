@@ -8,8 +8,8 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use symfony_json_streamer::mapping::PropertyMetadataLoader;
-use symfony_json_streamer::streamer_dumper::StreamerDumper;
+use php2rs_rustfony_json_streamer::mapping::PropertyMetadataLoader;
+use php2rs_rustfony_json_streamer::streamer_dumper::StreamerDumper;
 use symfony_type_info::Type;
 use symfony_type_info::type_resolver::TypeResolver;
 

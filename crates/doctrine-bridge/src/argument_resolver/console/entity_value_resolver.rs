@@ -13,8 +13,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::reflection::Type;
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_persistence::ManagerRegistry;
 use symfony_console::argument_resolver::argument_resolver::near_miss;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;

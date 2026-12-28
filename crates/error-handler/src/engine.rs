@@ -44,7 +44,7 @@ use std::io::Write as _;
 use std::panic::Location;
 use std::sync::Arc;
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 mod autoload;
 mod classes;
@@ -558,10 +558,11 @@ pub fn set_error_log_setting(path: &[u8]) -> PhpString {
 pub fn error_log(message: &[u8], r#type: i64) -> bool {
     let path = error_log_setting();
     if r#type == 0 && !path.as_bytes().is_empty() {
-        let Some(path) = php_value::path::to_path(path.as_bytes()) else {
+        let Some(path) = php2rs_compatibility_tools::value::path::to_path(path.as_bytes()) else {
             return false;
         };
-        let date = php_date::DateTimeImmutable::now().format("d-M-Y H:i:s e");
+        let date =
+            php2rs_compatibility_tools::date::DateTimeImmutable::now().format("d-M-Y H:i:s e");
         let mut line = format!("[{date}] ").into_bytes();
         line.extend_from_slice(message);
         line.push(b'\n');

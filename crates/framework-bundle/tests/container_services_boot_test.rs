@@ -14,7 +14,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::console::Application;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
+use php2rs_rustfony_framework_bundle::html_sanitizer_services::HtmlSanitizerObject;
 use symfony_asset::service_object::PackagesObject;
 use symfony_config::loader::LoaderInterface;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -27,10 +31,6 @@ use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_form::dependency_injection::services::form_factory_of;
 use symfony_form::extension::core::types::text_type;
 use symfony_form::extension::html_sanitizer::TextTypeHtmlSanitizerExtension;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::console::Application;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
-use symfony_framework_bundle::html_sanitizer_services::HtmlSanitizerObject;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelInterface, KernelSubclass};
 use symfony_mailer::SharedMessage;
 use symfony_mailer::dependency_injection::transport_of;
@@ -183,8 +183,8 @@ fn boot(
         symfony_mailer::dependency_injection::register_classes(&mut classes);
         symfony_mime::dependency_injection::register_classes(&mut classes);
     } else {
-        symfony_framework_bundle::asset_services::register_classes(&mut classes);
-        symfony_framework_bundle::html_sanitizer_services::register_classes(&mut classes);
+        php2rs_rustfony_framework_bundle::asset_services::register_classes(&mut classes);
+        php2rs_rustfony_framework_bundle::html_sanitizer_services::register_classes(&mut classes);
         let mut form = ClassRegistry::new();
         symfony_form::dependency_injection::register_classes(&mut form);
         for class in [

@@ -1,0 +1,16 @@
+[package]
+name = "symfony-light-sms-notifier"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-light-sms-notifier; use that crate instead"
+
+[features]
+dependency-injection = ["php2rs-rustfony-light-sms-notifier/dependency-injection"]
+
+[dependencies]
+php2rs-rustfony-light-sms-notifier = { path = "../../crates/light-sms-notifier" }
+
+[lints]
+workspace = true

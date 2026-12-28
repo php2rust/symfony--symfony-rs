@@ -8,9 +8,9 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/DateTimeValueObjectTransformer.php
 
-use php_date::object::{date_of, zone_of};
-use php_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError};
-use php_value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::object::{date_of, zone_of};
+use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone, FormatError};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_type_info::Type;
 
 use super::{ValueObjectTransformerInterface, format_date_time_errors, option};
@@ -44,7 +44,7 @@ impl DateTimeValueObjectTransformer {
                 "DateTimeZone::__construct(): Argument #1 ($timezone) must be of type string, array given",
                 0,
             )),
-            zone => php_value::ops::to_string(zone).and_then(|name| {
+            zone => php2rs_compatibility_tools::value::ops::to_string(zone).and_then(|name| {
                 DateTimeZone::new(&name.to_string_lossy()).map_err(|error| {
                     Thrown::new(
                         "DateInvalidTimeZoneException",
@@ -71,7 +71,7 @@ impl DateTimeValueObjectTransformer {
 /// `$options[$key]` as a string.
 pub(crate) fn string_option(options: &PhpArray, key: &str) -> Option<String> {
     option(options, key)
-        .and_then(|v| php_value::ops::to_string(v).ok())
+        .and_then(|v| php2rs_compatibility_tools::value::ops::to_string(v).ok())
         .map(|s| s.to_string_lossy().into_owned())
 }
 

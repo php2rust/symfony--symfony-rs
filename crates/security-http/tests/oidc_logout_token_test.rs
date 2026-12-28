@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/security-http Tests/Oidc/OidcLogoutTokenTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_security_http::oidc::OidcLogoutToken;
+use php2rs_rustfony_security_http::oidc::oidc_logout_token::EVENT;
 use rstest::rstest;
 use symfony_security_core::Error;
-use symfony_security_http::oidc::OidcLogoutToken;
-use symfony_security_http::oidc::oidc_logout_token::EVENT;
 
 use crate::oidc_support::{filter_null, merge, mock_clock};
 

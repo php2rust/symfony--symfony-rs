@@ -10,8 +10,8 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::PhpArray;
-use symfony_beanstalkd_messenger::transport::{
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_beanstalkd_messenger::transport::{
     BeanstalkdTransport, BeanstalkdTransportFactory, Connection,
 };
 use symfony_messenger::transport::TransportFactoryInterface;

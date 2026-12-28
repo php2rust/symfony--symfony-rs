@@ -15,8 +15,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_config::loader::LoaderInterface;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::container_interface::InvalidBehavior;
@@ -24,7 +25,6 @@ use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::BundleInterface;
 use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::test::{KernelTestCase, KernelTestCaseHooks, TestKernel};
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
 
 const SELF_REFERENCING_SERVICE: &str =

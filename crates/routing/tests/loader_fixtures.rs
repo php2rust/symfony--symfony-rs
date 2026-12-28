@@ -5,15 +5,15 @@
 //!
 //! Upstream: none
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_config::Error as ConfigError;
-use symfony_config::resource::FileResource;
-use symfony_routing::loader::configurator::{
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_routing::loader::configurator::{
     AddTrait, RouteTrait, RoutesReference, RoutingConfigurator,
 };
-use symfony_routing::loader::{PhpFile, PhpFileLoader, Returned};
-use symfony_routing::route::{Arguments, Route};
-use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use php2rs_rustfony_routing::loader::{PhpFile, PhpFileLoader, Returned};
+use php2rs_rustfony_routing::route::{Arguments, Route};
+use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
+use symfony_config::Error as ConfigError;
+use symfony_config::resource::FileResource;
 
 /// `['path' => $path, 'namespace' => 'Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers']`.
 fn psr4_resource(path: &str) -> Value {

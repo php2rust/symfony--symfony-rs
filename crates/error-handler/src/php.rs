@@ -7,7 +7,7 @@
 //!
 //! Upstream: none
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 
 /// `htmlspecialchars($string, ENT_COMPAT | ENT_SUBSTITUTE, $charset)`:
 /// `& " < >` as references (`'` is kept). With a UTF-8 charset each
@@ -93,7 +93,9 @@ pub fn var_export_scalar(value: &Value) -> Vec<u8> {
         Value::Bool(true) => b"true".to_vec(),
         Value::Bool(false) => b"false".to_vec(),
         Value::Int(i) => i.to_string().into_bytes(),
-        Value::Float(f) => php_value::numeric::var_export_float(*f).into_bytes(),
+        Value::Float(f) => {
+            php2rs_compatibility_tools::value::numeric::var_export_float(*f).into_bytes()
+        }
         Value::String(s) => {
             let mut out = vec![b'\''];
             for &b in s.as_bytes() {

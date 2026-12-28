@@ -27,20 +27,20 @@ use guzzle_promises::promise_interface::{PromiseRef, State, callback};
 use guzzle_psr7::pump_stream::PumpStream;
 use guzzle_psr7::utils::{self, StreamSource};
 use guzzle_psr7::{Request, Response as GuzzleResponse};
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use psr_http_message::{MessageInterface, RequestInterface as _, ResponseInterface as _};
-use rstest::rstest;
-use symfony_http_client::callback::{self as http_callback, Callback};
-use symfony_http_client::chunk::DataChunk;
-use symfony_http_client::contracts::ResponseInterface;
-use symfony_http_client::guzzle_http_handler::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_client::callback::{self as http_callback, Callback};
+use php2rs_rustfony_http_client::chunk::DataChunk;
+use php2rs_rustfony_http_client::contracts::ResponseInterface;
+use php2rs_rustfony_http_client::guzzle_http_handler::{
     GuzzleRequestObject, GuzzleResponseObject, StreamObject, TransferStatsObject,
 };
-use symfony_http_client::uri_template_http_client::Expander;
-use symfony_http_client::{
+use php2rs_rustfony_http_client::uri_template_http_client::Expander;
+use php2rs_rustfony_http_client::{
     Chunk, Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient,
     MockResponse, Response, ResponseFactory, ResponseStream, Returned, UriTemplateHttpClient,
 };
+use psr_http_message::{MessageInterface, RequestInterface as _, ResponseInterface as _};
+use rstest::rstest;
 use symfony_http_client_contracts::STREAM_CRYPTO_METHOD_TLSV1_3_CLIENT;
 
 use crate::recorder::{Log, sent_header};
@@ -240,7 +240,9 @@ fn call_method(value: &Value, method: &str) -> Value {
 
 fn same_value(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Object(a), Value::Object(b)) => php_value::value::same_object(a, b),
+        (Value::Object(a), Value::Object(b)) => {
+            php2rs_compatibility_tools::value::value::same_object(a, b)
+        }
         _ => false,
     }
 }
@@ -390,7 +392,7 @@ fn testAuthBasicOption() {
     // auth_basic is merged into the Authorization header by prepareRequest().
     let expected = format!(
         "Authorization: Basic {}",
-        php_value::base64::encode(b"user:pass")
+        php2rs_compatibility_tools::value::base64::encode(b"user:pass")
     );
     assert!(normalized(&spy, "authorization").contains(&expected));
 }
@@ -1473,7 +1475,7 @@ fn testSinkAsFilePathWritesBodyToFile() {
 
 #[test]
 fn testSinkAsResourceWritesBodyToResource() {
-    let resource = php_value::stream::fopen(b"php://temp", b"rw+")
+    let resource = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"rw+")
         .unwrap()
         .unwrap();
     let handler = handler(mock(vec![mock_response("hello resource", PhpArray::new())]));
@@ -1483,8 +1485,10 @@ fn testSinkAsResourceWritesBodyToResource() {
         &php_array!["sink" => Value::Resource(resource.clone())],
     );
 
-    php_value::stream::rewind(&resource).unwrap();
-    let contents = php_value::stream::stream_get_contents(&resource, None, -1).unwrap();
+    php2rs_compatibility_tools::value::stream::rewind(&resource).unwrap();
+    let contents =
+        php2rs_compatibility_tools::value::stream::stream_get_contents(&resource, None, -1)
+            .unwrap();
     assert_eq!(
         "hello resource",
         text(&contents.map_or(Value::Null, Value::String))
@@ -1494,7 +1498,7 @@ fn testSinkAsResourceWritesBodyToResource() {
 
 #[test]
 fn testSinkAsStreamInterfaceWritesBody() {
-    let resource = php_value::stream::fopen(b"php://temp", b"rw+")
+    let resource = php2rs_compatibility_tools::value::stream::fopen(b"php://temp", b"rw+")
         .unwrap()
         .unwrap();
     let stream = utils::stream_for(StreamSource::from(resource), &PhpArray::new()).unwrap();
@@ -1703,7 +1707,7 @@ struct CountingStream {
 }
 
 impl Iterator for CountingStream {
-    type Item = symfony_http_client::Result<(Response, symfony_http_client::Chunk)>;
+    type Item = php2rs_rustfony_http_client::Result<(Response, php2rs_rustfony_http_client::Chunk)>;
 
     fn next(&mut self) -> Option<Self::Item> {
         if !self.started {
@@ -1729,7 +1733,7 @@ impl HttpClientInterface for CountingClient {
         method: &str,
         url: &[u8],
         options: PhpArray,
-    ) -> symfony_http_client::Result<Response> {
+    ) -> php2rs_rustfony_http_client::Result<Response> {
         self.client.request(method, url, options)
     }
 
@@ -1742,7 +1746,7 @@ impl HttpClientInterface for CountingClient {
         })
     }
 
-    fn with_options(&self, options: PhpArray) -> symfony_http_client::Result<Self> {
+    fn with_options(&self, options: PhpArray) -> php2rs_rustfony_http_client::Result<Self> {
         Ok(Self {
             client: self.client.with_options(options)?,
             live: Arc::clone(&self.live),

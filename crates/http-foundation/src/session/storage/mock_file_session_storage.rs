@@ -20,9 +20,9 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::serialize::{serialize, unserialize};
-use php_value::{Key, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{serialize, unserialize};
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_filesystem::php as fs_php;
 use symfony_finder::fs;
 
@@ -78,7 +78,7 @@ impl MockFileSessionStorage {
     }
 
     /// `setSessionData($array)`.
-    pub fn set_session_data(&self, array: &php_value::PhpArray) {
+    pub fn set_session_data(&self, array: &php2rs_compatibility_tools::value::PhpArray) {
         self.base.set_session_data(array);
     }
 

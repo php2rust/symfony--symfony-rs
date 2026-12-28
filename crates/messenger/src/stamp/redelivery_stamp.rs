@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/messenger Stamp/RedeliveryStamp.php
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_clock::Clock;
 use symfony_clock::php::DateTimeImmutable;
 
@@ -95,7 +95,9 @@ impl PhpObject for RedeliveryStamp {
             vec![
                 (
                     "redeliveredAt",
-                    Value::Object(php_value::value::new_object(self.redelivered_at.clone())),
+                    Value::Object(php2rs_compatibility_tools::value::value::new_object(
+                        self.redelivered_at.clone(),
+                    )),
                 ),
                 ("retryCount", Value::Int(self.retry_count)),
             ],

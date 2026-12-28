@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_routing::loader::{AttributeClassLoader, AttributeDirectoryLoader};
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::LoaderInterface;
-use symfony_routing::loader::{AttributeClassLoader, AttributeDirectoryLoader};
 
 use crate::attribute_fixtures::{Traceable, traceable};
 use crate::common::routing_fixtures;

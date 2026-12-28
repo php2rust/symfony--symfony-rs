@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use super::EarlyExpirationMessage;
 use crate::cache_item::CacheItem;
@@ -60,7 +60,7 @@ impl PhpObject for EarlyExpirationResult {
 
     fn properties(&self) -> PhpArray {
         std::iter::once((
-            php_value::Key::from("item"),
+            php2rs_compatibility_tools::value::Key::from("item"),
             Value::new_object(self.item.clone()),
         ))
         .collect()

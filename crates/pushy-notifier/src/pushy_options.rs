@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/pushy-notifier PushyOptions.php
 
-use php_date::DateTimeImmutable;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_clock::{Clock, SharedClock};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::notification::{
@@ -67,10 +67,14 @@ impl PushyOptions {
             _ => {
                 let message = format!(
                     "Unhandled match case {}",
-                    php_value::json::encode(&Value::from(importance.as_str()), 0, 512)
-                        .ok()
-                        .and_then(|encoded| encoded.json)
-                        .unwrap_or_default()
+                    php2rs_compatibility_tools::value::json::encode(
+                        &Value::from(importance.as_str()),
+                        0,
+                        512
+                    )
+                    .ok()
+                    .and_then(|encoded| encoded.json)
+                    .unwrap_or_default()
                 );
                 return Err(Error::from_throwable(Box::new(Thrown::new(
                     "UnhandledMatchError",

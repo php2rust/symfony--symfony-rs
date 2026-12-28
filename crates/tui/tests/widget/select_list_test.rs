@@ -3,18 +3,18 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use rstest::rstest;
-use symfony_tui::Tui;
-use symfony_tui::ansi::{AnsiCodeTracker, AnsiUtils};
-use symfony_tui::event::{
+use php2rs_rustfony_tui::Tui;
+use php2rs_rustfony_tui::ansi::{AnsiCodeTracker, AnsiUtils};
+use php2rs_rustfony_tui::event::{
     CancelEvent, MultiSelectEvent, SelectEvent, SelectionChangeEvent, SelectionToggleEvent,
 };
-use symfony_tui::render::{RenderContext, Renderer};
-use symfony_tui::style::{Direction, Style, StyleSheet};
-use symfony_tui::terminal::{ScreenBuffer, VirtualTerminal};
-use symfony_tui::widget::{
+use php2rs_rustfony_tui::render::{RenderContext, Renderer};
+use php2rs_rustfony_tui::style::{Direction, Style, StyleSheet};
+use php2rs_rustfony_tui::terminal::{ScreenBuffer, VirtualTerminal};
+use php2rs_rustfony_tui::widget::{
     ContainerWidget, SelectItem, SelectListWidget, TextWidget, Widget, WidgetRef,
 };
+use rstest::rstest;
 
 use crate::support::{assert_contains, assert_not_contains, position, show};
 
@@ -818,7 +818,7 @@ fn testKeybindingLabelsIncludeToggleWithMultiselect() {
 #[test]
 fn testExplicitKeybindingLabelsWin() {
     let list = create_test_list();
-    let explicit: symfony_tui::widget::KeybindingLabels =
+    let explicit: php2rs_rustfony_tui::widget::KeybindingLabels =
         [("select_confirm".to_owned(), "OK".to_owned())].into();
     list.set_keybinding_labels(Some(explicit.clone()));
 

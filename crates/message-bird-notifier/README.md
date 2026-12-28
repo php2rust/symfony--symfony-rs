@@ -2,7 +2,7 @@
 
 Port of [symfony/message-bird-notifier](https://github.com/symfony/message-bird-notifier)
 (pin in `parity/packages.tsv`): the [MessageBird](https://developers.messagebird.com)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 messagebird://TOKEN@default?from=FROM

@@ -9,7 +9,7 @@ use std::any::Any;
 use std::fmt::{self, Debug};
 use std::sync::Arc;
 
-use php_value::Object;
+use php2rs_compatibility_tools::value::Object;
 
 use crate::generator::message_context::MessageContext;
 

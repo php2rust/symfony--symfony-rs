@@ -1,10 +1,17 @@
 [package]
-name = "symfony-amqp-messenger"
-version = "0.1.0"
+name = "php2rs-rustfony-amqp-messenger"
+# This crate's own version, then the version of symfony/amqp-messenger it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/amqp-messenger: the AMQP transport of symfony/messenger"
+description = "Unofficial Rust port of symfony/amqp-messenger : the AMQP transport of symfony/messenger. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "amqp-messenger"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -15,12 +22,12 @@ path = "tests/main.rs"
 
 [dependencies]
 lapin = "4.13.0"
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # `pcntl_signal_dispatch()` after a fetch (feature `console`).
 symfony-console = { workspace = true, optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-error-handler = { path = "../error-handler" }
-symfony-messenger = { path = "../messenger" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time"] }
 
 [features]
@@ -32,12 +39,12 @@ console = ["dep:symfony-console"]
 
 [dev-dependencies]
 rstest = "0.26.1"
-symfony-amqp-messenger = { path = ".", features = ["console"] }
+symfony-amqp-messenger = { package = "php2rs-rustfony-amqp-messenger", path = ".", features = ["console"] }
 symfony-console = { workspace = true }
-symfony-event-dispatcher = { path = "../event-dispatcher" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
-symfony-messenger = { path = "../messenger", features = ["serializer"] }
-symfony-serializer = { path = "../serializer" }
+symfony-messenger = { package = "php2rs-rustfony-messenger", path = "../messenger", features = ["serializer"] }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer" }
 
 [lints]
 workspace = true

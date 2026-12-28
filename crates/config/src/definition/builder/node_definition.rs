@@ -26,8 +26,8 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php_value::constants::Registry;
-use php_value::{Key, Number, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
 
 use crate::composer;
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node};

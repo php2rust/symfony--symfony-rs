@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_cache::adapter::AdapterInterface;
 use symfony_cache::dependency_injection::pool_of;
 use symfony_dependency_injection::bundle_support::Service;
@@ -123,7 +123,7 @@ pub fn stamp_header_mapper_of(value: &Value) -> Option<Arc<dyn StampHeaderMapper
 fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
     match argument(arguments, position, name) {
         Value::Null => default,
-        value => php_value::ops::to_int(&value),
+        value => php2rs_compatibility_tools::value::ops::to_int(&value),
     }
 }
 
@@ -131,7 +131,7 @@ fn int(arguments: &PhpArray, position: i64, name: &str, default: i64) -> i64 {
 fn float(arguments: &PhpArray, position: i64, name: &str, default: f64) -> f64 {
     match argument(arguments, position, name) {
         Value::Null => default,
-        value => php_value::ops::to_float(&value),
+        value => php2rs_compatibility_tools::value::ops::to_float(&value),
     }
 }
 
@@ -320,7 +320,8 @@ fn new_claim_check_serializer(arguments: &PhpArray) -> Result<Value> {
             &pool,
         )
     })?;
-    let max_size = php_value::ops::to_int(&argument(arguments, 2, "maxSize"));
+    let max_size =
+        php2rs_compatibility_tools::value::ops::to_int(&argument(arguments, 2, "maxSize"));
     let serializer = ClaimCheckSerializer::new(inner, Arc::new(ClaimPool(pool)), max_size)
         .map_err(|e| constructor_error(&e))?;
     Ok(SerializerObject::value(class, Arc::new(serializer)))
@@ -382,7 +383,7 @@ fn new_redispatch_message_handler(arguments: &PhpArray) -> Result<Value> {
             let given = arguments.first().cloned().unwrap_or_default();
             match downcast::<RedispatchMessage>(&given) {
                 Some(message) => handler.invoke(message),
-                None => Err(Arc::new(php_value::Thrown::new(
+                None => Err(Arc::new(php2rs_compatibility_tools::value::Thrown::new(
                     "TypeError",
                     format!(
                         "{class}::__invoke(): Argument #1 ($message) must be of type {}, {} given",

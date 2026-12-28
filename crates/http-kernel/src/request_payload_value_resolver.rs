@@ -19,7 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, SubscribedMethod,
     Subscription, UndefinedMethod,
@@ -512,7 +512,8 @@ impl RequestPayloadValueResolver {
     /// `$trans($template, $parameters, $this->translationDomain)`: the
     /// translator's `trans()`, else `strtr($m, $p)`.
     fn trans(&self, template: &str, parameters: &PhpArray) -> Result<PhpString, Throwable> {
-        let thrown = |t: php_value::Thrown| -> Throwable { std::sync::Arc::new(t) };
+        let thrown =
+            |t: php2rs_compatibility_tools::value::Thrown| -> Throwable { std::sync::Arc::new(t) };
         match &self.translator {
             Some(translator) => translator
                 .trans(
@@ -827,7 +828,7 @@ impl RequestPayloadValueResolver {
         event: &ControllerArgumentsEvent,
     ) -> Result<Value, Throwable> {
         let closure = matches!(validation_groups, Value::Object(o)
-            if o.downcast_ref::<php_value::object::Closure>().is_some());
+            if o.downcast_ref::<php2rs_compatibility_tools::value::object::Closure>().is_some());
         let validation_groups = if Expression::of(validation_groups).is_some() || closure {
             event.evaluate(
                 validation_groups,
@@ -861,7 +862,7 @@ impl RequestPayloadValueResolver {
                 ));
             }
 
-            if matches!(group, Value::Object(o) if o.downcast_ref::<php_value::object::Closure>().is_some())
+            if matches!(group, Value::Object(o) if o.downcast_ref::<php2rs_compatibility_tools::value::object::Closure>().is_some())
             {
                 return Err(exception(
                     PhpClass::LogicException,

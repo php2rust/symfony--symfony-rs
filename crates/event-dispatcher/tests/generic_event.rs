@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use symfony_event_dispatcher::GenericEvent;
+use php2rs_rustfony_event_dispatcher::GenericEvent;
 
 #[derive(Debug, PartialEq)]
 struct StdClass;

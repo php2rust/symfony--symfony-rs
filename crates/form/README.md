@@ -12,9 +12,9 @@ core types `FormType`, `TextType`, `TextareaType`, `PasswordType`, `RangeType`, 
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 ```rust
-use php_value::Value;
-use symfony_form::DataTransformerInterface;
-use symfony_form::extension::core::data_transformer::BooleanToStringTransformer;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::DataTransformerInterface;
+use php2rs_rustfony_form::extension::core::data_transformer::BooleanToStringTransformer;
 
 let transformer = BooleanToStringTransformer::new("1").unwrap();
 assert_eq!(Value::from("1"), transformer.transform(&Value::Bool(true)).unwrap());

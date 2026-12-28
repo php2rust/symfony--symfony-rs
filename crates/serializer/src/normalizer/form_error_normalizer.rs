@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/serializer Normalizer/FormErrorNormalizer.php
 
-use php_value::{Key, Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use super::{NormalizerInterface, SupportedTypes, SupportedTypesInterface};
 use crate::exception::Error;
@@ -72,7 +72,7 @@ fn items(value: &Value) -> Result<Vec<Value>> {
 fn convert_form_errors_to_array(data: &Value) -> Result<Value> {
     let mut errors = Vec::new();
     for error in items(&call(data, "getErrors")?)? {
-        errors.push(Value::Array(php_value::php_array![
+        errors.push(Value::Array(php2rs_compatibility_tools::value::php_array![
             "message" => call(&error, "getMessage")?,
             "cause" => call(&error, "getCause")?,
         ]));
@@ -84,7 +84,7 @@ fn convert_form_errors_to_array(data: &Value) -> Result<Value> {
 fn convert_form_children_to_array(data: &Value) -> Result<Value> {
     let mut children = PhpArray::new();
     for child in items(&call(data, "all")?)? {
-        let mut child_data = php_value::php_array![
+        let mut child_data = php2rs_compatibility_tools::value::php_array![
             "errors" => convert_form_errors_to_array(&child)?,
         ];
         if call(&child, "all")?.is_truthy() {
@@ -105,7 +105,7 @@ impl SupportedTypesInterface for FormErrorNormalizer {
 
 impl NormalizerInterface for FormErrorNormalizer {
     fn normalize(&self, data: &Value, _format: Option<&str>, context: &Context) -> Result<Value> {
-        let mut error = php_value::php_array![
+        let mut error = php2rs_compatibility_tools::value::php_array![
             "title" => php::non_null(context, TITLE).cloned().unwrap_or_else(|| Value::from("Validation Failed")),
             "type" => php::non_null(context, TYPE).cloned().unwrap_or_else(|| Value::from("https://symfony.com/errors/form")),
             "code" => php::non_null(context, CODE).cloned().unwrap_or(Value::Null),

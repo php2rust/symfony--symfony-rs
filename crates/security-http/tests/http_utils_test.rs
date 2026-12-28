@@ -11,8 +11,12 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_rustfony_security_http::http_utils::{
+    HttpUtils, RouterInterface, UrlGenerator, UrlMatcher,
+};
+use php2rs_rustfony_security_http::security_request_attributes::SecurityRequestAttributes;
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
 use symfony_http_foundation::php::with_globals;
@@ -28,8 +32,6 @@ use symfony_routing::url_generator::{
     ConfigurableRequirementsInterface, ReferenceType, UrlGenerator as RoutingUrlGenerator,
     UrlGeneratorInterface,
 };
-use symfony_security_http::http_utils::{HttpUtils, RouterInterface, UrlGenerator, UrlMatcher};
-use symfony_security_http::security_request_attributes::SecurityRequestAttributes;
 
 /// `createStub(UrlGeneratorInterface::class)`: `generate()` returns the
 /// URL; with `expected`, the one call it must get.

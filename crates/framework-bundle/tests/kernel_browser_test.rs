@@ -14,14 +14,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods};
+use php2rs_rustfony_framework_bundle::test::SharedClient;
 use symfony_browser_kit::{AbstractBrowser, RequestOptions};
 use symfony_dependency_injection::container::Container;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::kernel::{BundleInterface, KernelInterface as BaseKernel};
 use symfony_dependency_injection::{Error, Result as DiResult};
-use symfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods};
-use symfony_framework_bundle::test::SharedClient;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{Globals, set_globals};
 use symfony_http_foundation::request_stack::RequestHandle;

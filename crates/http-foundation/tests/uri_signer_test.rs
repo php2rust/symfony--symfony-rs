@@ -15,17 +15,17 @@
 
 use std::sync::Arc;
 
-use php_value::date_interval::DateInterval;
-use php_value::vars::{MAX_INPUT_VARS, parse_str};
-use php_value::{Key, PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
+use php2rs_compatibility_tools::value::vars::{MAX_INPUT_VARS, parse_str};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, clock};
+use php2rs_rustfony_http_foundation::exception::{Class, Error};
+use php2rs_rustfony_http_foundation::request::{Parameters, Request};
+use php2rs_rustfony_http_foundation::uri_signer::{
+    CLASS, DefaultExpiration, Expiration, Secrets, UriOrRequest, UriSigner,
+};
 use rstest::rstest;
 use symfony_clock::MockClock;
 use symfony_clock::php::{DateTimeImmutable, DateTimeZone};
-use symfony_http_foundation::exception::{Class, Error};
-use symfony_http_foundation::request::{Parameters, Request};
-use symfony_http_foundation::uri_signer::{
-    CLASS, DefaultExpiration, Expiration, Secrets, UriOrRequest, UriSigner,
-};
 
 fn signer() -> UriSigner {
     UriSigner::new("foobar", None, None, None).unwrap()
@@ -429,7 +429,7 @@ fn testSignWithoutExpirationIsDeprecated() {
     );
 }
 
-fn assert_logic(result: Result<php_value::PhpString, Error>) {
+fn assert_logic(result: Result<php2rs_compatibility_tools::value::PhpString, Error>) {
     let error = result.expect_err("a LogicException");
     assert_eq!(error.class(), Class::Logic);
     assert!(error.is_a("LogicException"));

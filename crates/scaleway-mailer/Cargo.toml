@@ -1,10 +1,17 @@
 [package]
-name = "symfony-scaleway-mailer"
-version = "0.1.0"
+name = "php2rs-rustfony-scaleway-mailer"
+# This crate's own version, then the version of symfony/scaleway-mailer it ports.
+version = "0.1.0+8.2.0"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of symfony/scaleway-mailer: the Scaleway transports and webhook of symfony/mailer"
+description = "Unofficial Rust port of symfony/scaleway-mailer : the Scaleway transports and webhook of symfony/mailer. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "scaleway-mailer"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 autotests = false
 
 [[test]]
@@ -13,32 +20,31 @@ path = "tests/main.rs"
 
 [dependencies]
 # ScalewayPayloadConverter's dates and ScalewayRequestParser's timestamps.
-php-date = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 psr-log = { workspace = true }
 # The signature of a webhook request and its X.509 certificate chain.
 rsa = { version = "0.10.0", features = ["pkcs1v15"] }
 sha1 = { version = "0.11.0", features = ["oid"] }
 sha2 = { version = "0.11.2", default-features = false, features = ["oid"] }
 # The cache of the signing certificates.
-symfony-cache-contracts = { path = "../cache-contracts" }
-symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", path = "../event-dispatcher-contracts" }
-symfony-http-client = { path = "../http-client" }
+symfony-cache-contracts = { package = "php2rs-rustfony-cache-contracts", version = "0.1.0", path = "../cache-contracts" }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
+symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.0", path = "../http-client" }
 # ScalewayRequestParser's Request and request matcher.
-symfony-http-foundation = { path = "../http-foundation" }
-symfony-mailer = { path = "../mailer", features = ["http-client"] }
-symfony-mime = { path = "../mime" }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
+symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path = "../mailer", features = ["http-client"] }
+symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "../mime" }
 # ScalewayPayloadConverter's mailer events.
-symfony-remote-event = { path = "../remote-event" }
+symfony-remote-event = { package = "php2rs-rustfony-remote-event", version = "0.1.0", path = "../remote-event" }
 # ScalewayRequestParser (an AbstractRequestParser).
-symfony-webhook = { path = "../webhook" }
+symfony-webhook = { package = "php2rs-rustfony-webhook", version = "0.1.0", path = "../webhook" }
 # hash('xxh128') of the certificate's cache key.
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 x509-cert = { version = "0.3.2", features = ["pem"] }
 # The services of MailerBundle (feature `dependency-injection`).
-symfony-cache = { path = "../cache", optional = true }
-symfony-dependency-injection = { path = "../dependency-injection", optional = true }
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock", optional = true }
+symfony-cache = { package = "php2rs-rustfony-cache", version = "0.1.0", path = "../cache", optional = true }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock", optional = true }
 
 [features]
 # The bridge's classes for a container's class registry
@@ -57,8 +63,8 @@ dependency-injection = [
 # The certificate chains of tests/webhook/certificate_test.rs.
 rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rstest = "0.26.1"
-symfony-cache = { path = "../cache" }
-symfony-webhook = { path = "../webhook", features = ["fixtures"] }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
+symfony-webhook = { package = "php2rs-rustfony-webhook", path = "../webhook", features = ["fixtures"] }
 
 [lints]
 workspace = true

@@ -43,8 +43,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::array::Key;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_config::composer;
 use symfony_config::resource::class_index::{ClassIndex, with_class_index};
 use symfony_config::resource::{
@@ -145,7 +145,7 @@ impl TrackContents {
         match self {
             Self::No => false,
             Self::Yes => true,
-            Self::Pattern(p) => php_value::string::truthy(p.as_bytes()),
+            Self::Pattern(p) => php2rs_compatibility_tools::value::string::truthy(p.as_bytes()),
         }
     }
 }
@@ -405,7 +405,7 @@ pub struct ContainerBuilder {
     shared: Option<Shared<std::sync::Mutex<Self>>>,
     /// `service_container`: the one object `$this` is, while something
     /// holds it.
-    this: Option<std::sync::Weak<dyn php_value::PhpObject>>,
+    this: Option<std::sync::Weak<dyn php2rs_compatibility_tools::value::PhpObject>>,
     captured_inline_services: CapturedInlineServices,
     /// `Container::$resetMap`: the non-shared services tracked for reset.
     reset_map: Option<crate::services_resetter::ResetMap>,
@@ -852,7 +852,10 @@ impl ContainerBuilder {
                 if known.is_empty() || known.starts_with('.') {
                     continue;
                 }
-                let lev = php_value::string::levenshtein(id.as_bytes(), known.as_bytes());
+                let lev = php2rs_compatibility_tools::value::string::levenshtein(
+                    id.as_bytes(),
+                    known.as_bytes(),
+                );
                 #[expect(clippy::cast_precision_loss, reason = "PHP's `strlen($id) / 3`")]
                 let limit = id.len() as f64 / 3.0;
                 #[expect(clippy::cast_precision_loss, reason = "PHP's int and float comparison")]
@@ -1127,7 +1130,7 @@ impl ContainerBuilder {
     fn in_vendors(&mut self, path: &str) -> bool {
         let path = path.as_bytes();
         let dir = if symfony_finder::fs::is_file(path) {
-            php_value::path::dirname(path)
+            php2rs_compatibility_tools::value::path::dirname(path)
         } else {
             path.to_vec()
         };
@@ -2646,7 +2649,7 @@ impl ContainerBuilder {
                     .and_then(|p| u8::from_str_radix(p, 16).ok())
             })
             .collect();
-        php_value::base64::encode(&raw)
+        php2rs_compatibility_tools::value::base64::encode(&raw)
             .chars()
             .take(7)
             .map(|c| match c {
@@ -2969,7 +2972,7 @@ fn php_int(value: &Value) -> i64 {
         Value::Bool(b) => i64::from(*b),
         #[expect(clippy::cast_possible_truncation, reason = "PHP's (int) cast")]
         Value::Float(f) => *f as i64,
-        Value::String(s) => php_value::numeric::string_to_int(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::string_to_int(s.as_bytes()),
         _ => 0,
     }
 }
@@ -3053,7 +3056,9 @@ fn serialized_form(value: &Value, memo: &mut HashMap<usize, Value>) -> Value {
         for (key, v) in properties.iter() {
             form.insert(key.clone(), serialized_form(v, memo));
         }
-        let form = Value::new_object(php_value::object::GenericObject::new(class, form));
+        let form = Value::new_object(
+            php2rs_compatibility_tools::value::object::GenericObject::new(class, form),
+        );
         memo.insert(address, form.clone());
         return form;
     }
@@ -3135,7 +3140,9 @@ fn serialized_form(value: &Value, memo: &mut HashMap<usize, Value>) -> Value {
     for (name, v) in pairs {
         form.insert(name.as_str(), serialized_form(&v, memo));
     }
-    let form = Value::new_object(php_value::object::GenericObject::new(class, form));
+    let form = Value::new_object(
+        php2rs_compatibility_tools::value::object::GenericObject::new(class, form),
+    );
     memo.insert(address, form.clone());
     form
 }
@@ -3173,11 +3180,11 @@ fn has_serialized_form(value: &Value) -> bool {
 
 /// The address of the object a value holds: its identity, as PHP's
 /// object handle is.
-fn object_address(object: &php_value::value::Object) -> usize {
+fn object_address(object: &php2rs_compatibility_tools::value::value::Object) -> usize {
     Arc::as_ptr(object).cast::<()>().addr()
 }
 
-/// `serialize($value)`: as `php_value::serialize::serialize()`, with an
+/// `serialize($value)`: as `php2rs_compatibility_tools::value::serialize::serialize()`, with an
 /// object written a second time as `r:N;`, N the slot PHP gave it when it
 /// was first written. PHP numbers every value it writes from 1 (the value
 /// itself, then each array element and property in turn; keys are not
@@ -3216,7 +3223,7 @@ fn serialize_with_references(value: &Value) -> Vec<u8> {
             }
             Value::Object(object)
                 if object
-                    .downcast_ref::<php_value::object::GenericObject>()
+                    .downcast_ref::<php2rs_compatibility_tools::value::object::GenericObject>()
                     .is_some() =>
             {
                 let address = object_address(object);
@@ -3229,7 +3236,9 @@ fn serialize_with_references(value: &Value) -> Vec<u8> {
                 out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
                 pairs(out, &object.properties(), true, slot, seen);
             }
-            v => out.extend_from_slice(php_value::serialize::serialize(v).as_bytes()),
+            v => out.extend_from_slice(
+                php2rs_compatibility_tools::value::serialize::serialize(v).as_bytes(),
+            ),
         }
     }
     let mut out = Vec::new();

@@ -2,9 +2,11 @@
 //!
 //! Upstream: symfony/serializer Tests/Mapping/Loader/YamlFileLoaderTest.php
 
+use php2rs_rustfony_serializer::mapping::loader::{LoaderInterface, YamlFileLoader};
+use php2rs_rustfony_serializer::mapping::{
+    AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata,
+};
 use symfony_property_access::PropertyPath;
-use symfony_serializer::mapping::loader::{LoaderInterface, YamlFileLoader};
-use symfony_serializer::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 
 use super::context_mapping::{assert_loaded_contexts, assert_name, assert_path};
 use crate::declared;

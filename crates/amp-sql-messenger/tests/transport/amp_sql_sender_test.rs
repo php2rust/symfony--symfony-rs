@@ -6,12 +6,14 @@
 
 use std::sync::Arc;
 
-use php_value::object::StdClass;
-use php_value::{Key, Thrown};
-use symfony_amp_sql_messenger::sql::{SqlConnection, SqlConnectionPool, SqlError, SqliteConfig};
-use symfony_amp_sql_messenger::transport::backend::SqliteBackend;
-use symfony_amp_sql_messenger::transport::connection::Configuration;
-use symfony_amp_sql_messenger::transport::{AmpSqlSender, Connection};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, Thrown};
+use php2rs_rustfony_amp_sql_messenger::sql::{
+    SqlConnection, SqlConnectionPool, SqlError, SqliteConfig,
+};
+use php2rs_rustfony_amp_sql_messenger::transport::backend::SqliteBackend;
+use php2rs_rustfony_amp_sql_messenger::transport::connection::Configuration;
+use php2rs_rustfony_amp_sql_messenger::transport::{AmpSqlSender, Connection};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{Throwable, downcast};
 use symfony_messenger::transport::sender::{BatchSenderInterface, SenderInterface};
@@ -89,7 +91,7 @@ fn testDatabaseErrorKeepsSafeDiagnostics() {
     assert!(previous.is_a(SQL_QUERY_ERROR));
     assert_message_does_not_contain(SERIALIZED_BODY, &previous);
     // the error has no trace; its query has placeholders only
-    let encoded = php_value::base64::encode(SERIALIZED_BODY.as_bytes());
+    let encoded = php2rs_compatibility_tools::value::base64::encode(SERIALIZED_BODY.as_bytes());
     assert!(
         !downcast::<SqlError>(&previous)
             .unwrap()
@@ -130,7 +132,7 @@ fn testSendBatchDatabaseErrorKeepsSafeDiagnostics() {
     let previous = e.previous().unwrap();
     assert!(previous.is_a(SQL_QUERY_ERROR));
     assert_message_does_not_contain(SERIALIZED_BODY, &previous);
-    let encoded = php_value::base64::encode(SERIALIZED_BODY.as_bytes());
+    let encoded = php2rs_compatibility_tools::value::base64::encode(SERIALIZED_BODY.as_bytes());
     let query = downcast::<SqlError>(&previous).unwrap().get_query();
     assert!(!query.contains(SERIALIZED_BODY));
     assert!(!query.contains(&encoded));

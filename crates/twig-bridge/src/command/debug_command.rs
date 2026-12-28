@@ -17,9 +17,11 @@ use std::cmp::Ordering;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php_value::json::{JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, encode};
-use php_value::string::{levenshtein, strnatcasecmp};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{
+    JSON_INVALID_UTF8_SUBSTITUTE, JSON_PRETTY_PRINT, encode,
+};
+use php2rs_compatibility_tools::value::string::{levenshtein, strnatcasecmp};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -497,10 +499,12 @@ impl DebugCommand {
                 let filename = format!("{path}/{shortname}");
 
                 if std::path::Path::new(&filename).is_file() {
-                    let file = php_value::path::realpath(filename.as_bytes()).map_or_else(
-                        || filename.clone(),
-                        |p| String::from_utf8_lossy(&p).into_owned(),
-                    );
+                    let file =
+                        php2rs_compatibility_tools::value::path::realpath(filename.as_bytes())
+                            .map_or_else(
+                                || filename.clone(),
+                                |p| String::from_utf8_lossy(&p).into_owned(),
+                            );
                     let relative = self.get_relative_path(&file);
                     match files.iter_mut().find(|(f, _)| *f == file) {
                         Some((_, existing)) => *existing = relative,

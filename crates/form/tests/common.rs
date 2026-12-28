@@ -2,8 +2,8 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, Value};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_form::exception::Error;
 
 /// The namespace of this component's exception classes.
 pub const EXCEPTION: &str = "Symfony\\Component\\Form\\Exception\\";
@@ -39,10 +39,10 @@ pub fn array<const N: usize>(elements: [(&str, Value); N]) -> Value {
 
 /// A PHP array literal: `arr![k => v, ...]`.
 macro_rules! arr {
-    () => { php_value::PhpArray::new() };
+    () => { php2rs_compatibility_tools::value::PhpArray::new() };
     ($($k:expr => $v:expr),+ $(,)?) => {{
-        let mut array = php_value::PhpArray::new();
-        $(array.insert(php_value::Key::from($k), php_value::Value::from($v));)+
+        let mut array = php2rs_compatibility_tools::value::PhpArray::new();
+        $(array.insert(php2rs_compatibility_tools::value::Key::from($k), php2rs_compatibility_tools::value::Value::from($v));)+
         array
     }};
 }
@@ -50,13 +50,13 @@ macro_rules! arr {
 /// A PHP list literal: `list![v, ...]`.
 macro_rules! list {
     ($($v:expr),* $(,)?) => {
-        php_value::PhpArray::list([$(php_value::Value::from($v)),*])
+        php2rs_compatibility_tools::value::PhpArray::list([$(php2rs_compatibility_tools::value::Value::from($v)),*])
     };
 }
 
 /// `(object) ['name' => value, ...]`.
 pub fn object(properties: PhpArray) -> Value {
-    php_value::object::StdClass::object(properties)
+    php2rs_compatibility_tools::value::object::StdClass::object(properties)
 }
 
 /// `$object->$name`.
@@ -91,7 +91,7 @@ pub fn equals(expected: &Value, actual: &Value) -> bool {
                     && equals(&Value::from(a.properties()), &Value::from(b.properties())))
         }
         (Value::Array(_) | Value::Object(_), _) | (_, Value::Array(_) | Value::Object(_)) => false,
-        _ => php_value::compare::loose_equals(expected, actual),
+        _ => php2rs_compatibility_tools::value::compare::loose_equals(expected, actual),
     }
 }
 
@@ -108,7 +108,7 @@ pub fn assert_equals(expected: &Value, actual: &Value) {
 pub fn array_search(needle: &Value, haystack: &PhpArray) -> Value {
     haystack
         .iter()
-        .find(|(_, v)| php_value::compare::loose_equals(v, needle))
+        .find(|(_, v)| php2rs_compatibility_tools::value::compare::loose_equals(v, needle))
         .map_or(Value::Bool(false), |(k, _)| k.to_value())
 }
 
@@ -116,9 +116,9 @@ pub fn array_search(needle: &Value, haystack: &PhpArray) -> Value {
 pub fn counting(
     calls: &std::sync::Arc<std::sync::atomic::AtomicUsize>,
     f: impl Fn(&Value) -> Value + Send + Sync + 'static,
-) -> symfony_form::Callable {
+) -> php2rs_rustfony_form::Callable {
     let calls = calls.clone();
-    symfony_form::Callable::new(move |arguments| {
+    php2rs_rustfony_form::Callable::new(move |arguments| {
         calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         Ok(f(arguments.first().unwrap_or(&Value::Null)))
     })
@@ -126,15 +126,15 @@ pub fn counting(
 
 /// `new \DateTimeImmutable($text)`.
 pub fn date_immutable(text: &str) -> Value {
-    let zone = php_date::date_default_timezone_get();
-    match php_date::DateTimeImmutable::new(text, Some(&zone)) {
+    let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
+    match php2rs_compatibility_tools::date::DateTimeImmutable::new(text, Some(&zone)) {
         Ok(date) => Value::new_object(date),
         Err(error) => panic!("{text}: {error:?}"),
     }
 }
 
 /// The messages of the errors of the form itself.
-pub fn error_messages(form: &symfony_form::FormRef) -> Result<Vec<String>, Error> {
+pub fn error_messages(form: &php2rs_rustfony_form::FormRef) -> Result<Vec<String>, Error> {
     Ok(form
         .get_errors(false, true)?
         .iter()
@@ -158,7 +158,7 @@ pub fn with_defaults(mut array: PhpArray, defaults: &PhpArray) -> PhpArray {
 /// $form->isSynchronized())` and the message of the transformation
 /// failure.
 #[track_caller]
-pub fn assert_array_is_rejected(form: &symfony_form::FormRef) {
+pub fn assert_array_is_rejected(form: &php2rs_rustfony_form::FormRef) {
     assert!(!form.is_synchronized());
     assert_eq!(
         Some("Submitted data was expected to be text or number, array given.".to_owned()),

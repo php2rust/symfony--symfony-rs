@@ -14,9 +14,9 @@ mod qt_file_dumper_test;
 mod xliff_file_dumper_test;
 mod yaml_file_dumper_test;
 
-use php_value::PhpArray;
-use symfony_translation::MessageCatalogue;
-use symfony_translation::dumper::FileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::MessageCatalogue;
+use php2rs_rustfony_translation::dumper::FileDumper;
 
 use crate::common::{fixture, messages};
 

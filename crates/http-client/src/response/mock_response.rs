@@ -15,7 +15,7 @@ use std::fmt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
-use php_value::{Key, PhpArray, PhpString, Value, clock, stream};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock, stream};
 
 use crate::callback;
 use crate::chunk::{DataChunk, ErrorChunk};
@@ -194,7 +194,7 @@ impl MockResponse {
                 [b"File not found: \"", path, b"\"."].concat(),
             )
         };
-        let file = php_value::path::to_path(path).filter(|f| f.is_file());
+        let file = php2rs_compatibility_tools::value::path::to_path(path).filter(|f| f.is_file());
         let body = file
             .and_then(|f| std::fs::read(f).ok())
             .ok_or_else(not_found)?;
@@ -385,8 +385,9 @@ impl MockResponse {
             Value::Array(info) => info,
             _ => PhpArray::new(),
         };
-        let mut status =
-            php_value::numeric::int_cast(info.get(&Key::from("http_code")).unwrap_or(&Value::Null));
+        let mut status = php2rs_compatibility_tools::value::numeric::int_cast(
+            info.get(&Key::from("http_code")).unwrap_or(&Value::Null),
+        );
         if status == 0 {
             status = mock.get_status_code()?;
         }
@@ -536,7 +537,7 @@ fn is_set(array: &PhpArray, name: &str) -> bool {
 }
 
 fn float(value: &Value) -> f64 {
-    php_value::numeric::float_cast(value)
+    php2rs_compatibility_tools::value::numeric::float_cast(value)
 }
 
 fn add_upload(response: &MockResponse, n: usize) {
@@ -598,7 +599,7 @@ fn download_size(core: &Core) -> i64 {
         Some(Value::Array(values)) => values
             .values()
             .next()
-            .map_or(0, php_value::numeric::int_cast),
+            .map_or(0, php2rs_compatibility_tools::value::numeric::int_cast),
         _ => 0,
     }
 }

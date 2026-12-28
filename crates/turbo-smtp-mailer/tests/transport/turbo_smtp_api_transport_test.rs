@@ -2,14 +2,14 @@
 //!
 //! Upstream: symfony/turbo-smtp-mailer Tests/Transport/TurboSmtpApiTransportTest.php
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_turbo_smtp_mailer::transport::TurboSmtpApiTransport;
 use rstest::rstest;
 use symfony_mailer::EnvelopeRef;
 use symfony_mailer::test::api::{Exchange, array, at, envelope, exchange, mail, path, string_of};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
-use symfony_turbo_smtp_mailer::transport::TurboSmtpApiTransport;
 
 fn transport(client: Option<SharedHttpClient>) -> TurboSmtpApiTransport {
     TurboSmtpApiTransport::new("KEY", "SECRET", client, None, None).expect("transport")

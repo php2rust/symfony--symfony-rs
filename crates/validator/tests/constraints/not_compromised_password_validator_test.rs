@@ -4,16 +4,16 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::constraints::luhn::Luhn;
+use php2rs_rustfony_validator::constraints::not_compromised_password::{
+    NotCompromisedPassword, NotCompromisedPasswordOptions, NotCompromisedPasswordValidator,
+};
+use php2rs_rustfony_validator::exception::{Class, Error};
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
 use symfony_http_client::contracts::HttpClientInterface;
 use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory, Returned};
 use symfony_http_client::response::mock_response::MockResponse;
-use symfony_validator::constraints::luhn::Luhn;
-use symfony_validator::constraints::not_compromised_password::{
-    NotCompromisedPassword, NotCompromisedPasswordOptions, NotCompromisedPasswordValidator,
-};
-use symfony_validator::exception::{Class, Error};
-use symfony_validator::test::ConstraintValidatorTestCase;
 
 const PASSWORD_TRIGGERING_AN_ERROR: &str = "apiError";
 // https://api.pwnedpasswords.com/range/3EF27 is the range for the value "apiError"
@@ -300,7 +300,7 @@ fn testApiErrorSkipped() -> Result<(), Error> {
 /// `mb_convert_encoding()` answers of the oracle image (php 8.4.27).
 #[test]
 fn convert_to_utf8_matches_mb_convert_encoding() -> Result<(), Error> {
-    use symfony_validator::constraints::not_compromised_password::convert_to_utf8;
+    use php2rs_rustfony_validator::constraints::not_compromised_password::convert_to_utf8;
 
     assert_eq!(
         convert_to_utf8(b"\x80\x9f\xff", "ISO-8859-1")?,

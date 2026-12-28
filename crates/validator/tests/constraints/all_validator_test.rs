@@ -4,17 +4,17 @@
 
 use std::sync::Arc;
 
-use php_value::object::ArrayObject;
-use php_value::{PhpArray, Value};
-use symfony_validator::ConstraintRef;
-use symfony_validator::constraints::Common;
-use symfony_validator::constraints::all::{All, AllValidator};
-use symfony_validator::constraints::composite::list;
-use symfony_validator::constraints::not_null::NotNull;
-use symfony_validator::constraints::range::{Range, RangeOptions};
-use symfony_validator::exception::Class;
-use symfony_validator::test::ConstraintValidatorTestCase;
-use symfony_validator::validator::Constraints;
+use php2rs_compatibility_tools::value::object::ArrayObject;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::ConstraintRef;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::all::{All, AllValidator};
+use php2rs_rustfony_validator::constraints::composite::list;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::constraints::range::{Range, RangeOptions};
+use php2rs_rustfony_validator::exception::Class;
+use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use php2rs_rustfony_validator::validator::Constraints;
 
 use crate::common::TestResult;
 

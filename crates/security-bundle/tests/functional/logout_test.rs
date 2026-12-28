@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/LogoutTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::test::SharedClient;
 
@@ -297,10 +297,11 @@ fn profiled_logout_form(client: &SharedClient) -> Outcome {
         .keys()
         .map(|name| String::from_utf8_lossy(&name.bytes()).into_owned())
         .collect();
-    let attributes = php_value::json::encode(&part("csrf_field_attr"), 0, 512)
-        .expect("JSON")
-        .json
-        .expect("JSON");
+    let attributes =
+        php2rs_compatibility_tools::value::json::encode(&part("csrf_field_attr"), 0, 512)
+            .expect("JSON")
+            .json
+            .expect("JSON");
     let response = request(
         client,
         "POST",

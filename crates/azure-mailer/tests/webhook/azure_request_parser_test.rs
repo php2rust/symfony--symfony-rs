@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/azure-mailer Tests/Webhook/AzureRequestParserTest.php
 
+use php2rs_rustfony_azure_mailer::remote_event::AzurePayloadConverter;
+use php2rs_rustfony_azure_mailer::webhook::AzureRequestParser;
 use rstest::rstest;
-use symfony_azure_mailer::remote_event::AzurePayloadConverter;
-use symfony_azure_mailer::webhook::AzureRequestParser;
 use symfony_http_foundation::request::Request;
 use symfony_webhook::Result;
 use symfony_webhook::client::RequestParserInterface;

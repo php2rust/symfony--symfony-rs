@@ -7,7 +7,7 @@
 
 pub mod definition;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_expression_language::expression::Expression;
 use twig::TwigCallable;
 use twig::extension::Extension;

@@ -1,9 +1,9 @@
 //! Upstream: symfony/mailer Tests/EventListener/EnvelopeListenerTest.php
 
+use php2rs_rustfony_mailer::event::MessageEvent;
+use php2rs_rustfony_mailer::event_listener::EnvelopeListener;
+use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use rstest::rstest;
-use symfony_mailer::event::MessageEvent;
-use symfony_mailer::event_listener::EnvelopeListener;
-use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::address::AddressArg;
 use symfony_mime::raw_message::RawMessage;
 

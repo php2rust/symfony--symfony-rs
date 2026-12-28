@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Once};
 
-use php_value::{Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use symfony_messenger::stamp::StampInterface;
 use symfony_messenger::transport::serialization::classes::{
     declared, register_class, register_stamp, type_error,
@@ -102,12 +102,12 @@ fn context_from_properties(properties: &PhpArray) -> Result<MessageContext, Thro
     let trigger = TriggerObject::of(&get("trigger"))
         .cloned()
         .ok_or_else(|| refused("trigger", TRIGGER_INTERFACE))?;
-    let triggered_at = php_date::object::date_of(&get("triggeredAt"))
+    let triggered_at = php2rs_compatibility_tools::date::object::date_of(&get("triggeredAt"))
         .ok_or_else(|| refused("triggeredAt", "DateTimeImmutable"))?;
     let next_trigger_at = match get("nextTriggerAt") {
         Value::Null => None,
         next => Some(
-            php_date::object::date_of(&next)
+            php2rs_compatibility_tools::date::object::date_of(&next)
                 .ok_or_else(|| refused("nextTriggerAt", "?DateTimeImmutable"))?,
         ),
     };

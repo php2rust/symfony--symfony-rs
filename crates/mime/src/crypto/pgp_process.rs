@@ -9,7 +9,7 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 use php2rs_rustfony_process::{Input, Process};
 
 use crate::exception::{Class, Error, Result};

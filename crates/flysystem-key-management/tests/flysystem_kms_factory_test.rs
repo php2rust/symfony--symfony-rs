@@ -6,11 +6,11 @@ use std::sync::{Arc, Mutex};
 
 use crypto_box::SecretKey;
 use crypto_box::aead::OsRng;
-use php_value::Thrown;
-use rstest::rstest;
-use symfony_flysystem_key_management::{
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_rustfony_flysystem_key_management::{
     FilesystemReader, FlysystemKmsFactory, FlysystemLocator, ReadError,
 };
+use rstest::rstest;
 use symfony_key_management::exception::{INVALID_ARGUMENT, UNSUPPORTED_SCHEME};
 use symfony_key_management::factory::KmsFactoryInterface as _;
 use symfony_key_management::local::{OpenSslKms, SealedBoxKms, SodiumKms};

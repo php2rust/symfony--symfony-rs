@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::command::DebugCommand;
+use php2rs_rustfony_validator::mapping::factory::LazyLoadingMetadataFactory;
+use php2rs_rustfony_validator::mapping::loader::AttributeLoader;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_validator::command::DebugCommand;
-use symfony_validator::mapping::factory::LazyLoadingMetadataFactory;
-use symfony_validator::mapping::loader::AttributeLoader;
 
 use crate::common::TestResult;
 

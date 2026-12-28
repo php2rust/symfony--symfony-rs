@@ -11,7 +11,7 @@ use monolog::handler::{
     AbstractHandler, FormattableHandlerInterface, HandlerInterface, ProcessableHandlerInterface,
 };
 use monolog::{LevelSpec, LogRecord, SharedFormatter, SharedProcessor};
-use php_value::{Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_mailer::{MailerInterface, SharedMessage};
 use symfony_mime::Email;
 use symfony_mime::part::Body;

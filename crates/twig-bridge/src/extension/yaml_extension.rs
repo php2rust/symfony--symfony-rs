@@ -12,7 +12,7 @@
 
 use std::any::Any;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_yaml::{Dumper, Flags};
 use twig::TwigCallable;
 use twig::error::Error;

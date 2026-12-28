@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/aha-send-mailer RemoteEvent/AhaSendPayloadConverter.php
 
-use php_date::DateTimeImmutable;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::PhpArray;
 use symfony_mailer::transport::api_support::{at, get, text};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};

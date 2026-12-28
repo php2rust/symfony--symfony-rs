@@ -10,8 +10,8 @@
     reason = "test code ports PHPUnit tests and helpers as they are"
 )]
 
-use php_value::{PhpArray, Value, php_array};
-use symfony_http_foundation::accept_header::AcceptHeaderItem;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_http_foundation::accept_header::AcceptHeaderItem;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

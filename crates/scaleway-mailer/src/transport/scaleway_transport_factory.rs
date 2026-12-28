@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
+use php2rs_compatibility_tools::value::Value;
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::api_support::text;
 use symfony_mailer::transport::transport_interface::SharedTransport;

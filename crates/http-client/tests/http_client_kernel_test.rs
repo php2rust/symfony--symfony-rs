@@ -9,16 +9,16 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php_value::handle::Handle;
-use php_value::{Key, PhpArray, PhpString, Value, php_array};
-use rstest::rstest;
-use symfony_http_client::contracts::{
+use php2rs_compatibility_tools::value::handle::Handle;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_http_client::contracts::{
     HttpClientInterface, Response, ResponseInterface, ResponseStream,
 };
-use symfony_http_client::exception::{Exception, Result};
-use symfony_http_client::http_client_kernel::HttpClientKernel;
-use symfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
-use symfony_http_client::response::mock_response::{MockBody, MockResponse};
+use php2rs_rustfony_http_client::exception::{Exception, Result};
+use php2rs_rustfony_http_client::http_client_kernel::HttpClientKernel;
+use php2rs_rustfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
+use php2rs_rustfony_http_client::response::mock_response::{MockBody, MockResponse};
+use rstest::rstest;
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response::Response as HttpResponse;
@@ -261,7 +261,7 @@ fn testHandleDisablesBufferingOfIncrementalResponses() {
     let options = mock.get_request_options();
     let buffer = options.get(&Key::from("buffer")).unwrap();
     let call = |headers: PhpArray| {
-        symfony_http_client::callback::call(buffer, &[Value::Array(headers)]).unwrap()
+        php2rs_rustfony_http_client::callback::call(buffer, &[Value::Array(headers)]).unwrap()
     };
     let field = |value: &str| {
         php_array! { "incremental" => PhpArray::list([Value::string(value)]) }

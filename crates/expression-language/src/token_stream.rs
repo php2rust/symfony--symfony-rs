@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use php_value::PhpString;
+use php2rs_compatibility_tools::value::PhpString;
 
 use crate::syntax_error::Error;
 use crate::token::{Token, TokenType};
@@ -27,7 +27,7 @@ impl TokenStream {
         if tokens.is_empty() {
             tokens.push(Token {
                 kind: TokenType::Eof,
-                value: php_value::Value::Null,
+                value: php2rs_compatibility_tools::value::Value::Null,
                 cursor: None,
             });
         }

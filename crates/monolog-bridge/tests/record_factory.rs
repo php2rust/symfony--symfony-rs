@@ -5,8 +5,8 @@
 //! Upstream: symfony/monolog-bridge Tests/RecordFactory.php
 
 use monolog::{JsonSerializableDateTimeImmutable, Level, LogRecord};
-use php_date::DateTimeImmutable;
-use php_value::PhpArray;
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::PhpArray;
 
 /// `RecordFactory::create()`'s arguments, with its defaults.
 pub struct RecordFactory {

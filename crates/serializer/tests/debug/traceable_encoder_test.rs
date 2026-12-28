@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, PhpString, Value, php_array};
-use symfony_serializer::data_collector::SerializerDataCollector;
-use symfony_serializer::debug::{DEBUG_TRACE_ID, TraceableEncoder};
-use symfony_serializer::encoder::{DecoderInterface, EncoderInterface};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_serializer::data_collector::SerializerDataCollector;
+use php2rs_rustfony_serializer::debug::{DEBUG_TRACE_ID, TraceableEncoder};
+use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
 
 use super::{Call, Interfaces, Nested, Recorder, unique_name};
 

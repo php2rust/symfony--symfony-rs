@@ -8,7 +8,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/AccessTokenTest.php
 
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::test::SharedClient;

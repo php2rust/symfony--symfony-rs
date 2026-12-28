@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php_value::Value;
-use php_value::json::JsonFlags;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::json::JsonFlags;
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
 use crate::definition::exception::{Class, Error};

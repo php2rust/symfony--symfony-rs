@@ -2,11 +2,11 @@
 //!
 //! Upstream: symfony/postmark-mailer Tests/Transport/PostmarkSmtpTransportTest.php
 
+use php2rs_rustfony_postmark_mailer::transport::{MessageStreamHeader, PostmarkSmtpTransport};
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{NativeTracking, native_line};
 use symfony_mime::Email;
 use symfony_mime::header::Headers;
-use symfony_postmark_mailer::transport::{MessageStreamHeader, PostmarkSmtpTransport};
 
 /// `$email->getHeaders()->get($name)->toString()`.
 fn header_line(headers: &Headers, name: &str) -> String {

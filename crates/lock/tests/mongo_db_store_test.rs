@@ -11,10 +11,10 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use symfony_lock::Key;
-use symfony_lock::mongodb::{Bson, Document, Manager};
-use symfony_lock::persisting_store_interface::PersistingStoreInterface as _;
-use symfony_lock::store::mongo_db_store::{
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::mongodb::{Bson, Document, Manager};
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::store::mongo_db_store::{
     ClientInterface, CollectionInterface, DatabaseInterface, Mongo, MongoDbStore,
     MongoDbStoreOptions,
 };

@@ -14,7 +14,7 @@
 
 use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use super::ErrorEnhancerInterface;
 use crate::engine::{self, Autoloader, ClassKind};
@@ -27,16 +27,21 @@ pub struct ClassNotFoundErrorEnhancer;
 impl ErrorEnhancerInterface for ClassNotFoundErrorEnhancer {
     fn enhance(&self, error: &Thrown) -> Option<Thrown> {
         let message = if error::instance_of(error, FATAL_ERROR) {
-            match error::get_error(error).get(&php_value::Key::from("message")) {
-                Some(php_value::Value::String(message)) => message.as_bytes().to_vec(),
+            match error::get_error(error)
+                .get(&php2rs_compatibility_tools::value::Key::from("message"))
+            {
+                Some(php2rs_compatibility_tools::value::Value::String(message)) => {
+                    message.as_bytes().to_vec()
+                }
                 _ => Vec::new(),
             }
         } else {
             error.message.as_bytes().to_vec()
         };
-        let pattern =
-            php_pcre::Pcre::new(br#"/^(Class|Interface|Trait) ['"]([^'"]+)['"] not found$/"#)
-                .ok()?;
+        let pattern = php2rs_compatibility_tools::regex::Pcre::new(
+            br#"/^(Class|Interface|Trait) ['"]([^'"]+)['"] not found$/"#,
+        )
+        .ok()?;
         let groups = pattern.captures_from(&message, 0).ok()??;
         let group = |i: usize| {
             groups
@@ -175,8 +180,10 @@ fn collect_files(dir: &Path, files: &mut Vec<PathBuf>) {
 
 /// `convertFileToClass($path, $file, $prefix)`.
 fn convert_file_to_class(path: &Path, file: &Path, prefix: &str) -> Option<String> {
-    let path = String::from_utf8_lossy(&php_value::path::from_path(path)).into_owned();
-    let file = String::from_utf8_lossy(&php_value::path::from_path(file)).into_owned();
+    let path = String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(path))
+        .into_owned();
+    let file = String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(file))
+        .into_owned();
     let namespaced_class = file
         .replace(&format!("{path}{MAIN_SEPARATOR_STR}"), "")
         .replace(".php", "")

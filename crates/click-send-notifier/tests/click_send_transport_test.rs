@@ -1,8 +1,8 @@
 //! Upstream: symfony/click-send-notifier Tests/ClickSendTransportTest.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_click_send_notifier::{ClickSendOptions, ClickSendTransport};
 use rstest::rstest;
-use symfony_click_send_notifier::{ClickSendOptions, ClickSendTransport};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, json_body, mock_client, mock_response,

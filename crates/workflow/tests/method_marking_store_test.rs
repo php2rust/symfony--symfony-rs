@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/workflow Tests/MarkingStore/MethodMarkingStoreTest.php
 
-use php_value::{Object, PhpArray, Value, php_array};
-use symfony_workflow::Marking;
-use symfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, php_array};
+use php2rs_rustfony_workflow::Marking;
+use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
 
 use crate::fixtures::{
     Subject, child_inheriting_property, enums, places_array, subject_with_enum, subject_with_type,

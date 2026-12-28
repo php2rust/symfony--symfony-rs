@@ -7,7 +7,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_property_access::PropertyPath;
 use symfony_yaml::{Flags, Parser};
 

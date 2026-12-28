@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-use php_value::filter::{FILTER_VALIDATE_INT, filter_var};
-use php_value::{Value, base64, php_array};
+use php2rs_compatibility_tools::value::filter::{FILTER_VALIDATE_INT, filter_var};
+use php2rs_compatibility_tools::value::{Value, base64, php_array};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::remember_me::PersistentTokenInterface;
 use symfony_security_core::exception::Class;

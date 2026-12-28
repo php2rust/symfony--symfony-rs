@@ -1,6 +1,6 @@
 //! Upstream: symfony/mailer Tests/SentMessageTest.php
 
-use symfony_mailer::{SentMessage, SharedMessage};
+use php2rs_rustfony_mailer::{SentMessage, SharedMessage};
 use symfony_mime::raw_message::RawMessage;
 
 use crate::support::{email, envelope};

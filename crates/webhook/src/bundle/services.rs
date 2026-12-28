@@ -13,8 +13,8 @@
 
 use std::sync::Arc;
 
-use php_value::object::EnumCase;
-use php_value::{PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use symfony_clock::SharedClock;
 use symfony_clock::object::clock_of;
 use symfony_dependency_injection::Result;

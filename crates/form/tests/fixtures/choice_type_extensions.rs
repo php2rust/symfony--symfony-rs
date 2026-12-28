@@ -8,12 +8,12 @@
 
 use std::any::Any;
 
-use php_value::Value;
-use symfony_form::callable::Callable;
-use symfony_form::choice_list::ChoiceList;
-use symfony_form::choice_list::values::choice_loader_value;
-use symfony_form::exception::Error;
-use symfony_form::form_type_extension_interface::FormTypeExtensionInterface;
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_form::callable::Callable;
+use php2rs_rustfony_form::choice_list::ChoiceList;
+use php2rs_rustfony_form::choice_list::values::choice_loader_value;
+use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::form_type_extension_interface::FormTypeExtensionInterface;
 use symfony_options_resolver::OptionsResolver;
 
 /// `ChoiceTypeExtension`: the `choices` are `A` and `B`.

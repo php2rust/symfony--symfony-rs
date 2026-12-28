@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/SwitchUserTest.php
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use rstest::rstest;
 use symfony_browser_kit::abstract_browser::RequestOptions;
 use symfony_framework_bundle::test::SharedClient;
@@ -151,8 +151,12 @@ fn testSwitchUserStateless() {
         assert_eq!(200, response.status());
         assert_eq!(
             Value::Array(php_array!["message" => "Welcome @dunglas!"]),
-            php_value::json::decode_assoc(response.content().as_bytes(), 512, false)
-                .expect("JSON content")
+            php2rs_compatibility_tools::value::json::decode_assoc(
+                response.content().as_bytes(),
+                512,
+                false
+            )
+            .expect("JSON content")
         );
         assert_eq!(Some("dunglas"), user(&outcomes[1]));
         assert_recorded(CLASS, "testSwitchUserStateless", &outcomes);

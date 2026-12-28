@@ -1,12 +1,12 @@
 //! Upstream: symfony/zendesk-notifier Tests/ZendeskTransportTest.php
 
+use php2rs_rustfony_zendesk_notifier::{ZendeskOptions, ZendeskTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, chat_with, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
-use symfony_zendesk_notifier::{ZendeskOptions, ZendeskTransport};
 
 fn create_transport(client: Option<SharedHttpClient>) -> ZendeskTransport {
     let transport = ZendeskTransport::new(

@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use php_value::value::PhpObject;
-use php_value::{Handle, Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value, php_array};
 use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};

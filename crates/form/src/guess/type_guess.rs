@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form Guess/TypeGuess.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use super::{Guess, check_confidence};
 use crate::exception::Error;

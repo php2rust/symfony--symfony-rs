@@ -4,12 +4,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use symfony_tui::ansi::AnsiUtils;
-use symfony_tui::render::RenderContext;
-use symfony_tui::style::{Style, StyleSheet};
-use symfony_tui::terminal::VirtualTerminal;
-use symfony_tui::widget::{LoaderWidget, Widget, WidgetRef};
-use symfony_tui::{Exception, Tui, TuiOptions};
+use php2rs_rustfony_tui::ansi::AnsiUtils;
+use php2rs_rustfony_tui::render::RenderContext;
+use php2rs_rustfony_tui::style::{Style, StyleSheet};
+use php2rs_rustfony_tui::terminal::VirtualTerminal;
+use php2rs_rustfony_tui::widget::{LoaderWidget, Widget, WidgetRef};
+use php2rs_rustfony_tui::{Exception, Tui, TuiOptions};
 
 use crate::support::{assert_contains, assert_not_contains, show};
 

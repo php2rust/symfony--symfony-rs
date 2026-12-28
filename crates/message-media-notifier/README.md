@@ -2,7 +2,7 @@
 
 Port of [symfony/message-media-notifier](https://github.com/symfony/message-media-notifier)
 (pin in `parity/packages.tsv`): the [MessageMedia](https://messagemedia.github.io/documentation/)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 messagemedia://API_KEY:API_SECRET@default?from=FROM

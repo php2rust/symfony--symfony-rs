@@ -10,8 +10,8 @@
 
 use std::fmt;
 
-use php_value::object::EnumCase;
-use php_value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
 
 use crate::definition::array_shape_generator::alias_type;
 use crate::definition::base_node::Node;
@@ -125,7 +125,14 @@ fn spread(mut left: PhpArray, right: &PhpArray) -> PhpArray {
 
 /// `'^'.preg_quote($singular).'$'`.
 fn singular_pattern(singular: &[u8]) -> Key {
-    Key::from_bytes(&[b"^", php_pcre::preg_quote(singular, None).as_slice(), b"$"].concat())
+    Key::from_bytes(
+        &[
+            b"^",
+            php2rs_compatibility_tools::regex::preg_quote(singular, None).as_slice(),
+            b"$",
+        ]
+        .concat(),
+    )
 }
 
 /// `PARAMETERIZABLE_DEFS`.

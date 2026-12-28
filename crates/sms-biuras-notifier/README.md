@@ -2,7 +2,7 @@
 
 Port of [symfony/sms-biuras-notifier](https://github.com/symfony/sms-biuras-notifier)
 (pin in `parity/packages.tsv`): the [SmsBiuras](https://www.smsbiuras.lt)
-SMS transport of `symfony-notifier`.
+SMS transport of `php2rs-rustfony-notifier`.
 
 ```text
 smsbiuras://UID:API_KEY@default?from=FROM&test_mode=0

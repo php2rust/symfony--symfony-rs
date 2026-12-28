@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/beanstalkd-messenger Transport/BeanstalkdReceivedStamp.php
 
-use php_value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_messenger::stamp::{NON_SENDABLE_STAMP_INTERFACE, STAMP_INTERFACE, StampInterface};
 
 /// The id and tube of a message the receiver reserved.

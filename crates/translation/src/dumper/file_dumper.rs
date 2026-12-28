@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use super::DumperInterface;
 use crate::exception::{Class, Error};
@@ -36,7 +36,7 @@ pub trait FileDumper: Send + Sync {
 }
 
 fn path_of(bytes: &[u8]) -> std::path::PathBuf {
-    php_value::path::to_path(bytes).unwrap_or_default()
+    php2rs_compatibility_tools::value::path::to_path(bytes).unwrap_or_default()
 }
 
 /// `getRelativePath($domain, $locale)`: `strtr()` of the template.

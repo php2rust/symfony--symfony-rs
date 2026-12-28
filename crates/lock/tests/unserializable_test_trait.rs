@@ -2,8 +2,8 @@
 //!
 //! Upstream: symfony/lock Tests/Store/UnserializableTestTrait.php
 
-use symfony_lock::Key;
-use symfony_lock::persisting_store_interface::PersistingStoreInterface;
+use php2rs_rustfony_lock::Key;
+use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface;
 
 /// `testUnserializableKey`.
 pub fn unserializable_key(store: &dyn PersistingStoreInterface) {

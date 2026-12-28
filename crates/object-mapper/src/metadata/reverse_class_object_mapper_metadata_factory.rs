@@ -10,7 +10,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php_value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 use crate::class_hierarchy::get_all_properties;
 use crate::exception::Result;
@@ -102,7 +102,9 @@ impl ReverseClassObjectMapperMetadataFactory {
     }
 }
 
-fn reflection_class(name: &str) -> Result<php_value::reflection::ClassInfo> {
+fn reflection_class(
+    name: &str,
+) -> Result<php2rs_compatibility_tools::value::reflection::ClassInfo> {
     php::class_info(name).ok_or_else(|| {
         Thrown::new(
             "ReflectionException",

@@ -2,10 +2,10 @@
 //!
 //! Upstream: symfony/mailchimp-mailer Tests/Webhook/MailchimpSignatureRequestParserTest.php
 
-use php_value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_rustfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
+use php2rs_rustfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use symfony_http_foundation::request::Request;
-use symfony_mailchimp_mailer::remote_event::MailchimpPayloadConverter;
-use symfony_mailchimp_mailer::webhook::MailchimpRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface};
 use symfony_webhook::hash::hash_hmac_binary;
 use symfony_webhook::{ExceptionClass, Result};

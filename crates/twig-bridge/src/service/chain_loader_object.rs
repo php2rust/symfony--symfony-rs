@@ -8,7 +8,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php_value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
 /// `ChainLoader::class`.
 pub const CLASS: &str = "Twig\\Loader\\ChainLoader";

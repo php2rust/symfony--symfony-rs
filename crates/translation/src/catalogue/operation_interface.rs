@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/translation Catalogue/OperationInterface.php
 
-use php_value::PhpArray;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::{Error, MessageCatalogue};
 
@@ -19,22 +19,25 @@ pub trait OperationInterface {
 macro_rules! implement_operation {
     ($name:ty) => {
         impl super::OperationInterface for $name {
-            fn get_domains(&mut self) -> php_value::PhpArray {
+            fn get_domains(&mut self) -> php2rs_compatibility_tools::value::PhpArray {
                 self.0.get_domains()
             }
-            fn get_messages(&mut self, domain: &[u8]) -> Result<php_value::PhpArray, crate::Error> {
+            fn get_messages(
+                &mut self,
+                domain: &[u8],
+            ) -> Result<php2rs_compatibility_tools::value::PhpArray, crate::Error> {
                 self.0.get_messages(domain)
             }
             fn get_new_messages(
                 &mut self,
                 domain: &[u8],
-            ) -> Result<php_value::PhpArray, crate::Error> {
+            ) -> Result<php2rs_compatibility_tools::value::PhpArray, crate::Error> {
                 self.0.get_new_messages(domain)
             }
             fn get_obsolete_messages(
                 &mut self,
                 domain: &[u8],
-            ) -> Result<php_value::PhpArray, crate::Error> {
+            ) -> Result<php2rs_compatibility_tools::value::PhpArray, crate::Error> {
                 self.0.get_obsolete_messages(domain)
             }
             fn get_result(&mut self) -> crate::MessageCatalogue {

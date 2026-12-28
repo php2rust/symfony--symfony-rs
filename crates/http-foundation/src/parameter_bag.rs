@@ -2,7 +2,7 @@
 //! of key/value pairs holding PHP values.
 //!
 //! Keys follow PHP's array rules (`'12'` is the int key 12). `filter()`
-//! runs on `php_value::filter::filter_var()`, which reproduces the
+//! runs on `php2rs_compatibility_tools::value::filter::filter_var()`, which reproduces the
 //! filters `ParameterBag` is used with and refuses others
 //! ([`Class::NotPorted`]). `getEnum()` resolves the enum class in a
 //! `php_value` [`Registry`], as PHP's class table would. Not reproduced:
@@ -15,14 +15,14 @@
 
 use std::sync::Arc;
 
-use php_value::constants::Registry;
-use php_value::filter::{
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{
     FILTER_CALLBACK, FILTER_FORCE_ARRAY, FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_ARRAY,
     FILTER_REQUIRE_SCALAR, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php_value::numeric::{Number, numeric_value};
-use php_value::object::{Closure, EnumCase, backed_enum_from};
-use php_value::{Key, Object, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::numeric::{Number, numeric_value};
+use php2rs_compatibility_tools::value::object::{Closure, EnumCase, backed_enum_from};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 
 use crate::exception::{Class, Error, Result};
 

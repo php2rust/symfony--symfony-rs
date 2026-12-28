@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/asset Tests/Context/NullContextTest.php
 
-use symfony_asset::context::{ContextInterface, NullContext};
+use php2rs_rustfony_asset::context::{ContextInterface, NullContext};
 
 use crate::common::TestResult;
 

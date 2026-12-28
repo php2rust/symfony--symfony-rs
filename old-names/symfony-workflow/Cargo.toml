@@ -1,0 +1,19 @@
+[package]
+name = "symfony-workflow"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-workflow; use that crate instead"
+
+[features]
+security = ["php2rs-rustfony-workflow/security"]
+dependency-injection = ["php2rs-rustfony-workflow/dependency-injection"]
+console = ["php2rs-rustfony-workflow/console"]
+data-collector = ["php2rs-rustfony-workflow/data-collector"]
+
+[dependencies]
+php2rs-rustfony-workflow = { path = "../../crates/workflow" }
+
+[lints]
+workspace = true

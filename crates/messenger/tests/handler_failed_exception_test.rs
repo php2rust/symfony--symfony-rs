@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use php_value::{Key, PhpString, Value};
-use symfony_messenger::Envelope;
-use symfony_messenger::exception::{
+use php2rs_compatibility_tools::value::{Key, PhpString, Value};
+use php2rs_rustfony_messenger::Envelope;
+use php2rs_rustfony_messenger::exception::{
     DelayedMessageHandlingException, HandlerFailedException, Throwable, WrappedExceptions, thrown,
 };
 
@@ -50,7 +50,7 @@ fn testThatStringErrorCodeConvertsToInteger() {
     );
 }
 
-use symfony_messenger::exception::ThrowableInterface as _;
+use php2rs_rustfony_messenger::exception::ThrowableInterface as _;
 
 #[test]
 fn testThatNestedExceptionClassAreFound() {

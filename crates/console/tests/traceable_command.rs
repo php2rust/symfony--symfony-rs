@@ -13,7 +13,6 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_console::application::Application;
 use php2rs_rustfony_console::attribute::as_command::AsCommand;
@@ -210,7 +209,7 @@ fn testArgumentsCaptureValueSetDuringInteract(mut application: Application) {
     let arguments = trace.arguments.clone().expect("arguments");
     assert_eq!(
         Some(&Value::from("Robin")),
-        arguments.get(&php_value::Key::from("name"))
+        arguments.get(&php2rs_compatibility_tools::value::Key::from("name"))
     );
     assert!(trace.is_interactive);
     assert_eq!(php_array!["name" => "Robin"], trace.interactive_inputs);

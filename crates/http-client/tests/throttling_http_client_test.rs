@@ -2,10 +2,12 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value, clock};
-use symfony_http_client::callback::Callback;
-use symfony_http_client::throttling_http_client::ThrottlingHttpClient;
-use symfony_http_client::{HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_http_client::callback::Callback;
+use php2rs_rustfony_http_client::throttling_http_client::ThrottlingHttpClient;
+use php2rs_rustfony_http_client::{
+    HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory,
+};
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{RateLimiterFactory, RateLimiterFactoryInterface, php};
 

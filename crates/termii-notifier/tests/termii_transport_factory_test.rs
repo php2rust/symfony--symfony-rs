@@ -1,8 +1,8 @@
 //! Upstream: symfony/termii-notifier Tests/TermiiTransportFactoryTest.php
 
+use php2rs_rustfony_termii_notifier::TermiiTransportFactory;
 use rstest::{fixture, rstest};
 use symfony_notifier::test::abstract_transport_factory_test_case as test_case;
-use symfony_termii_notifier::TermiiTransportFactory;
 
 #[fixture]
 fn factory() -> TermiiTransportFactory {

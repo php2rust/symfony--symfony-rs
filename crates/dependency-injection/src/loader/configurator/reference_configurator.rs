@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/dependency-injection Loader/Configurator/ReferenceConfigurator.php Loader/Configurator/ClosureReferenceConfigurator.php Loader/Configurator/LazyProxyReferenceConfigurator.php
 
-use php_value::value::PhpObject;
-use php_value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::value::PhpObject;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use super::NS;
 use crate::argument::{LazyProxyArgument, ServiceClosureArgument};

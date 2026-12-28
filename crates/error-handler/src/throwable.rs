@@ -1,7 +1,7 @@
 //! [`Throwable`]: what `FlattenException::createFromThrowable()` reads of
 //! an exception (`\Throwable`'s getters, and `instanceof`
 //! `HttpExceptionInterface` or `RequestExceptionInterface`, whose crates
-//! depend on this one). [`php_value::Thrown`] is one: its file and line
+//! depend on this one). [`php2rs_compatibility_tools::value::Thrown`] is one: its file and line
 //! are its `file` and `line` properties, and its code its `code`, or the
 //! `code` property when that is a string (`PDOException`). One with
 //! `HttpException`'s `statusCode` and `headers` properties is an
@@ -9,7 +9,7 @@
 //!
 //! Upstream: none
 
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 /// A PHP `\Throwable`, as `FlattenException` reads it.
 pub trait Throwable {

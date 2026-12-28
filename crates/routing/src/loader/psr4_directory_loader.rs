@@ -13,8 +13,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::Error as ConfigError;
 use symfony_config::file_locator::{FileLocatorInterface, Located};
 use symfony_config::loader::{
@@ -113,7 +113,7 @@ impl Psr4DirectoryLoader {
             Located::Path(p) => p,
             Located::Paths(mut p) => p.remove(0),
         };
-        if !php_value::path::to_path(&path).is_some_and(|p| p.is_dir()) {
+        if !php2rs_compatibility_tools::value::path::to_path(&path).is_some_and(|p| p.is_dir()) {
             return Ok(RouteCollection::new());
         }
 
@@ -156,17 +156,17 @@ impl Psr4DirectoryLoader {
                 continue;
             }
 
-            let filename = php_value::path::basename(&pathname).to_vec();
+            let filename = php2rs_compatibility_tools::value::path::basename(&pathname).to_vec();
             if is_dir {
                 let prefix = [psr4_prefix, b"\\", &filename].concat();
                 collection.add_collection(self.load_from_directory(&pathname, &prefix, excluded)?);
                 continue;
             }
-            if php_value::path::pathinfo_extension(&pathname) != b"php" {
+            if php2rs_compatibility_tools::value::path::pathinfo_extension(&pathname) != b"php" {
                 continue;
             }
             // getBasename('.php').
-            let basename = php_value::path::basename(&pathname);
+            let basename = php2rs_compatibility_tools::value::path::basename(&pathname);
             let basename = basename.strip_suffix(b".php").unwrap_or(basename);
             let class_name = [psr4_prefix, b"\\", basename].concat();
             let class_name = String::from_utf8_lossy(&class_name).into_owned();

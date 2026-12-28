@@ -11,10 +11,10 @@ pub mod cache_pool_prune_command;
 
 use std::sync::Arc;
 
-use php_value::array::Key;
-use php_value::reflection::engine::call;
-use php_value::value::Thrown;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::reflection::engine::call;
+use php2rs_compatibility_tools::value::value::Thrown;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_console::exception::{ConsoleError, Result};
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::ClassRegistry;

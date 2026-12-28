@@ -4,17 +4,17 @@
 
 #![expect(clippy::unwrap_used, reason = "test helpers; a failure fails the test")]
 
-use php_value::reflection::{ClassInfo, Visibility};
-use rstest::rstest;
-use symfony_property_info::exception::MAPPING_EXCEPTION;
-use symfony_property_info::extractor::ReflectionExtractor;
-use symfony_property_info::extractor::reflection_extractor::{
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility};
+use php2rs_rustfony_property_info::exception::MAPPING_EXCEPTION;
+use php2rs_rustfony_property_info::extractor::ReflectionExtractor;
+use php2rs_rustfony_property_info::extractor::reflection_extractor::{
     ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PRIVATE, ALLOW_PROTECTED, ALLOW_PUBLIC,
     DISALLOW_MAGIC_METHODS, camelize,
 };
-use symfony_property_info::{
+use php2rs_rustfony_property_info::{
     Context, PropertyNameExtractor, PropertyReadInfo, PropertyWriteInfo, ReadType, WriteType,
 };
+use rstest::rstest;
 use symfony_string::inflector::Inflector;
 use symfony_type_info::{Exception, Type};
 
@@ -439,7 +439,7 @@ fn testPrivatePropertyExtractor() {
 
 #[test]
 fn testIsInitializable() {
-    use symfony_property_info::PropertyInitializableExtractor;
+    use php2rs_rustfony_property_info::PropertyInitializableExtractor;
 
     let extractor = extractor();
     for (class_name, property, expected) in [
@@ -708,7 +708,9 @@ enum Mutator<'a> {
     Method(&'a str, Visibility, bool),
 }
 
-fn mutator(info: &PropertyWriteInfo) -> Result<Mutator<'_>, php_value::Thrown> {
+fn mutator(
+    info: &PropertyWriteInfo,
+) -> Result<Mutator<'_>, php2rs_compatibility_tools::value::Thrown> {
     Ok(match info.get_type() {
         WriteType::None => Mutator::None,
         WriteType::AdderAndRemover => Mutator::AdderAndRemover(

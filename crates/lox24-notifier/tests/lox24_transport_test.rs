@@ -1,9 +1,9 @@
 //! Upstream: symfony/lox24-notifier Tests/Lox24TransportTest.php
 
-use php_date::DateTimeImmutable;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_lox24_notifier::{Lox24Options, Lox24Transport, Type, VoiceLanguage};
 use rstest::rstest;
-use symfony_lox24_notifier::{Lox24Options, Lox24Transport, Type, VoiceLanguage};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, header_lines, json_body, json_response, mock_client,
@@ -83,7 +83,7 @@ fn mock_http_client(
         // equal, whatever the key order.
         let sent = json_body(options);
         assert!(
-            php_value::compare::loose_equals(&body, &sent),
+            php2rs_compatibility_tools::value::compare::loose_equals(&body, &sent),
             "{body:?} != {sent:?}"
         );
 

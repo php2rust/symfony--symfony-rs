@@ -1,10 +1,17 @@
 [package]
-name = "symfony-http-kernel"
-version = "0.1.0"
+name = "php2rs-rustfony-http-kernel"
+# This crate's own version, then the version of symfony/http-kernel it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Symfony HttpKernel's request lifecycle on HttpFoundation, and a typed subset for Axum applications"
+description = "Unofficial Rust port of symfony/http-kernel: Symfony HttpKernel's request lifecycle on HttpFoundation, and a typed subset for Axum applications. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "http-kernel"]
+include = ["/src", "/resources", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -20,33 +27,31 @@ monolog = ["dep:monolog"]
 [dependencies]
 # DebugLoggerConfigurator (feature "monolog"): Monolog loggers and
 # processors.
-monolog = { git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main", optional = true }
+monolog = { package = "php2rs-seldaek-monolog", version = "0.1.0", git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main", optional = true }
 axum = "0.8.9"
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 symfony-deprecation-contracts = { workspace = true }
 # Bundles and their extensions (Bundle/, DependencyInjection/).
-symfony-config = { path = "../config" }
-symfony-console = { package = "php2rs-rustfony-console", path = "../console" }
-symfony-dependency-injection = { path = "../dependency-injection" }
-symfony-event-dispatcher = { path = "../event-dispatcher", features = ["dependency-injection", "debug"] }
-symfony-http-foundation = { path = "../http-foundation" }
+symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config" }
+symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "../console" }
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection", "debug"] }
+symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 # HttpKernelBrowser.
-symfony-browser-kit = { path = "../browser-kit" }
+symfony-browser-kit = { package = "php2rs-rustfony-browser-kit", version = "0.1.0", path = "../browser-kit" }
 # DataCollector::cloneVar().
-symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", path = "../var-dumper" }
+symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 psr-container = { workspace = true }
 psr-log = { workspace = true }
-# date() in Log\Logger.
-php-date = { workspace = true }
 # realpath() for the welcome page.
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
-symfony-routing = { path = "../routing", features = ["dependency-injection"] }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing", features = ["dependency-injection"] }
 # FlattenException and the error renderer (ErrorListener, ErrorController).
-symfony-error-handler = { path = "../error-handler" }
+symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # RateLimitAttributeListener.
-symfony-rate-limiter = { path = "../rate-limiter" }
+symfony-rate-limiter = { package = "php2rs-rustfony-rate-limiter", version = "0.1.0", path = "../rate-limiter" }
 # HttpCache's Store: tempnam(), chmod(), mkdir(), rename() of its files.
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
 # HttpCache: Store's hash('sha256') cache keys and content digests
 # (PLAN.md stack rows).
 sha2 = { version = "0.11.2", default-features = false }
@@ -55,41 +60,39 @@ getrandom = "0.4"
 # FileProfilerStorage's gzencode()/gzdecode() (PLAN.md stack row).
 flate2 = "1.1.11"
 # DateTimeValueResolver's clock.
-symfony-clock = { package = "php2rs-rustfony-clock", path = "../clock" }
+symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 # TimeDataCollector's events.
-symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", path = "../stopwatch" }
-symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
-# ESI and SSI tags (preg_*()).
-php-pcre = { workspace = true }
+symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch" }
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # #[Cache] expressions (CacheAttributeListener) and the events' evaluate().
-symfony-expression-language = { path = "../expression-language" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # UidValueResolver and the uid arguments of QueryParameterValueResolver.
-symfony-uid = { path = "../uid" }
+symfony-uid = { package = "php2rs-rustfony-uid", version = "0.1.0", path = "../uid" }
 # #[Serialize(stream: true)]: the stream writer, and the controllers'
 # return types with their cache.
-symfony-json-streamer = { path = "../json-streamer" }
-symfony-type-info = { path = "../type-info" }
+symfony-json-streamer = { package = "php2rs-rustfony-json-streamer", version = "0.1.0", path = "../json-streamer" }
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 psr-cache = { workspace = true }
 
 [dev-dependencies]
 # RequestPayloadValueResolver's serializer and validator in its tests
 # (a dev-dependency cycle: both depend on this crate).
-symfony-serializer = { path = "../serializer", features = ["http-kernel"] }
-symfony-validator = { path = "../validator", features = ["http-kernel"] }
-symfony-property-info = { path = "../property-info" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer", features = ["http-kernel"] }
+symfony-validator = { package = "php2rs-rustfony-validator", path = "../validator", features = ["http-kernel"] }
+symfony-property-info = { package = "php2rs-rustfony-property-info", path = "../property-info" }
 # The locks of #[Lock] (the same cycle).
-symfony-lock = { path = "../lock", features = ["http-kernel"] }
+symfony-lock = { package = "php2rs-rustfony-lock", path = "../lock", features = ["http-kernel"] }
 # The object mapper of #[Serialize(map: ...)] (the same cycle).
-symfony-object-mapper = { path = "../object-mapper", features = ["http-kernel"] }
+symfony-object-mapper = { package = "php2rs-rustfony-object-mapper", path = "../object-mapper", features = ["http-kernel"] }
 # The cache of the controllers' return types (the same cycle).
-symfony-cache = { path = "../cache", features = ["dependency-injection"] }
+symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache", features = ["dependency-injection"] }
 # SerializeControllerResultCacheWarmerTest's directory (the same cycle).
-symfony-bundle-test = { path = "../bundle-test" }
+symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 # The kernel's $_ENV and $_SERVER in the Kernel tests.
-symfony-dotenv = { path = "../dotenv" }
+symfony-dotenv = { package = "php2rs-rustfony-dotenv", path = "../dotenv" }
 base64 = "0.23.1"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
-php-value = { workspace = true, features = ["vectors"] }
+php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 tokio = { version = "1.54.1", features = ["macros", "rt"] }
 # matchesRegularExpression() in CacheWarmerAggregateTest.
 regex = "1.13.2"

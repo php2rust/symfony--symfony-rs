@@ -13,7 +13,7 @@
 //!
 //! Upstream: symfony/cache DependencyInjection/CachePoolPass.php
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::definition::Index;
@@ -125,7 +125,7 @@ fn starts_with_scheme(name: &str) -> bool {
 /// `getNamespace($seed, $id)`.
 fn get_namespace(seed: &str, id: &str) -> String {
     let hash = twox_hash::XxHash3_128::oneshot(format!("{id}{seed}").as_bytes()).to_be_bytes();
-    php_value::base64::encode(&hash)
+    php2rs_compatibility_tools::value::base64::encode(&hash)
         .replace('/', "-")
         .chars()
         .take(10)
@@ -143,7 +143,7 @@ fn to_php_string(value: &Value) -> String {
 fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::is_numeric(s.as_bytes()),
+        Value::String(s) => php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()),
         _ => false,
     }
 }

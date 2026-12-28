@@ -22,26 +22,28 @@
 use std::sync::{Arc, Weak};
 
 use loader_support::{attr, f};
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::{BoundArgument, IteratorArgument};
+use php2rs_rustfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
+};
+use php2rs_rustfony_dependency_injection::compiler::{
+    CompilerPassInterface, RegisterAutoconfigureAttributesPass,
+};
+use php2rs_rustfony_dependency_injection::loader::{
+    FileLoader, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, YamlFileLoader,
+    shared,
+};
+use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, Error, Reference, ServiceObject,
+};
 use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolver, LoaderResolverInterface,
 };
 use symfony_config::resource::{GlobResource, ResourceInterface};
 use symfony_config::{Error as ConfigError, FileLocator};
-use symfony_dependency_injection::argument::{BoundArgument, IteratorArgument};
-use symfony_dependency_injection::class_metadata::{
-    ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata,
-};
-use symfony_dependency_injection::compiler::{
-    CompilerPassInterface, RegisterAutoconfigureAttributesPass,
-};
-use symfony_dependency_injection::loader::{
-    FileLoader, IgnoreErrors, PhpFile, PhpFileLoader, Returned, SharedContainer, YamlFileLoader,
-    shared,
-};
-use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::{ContainerBuilder, Definition, Error, Reference, ServiceObject};
 
 use crate::loader_support;
 
@@ -1058,7 +1060,7 @@ fn autoconfigured_service_calls(container: &SharedContainer) -> Value {
         .unwrap()
         .get(
             &f("PrototypeAutoconfigure\\AutoconfiguredService"),
-            symfony_dependency_injection::InvalidBehavior::Exception,
+            php2rs_rustfony_dependency_injection::InvalidBehavior::Exception,
         )
         .unwrap()
         .unwrap();

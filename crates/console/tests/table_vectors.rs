@@ -11,7 +11,6 @@
 )]
 
 use common::{rows, set_headers, text};
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::vectors::decode;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_console::ConsoleError;
@@ -71,7 +70,7 @@ fn render(case: &PhpArray) -> Result<String, ConsoleError> {
 }
 
 #[test]
-fn table_renders_match_php() -> Result<(), php_value::vectors::Error> {
+fn table_renders_match_php() -> Result<(), php2rs_compatibility_tools::value::vectors::Error> {
     let json: serde_json::Value = serde_json::from_str(include_str!("data/table_vectors.json"))?;
     let cases = json.as_array().ok_or("cases")?;
     let mut failures = Vec::new();
@@ -80,9 +79,11 @@ fn table_renders_match_php() -> Result<(), php_value::vectors::Error> {
         let input = input.as_array().ok_or("case array")?;
         let result = &case["result"];
         let expected = match result[0].as_str() {
-            Some("output") => Ok(String::from_utf8(php_value::vectors::base64(
-                result[1].as_str().unwrap_or_default(),
-            )?)?),
+            Some("output") => Ok(String::from_utf8(
+                php2rs_compatibility_tools::value::vectors::base64(
+                    result[1].as_str().unwrap_or_default(),
+                )?,
+            )?),
             _ => Err((
                 result[1].as_str().unwrap_or_default().to_owned(),
                 result[2].as_str().unwrap_or_default().to_owned(),

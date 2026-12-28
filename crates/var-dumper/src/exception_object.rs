@@ -12,7 +12,6 @@
 //!
 //! Upstream: none
 
-use php2rs_compatibility_tools::value as php_value;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 
 /// Which of PHP's two base classes an object extends: they keep their
@@ -104,7 +103,7 @@ impl ExceptionObject {
     }
 }
 
-impl php_value::PhpObject for ExceptionObject {
+impl php2rs_compatibility_tools::value::PhpObject for ExceptionObject {
     fn class(&self) -> &'static str {
         self.class
     }

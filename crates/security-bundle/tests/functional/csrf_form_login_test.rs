@@ -12,7 +12,7 @@
 //!
 //! Upstream: symfony/security-bundle Tests/Functional/CsrfFormLoginTest.php
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use rstest::rstest;
 use symfony_http_kernel::program;
 

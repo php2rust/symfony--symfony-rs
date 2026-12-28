@@ -5,8 +5,8 @@
 //!
 //! Upstream: symfony/dependency-injection Compiler/ResolveChildDefinitionsPass.php
 
-use php_value::array::Key;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::array::Key;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::abstract_recursive_pass::{
     AbstractRecursivePass, RecursivePassState, recursive_process,
@@ -199,11 +199,15 @@ impl ResolveChildDefinitionsPass {
                 Key::Int(_) => {
                     def.add_argument(v.clone());
                 }
-                Key::Str(s) if php_value::numeric::is_numeric(s.as_bytes()) => {
+                Key::Str(s)
+                    if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
+                {
                     def.add_argument(v.clone());
                 }
                 Key::Str(s) if s.as_bytes().starts_with(b"index_") => {
-                    let index = php_value::numeric::string_to_int(&s.as_bytes()[6..]);
+                    let index = php2rs_compatibility_tools::value::numeric::string_to_int(
+                        &s.as_bytes()[6..],
+                    );
                     def.replace_argument(index, v.clone())?;
                 }
                 Key::Str(s) => {

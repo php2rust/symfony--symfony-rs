@@ -15,7 +15,11 @@
 
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, php_array};
+use php2rs_rustfony_framework_bundle::FrameworkBundle;
+use php2rs_rustfony_framework_bundle::dependency_injection::configuration::Platform;
+use php2rs_rustfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
+use php2rs_rustfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods as _};
 use serde_json::Value as Json;
 use symfony_browser_kit::abstract_browser::{AbstractBrowser, RequestOptions};
 use symfony_config::loader::LoaderInterface;
@@ -28,10 +32,6 @@ use symfony_dependency_injection::loader::SharedContainer;
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::recorded_classes;
 use symfony_dotenv::Globals;
-use symfony_framework_bundle::FrameworkBundle;
-use symfony_framework_bundle::dependency_injection::configuration::Platform;
-use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel, MicroKernelSubclass};
-use symfony_framework_bundle::kernel_browser::{KernelBrowser, KernelBrowserMethods as _};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
@@ -76,7 +76,7 @@ const IN_MEMORY_USER: &str = "Symfony\\Component\\Security\\Core\\User\\InMemory
 /// them).
 fn classes() -> ClassRegistry {
     let mut registry = recorded_classes::registry(&DATA["classes"], &ROOT);
-    registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
+    registry.adopt_implementations(&php2rs_rustfony_framework_bundle::run_time_classes());
     registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
@@ -165,7 +165,10 @@ fn security_controller_program() -> Program {
     if let Err(error) = declared {
         panic!("SecurityController: {error:?}");
     }
-    Program::new(classes, php_value::constants::Registry::default())
+    Program::new(
+        classes,
+        php2rs_compatibility_tools::value::constants::Registry::default(),
+    )
 }
 
 /// `final class SecurityKernel extends Kernel { use MicroKernelTrait; }`.

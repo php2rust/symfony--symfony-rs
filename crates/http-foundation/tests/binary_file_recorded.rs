@@ -21,20 +21,20 @@
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use php_value::url::rawurlencode;
-use php_value::{PhpArray, PhpString, Value, clock, vectors};
-use serde_json::{Value as Json, json};
-use symfony_http_foundation::binary_file_response::{
+use php2rs_compatibility_tools::value::url::rawurlencode;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, clock, vectors};
+use php2rs_rustfony_http_foundation::binary_file_response::{
     self, FileArgument, TempFile, distrust_x_sendfile_type_header, trust_x_sendfile_type_header,
 };
-use symfony_http_foundation::exception::Error;
-use symfony_http_foundation::file::{File, FileLike};
-use symfony_http_foundation::file_stream::Stream;
-use symfony_http_foundation::header_bag::HeaderValues;
-use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::request::{Create, Request};
-use symfony_http_foundation::response::Response;
-use symfony_http_foundation::streamed_response::Throwable;
+use php2rs_rustfony_http_foundation::exception::Error;
+use php2rs_rustfony_http_foundation::file::{File, FileLike};
+use php2rs_rustfony_http_foundation::file_stream::Stream;
+use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
+use php2rs_rustfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use php2rs_rustfony_http_foundation::request::{Create, Request};
+use php2rs_rustfony_http_foundation::response::Response;
+use php2rs_rustfony_http_foundation::streamed_response::Throwable;
+use serde_json::{Value as Json, json};
 
 type TestError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -174,7 +174,7 @@ fn headers_value(dir: &Dir, response: &Response) -> Value {
 
 fn binary(
     response: &mut Response,
-) -> Result<&mut symfony_http_foundation::binary_file_response::BinaryFile, TestError> {
+) -> Result<&mut php2rs_rustfony_http_foundation::binary_file_response::BinaryFile, TestError> {
     Ok(response.binary_file_mut().ok_or("not binary")?)
 }
 

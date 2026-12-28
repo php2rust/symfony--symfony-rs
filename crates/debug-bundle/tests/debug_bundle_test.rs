@@ -7,11 +7,11 @@
 
 use std::sync::{Arc, LazyLock, Mutex};
 
-use php_value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_debug_bundle::DebugBundle;
+use php2rs_rustfony_debug_bundle::dependency_injection::DebugExtension;
 use rstest::rstest;
 use serde_json::{Value as Json, json};
-use symfony_debug_bundle::DebugBundle;
-use symfony_debug_bundle::dependency_injection::DebugExtension;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::extension::ExtensionInterface as _;
 use symfony_dependency_injection::kernel::BundleInterface as _;

@@ -3,8 +3,8 @@
 //!
 //! Upstream: symfony/translation Tests/Dumper/IcuResFileDumperTest.php
 
-use php_value::PhpArray;
-use symfony_translation::dumper::IcuResFileDumper;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_translation::dumper::IcuResFileDumper;
 
 use super::{catalogue_with, format};
 use crate::common::upstream_fixture;

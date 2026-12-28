@@ -2,11 +2,13 @@
 //!
 //! Upstream: symfony/form Tests/ChoiceList/Loader/FilterChoiceLoaderDecoratorTest.php
 
-use php_value::{PhpArray, Value, ops};
-use symfony_form::Callable;
-use symfony_form::choice_list::ArrayChoiceList;
-use symfony_form::choice_list::loader::{ChoiceLoaderInterface, FilterChoiceLoaderDecorator};
-use symfony_form::exception::Error;
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
+use php2rs_rustfony_form::Callable;
+use php2rs_rustfony_form::choice_list::ArrayChoiceList;
+use php2rs_rustfony_form::choice_list::loader::{
+    ChoiceLoaderInterface, FilterChoiceLoaderDecorator,
+};
+use php2rs_rustfony_form::exception::Error;
 
 use crate::choice_list::assertion::assert_equals_array_choice_list;
 use crate::common::{assert_equals, assert_same};

@@ -20,11 +20,11 @@
 //!
 //! Upstream: symfony/http-kernel Controller/ArgumentResolver/RequestAttributeValueResolver.php Controller/ArgumentResolver/RequestValueResolver.php Controller/ArgumentResolver/SessionValueResolver.php Controller/ArgumentResolver/DefaultValueResolver.php Controller/ArgumentResolver/VariadicValueResolver.php
 
-use php_value::filter::{
+use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_REQUIRE_SCALAR, FILTER_VALIDATE_BOOL, filter_var,
 };
-use php_value::numeric::{int_argument, numeric_value};
-use php_value::{Number, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::numeric::{int_argument, numeric_value};
+use php2rs_compatibility_tools::value::{Number, PhpString, Value, php_array};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session_object::{SESSION_INTERFACE, SessionObject, is_session_class};

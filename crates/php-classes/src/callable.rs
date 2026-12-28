@@ -10,9 +10,9 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php_value::reflection::types::{self, Mismatch, Scope};
-use php_value::reflection::{MethodInfo, ParameterKind, engine};
-use php_value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::types::{self, Mismatch, Scope};
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterKind, engine};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::user_class::{run_body, undefined};
 
@@ -152,7 +152,7 @@ pub fn is_callable(value: &Value) -> bool {
         Value::Object(object) => {
             object.downcast_ref::<Callback>().is_some()
                 || object
-                    .downcast_ref::<php_value::object::Closure>()
+                    .downcast_ref::<php2rs_compatibility_tools::value::object::Closure>()
                     .is_some()
                 || has_public_method(object, "__invoke")
         }
@@ -191,7 +191,9 @@ pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
             if let Some(callback) = object.downcast_ref::<Callback>() {
                 return callback.call(arguments);
             }
-            if let Some(closure) = object.downcast_ref::<php_value::object::Closure>() {
+            if let Some(closure) =
+                object.downcast_ref::<php2rs_compatibility_tools::value::object::Closure>()
+            {
                 return closure.call(arguments);
             }
             engine::call(object, "__invoke", arguments)
@@ -263,7 +265,7 @@ pub fn call_static(class: &str, method: &str, arguments: &[Value]) -> Result<Val
     };
     let label = format!(
         "{}::{}",
-        php_value::reflection::display_class_name(&info.class),
+        php2rs_compatibility_tools::value::reflection::display_class_name(&info.class),
         info.name
     );
     let required = info.number_of_required_parameters();
@@ -319,7 +321,9 @@ pub fn call_static(class: &str, method: &str, arguments: &[Value]) -> Result<Val
     let result = run_body(None, &declaring, &body, &info, &passed, &[])?;
     match &info.return_type {
         None => Ok(result),
-        Some(php_value::reflection::Type::Named(n)) if n == "void" => Ok(Value::Null),
+        Some(php2rs_compatibility_tools::value::reflection::Type::Named(n)) if n == "void" => {
+            Ok(Value::Null)
+        }
         Some(ty) => match types::coerce(ty, &result, scope) {
             Ok(value) => Ok(value),
             Err(Ok(thrown)) => Err(thrown),

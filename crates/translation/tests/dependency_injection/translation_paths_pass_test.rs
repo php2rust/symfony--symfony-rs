@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::dependency_injection::TranslatorPathsPass;
 use rstest::{fixture, rstest};
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference};
-use symfony_translation::dependency_injection::TranslatorPathsPass;
 
 const FIXTURES: &str = "Symfony\\Component\\Translation\\Tests\\DependencyInjection\\Fixtures\\";
 const SERVICE_LOCATOR: &str = "Symfony\\Component\\DependencyInjection\\ServiceLocator";

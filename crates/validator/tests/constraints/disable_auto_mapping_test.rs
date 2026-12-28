@@ -2,9 +2,9 @@
 //!
 //! Upstream: symfony/validator Tests/Constraints/DisableAutoMappingTest.php
 
-use symfony_validator::mapping::class_metadata::ClassMetadata;
-use symfony_validator::mapping::generic_metadata::AutoMappingStrategy;
-use symfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
+use php2rs_rustfony_validator::mapping::class_metadata::ClassMetadata;
+use php2rs_rustfony_validator::mapping::generic_metadata::AutoMappingStrategy;
+use php2rs_rustfony_validator::mapping::loader::{AttributeLoader, LoaderInterface};
 
 use crate::common::{CONSTRAINTS_TESTS, TestResult};
 

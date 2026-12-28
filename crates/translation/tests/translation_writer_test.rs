@@ -7,10 +7,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use php_value::{PhpArray, php_array};
-use symfony_translation::dumper::{DumperInterface, XliffFileDumper, YamlFileDumper};
-use symfony_translation::writer::{TranslationWriter, TranslationWriterInterface};
-use symfony_translation::{Class, Error, MessageCatalogue};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_translation::dumper::{DumperInterface, XliffFileDumper, YamlFileDumper};
+use php2rs_rustfony_translation::writer::{TranslationWriter, TranslationWriterInterface};
+use php2rs_rustfony_translation::{Class, Error, MessageCatalogue};
 
 #[derive(Default)]
 struct DumperMock {

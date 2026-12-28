@@ -2,13 +2,13 @@
 //!
 //! Upstream: symfony/serializer Tests/Context/Encoder/YamlEncoderContextBuilderTest.php
 
-use php_value::{Value, php_array};
-use rstest::rstest;
-use symfony_serializer::context::ContextBuilderInterface;
-use symfony_serializer::context::encoder::YamlEncoderContextBuilder;
-use symfony_serializer::encoder::yaml_encoder::{
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_serializer::context::ContextBuilderInterface;
+use php2rs_rustfony_serializer::context::encoder::YamlEncoderContextBuilder;
+use php2rs_rustfony_serializer::encoder::yaml_encoder::{
     PRESERVE_EMPTY_OBJECTS, YAML_FLAGS, YAML_INDENT, YAML_INLINE,
 };
+use rstest::rstest;
 
 /// `withersDataProvider()`.
 #[rstest]

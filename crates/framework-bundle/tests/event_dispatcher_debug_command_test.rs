@@ -5,7 +5,9 @@
 
 use std::sync::Arc;
 
-use php_value::{PhpArray, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_rustfony_framework_bundle::command::event_dispatcher_debug_command::EventDispatcherDebugCommand;
+use php2rs_rustfony_framework_bundle::run_time_classes;
 use rstest::rstest;
 use symfony_console::application::SharedCommand;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
@@ -13,8 +15,6 @@ use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
 use symfony_event_dispatcher::dependency_injection::EventDispatcherObject;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
-use symfony_framework_bundle::command::event_dispatcher_debug_command::EventDispatcherDebugCommand;
-use symfony_framework_bundle::run_time_classes;
 
 /// `MessageEvent::class`.
 const MESSAGE_EVENT: &str = "Symfony\\Component\\Mailer\\Event\\MessageEvent";

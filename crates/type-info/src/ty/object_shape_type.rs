@@ -6,9 +6,9 @@
 
 use std::fmt;
 
-use php_value::array::compare_keys;
-use php_value::reflection::engine;
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::array::compare_keys;
+use php2rs_compatibility_tools::value::reflection::engine;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::TypeIdentifier;
 use crate::ty::array_shape_type::quote_key;

@@ -1,10 +1,17 @@
 [package]
-name = "symfony-config"
-version = "0.1.0"
+name = "php2rs-rustfony-config"
+# This crate's own version, then the version of symfony/config it ports.
+version = "0.1.0+8.2.2"
 edition = "2024"
 license = "MIT"
+# Not published before the owner's decision.
 publish = false
-description = "Port of the symfony/config component"
+description = "Unofficial Rust port of the symfony/config component. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "config"]
+include = ["/src", "/README.md", "/LICENSE*"]
 # The integration tests build as one binary (tests/main.rs) instead of one
 # per file: one link and one set of build artifacts.
 autotests = false
@@ -19,27 +26,24 @@ path = "tests/main.rs"
 yaml = ["dep:symfony-yaml"]
 
 [dependencies]
-php-dom = { workspace = true }
-php-pcre = { workspace = true }
-php-value = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["dom", "regex", "value"] }
 symfony-deprecation-contracts = { workspace = true }
 # GlobResource (Glob::toRegex(), the Finder fallback) and the filesystem
 # as PHP's stream layer presents it.
-symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # dumpFile(), readFile() and chmod() for the caches, and parse_url()'s
 # scheme (FileLocator::isAbsolutePath()).
-symfony-filesystem = { package = "php2rs-rustfony-filesystem", path = "../filesystem" }
+symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
 # hash('xxh128'): DirectoryResource::__toString(), GlobResource's hash
 # (PLAN.md stack row).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
-symfony-yaml = { path = "../yaml", optional = true }
+symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml", optional = true }
 
 [dev-dependencies]
-php2rust-test-support = { workspace = true }
+php2rs-compatibility-tools = { workspace = true, features = ["test-support", "value", "vectors"] }
 # The tests cover YamlReferenceDumper too.
-symfony-config = { path = ".", features = ["yaml"] }
-symfony-yaml = { path = "../yaml" }
-php-value = { workspace = true, features = ["vectors"] }
+symfony-config = { package = "php2rs-rustfony-config", path = ".", features = ["yaml"] }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml" }
 serde_json = "1.0.154"
 
 [lints]

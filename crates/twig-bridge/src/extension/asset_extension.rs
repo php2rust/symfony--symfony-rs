@@ -8,7 +8,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
-use php_value::{PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_asset::Packages;
 use symfony_asset::exception::Error as AssetError;
 use twig::TwigCallable;

@@ -1,7 +1,7 @@
 //! Upstream: symfony/infobip-notifier Tests/InfobipTransportTest.php
 
+use php2rs_rustfony_infobip_notifier::InfobipTransport;
 use rstest::rstest;
-use symfony_infobip_notifier::InfobipTransport;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};

@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/framework-bundle Resources/config/debug.php
 
-use php_value::php_array;
+use php2rs_compatibility_tools::value::php_array;
 use symfony_dependency_injection::loader::configurator::{
     ContainerConfigurator, abstract_arg, service,
 };

@@ -11,9 +11,9 @@ use std::sync::Arc;
 use common::TestResult;
 use common::fs::{TempDir, text, touch};
 use common::loaders::{MockLocator, TestFileLoader};
-use php_value::Value;
-use symfony_config::loader::{LoaderInterface, LoaderResolver};
-use symfony_config::{Class, FileLocator, Located};
+use php2rs_compatibility_tools::value::Value;
+use php2rs_rustfony_config::loader::{LoaderInterface, LoaderResolver};
+use php2rs_rustfony_config::{Class, FileLocator, Located};
 
 use crate::common;
 

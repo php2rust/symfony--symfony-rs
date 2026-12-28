@@ -70,7 +70,7 @@ fn columns(n: i64) -> usize {
 
 /// `time()`.
 fn time() -> i64 {
-    php_value::clock::time()
+    php2rs_compatibility_tools::value::clock::time()
 }
 
 impl ProgressBarWidget {
@@ -649,7 +649,7 @@ fn width(bytes: &[u8]) -> i64 {
 
 /// `(int)` of a rounded float.
 fn float_to_int(value: f64) -> i64 {
-    php_value::numeric::float_to_int(value)
+    php2rs_compatibility_tools::value::numeric::float_to_int(value)
 }
 
 /// `memory_get_usage(true)`: Rust has no such figure.

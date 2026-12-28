@@ -9,8 +9,10 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use php_value::{PhpArray, Value};
-use symfony_translation::{ArrayLoader, Error, LoaderInterface, MessageCatalogue, Translator};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_translation::{
+    ArrayLoader, Error, LoaderInterface, MessageCatalogue, Translator,
+};
 
 use crate::common::messages;
 

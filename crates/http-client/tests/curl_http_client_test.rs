@@ -25,16 +25,18 @@ use std::sync::{Arc, Mutex, Weak};
 use std::thread;
 use std::time::Duration;
 
-use php_value::url::http_build_query;
-use php_value::{Key, PhpArray, Value, php_array, stream};
-use symfony_http_client::http_client_trait::set_server_var;
-use symfony_http_client::internal::client_state::Multi;
-use symfony_http_client::internal::curl_client_state::{
+use php2rs_compatibility_tools::value::url::http_build_query;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array, stream};
+use php2rs_rustfony_http_client::http_client_trait::set_server_var;
+use php2rs_rustfony_http_client::internal::client_state::Multi;
+use php2rs_rustfony_http_client::internal::curl_client_state::{
     CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, curl_version, set_curl_version,
 };
-use symfony_http_client::response::curl_response::HandlerState;
-use symfony_http_client::response::transport;
-use symfony_http_client::{CurlHttpClient, CurlResponse, Exception, HttpClientInterface, Response};
+use php2rs_rustfony_http_client::response::curl_response::HandlerState;
+use php2rs_rustfony_http_client::response::transport;
+use php2rs_rustfony_http_client::{
+    CurlHttpClient, CurlResponse, Exception, HttpClientInterface, Response,
+};
 use symfony_http_client_contracts::test::TestHttpServer;
 
 use crate::http_client_test_case::{
@@ -1129,7 +1131,7 @@ const PROXY_VARS: [&str; 8] = [
 /// [`testProxyFromProcessEnvIsNotUsed`].
 fn with_proxy_environment(server: &[(&str, &str)], https_proxy_support: bool, test: impl FnOnce()) {
     /// Restores what [`with_proxy_environment`] changes (PHP's `finally`).
-    struct Restore(symfony_http_client::internal::curl_client_state::CurlVersion);
+    struct Restore(php2rs_rustfony_http_client::internal::curl_client_state::CurlVersion);
 
     impl Drop for Restore {
         fn drop(&mut self) {

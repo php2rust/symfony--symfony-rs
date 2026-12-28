@@ -5,13 +5,13 @@
 use std::sync::Arc;
 
 use p256::pkcs8::EncodePrivateKey as _;
-use php_value::serialize::try_serialize;
-use php_value::{Key, PhpArray, Value, clock, vars};
-use rsa::pkcs8::DecodePublicKey as _;
-use rsa::signature::Verifier as _;
-use symfony_google_cloud_key_management::{
+use php2rs_compatibility_tools::value::serialize::try_serialize;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, clock, vars};
+use php2rs_rustfony_google_cloud_key_management::{
     ServiceAccountTokenProvider, TokenProviderInterface as _,
 };
+use rsa::pkcs8::DecodePublicKey as _;
+use rsa::signature::Verifier as _;
 use symfony_http_client::{HttpClientInterface as _, MockHttpClient, MockResponse};
 use symfony_key_management::base64_url_safe;
 use symfony_key_management::exception::{INVALID_ARGUMENT, LOGIC, RUNTIME};

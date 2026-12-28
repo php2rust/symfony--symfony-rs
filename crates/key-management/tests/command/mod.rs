@@ -8,8 +8,8 @@ mod encrypt_command_test;
 mod generate_data_key_command_test;
 mod rewrap_data_keys_command_test;
 
-use php_value::PhpArray;
-use php_value::stream::fopen;
+use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::stream::fopen;
 use symfony_console::command::command::Command;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_stream::InputStream;

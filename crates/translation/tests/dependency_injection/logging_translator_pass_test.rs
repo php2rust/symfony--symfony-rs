@@ -6,14 +6,14 @@
 
 use std::sync::Arc;
 
-use php_value::compare::loose_equals;
-use php_value::{Value, php_array};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_rustfony_translation::dependency_injection::{
+    LoggingTranslatorPass, TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE,
+};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Reference};
-use symfony_translation::dependency_injection::{
-    LoggingTranslatorPass, TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE,
-};
 
 const TRANSLATOR: &str = "Symfony\\Component\\Translation\\Translator";
 

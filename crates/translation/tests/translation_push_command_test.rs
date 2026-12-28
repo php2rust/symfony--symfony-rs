@@ -7,20 +7,20 @@
 
 use std::sync::Arc;
 
-use php_value::vectors::phpunit_equals;
-use php_value::{Key, PhpArray, Value};
-use php2rust_test_support::assert::assert_string_contains_string;
+use php2rs_compatibility_tools::test_support::assert::assert_string_contains_string;
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_rustfony_translation::XliffFileLoader;
+use php2rs_rustfony_translation::command::translation_push_command::TranslationPushCommand;
+use php2rs_rustfony_translation::provider::{ProviderInterface, TranslationProviderCollection};
+use php2rs_rustfony_translation::reader::TranslationReader;
+use php2rs_rustfony_translation::translator_bag::TranslatorBag;
 use rstest::rstest;
 use symfony_console::ConsoleError;
 use symfony_console::application::{Application, SharedCommand};
 use symfony_console::command::command::Command;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_translation::XliffFileLoader;
-use symfony_translation::command::translation_push_command::TranslationPushCommand;
-use symfony_translation::provider::{ProviderInterface, TranslationProviderCollection};
-use symfony_translation::reader::TranslationReader;
-use symfony_translation::translator_bag::TranslatorBag;
 
 use crate::translation_provider_test_case::{
     MockProvider, TestCase, array_load, assert_bag_equals, bag, list, provider_collection,
@@ -308,7 +308,7 @@ fn testDeleteMissingMessages() -> R {
         ),
     ]);
 
-    let thrown = |e: symfony_translation::Error| ConsoleError::Thrown(e.to_thrown());
+    let thrown = |e: php2rs_rustfony_translation::Error| ConsoleError::Thrown(e.to_thrown());
     let missing_translator_bag = provider_read_translator_bag
         .diff(&local_translator_bag)
         .map_err(thrown)?;
@@ -394,7 +394,7 @@ fn testPushForceAndDeleteMissingMessages() -> R {
         ),
     ]);
 
-    let thrown = |e: symfony_translation::Error| ConsoleError::Thrown(e.to_thrown());
+    let thrown = |e: php2rs_rustfony_translation::Error| ConsoleError::Thrown(e.to_thrown());
     let missing_translator_bag = provider_read_translator_bag
         .diff(&local_translator_bag)
         .map_err(thrown)?;

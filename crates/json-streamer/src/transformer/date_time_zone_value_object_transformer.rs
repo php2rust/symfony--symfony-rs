@@ -4,9 +4,9 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/DateTimeZoneValueObjectTransformer.php
 
-use php_date::DateTimeZone;
-use php_date::object::zone_of;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::date::DateTimeZone;
+use php2rs_compatibility_tools::date::object::zone_of;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::Type;
 
 use super::ValueObjectTransformerInterface;
@@ -36,8 +36,9 @@ impl ValueObjectTransformerInterface for DateTimeZoneValueObjectTransformer {
         };
         match DateTimeZone::new(&name.to_string_lossy()) {
             Ok(zone) => Ok(Value::new_object(zone)),
-            Err(error) => Err(Error::invalid_argument(error.message())
-                .with_previous(Previous::Thrown(php_date::object::thrown(&error)))),
+            Err(error) => Err(Error::invalid_argument(error.message()).with_previous(
+                Previous::Thrown(php2rs_compatibility_tools::date::object::thrown(&error)),
+            )),
         }
     }
 

@@ -1,12 +1,12 @@
 //! Upstream: symfony/telnyx-notifier Tests/TelnyxTransportTest.php
 
+use php2rs_rustfony_telnyx_notifier::TelnyxTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::mock_client;
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::SharedHttpClient;
-use symfony_telnyx_notifier::TelnyxTransport;
 
 fn create_transport(client: Option<SharedHttpClient>) -> TelnyxTransport {
     TelnyxTransport::new(

@@ -8,7 +8,7 @@
 
 use std::collections::HashMap;
 
-use php_value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference, Result};
 
@@ -72,9 +72,12 @@ impl CompilerPassInterface for MakeFirewallsEventDispatcherTraceablePass {
                 ]))
                 .add_tag(
                     "monolog.logger",
-                    php_value::php_array!["channel" => "event"],
+                    php2rs_compatibility_tools::value::php_array!["channel" => "event"],
                 )
-                .add_tag("kernel.reset", php_value::php_array!["method" => "reset"]);
+                .add_tag(
+                    "kernel.reset",
+                    php2rs_compatibility_tools::value::php_array!["method" => "reset"],
+                );
         }
 
         for tag_name in ["kernel.event_subscriber", "kernel.event_listener"] {

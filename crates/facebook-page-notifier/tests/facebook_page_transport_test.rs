@@ -1,9 +1,9 @@
 //! Upstream: symfony/facebook-page-notifier Tests/FacebookPageTransportTest.php
 
-use php_value::vars::parse_str;
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::vars::parse_str;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_facebook_page_notifier::{FacebookPageOptions, FacebookPageTransport};
 use rstest::rstest;
-use symfony_facebook_page_notifier::{FacebookPageOptions, FacebookPageTransport};
 use symfony_notifier::Error;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{

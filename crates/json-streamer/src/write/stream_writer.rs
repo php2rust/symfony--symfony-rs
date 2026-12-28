@@ -7,12 +7,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use php_value::json::{
+use php2rs_compatibility_tools::value::json::{
     EncodeFailure, JSON_FORCE_OBJECT, JSON_PRESERVE_ZERO_FRACTION, JSON_THROW_ON_ERROR,
     JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php_value::object::StdClass;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_php_call_stack::with_room;
 use symfony_type_info::{Type, TypeIdentifier};
 
@@ -134,7 +134,7 @@ fn json_encode(value: &Value, force_object: bool, depth: usize) -> Run<String> {
     } else {
         JSON_FLAGS
     };
-    match php_value::json::encode(value, flags, depth) {
+    match php2rs_compatibility_tools::value::json::encode(value, flags, depth) {
         Ok(encoded) => Ok(encoded.json.unwrap_or_default()),
         Err(EncodeFailure::Json { error, .. }) => Err(Stop::Json(Previous::Json(error))),
         Err(EncodeFailure::Thrown(thrown)) if thrown.class == "JsonException" => {
@@ -161,8 +161,8 @@ fn entries(value: &Value) -> Run<Vec<(Value, Value)>> {
                 .collect()),
         },
         other => {
-            php_value::error_handler::trigger(
-                php_value::error_handler::ErrorLevel::Warning,
+            php2rs_compatibility_tools::value::error_handler::trigger(
+                php2rs_compatibility_tools::value::error_handler::ErrorLevel::Warning,
                 format!(
                     "foreach() argument must be of type array|object, {} given",
                     other.debug_type()
@@ -432,7 +432,8 @@ impl<'a> StreamWriter<'a> {
     fn depth(context: &Context, locals: &Locals) -> i64 {
         let depth = i64::try_from(context.depth).unwrap_or(i64::MAX);
         if context.generating_generator {
-            php_value::ops::to_int(&locals.var("depth")).saturating_add(depth)
+            php2rs_compatibility_tools::value::ops::to_int(&locals.var("depth"))
+                .saturating_add(depth)
         } else {
             depth
         }

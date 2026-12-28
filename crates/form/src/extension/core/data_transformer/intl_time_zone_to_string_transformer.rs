@@ -6,8 +6,8 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataTransformer/IntlTimeZoneToStringTransformer.php
 
-use php_intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::intl::{IntlTimeZone, UNKNOWN_ZONE_ID};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -83,8 +83,13 @@ impl DataTransformerInterface for IntlTimeZoneToStringTransformer {
         };
         let id = id.to_string_lossy();
 
-        let intl_time_zone = IntlTimeZone::create_time_zone(&id)
-            .map_err(|e| Error::php(php_value::Thrown::new("Unsupported", e.to_string(), 0)))?;
+        let intl_time_zone = IntlTimeZone::create_time_zone(&id).map_err(|e| {
+            Error::php(php2rs_compatibility_tools::value::Thrown::new(
+                "Unsupported",
+                e.to_string(),
+                0,
+            ))
+        })?;
 
         if intl_time_zone.get_id() == UNKNOWN_ZONE_ID {
             return Err(Error::transformation_failed(format!(

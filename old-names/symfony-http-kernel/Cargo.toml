@@ -1,0 +1,16 @@
+[package]
+name = "symfony-http-kernel"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-rustfony-http-kernel; use that crate instead"
+
+[features]
+monolog = ["php2rs-rustfony-http-kernel/monolog"]
+
+[dependencies]
+php2rs-rustfony-http-kernel = { path = "../../crates/http-kernel" }
+
+[lints]
+workspace = true

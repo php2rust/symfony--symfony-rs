@@ -5,13 +5,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php_value::{PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_rustfony_scaleway_mailer::remote_event::ScalewayPayloadConverter;
+use php2rs_rustfony_scaleway_mailer::webhook::ScalewayRequestParser;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_http_client::HttpClientInterface;
 use symfony_remote_event::event::MailerDeliveryEvent;
-use symfony_scaleway_mailer::remote_event::ScalewayPayloadConverter;
-use symfony_scaleway_mailer::webhook::ScalewayRequestParser;
 use symfony_webhook::client::{Parsed, RequestParserInterface as _};
 use symfony_webhook::{Error, ExceptionClass, Result};
 

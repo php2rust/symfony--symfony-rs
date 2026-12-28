@@ -17,5 +17,5 @@ Each interface's class name is a constant (`RESET_INTERFACE`, …) for the
 `instanceof` checks on class metadata. `ServiceLocatorTrait`,
 `ServiceMethodsSubscriberTrait` and the deprecated `ServiceSubscriberTrait`
 read the container's class metadata, so they are in
-`symfony-dependency-injection`. The package has no PHPUnit tests upstream
+`php2rs-rustfony-dependency-injection`. The package has no PHPUnit tests upstream
 besides `Test/ServiceLocatorTestCase.php`, ported there.

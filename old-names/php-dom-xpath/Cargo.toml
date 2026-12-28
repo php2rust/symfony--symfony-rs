@@ -1,0 +1,13 @@
+[package]
+name = "php-dom-xpath"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The old name of php2rs-dom-xpath; use that crate instead"
+
+[dependencies]
+php2rs-dom-xpath = { path = "../../crates/dom-xpath" }
+
+[lints]
+workspace = true

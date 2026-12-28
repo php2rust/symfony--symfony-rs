@@ -13,7 +13,11 @@
 use std::sync::Arc;
 
 use nyholm_psr7::{Psr17Factory, Response as Psr7Response, ServerRequest as Psr7Request};
-use php_value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_rustfony_psr_http_message_bridge::{
+    HttpFoundationFactory, HttpFoundationFactoryInterface, HttpMessageFactoryInterface,
+    PsrHttpFactory,
+};
 use psr_http_factory::UriArg;
 use psr_http_message::{
     MessageInterface, ResponseInterface, ServerRequestInterface, UploadedFileEntry, UploadedFiles,
@@ -25,10 +29,6 @@ use symfony_http_foundation::php::UPLOAD_ERR_OK;
 use symfony_http_foundation::request::{Content, ContentValue, Parameters, Request};
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::uploaded_file::UploadedFile;
-use symfony_psr_http_message_bridge::{
-    HttpFoundationFactory, HttpFoundationFactoryInterface, HttpMessageFactoryInterface,
-    PsrHttpFactory,
-};
 
 use crate::support::{TempFile, array, strings};
 

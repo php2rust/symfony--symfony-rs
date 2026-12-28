@@ -11,16 +11,16 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use php_value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_doctrine_messenger::transport::dbal::{
+    DbalConnection, DbalResult, SchemaManagerInterface, run,
+};
+use php2rs_rustfony_doctrine_messenger::transport::{ConnectionInterface, PostgreSqlConnection};
 use php2rust_doctrine_dbal::driver::pgsql::PgSql;
 use php2rust_doctrine_dbal::platforms::SharedPlatform;
 use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
 use php2rust_doctrine_dbal::tools::DsnParser;
 use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
-use symfony_doctrine_messenger::transport::dbal::{
-    DbalConnection, DbalResult, SchemaManagerInterface, run,
-};
-use symfony_doctrine_messenger::transport::{ConnectionInterface, PostgreSqlConnection};
 use symfony_messenger::exception::Result;
 
 use crate::support::{lock, map, serial};
