@@ -54,9 +54,15 @@ pub(crate) fn classes() -> ClassRegistry {
 /// `vendor/composer/installed.php` of the recorded install.
 pub(crate) fn install() {
     let versions = recorded_classes::installed_versions(&DATA["versions"]);
-    symfony_config::composer::set_installed_versions(
-        versions.iter().map(|(n, v)| (n.as_str(), v.as_deref())),
-    );
+    // The versions are the process's: the other tests, which run at the same
+    // time, write the documentation links of FrameworkBundle 8.2.
+    symfony_config::composer::set_installed_versions(versions.iter().map(|(name, version)| {
+        let version = match name.as_str() {
+            "symfony/framework-bundle" => Some("8.2.2.0"),
+            _ => version.as_deref(),
+        };
+        (name.as_str(), version)
+    }));
 }
 
 /// `RecordedKernel`.
