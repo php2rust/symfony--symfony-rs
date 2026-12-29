@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Val
 use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
 use php2rs_rustfony_mongodb_messenger::transport::connection::FoundDocuments;
 use php2rs_rustfony_mongodb_messenger::transport::{
-    Client, ClientInterface, ConnectionInterface, Message, SentBatch,
+    Client, ConnectionInterface, Message, SentBatch,
 };
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
