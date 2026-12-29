@@ -3,12 +3,15 @@
 //! Upstream: symfony/mongodb-messenger Tests/Fixtures/DummyMessage.php
 
 use std::collections::VecDeque;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::env;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use php2rs_rustfony_mongodb_messenger::stamp::MongoDbReceivedStamp;
 use php2rs_rustfony_mongodb_messenger::transport::connection::FoundDocuments;
-use php2rs_rustfony_mongodb_messenger::transport::{ConnectionInterface, Message, SentBatch};
+use php2rs_rustfony_mongodb_messenger::transport::{
+    Client, ClientInterface, ConnectionInterface, Message, SentBatch,
+};
 use symfony_messenger::Envelope;
 use symfony_messenger::exception::{ExceptionClass, MessengerException, Result, Throwable};
 use symfony_messenger::stamp::{Stamp, TransportMessageIdStamp};
@@ -287,4 +290,28 @@ impl ConnectionInterface for MockConnection {
         self.call(Call::Setup);
         Ok(())
     }
+}
+
+/// The URI of the server that the tests use: `MONGODB_URI`, or
+/// `mongodb://localhost:27017`. `None` when no server answers.
+pub fn server() -> Option<&'static str> {
+    static URI: LazyLock<Option<String>> = LazyLock::new(|| {
+        let (uri, probe) = env::var("MONGODB_URI").map_or_else(
+            |_| {
+                let uri = "mongodb://localhost:27017";
+                let probe = format!("{uri}/?serverSelectionTimeoutMS=2000");
+                (uri.to_owned(), probe)
+            },
+            |uri| (uri.clone(), uri),
+        );
+        let answers = Client::new(&probe)
+            .get_manager()
+            .execute_command("admin", Document::new().with("ping", 1))
+            .is_ok();
+        if !answers {
+            eprintln!("Skipped: MongoDB server not found.");
+        }
+        answers.then_some(uri)
+    });
+    URI.as_deref()
 }

@@ -22,7 +22,7 @@ use symfony_php_mongodb::{
     WriteError,
 };
 
-use crate::support::{INVALID_ARGUMENT_EXCEPTION, TRANSPORT_EXCEPTION, lock};
+use crate::support::{INVALID_ARGUMENT_EXCEPTION, TRANSPORT_EXCEPTION, lock, server};
 
 /// `\SIGUSR1`.
 const SIGUSR1: i64 = 10;
@@ -890,6 +890,10 @@ fn the_driver_refuses_a_body_that_is_not_utf8() {
 
 #[test]
 fn a_transaction_has_its_own_write_concern() {
+    // The driver asks the server if it has transactions, as PHP's does
+    if server().is_none() {
+        return;
+    }
     let collection = MockCollection::new([Will::Id(ObjectId::new())]);
     let session = session();
     session.start_transaction().unwrap();

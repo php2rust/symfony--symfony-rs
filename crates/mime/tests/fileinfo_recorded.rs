@@ -20,6 +20,7 @@ use std::path::Path;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use php2rs_rustfony_fileinfo::buffer_mime_type;
 use php2rs_rustfony_mime::{FileinfoMimeTypeGuesser, MimeTypeGuesser};
 use serde_json::Value;
 
@@ -168,12 +169,15 @@ fn guesses_short_texts_as_php_finfo() {
         let (text, php) = line.split_once('\t').expect("two columns");
         let text = STANDARD.decode(text).expect("base64");
         std::fs::write(&path, &text).expect("a temporary file");
-        let port = answer(&guesser, &path);
-        if port != php {
-            different.push(format!(
-                "{:?}: PHP {php}, port {port}",
-                text.escape_ascii().to_string()
-            ));
+        // `finfo` gives the same type for the text itself
+        let of_text = buffer_mime_type(&text).unwrap_or_default();
+        for port in [answer(&guesser, &path), of_text] {
+            if port != php {
+                different.push(format!(
+                    "{:?}: PHP {php}, port {port}",
+                    text.escape_ascii().to_string()
+                ));
+            }
         }
     }
     std::fs::remove_file(&path).expect("the temporary file");

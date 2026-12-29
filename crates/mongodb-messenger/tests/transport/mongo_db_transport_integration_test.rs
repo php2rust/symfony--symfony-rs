@@ -31,6 +31,7 @@ use symfony_php_mongodb::{Bson, CommandSubscriber, Document, ObjectId, WriteConc
 
 use crate::support::{
     TRANSPORT_EXCEPTION, dummy, message_id, message_of, messages_of, php_serializer, received,
+    server,
 };
 
 const DATABASE: &str = "messenger_tests";
@@ -54,17 +55,7 @@ impl Test {
     /// `setUp()`; `None` without a server.
     fn set_up() -> Option<Self> {
         let guard = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
-        let uri =
-            std::env::var("MONGODB_URI").unwrap_or_else(|_| "mongodb://localhost:27017".to_owned());
-        let client = Client::new(&uri);
-        if client
-            .get_manager()
-            .execute_command(DATABASE, Document::new().with("ping", 1))
-            .is_err()
-        {
-            eprintln!("Skipped: MongoDB server not found.");
-            return None;
-        }
+        let client = Client::new(server()?);
 
         let connection = connect(&client, &[], None);
         connection.delete_all().unwrap();

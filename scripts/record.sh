@@ -147,7 +147,7 @@
 #   scripts/record.sh translation-xliff-lint crates/translation/tests/data/xliff_lint_command.json (lint:xliff outputs)
 #   scripts/record.sh translation-catalogue crates/translation/tests/data/catalogue.json
 #   scripts/record.sh translation-qt crates/translation/tests/data/qt.json
-#   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,encodings,builtins,case,inflector,lazy,*_test}.*, crates/string/data/iconv_translit.tsv
+#   scripts/record.sh string       crates/string/tests/data/{unicode,wordwrap,encodings,preg,builtins,case,inflector,lazy,*_test}.*, crates/string/data/iconv_translit.tsv
 #   scripts/record.sh icu-transliterator crates/icu-transliterator/tests/data/oracle.json (ext-intl's Transliterator on the oracle's ICU 72.1)
 #   scripts/record.sh emoji        crates/emoji/data/*.tsv (symfony/emoji's maps) and crates/emoji/tests/data/oracle.json (EmojiTransliterator on ICU 72.1)
 #   scripts/record.sh css-selector crates/css-selector/tests/data/php.json
@@ -1328,7 +1328,7 @@ PY
 string() {
     local out tmp name
     mkdir -p oracle/out crates/string/tests/data
-    for name in unicode wordwrap encodings; do
+    for name in unicode wordwrap encodings preg; do
         out=crates/string/tests/data/$name.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/string_$name.php" > "$tmp"

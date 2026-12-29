@@ -37,13 +37,26 @@ static DATABASE: LazyLock<Option<MagicDb>> = LazyLock::new(|| Rules::open().ok()
 /// `false`.
 #[must_use]
 pub fn mime_type(file: File) -> Option<String> {
-    let db = DATABASE.as_ref()?;
     match file.metadata().ok()?.len() {
-        0 => return Some(EMPTY.to_owned()),
-        1 => return Some(UNKNOWN.to_owned()),
-        _ => {}
+        0 => Some(EMPTY.to_owned()),
+        1 => Some(UNKNOWN.to_owned()),
+        _ => guess(DataReader::from_file(file).ok()?),
     }
-    let mut reader = DataReader::from_file(file).ok()?;
+}
+
+/// `(new finfo(FILEINFO_MIME_TYPE))->buffer($string)`: `None` where PHP
+/// gives `false`.
+#[must_use]
+pub fn buffer_mime_type(string: &[u8]) -> Option<String> {
+    match string.len() {
+        0 => Some(EMPTY.to_owned()),
+        1 => Some(UNKNOWN.to_owned()),
+        _ => guess(DataReader::from_slice(string)),
+    }
+}
+
+fn guess(mut reader: DataReader<'_>) -> Option<String> {
+    let db = DATABASE.as_ref()?;
     let bytes = reader.read_range(0..BYTES_MAX).ok()?.to_vec();
     if let Some(mime_type) = text_formats::guess(&bytes) {
         return Some(mime_type.to_owned());

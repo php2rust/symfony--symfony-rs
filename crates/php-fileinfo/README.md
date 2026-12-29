@@ -4,7 +4,8 @@
 bytes. The Mime and Console ports use it.
 
 ```rust
-let mime_type: Option<String> = php2rs_rustfony_fileinfo::mime_type(file);
+let of_file: Option<String> = php2rs_rustfony_fileinfo::mime_type(file);
+let of_bytes: Option<String> = php2rs_rustfony_fileinfo::buffer_mime_type(b"GIF89a");
 ```
 
 `None` is PHP's `false`: the file cannot be read.
