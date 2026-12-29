@@ -23,7 +23,7 @@ use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_cache::marshaller::PhpException;
-use symfony_cache::php_redis::{Auth, Command, ConnectParams, Redis, RedisSentinel};
+use symfony_cache::php_redis::{Auth, Command, ConnectParams, Redis, RedisSentinel, TlsOptions};
 use symfony_cache::php_redis_cluster::RedisCluster;
 use symfony_messenger::exception::Throwable;
 
@@ -637,6 +637,8 @@ impl RedisClient for PhpRedis {
     }
 
     fn connect(&self, _persistent: bool, args: &ConnectArgs) -> RedisResult<bool> {
+        let ssl = args.context.get(&Key::from("stream"));
+        let tls = tls_options(ssl.unwrap_or(&Value::Null))?;
         self.redis
             .connect(ConnectParams {
                 host: args.host.clone(),
@@ -644,6 +646,7 @@ impl RedisClient for PhpRedis {
                 timeout: args.timeout,
                 read_timeout: args.read_timeout,
                 auth: None,
+                tls,
             })
             .map_err(|e| throwable(&e))
     }
@@ -668,6 +671,11 @@ impl RedisClient for PhpRedis {
     stream_methods!();
 }
 
+/// The `ssl` option of the transport, as ext-redis takes it.
+fn tls_options(ssl: &Value) -> RedisResult<TlsOptions> {
+    TlsOptions::from_php(ssl).map_err(|e| throwable(&e))
+}
+
 /// ext-redis' `\RedisCluster`.
 #[derive(Debug)]
 pub struct PhpRedisCluster {
@@ -677,7 +685,7 @@ pub struct PhpRedisCluster {
 
 impl PhpRedisCluster {
     /// `new \RedisCluster(null, $hosts, $timeout, $readTimeout, $persistent,
-    /// $auth)`.
+    /// $auth, $ssl)`.
     ///
     /// # Errors
     ///
@@ -687,10 +695,12 @@ impl PhpRedisCluster {
         timeout: f64,
         read_timeout: f64,
         auth: &Value,
+        ssl: &Value,
     ) -> RedisResult<Self> {
         let auth = auth_of(auth);
+        let tls = tls_options(ssl)?;
         Ok(Self {
-            redis: RedisCluster::connect(hosts, timeout, read_timeout, auth.as_ref())
+            redis: RedisCluster::connect_with(hosts, timeout, read_timeout, auth.as_ref(), &tls)
                 .map_err(|e| throwable(&e))?,
             serializer: AtomicI64::new(SERIALIZER_NONE),
         })
@@ -749,6 +759,7 @@ pub fn sentinel_master_address(
     timeout: f64,
     read_timeout: f64,
     auth: Option<&Value>,
+    ssl: &Value,
     master: &str,
 ) -> RedisResult<Option<(String, u16)>> {
     let sentinel = RedisSentinel::new(ConnectParams {
@@ -757,6 +768,7 @@ pub fn sentinel_master_address(
         timeout,
         read_timeout,
         auth: auth.and_then(auth_of),
+        tls: tls_options(ssl)?,
     });
     sentinel
         .get_master_addr_by_name(master)

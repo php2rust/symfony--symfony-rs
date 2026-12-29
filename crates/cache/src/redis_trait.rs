@@ -6,11 +6,10 @@
 //! them: `\Redis` (and the lazy `RedisProxy`), `\RedisArray` and
 //! `\RedisCluster` (and the lazy `RedisClusterProxy`, [`php_redis_cluster`]),
 //! a `\Redis` of the master that a `RedisSentinel` names, and a
-//! `\Predis\Client` of one server (the `predis` crate,
-//! php2rust/predis--predis-rs). The other classes upstream accepts are
-//! those of extensions and packages that this port does not have
-//! (Relay, Predis' cluster, replication and Sentinel
-//! connections): a DSN or a `class` option that needs one is refused as
+//! `\Predis\Client` (the `predis` crate, php2rust/predis--predis-rs) of one
+//! server, a cluster, a replication or its Sentinels. The other classes
+//! upstream accepts are those of an extension that this port does not have
+//! (Relay): a DSN or a `class` option that needs one is refused as
 //! PHP refuses a class that does not exist, with upstream's messages.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -25,7 +24,7 @@ use psr_cache::Throwable;
 
 use crate::exception::Exception;
 use crate::marshaller::{self, MarshallerInterface, PhpException};
-use crate::php_redis::{self, Auth, Command, ConnectParams, Redis};
+use crate::php_redis::{self, Auth, Command, ConnectParams, Redis, TlsOptions};
 use crate::php_redis_cluster::{self, RedisCluster};
 use crate::value_wrapper::Packed;
 
@@ -195,10 +194,22 @@ impl RedisArray {
     /// `new \RedisArray($hosts, $options)` with `lazy_connect`: each
     /// instance connects on first use.
     pub fn new(hosts: Vec<String>, timeout: f64, read_timeout: f64, auth: Option<&Auth>) -> Self {
+        Self::with_tls(hosts, timeout, read_timeout, auth, &TlsOptions::default())
+    }
+
+    /// [`new()`](Self::new) with the `stream` option for `tls://` hosts.
+    pub fn with_tls(
+        hosts: Vec<String>,
+        timeout: f64,
+        read_timeout: f64,
+        auth: Option<&Auth>,
+        tls: &TlsOptions,
+    ) -> Self {
         let instances = hosts
             .iter()
             .map(|host| {
-                let params = host_params(host, timeout, read_timeout, auth.cloned());
+                let mut params = host_params(host, timeout, read_timeout, auth.cloned());
+                params.tls = tls.clone();
                 Arc::new(Redis::lazy_connect(Box::new(move || {
                     let redis = Redis::new();
                     redis.connect(params.clone())?;
@@ -269,6 +280,7 @@ fn host_params(host: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) 
         timeout,
         read_timeout,
         auth,
+        tls: TlsOptions::default(),
     }
 }
 
@@ -373,6 +385,11 @@ fn check_ssl_options(ssl: &Value) -> Result<(), Throwable> {
     Ok(())
 }
 
+/// The options of the `ssl` parameter for a connection of ext-redis.
+fn tls_options(ssl: &Value) -> Result<TlsOptions, Throwable> {
+    TlsOptions::from_php(ssl).map_err(|e| invalid(format!("Redis connection failed: {e}")))
+}
+
 /// The `ssl` of `array` with its boolean stream options given as strings
 /// made booleans; `prefix` goes before `ssl[…]` in the message.
 fn boolean_stream_options(array: &mut PhpArray, prefix: &str) -> Result<(), Throwable> {
@@ -475,9 +492,8 @@ fn auth_of(value: Option<&Value>) -> Option<Auth> {
 /// # Errors
 ///
 /// Upstream's `InvalidArgumentException` for an invalid DSN or a failed
-/// connection or a Sentinel that does not know the service;
-/// `CacheException` for a Sentinel with `\Predis\Client` (Predis'
-/// Sentinel replication is not ported).
+/// connection or a Sentinel that does not know the service; what Predis
+/// throws for `\Predis\Client`.
 #[expect(
     clippy::too_many_lines,
     reason = "one function upstream, kept in its order"
@@ -700,6 +716,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
             timeout,
             read_timeout,
             auth,
+            tls: TlsOptions::default(),
         };
         // the Sentinels to ask for the master, with the Sentinel's auth
         let sentinels: Vec<ConnectParams> = hosts
@@ -716,15 +733,22 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 timeout,
                 read_timeout,
                 auth: auth_of(sentinel_auth.as_ref()),
+                tls: TlsOptions::default(),
             })
             .collect();
         let dbindex = get(&params, "dbindex").cloned().unwrap_or(Value::Int(0));
         let ssl = get(&params, "ssl").cloned().unwrap_or(Value::Null);
         let initializer = move || -> Result<Redis, Throwable> {
+            check_ssl_options(&ssl)?;
             let mut connect = connect.clone();
+            connect.tls = tls_options(&ssl)?;
             if let Some(service) = &sentinel {
                 let address = sentinels.iter().find_map(|params| {
-                    php_redis::RedisSentinel::new(params.clone())
+                    let params = ConnectParams {
+                        tls: connect.tls.clone(),
+                        ..params.clone()
+                    };
+                    php_redis::RedisSentinel::new(params)
                         .get_master_addr_by_name(service)
                         .ok()
                         .flatten()
@@ -737,7 +761,6 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 connect.host = if tls { format!("tls://{host}") } else { host };
                 connect.port = port;
             }
-            check_ssl_options(&ssl)?;
             let redis = Redis::new();
             let connected = redis
                 .connect(connect)
@@ -785,7 +808,10 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 },
             )
             .collect();
-        let array = RedisArray::new(hosts, timeout, read_timeout, auth.as_ref());
+        let ssl = get(&params, "ssl").unwrap_or(&Value::Null);
+        check_ssl_options(ssl)?;
+        let ssl = tls_options(ssl)?;
+        let array = RedisArray::with_tls(hosts, timeout, read_timeout, auth.as_ref(), &ssl);
         if tcp_keepalive > 0 {
             for redis in &array.instances {
                 redis.set_option(php_redis::OPT_TCP_KEEPALIVE, &Value::Int(tcp_keepalive));
@@ -815,8 +841,11 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
                 },
             )
             .collect();
+        let ssl = get(&params, "ssl").cloned().unwrap_or(Value::Null);
         let initializer = move || -> Result<RedisCluster, Throwable> {
-            let cluster = RedisCluster::connect(&seeds, timeout, read_timeout, auth.as_ref())
+            let ssl = tls_options(&ssl)?;
+            let auth = auth.as_ref();
+            let cluster = RedisCluster::connect_with(&seeds, timeout, read_timeout, auth, &ssl)
                 .map_err(|e| invalid(format!("Redis connection failed: {e}")))?;
             if tcp_keepalive > 0 {
                 cluster.set_option(php_redis::OPT_TCP_KEEPALIVE, &Value::Int(tcp_keepalive));

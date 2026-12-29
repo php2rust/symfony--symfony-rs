@@ -13,8 +13,8 @@ use php2rs_compatibility_tools::value::Value;
 
 use crate::abstract_string::{self as base, AbstractString, Replacement};
 use crate::code_point_string::CodePointString;
+use crate::encoding::Encoding;
 use crate::exception::{Error, Result};
-use crate::mb::{self, CodePage};
 use crate::php::{self, PadType};
 use crate::preg::Regex;
 use crate::unicode_string::UnicodeString;
@@ -120,14 +120,12 @@ impl ByteString {
             return CodePointString::from_bytes(s.as_bytes());
         }
         let name = from_encoding.unwrap_or("Windows-1252");
-        let Some(page) = CodePage::from_name(name) else {
-            return Err(Error::Unsupported(format!("encoding \"{name}\"")));
-        };
-        if page == CodePage::Windows1252 && !mb::detect(&self.string, page) {
-            return Err(Error::invalid(format!("Invalid \"{name}\" string.")));
-        }
-        match mb::decode(&self.string, page) {
+        let encoding = Encoding::for_name(name)?;
+        match encoding.decode(&self.string)? {
             Some(s) => CodePointString::from_bytes(s.as_bytes()),
+            None if !encoding.is_iconv => {
+                Err(Error::invalid(format!("Invalid \"{name}\" string.")))
+            }
             None => Err(Error::Php(
                 "Cannot assign false to property Symfony\\Component\\String\\CodePointString::$string of type string".into(),
             )),

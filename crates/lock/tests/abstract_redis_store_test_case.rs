@@ -20,7 +20,7 @@ use php2rs_rustfony_lock::persisting_store_interface::{
 use php2rs_rustfony_lock::store::RedisStore;
 use php2rs_rustfony_lock::store::redis_store::CLASS as REDIS_STORE;
 use php2rs_rustfony_lock::{Key, php};
-use symfony_cache::php_redis::{Command, ConnectParams, Redis};
+use symfony_cache::php_redis::{Command, ConnectParams, Redis, TlsOptions};
 use symfony_cache::redis_trait::RedisConnection;
 
 /// `getClockDelay()`.
@@ -71,6 +71,7 @@ pub fn phpredis() -> Option<Redis> {
             timeout: 2.0,
             read_timeout: 0.0,
             auth: None,
+            tls: TlsOptions::default(),
         })
         .ok()?;
     Some(redis)

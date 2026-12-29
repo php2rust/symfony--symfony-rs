@@ -122,7 +122,7 @@ fn timezones() {
             .map(|z| json!({"name": z.get_name(), "type": z.timezone_type()}));
         check.compare(name, &case["result"], actual);
     }
-    check.finish(1);
+    check.finish(0);
 }
 
 #[test]
@@ -132,22 +132,13 @@ fn parse() {
     for case in d["parse"].as_array().unwrap() {
         let text = case["text"].as_str().unwrap();
         let expected = &case["date_parse"];
-        match date_parse(text) {
-            Err(DateError::Unsupported(_)) => check.refused.push(format!("date_parse {text:?}")),
-            Err(e) => {
-                if expected["error_count"] == 0 && !text.trim().is_empty() {
-                    check.mismatches.push(format!("date_parse {text:?}: {e}"));
-                }
-            }
-            Ok(p) => {
-                let actual = json!({
-                    "year": opt(p.year), "month": opt(p.month), "day": opt(p.day),
-                    "hour": opt(p.hour), "minute": opt(p.minute), "second": opt(p.second),
-                    "fraction": opt(p.fraction), "error_count": 0,
-                });
-                check.equal(&format!("date_parse {text:?}"), expected, &actual);
-            }
-        }
+        let p = date_parse(text);
+        let actual = json!({
+            "year": opt(p.year), "month": opt(p.month), "day": opt(p.day),
+            "hour": opt(p.hour), "minute": opt(p.minute), "second": opt(p.second),
+            "fraction": opt(p.fraction), "error_count": p.error_count,
+        });
+        check.equal(&format!("date_parse {text:?}"), expected, &actual);
         for (z, expected) in case["ctor"].as_object().unwrap() {
             let context = format!("new DateTimeImmutable({text:?}, {z})");
             let actual = DateTimeImmutable::new(text, Some(&zone(z))).map(|date| {
@@ -166,7 +157,7 @@ fn parse() {
             check.compare(&context, expected, actual);
         }
     }
-    check.finish(185);
+    check.finish(0);
 }
 
 #[test]
@@ -193,7 +184,7 @@ fn modify() {
             actual,
         );
     }
-    check.finish(740);
+    check.finish(0);
 }
 
 #[test]
@@ -450,5 +441,5 @@ fn setters() {
             p.map(|r| json!(r.format(F))),
         );
     }
-    check.finish(10);
+    check.finish(0);
 }

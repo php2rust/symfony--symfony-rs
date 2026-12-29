@@ -46,19 +46,11 @@ PHP 8.4.27 and writes `tests/data/php.json` (about 9,800 answers);
 
 ## Differences
 
-- Date texts: the port reads the part of PHP's date and time grammar that
-  the tests, `DatePoint` and the recorded cases use. It refuses other texts
-  with `DateError::Unsupported`, and does not give a different answer.
-  `tests/php.rs` counts the refused cases in each section: 4 zone names,
-  210 parse cases, 840 modify cases and 10 setter cases. All other
-  recorded cases agree with PHP.
-- A setter (`setDate()`, `setTime()`, ...) that gives a local time in a
-  DST gap is refused with `DateError::Unsupported`. PHP keeps the written
-  local time in that case.
+- `tests/php.rs` counts the cases that the port refuses: there are none in
+  the recording. The dates are those of `php2rs_compatibility_tools::date`,
+  which refuses a date outside the range of the timestamps.
 - `MonotonicClock` tests use the real monotonic clock. Upstream replaces
   `hrtime()` with phpunit-bridge's `ClockMock`; the assertions are the same.
-- `date_parse()` returns the date and time fields only, not PHP's
-  `warnings`, `errors` or relative parts.
 - `DatePoint::createFromMutable()` (PHP's mutable `\DateTime`), `add()` and
   `sub()` (`\DateInterval`) are not ported.
 - Zone data comes from jiff's bundled tzdb 2026f, so answers do not change

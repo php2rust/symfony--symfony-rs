@@ -79,7 +79,7 @@ subtle = { version = "2.6.1", default-features = false }
 validator = ["dep:symfony-validator", "symfony-validator/dependency-injection"]
 # The Symfony Serializer transport serializer (symfony/serializer is in
 # upstream's require-dev only).
-serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info", "symfony-lock?/serializer"]
+serializer = ["dep:symfony-serializer", "dep:symfony-property-info", "dep:symfony-type-info", "symfony-lock?/serializer", "symfony-serializer/dependency-injection"]
 # Deduplication with symfony/lock.
 lock = ["dep:symfony-lock", "symfony-lock/dependency-injection"]
 # MessengerDataCollector (symfony/http-kernel is in upstream's

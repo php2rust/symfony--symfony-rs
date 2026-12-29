@@ -3,10 +3,8 @@
 //! `pcntl_async_signals()`, `pcntl_signal_dispatch()`, `pcntl_alarm()`,
 //! `posix_getpid()` and `posix_kill()`, and the `SIG*` constants.
 //!
-//! This is an emulation, not the operating system's signals: installing
-//! an OS handler needs `unsafe` code, which this port does not use. A
-//! handler table stands in for the process's signal dispositions, and a
-//! signal reaches it the way the code that uses Console sends it:
+//! A handler table stands in for the process's signal dispositions, and a
+//! signal reaches it in one of these ways:
 //! - `posix_kill(posix_getpid(), $signal)` delivers the signal to the
 //!   table at once. With asynchronous signals on (what `SignalRegistry`
 //!   turns on), PHP runs the handler before the next statement, so the
@@ -17,8 +15,14 @@
 //!   runs it at the next [`tick()`], which [`usleep()`], [`posix_kill()`]
 //!   and [`pcntl_signal_dispatch()`] call.
 //!
-//! A signal another process sends (Ctrl+C in a terminal) does not reach
-//! the table: the operating system applies its own default. A signal
+//! - A signal of the operating system (Ctrl+C in a terminal, `SIGTERM` of a
+//!   supervisor) sets a flag, over `signal-hook`; its handler runs at the
+//!   next [`tick()`] or [`pcntl_signal_dispatch()`]. PHP runs it before the
+//!   next statement of any script. So that a command that never calls these
+//!   functions still ends at Ctrl+C, the process listens to a signal from the
+//!   first call after its handler was installed ([`system`]).
+//!
+//! A signal
 //! whose disposition is `SIG_DFL` ends the process with `128 + $signal`
 //! as its status (the shell's view of a process a signal ended), except
 //! the signals whose default is to do nothing (`SIGCHLD`, `SIGCONT`,
@@ -39,6 +43,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::exception::{ConsoleError, Result};
+
+mod system;
 
 /// `SIG_IGN`.
 pub const SIG_IGN: i64 = 1;
@@ -286,6 +292,14 @@ fn value_error(message: String) -> ConsoleError {
     }
 }
 
+/// PHP's fatal error for a signal without a handler.
+fn not_installed(signal: i64) -> ConsoleError {
+    ConsoleError::Other {
+        class: "Error".to_owned(),
+        message: format!("Error installing signal handler for {signal}"),
+    }
+}
+
 /// `pcntl_signal($signal, $handler)`: installs `handler` for `signal`.
 ///
 /// # Errors
@@ -307,11 +321,9 @@ pub fn pcntl_signal(signal: i64, handler: SignalDisposition) -> Result<bool> {
         )));
     };
     if UNCATCHABLE.contains(&signal) {
-        return Err(ConsoleError::Other {
-            class: "Error".to_owned(),
-            message: format!("Error installing signal handler for {signal}"),
-        });
+        return Err(not_installed(signal));
     }
+    system::follow(signal, &handler, false).map_err(|_| not_installed(signal))?;
     STATE.with(|state| state.borrow_mut().dispositions[index] = handler);
     Ok(true)
 }
@@ -399,6 +411,7 @@ pub fn posix_kill(pid: i64, signal: i64) -> Result<bool> {
 /// What a handler throws.
 pub fn pcntl_signal_dispatch() -> Result<bool> {
     due_alarm()?;
+    system_signals()?;
     let pending = STATE.with(|state| std::mem::take(&mut state.borrow_mut().pending));
     for signal in pending {
         run_handler(signal)?;
@@ -406,14 +419,25 @@ pub fn pcntl_signal_dispatch() -> Result<bool> {
     Ok(true)
 }
 
-/// `usleep($microseconds)`, then [`tick()`].
+/// `usleep($microseconds)`, then [`tick()`]. A signal ends the sleep, as in
+/// PHP.
 ///
 /// # Errors
 ///
 /// What a handler throws.
 pub fn usleep(microseconds: u64) -> Result<()> {
-    std::thread::sleep(Duration::from_micros(microseconds));
-    tick()
+    /// The time between two looks at the signals.
+    const STEP: Duration = Duration::from_millis(10);
+
+    let end = Instant::now() + Duration::from_micros(microseconds);
+    loop {
+        system_signals()?;
+        let left = end.saturating_duration_since(Instant::now());
+        if left.is_zero() || STATE.with(|state| !state.borrow().pending.is_empty()) {
+            return tick();
+        }
+        std::thread::sleep(left.min(STEP));
+    }
 }
 
 /// What PHP does between two statements: an alarm that is due raises
@@ -425,8 +449,29 @@ pub fn usleep(microseconds: u64) -> Result<()> {
 /// What a handler throws.
 pub fn tick() -> Result<()> {
     due_alarm()?;
+    system_signals()?;
     if STATE.with(|state| state.borrow().async_signals) {
         pcntl_signal_dispatch()?;
+    }
+    Ok(())
+}
+
+/// Listens to the signals that have a disposition in this thread, and
+/// raises those that the operating system gave.
+fn system_signals() -> Result<()> {
+    let set: Vec<(i64, SignalDisposition)> = STATE.with(|state| {
+        let state = state.borrow();
+        let table = (0..).zip(&state.dispositions);
+        table
+            .filter(|(_, disposition)| **disposition != SignalDisposition::Default)
+            .map(|(signal, disposition)| (signal, disposition.clone()))
+            .collect()
+    });
+    for (signal, disposition) in set {
+        system::follow(signal, &disposition, true).map_err(|_| not_installed(signal))?;
+        if system::take(signal) {
+            raise(signal)?;
+        }
     }
     Ok(())
 }

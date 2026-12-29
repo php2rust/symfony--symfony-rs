@@ -13,6 +13,7 @@ mod ascii_slugger_test;
 mod builtins;
 mod byte_string_test;
 mod code_point_string_test;
+mod encodings;
 mod english_inflector_test;
 mod french_inflector_test;
 mod functions_test;

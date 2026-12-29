@@ -79,31 +79,9 @@ pub struct ExcludeTimeOfDayTrigger {
 
 /// The first instant in `begin..=end` at which the UTC offset of
 /// `timezone` changes: `$transitions[1]['ts']`.
-fn first_transition(timezone: &DateTimeZone, begin: i64, end: i64) -> Result<Option<i64>> {
-    if let Ok(transitions) = timezone.get_transitions(begin, end) {
-        return Ok(transitions.and_then(|t| t.get(1).map(|t| t.ts)));
-    }
-    // php-date does not tell the DST flag of a few zones, which is not
-    // needed here: look for the change of the offset.
-    let offset = |timestamp: i64| {
-        DateTimeImmutable::create_from_timestamp(timestamp)
-            .map(|date| date.set_timezone(timezone).get_offset())
-            .map_err(|e| date_error(&e))
-    };
-    let (mut low, mut high) = (begin - 1, end);
-    let before = offset(low)?;
-    if offset(high)? == before {
-        return Ok(None);
-    }
-    while high - low > 1 {
-        let middle = low + (high - low) / 2;
-        if offset(middle)? == before {
-            low = middle;
-        } else {
-            high = middle;
-        }
-    }
-    Ok(Some(high))
+fn first_transition(timezone: &DateTimeZone, begin: i64, end: i64) -> Option<i64> {
+    let transitions = timezone.get_transitions(begin, end)?;
+    transitions.get(1).map(|transition| transition.ts)
 }
 
 impl ExcludeTimeOfDayTrigger {
@@ -210,7 +188,7 @@ impl TriggerInterface for ExcludeTimeOfDayTrigger {
             let start = local_run.get_timestamp();
             let end = start + (self.until.seconds() - seconds).rem_euclid(DAY);
             let zone = local_run.get_timezone();
-            let end = match first_transition(&zone, start, end + 1)? {
+            let end = match first_transition(&zone, start, end + 1) {
                 Some(transition) => DateTimeImmutable::create_from_timestamp(transition)
                     .and_then(|date| date.modify("-1 microsecond")),
                 None => DateTimeImmutable::create_from_timestamp(end),

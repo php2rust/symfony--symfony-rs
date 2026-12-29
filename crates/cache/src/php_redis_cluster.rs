@@ -20,7 +20,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 
 use crate::marshaller::PhpException;
-use crate::php_redis::{Auth, Command, ConnectParams, OPT_PREFIX, OPT_SCAN, Redis};
+use crate::php_redis::{Auth, Command, ConnectParams, OPT_PREFIX, OPT_SCAN, Redis, TlsOptions};
 
 /// `\RedisCluster::class`.
 pub const REDIS_CLUSTER_CLASS: &str = "RedisCluster";
@@ -113,7 +113,13 @@ impl std::fmt::Debug for RedisCluster {
 
 /// A seed of `new \RedisCluster(null, $seeds, ...)`: `host:port` or
 /// `tls://host:port`.
-fn seed_params(seed: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) -> ConnectParams {
+fn seed_params(
+    seed: &str,
+    timeout: f64,
+    read_timeout: f64,
+    auth: Option<Auth>,
+    tls: TlsOptions,
+) -> ConnectParams {
     let (host, port) = match seed.rfind(':') {
         Some(at) => (seed[..at].to_owned(), seed[at + 1..].parse().unwrap_or(0)),
         None => (seed.to_owned(), 6379),
@@ -124,6 +130,7 @@ fn seed_params(seed: &str, timeout: f64, read_timeout: f64, auth: Option<Auth>) 
         timeout,
         read_timeout,
         auth,
+        tls,
     }
 }
 
@@ -140,7 +147,7 @@ fn node_host(host: &str, tls: bool) -> String {
 /// The masters of a `CLUSTER SLOTS` reply, and the master of each slot.
 fn nodes_of(
     reply: &Value,
-    tls: bool,
+    tls: Option<&TlsOptions>,
     timeout: f64,
     read_timeout: f64,
     auth: Option<&Auth>,
@@ -183,11 +190,12 @@ fn nodes_of(
             i
         } else {
             let params = ConnectParams {
-                host: node_host(&host, tls),
+                host: node_host(&host, tls.is_some()),
                 port,
                 timeout,
                 read_timeout,
                 auth: auth.cloned(),
+                tls: tls.cloned().unwrap_or_default(),
             };
             let redis = Redis::lazy_connect(Box::new(move || {
                 let redis = Redis::new();
@@ -222,11 +230,33 @@ impl RedisCluster {
         read_timeout: f64,
         auth: Option<&Auth>,
     ) -> Result<Self, Throwable> {
+        Self::connect_with(seeds, timeout, read_timeout, auth, &TlsOptions::default())
+    }
+
+    /// [`connect()`](Self::connect) with the `$context` of the `tls://`
+    /// seeds.
+    ///
+    /// # Errors
+    ///
+    /// As for [`connect()`](Self::connect).
+    pub fn connect_with(
+        seeds: &[String],
+        timeout: f64,
+        read_timeout: f64,
+        auth: Option<&Auth>,
+        tls: &TlsOptions,
+    ) -> Result<Self, Throwable> {
         for seed in seeds {
-            let tls = seed.starts_with("tls://");
+            let node_tls = seed.starts_with("tls://").then_some(tls);
             let redis = Redis::new();
             if redis
-                .connect(seed_params(seed, timeout, read_timeout, auth.cloned()))
+                .connect(seed_params(
+                    seed,
+                    timeout,
+                    read_timeout,
+                    auth.cloned(),
+                    tls.clone(),
+                ))
                 .is_err()
             {
                 continue;
@@ -234,7 +264,7 @@ impl RedisCluster {
             let Ok(reply) = redis.command(&Command::raw("CLUSTER", [b"SLOTS".to_vec()])) else {
                 continue;
             };
-            if let Some(nodes) = nodes_of(&reply, tls, timeout, read_timeout, auth) {
+            if let Some(nodes) = nodes_of(&reply, node_tls, timeout, read_timeout, auth) {
                 return Ok(Self {
                     nodes: Mutex::new(Some(Arc::new(nodes))),
                     initializer: Mutex::new(None),

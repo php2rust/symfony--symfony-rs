@@ -1034,19 +1034,18 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     knows are refused with an `Unsupported` error (886 of the 930 recorded
     detections answered, 44 refused, ValueErrors as PHP's; pinned by `mb_detect_encoding_as_php`).
     Recommended: keep the refusal until a user needs a scored choice.
-26. **Console signals without OS handlers (console, December 14).**
-    Installing an operating-system signal handler needs `unsafe` code (or
-    a crate such as `signal-hook`, which wraps it). Console's
+26. **Console signals (console, December 14).**
+    Installing an operating-system signal handler needs `unsafe` code or
+    a crate such as `signal-hook`, which wraps it. Console's
     `SignalRegistry` therefore runs on an emulation of PHP's `pcntl` and
     `posix` functions (`symfony_console::pcntl`): a handler table per
     thread, `posix_kill()` to the process itself and `pcntl_alarm()`
     deliver to it, and an alarm runs at the next `pcntl::tick()`. 38
     upstream signal tests pass on it; two that are about PHP's autoloader
-    and one that runs a PHP script in a terminal are `n/a`. A signal from another process (Ctrl+C) still gets the
-    system's default action, where PHP would call the command's handler.
-    Recommended: keep the emulation; add real delivery (`signal-hook`
-    flags read at `tick()`, with a PLAN stack row) when a converted
-    application needs to react to Ctrl+C or SIGTERM.
+    and one that runs a PHP script in a terminal are `n/a`. Since
+    December 29, a signal from another process (Ctrl+C, `SIGTERM`) also
+    reaches the table, over `signal-hook` flags that `tick()`,
+    `usleep()` and `pcntl_signal_dispatch()` read (issue 722).
 27. **Cron next run dates that PHP gets wrong (scheduler, December 14).**
     The owner chose the `croner` crate for cron expressions (December 14),
     on the condition that its next run dates are checked against PHP.

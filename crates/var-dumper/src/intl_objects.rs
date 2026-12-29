@@ -175,7 +175,7 @@ impl PhpObject for NumberFormatterObject {
         let name = name.to_ascii_lowercase();
         let result = match name.as_str() {
             "getlocale" => Ok(Value::from(f.locale())),
-            "getpattern" => f.pattern().map(Value::from).map_err(thrown),
+            "getpattern" => Ok(Value::from(f.pattern())),
             "getattribute" => Ok(match f.get_attribute(int_argument(arguments, 0)) {
                 None => Value::Bool(false),
                 Some(Number::Int(i)) => Value::Int(i),

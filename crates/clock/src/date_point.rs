@@ -75,7 +75,7 @@ impl DatePoint {
             let built_in_date = DateTimeImmutable::new(datetime, Some(&zone))?;
             let timezone = built_in_date.get_timezone();
 
-            let parsed = crate::php::date_parse(datetime).unwrap_or_default();
+            let parsed = crate::php::date_parse(datetime);
 
             if parsed.year.is_some() && parsed.month.is_some() && parsed.day.is_some() {
                 // the native result does not depend on the current time when $datetime has a full date

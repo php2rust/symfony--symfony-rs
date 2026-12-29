@@ -104,6 +104,7 @@ fn redis_available() -> bool {
             timeout: 2.0,
             read_timeout: 0.0,
             auth: None,
+            tls: php_redis::TlsOptions::default(),
         })
         .is_ok();
     if !connected {

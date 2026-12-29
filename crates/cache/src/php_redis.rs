@@ -24,6 +24,10 @@ use redis::{ConnectionAddr, IntoConnectionInfo, RedisConnectionInfo};
 
 use crate::marshaller::PhpException;
 
+mod tls_options;
+
+pub use tls_options::{TlsOptions, Verification};
+
 /// `Redis::OPT_PREFIX`.
 pub const OPT_PREFIX: i64 = 2;
 /// `Redis::OPT_SCAN`.
@@ -117,6 +121,8 @@ pub struct ConnectParams {
     pub read_timeout: f64,
     /// The credentials, sent with `AUTH` after connecting.
     pub auth: Option<Auth>,
+    /// The `ssl` stream context of a `tls://` host.
+    pub tls: TlsOptions,
 }
 
 /// One command: its name and arguments, with the positions of the
@@ -331,11 +337,12 @@ impl Redis {
     /// failed connection, `Could not authenticate '<reply>'` for a
     /// refused `AUTH`.
     pub fn connect(&self, params: ConnectParams) -> Result<bool, Throwable> {
-        let addr = if let Some(host) = params.host.strip_prefix("tls://") {
+        let tls_host = params.host.strip_prefix("tls://");
+        let addr = if let Some(host) = tls_host {
             ConnectionAddr::TcpTls {
                 host: host.to_owned(),
                 port: params.port,
-                insecure: false,
+                insecure: params.tls.is_insecure(),
                 tls_params: None,
             }
         } else if params.port == 0 || params.host.starts_with('/') {
@@ -347,7 +354,11 @@ impl Redis {
             .into_connection_info()
             .map_err(|e| redis_exception(error_text(&e)))?
             .set_redis_settings(RedisConnectionInfo::default().set_skip_set_lib_name());
-        let client = redis::Client::open(info).map_err(|e| redis_exception(error_text(&e)))?;
+        let client = if tls_host.is_some() {
+            params.tls.client(info)?
+        } else {
+            redis::Client::open(info).map_err(|e| redis_exception(error_text(&e)))?
+        };
         let mut connection = if params.timeout > 0.0 {
             client.get_connection_with_timeout(Duration::from_secs_f64(params.timeout))
         } else {
