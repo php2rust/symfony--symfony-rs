@@ -7,8 +7,8 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy \
-    && rustup default 1.100.1 \
+RUN rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy \
+    && rustup default 1.101.0 \
     && useradd --create-home --uid 1000 check \
     && mkdir -p /work /cache/cargo /cache/target \
     && chown -R check:check /work /cache

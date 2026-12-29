@@ -159,7 +159,7 @@ impl PostgreSqlNotifyOnIdleListener {
         // When non-PostgreSQL transports are also consumed, cap the NOTIFY wait to
         // the worker's sleep duration so those transports are still polled regularly.
         state.sleep_cap_ms =
-            (matched.len() < all_transport_names.len()).then(|| event.get_idle_timeout() / 1000);
+            (matched.len() < all_transport_names.len()).then_some(event.get_idle_timeout() / 1000);
 
         if matched.len() > 1 {
             Self::validate_connections(&matched)?;

@@ -419,7 +419,7 @@ fn multiply(number: Number, factor: i64) -> Number {
     match number {
         Number::Int(n) => n
             .checked_mul(factor)
-            .map_or_else(|| Number::Float(n as f64 * factor as f64), Number::Int),
+            .map_or(Number::Float(n as f64 * factor as f64), Number::Int),
         Number::Float(f) => Number::Float(f * factor as f64),
     }
 }

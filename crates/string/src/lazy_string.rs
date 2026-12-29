@@ -228,7 +228,7 @@ impl fmt::Debug for LazyString {
 }
 
 thread_local! {
-    /// The LazyStrings this thread is casting, to refuse a recursive cast
+    /// The `LazyString`s this thread is casting, to refuse a recursive cast
     /// rather than wait on its own lock.
     static CASTING: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
 }
