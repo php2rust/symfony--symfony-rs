@@ -12,6 +12,7 @@
 //! Upstream: symfony/validator Constraints/Length.php Constraints/LengthValidator.php
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use symfony_string::encoding::Encoding;
 use symfony_string::{intl, mb};
 
 use crate::constraint::{Constraint, ConstraintBase};
@@ -172,30 +173,25 @@ crate::constraint!(Length {
 /// A charset this port can check and count in.
 pub(crate) enum Charset {
     Utf8,
-    /// A charset of one byte per character that accepts every byte.
-    SingleByte,
-    /// ASCII: bytes below 0x80.
-    Ascii,
+    /// Another encoding of mbstring.
+    Other(Encoding),
 }
 
 impl Charset {
     /// The charset mbstring means by `name`, if this port knows it.
     pub(crate) fn from_name(name: &str) -> Option<Self> {
-        let lower = name.to_ascii_lowercase();
-        match lower.as_str() {
-            "utf-8" | "utf8" => Some(Self::Utf8),
-            "ascii" | "us-ascii" => Some(Self::Ascii),
-            "iso-8859-1" | "latin1" | "iso-8859-15" | "latin9" => Some(Self::SingleByte),
-            _ => mb::CodePage::from_name(name).map(|_| Self::SingleByte),
+        if name.eq_ignore_ascii_case("utf-8") || name.eq_ignore_ascii_case("utf8") {
+            return Some(Self::Utf8);
         }
+        let encoding = Encoding::for_name(name).ok()?;
+        (!encoding.is_iconv).then_some(Self::Other(encoding))
     }
 
     /// `mb_check_encoding($s, $charset)`.
     pub(crate) fn check(&self, s: &[u8]) -> bool {
         match self {
             Self::Utf8 => std::str::from_utf8(s).is_ok(),
-            Self::Ascii => s.is_ascii(),
-            Self::SingleByte => true,
+            Self::Other(encoding) => matches!(encoding.decode(s), Ok(Some(_))),
         }
     }
 
@@ -203,7 +199,10 @@ impl Charset {
     pub(crate) fn strlen(&self, s: &[u8]) -> usize {
         match self {
             Self::Utf8 => std::str::from_utf8(s).map_or(0, mb::strlen),
-            Self::Ascii | Self::SingleByte => s.len(),
+            Self::Other(encoding) => match encoding.decode(s) {
+                Ok(Some(text)) => mb::strlen(&text),
+                _ => 0,
+            },
         }
     }
 }

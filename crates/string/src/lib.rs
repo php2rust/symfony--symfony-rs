@@ -14,6 +14,7 @@ pub mod byte_string;
 #[rustfmt::skip]
 mod case_tables;
 pub mod code_point_string;
+pub mod encoding;
 pub mod exception;
 pub mod inflector;
 pub mod intl;

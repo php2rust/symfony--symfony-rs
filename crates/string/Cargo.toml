@@ -32,6 +32,8 @@ icu-transliterator = { package = "php2rs-icu-transliterator", version = "0.1.0",
 symfony-emoji = { package = "php2rs-rustfony-emoji", version = "0.1.0", path = "../emoji", optional = true }
 # AsciiSlugger implements LocaleAwareInterface.
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
+# The conversions of mbstring and iconv.
+encoding_rs = "0.8.35"
 
 [features]
 # AsciiSlugger::withEmoji().

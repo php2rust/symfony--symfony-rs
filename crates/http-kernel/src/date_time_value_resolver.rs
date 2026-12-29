@@ -235,7 +235,7 @@ impl DateTimeValueResolver {
                 .map(|created| created.map(|(created, _)| created));
         }
 
-        let parsed = date_parse(value).map_err(|e| date_error(&e))?;
+        let parsed = date_parse(value);
 
         // $date does not depend on the system time when $value sets the full date
         if parsed.year.is_some() && parsed.month.is_some() && parsed.day.is_some() {

@@ -21,8 +21,8 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::byte_string::ByteString;
 use crate::code_point_string::CodePointString;
+use crate::encoding::Encoding;
 use crate::exception::{Error, Result};
-use crate::mb::{self, CodePage};
 use crate::php;
 use crate::preg::{self, Regex, SPLIT_OFFSET_CAPTURE};
 use crate::unicode_string::UnicodeString;
@@ -668,10 +668,10 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     }
 
     /// `toByteString($toEncoding)`: a string that already is in the
-    /// encoding is kept; Windows-1252 and ISO-8859-15 through mbstring (a
-    /// character they lack becomes `?`); windows-1250 through the
-    /// `iconv()` fallback, which fails on such a character (a PHP
-    /// `TypeError` upstream). Other encodings are refused.
+    /// encoding is kept. mbstring writes `?` for a character that the
+    /// encoding does not have; the `iconv()` fallback, for the names that
+    /// mbstring does not know, fails on it (a PHP `TypeError` upstream).
+    /// [`Encoding`] has the encodings; others are refused.
     fn to_byte_string(&self, to_encoding: Option<&str>) -> Result<ByteString> {
         let to = match to_encoding {
             None => return Ok(ByteString::new(self.as_bytes())),
@@ -681,15 +681,14 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         let text = match std::str::from_utf8(self.as_bytes()) {
             Err(_) if to == "Windows-1252" => return Ok(ByteString::new(self.as_bytes())),
             Ok(text) => text.to_owned(),
-            Err(_) => mb::decode(self.as_bytes(), CodePage::Windows1252).unwrap_or_default(),
+            Err(_) => Encoding::for_name("Windows-1252")?
+                .decode(self.as_bytes())?
+                .unwrap_or_default(),
         };
         if to.eq_ignore_ascii_case("UTF-8") {
             return Ok(ByteString::new(text.as_bytes()));
         }
-        let Some(page) = CodePage::from_name(to) else {
-            return Err(Error::Unsupported(format!("encoding \"{to}\"")));
-        };
-        match mb::encode(&text, page) {
+        match Encoding::for_name(to)?.encode(&text)? {
             Some(bytes) => Ok(ByteString::new(&bytes)),
             None => Err(Error::Php(
                 "Cannot assign false to property Symfony\\Component\\String\\ByteString::$string of type string".into(),

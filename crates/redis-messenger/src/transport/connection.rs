@@ -363,6 +363,7 @@ fn sentinel_lookup(
             php2rs_compatibility_tools::value::ops::to_float(&get_or_null(options, "timeout")),
             php2rs_compatibility_tools::value::ops::to_float(&get_or_null(options, "read_timeout")),
             pass_auth.then_some(sentinel_auth),
+            &get_or_null(options, "ssl"),
             &string_of(sentinel_master),
         ) {
             Ok(Some((master_host, master_port))) => {
@@ -824,6 +825,7 @@ impl Connection {
                         "read_timeout",
                     )),
                     auth,
+                    &get_or_null(params, "ssl"),
                 )?) as Client
             }
         };

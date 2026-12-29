@@ -17,8 +17,6 @@ decisions.
 | Dotenv | `.env.local.php` is PHP code that runs | The file is read as a list of values. Other PHP code in it gives a `LogicException` | [798](https://github.com/php2rust/symfony--symfony-rs/issues/798) |
 | AssetMapper | `importmap.php` is PHP code that runs | The file is read as data | [799](https://github.com/php2rust/symfony--symfony-rs/issues/799) |
 | AssetMapper | Compilers are created when they are first necessary | Compilers are created together with the compiler service | [800](https://github.com/php2rust/symfony--symfony-rs/issues/800) |
-| Clock | All PHP date texts are accepted. `date_parse()` also gives warnings and errors | Texts that the port cannot calculate are refused. The port never gives a wrong date | [801](https://github.com/php2rust/symfony--symfony-rs/issues/801) |
-| Clock | A local time in the hour that summer time skips is kept | `setTime()` and `setDate()` refuse it | [802](https://github.com/php2rust/symfony--symfony-rs/issues/802) |
 | Config | An import that cannot be read gives a warning, and PHP continues | The port gives an `XmlParsingException` | [803](https://github.com/php2rust/symfony--symfony-rs/issues/803) |
 | Console | The process gets a new name with `setProcessTitle()` | The name is only stored | [804](https://github.com/php2rust/symfony--symfony-rs/issues/804) |
 | Console | Temporary files of `InputFile` are deleted when the process stops | The program must call `cleanup()` or `cleanup_all()` | [805](https://github.com/php2rust/symfony--symfony-rs/issues/805) |
@@ -58,6 +56,7 @@ decisions.
 | Cache | Cache files hold all PHP values | An enum case must be declared first | [833](https://github.com/php2rust/symfony--symfony-rs/issues/833) |
 | Cache | APCu is put before the system cache | It is not used | [834](https://github.com/php2rust/symfony--symfony-rs/issues/834) |
 | Cache | `prune()` of Redis tag pools and MongoDB pools gives an exception | It gives `false` | [835](https://github.com/php2rust/symfony--symfony-rs/issues/835) |
+| Cache, Messenger | `ssl[verify_peer]=0` still checks the name of the Redis server | It needs `ssl[verify_peer_name]=0` too. `cafile`, `local_cert`, `local_pk`, `verify_peer` and `verify_peer_name` have an effect on `\Redis`; the other TLS options are refused | `crates/cache/tests/redis_tls_test.rs` |
 | HttpClient | The PSR-18 and HTTPlug clients accept each PSR-17 factory | They use only the factory of Nyholm | [836](https://github.com/php2rust/symfony--symfony-rs/issues/836) |
 | HttpKernel | The parts of a streamed JSON answer are made while they are sent | All parts are made before the first one is sent | [837](https://github.com/php2rust/symfony--symfony-rs/issues/837) |
 | Runtime, KernelBrowser | The garbage collector removes cycles of objects | Rust has no garbage collector | [838](https://github.com/php2rust/symfony--symfony-rs/issues/838) |
@@ -65,7 +64,7 @@ decisions.
 | Form, Intl | Names can be sorted under the locale `en_US_POSIX` | Intl refuses it. Form uses the general sequence | [840](https://github.com/php2rust/symfony--symfony-rs/issues/840) |
 | Workflow | The workflow of an object that has none gives an `\Error` | The program stops with a panic | [841](https://github.com/php2rust/symfony--symfony-rs/issues/841) |
 | Messenger | `--concurrency` starts child processes | It uses threads. The console command in a container cannot do it | [842](https://github.com/php2rust/symfony--symfony-rs/issues/842) |
-| Messenger | Signals of the operating system stop the worker | The port handles only its own signals, between two messages | [722](https://github.com/php2rust/symfony--symfony-rs/issues/722) |
+| Console, Messenger | A handler of a signal runs before the next statement | It runs when the code asks for it: a worker does after each message, and a command that never asks ends at the signal | `crates/console/tests/system_signals.rs` |
 | Messenger | `all()` of a transport reads one message after the other | It gives a list. `all_lazily()` reads one after the other | [843](https://github.com/php2rust/symfony--symfony-rs/issues/843) |
 | Messenger, AMQP | Connections can be persistent | They are not persistent | [844](https://github.com/php2rust/symfony--symfony-rs/issues/844) |
 | Messenger, MongoDB | The client has authentication, TLS and `mongodb+srv://` | These are not available. This is also issue 729 | [729](https://github.com/php2rust/symfony--symfony-rs/issues/729) |
@@ -100,9 +99,7 @@ These gaps need no approval: the port can get them later.
 | [864](https://github.com/php2rust/symfony--symfony-rs/issues/864) | DependencyInjection: the Twig caches, `NotifierHandler`, the browser services of the tests and `ErrorHandlerConfigurator` have no constructor in the container |
 | [793](https://github.com/php2rust/symfony--symfony-rs/issues/793) | Twig bridge: the templates of NotificationEmail are absent |
 | [779](https://github.com/php2rust/symfony--symfony-rs/issues/779) | Notifier: the JoliNotif and Mercure bridges are not ported |
-| [747](https://github.com/php2rust/symfony--symfony-rs/issues/747) | Cache: the `ssl` options have no effect on Redis connections |
-| [738](https://github.com/php2rust/symfony--symfony-rs/issues/738) | Cache: a Sentinel does not operate with the Predis client |
-| [737](https://github.com/php2rust/symfony--symfony-rs/issues/737) | String: only some encodings can be converted |
+| [737](https://github.com/php2rust/symfony--symfony-rs/issues/737) | String: Big5, `CP850` and the encodings of mbstring and iconv that are not in `crates/string/src/encoding.rs` are refused |
 | [736](https://github.com/php2rust/symfony--symfony-rs/issues/736) | HttpClient: certificate information and HTTP/2 push are missing |
 | [735](https://github.com/php2rust/symfony--symfony-rs/issues/735) | Transliterator: filters and the reverse direction are refused |
 | [734](https://github.com/php2rust/symfony--symfony-rs/issues/734) | Filesystem: only `file://` paths are accepted |
@@ -114,4 +111,3 @@ These gaps need no approval: the port can get them later.
 | [725](https://github.com/php2rust/symfony--symfony-rs/issues/725) | Relay connections are not supported |
 | [724](https://github.com/php2rust/symfony--symfony-rs/issues/724) | PasswordHasher: DES and `$2x$` hashes are not supported |
 | [723](https://github.com/php2rust/symfony--symfony-rs/issues/723) | Mime: some files get a different MIME type |
-| [722](https://github.com/php2rust/symfony--symfony-rs/issues/722) | Console: signals from other processes do not reach the handlers |

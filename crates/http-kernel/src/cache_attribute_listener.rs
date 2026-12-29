@@ -869,7 +869,7 @@ fn array_merge(into: &mut PhpArray, from: &PhpArray) {
 /// [`expires_date`]; [`to_seconds`] takes the offsets out).
 fn strtotime(time: &str, now: i64) -> Option<i64> {
     let zone = php2rs_compatibility_tools::date::date_default_timezone_get();
-    let parsed = php2rs_compatibility_tools::date::date_parse(time).ok()?;
+    let parsed = php2rs_compatibility_tools::date::date_parse(time);
     let date = php2rs_compatibility_tools::date::DateTimeImmutable::new(time, Some(&zone)).ok()?;
     if parsed.year.is_some()
         || parsed.month.is_some()

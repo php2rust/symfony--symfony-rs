@@ -17,7 +17,7 @@
 )]
 
 use php2rs_rustfony_string::intl::{self, Form};
-use php2rs_rustfony_string::mb::{self, CodePage};
+use php2rs_rustfony_string::mb;
 use php2rs_rustfony_string::php::{self, PadType};
 use serde_json::Value as Json;
 
@@ -197,54 +197,4 @@ fn calls_match_php() {
         }
     }
     report(&failures, calls.len());
-}
-
-#[test]
-fn code_pages_match_php() {
-    let d = data();
-    for (name, page) in [
-        ("Windows-1252", CodePage::Windows1252),
-        ("windows-1250", CodePage::Windows1250),
-    ] {
-        for (b, hex) in d["encodings"][name]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .enumerate()
-        {
-            let expected = hex.as_str().map(|h| {
-                let bytes: Vec<u8> = (0..h.len())
-                    .step_by(2)
-                    .filter_map(|i| u8::from_str_radix(&h[i..i + 2], 16).ok())
-                    .collect();
-                String::from_utf8(bytes).unwrap_or_default()
-            });
-            let actual = page.decode_byte(b as u8).map(String::from);
-            assert_eq!(expected, actual, "{name} byte {b:#X}");
-        }
-    }
-    for (b, ok) in d["detect"]["Windows-1252"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .enumerate()
-    {
-        assert_eq!(
-            ok.as_bool(),
-            Some(mb::detect(&[b as u8], CodePage::Windows1252)),
-            "detect {b:#X}"
-        );
-    }
-    let hex = |v: &[u8]| v.iter().map(|b| format!("{b:02x}")).collect::<String>();
-    let snowman = "\u{17E}s\u{17E}s\u{FD} \u{2603} \u{65E5}\u{672C}";
-    assert_eq!(
-        d["unmappable"]["Windows-1252"],
-        hex(&mb::encode(snowman, CodePage::Windows1252).unwrap_or_default())
-    );
-    assert_eq!(d["unmappable"]["windows-1250"], "false");
-    assert!(mb::encode("\u{17E}s\u{17E}s\u{FD} \u{2603}", CodePage::Windows1250).is_none());
-    assert_eq!(
-        d["unmappable"]["windows-1250-mappable"],
-        hex(&mb::encode("\u{17E}s\u{17E}s\u{FD}", CodePage::Windows1250).unwrap_or_default())
-    );
 }

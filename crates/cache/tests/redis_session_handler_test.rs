@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
-use php2rs_rustfony_cache::php_redis::{ConnectParams, Redis};
+use php2rs_rustfony_cache::php_redis::{ConnectParams, Redis, TlsOptions};
 use php2rs_rustfony_cache::redis_trait::RedisConnection;
 use php2rs_rustfony_cache::session::session_handler_factory::{
     Connection, Handler, create_handler,
@@ -36,6 +36,7 @@ pub fn create_redis_client() -> RedisConnection {
             timeout: 0.0,
             read_timeout: 0.0,
             auth: None,
+            tls: TlsOptions::default(),
         })
         .unwrap();
     RedisConnection::Redis(Arc::new(client))

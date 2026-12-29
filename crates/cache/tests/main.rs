@@ -92,6 +92,7 @@ mod redis_tag_aware_adapter_test;
 mod redis_tag_aware_array_adapter_test;
 mod redis_tag_aware_cluster_adapter_test;
 mod redis_tag_aware_prune_test_trait;
+mod redis_tls_test;
 mod redis_trait_tcp_keepalive_test;
 mod redis_trait_test;
 mod reset_adapters;

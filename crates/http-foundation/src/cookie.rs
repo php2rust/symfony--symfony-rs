@@ -213,7 +213,7 @@ fn date_in_default_zone(text: &[u8]) -> Option<i64> {
         return None;
     }
     let text = std::str::from_utf8(text).ok()?;
-    let parsed = php2rs_compatibility_tools::date::date_parse(text).ok()?;
+    let parsed = php2rs_compatibility_tools::date::date_parse(text);
     if parsed.year.is_none() || parsed.month.is_none() || parsed.day.is_none() {
         return None;
     }
@@ -227,7 +227,7 @@ fn date_in_default_zone(text: &[u8]) -> Option<i64> {
 /// `None` for any other text.
 fn modify_current_time(text: &[u8]) -> Option<i64> {
     let text = std::str::from_utf8(text).ok()?;
-    let parsed = php2rs_compatibility_tools::date::date_parse(text).ok()?;
+    let parsed = php2rs_compatibility_tools::date::date_parse(text);
     if parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some() {
         return None;
     }

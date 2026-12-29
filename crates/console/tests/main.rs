@@ -94,6 +94,7 @@ mod string_input;
 mod strip_tags;
 mod symfony_question_helper;
 mod symfony_style;
+mod system_signals;
 mod table;
 mod table_vectors;
 mod terminal;

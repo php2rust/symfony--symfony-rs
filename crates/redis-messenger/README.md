@@ -16,8 +16,9 @@ v8.2.2 (`5c52d041`): the Redis Streams transport of symfony/messenger.
   the stream with upstream's Lua script, so a message whose `XADD` fails is
   claimed again after `redeliver_timeout`.
 - `persistent_id` and the `ssl` context options are accepted and checked as
-  upstream does; the connection is not persistent and TLS uses the system's
-  root certificates (symfony-cache's client).
+  upstream does; the connection is not persistent. symfony-cache's client
+  gives `cafile`, `local_cert`, `local_pk`, `verify_peer` and
+  `verify_peer_name` to the TLS connection, and refuses the other options.
 - `Relay\Relay` is not ported: the 33 tests of `RelayExtIntegrationTest`
   are n/a, as the Relay tests of symfony/cache and symfony/lock.
 

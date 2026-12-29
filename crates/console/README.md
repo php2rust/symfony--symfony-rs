@@ -126,11 +126,12 @@ refer to the symfony-rs plan, where this crate came from.
 ## Differences
 
 - Signals and alarms run on an emulation of PHP's `pcntl` and `posix`
-  functions (`pcntl` module): installing an operating-system handler
-  needs `unsafe` code. A signal the process sends itself
-  (`posix_kill(posix_getpid(), ...)`) or a `pcntl_alarm()` reaches the
-  handlers; a signal from another process (Ctrl+C) gets the system's
-  default. A due alarm runs its handler at the next `pcntl::tick()`
+  functions (`pcntl` module). A signal of the operating system (Ctrl+C,
+  `SIGTERM`) reaches the handlers at the next `pcntl::tick()`,
+  `pcntl::usleep()` or `pcntl_signal_dispatch()`, where PHP runs them
+  before the next statement; a Messenger worker calls the last one after
+  each message. A command that calls none of them ends at the signal, as
+  without a handler. A due alarm runs its handler at the next `pcntl::tick()`
   (`pcntl::usleep()` calls it). A signal listener's writes to the event's
   output appear once the command returns, and are lost when the handler
   ends the process. The table of handlers is per thread. Lazy listeners
