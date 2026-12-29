@@ -65,7 +65,7 @@ use crate::service_object::{IMPORT_MAP_RENDERER, ServiceObject};
 use crate::{
     AssetMapper, AssetMapperCompiler, AssetMapperInterface, AssetMapperRepository,
     CompiledAssetMapperConfig, CompiledAssetMapperConfigReader, Error as AssetMapperError,
-    MapperAwareAssetPackage, RepositoryOptions,
+    MapperAwareAssetPackage, RepositoryOptions, Result as AssetMapperResult,
 };
 
 /// A name of the `Symfony\Component\AssetMapper` namespace.
@@ -269,34 +269,24 @@ fn add(
     registry.add_implementation(metadata);
 }
 
-/// `new AssetMapperCompiler($assetCompilers, $assetMapperFactory)`: the
-/// factory is a service closure, called when an asset is compiled first.
+/// `new AssetMapperCompiler($assetCompilers, $assetMapperFactory)`: both
+/// are read when an asset is compiled first. The factory is a service
+/// closure, and a compiler may need the asset mapper.
 fn compiler(arguments: &Arguments<'_>) -> Result<Value> {
-    let compilers = iterable(&arguments.get(0, "assetCompilers"))?
-        .iter()
-        .map(|value| {
-            ServiceObject::<dyn AssetCompilerInterface>::of(value).ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Other("Error".to_owned()),
-                    format!(
-                        "{} is not an {ASSET_COMPILER_INTERFACE}",
-                        value.debug_type()
-                    ),
-                )
-            })
-        })
-        .collect::<Result<Vec<_>>>()?;
+    let compilers = arguments.get(0, "assetCompilers");
     let factory = arguments.read(1, "assetMapperFactory", Closure::CLASS, |value| {
         Closure::from_value(value).cloned()
     })?;
     Ok(ServiceObject::value(
         ASSET_MAPPER_COMPILER,
         None,
-        Arc::new(AssetMapperCompiler::new(
-            compilers,
+        Arc::new(AssetMapperCompiler::with_iterator(
             Box::new(move || {
-                let thrown =
-                    |message: String| AssetMapperError::new(crate::Class::PhpRuntime, message);
+                let compilers = iterable(&compilers).map_err(|e| thrown(e.message()))?;
+                let compilers = compilers.iter().map(asset_compiler);
+                compilers.collect()
+            }),
+            Box::new(move || {
                 let service = factory.invoke(&[]).map_err(|e| thrown(e.message()))?;
                 ServiceObject::<dyn AssetMapperInterface>::of(&service).ok_or_else(|| {
                     thrown(format!(
@@ -307,6 +297,20 @@ fn compiler(arguments: &Arguments<'_>) -> Result<Value> {
             }),
         )),
     ))
+}
+
+fn asset_compiler(value: &Value) -> AssetMapperResult<Arc<dyn AssetCompilerInterface>> {
+    ServiceObject::<dyn AssetCompilerInterface>::of(value).ok_or_else(|| {
+        thrown(format!(
+            "{} is not an {ASSET_COMPILER_INTERFACE}",
+            value.debug_type()
+        ))
+    })
+}
+
+/// What the container throws, as an error of this package.
+fn thrown(message: impl Into<String>) -> AssetMapperError {
+    AssetMapperError::new(crate::Class::PhpRuntime, message.into())
 }
 
 /// The asset mapper, its repository, factories and paths.

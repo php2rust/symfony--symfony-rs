@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
+use symfony_http_foundation::{file, uploaded_file};
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;
@@ -105,6 +106,17 @@ pub fn register_classes() {
         .map(str::to_owned)
         .to_vec();
         class_table::declare_class(info);
+    }
+    // the data of a `FileType` form
+    let files = [uploaded_file::CLASS, file::CLASS, "SplFileInfo"];
+    for (position, name) in files.iter().enumerate() {
+        if !class_table::class_exists(name) {
+            let mut info = ClassInfo::new(name);
+            let parents = &files[position + 1..];
+            info.parents = parents.iter().map(|&name| name.to_owned()).collect();
+            info.interfaces = vec!["Stringable".to_owned()];
+            class_table::declare_class(info);
+        }
     }
     symfony_validator::constraints::register_validator(
         &format!("{}Validator", Form::CLASS),
