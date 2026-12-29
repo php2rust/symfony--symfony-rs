@@ -21,6 +21,7 @@
 use std::collections::HashSet;
 use std::net::{TcpListener, TcpStream};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::thread;
 use std::time::Duration;
@@ -910,6 +911,38 @@ fn testShutdownResetClosesTheMultiHandle() {
     assert!(!client.client_state().has_handle());
 
     assert_eq!(200, get().get_status_code().unwrap());
+}
+
+/// The worker thread of before the shutdown can end after the next request
+/// was made; it must leave that request alone.
+#[test]
+fn a_request_right_after_a_shutdown_gets_its_answer() {
+    let _guard = set_up();
+    let client = get_http_client("a_request_right_after_a_shutdown_gets_its_answer");
+    let done = AtomicBool::new(false);
+    let threads = std::thread::available_parallelism().map_or(4, std::num::NonZero::get);
+    std::thread::scope(|scope| {
+        // A busy processor, so that a thread ends late
+        for _ in 0..threads * 2 {
+            scope.spawn(|| {
+                while !done.load(Ordering::Relaxed) {
+                    std::hint::spin_loop();
+                }
+            });
+        }
+        let failed = (0..40).find_map(|_| {
+            client.shutdown();
+            let response = request(
+                &client,
+                "GET",
+                "http://127.0.0.1:8057/json",
+                crate::php::assoc([("timeout", Value::Float(5.0))]),
+            );
+            response.get_content(true).err()
+        });
+        done.store(true, Ordering::Relaxed);
+        assert!(failed.is_none(), "{failed:?}");
+    });
 }
 
 #[test]
