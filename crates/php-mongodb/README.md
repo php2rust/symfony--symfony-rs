@@ -1,9 +1,10 @@
 # PHP MongoDB driver
 
-Private workspace crate (`php2rs-ext-mongodb`): ext-mongodb's
-`MongoDB\Driver\Manager`, the part the Symfony ports call, over MongoDB's
-wire protocol (`OP_MSG` with BSON documents, MongoDB 3.6 and later). It
-ports no PHP file. symfony/lock (`symfony_lock::mongodb`, which re-exports
+Private workspace crate (`php2rs-rustfony-mongodb-driver`): ext-mongodb's
+`MongoDB\Driver\Manager`, the part the Symfony ports call, on the port of
+the extension (`php2rs-ext-mongodb` of
+[mongo-php-library-rs](https://github.com/php2rust/mongodb--mongo-php-library-rs),
+which uses the official Rust driver). It ports no PHP file. symfony/lock (`symfony_lock::mongodb`, which re-exports
 it), symfony/http-foundation's `MongoDbSessionHandler`, symfony/cache's
 `MongoDbAdapter` and symfony/mongodb-messenger use it. MIT.
 Unofficial, not affiliated with or endorsed by Symfony, PHP or MongoDB.
@@ -20,8 +21,10 @@ Unofficial, not affiliated with or endorsed by Symfony, PHP or MongoDB.
 - Errors are `MongoException`s with the extension's classes
   (`BulkWriteException`, `CommandException`,
   `ConnectionTimeoutException`, `InvalidArgumentException`).
+- `ClientOptions` has the `uriOptions` and the `driverOptions`:
+  authentication, TLS, replica sets and read preferences are those of the
+  extension's port, and so are `mongodb+srv://` addresses.
 
-Not ported: authentication (a URI with a user name is refused), TLS,
-`mongodb+srv://` URIs, replica set discovery and server selection by read
-preference (the first host that answers takes every command), retries of a
-write after a network error, and the URI and driver options.
+An invalid address gives its error at the first command, not in the
+constructor. A thread of an async runtime waits while another thread runs
+the command.

@@ -4,16 +4,15 @@
 //! php-src, PLAN.md decision 8).
 //!
 //! Matches are found left to right; after an empty match the next search
-//! starts one character later (one code point under `/u`), as php-pcre's
-//! `replace_callback()` does. PHP retries an empty match's position for a
-//! non-empty match first; patterns where that differs are not among the
-//! recorded cases. Named groups are refused: `match()` would have to
-//! return them under their names too, which php-pcre does not report.
+//! first tries for a match that is not empty at the same place, and then
+//! starts one character later (one code point under `/u`). A named group is
+//! under its name and then under its number. A callback gets the groups by
+//! number only.
 //!
 //! Upstream: none
 
-use php2rs_compatibility_tools::regex::{Groups, Pcre, PcreError};
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::regex::{Groups, MatchError, Pcre, PcreError};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
 
@@ -31,6 +30,22 @@ pub const SPLIT_NO_EMPTY: i64 = 1;
 pub const SPLIT_DELIM_CAPTURE: i64 = 2;
 /// `PREG_SPLIT_OFFSET_CAPTURE`.
 pub const SPLIT_OFFSET_CAPTURE: i64 = 4;
+
+/// Where the next search starts.
+struct Search {
+    at: usize,
+    /// The match before was empty and ended here.
+    after_empty: bool,
+}
+
+impl Search {
+    const fn at(at: usize) -> Self {
+        Self {
+            at,
+            after_empty: false,
+        }
+    }
+}
 
 /// A compiled pattern and whether it carries `/u`.
 pub struct Regex {
@@ -55,34 +70,11 @@ fn modifiers(pattern: &[u8]) -> &[u8] {
     }
 }
 
-fn has_named_group(pattern: &[u8]) -> bool {
-    pattern.windows(3).enumerate().any(|(i, w)| {
-        let escaped = pattern[..i]
-            .iter()
-            .rev()
-            .take_while(|&&b| b == b'\\')
-            .count()
-            % 2
-            == 1;
-        !escaped
-            && w[0] == b'('
-            && w[1] == b'?'
-            && (w[2] == b'\''
-                || w[2] == b'P' && pattern.get(i + 3) == Some(&b'<')
-                || w[2] == b'<' && !matches!(pattern.get(i + 3), Some(b'=' | b'!')))
-    })
-}
-
 impl Regex {
     /// Compiles a delimited pattern. A pattern PHP rejects is an
     /// `InvalidArgumentException` (upstream turns the warning into one);
     /// one php-pcre does not translate is refused.
     pub fn new(pattern: &[u8], function: &str) -> Result<Self> {
-        if has_named_group(pattern) {
-            return Err(Error::Unsupported(
-                "named groups are not supported by this port".into(),
-            ));
-        }
         let pcre = Pcre::new(pattern).map_err(|e| match e {
             PcreError::Compile(m) => Error::invalid(format!("{function}(): {m}")),
             PcreError::Unsupported(m) => Error::Unsupported(m),
@@ -116,23 +108,54 @@ impl Regex {
 
     /// Every match from `offset`, at most `limit`.
     pub fn all(&self, subject: &[u8], offset: usize, limit: Option<usize>) -> Result<Vec<Groups>> {
-        let mut found = Vec::new();
-        let mut pos = offset;
-        while pos <= subject.len() && limit.is_none_or(|l| found.len() < l) {
-            let groups = self
+        if offset == 0 && limit.is_none() {
+            // Checks once that the subject is UTF-8, not at each match
+            return self
                 .pcre
-                .captures_from(subject, pos)
-                .map_err(|e| Error::runtime(format!("Matching failed with error: {e}")))?;
-            let Some(groups) = groups else { break };
-            let Some((start, end)) = groups[0] else { break };
-            pos = if end == start {
-                self.step(subject, end)
-            } else {
-                end
+                .captures_all(subject)
+                .map_err(|e| Error::runtime(format!("Matching failed with error: {e}")));
+        }
+        let mut found = Vec::new();
+        let mut search = Search::at(offset);
+        while limit.is_none_or(|l| found.len() < l) {
+            let Some(groups) = self
+                .next(subject, &mut search)
+                .map_err(|e| Error::runtime(format!("Matching failed with error: {e}")))?
+            else {
+                break;
             };
             found.push(groups);
         }
         Ok(found)
+    }
+
+    /// The next match.
+    fn next(
+        &self,
+        subject: &[u8],
+        search: &mut Search,
+    ) -> std::result::Result<Option<Groups>, MatchError> {
+        while search.at <= subject.len() {
+            let groups = if search.after_empty {
+                self.pcre.captures_not_empty_at(subject, search.at)?
+            } else {
+                self.pcre.captures_from(subject, search.at)?
+            };
+            if let Some(groups) = groups
+                && let Some(Some((start, end))) = groups.first().copied()
+            {
+                *search = Search {
+                    at: end,
+                    after_empty: start == end,
+                };
+                return Ok(Some(groups));
+            }
+            if !search.after_empty {
+                break;
+            }
+            *search = Search::at(self.step(subject, search.at));
+        }
+        Ok(None)
     }
 
     /// The first match from `offset`.
@@ -179,60 +202,54 @@ impl Regex {
     }
 
     /// `preg_split($pattern, $subject, $limit, $flags)`: the pieces, each
-    /// with its byte offset.
+    /// with its byte offset (-1 for a group that took no part in the match).
     #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
         reason = "PHP's int and float conversions, offsets and lengths, as upstream"
     )]
-    pub fn split(&self, subject: &[u8], limit: i64, flags: i64) -> Result<Vec<(Vec<u8>, usize)>> {
+    pub fn split(&self, subject: &[u8], limit: i64, flags: i64) -> Result<Vec<(Vec<u8>, i64)>> {
         self.check_subject(subject, "Splitting")?;
         let no_empty = flags & SPLIT_NO_EMPTY != 0;
         let delim_capture = flags & SPLIT_DELIM_CAPTURE != 0;
-        let limit = if limit <= 0 {
-            None
-        } else {
-            Some(limit as usize)
-        };
-        let mut pieces: Vec<(Vec<u8>, usize)> = Vec::new();
+        // Each byte ends two matches at most, the second of them empty
+        let limit = usize::try_from(limit)
+            .ok()
+            .filter(|&limit| limit > 0 && limit <= 2 * subject.len() + 2);
+        let mut pieces: Vec<(Vec<u8>, i64)> = Vec::new();
+        let mut cuts = 0;
         let mut last = 0;
-        let mut pos = 0;
-        while pos <= subject.len() {
-            if limit.is_some_and(|l| pieces.len() + 1 >= l) {
-                break;
-            }
-            let groups = self
-                .pcre
-                .captures_from(subject, pos)
-                .map_err(|e| Error::runtime(format!("Splitting failed with error: {e}")))?;
+        let failed = |e| Error::runtime(format!("Splitting failed with error: {e}"));
+        let mut search = Search::at(0);
+        let mut all = match limit {
+            // Checks once that the subject is UTF-8, not at each match
+            None => Some(self.pcre.captures_all(subject).map_err(failed)?.into_iter()),
+            Some(_) => None,
+        };
+        while limit.is_none_or(|l| cuts + 1 < l) {
+            let groups = match &mut all {
+                Some(all) => all.next(),
+                None => self.next(subject, &mut search).map_err(failed)?,
+            };
             let Some(groups) = groups else { break };
             let Some((start, end)) = groups[0] else { break };
-            if start == end && start == subject.len() {
-                break;
-            }
             if !(no_empty && start == last) {
-                pieces.push((subject[last..start].to_vec(), last));
+                pieces.push((subject[last..start].to_vec(), last as i64));
+                cuts += 1;
             }
             if delim_capture {
                 let matched = groups.iter().rposition(Option::is_some).unwrap_or(0);
-                for (s, e) in groups[1..=matched]
-                    .iter()
-                    .map(|g| g.unwrap_or((start, start)))
-                {
-                    if !(no_empty && s == e) {
-                        pieces.push((subject[s..e].to_vec(), s));
+                for group in &groups[1..=matched] {
+                    let (piece, at) =
+                        group.map_or((&[][..], -1), |(s, e)| (&subject[s..e], s as i64));
+                    if !(no_empty && piece.is_empty()) {
+                        pieces.push((piece.to_vec(), at));
                     }
                 }
             }
             last = end;
-            pos = if start == end {
-                self.step(subject, end)
-            } else {
-                end
-            };
         }
         if !(no_empty && last == subject.len()) {
-            pieces.push((subject[last..].to_vec(), last));
+            pieces.push((subject[last..].to_vec(), last as i64));
         }
         Ok(pieces)
     }
@@ -303,10 +320,17 @@ fn group_value(subject: &[u8], group: Option<(usize, usize)>, offset_capture: bo
     clippy::cast_possible_wrap,
     reason = "PHP's int and float conversions, offsets and lengths, as upstream"
 )]
-fn groups_array(subject: &[u8], groups: &Groups, offset_capture: bool) -> PhpArray {
+fn groups_array(regex: &Regex, subject: &[u8], groups: &Groups, offset_capture: bool) -> PhpArray {
     let mut array = PhpArray::new();
-    for (i, g) in groups.iter().enumerate() {
-        array.insert(i as i64, group_value(subject, *g, offset_capture));
+    for ((i, group), name) in groups.iter().enumerate().zip(regex.pcre.group_names()) {
+        let value = group_value(subject, *group, offset_capture);
+        if let Some(name) = name.map(Key::from_bytes)
+            // Of the groups that share a name (`/J`), the one that matched
+            && (group.is_some() || !array.contains_key(&name))
+        {
+            array.insert(name, value.clone());
+        }
+        array.insert(i as i64, value);
     }
     array
 }
@@ -335,9 +359,15 @@ pub fn matches(regex: &Regex, subject: &[u8], flags: i64, offset: i64) -> Result
         ));
     }
     let offset = offset as usize;
+    if regex.utf8 && subject.get(offset).is_some_and(|b| b & 0xc0 == 0x80) {
+        return Err(Error::runtime(
+            "Matching failed with error: The offset did not correspond to the beginning of a valid UTF-8 code point"
+                .to_owned(),
+        ));
+    }
     if flags & (PATTERN_ORDER | SET_ORDER) == 0 {
         return Ok(Value::Array(match regex.first(subject, offset)? {
-            Some(groups) => groups_array(subject, &groups, offset_capture),
+            Some(groups) => groups_array(regex, subject, &groups, offset_capture),
             None => PhpArray::new(),
         }));
     }
@@ -347,22 +377,21 @@ pub fn matches(regex: &Regex, subject: &[u8], flags: i64, offset: i64) -> Result
         for (i, groups) in found.iter().enumerate() {
             out.insert(
                 i as i64,
-                Value::Array(groups_array(subject, groups, offset_capture)),
+                Value::Array(groups_array(regex, subject, groups, offset_capture)),
             );
         }
         return Ok(Value::Array(out));
     }
-    let count = regex
-        .pcre
-        .group_count()
-        .max(found.first().map_or(1, Vec::len));
-    for g in 0..count {
+    for (g, name) in regex.pcre.group_names().into_iter().enumerate() {
         let mut column = PhpArray::new();
         for (i, groups) in found.iter().enumerate() {
             column.insert(
                 i as i64,
                 group_value(subject, groups.get(g).copied().flatten(), offset_capture),
             );
+        }
+        if let Some(name) = name {
+            out.insert(Key::from_bytes(name), Value::Array(column.clone()));
         }
         out.insert(g as i64, Value::Array(column));
     }

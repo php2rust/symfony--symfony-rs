@@ -2,8 +2,7 @@
 //! 'ns', $defaultLifetime)`, with the tests that it inherits from
 //! AbstractPdoAdapterTestCase.php (`abstract_pdo_adapter_test_case`) and
 //! AdapterTestCase.php (`adapter_test_case`).
-//! `testLifetimeEndingAfter2038WithPostgreSQL` is `n/a` (upstream skips it
-//! without a PostgreSQL server; only `sqlite:` DSNs connect here).
+//! `testLifetimeEndingAfter2038WithPostgreSQL` is in `pdo_servers_test`.
 //!
 //! Upstream: symfony/cache Tests/Adapter/PdoAdapterTest.php Tests/Adapter/AbstractPdoAdapterTestCase.php Tests/Adapter/AdapterTestCase.php
 

@@ -128,7 +128,7 @@ impl ConnectionInterface for Connection {
         Box::pin(self.record(sql, self.parent.query(sql)))
     }
 
-    fn quote(&self, value: &[u8]) -> PhpString {
+    fn quote(&self, value: &[u8]) -> std::result::Result<PhpString, Exception> {
         self.parent.quote(value)
     }
 

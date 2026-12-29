@@ -1,18 +1,20 @@
-//! MongoDbAdapterDsnTest.php at symfony/cache. The three
-//! `testDriverInfo...` are `n/a` (the client sends no handshake), and
-//! `testOptionsAreNotExposedInTrace` too: a Rust error has no trace with
-//! arguments. An option that is `null` is one that is not set.
+//! MongoDbAdapterDsnTest.php at symfony/cache.
+//! `testOptionsAreNotExposedInTrace` is `n/a`: a Rust error has no trace
+//! with arguments, but the options must not be in the debug output. An option that is `null` is one that is not set.
 //!
 //! Upstream: symfony/cache Tests/Adapter/MongoDbAdapterDsnTest.php
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use php2rs_rustfony_cache::exception::{Exception, Kind};
 use php2rs_rustfony_cache::mongo_db_adapter::{
     Mongo, MongoDbAdapter, Options, create_connection, parse_dsn,
 };
 use rstest::rstest;
-use symfony_php_mongodb::{ClientInterface, CollectionInterface, Manager};
+use symfony_php_mongodb::{
+    ClientInterface, ClientOptions, CollectionInterface, Manager, add_driver_info,
+};
 
 fn options(database: &str, collection: &str) -> Options {
     Options {
@@ -238,6 +240,53 @@ fn testCreateConnectionReturnsConfiguredCollection() {
 
     assert_eq!("mydb", collection.get_database_name());
     assert_eq!("cache", collection.get_collection_name());
+}
+
+/// `addDriverInfo($driverOptions)`.
+fn driver_info(driver_options: PhpArray) -> PhpArray {
+    add_driver_info(driver_options, "symfony-mongodb-cache", "0.1.0+8.2.2")
+}
+
+#[test]
+fn testDriverInfoIdentifiesTheAdapter() {
+    assert_eq!(
+        php_array!["driver" => php_array!["name" => "symfony-mongodb-cache", "version" => "v8.2.2"]],
+        driver_info(PhpArray::new())
+    );
+}
+
+#[test]
+fn testDriverInfoKeepsTheOneGivenByTheApplication() {
+    let driver = php_array!["name" => "myapp", "version" => "1.2", "platform" => "my platform"];
+    let expected = php_array![
+        "name" => "symfony-mongodb-cache/myapp",
+        "version" => "v8.2.2/1.2",
+        "platform" => "my platform",
+    ];
+    assert_eq!(
+        php_array!["driver" => expected],
+        driver_info(php_array!["driver" => driver])
+    );
+}
+
+#[test]
+fn testDriverInfoIsNotAccumulatedAcrossCalls() {
+    let options = php_array!["driver" => php_array!["name" => "myapp", "version" => "1.2"]];
+    assert_eq!(driver_info(options.clone()), driver_info(options));
+}
+
+#[test]
+fn options_are_not_in_the_debug_output() {
+    let options = Options {
+        client: ClientOptions {
+            uri_options: php_array!["password" => "s3cr3t"],
+            driver_options: php_array!["driver" => "s3cr3t"],
+        },
+        ..Options::default()
+    };
+    assert!(!format!("{options:?}").contains("s3cr3t"));
+    let collection = create_connection("mongodb://localhost", options).unwrap();
+    assert!(!format!("{collection:?}").contains("s3cr3t"));
 }
 
 #[test]

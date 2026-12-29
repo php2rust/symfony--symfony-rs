@@ -1,0 +1,45 @@
+[package]
+name = "php2rs-rustfony-joli-notif-notifier"
+# This crate's own version, then the version of symfony/joli-notif-notifier it ports.
+version = "0.1.0+8.2.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "Unofficial Rust port of symfony/joli-notif-notifier : desktop notifications. Not affiliated with or endorsed by Symfony SAS"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "symfony", "joli-notif-notifier"]
+include = ["/src", "/README.md", "/LICENSE*"]
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# The texts of the PowerShell script.
+base64 = "0.23.1"
+psr-log = { workspace = true }
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
+symfony-process = { package = "php2rs-rustfony-process", version = "0.1.0", path = "../process" }
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatcher-contracts", version = "0.1.0", path = "../event-dispatcher-contracts" }
+symfony-notifier = { package = "php2rs-rustfony-notifier", version = "0.1.0", path = "../notifier" }
+# The services of NotifierBundle (feature `dependency-injection`).
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
+
+[features]
+# The bridge's classes for a container's class registry
+# (`dependency_injection::register_classes()`).
+dependency-injection = [
+    "dep:symfony-dependency-injection",
+    "symfony-notifier/dependency-injection",
+]
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

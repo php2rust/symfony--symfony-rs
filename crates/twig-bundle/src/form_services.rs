@@ -142,9 +142,11 @@ fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -
 
 /// Declares to `registry` the constructors of the form services, and
 /// registers the bridge's form themes with the `twig` service's
-/// templates.
+/// templates, and the email templates with the feature `email-templates`.
 pub fn register_classes(registry: &mut ClassRegistry) {
     symfony_twig_bridge::form::templates::register();
+    #[cfg(feature = "email-templates")]
+    symfony_twig_bridge::mime::email_templates::register();
 
     if registry.class(FormExtension::CLASS).is_none() {
         registry

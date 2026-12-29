@@ -7,10 +7,10 @@
 //! Upstream: symfony/cache Tests/Marshaller/DefaultMarshallerTest.php
 
 use php2rs_compatibility_tools::value::error_handler::{self, E_ALL};
-use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::object::{Closure, EnumCase};
 use php2rs_compatibility_tools::value::serialize::serialize;
 use php2rs_compatibility_tools::value::{PhpString, Value, php_array};
-use php2rs_rustfony_cache::marshaller::{PhpException, to_array};
+use php2rs_rustfony_cache::marshaller::{PhpException, register_enum, to_array};
 use php2rs_rustfony_cache::{DefaultMarshaller, MarshallerInterface};
 
 #[test]
@@ -85,4 +85,42 @@ fn testSerializeDebug() {
     let e = marshaller.marshall(&values).unwrap_err();
     let e = PhpException::of(&*e).expect("a ValueError");
     assert_eq!("ValueError", e.class);
+}
+
+/// PHP's bytes of the date classes and of an enum case, which PHP reads
+/// back as they were (8.4.27).
+#[test]
+fn dates_and_enum_cases_come_back() {
+    let marshaller = DefaultMarshaller::new(None, false).unwrap();
+    register_enum("U", vec![EnumCase::new("U", "A", Some(Value::from("a")))]);
+    for data in [
+        r#"O:8:"DateTime":3:{s:4:"date";s:26:"2026-01-02 03:04:05.678000";s:13:"timezone_type";i:3;s:8:"timezone";s:13:"Europe/Berlin";}"#,
+        r#"O:17:"DateTimeImmutable":3:{s:4:"date";s:26:"2026-01-02 03:04:05.000000";s:13:"timezone_type";i:1;s:8:"timezone";s:6:"+05:30";}"#,
+        r#"O:17:"DateTimeImmutable":3:{s:4:"date";s:26:"2026-01-02 03:04:05.000000";s:13:"timezone_type";i:2;s:8:"timezone";s:3:"EST";}"#,
+        r#"O:12:"DateTimeZone":2:{s:13:"timezone_type";i:3;s:8:"timezone";s:13:"Europe/Berlin";}"#,
+        r#"E:3:"U:A";"#,
+    ] {
+        let value = marshaller.unmarshall(data.as_bytes()).unwrap();
+        assert_eq!(serialize(&value), PhpString::from(data));
+    }
+}
+
+#[test]
+fn an_invalid_date_is_php_s_error() {
+    let marshaller = DefaultMarshaller::new(None, false).unwrap();
+    for (data, class) in [
+        (r#"O:8:"DateTime":0:{}"#, "DateTime"),
+        (r#"O:12:"DateTimeZone":0:{}"#, "DateTimeZone"),
+        (
+            r#"O:17:"DateTimeImmutable":3:{s:4:"date";s:26:"2026-01-02 03:04:05.000000";s:13:"timezone_type";i:3;s:8:"timezone";s:3:"Foo";}"#,
+            "DateTimeImmutable",
+        ),
+    ] {
+        let error = marshaller.unmarshall(data.as_bytes()).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains(&format!("Invalid serialization data for {class} object"))
+        );
+    }
 }

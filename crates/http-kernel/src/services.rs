@@ -99,6 +99,7 @@ use crate::value_resolver::{
 };
 use crate::{attribute, controller_attributes_listener, program};
 
+pub mod error_handler_configurator;
 mod fragments;
 
 pub use fragments::{
@@ -1590,6 +1591,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     crate::dependency_injection::services_resetter::register_classes(registry);
     crate::dependency_injection::resettable_service_pass::register_classes(registry);
     crate::profiler::services::register_classes(registry);
+    error_handler_configurator::register_classes(registry);
     register_traceable_resolvers(registry);
     add(registry, HTTP_KERNEL, |arguments| {
         let dispatcher_value = argument(arguments, 0, "dispatcher");

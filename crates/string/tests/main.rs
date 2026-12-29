@@ -21,6 +21,7 @@ mod inflector_vectors;
 mod lazy_string_object;
 mod lazy_string_test;
 mod lazy_string_vectors;
+mod preg;
 mod slugger_test;
 mod spanish_inflector_test;
 mod unicode;

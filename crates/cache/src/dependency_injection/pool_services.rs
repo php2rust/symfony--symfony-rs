@@ -18,14 +18,17 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::{Error, Result};
 
 use super::connection_services::marshaller;
+#[cfg(any(feature = "mongodb", feature = "pdo", feature = "redis"))]
+use super::system_cache::ABSTRACT_TAG_AWARE_ADAPTER;
 use super::system_cache::{
-    ABSTRACT_TAG_AWARE_ADAPTER, add_constructor, argument, error, int_argument, pool_of,
-    string_argument,
+    add_constructor, argument, error, int_argument, pool_of, string_argument,
 };
 use super::{PRUNEABLE_INTERFACE, TagAwarePool};
+#[cfg(any(feature = "mongodb", feature = "pdo", feature = "redis"))]
+use crate::abstract_adapter::call_object_method;
 use crate::abstract_adapter::{
-    self, AbstractAdapter, Backend, call_object_method, call_unpruneable_object_method,
-    object_methods, unpruneable_object_methods,
+    self, AbstractAdapter, Backend, call_unpruneable_object_method, object_methods,
+    unpruneable_object_methods,
 };
 use crate::adapter::{AdapterInterface, TagAwareAdapterInterface};
 use crate::apcu_adapter::{self, ApcuAdapter};
@@ -42,8 +45,10 @@ const POOL_TYPES: [&str; 6] = [
     "Symfony\\Contracts\\Service\\ResetInterface",
 ];
 const LOGGER_AWARE_INTERFACE: &str = "Psr\\Log\\LoggerAwareInterface";
+#[cfg(any(feature = "mongodb", feature = "pdo", feature = "redis"))]
 const TAG_AWARE_ADAPTER_INTERFACE: &str =
     "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface";
+#[cfg(any(feature = "mongodb", feature = "pdo", feature = "redis"))]
 const TAG_AWARE_CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\TagAwareCacheInterface";
 
 /// A PHP method call on the pool of a [`PoolObject`]; `None` for a method
@@ -53,6 +58,15 @@ type Call = dyn Fn(&str, &[Value]) -> Option<std::result::Result<Value, Thrown>>
 /// The pool as a tag-aware one.
 #[derive(Clone)]
 struct TagAware {
+    #[cfg_attr(
+        not(any(
+            feature = "mongodb",
+            feature = "pdo",
+            feature = "redis",
+            feature = "data-collector"
+        )),
+        expect(dead_code, reason = "only the stores of these features make one")
+    )]
     adapter: Arc<dyn TagAwareAdapterInterface>,
     cache: Arc<TagAwarePool>,
 }
@@ -475,22 +489,9 @@ mod mongodb {
 
     /// `array $options = []`: the names it gives.
     fn options(arguments: &PhpArray) -> Options {
-        let given = match argument(arguments, 3, "options") {
-            Some(Value::Array(options)) => options,
-            _ => PhpArray::new(),
-        };
-        let text = |name: &str| {
-            given
-                .get(&php2rs_compatibility_tools::value::Key::from(name))
-                .filter(|value| !value.is_null())
-                .and_then(Value::to_php_string)
-                .map(|value| value.to_string_lossy().into_owned())
-        };
-        Options {
-            database: text("database"),
-            collection: text("collection"),
-            namespace: text("namespace"),
-            write_concern: None,
+        match argument(arguments, 3, "options") {
+            Some(Value::Array(options)) => Options::from_php(&options),
+            _ => Options::default(),
         }
     }
 

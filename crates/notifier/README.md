@@ -33,7 +33,7 @@ global clock of symfony/clock.
 
 `NotifierBundle` finds a bridge when the application's class registry has the
 bridge's classes (`dependency_injection::register_classes()` of its crate). The
-bridges for JoliNotif and Mercure have no crate (issue 779). An application
+bridge for Mercure is a crate of the repository symfony--mercure-rs. An application
 makes the value of its own transport factory service with
 `dependency_injection::transport_factory_value()`.
 

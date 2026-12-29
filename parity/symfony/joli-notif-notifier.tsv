@@ -1,0 +1,13 @@
+# symfony/joli-notif-notifier at a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7: upstream test	method	status	rust test
+Tests/JoliNotifOptionsTest.php	JoliNotifOptionsTest::testNonExistExtraOption	ported	crates/joli-notif-notifier/tests/joli_notif_options_test.rs::testNonExistExtraOption
+Tests/JoliNotifOptionsTest.php	JoliNotifOptionsTest::testToArray	ported	crates/joli-notif-notifier/tests/joli_notif_options_test.rs::testToArray
+Tests/JoliNotifTransportFactoryTest.php	JoliNotifTransportFactoryTest::testCreate	ported	crates/joli-notif-notifier/tests/joli_notif_transport_factory_test.rs::testCreate
+Tests/JoliNotifTransportFactoryTest.php	JoliNotifTransportFactoryTest::testSupports	ported	crates/joli-notif-notifier/tests/joli_notif_transport_factory_test.rs::testSupports
+Tests/JoliNotifTransportFactoryTest.php	JoliNotifTransportFactoryTest::testUnsupportedSchemeException	ported	crates/joli-notif-notifier/tests/joli_notif_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testCanSetCustomHost	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testCanSetCustomHost
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testCanSetCustomHostAndPort	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testCanSetCustomHostAndPort
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testCanSetCustomPort	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testCanSetCustomPort
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testSupportedMessages	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testSupportedMessages
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testToString	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testToString
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testUnsupportedMessages	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testUnsupportedMessages
+Tests/JoliNotifTransportTest.php	JoliNotifTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/joli-notif-notifier/tests/joli_notif_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend

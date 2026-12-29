@@ -1,11 +1,11 @@
 [package]
-name = "php2rs-ext-mongodb"
+name = "php2rs-rustfony-mongodb-driver"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "ext-mongodb's MongoDB\\Driver\\Manager over MongoDB's wire protocol, for the Symfony ports"
+description = "MongoDB\\Driver\\Manager as the Symfony ports call it, on the port of ext-mongodb"
 repository = "https://github.com/php2rust/symfony--symfony-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"
@@ -14,6 +14,14 @@ include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
 getrandom = "0.4.3"
+php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+# ext-mongodb on the official Rust driver (authentication, TLS, replica sets).
+php2rs-ext-mongodb = { workspace = true }
+# Only to see whether a caller is on a thread of an async runtime.
+tokio = { version = "1.54.1", features = ["rt"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true

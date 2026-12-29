@@ -117,6 +117,7 @@ included, with 0 failed and 3 ignored (December 8, 2026, after
 | [`php2rs-rustfony-infobip-notifier`](crates/infobip-notifier/README.md) | `symfony/infobip-notifier` | the Infobip SMS transport |
 | [`php2rs-rustfony-iqsms-notifier`](crates/iqsms-notifier/README.md) | `symfony/iqsms-notifier` | the Iqsms SMS transport |
 | [`php2rs-rustfony-isendpro-notifier`](crates/isendpro-notifier/README.md) | `symfony/isendpro-notifier` | the `iSendPro` SMS transport |
+| [`php2rs-rustfony-joli-notif-notifier`](crates/joli-notif-notifier/README.md) | `symfony/joli-notif-notifier` | the `JoliNotif` desktop transport |
 | [`php2rs-rustfony-kaz-info-teh-notifier`](crates/kaz-info-teh-notifier/README.md) | `symfony/kaz-info-teh-notifier` | the `KazInfoTeh` SMS transport |
 | [`php2rs-rustfony-light-sms-notifier`](crates/light-sms-notifier/README.md) | `symfony/light-sms-notifier` | the `LightSms` SMS transport |
 | [`php2rs-rustfony-line-bot-notifier`](crates/line-bot-notifier/README.md) | `symfony/line-bot-notifier` | the LINE bot chat transport |

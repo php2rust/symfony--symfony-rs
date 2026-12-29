@@ -18,11 +18,8 @@ server.
 
 Differences from PHP:
 
-- The client is the one of this workspace (`php2rs-ext-mongodb`). It has
-  no authentication, no TLS, no `mongodb+srv://` hosts and no URI options:
-  a DSN with an account or this scheme fails at the first use, and other
-  options of the DSN have no effect. It sends no driver information to the
-  server, and does not repeat a write after a network error.
+- A command has at most 16 MB of documents (PHP: 48 MB), so a large batch
+  takes more commands. The result is the same.
 - `get()` gives a list. The worker reads the messages with `get_lazily()`,
   which claims each message when the worker is ready for it, as upstream's
   generator does.

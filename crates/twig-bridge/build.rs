@@ -211,6 +211,32 @@ fn compile_form_templates() {
     compile_form_set_with(&label, "form_layout_label.rs", true);
 }
 
+/// The templates of `NotificationEmail` (`Email/default` and
+/// `Email/zurb_2`), under the names that `TwigBundle` gives them
+/// (`@email/…`). The style sheets are in the set too: a template reads them
+/// with `source()`.
+#[cfg(feature = "email-templates")]
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_email_templates() {
+    let directory = manifest_dir().join("resources/views/Email");
+    println!("cargo:rerun-if-changed={}", directory.display());
+    let mut sources = Vec::new();
+    templates(&directory, "@email/", &mut sources);
+    let environment = Environment::new(vec![
+        Rc::new(twig_cssinliner_extra::CssInlinerExtension),
+        Rc::new(twig_inky_extra::InkyExtension),
+        Rc::new(twig_markdown_extra::MarkdownExtension),
+    ])
+    .unwrap();
+    let module =
+        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("Email: {e}"));
+    let out = env::var("OUT_DIR").unwrap();
+    fs::write(Path::new(&out).join("email_templates.rs"), module).unwrap();
+}
+
 /// The tests' extension, as the compiler sees it: `runtime_value()`.
 struct ServiceTestExtension;
 
@@ -529,6 +555,8 @@ fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     compile_form_templates();
+    #[cfg(feature = "email-templates")]
+    compile_email_templates();
     // The published crate has no tests, so it has no fixtures.
     if !manifest_dir().join("tests/fixtures").exists() {
         return;

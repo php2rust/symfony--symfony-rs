@@ -87,6 +87,7 @@ symfony/isendpro-notifier	v8.2.0	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335	https:
 symfony/json-path	v8.2.2	d75bd12f5240c75060849085c57209fcfc56c7e2	https://github.com/symfony/json-path.git
 symfony/json-schema	v8.2.2	0155c8be3ad78ae890de348cd14e2c0a61e42813	https://github.com/symfony/json-schema.git
 symfony/json-streamer	v8.2.1	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa	https://github.com/symfony/json-streamer.git
+symfony/joli-notif-notifier	v8.2.0	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7	https://github.com/symfony/joli-notif-notifier.git
 symfony/kaz-info-teh-notifier	v8.2.1	6777dc2a71525bdcaffe5b66bcca9e55ed38aced	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/key-management	v8.2.1	50b69f9838d58402d0426c8cdbef5974995a1647	https://github.com/symfony/key-management.git
 symfony/kmip-key-management	v8.2.0	c3adf3e7463e85cfe880415ceae57da398ed5ba6	https://github.com/symfony/kmip-key-management.git

@@ -703,6 +703,7 @@ dependencies = [
  "indexmap",
  "js-sys",
  "rand 0.9.5",
+ "serde",
  "serde_bytes",
  "simdutf8",
  "thiserror",
@@ -976,6 +977,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
 
 [[package]]
+name = "const-random"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d38d4bb3e79c716fd0330d8da84171b0135e59e01076e99f22b75a64c56e952c"
+dependencies = [
+ "const-random-macro",
+]
+
+[[package]]
+name = "const-random-macro"
+version = "0.1.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d66bb491e9fc48cb3fed9d57df886880a751d540d645ebc86b6d9d35b8fa8457"
+dependencies = [
+ "getrandom 0.4.4",
+ "tiny-keccak",
+]
+
+[[package]]
 name = "constant_time_eq"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1136,6 +1156,12 @@ name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
+
+[[package]]
+name = "crunchy"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "crypto-bigint"
@@ -1314,6 +1340,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "darling"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed17f5901b6630b993ca003def43f2f8ef4014fc13b047b57aad617ff32bc2ec"
+dependencies = [
+ "darling_core",
+ "darling_macro",
+]
+
+[[package]]
+name = "darling_core"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6837e2cf7485aaae18f86181d2f0e9a7ed297a025e220aeabf63fdebd3a2ddff"
+dependencies = [
+ "ident_case",
+ "proc-macro2",
+ "quote",
+ "strsim",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "darling_macro"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
+dependencies = [
+ "darling_core",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "data-encoding"
 version = "2.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1386,6 +1446,28 @@ name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
+
+[[package]]
+name = "derive-syn-parse"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d65d7ce8132b7c0e54497a4d9a55a1c2a0912a0d786cf894472ba818fba45762"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "derive-where"
+version = "1.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2e2b94854e8576378ccda7c8de8a66ed8b4e8acbd2c50ec3418ea6c8aaf4b567"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
 
 [[package]]
 name = "derive_utils"
@@ -1913,8 +1995,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
 dependencies = [
  "futures-core",
+ "futures-io",
  "futures-macro",
  "futures-task",
+ "memchr",
  "pin-project-lite",
  "slab",
 ]
@@ -2649,6 +2733,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9e21be527807cda7562cbfbdb04179f9cca46c12691d6a8073ffae6cfd7aeec"
 
 [[package]]
+name = "ident_case"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
+
+[[package]]
 name = "idna"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3114,13 +3204,51 @@ dependencies = [
 ]
 
 [[package]]
-name = "magic-db"
-version = "0.7.2"
+name = "macro_magic"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f412e4c4897b81d72e88633e501502f720a5946e7ebca55de0d444c8c63d016"
+checksum = "cc33f9f0351468d26fbc53d9ce00a096c8522ecb42f19b50f34f2c422f76d21d"
 dependencies = [
- "magic-embed",
- "pure-magic",
+ "macro_magic_core",
+ "macro_magic_macros",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "macro_magic_core"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1687dc887e42f352865a393acae7cf79d98fab6351cde1f58e9e057da89bf150"
+dependencies = [
+ "const-random",
+ "derive-syn-parse",
+ "macro_magic_core_macros",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "macro_magic_core_macros"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b02abfe41815b5bd98dbd4260173db2c116dda171dc0fe7838cb206333b83308"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "macro_magic_macros"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "73ea28ee64b88876bf45277ed9a5817c1817df061a74f2b988971a12570e5869"
+dependencies = [
+ "macro_magic_core",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -3352,6 +3480,81 @@ dependencies = [
  "smallvec",
  "tagptr",
  "uuid",
+]
+
+[[package]]
+name = "mongocrypt"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8426a875ded61430d4a811dbfda7633b6b8af0225c547fc6c28b8b0aa7d79a13"
+dependencies = [
+ "bson",
+ "mongocrypt-sys",
+ "once_cell",
+ "serde",
+]
+
+[[package]]
+name = "mongocrypt-sys"
+version = "0.1.6+1.18.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "851fac73f7fe22f6a3ab87f720ce509cae7c9fd08e7dd27866cc232dee07ccf4"
+
+[[package]]
+name = "mongodb"
+version = "3.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60938225c35a391e1664afbfcfcf597959a6b0deaf55e9c7a32cd10944b21ec1"
+dependencies = [
+ "base64 0.22.1",
+ "bitflags",
+ "bson",
+ "derive-where",
+ "futures-core",
+ "futures-io",
+ "futures-util",
+ "hex",
+ "hickory-net",
+ "hickory-proto",
+ "hickory-resolver",
+ "hmac 0.13.0",
+ "macro_magic",
+ "md-5",
+ "mongocrypt",
+ "mongodb-internal-macros",
+ "pbkdf2 0.13.0",
+ "percent-encoding",
+ "rand 0.9.5",
+ "rustc_version_runtime",
+ "rustls",
+ "serde",
+ "serde_bytes",
+ "serde_with",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "socket2",
+ "stringprep",
+ "strsim",
+ "take_mut",
+ "thiserror",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "typed-builder",
+ "uuid",
+ "webpki-roots",
+]
+
+[[package]]
+name = "mongodb-internal-macros"
+version = "3.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e2a953048c019cf1e50d772dc82555b6ca2b5d11e7c76c437563fa3ce3e6a8f8"
+dependencies = [
+ "macro_magic",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -4110,7 +4313,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-collections"
 version = "0.1.0+3.1.1"
-source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#d82239245c6edd78407057a7cc7444cc6145eaf2"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#f85ac63860acf7560a7b88ad83b114b236ba3f07"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -4119,10 +4322,11 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-dbal"
 version = "0.1.0+4.6.0"
-source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#523ec6feef69787a83667be97c06332fb44f2503"
+source = "git+https://github.com/php2rust/doctrine--dbal-rs?branch=main#02beb0ca59be7bb8fe02b8e0c174a57cb929a912"
 dependencies = [
  "bytes",
  "fallible-iterator 0.2.0",
+ "futures-util",
  "mysql",
  "mysql_async",
  "php2rs-compatibility-tools",
@@ -4256,9 +4460,11 @@ dependencies = [
 
 [[package]]
 name = "php2rs-ext-mongodb"
-version = "0.1.0"
+version = "0.1.0+2.6.0"
+source = "git+https://github.com/php2rust/mongodb--mongo-php-library-rs?branch=main#0708872d407df1a12229e5d8d9b88aa9f7ba13ec"
 dependencies = [
- "getrandom 0.4.4",
+ "mongodb",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4338,6 +4544,25 @@ dependencies = [
  "icu_provider",
  "icu_segmenter",
  "serde_json",
+]
+
+[[package]]
+name = "php2rs-league-commonmark"
+version = "0.1.0+2.12.0"
+source = "git+https://github.com/php2rust/league--commonmark-rs?branch=main#4e0b753cae67bf54c206cfe878b7f77b456a9a5b"
+dependencies = [
+ "icu_casemap",
+ "icu_locale_core",
+ "icu_properties",
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rs-lorenzo-pinky"
+version = "0.1.0+1.1.0"
+source = "git+https://github.com/php2rust/lorenzo--pinky-rs?branch=main#2a2c22847a1e12d8a8986bc2bac0a065674fff97"
+dependencies = [
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
@@ -4881,7 +5106,7 @@ dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
- "php2rs-ext-mongodb",
+ "php2rs-ext-pdo",
  "php2rs-php-fig-cache",
  "php2rs-php-fig-log",
  "php2rs-php-fig-simple-cache",
@@ -4898,6 +5123,7 @@ dependencies = [
  "php2rs-rustfony-finder",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
+ "php2rs-rustfony-mongodb-driver",
  "php2rs-rustfony-stopwatch",
  "php2rs-rustfony-type-info",
  "php2rs-rustfony-var-dumper",
@@ -5000,7 +5226,6 @@ version = "0.1.0+8.2.2"
 dependencies = [
  "fancy-regex 0.20.2",
  "getrandom 0.4.4",
- "magic-db",
  "php2rs-compatibility-tools",
  "php2rs-php-fig-container",
  "php2rs-php-fig-log",
@@ -5008,6 +5233,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher",
  "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rs-rustfony-fileinfo",
  "php2rs-rustfony-filesystem",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-process",
@@ -5016,7 +5242,6 @@ dependencies = [
  "php2rs-rustfony-type-info",
  "php2rs-rustfony-validator",
  "php2rs-rustfony-var-dumper",
- "pure-magic",
  "rstest",
  "serde_json",
  "signal-hook",
@@ -5399,6 +5624,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-rustfony-fileinfo"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+ "magic-embed",
+ "pure-magic",
+]
+
+[[package]]
 name = "php2rs-rustfony-filesystem"
 version = "0.1.0+8.2.2"
 dependencies = [
@@ -5756,7 +5990,6 @@ dependencies = [
  "hmac 0.13.0",
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
- "php2rs-ext-mongodb",
  "php2rs-ext-pdo",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-dependency-injection",
@@ -5767,6 +6000,7 @@ dependencies = [
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-mime",
+ "php2rs-rustfony-mongodb-driver",
  "php2rs-rustfony-rate-limiter",
  "rstest",
  "serde",
@@ -5894,6 +6128,21 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rs-rustfony-http-client",
  "php2rs-rustfony-notifier",
+ "rstest",
+]
+
+[[package]]
+name = "php2rs-rustfony-joli-notif-notifier"
+version = "0.1.0+8.2.0"
+dependencies = [
+ "base64 0.23.1",
+ "php2rs-compatibility-tools",
+ "php2rs-php-fig-log",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-event-dispatcher-contracts",
+ "php2rs-rustfony-finder",
+ "php2rs-rustfony-notifier",
+ "php2rs-rustfony-process",
  "rstest",
 ]
 
@@ -6094,7 +6343,6 @@ dependencies = [
  "getrandom 0.4.4",
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
- "php2rs-ext-mongodb",
  "php2rs-ext-pdo",
  "php2rs-php-fig-cache",
  "php2rs-php-fig-log",
@@ -6106,6 +6354,7 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-lock",
+ "php2rs-rustfony-mongodb-driver",
  "php2rs-rustfony-rate-limiter",
  "php2rs-rustfony-serializer",
  "rstest",
@@ -6480,24 +6729,24 @@ name = "php2rs-rustfony-mime"
 version = "0.1.0+8.2.2"
 dependencies = [
  "aes 0.9.4",
+ "base64 0.23.1",
  "cbc 0.2.1",
  "des 0.9.0",
  "encoding_rs",
  "entities",
  "getrandom 0.4.4",
  "idna",
- "magic-db",
  "php2rs-compatibility-tools",
  "php2rs-egulias-email-validator",
  "php2rs-rustfony-bundle-test",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-fileinfo",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-mime",
  "php2rs-rustfony-process",
  "php2rs-thephpleague-html-to-markdown",
- "pure-magic",
  "rc2 0.9.0",
  "rsa",
  "rstest",
@@ -6518,16 +6767,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-rustfony-mongodb-driver"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.4.4",
+ "php2rs-compatibility-tools",
+ "php2rs-ext-mongodb",
+ "tokio",
+]
+
+[[package]]
 name = "php2rs-rustfony-mongodb-messenger"
 version = "0.1.0+8.2.0"
 dependencies = [
  "getrandom 0.4.4",
  "php2rs-compatibility-tools",
- "php2rs-ext-mongodb",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-console",
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-messenger",
+ "php2rs-rustfony-mongodb-driver",
  "php2rs-rustfony-mongodb-messenger",
  "rstest",
 ]
@@ -6538,6 +6797,7 @@ version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-event-dispatcher",
  "php2rs-rustfony-expression-language",
@@ -7815,6 +8075,9 @@ dependencies = [
  "php2rs-rustfony-web-link",
  "php2rs-rustfony-workflow",
  "php2rs-rustfony-yaml",
+ "php2rs-twigphp-cssinliner-extra",
+ "php2rs-twigphp-inky-extra",
+ "php2rs-twigphp-markdown-extra",
  "php2rs-twigphp-twig",
  "regex",
  "rstest",
@@ -8252,6 +8515,53 @@ version = "0.1.0+5.2.8"
 source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?branch=main#68c278f64afdd4fce5d5a37c3c43cfdd0e1ed810"
 dependencies = [
  "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rs-tijsverkoyen-css-to-inline-styles"
+version = "0.1.0+2.4.0"
+source = "git+https://github.com/php2rust/tijsverkoyen--CssToInlineStyles-rs?branch=main#c8df88bd24e12970f5d8bd3afce3c4328393f12c"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "symfony-css-selector",
+ "xpath-eval",
+]
+
+[[package]]
+name = "php2rs-twigphp-cssinliner-extra"
+version = "0.1.0+3.32.1"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#08a3c8f5c56fd41903034f0ff3000260a6935968"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-deprecation-contracts",
+ "php2rs-tijsverkoyen-css-to-inline-styles",
+ "php2rs-twigphp-twig",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-twigphp-inky-extra"
+version = "0.1.0+3.32.1"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#08a3c8f5c56fd41903034f0ff3000260a6935968"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-lorenzo-pinky",
+ "php2rs-rustfony-deprecation-contracts",
+ "php2rs-twigphp-twig",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-twigphp-markdown-extra"
+version = "0.1.0+3.31.1"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#08a3c8f5c56fd41903034f0ff3000260a6935968"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-league-commonmark",
+ "php2rs-rustfony-deprecation-contracts",
+ "php2rs-thephpleague-html-to-markdown",
+ "php2rs-twigphp-twig",
+ "serde_json",
 ]
 
 [[package]]
@@ -8963,6 +9273,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustc_version_runtime"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2dd18cd2bae1820af0b6ad5e54f4a51d0f3fcc53b05f845675074efcc7af071d"
+dependencies = [
+ "rustc_version",
+ "semver",
+]
+
+[[package]]
 name = "rusticata-macros"
 version = "4.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9322,6 +9642,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_with"
+version = "3.25.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "56cb1ca7c93ae63d6439b5250f6b6b040f7e121f32e5dd2f5d523dd4149b3204"
+dependencies = [
+ "serde_core",
+ "serde_with_macros",
+]
+
+[[package]]
+name = "serde_with_macros"
+version = "3.25.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cff15a7c864bbec77d9586ca6822bc7c369bdf19e9243134a62b0b51ce26b31f"
+dependencies = [
+ "darling",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "serdect"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9558,6 +9900,12 @@ dependencies = [
  "unicode-normalization",
  "unicode-properties",
 ]
+
+[[package]]
+name = "strsim"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "strum"
@@ -10500,7 +10848,7 @@ dependencies = [
 name = "symfony-php-mongodb"
 version = "0.1.0"
 dependencies = [
- "php2rs-ext-mongodb",
+ "php2rs-rustfony-mongodb-driver",
 ]
 
 [[package]]
@@ -11229,6 +11577,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7b2093cf4c8eb1e67749a6762251bc9cd836b6fc171623bd0a9d324d37af2417"
 
 [[package]]
+name = "take_mut"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f764005d11ee5f36500a149ace24e00e3da98b0158b3e2d53a7495660d3f4d60"
+
+[[package]]
 name = "tap"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11342,6 +11696,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tiny-keccak"
+version = "2.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"
+dependencies = [
+ "crunchy",
+]
+
+[[package]]
 name = "tinystr"
 version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11389,6 +11752,7 @@ dependencies = [
  "libc",
  "mio",
  "pin-project-lite",
+ "signal-hook-registry",
  "socket2",
  "tokio-macros",
  "windows-sys 0.61.2",
@@ -11434,7 +11798,9 @@ checksum = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"
 dependencies = [
  "bytes",
  "futures-core",
+ "futures-io",
  "futures-sink",
+ "futures-util",
  "libc",
  "pin-project-lite",
  "tokio",
@@ -11568,6 +11934,26 @@ name = "typed-arena"
 version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6af6ae20167a9ece4bcb41af5b80f8a1f1df981f6391189ce00fd257af04126a"
+
+[[package]]
+name = "typed-builder"
+version = "0.22.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "398a3a3c918c96de527dc11e6e846cd549d4508030b8a33e1da12789c856b81a"
+dependencies = [
+ "typed-builder-macro",
+]
+
+[[package]]
+name = "typed-builder-macro"
+version = "0.22.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e48cea23f68d1f78eb7bc092881b6bb88d3d6b5b7e6234f6f9c911da1ffb221"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "typed-path"
@@ -12228,6 +12614,12 @@ dependencies = [
  "libc",
  "rustix",
 ]
+
+[[package]]
+name = "xpath-eval"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82071f982dc57ea3755f450ac9db82add049233d3bbde11ea9a851955f204cce"
 
 [[package]]
 name = "xxhash-rust"

@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The old name of php2rs-ext-mongodb; use that crate instead"
+description = "The old name of php2rs-rustfony-mongodb-driver; use that crate instead"
 
 [dependencies]
-php2rs-ext-mongodb = { path = "../../crates/php-mongodb" }
+php2rs-rustfony-mongodb-driver = { path = "../../crates/php-mongodb" }
 
 [lints]
 workspace = true

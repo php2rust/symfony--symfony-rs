@@ -473,6 +473,8 @@ crates/cache/tests/null_adapter.rs	symfony/cache	Tests/Adapter/NullAdapterTest.p
 crates/cache/tests/pdo_adapter_test.rs	symfony/cache	Tests/Adapter/PdoAdapterTest.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/tests/pdo_adapter_test.rs	symfony/cache	Tests/Adapter/AbstractPdoAdapterTestCase.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/tests/pdo_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	b3c064744fc37fd6f72f362efaec96005f944cf1
+crates/cache/tests/pdo_servers_test.rs	symfony/cache	Tests/Adapter/AbstractPdoAdapterTestCase.php	b3c064744fc37fd6f72f362efaec96005f944cf1
+crates/cache/tests/pdo_servers_test.rs	symfony/cache	Tests/Adapter/PdoAdapterTest.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/tests/pdo_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/PdoTagAwareAdapterTest.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/tests/pdo_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AbstractPdoAdapterTestCase.php	b3c064744fc37fd6f72f362efaec96005f944cf1
 crates/cache/tests/pdo_tag_aware_adapter_test.rs	symfony/cache	Tests/Adapter/AdapterTestCase.php	b3c064744fc37fd6f72f362efaec96005f944cf1
@@ -3837,6 +3839,12 @@ crates/isendpro-notifier/src/isendpro_transport.rs	symfony/isendpro-notifier	Ise
 crates/isendpro-notifier/src/isendpro_transport_factory.rs	symfony/isendpro-notifier	IsendproTransportFactory.php	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335
 crates/isendpro-notifier/tests/isendpro_transport_factory_test.rs	symfony/isendpro-notifier	Tests/IsendproTransportFactoryTest.php	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335
 crates/isendpro-notifier/tests/isendpro_transport_test.rs	symfony/isendpro-notifier	Tests/IsendproTransportTest.php	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335
+crates/joli-notif-notifier/src/joli_notif_options.rs	symfony/joli-notif-notifier	JoliNotifOptions.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
+crates/joli-notif-notifier/src/joli_notif_transport.rs	symfony/joli-notif-notifier	JoliNotifTransport.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
+crates/joli-notif-notifier/src/joli_notif_transport_factory.rs	symfony/joli-notif-notifier	JoliNotifTransportFactory.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
+crates/joli-notif-notifier/tests/joli_notif_options_test.rs	symfony/joli-notif-notifier	Tests/JoliNotifOptionsTest.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
+crates/joli-notif-notifier/tests/joli_notif_transport_factory_test.rs	symfony/joli-notif-notifier	Tests/JoliNotifTransportFactoryTest.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
+crates/joli-notif-notifier/tests/joli_notif_transport_test.rs	symfony/joli-notif-notifier	Tests/JoliNotifTransportTest.php	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7
 crates/json-path/src/attribute/as_json_path_function.rs	symfony/json-path	Attribute/AsJsonPathFunction.php	d75bd12f5240c75060849085c57209fcfc56c7e2
 crates/json-path/src/bundle/json_path_config.rs	symfony/json-path	Resources/config/json_path.php	d75bd12f5240c75060849085c57209fcfc56c7e2
 crates/json-path/src/bundle/json_path_pass.rs	symfony/json-path	DependencyInjection/JsonPathPass.php	d75bd12f5240c75060849085c57209fcfc56c7e2

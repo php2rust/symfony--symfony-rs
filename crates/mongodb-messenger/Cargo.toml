@@ -28,7 +28,7 @@ symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "
 symfony-console = { workspace = true, optional = true }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger" }
-symfony-php-mongodb = { package = "php2rs-ext-mongodb", version = "0.1.0", path = "../php-mongodb" }
+symfony-php-mongodb = { package = "php2rs-rustfony-mongodb-driver", version = "0.1.0", path = "../php-mongodb" }
 
 [features]
 # The constructor of the transport factory of `MessengerBundle`.

@@ -5,10 +5,10 @@
 //! PHP's `\PDO` is the driver-level connection of the Doctrine DBAL port
 //! (`php2rust-doctrine-dbal`), which gives what `pdo_sqlite` gives in
 //! PHP; its calls finish when they are first polled, so the pool stays
-//! synchronous. Only `sqlite:` DSNs connect: PHP without the other PDO
-//! drivers throws the same `PDOException` "could not find driver". The
-//! connection of another driver can be given open, and the SQL of every
-//! driver is ported. Errors of the database are [`PdoException`]s with
+//! synchronous. `sqlite:`, `mysql:` and `pgsql:` DSNs connect: PHP without
+//! the other PDO drivers throws the same `PDOException` "could not find
+//! driver". The connection of another driver can be given open, and the
+//! SQL of every driver is ported. Errors of the database are [`PdoException`]s with
 //! PDO's message. `PDO::inTransaction()` is taken as `false`: a
 //! driver-level connection does not say it.
 //!
@@ -26,7 +26,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rust_doctrine_dbal::ParameterType;
 use php2rust_doctrine_dbal::driver::{
-    Connection as DriverConnection, Driver as _, Statement as DriverStatement, poll_now,
+    Connection as DriverConnection, Statement as DriverStatement, poll_now,
 };
 use psr_cache::Throwable;
 
@@ -171,22 +171,34 @@ impl PdoConnection {
     /// # Errors
     ///
     /// PHP's `PDOException`: "could not find driver" for a DSN that is not
-    /// `sqlite:`, "invalid data source name" without a `:`, or the error of
-    /// opening the database.
+    /// `sqlite:`, `mysql:` or `pgsql:`, "invalid data source name" without
+    /// a `:`, or the error of opening the database.
     pub fn new(dsn: &str) -> Result<Self, Throwable> {
-        let Some((driver, rest)) = dsn.split_once(':') else {
-            return Err(pdo_error("invalid data source name"));
-        };
-        if driver != "sqlite" {
-            return Err(pdo_error("could not find driver"));
-        }
-        let mut params = PhpArray::new();
-        params.insert("path", Value::from(rest));
-        let driver_impl = php2rust_doctrine_dbal::driver::pdo_sqlite::Driver;
-        let connection = now(driver_impl.connect(&params))?.map_err(|e| pdo_exception(&e))?;
+        Self::connect(symfony_php_pdo::Pdo::new(dsn, None, None))
+    }
+
+    /// `new \PDO($dsn, $username, $password, $options)` with the options of
+    /// a pool.
+    fn with_options(dsn: &str, options: &Options) -> Result<Self, Throwable> {
+        Self::connect(symfony_php_pdo::Pdo::with_options(
+            dsn,
+            options.username.as_deref(),
+            options.password.as_deref(),
+            &options.attributes,
+        ))
+    }
+
+    fn connect(pdo: symfony_php_pdo::PdoResult<symfony_php_pdo::Pdo>) -> Result<Self, Throwable> {
+        let pdo = pdo.map_err(|e| -> Throwable {
+            Arc::new(PdoException {
+                message: e.message,
+                sql_state: e.sql_state,
+                code: e.code,
+            })
+        })?;
         Ok(Self {
-            connection,
-            driver: "sqlite",
+            connection: Arc::clone(pdo.connection()),
+            driver: pdo.driver(),
         })
     }
 
@@ -245,20 +257,55 @@ impl PdoConnection {
     }
 }
 
-/// The names of the table and its columns (`db_table`, `db_*_col`).
-#[derive(Debug, Clone)]
+/// The names of the table and its columns (`db_table`, `db_*_col`), and
+/// what a DSN connects with.
+#[derive(Clone)]
 pub struct Options {
     pub table: String,
     pub id_col: String,
     pub data_col: String,
     pub lifetime_col: String,
     pub time_col: String,
+    /// `db_username`.
+    pub username: Option<String>,
+    /// `db_password`.
+    pub password: Option<String>,
+    /// `db_connection_options`: the attributes of the `\PDO`.
+    pub attributes: PhpArray,
+}
+
+impl std::fmt::Debug for Options {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Options")
+            .field("table", &self.table)
+            .field("id_col", &self.id_col)
+            .field("data_col", &self.data_col)
+            .field("lifetime_col", &self.lifetime_col)
+            .field("time_col", &self.time_col)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Options {
     /// The `db_*` options of the constructor.
     pub fn from_array(options: &PhpArray) -> Self {
-        let mut out = Self::default();
+        let given = |name: &str| {
+            options
+                .get(&Key::from(name))
+                .filter(|value| !value.is_null())
+        };
+        let text = |name: &str| {
+            let value = given(name).and_then(Value::to_php_string);
+            value.map(|value| value.to_string_lossy().into_owned())
+        };
+        let mut out = Self {
+            username: text("db_username"),
+            password: text("db_password"),
+            ..Self::default()
+        };
+        if let Some(Value::Array(attributes)) = given("db_connection_options") {
+            out.attributes = attributes.clone();
+        }
         for (name, field) in [
             ("db_table", &mut out.table),
             ("db_id_col", &mut out.id_col),
@@ -266,12 +313,8 @@ impl Options {
             ("db_lifetime_col", &mut out.lifetime_col),
             ("db_time_col", &mut out.time_col),
         ] {
-            if let Some(value) = options
-                .get(&Key::from(name))
-                .filter(|value| !value.is_null())
-                .and_then(Value::to_php_string)
-            {
-                *field = value.to_string_lossy().into_owned();
+            if let Some(value) = text(name) {
+                *field = value;
             }
         }
         out
@@ -286,6 +329,9 @@ impl Default for Options {
             data_col: "item_data".to_owned(),
             lifetime_col: "item_lifetime".to_owned(),
             time_col: "item_time".to_owned(),
+            username: None,
+            password: None,
+            attributes: PhpArray::new(),
         }
     }
 }
@@ -427,7 +473,8 @@ impl Pdo {
         if let Some(conn) = conn.as_ref() {
             return Ok(conn.clone());
         }
-        let new = PdoConnection::new(self.dsn.as_deref().unwrap_or_default())?;
+        let new =
+            PdoConnection::with_options(self.dsn.as_deref().unwrap_or_default(), &self.options)?;
         *conn = Some(new.clone());
         Ok(new)
     }
@@ -475,6 +522,7 @@ impl Pdo {
             data_col,
             lifetime_col,
             time_col,
+            ..
         } = &self.options;
         let sql = match self.get_driver()? {
             // We use varbinary for the ID column because it prevents
@@ -579,6 +627,7 @@ impl Pdo {
             data_col,
             lifetime_col,
             time_col,
+            ..
         } = &self.options;
         let merge = format!(
             "WHEN NOT MATCHED THEN INSERT ({id_col}, {data_col}, {lifetime_col}, {time_col}) VALUES (?, ?, ?, ?) \
@@ -624,6 +673,7 @@ impl Pdo {
             data_col,
             lifetime_col,
             time_col,
+            ..
         } = &self.options;
         let insert_sql = format!(
             "INSERT INTO {table} ({id_col}, {data_col}, {lifetime_col}, {time_col}) VALUES (:id, :data, :lifetime, :time)"

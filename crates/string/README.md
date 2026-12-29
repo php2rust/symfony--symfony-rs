@@ -78,9 +78,8 @@ and AsciiSlugger; `php2rs-rustfony-translation-contracts` for
 - **Pattern errors.** `match()`, `replaceMatches()` and `split()` with
   flags compile patterns with php-pcre: a pattern PHP rejects is an
   `InvalidArgumentException` whose text is php-pcre's, not PCRE2's; a
-  feature php-pcre does not translate, and named groups (which `match()`
-  would also return by name), are refused (`Error::Unsupported`). After an
-  empty match the next search starts one character on.
+  feature php-pcre does not translate is refused (`Error::Unsupported`). A
+  callback gets the groups by number only.
 - **Encodings.** `toByteString()` and ByteString's conversions know
   the encodings of `src/encoding.rs`, over `encoding_rs`: UTF-8, UTF-16,
   UTF-32, ISO 8859, the Windows and KOI8 code pages, Shift_JIS, EUC-JP,

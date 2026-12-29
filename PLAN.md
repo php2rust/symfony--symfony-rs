@@ -908,7 +908,11 @@ the PSR-7 bridge, and Notifier bridges nobody asks for.
     sources (PHP 8.4's libmagic is 5.45) fails on 6 of 341 files and
     matched fewer answers than `magic-db`. No crate reproduces PHP's
     answers exactly: 12,525 of 12,843 upstream files and 107 of 124
-    samples match, and each difference is listed and checked. `new
+    samples match, and each difference is listed and checked. **Since
+    December 29** the crate `php2rs-rustfony-fileinfo` uses the `file` 5.45
+    rules after all, with four small changes, and has its own tests for
+    JSON, CSV, text encodings and OpenPGP keys: 19,155 of 19,159 upstream
+    files and all 124 samples match. `new
     MimeTypes()` registers it after the `file` command, as upstream, so it
     is asked first; on Windows it is the only guesser.
     symfony-console's `InputFile::getMimeType()` also reads these rules

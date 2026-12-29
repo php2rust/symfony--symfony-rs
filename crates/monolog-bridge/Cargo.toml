@@ -18,7 +18,12 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
+[features]
+# NotifierHandler as a service of the container.
+dependency-injection = ["dep:symfony-dependency-injection", "symfony-notifier/dependency-injection"]
+
 [dependencies]
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # monolog/monolog: records, levels, handlers, processors, formatters.
 monolog = { package = "php2rs-seldaek-monolog", version = "0.1.0", git = "https://github.com/php2rust/Seldaek--monolog-rs", branch = "main" }
 # preg_match for the HttpCodeActivationStrategy URL list.

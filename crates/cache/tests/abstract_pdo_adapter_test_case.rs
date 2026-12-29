@@ -2,8 +2,7 @@
 //! `PdoAdapterTest` and `PdoTagAwareAdapterTest` over a database whose
 //! table `setUpBeforeClass()` creates, with the doubles of `\PDO` that the
 //! two classes use. `isPruned()` asks the table, as upstream's does.
-//! `testDsnWithPostgreSQL` is `n/a` (upstream skips it without a
-//! PostgreSQL server; only `sqlite:` DSNs connect here).
+//! `testDsnWithPostgreSQL` is in `pdo_servers_test`.
 //!
 //! Upstream: symfony/cache Tests/Adapter/AbstractPdoAdapterTestCase.php
 
@@ -193,7 +192,7 @@ impl DriverConnection for RecordingPdo {
         self.inner.query(sql)
     }
 
-    fn quote(&self, value: &[u8]) -> PhpString {
+    fn quote(&self, value: &[u8]) -> Result<PhpString, DbalException> {
         self.inner.quote(value)
     }
 
@@ -312,7 +311,7 @@ impl DriverConnection for PdoMock {
         panic!("query({sql})")
     }
 
-    fn quote(&self, _: &[u8]) -> PhpString {
+    fn quote(&self, _: &[u8]) -> Result<PhpString, DbalException> {
         panic!("quote()")
     }
 

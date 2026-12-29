@@ -31,7 +31,7 @@ php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 # and its pdo_sqlite and pdo_pgsql drivers (PHP's \PDO).
 php2rust-doctrine-dbal = { workspace = true, optional = true, features = ["pdo_pgsql", "pdo_mysql"] }
 # PdoStore and PostgreSqlStore: PHP's \PDO.
-symfony-php-mongodb = { package = "php2rs-ext-mongodb", version = "0.1.0", path = "../php-mongodb", optional = true }
+symfony-php-mongodb = { package = "php2rs-rustfony-mongodb-driver", version = "0.1.0", path = "../php-mongodb", optional = true }
 symfony-php-pdo = { package = "php2rs-ext-pdo", version = "0.1.0", path = "../php-pdo", optional = true }
 # RedisStore: Predis' client, one of the connections it takes.
 predis = { workspace = true, optional = true }

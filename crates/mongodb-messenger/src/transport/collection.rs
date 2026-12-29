@@ -6,8 +6,8 @@
 use std::sync::Arc;
 
 use symfony_php_mongodb::{
-    Bson, BulkWrite, Collection, CollectionInterface as _, Document, Manager, MongoResult,
-    ObjectId, Session, WriteConcern,
+    Bson, BulkWrite, ClientOptions, Collection, CollectionInterface as _, Document, Manager,
+    MongoResult, ObjectId, Session, WriteConcern,
 };
 
 /// The documents of a `find()`, read in batches.
@@ -132,6 +132,16 @@ impl Client {
     pub fn new(uri: &str) -> Self {
         Self {
             manager: Arc::new(Manager::new(uri)),
+        }
+    }
+
+    /// `new Client($uri, $uriOptions, $driverOptions)` with the transport's
+    /// name in the driver's handshake.
+    #[must_use]
+    pub fn with_options(uri: &str, options: ClientOptions) -> Self {
+        let name = "symfony-mongodb-messenger";
+        Self {
+            manager: Arc::new(options.manager(uri, name, env!("CARGO_PKG_VERSION"))),
         }
     }
 

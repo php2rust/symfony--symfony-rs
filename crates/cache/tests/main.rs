@@ -52,6 +52,7 @@ mod mongo_db_tag_aware_adapter_test;
 mod namespaced_proxy_adapter_test;
 mod null_adapter;
 mod pdo_adapter_test;
+mod pdo_servers_test;
 mod pdo_tag_aware_adapter_test;
 mod php;
 mod php_array_adapter_test;

@@ -638,10 +638,6 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
     }
 
     /// `AbstractString::split()` with flags: `preg_split()`.
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
     fn preg_split(&self, delimiter: &[u8], limit: i64, flags: i64) -> Result<OffsetChunks<Self>> {
         let mut pattern = delimiter.to_vec();
         if Self::UNICODE {
@@ -654,7 +650,7 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         Ok(regex
             .split(self.as_bytes(), limit, flags)?
             .into_iter()
-            .map(|(s, at)| (self.with_string(s), at as i64))
+            .map(|(s, at)| (self.with_string(s), at))
             .collect())
     }
 

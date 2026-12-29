@@ -15,7 +15,7 @@ use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, WrappedList,
 };
 use symfony_php_mongodb::{
-    Bson, Document, MongoException, MongoResult, ObjectId, Session, WriteConcern,
+    Bson, ClientOptions, Document, MongoException, MongoResult, ObjectId, Session, WriteConcern,
 };
 
 use super::collection::{Client, ClientInterface, CollectionInterface, WriteOptions};
@@ -363,7 +363,10 @@ impl Connection {
 
         let (database, collection) = (&configuration.database, &configuration.collection);
         let collection = client.map_or_else(
-            || Client::new(&uri).get_collection(database, collection),
+            || {
+                Client::with_options(&uri, ClientOptions::default())
+                    .get_collection(database, collection)
+            },
             |client| client.get_collection(database, collection),
         );
 

@@ -271,9 +271,9 @@ Tests/Adapter/MemcachedAdapterTest.php	MemcachedAdapterTest::testWeirdDataMatchi
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testClientUsesTheDefaultCollection	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testClientUsesTheDefaultCollection
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testClientUsesTheDefaultDatabaseAndCollection	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testClientUsesTheDefaultDatabaseAndCollection
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testCreateConnectionReturnsConfiguredCollection	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testCreateConnectionReturnsConfiguredCollection
-Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoIdentifiesTheAdapter	n/a: the "driver" option names the application in the driver's handshake; the port's client sends no handshake	
-Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoIsNotAccumulatedAcrossCalls	n/a: the "driver" option names the application in the driver's handshake; the port's client sends no handshake	
-Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoKeepsTheOneGivenByTheApplication	n/a: the "driver" option names the application in the driver's handshake; the port's client sends no handshake	
+Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoIdentifiesTheAdapter	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testDriverInfoIdentifiesTheAdapter
+Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoIsNotAccumulatedAcrossCalls	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testDriverInfoIsNotAccumulatedAcrossCalls
+Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testDriverInfoKeepsTheOneGivenByTheApplication	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testDriverInfoKeepsTheOneGivenByTheApplication
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testEmptyDatabaseOrCollectionIsRejected	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testEmptyDatabaseOrCollectionIsRejected
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testHostListWithoutLastPortIsRejectedWithAHint	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testHostListWithoutLastPortIsRejectedWithAHint
 Tests/Adapter/MongoDbAdapterDsnTest.php	MongoDbAdapterDsnTest::testInvalidDsnIsRejected	ported	crates/cache/tests/mongo_db_adapter_dsn_test.rs::testInvalidDsnIsRejected
@@ -396,7 +396,7 @@ Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsPDOW
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testCreateConnectionReturnsStringWithLazyTrue	ported	crates/cache/tests/pdo_adapter_test.rs::testCreateConnectionReturnsStringWithLazyTrue
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/pdo_adapter_test.rs::testDefaultLifeTime
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/pdo_adapter_test.rs::testDontSaveWhenAskedNotTo
-Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; only sqlite: DSNs connect (no pdo_pgsql driver)	
+Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithPostgreSQL	ported	crates/cache/tests/pdo_servers_test.rs::testDsnWithPostgreSQL
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testDsnWithSQLite	ported	crates/cache/tests/pdo_adapter_test.rs::testDsnWithSQLite
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/pdo_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PdoAdapterTest.php	PdoAdapterTest::testExpiration	ported	crates/cache/tests/pdo_adapter_test.rs::testExpiration
@@ -427,7 +427,7 @@ Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testCreateConne
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDefaultLifeTime	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testDefaultLifeTime
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDeletedItemIsNotInvalidatedByItsFormerTags	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testDeletedItemIsNotInvalidatedByItsFormerTags
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDontSaveWhenAskedNotTo	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testDontSaveWhenAskedNotTo
-Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDsnWithPostgreSQL	n/a: upstream skips it without POSTGRES_HOST; only sqlite: DSNs connect (no pdo_pgsql driver)	
+Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDsnWithPostgreSQL	ported	crates/cache/tests/pdo_servers_test.rs::testDsnWithPostgreSQL
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testDsnWithSQLite	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testDsnWithSQLite
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testErrorsDontInvalidate	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testErrorsDontInvalidate
 Tests/Adapter/PdoTagAwareAdapterTest.php	PdoTagAwareAdapterTest::testExpiration	ported	crates/cache/tests/pdo_tag_aware_adapter_test.rs::testExpiration

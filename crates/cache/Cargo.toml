@@ -28,7 +28,7 @@ messenger = ["dependency-injection"]
 # upstream too).
 sodium = ["dep:crypto_box"]
 # Adapter/PdoAdapter.php, on the PDO drivers of the Doctrine DBAL port.
-pdo = ["dep:php2rust-doctrine-dbal"]
+pdo = ["dep:php2rust-doctrine-dbal", "dep:symfony-php-pdo"]
 # Adapter/DoctrineDbalAdapter.php, on the Doctrine DBAL port.
 doctrine-dbal = ["dep:php2rust-doctrine-dbal"]
 # DataCollector/CacheDataCollector.php (symfony/http-kernel is in upstream's
@@ -76,6 +76,7 @@ getrandom = "0.4.3"
 # port; PdoAdapter: the driver-level connections of the Doctrine DBAL port stand
 # for PHP's \PDO (synchronous; pdo_sqlite on rusqlite).
 php2rust-doctrine-dbal = { workspace = true, optional = true }
+symfony-php-pdo = { package = "php2rs-ext-pdo", version = "0.1.0", path = "../php-pdo", optional = true }
 indexmap = "2"
 # The Redis pools: RESP over TCP or a Unix socket (PLAN.md stack row "Redis
 # client"); phpredis' \Redis API is ported on top of it.
@@ -101,7 +102,7 @@ symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0"
 symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation", optional = true }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel", optional = true }
-symfony-php-mongodb = { package = "php2rs-ext-mongodb", version = "0.1.0", path = "../php-mongodb", optional = true }
+symfony-php-mongodb = { package = "php2rs-rustfony-mongodb-driver", version = "0.1.0", path = "../php-mongodb", optional = true }
 # CacheDataCollector: PHP's round() of the hit/read ratio.
 symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", path = "../stopwatch", optional = true }
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }

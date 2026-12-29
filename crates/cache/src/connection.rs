@@ -114,18 +114,7 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<Connection, Th
         _ if is_pdo_dsn(dsn) => Err(not_built("pdo")),
         #[cfg(feature = "mongodb")]
         "mongodb" | "mongodb+srv" => {
-            let option = |name: &str| {
-                options
-                    .get(&php2rs_compatibility_tools::value::Key::from(name))
-                    .and_then(Value::to_php_string)
-                    .map(|value| value.to_string_lossy().into_owned())
-            };
-            let options = crate::mongo_db_adapter::Options {
-                database: option("database"),
-                collection: option("collection"),
-                namespace: option("namespace"),
-                write_concern: None,
-            };
+            let options = crate::mongo_db_adapter::Options::from_php(options);
             crate::mongo_db_adapter::create_connection(dsn, options)
                 .map(|collection| Connection::MongoDb(Arc::new(collection)))
         }

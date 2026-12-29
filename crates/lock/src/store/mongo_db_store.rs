@@ -5,8 +5,7 @@
 //! The `MongoDB\Client`, `MongoDB\Database` and `MongoDB\Collection`
 //! objects of mongodb/mongodb are the [`ClientInterface`],
 //! [`DatabaseInterface`] and [`CollectionInterface`] traits: the getters
-//! the store calls. The `uriOptions` and `driverOptions` options are not
-//! taken: the manager has no options.
+//! the store calls.
 //!
 //! Upstream: symfony/lock Store/MongoDbStore.php
 
@@ -16,7 +15,9 @@ use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
-use crate::mongodb::{Bson, BulkWrite, Document, Manager, MongoException, WriteConcern};
+use crate::mongodb::{
+    Bson, BulkWrite, ClientOptions, Document, Manager, MongoException, WriteConcern,
+};
 use crate::persisting_store_interface::PersistingStoreInterface;
 use crate::php;
 use crate::store::expiring_store_trait::check_not_expired;
@@ -52,6 +53,8 @@ pub struct MongoDbStoreOptions {
     pub database: Option<String>,
     /// `collection`.
     pub collection: Option<String>,
+    /// `uriOptions` and `driverOptions`, used with a URI.
+    pub client: ClientOptions,
 }
 
 impl Default for MongoDbStoreOptions {
@@ -60,6 +63,7 @@ impl Default for MongoDbStoreOptions {
             gc_probability: 0.001,
             database: None,
             collection: None,
+            client: ClientOptions::default(),
         }
     }
 }
@@ -280,8 +284,13 @@ impl MongoDbStore {
 
     /// `getManager()`.
     fn manager(&self) -> &Manager {
-        self.manager
-            .get_or_init(|| Arc::new(Manager::new(self.uri.as_deref().unwrap_or_default())))
+        self.manager.get_or_init(|| {
+            Arc::new(self.options.client.clone().manager(
+                self.uri.as_deref().unwrap_or_default(),
+                "symfony-mongodb-lock",
+                env!("CARGO_PKG_VERSION"),
+            ))
+        })
     }
 
     /// `createTtlIndex($expireAfterSeconds)`.

@@ -280,39 +280,56 @@ impl Pdo {
     /// "could not find driver" for a driver other than `sqlite`, `pgsql`
     /// and `mysql`, or the error of connecting.
     pub fn new(dsn: &str, username: Option<&str>, password: Option<&str>) -> PdoResult<Self> {
+        Self::with_options(dsn, username, password, &PhpArray::new())
+    }
+
+    /// `new \PDO($dsn, $username, $password, $options)`: the attributes
+    /// that the drivers of the DBAL port know, by their number.
+    ///
+    /// # Errors
+    ///
+    /// As for [`new()`](Self::new), and for an attribute that the driver
+    /// refuses.
+    pub fn with_options(
+        dsn: &str,
+        username: Option<&str>,
+        password: Option<&str>,
+        options: &PhpArray,
+    ) -> PdoResult<Self> {
         let Some((driver, rest)) = dsn.split_once(':') else {
             return Err(PdoException::new("invalid data source name"));
+        };
+        let server_params = || {
+            let mut params = dsn_params(rest);
+            for (name, value) in [("user", username), ("password", password)] {
+                if let Some(value) = value {
+                    params.insert(Key::from(name), Value::from(value));
+                }
+            }
+            if !options.is_empty() {
+                params.insert(Key::from("driverOptions"), Value::Array(options.clone()));
+            }
+            params
         };
         let (driver, connection) = match driver {
             "sqlite" => {
                 let mut params = PhpArray::new();
                 params.insert(Key::from("path"), Value::from(rest));
+                if !options.is_empty() {
+                    params.insert(Key::from("driverOptions"), Value::Array(options.clone()));
+                }
                 let connection =
                     run(php2rust_doctrine_dbal::driver::pdo_sqlite::Driver.connect(&params))?;
                 ("sqlite", connection)
             }
             "mysql" => {
-                let mut params = dsn_params(rest);
-                if let Some(username) = username {
-                    params.insert(Key::from("user"), Value::from(username));
-                }
-                if let Some(password) = password {
-                    params.insert(Key::from("password"), Value::from(password));
-                }
-                let connection =
-                    run(php2rust_doctrine_dbal::driver::pdo_mysql::Driver::new().connect(&params))?;
+                let connection = run(php2rust_doctrine_dbal::driver::pdo_mysql::Driver::new()
+                    .connect(&server_params()))?;
                 ("mysql", connection)
             }
             "pgsql" => {
-                let mut params = dsn_params(rest);
-                if let Some(username) = username {
-                    params.insert(Key::from("user"), Value::from(username));
-                }
-                if let Some(password) = password {
-                    params.insert(Key::from("password"), Value::from(password));
-                }
-                let connection =
-                    run(php2rust_doctrine_dbal::driver::pdo_pgsql::Driver::new().connect(&params))?;
+                let connection = run(php2rust_doctrine_dbal::driver::pdo_pgsql::Driver::new()
+                    .connect(&server_params()))?;
                 ("pgsql", connection)
             }
             _ => return Err(PdoException::new("could not find driver")),
@@ -323,6 +340,16 @@ impl Pdo {
             in_transaction: Arc::new(AtomicBool::new(false)),
             err_mode: Arc::new(AtomicI64::new(ERRMODE_EXCEPTION)),
         })
+    }
+
+    /// `getAttribute(PDO::ATTR_DRIVER_NAME)`.
+    pub const fn driver(&self) -> &'static str {
+        self.driver
+    }
+
+    /// The driver-level connection of the DBAL port.
+    pub const fn connection(&self) -> &Arc<dyn DriverConnection> {
+        &self.connection
     }
 
     /// `setAttribute(PDO::ATTR_ERRMODE, $mode)`. Calls keep throwing: only

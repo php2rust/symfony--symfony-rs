@@ -31,6 +31,7 @@ members = [
     "crates/bundle-test",
     "crates/php-call-stack",
     "crates/php-classes",
+    "crates/php-fileinfo",
     "crates/php-mongodb",
     "crates/php-pdo",
     "crates/php-html5",
@@ -134,6 +135,7 @@ members = [
     "crates/line-notify-notifier",
     "crates/line-bot-notifier",
     "crates/light-sms-notifier",
+    "crates/joli-notif-notifier",
     "crates/kaz-info-teh-notifier",
     "crates/isendpro-notifier",
     "crates/iqsms-notifier",
@@ -304,6 +306,9 @@ php2rust-html-to-markdown = { package = "php2rs-thephpleague-html-to-markdown", 
 # `phpdoc_parser`), for symfony/type-info's string and PHPDoc resolvers.
 phpdoc-parser = { package = "php2rs-phpstan-phpdoc-parser", version = "0.1.0", git = "https://github.com/php2rust/phpstan--phpdoc-parser-rs", branch = "main" }
 symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path = "crates/console" }
+# ext-mongodb (php2rust/mongodb--mongo-php-library-rs), for the MongoDB
+# connections of symfony/cache, lock, http-foundation and mongodb-messenger.
+php2rs-ext-mongodb = { version = "0.1.0", git = "https://github.com/php2rust/mongodb--mongo-php-library-rs", branch = "main" }
 php2rs-compatibility-tools = { version = "0.1.0", git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 # symfony/deprecation-contracts: local workspace crate.
 symfony-deprecation-contracts = { package = "php2rs-rustfony-deprecation-contracts", version = "0.1.0", path = "crates/deprecation-contracts" }
@@ -312,6 +317,10 @@ symfony-deprecation-contracts = { package = "php2rs-rustfony-deprecation-contrac
 # deprecation-contracts by git: the patch below makes it this workspace's
 # crate, so one deprecation handler sees both.
 twig = { package = "php2rs-twigphp-twig", version = "0.1.0", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+# The filters of the email templates of symfony/twig-bridge.
+twig-cssinliner-extra = { package = "php2rs-twigphp-cssinliner-extra", version = "0.1.0", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig-inky-extra = { package = "php2rs-twigphp-inky-extra", version = "0.1.0", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+twig-markdown-extra = { package = "php2rs-twigphp-markdown-extra", version = "0.1.0", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 
 [patch."https://github.com/php2rust/symfony--symfony-rs"]
 php2rust-symfony-console = { path = "old-names/php2rust-symfony-console" }
@@ -321,6 +330,9 @@ php2rust-symfony-deprecation-contracts = { path = "old-names/php2rust-symfony-de
 # the client types.
 symfony-http-client = { path = "old-names/symfony-http-client" }
 symfony-cache-contracts = { path = "old-names/symfony-cache-contracts" }
+# tijsverkoyen/css-to-inline-styles, for the `inline_css` filter.
+symfony-css-selector = { path = "old-names/symfony-css-selector" }
+php2rs-rustfony-css-selector = { path = "crates/css-selector" }
 php2rs-rustfony-deprecation-contracts = { path = "crates/deprecation-contracts" }
 # The same for doctrine/dbal, whose type registry reads a service locator
 # (by the crate's old name before DBAL 4.6, by its new name since).
@@ -497,4 +509,3 @@ opt-level = 3
 [profile.dev-full]
 inherits = "dev"
 debug = 2
-
