@@ -75,7 +75,7 @@ fn testCompile() -> TestResult {
 /// Not in PHP's tests: the compilers are read when an asset is compiled,
 /// because one of them may need the asset mapper.
 #[test]
-fn testTheCompilersAreReadAtTheFirstUse() -> TestResult {
+fn the_compilers_are_read_at_the_first_use() -> TestResult {
     let reads = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&reads);
     let compiler = AssetMapperCompiler::with_iterator(

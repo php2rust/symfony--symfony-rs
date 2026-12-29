@@ -91,7 +91,7 @@ fn testPropertiesInitializedWithEarlyReturn() -> Result {
 /// Not in PHP's tests: the validator reads the metadata of the class of an
 /// uploaded file, the data of a `FileType` form.
 #[test]
-fn testAnUploadedFileHasMetadata() -> Result {
+fn an_uploaded_file_has_metadata() -> Result {
     let mut builder = validation::create_validator_builder();
     builder.enable_attribute_mapping()?;
     let validator = builder.get_validator();
