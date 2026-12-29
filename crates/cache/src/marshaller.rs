@@ -4,8 +4,9 @@
 //! format byte for byte).
 //!
 //! PHP can build an object of any class it can autoload; this port builds
-//! `stdClass`, the pools' `ValueWrapper` and the classes given to
-//! [`register_class`]. Any other class is one PHP cannot find: upstream's
+//! `stdClass`, the date classes, the pools' `ValueWrapper`, the classes given
+//! to [`register_class`] and the cases of the enums given to
+//! [`register_enum`]. Any other class is one PHP cannot find: upstream's
 //! `unserialize_callback_func` handler throws
 //! `DomainException('Class not found: <class>')`, and so does
 //! [`DefaultMarshaller::unmarshall`]. A value that holds a closure or a
@@ -28,12 +29,15 @@ use std::error::Error;
 use std::fmt;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
+use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::constants::Registry;
-use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject};
 use php2rs_compatibility_tools::value::serialize::{
     Classes, Constructor, Unserializer, try_serialize,
 };
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, error_handler};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, error_handler};
 use psr_cache::Throwable;
 
 use crate::exception::{Exception, Kind};
@@ -103,8 +107,55 @@ static CLASSES: LazyLock<RwLock<Classes>> = LazyLock::new(|| {
     let mut classes = Classes::new();
     classes.allow("stdClass");
     classes.allow(WRAPPER_CLASS);
+    classes.allow_with_try(
+        "DateTime",
+        Arc::new(|data| match DateTime::object(date("DateTime", &data)?) {
+            Value::Object(object) => Ok(object),
+            _ => Err(invalid_date("DateTime")),
+        }),
+    );
+    classes.allow_with_try(
+        "DateTimeImmutable",
+        Arc::new(|data| Ok(new_object(date("DateTimeImmutable", &data)?))),
+    );
+    classes.allow_with_try(
+        "DateTimeZone",
+        Arc::new(|data| Ok(new_object(zone("DateTimeZone", &data)?))),
+    );
     RwLock::new(classes)
 });
+
+/// The enums whose cases `unserialize()` may give.
+static ENUMS: LazyLock<RwLock<Registry>> = LazyLock::new(|| RwLock::new(Registry::empty()));
+
+fn invalid_date(class: &str) -> Thrown {
+    Thrown::new(
+        "Error",
+        format!("Invalid serialization data for {class} object"),
+        0,
+    )
+}
+
+/// The string property `name` of a serialized date or zone.
+fn date_text(class: &str, data: &PhpArray, name: &str) -> Result<String, Thrown> {
+    match data.get(&name.into()) {
+        Some(Value::String(text)) => Ok(text.to_string_lossy().into_owned()),
+        _ => Err(invalid_date(class)),
+    }
+}
+
+/// `DateTimeZone::__unserialize()`: `timezone_type` and `timezone`.
+fn zone(class: &str, data: &PhpArray) -> Result<DateTimeZone, Thrown> {
+    DateTimeZone::new(&date_text(class, data, "timezone")?).map_err(|_| invalid_date(class))
+}
+
+/// `__unserialize()` of `DateTime` and `DateTimeImmutable`: `date`,
+/// `timezone_type` and `timezone`.
+fn date(class: &str, data: &PhpArray) -> Result<DateTimeImmutable, Thrown> {
+    let zone = zone(class, data)?;
+    DateTimeImmutable::new(&date_text(class, data, "date")?, Some(&zone))
+        .map_err(|_| invalid_date(class))
+}
 
 /// Lets `unmarshall()` build objects of a class, as PHP builds those of
 /// any class it can load.
@@ -113,6 +164,15 @@ pub fn register_class(class: &str, constructor: Constructor) {
         .write()
         .unwrap_or_else(PoisonError::into_inner)
         .allow_with(class, constructor);
+}
+
+/// Lets `unmarshall()` give the cases of an enum, as PHP gives those of
+/// any enum it can load.
+pub fn register_enum(class: &str, cases: Vec<EnumCase>) {
+    ENUMS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .define_enum(class, cases);
 }
 
 /// `DefaultMarshaller`.
@@ -188,7 +248,7 @@ impl MarshallerInterface for DefaultMarshaller {
             ));
         }
         let classes = CLASSES.read().unwrap_or_else(PoisonError::into_inner);
-        let constants = Registry::empty();
+        let constants = ENUMS.read().unwrap_or_else(PoisonError::into_inner);
         let reader = Unserializer::new(&classes, &constants);
         // the warnings go to the error handler, which may throw
         let Some(unserialized) = reader
