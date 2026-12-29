@@ -73,7 +73,7 @@ impl PhpObject for DateChild {
     fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
         let other = other
             .downcast_ref::<Self>()
-            .map_or_else(|| other, |child| &*child.inner);
+            .map_or(other, |child| &*child.inner);
         self.inner.compare_to(other)
     }
 }
