@@ -87,3 +87,56 @@ fn a_tag_aware_redis_pool_needs_a_connection() {
         "TypeError: Symfony\\Component\\Cache\\Adapter\\RedisTagAwareAdapter::__construct(): Argument #1 ($redis) must be of type Redis|Relay\\Relay|Relay\\Cluster|RedisArray|RedisCluster|Predis\\ClientInterface, string given"
     );
 }
+
+/// `AbstractAdapter::$method(...$arguments)`, as a container calls a
+/// factory.
+#[cfg(any(feature = "pdo", feature = "memcached", feature = "mongodb"))]
+fn factory(method: &str, arguments: &PhpArray) -> Value {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let class = registry
+        .class("Symfony\\Component\\Cache\\Adapter\\AbstractAdapter")
+        .expect("the class");
+    let method = class.methods.iter().find(|m| m.name == method);
+    let implementation = method.and_then(|m| m.implementation.as_ref());
+    implementation
+        .expect("the factory")
+        .call(arguments)
+        .unwrap_or_else(|e| panic!("{}: {}", e.class(), e.message()))
+}
+
+#[cfg(feature = "pdo")]
+#[test]
+fn a_pdo_connection_is_a_service() {
+    let connection = factory(
+        "createConnection",
+        &php_array!["sqlite::memory:", php_array!["lazy" => false]],
+    );
+    assert_eq!("PDO", connection.as_object().expect("an object").class());
+    let pool = factory("createAdapter", &php_array![connection, "ns"]);
+    let adapter = pool_of(&pool).expect("a pool");
+    let mut item = adapter.get_item(b"key").expect("an item");
+    item.set(Value::Int(3));
+    assert!(adapter.save(&item));
+    assert!(adapter.has_item(b"key").expect("no exception"));
+}
+
+/// These two connect when a pool uses them.
+#[rstest::rstest]
+#[cfg_attr(
+    feature = "memcached",
+    case("memcached://localhost", "Memcached", "MemcachedAdapter")
+)]
+#[cfg_attr(
+    feature = "mongodb",
+    case("mongodb://localhost/app", "MongoDB\\Collection", "MongoDbAdapter")
+)]
+#[cfg(any(feature = "memcached", feature = "mongodb"))]
+fn a_connection_is_a_service(#[case] dsn: &str, #[case] class: &str, #[case] adapter: &str) {
+    let connection = factory("createConnection", &php_array![dsn]);
+    assert_eq!(class, connection.as_object().expect("an object").class());
+    let pool = factory("createAdapter", &php_array![connection.clone(), "ns"]);
+    assert!(pool_of(&pool).is_some());
+    let pool = new(adapter, &php_array![connection, "ns"]).expect("a pool");
+    assert!(pool_of(&pool).is_some());
+}

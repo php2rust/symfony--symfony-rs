@@ -1,0 +1,132 @@
+{
+    "plain": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false
+    },
+    "zurb_2 theme": {
+        "theme": "zurb_2",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false
+    },
+    "public": {
+        "theme": "default",
+        "public": true,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "You are welcome.",
+        "raw": false
+    },
+    "lines and special characters": {
+        "theme": "default",
+        "public": false,
+        "subject": "A & B <c> \"d\" é 日本",
+        "exception": false,
+        "context": {},
+        "content": "First <line>\nSecond & \"line\" é 日本\r\nThird 'line'",
+        "raw": false
+    },
+    "raw": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "<h1>Title</h1><p class=\"lead\">Text <a href=\"https://example.com/?a=1&b=2\">link</a></p><callout class=\"alert\">Attention</callout>",
+        "raw": true
+    },
+    "markdown": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "markdown": "Some **bold** text & a <row><columns>row</columns></row>"
+    },
+    "action": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false,
+        "action": [
+            "Open the \"page\"",
+            "https://example.com/?a=1&b=é"
+        ]
+    },
+    "urgent": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false,
+        "importance": "urgent",
+        "action": [
+            "Go",
+            "https://example.com/"
+        ]
+    },
+    "high": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false,
+        "importance": "high"
+    },
+    "medium": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "Text",
+        "raw": false,
+        "importance": "medium"
+    },
+    "exception": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": true,
+        "context": {},
+        "content": "Text",
+        "raw": false,
+        "importance": "urgent"
+    },
+    "footer": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {
+            "footer_text": "Sent by <Example> & Co."
+        },
+        "content": "Text",
+        "raw": false
+    },
+    "empty content": {
+        "theme": "default",
+        "public": false,
+        "subject": "Subject",
+        "exception": false,
+        "context": {},
+        "content": "",
+        "raw": false
+    }
+}

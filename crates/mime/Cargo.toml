@@ -41,10 +41,8 @@ clock = ["dep:php2rs-rustfony-clock"]
 symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path = "../config", optional = true }
 # PHP's view of the filesystem (is_file(), is_readable()).
 symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
-# FileinfoMimeTypeGuesser: libmagic in safe Rust and its rule database,
-# both used under their BSD-2-Clause option (PLAN.md decision 18).
-pure-magic = "=0.5.2"
-magic-db = "=0.7.2"
+# FileinfoMimeTypeGuesser: PHP's finfo.
+php2rs-rustfony-fileinfo = { version = "0.1.0", path = "../php-fileinfo" }
 # PHP strings and functions (base64_encode(), rawurlencode()) and PCRE.
 php2rs-compatibility-tools = { workspace = true, features = ["date", "regex", "value"] }
 # idn_to_ascii() for IdnAddressEncoder (UTS #46), as symfony-http-client.
@@ -74,6 +72,8 @@ rc2 = "0.9.0"
 cbc = { version = "0.2.1", features = ["alloc"] }
 
 [dev-dependencies]
+# The recorded texts of fileinfo_text.tsv.
+base64 = "0.23.1"
 rstest = "0.26.1"
 # The bundle tests.
 symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }

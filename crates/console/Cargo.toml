@@ -39,12 +39,8 @@ symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", 
 symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
 symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 getrandom = "0.4"
-# InputFile::getMimeType() without symfony/mime: finfo's libmagic rules,
-# as symfony-mime's FileinfoMimeTypeGuesser (PLAN.md decision 18).
-# symfony-mime itself would be a cargo cycle (its dependency-injection
-# feature reaches console through config and yaml).
-pure-magic = "=0.5.2"
-magic-db = "=0.7.2"
+# InputFile::getMimeType() without symfony/mime: PHP's finfo.
+php2rs-rustfony-fileinfo = { version = "0.1.0", path = "../php-fileinfo" }
 # ProcessHelper runs programs with symfony/process.
 symfony-process = { package = "php2rs-rustfony-process", version = "0.1.0", path = "../process" }
 # The signals of the operating system (pcntl), without unsafe code.

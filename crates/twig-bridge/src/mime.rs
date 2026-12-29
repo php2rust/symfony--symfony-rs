@@ -9,6 +9,8 @@
 //! Upstream: none
 
 pub mod body_renderer;
+#[cfg(feature = "email-templates")]
+pub mod email_templates;
 pub mod notification_email;
 pub mod templated_email;
 pub mod wrapped_templated_email;

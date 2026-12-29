@@ -33,6 +33,10 @@ validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-cont
 # upstream's require-dev only).
 emoji = ["dep:symfony-emoji"]
 
+# The templates of NotificationEmail (Resources/views/Email), compiled with
+# the filters of the Twig extra packages that they use.
+email-templates = ["dep:twig-cssinliner-extra", "dep:twig-inky-extra", "dep:twig-markdown-extra"]
+
 [dependencies]
 symfony-emoji = { package = "php2rs-rustfony-emoji", version = "0.1.0", path = "../emoji", optional = true }
 # `iconv()` to the environment's charset in `form_encode_currency`.
@@ -43,6 +47,9 @@ twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_
 # random_bytes(): the placeholders of the `trans_html` filter.
 getrandom = "0.4"
 twig = { workspace = true }
+twig-cssinliner-extra = { workspace = true, optional = true }
+twig-inky-extra = { workspace = true, optional = true }
+twig-markdown-extra = { workspace = true, optional = true }
 php2rs-compatibility-tools = { workspace = true, features = ["date", "value"] }
 # FormExtension and TwigRendererEngine.
 symfony-form = { package = "php2rs-rustfony-form", version = "0.1.0", path = "../form" }
@@ -98,12 +105,16 @@ symfony-validator = { package = "php2rs-rustfony-validator", version = "0.1.0", 
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }
 # Compiles the templates of the `service` tests.
 twig = { workspace = true }
+# The filters of the email templates, as the compiler sees them.
+twig-cssinliner-extra = { workspace = true, optional = true }
+twig-inky-extra = { workspace = true, optional = true }
+twig-markdown-extra = { workspace = true, optional = true }
 serde_json = "1.0.154"
 # The translation definitions (the value of `constant()`).
 php2rs-compatibility-tools = { workspace = true, features = ["value"] }
 
 [dev-dependencies]
-symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", path = ".", features = ["console", "validator"] }
+symfony-twig-bridge = { package = "php2rs-rustfony-twig-bridge", path = ".", features = ["console", "email-templates", "validator"] }
 symfony-console = { workspace = true }
 # matchesRegularExpression() in HttpKernelExtensionTest.
 regex = "1.13.2"

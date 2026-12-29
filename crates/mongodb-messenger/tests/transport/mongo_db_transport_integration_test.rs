@@ -419,7 +419,7 @@ fn testSendBatch() {
 #[test]
 fn a_batch_larger_than_a_message_of_the_server_has_several_commands() {
     let test = set_up!();
-    // the server takes 48,000,000 bytes at once
+    // the Rust driver takes 16 MB at once (PHP: 48 MB, two commands)
     let body = "x".repeat(10_000_000);
     let envelopes = (0..6)
         .map(|key| (Key::Int(key), dummy(&body, vec![])))
@@ -429,7 +429,7 @@ fn a_batch_larger_than_a_message_of_the_server_has_several_commands() {
         test.transport.send_batch(envelopes).unwrap();
     });
 
-    assert_eq!(2, inserts);
+    assert_eq!(6, inserts);
     assert_eq!(6, test.transport.get_message_count().unwrap());
     // the cursor reads one document of this size at a time
     let count = test.transport.all_lazily(None).flatten().count();
@@ -452,14 +452,15 @@ fn a_document_that_is_too_large_stops_the_batch() {
         .unwrap();
 
     let e = downcast::<BatchSendFailedException>(&e).unwrap();
-    assert_eq!(vec![Key::from("a")], keys(e.get_envelopes()));
+    // the extension sends no document of the message
+    assert!(e.get_envelopes().is_empty());
     let message = e.get_exceptions()[0].1.message();
     let message = message.to_string_lossy();
     assert!(
-        message.starts_with("Bulk write failed due to previous MongoDB\\Driver\\Exception\\RuntimeException: Document 1 is too large for the cluster."),
+        message.starts_with("Bulk write failed due to previous MongoDB\\Driver\\Exception\\RuntimeException: Document 0 is too large for the cluster."),
         "{message}"
     );
-    assert_eq!(1, test.transport.get_message_count().unwrap());
+    assert_eq!(0, test.transport.get_message_count().unwrap());
 }
 
 #[test]

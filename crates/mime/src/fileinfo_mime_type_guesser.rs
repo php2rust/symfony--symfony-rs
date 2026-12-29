@@ -1,21 +1,14 @@
 //! Port of Symfony\Component\Mime\FileinfoMimeTypeGuesser.php: the MIME
 //! type that PHP's `finfo` (the libmagic copy in ext/fileinfo) gives.
 //!
-//! PHP's libmagic is not in this port. Its place is taken by `pure-magic`,
-//! a libmagic written in safe Rust, with the rules of `magic-db`, both
-//! under their BSD-2-Clause option (PLAN.md decision 18, the owner's
-//! option (c)). Recorded PHP 8.4 answers (`tests/data/fileinfo.json`)
-//! show where the two differ; most of the differences are in text
-//! files (C++, JavaScript and JSON source read as `text/plain`, or the
-//! other way).
+//! PHP's libmagic is not in this port. The crate
+//! `php2rs-rustfony-fileinfo` does its work with `pure-magic`, a libmagic written in safe Rust, and the rules of the
+//! `file` version that PHP 8.4 contains (PLAN.md decision 18). Recorded PHP
+//! 8.4 answers (`tests/data/fileinfo.json`, `tests/data/fileinfo_text.tsv`)
+//! show where the two differ.
 //!
-//! As libmagic, and unlike `pure-magic`'s defaults:
-//!
-//! - the file's name and extension are not read, only its bytes (up to
-//!   the first 7 MiB, as libmagic's `bytes_max`);
-//! - an empty file is `application/x-empty`, and a file of one byte is
-//!   `application/octet-stream` (libmagic's "very short file (no
-//!   magic)").
+//! As libmagic, only the file's bytes are read (up to the first 7 MiB), not
+//! its name and extension.
 //!
 //! Upstream's `finfo` cache is one rule database per process, loaded on
 //! first use. A load failure is upstream's `RuntimeException`. A file that
@@ -30,10 +23,6 @@
 //!
 //! Upstream: symfony/mime FileinfoMimeTypeGuesser.php
 
-use std::sync::OnceLock;
-
-use pure_magic::MagicDb;
-use pure_magic::readers::DataReader;
 use symfony_finder::fs;
 
 use crate::exception::{Class, Error, Result};
@@ -41,22 +30,9 @@ use crate::mime_types::MimeTypeGuesser;
 
 const CLASS: &str = "Symfony\\Component\\Mime\\FileinfoMimeTypeGuesser";
 
-/// libmagic's answer for a file of zero bytes.
-const EMPTY: &str = "application/x-empty";
-/// libmagic's answer for a file of one byte, which it does not test.
-const VERY_SHORT: &str = "application/octet-stream";
-
 /// `new FileinfoMimeTypeGuesser()`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FileinfoMimeTypeGuesser;
-
-/// `self::$finfoCache['']`: the rules, loaded once.
-fn database() -> Result<&'static MagicDb> {
-    static DB: OnceLock<std::result::Result<MagicDb, String>> = OnceLock::new();
-    DB.get_or_init(|| magic_db::load().map_err(|e| e.to_string()))
-        .as_ref()
-        .map_err(|message| Error::new(Class::Runtime, message.clone()))
-}
 
 #[cfg(unix)]
 fn open(path: &[u8]) -> std::io::Result<std::fs::File> {
@@ -71,22 +47,12 @@ fn open(path: &[u8]) -> std::io::Result<std::fs::File> {
     std::fs::File::open(path)
 }
 
-/// `$finfo->file($path)`: `None` where PHP gives `false`.
-fn finfo_file(db: &MagicDb, path: &[u8]) -> Option<String> {
-    // `file://` names a local file, as for is_file()
-    let local = match fs::scheme(path) {
+/// `file://` names a local file, as for `is_file()`.
+fn local(path: &[u8]) -> &[u8] {
+    match fs::scheme(path) {
         Some(scheme) if scheme.eq_ignore_ascii_case(b"file") => &path[7..],
         _ => path,
-    };
-    let file = open(local).ok()?;
-    match file.metadata().ok()?.len() {
-        0 => return Some(EMPTY.to_string()),
-        1 => return Some(VERY_SHORT.to_string()),
-        _ => {}
     }
-    let mut reader = DataReader::from_file(file).ok()?;
-    let magic = db.first_magic(&mut reader, None).ok()?;
-    Some(magic.mime_type().to_string())
 }
 
 /// A MIME type written twice in a row (`a/ba/b`) is written once.
@@ -140,9 +106,11 @@ impl MimeTypeGuesser for FileinfoMimeTypeGuesser {
                 ),
             ));
         }
-        let db = database()?;
+        let mime_type = open(local(path))
+            .ok()
+            .and_then(php2rs_rustfony_fileinfo::mime_type);
         // `?: null`: an empty answer is null
-        Ok(finfo_file(db, path).filter(|m| !m.is_empty()).map(undouble))
+        Ok(mime_type.filter(|m| !m.is_empty()).map(undouble))
     }
 }
 

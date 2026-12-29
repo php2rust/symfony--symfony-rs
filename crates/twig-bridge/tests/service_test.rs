@@ -15,6 +15,7 @@ use std::thread;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, php_array};
 use symfony_finder::embedded;
+use symfony_twig_bridge::mime::email_templates;
 use symfony_twig_bridge::service::{
     ContainerRuntimeLoader, EnvironmentObject, ExtensionObject, FilesystemLoaderObject,
     RuntimeObject, new_filesystem_loader, register_templates,
@@ -375,6 +376,44 @@ fn undefined_filter_callbacks_are_asked_for_an_unknown_filter() {
             .unwrap()
             .is_none()
     );
+}
+
+/// The templates of `NotificationEmail`, from the path that `TwigBundle`
+/// gives to `@email`.
+#[test]
+fn the_email_templates_have_the_namespace_email() {
+    email_templates::register();
+    let loader = new_filesystem_loader(&PhpArray::new()).unwrap();
+    let path = format!("vendor://{}", email_templates::DIRECTORY);
+    call(
+        &loader,
+        "addPath",
+        &[Value::from(path), Value::from("email")],
+    )
+    .unwrap();
+    let twig = Value::Object(EnvironmentObject::new(loader, PhpArray::new()));
+    let context = php_array![
+        "importance" => "low",
+        "email" => php_array!["subject" => "Subject"],
+        "content" => "Text",
+        "markdown" => false,
+        "raw" => false,
+        "action_url" => Value::Null,
+        "exception" => false
+    ];
+
+    let html = call(
+        &twig,
+        "render",
+        &[
+            Value::from("@email/default/notification/body.html.twig"),
+            Value::Array(context),
+        ],
+    );
+
+    let html = text(&html.unwrap());
+    assert!(html.contains("<small style=\"font-size: 80%; color: #cacaca;\"><strong"));
+    assert!(html.contains("LOW</strong>"));
 }
 
 /// The object's `exists()` (which ux-twig-component's template finder

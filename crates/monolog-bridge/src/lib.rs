@@ -12,6 +12,8 @@
 struct ReadmeExample;
 
 pub mod command;
+#[cfg(feature = "dependency-injection")]
+pub mod dependency_injection;
 pub mod formatter;
 pub mod handler;
 mod php;

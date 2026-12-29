@@ -16,6 +16,7 @@ use php2rs_rustfony_framework_bundle::run_time_classes;
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::service_locator::{LocatorEntry, ServiceLocator};
+use symfony_error_handler::error_handler::ErrorHandler;
 use symfony_error_handler::error_renderer::html_error_renderer::{Debug, HtmlErrorRenderer};
 use symfony_http_foundation::session::storage::handler::{
     identity_marshaller, marshalling_session_handler, native_file_session_handler,
@@ -37,6 +38,30 @@ fn the_filesystem_service_holds_a_filesystem() {
     let filesystem = construct(FILESYSTEM, &PhpArray::new()).unwrap();
     assert_eq!(filesystem.debug_type(), FILESYSTEM);
     assert!(filesystem_of(&filesystem).is_some());
+}
+
+#[test]
+fn the_error_handler_configurator_configures_a_handler() {
+    use symfony_http_kernel::services::error_handler_configurator::{
+        CLASS, error_handler_configurator_of,
+    };
+    // the arguments of `debug_prod.php`
+    let levels = php_array![8 => "debug"];
+    let arguments = php_array![Value::Null, levels, 256, true, true, Value::Null];
+    let configurator = construct(CLASS, &arguments).unwrap();
+    let handler = ErrorHandler::new(None, false);
+
+    error_handler_configurator_of(&configurator)
+        .unwrap()
+        .configure(&handler)
+        .unwrap();
+
+    // `throwAt()` gives the previous value and adds the fatal errors
+    assert_eq!(256, handler.throw_at(0, true) & 256);
+    let refused = construct(CLASS, &php_array!["logger"]);
+    assert_eq!(refused.unwrap_err().class(), "TypeError");
+    let refused = construct(CLASS, &php_array![Value::Null, php_array![8 => "loud"]]);
+    assert_eq!(refused.unwrap_err().class(), "TypeError");
 }
 
 #[test]

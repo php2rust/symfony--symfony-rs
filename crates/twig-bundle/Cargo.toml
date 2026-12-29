@@ -22,6 +22,8 @@ path = "tests/main.rs"
 [features]
 # EmojiExtension (`twig.extension.emoji`), on symfony/emoji.
 emoji = ["symfony-twig-bridge/emoji"]
+# The templates of NotificationEmail (`@email`).
+email-templates = ["symfony-twig-bridge/email-templates"]
 # TwigValidator (`twig.validator`), on symfony/validator.
 validator = [
     "dep:symfony-validator",

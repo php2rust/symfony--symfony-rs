@@ -10,9 +10,13 @@
 **/tests/fixtures/** -text
 # Upstream's translation catalogues, shipped byte for byte.
 crates/*/resources/translations/** -text
+# Templates that end up in the emails that an application sends.
+crates/twig-bridge/resources/views/Email/** -text
 # Upstream's shell completion scripts, shipped byte for byte.
 crates/console/src/command/resources/** -text
 # Rendered from upstream and served byte for byte.
 crates/http-kernel/resources/** -text
 # The DI trial demo's container is recorded from PHP and seeds the build hash.
 spikes/di-trial/demo/data/** -text
+# The rules of libmagic, as the import script writes them.
+crates/php-fileinfo/rules/magdir/** -text

@@ -1,0 +1,4 @@
+# symfony/joli-notif-notifier at a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7: upstream file	classes	code lines	status	rust files
+JoliNotifOptions.php	JoliNotifOptions	47	ported	crates/joli-notif-notifier/src/joli_notif_options.rs
+JoliNotifTransport.php	JoliNotifTransport	57	ported	crates/joli-notif-notifier/src/joli_notif_transport.rs
+JoliNotifTransportFactory.php	JoliNotifTransportFactory	22	ported	crates/joli-notif-notifier/src/joli_notif_transport_factory.rs

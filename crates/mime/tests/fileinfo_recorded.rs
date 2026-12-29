@@ -18,6 +18,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use php2rs_rustfony_mime::{FileinfoMimeTypeGuesser, MimeTypeGuesser};
 use serde_json::Value;
 
@@ -151,4 +153,29 @@ fn guesses_as_php_finfo() {
         unexpected.is_empty() && gone.is_empty(),
         "not listed: {unexpected:#?}\nlisted, but not found: {gone:#?}"
     );
+}
+
+const TEXTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/fileinfo_text.tsv");
+
+/// JSON, NDJSON, CSV and the encodings of a text.
+#[test]
+fn guesses_short_texts_as_php_finfo() {
+    let guesser = FileinfoMimeTypeGuesser::new();
+    let path = std::env::temp_dir().join(format!("fileinfo-text-{}", std::process::id()));
+    let recorded = std::fs::read_to_string(TEXTS).expect("recorded answers");
+    let mut different = Vec::new();
+    for line in recorded.lines().skip(1) {
+        let (text, php) = line.split_once('\t').expect("two columns");
+        let text = STANDARD.decode(text).expect("base64");
+        std::fs::write(&path, &text).expect("a temporary file");
+        let port = answer(&guesser, &path);
+        if port != php {
+            different.push(format!(
+                "{:?}: PHP {php}, port {port}",
+                text.escape_ascii().to_string()
+            ));
+        }
+    }
+    std::fs::remove_file(&path).expect("the temporary file");
+    assert!(different.is_empty(), "{}: {different:#?}", different.len());
 }

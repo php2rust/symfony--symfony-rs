@@ -67,7 +67,6 @@ decisions.
 | Console, Messenger | A handler of a signal runs before the next statement | It runs when the code asks for it: a worker does after each message, and a command that never asks ends at the signal | `crates/console/tests/system_signals.rs` |
 | Messenger | `all()` of a transport reads one message after the other | It gives a list. `all_lazily()` reads one after the other | [843](https://github.com/php2rust/symfony--symfony-rs/issues/843) |
 | Messenger, AMQP | Connections can be persistent | They are not persistent | [844](https://github.com/php2rust/symfony--symfony-rs/issues/844) |
-| Messenger, MongoDB | The client has authentication, TLS and `mongodb+srv://` | These are not available. This is also issue 729 | [729](https://github.com/php2rust/symfony--symfony-rs/issues/729) |
 | Scheduler | All old stamps with a trigger can be read again | Only two trigger types can be read again | [845](https://github.com/php2rust/symfony--symfony-rs/issues/845) |
 | Translation | HtmlTranslator accepts East Asian character sets | It refuses them | [846](https://github.com/php2rust/symfony--symfony-rs/issues/846) |
 | Translation | XLIFF files can use `xsi:type` with a type of the schema | Such a file is refused | [847](https://github.com/php2rust/symfony--symfony-rs/issues/847) |
@@ -79,8 +78,6 @@ decisions.
 | Mailer | Old API transports send a body that is a stream | They leave it out. The five new ones refuse it | [853](https://github.com/php2rust/symfony--symfony-rs/issues/853) |
 | Mailer, Scaleway | The webhook accepts each certificate that OpenSSL accepts | It accepts only RSA certificates | [854](https://github.com/php2rust/symfony--symfony-rs/issues/854) |
 | Notifier, Firebase | Each key that OpenSSL accepts can be used | Only RSA keys as PEM text can be used | [855](https://github.com/php2rust/symfony--symfony-rs/issues/855) |
-| Notifier | The JoliNotif and Mercure bridges are available | They are not ported (issue 779) | [779](https://github.com/php2rust/symfony--symfony-rs/issues/779) |
-| Twig bridge | NotificationEmail has compiled templates | The templates are absent (issue 793) | [793](https://github.com/php2rust/symfony--symfony-rs/issues/793) |
 | TwigBundle | A lazy extension is made at its first use | It is made with the Twig environment | [856](https://github.com/php2rust/symfony--symfony-rs/issues/856) |
 | Profiler | The voters and the decision log get their final form late | They get it when the data is collected | [857](https://github.com/php2rust/symfony--symfony-rs/issues/857) |
 | DoctrineBridge | `EntityExists` checks that the repository method exists | It also accepts the magic `findBy…` methods | [858](https://github.com/php2rust/symfony--symfony-rs/issues/858) |
@@ -96,18 +93,12 @@ These gaps need no approval: the port can get them later.
 
 | Issue | Gap |
 | --- | --- |
-| [864](https://github.com/php2rust/symfony--symfony-rs/issues/864) | DependencyInjection: the Twig caches, `NotifierHandler`, the browser services of the tests and `ErrorHandlerConfigurator` have no constructor in the container |
-| [793](https://github.com/php2rust/symfony--symfony-rs/issues/793) | Twig bridge: the templates of NotificationEmail are absent |
-| [779](https://github.com/php2rust/symfony--symfony-rs/issues/779) | Notifier: the JoliNotif and Mercure bridges are not ported |
+| [864](https://github.com/php2rust/symfony--symfony-rs/issues/864) | DependencyInjection: the Twig caches and the browser services of the tests have no constructor in the container |
 | [737](https://github.com/php2rust/symfony--symfony-rs/issues/737) | String: Big5, `CP850` and the encodings of mbstring and iconv that are not in `crates/string/src/encoding.rs` are refused |
 | [736](https://github.com/php2rust/symfony--symfony-rs/issues/736) | HttpClient: certificate information and HTTP/2 push are missing |
 | [735](https://github.com/php2rust/symfony--symfony-rs/issues/735) | Transliterator: filters and the reverse direction are refused |
 | [734](https://github.com/php2rust/symfony--symfony-rs/issues/734) | Filesystem: only `file://` paths are accepted |
 | [733](https://github.com/php2rust/symfony--symfony-rs/issues/733) | ErrorHandler: the error page shows no code |
-| [729](https://github.com/php2rust/symfony--symfony-rs/issues/729) | Lock: MongoDB has no authentication and no TLS |
 | [728](https://github.com/php2rust/symfony--symfony-rs/issues/728) | Lock: the semaphore store is not available |
-| [727](https://github.com/php2rust/symfony--symfony-rs/issues/727) | Cache: Memcached, Couchbase and PDO connections cannot be services |
-| [726](https://github.com/php2rust/symfony--symfony-rs/issues/726) | Cache: the PDO adapter operates only with SQLite |
 | [725](https://github.com/php2rust/symfony--symfony-rs/issues/725) | Relay connections are not supported |
 | [724](https://github.com/php2rust/symfony--symfony-rs/issues/724) | PasswordHasher: DES and `$2x$` hashes are not supported |
-| [723](https://github.com/php2rust/symfony--symfony-rs/issues/723) | Mime: some files get a different MIME type |

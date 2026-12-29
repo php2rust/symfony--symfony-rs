@@ -430,21 +430,8 @@ fn mime_types_guesser() -> Option<Arc<dyn MimeTypesGuesser>> {
 
 /// `(new \finfo(\FILEINFO_MIME_TYPE))->file($path) ?: null`.
 fn finfo_mime_type(path: &[u8]) -> Option<String> {
-    static DB: std::sync::OnceLock<Option<pure_magic::MagicDb>> = std::sync::OnceLock::new();
-    let db = DB.get_or_init(|| magic_db::load().ok()).as_ref()?;
     let file = std::fs::File::open(fs::local_path(path)?).ok()?;
-    match file.metadata().ok()?.len() {
-        0 => return Some("application/x-empty".to_owned()),
-        1 => return Some("application/octet-stream".to_owned()),
-        _ => {}
-    }
-    let mut reader = pure_magic::readers::DataReader::from_file(file).ok()?;
-    let mime_type = db
-        .first_magic(&mut reader, None)
-        .ok()?
-        .mime_type()
-        .to_owned();
-    Some(mime_type).filter(|m| !m.is_empty())
+    php2rs_rustfony_fileinfo::mime_type(file).filter(|m| !m.is_empty())
 }
 
 /// `normalizePath()`.

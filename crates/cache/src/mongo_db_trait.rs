@@ -14,12 +14,12 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::url::{parse_url, rawurldecode};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use psr_cache::Throwable;
 use symfony_php_mongodb::{
-    Bson, BulkWrite, ClientInterface, Collection, CollectionInterface, DatabaseInterface, Document,
-    Manager, MongoException, WriteConcern,
+    Bson, BulkWrite, ClientInterface, ClientOptions, Collection, CollectionInterface,
+    DatabaseInterface, Document, Manager, MongoException, WriteConcern,
 };
 
 use crate::cache_item::{self, SharedPsrClock};
@@ -50,7 +50,7 @@ pub enum Mongo {
 }
 
 /// The `$options` of the constructors; `None` is an option that is not set.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Options {
     /// `database`, also read from the path of the DSN (default: `app`).
     pub database: Option<String>,
@@ -61,6 +61,44 @@ pub struct Options {
     pub namespace: Option<String>,
     /// `writeConcern` (default: the server's).
     pub write_concern: Option<WriteConcern>,
+    /// `driverOptions`, used with a DSN, and the URI options that
+    /// [`create_connection`] gives to its client.
+    pub client: ClientOptions,
+}
+
+impl Options {
+    /// The options of a PHP array: any other option is one of the client's
+    /// URI options.
+    pub fn from_php(options: &PhpArray) -> Self {
+        let mut uri_options = options.clone();
+        let mut take = |name: &str| uri_options.remove(&name.into());
+        take("lazy");
+        let driver_options = match take("driverOptions") {
+            Some(Value::Array(driver_options)) => driver_options,
+            _ => PhpArray::new(),
+        };
+        let mut text = |name: &str| {
+            take(name)
+                .filter(|value| !value.is_null())
+                .and_then(|value| value.to_php_string())
+                .map(|value| value.to_string_lossy().into_owned())
+        };
+        Self {
+            database: text("database"),
+            collection: text("collection"),
+            namespace: text("namespace"),
+            write_concern: None,
+            client: ClientOptions {
+                uri_options,
+                driver_options,
+            },
+        }
+    }
+}
+
+/// `new Client($uri, $uriOptions, self::addDriverInfo($driverOptions))`.
+fn new_manager(uri: &str, client: ClientOptions) -> Arc<Manager> {
+    Arc::new(client.manager(uri, "symfony-mongodb-cache", env!("CARGO_PKG_VERSION")))
 }
 
 /// `parseDsn($dsn, $options)`: reads the options of the pool from the DSN
@@ -144,6 +182,7 @@ pub fn parse_dsn(dsn: &str, options: Options) -> Result<(Options, String), Throw
             .or(from_query.namespace)
             .or_else(|| Some(String::new())),
         write_concern: options.write_concern,
+        client: options.client,
     };
 
     let dsn = match &query {
@@ -170,7 +209,7 @@ pub fn parse_dsn(dsn: &str, options: Options) -> Result<(Options, String), Throw
 pub fn create_connection(dsn: &str, options: Options) -> Result<Collection, Throwable> {
     let (options, uri) = parse_dsn(dsn, options)?;
     Ok(Collection::new(
-        Arc::new(Manager::new(&uri)),
+        new_manager(&uri, options.client),
         options.database.as_deref().unwrap_or(DEFAULT_DATABASE),
         options.collection.as_deref().unwrap_or(DEFAULT_COLLECTION),
     ))
@@ -232,7 +271,13 @@ impl MongoDb {
                 Arc::new(Collection::new(client.get_manager(), database, name))
             }
             Mongo::Dsn(_) => Arc::new(Collection::new(
-                Arc::new(Manager::new(&uri)),
+                new_manager(
+                    &uri,
+                    ClientOptions {
+                        uri_options: PhpArray::new(),
+                        driver_options: options.client.driver_options,
+                    },
+                ),
                 database,
                 name,
             )),

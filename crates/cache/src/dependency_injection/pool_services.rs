@@ -475,22 +475,9 @@ mod mongodb {
 
     /// `array $options = []`: the names it gives.
     fn options(arguments: &PhpArray) -> Options {
-        let given = match argument(arguments, 3, "options") {
-            Some(Value::Array(options)) => options,
-            _ => PhpArray::new(),
-        };
-        let text = |name: &str| {
-            given
-                .get(&php2rs_compatibility_tools::value::Key::from(name))
-                .filter(|value| !value.is_null())
-                .and_then(Value::to_php_string)
-                .map(|value| value.to_string_lossy().into_owned())
-        };
-        Options {
-            database: text("database"),
-            collection: text("collection"),
-            namespace: text("namespace"),
-            write_concern: None,
+        match argument(arguments, 3, "options") {
+            Some(Value::Array(options)) => Options::from_php(&options),
+            _ => Options::default(),
         }
     }
 

@@ -30,7 +30,7 @@ lock.release().unwrap();
 | `MemcachedStore` (feature `memcached`): one key per lock (`add()`, then `cas()` to refresh or release it), expirations over 30 days as a Unix time capped at 2038, key names that memcached rejects hashed (text or binary protocol, prefix included); over symfony/cache's ext-memcached client or a `MemcachedInterface` | `Store/MemcachedStore.php` | MemcachedStoreTest (14 of 15) |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:`, `pgsql:` and `mysql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (19 of 20) |
 | `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (25 of 26) |
-| `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the workspace's own `MongoDB\Driver\Manager` (`php2rs-ext-mongodb`, re-exported as `mongodb`: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
+| `MongoDbStore` (feature `mongodb`): one document per lock (`_id`, `token`, `expires_at`), an upsert that takes the lock when it is ours or expired (a duplicate key is a conflict), the TTL index (`createTtlIndex()`, made by `save()` with the `gcProbability`), the database from the URI path and the collection from its query (taken out of the URI given to the driver); from a URI, a `Manager` or the `Client`, `Database` and `Collection` traits; over the workspace's own `MongoDB\Driver\Manager` (`php2rs-rustfony-mongodb-driver`, re-exported as `mongodb`: BSON, `OP_MSG` commands, bulk writes, queries) | `Store/MongoDbStore.php` | MongoDbStoreTest (18 of 18), MongoDbStoreDsnTest (6 of 7), MongoDbStoreFactoryTest (2 of 2) |
 | `ZookeeperStore` (feature `zookeeper`): one ephemeral node per lock at the root (`/` in a resource made `-` and the SHA-1 added, the empty resource as its SHA-1), owned by the session (no expiry), `createConnection()` for `zookeeper://` DSNs; over the crate's own `\Zookeeper` client (`zookeeper` module: a session with pings, `create()`, `get()`, `delete()`, the C client's error codes) | `Store/ZookeeperStore.php` | ZookeeperStoreTest (12 of 12), ZookeeperStoreFactoryTest (3 of 3) |
 | `PostgreSqlStore` (feature `pdo`) and `DoctrineDbalPostgreSqlStore` (feature `doctrine-dbal`): PostgreSQL advisory locks (`crc32()` of the key), read locks, blocking waits, promotion and demotion that keep the old lock when they fail, one `InMemoryStore` per connection (freed with the connection), locks the session lost forgotten; `pgsql+advisory` DSNs | `Store/PostgreSqlStore.php`, `Store/DoctrineDbalPostgreSqlStore.php` | PostgreSqlStoreTest (21 of 21), DoctrineDbalPostgreSqlStoreTest (23 of 23) |
 | `MysqlStore` (feature `pdo`) and `DoctrineDbalMysqlStore` (feature `doctrine-dbal`): MySQL and MariaDB advisory locks (`GET_LOCK()` of the key's SHA-256), blocking waits, no read locks, one `InMemoryStore` per connection; `mysql+advisory` DSNs | `Store/MysqlStore.php`, `Store/DoctrineDbalMysqlStore.php` | MysqlStoreTest, DoctrineDbalMysqlStoreTest |
@@ -59,15 +59,9 @@ the key names.
   `LogicException` that names the store class for the DSNs of a store
   whose feature is off. Connection objects go to
   `StoreFactory::create_store_for()` (PHP's `createStore(object)`).
-- **MongoDB client.** The `MongoDB\Driver\Manager` has no
-  authentication (a URI with a user name gives an
-  `AuthenticationException`), TLS, `mongodb+srv://` URIs, replica set
-  discovery or read preferences: the first host of the URI that answers
-  takes every command. The store's `uriOptions` and `driverOptions` are
-  not taken. Its private `uri`, `namespace` and `options` are read with
-  getters.
-- **MongoDB driver name.** The client sends no handshake, so the server
-  does not get the store's driver name (`symfony-mongodb-lock`).
+- **MongoDB store.** Its private `uri`, `namespace` and `options` are read
+  with getters. `uriOptions` and `driverOptions` are the field `client` of
+  the options.
 - **Closing a store.** `close()` is a method of each store that has one
   (as in PHP, no interface declares it). `PostgreSqlStore` and
   `MysqlStore` return a `Result` from it.

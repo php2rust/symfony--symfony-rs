@@ -1,0 +1,24 @@
+[package]
+name = "php2rs-rustfony-fileinfo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "PHP's finfo (FILEINFO_MIME_TYPE) in Rust, with the rules of libmagic 5.45"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "fileinfo", "libmagic", "mime"]
+include = ["/build.rs", "/rules", "/src", "/README.md", "/LICENSE*"]
+
+[dependencies]
+encoding_rs = "0.8.44"
+# libmagic in safe Rust, and the macro that compiles the rules of
+# rules/magdir. Both are used under their BSD-2-Clause option (PLAN.md
+# decision 18).
+magic-embed = "=0.6.2"
+pure-magic = "=0.5.2"
+
+[lints]
+workspace = true
