@@ -14,6 +14,8 @@
 //!
 //! Upstream: symfony/http-client-contracts Test/HttpClientTestCase.php
 
+use std::io::{Read, Write};
+use std::net::TcpStream;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -82,7 +84,20 @@ pub fn set_up() -> MutexGuard<'static, ()> {
         }
         TestHttpServer::start(8057).expect("the test server starts");
     });
+    wait_for_the_server();
     guard
+}
+
+/// Waits until the test server is free. It answers one request at a time,
+/// and a script of the previous test can still sleep: a test with a short
+/// timeout would then fail.
+fn wait_for_the_server() {
+    let answer = TcpStream::connect("127.0.0.1:8057").and_then(|mut stream| {
+        stream.set_read_timeout(Some(Duration::from_secs(10)))?;
+        stream.write_all(b"HEAD / HTTP/1.0\r\n\r\n")?;
+        stream.read_to_end(&mut Vec::new())
+    });
+    assert!(answer.is_ok(), "the test server is not free: {answer:?}");
 }
 
 /// Whether this machine has an IPv6 loopback; when not, a test that needs

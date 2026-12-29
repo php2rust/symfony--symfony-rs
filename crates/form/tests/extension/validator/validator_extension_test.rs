@@ -4,12 +4,14 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_form::extension::validator::constraints::Form;
 use php2rs_rustfony_form::extension::validator::validator_extension::{
     FORM_CLASS, validator_extension,
 };
 use php2rs_rustfony_form::extension::validator::validator_type_guesser::ValidatorTypeGuesser;
 use php2rs_rustfony_form::form_extension_interface::FormExtensionInterface;
+use symfony_http_foundation::uploaded_file;
 use symfony_validator::constraints::Common;
 use symfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
 use symfony_validator::mapping::factory::MetadataFactoryInterface;
@@ -84,4 +86,19 @@ fn testPropertiesInitializedWithEarlyReturn() -> Result {
 
     // verify the extension is functional after an early return
     assert_type_guesser(&extension)
+}
+
+/// Not in PHP's tests: the validator reads the metadata of the class of an
+/// uploaded file, the data of a `FileType` form.
+#[test]
+fn an_uploaded_file_has_metadata() -> Result {
+    let mut builder = validation::create_validator_builder();
+    builder.enable_attribute_mapping()?;
+    let validator = builder.get_validator();
+    validator_extension(validator.clone(), None, None, None)?;
+
+    let metadata = validator.get_metadata_for(&Value::from(uploaded_file::CLASS))?;
+    let constraints = metadata.get_constraints();
+    assert_eq!(constraints.len(), 0);
+    Ok(())
 }

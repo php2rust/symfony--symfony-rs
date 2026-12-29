@@ -156,7 +156,7 @@ impl MappedAssetFactory {
                 .concat(),
             ));
         }
-        if !self.compiler.supports(asset) {
+        if !self.compiler.supports(asset)? {
             return Ok(None);
         }
         let content = Filesystem::new().read_file(source_path)?;

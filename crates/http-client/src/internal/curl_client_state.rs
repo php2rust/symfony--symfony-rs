@@ -449,6 +449,15 @@ impl CurlClientState {
     }
 }
 
+impl Drop for CurlClientState {
+    /// Drops the work that no worker did: its easy handles share what the
+    /// state holds.
+    fn drop(&mut self) {
+        let pending = std::mem::take(&mut self.lock().pending);
+        drop(pending);
+    }
+}
+
 /// The worker thread's state: the multi handle and the easy handles,
 /// attached to it or paused out of it.
 pub struct CurlWorker {
@@ -629,13 +638,14 @@ impl CurlWorker {
         0
     }
 
-    /// Drops every easy handle before the multi handle.
+    /// Drops every easy handle before the multi handle. The pending work
+    /// stays: after `reset(true)` this thread can end late, and a new
+    /// request may wait there for the next worker.
     fn shutdown(&mut self) {
         let ids: Vec<i64> = self.attached.keys().copied().collect();
         for id in ids {
             self.remove(id);
         }
         self.detached.clear();
-        self.shared.lock().pending.clear();
     }
 }
