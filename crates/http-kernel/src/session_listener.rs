@@ -184,8 +184,10 @@ impl<S: SessionSource> AbstractSessionListener<S> {
         }
         let listener = self.clone();
         // The request the closure captures, and where it is: the factory
-        // gets the request that asks, which is borrowed meanwhile.
-        let captured = request.clone();
+        // gets the request that asks, which is borrowed meanwhile. The
+        // request holds the factory, so the factory holds it weakly: PHP's
+        // garbage collector frees such a cycle, an `Arc` is never freed.
+        let captured = request.downgrade();
         let captured_at = request.with(|r| std::ptr::from_ref(r) as usize);
         // `static $sess`: the session the factory made, once made.
         let made: Mutex<Option<Arc<dyn SessionInterface>>> = Mutex::new(None);
@@ -206,6 +208,7 @@ impl<S: SessionSource> AbstractSessionListener<S> {
                 // gets it from `getSession()`.
                 if let Some(session) = &session
                     && !is_captured
+                    && let Some(captured) = captured.upgrade()
                 {
                     captured.with_mut(|r| r.set_session(Arc::clone(session)));
                 }
