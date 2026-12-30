@@ -4,7 +4,7 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::date::object::{DateTime, date_of};
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Value, datetime};
 use php2rs_rustfony_form::data_transformer_interface::DataTransformerInterface;
 use php2rs_rustfony_form::exception::Error;
 use php2rs_rustfony_form::extension::core::data_transformer::DateTimeImmutableToDateTimeTransformer;
@@ -101,5 +101,42 @@ fn testReverseTransformFail() {
         TRANSFORMATION_FAILED,
         "Expected a \\DateTime.",
         transformer.reverse_transform(&Value::new_object(DateTimeImmutable::now())),
+    );
+}
+
+/// The dates that Doctrine DBAL reads from a database are objects of the same
+/// PHP classes, with other Rust types.
+#[test]
+fn transforms_a_date_of_a_database() -> Result<(), Error> {
+    let input = datetime::DateTimeImmutable::from(&date("2010-02-03 04:05:06 UTC"));
+
+    let output = DateTimeImmutableToDateTimeTransformer.transform(&Value::new_object(input))?;
+
+    let expected = DateTime::object(date("2010-02-03 04:05:06 UTC"));
+    assert_same_date(&expected, &output, "DateTime");
+    Ok(())
+}
+
+#[test]
+fn transforms_a_mutable_date_of_a_database_back() -> Result<(), Error> {
+    let input = datetime::DateTimeImmutable::from(&date("2010-02-03 04:05:06 UTC"));
+    let input = Value::new_object(datetime::DateTime::new(input));
+
+    let output = DateTimeImmutableToDateTimeTransformer.reverse_transform(&input)?;
+
+    let expected = Value::new_object(date("2010-02-03 04:05:06 UTC"));
+    assert_same_date(&expected, &output, "DateTimeImmutable");
+    Ok(())
+}
+
+#[test]
+fn refuses_a_mutable_date_of_a_database() {
+    let input = datetime::DateTimeImmutable::from(&date("2010-02-03 04:05:06 UTC"));
+    let input = Value::new_object(datetime::DateTime::new(input));
+
+    assert_failure(
+        TRANSFORMATION_FAILED,
+        "Expected a \\DateTimeImmutable.",
+        DateTimeImmutableToDateTimeTransformer.transform(&input),
     );
 }
