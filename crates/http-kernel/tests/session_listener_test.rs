@@ -462,6 +462,21 @@ fn native_factory() -> Arc<dyn SessionStorageFactoryInterface> {
     ))
 }
 
+/// The session factory of a request is in that request, so it must not keep
+/// the request: a request that never asks for its session (such as one that
+/// no route matches) would never be freed.
+#[test]
+fn a_request_that_does_not_use_its_session_is_freed() {
+    let container = container(vec![]);
+    let request = new_request();
+    listener(&container, false).on_kernel_request(&request_event(&request, MAIN_REQUEST));
+    assert!(request.with(|r| r.has_session(false)));
+
+    let freed = request.downgrade();
+    drop(request);
+    assert!(freed.upgrade().is_none());
+}
+
 /// With `cookie_secure: auto`, the storage factory reads the main request
 /// while the `getSession()` of that request runs.
 #[test]
