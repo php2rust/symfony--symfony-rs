@@ -16,7 +16,7 @@ use php2rs_rustfony_form::form_config_interface::{FormConfigBuilderInterface, Fo
 use php2rs_rustfony_form::form_error_iterator::FormErrorIterator;
 use php2rs_rustfony_form::form_event::{FormEvent, Kind};
 use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
-use php2rs_rustfony_form::form_interface::{Child, FormInterface, FormRef};
+use php2rs_rustfony_form::form_interface::{Child, FormInterface, FormRef, form_object, form_of};
 use php2rs_rustfony_form::{Form, FormBuilder, FormConfigBuilder, FormErrorRef, FormViewRef};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_property_access::PropertyPath;
@@ -121,6 +121,42 @@ fn testMapViolation() -> Result {
     listener.validate_form(&FormEvent::new(Kind::Form, form.clone(), Value::Null))?;
 
     assert_cause(&form, &violation)
+}
+
+/// Not upstream: the error of a form has a violation with the form as its
+/// root. PHP's garbage collector frees this cycle; here the violation in the
+/// error does not keep the form alive.
+#[test]
+fn an_error_does_not_keep_its_form_alive() -> Result {
+    let form: FormRef = Form::new(config("street")? as FormConfigRef)?;
+    form.submit(Value::Null, true)?;
+    let violation = ConstraintViolation::new(
+        MESSAGE,
+        None,
+        params(),
+        form_object(&form),
+        Some("data".to_owned()),
+        form_object(&form),
+    );
+    let validator = Arc::new(DummyValidator::new(Arc::new(violation)));
+    let listener = ValidationListener::new(validator, Arc::new(ViolationMapper::default()));
+    listener.validate_form(&FormEvent::new(Kind::Form, form.clone(), Value::Null))?;
+    drop(listener);
+
+    let errors = form.get_errors(false, true)?;
+    let error = errors.offset_get(0)?.error().cloned();
+    let cause = error.and_then(|error| ViolationObject::of(error.get_cause()));
+    let root = cause.and_then(|cause| form_of(cause.get_root()));
+    assert!(root.is_some_and(|root| Arc::ptr_eq(&root, &form)));
+
+    drop(errors);
+    let form = {
+        let kept = Arc::downgrade(&form);
+        drop(form);
+        kept
+    };
+    assert!(form.upgrade().is_none());
+    Ok(())
 }
 
 #[test]
