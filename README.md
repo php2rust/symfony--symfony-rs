@@ -785,6 +785,9 @@ and feature of Symfony's 8.1 and 8.2 changelogs, the test that keeps it.
 [docs/differences.md](docs/differences.md) lists each difference from PHP
 that you can see, with its issue.
 
+[docs/typed-pages.md](docs/typed-pages.md) tells how an application can write its
+busy pages in typed Rust, beside the pages that work as in PHP.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Code derived from Symfony keeps Fabien
