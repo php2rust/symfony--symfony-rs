@@ -2,14 +2,15 @@
 //! persistence's class registry, and its method bodies in the ORM; the
 //! validator, the property accessor and the forms read type-info's class
 //! table. PHP has one reflection for all of them, so [`declare`] copies
-//! the declaration: properties, methods, parents and interfaces.
+//! the declaration: properties, methods, parents and interfaces. A form
+//! also makes new entities, with the constructor in the ORM.
 //!
 //! Upstream: none
 
 use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Type, Visibility,
 };
-use php2rust_doctrine_orm::object::EntityObject;
+use php2rust_doctrine_orm::object::{EntityObject, construct};
 use php2rust_doctrine_persistence::php_reflection::{self, ReflectionProperty};
 use symfony_type_info::class_table;
 
@@ -52,6 +53,10 @@ fn describe(class: &str) -> Option<ClassInfo> {
         }
     }
     class_table::declare_class(info.clone());
+    let name = declared.name().to_owned();
+    symfony_form::php::register_constructor(declared.name(), move |arguments| {
+        construct(&name, arguments)
+    });
     Some(info)
 }
 

@@ -34,6 +34,7 @@ fn instance_of(class: &'static str) -> NewInstanceFn {
 /// class Note extends Record implements \Countable {
 ///     public string $title;
 ///     private mixed $extra = null;
+///     public function __construct(?string $title = null) {} // the body only
 ///     public function rename(string $from, string $to): void {}
 ///     public function getTitle(): string {}      // the body only
 ///     public function setTitle(string $title): void {}
@@ -90,6 +91,17 @@ fn note() -> ClassInfo {
             void_method(|this, call| {
                 let entity = this.downcast_ref::<EntityObject>().unwrap();
                 entity.assign("title", call.argument(0)).map(drop)
+            }),
+        );
+        register_method(
+            NOTE,
+            "__construct",
+            void_method(|this, call| {
+                let entity = this.downcast_ref::<EntityObject>().unwrap();
+                match call.argument(0) {
+                    Value::Null => Ok(()),
+                    title => entity.assign("title", title).map(drop),
+                }
             }),
         );
         register_method(NOTE, "settle", void_method(|_, _| Ok(())));
@@ -161,6 +173,23 @@ fn the_accessor_calls_a_setter_that_has_only_a_body() {
 fn a_form_knows_the_class() {
     note();
     assert!(symfony_form::php::class_exists(NOTE));
+}
+
+/// The empty data of a form for the class is `new Note()`.
+#[test]
+fn a_form_makes_a_new_entity_with_its_constructor() {
+    note();
+    let entity = symfony_form::php::new_instance(NOTE).unwrap();
+    assert_eq!(Some(NOTE), entity.as_object().map(|note| note.class()));
+}
+
+#[test]
+fn a_form_gives_the_arguments_to_the_constructor() {
+    note();
+    let entity = symfony_form::php::new_instance_args(NOTE, &["Hello".into()]).unwrap();
+    let entity = entity.as_object().unwrap();
+    let title = entity.downcast_ref::<EntityObject>().unwrap().get("title");
+    assert_eq!(Some(Value::from("Hello")), title);
 }
 
 #[test]
