@@ -9,6 +9,8 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_compatibility_tools::date;
+use php2rs_compatibility_tools::date::object::{self, date_of};
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable, TimeZone};
 use php2rs_compatibility_tools::value::object::{
@@ -2038,6 +2040,33 @@ fn testCastDateTimeImmutable() {
         panic!("getDate() returns an object");
     };
     assert!(is_instance(&*date, "DateTime"));
+}
+
+/// The two tests before this one with the dates that the forms make.
+#[rstest]
+#[case::date_time(
+    "date",
+    object::DateTime::object(date::DateTimeImmutable::now()),
+    "DateTimeImmutable"
+)]
+#[case::date_time_immutable(
+    "date_mutable",
+    Value::new_object(date::DateTimeImmutable::now()),
+    "DateTime"
+)]
+fn a_date_of_a_form_gets_the_class_of_the_property(
+    #[case] property: &str,
+    #[case] value: Value,
+    #[case] class: &str,
+) {
+    let time = date_of(&value).map(|date| date.format("U.u"));
+    let mut object = type_hinted().value(&[]);
+    set_up().set_value(&mut object, p(property), value).unwrap();
+
+    let stored = call(&object, "getDate");
+    let stored_class = stored.as_object().map(|date| date.class());
+    let stored_time = date_of(&stored).map(|date| date.format("U.u"));
+    assert_eq!((stored_class, stored_time), (Some(class), time));
 }
 
 #[test]

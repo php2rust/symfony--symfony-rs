@@ -25,6 +25,7 @@ use std::borrow::Cow;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use indexmap::IndexMap;
+use php2rs_compatibility_tools::date::object::{self, date_of};
 use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
 use php2rs_compatibility_tools::value::object::{ArrayObject, is_instance};
 use php2rs_compatibility_tools::value::reflection::types::{Scope, coerce};
@@ -1541,7 +1542,14 @@ impl PropertyAccessor {
         } else if let Some(mutable) = date.downcast_ref::<DateTime>() {
             mutable.get().object()
         } else {
-            return Err(fail);
+            // The dates of `date::object`, which the forms make.
+            match date_of(value) {
+                Some(known) if date.class() == "DateTimeImmutable" => {
+                    object::DateTime::object(known)
+                }
+                Some(known) => Value::new_object(known),
+                None => return Err(fail),
+            }
         };
         match self.write_property(zval, property, &converted, true) {
             Err(retry) if retry.is_type_error() => Err(fail), // throw the previous error
