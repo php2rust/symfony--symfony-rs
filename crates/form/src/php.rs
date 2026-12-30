@@ -302,18 +302,47 @@ pub fn instance_of(value: &Value, class: &str) -> bool {
     })
 }
 
-/// `clone $object`. A `stdClass` gets a shallow copy, as PHP's; other
-/// objects get a deep copy (php-value has no shallow clone), and objects
-/// that cannot be copied stay shared.
-pub fn clone_object(value: &Value) -> Value {
+/// Makes `clone $object` for the objects of another package, with what
+/// `__clone()` throws; `None` for any other object.
+pub type Cloner = fn(&Object) -> Option<Result<Object, Thrown>>;
+
+/// The functions given to [`register_cloner`].
+static CLONERS: std::sync::RwLock<Vec<Cloner>> = std::sync::RwLock::new(Vec::new());
+
+/// Adds a function that clones the objects of another package, one time
+/// for the process.
+pub fn register_cloner(cloner: Cloner) {
+    CLONERS
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .push(cloner);
+}
+
+/// `clone $object`. A `stdClass` and the objects that a function of
+/// [`register_cloner`] knows get a shallow copy, as PHP's; other objects
+/// get a deep copy (php-value has no shallow clone), and objects that
+/// cannot be copied stay shared.
+///
+/// # Errors
+///
+/// What `__clone()` throws.
+pub fn clone_object(value: &Value) -> Result<Value, Error> {
     let Some(object) = value.as_object() else {
-        return value.clone();
+        return Ok(value.clone());
     };
     if object.class().eq_ignore_ascii_case("stdClass") {
-        return php2rs_compatibility_tools::value::object::StdClass::object(object.properties());
+        let copy = php2rs_compatibility_tools::value::object::StdClass::object(object.properties());
+        return Ok(copy);
     }
-    php2rs_compatibility_tools::value::deep_clone::deep_clone(value)
-        .unwrap_or_else(|_| value.clone())
+    let cloners = CLONERS
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    if let Some(copy) = cloners.iter().find_map(|cloner| cloner(object)) {
+        return copy.map(Value::Object).map_err(Error::php);
+    }
+    let copy = php2rs_compatibility_tools::value::deep_clone::deep_clone(value);
+    Ok(copy.unwrap_or_else(|_| value.clone()))
 }
 
 /// `is_countable($value) && 0 === \count($value)`, and

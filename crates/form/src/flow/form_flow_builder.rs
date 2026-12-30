@@ -428,7 +428,7 @@ impl FormFlowBuilder {
             let provisional: FormRef = provisional;
             empty_data = closure.call(&[form_object(&provisional), Value::Null])?;
         } else if matches!(empty_data, Value::Object(_)) {
-            empty_data = php::clone_object(&empty_data);
+            empty_data = php::clone_object(&empty_data)?;
         }
 
         if matches!(empty_data, Value::Object(_) | Value::Array(_)) {

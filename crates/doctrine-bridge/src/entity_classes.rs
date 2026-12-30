@@ -3,7 +3,7 @@
 //! validator, the property accessor and the forms read type-info's class
 //! table. PHP has one reflection for all of them, so [`declare`] copies
 //! the declaration: properties, methods, parents and interfaces. A form
-//! also makes new entities, with the constructor in the ORM.
+//! also makes new entities and clones them with the ORM.
 //!
 //! Upstream: none
 
@@ -20,6 +20,7 @@ use symfony_type_info::class_table;
 ///
 /// `false` when persistence's class registry has no class `class`.
 pub fn declare(class: &str) -> bool {
+    crate::form::clone_with_orm();
     describe(class).is_some()
 }
 
