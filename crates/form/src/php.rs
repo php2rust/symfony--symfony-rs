@@ -4,6 +4,7 @@
 //! Upstream: none
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::callable::Callable;
 use crate::exception::Error;
@@ -266,7 +267,8 @@ pub fn closure_declaration(
 pub const OPTIONS: &str = "Symfony\\Component\\OptionsResolver\\Options";
 
 /// Declares a class (or interface) for [`class_exists`]: data classes
-/// and form types are classes the program declares.
+/// and form types are classes the program declares. A class of type-info's
+/// class table needs no declaration here.
 pub fn declare_class(class: &str) {
     let class = class.trim_start_matches('\\').to_owned();
     let mut classes = DECLARED_CLASSES
@@ -289,6 +291,7 @@ pub fn class_exists(class: &str) -> bool {
             .iter()
             .any(|c| c.eq_ignore_ascii_case(class))
         || symfony_php_classes::class_exists(class)
+        || class_table::get(class).is_some_and(|entry| entry.kind != ClassKind::Trait)
 }
 
 /// `$value instanceof $class`.

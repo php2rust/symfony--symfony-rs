@@ -10,6 +10,7 @@ pub mod cache_warmer;
 pub mod container_aware_event_manager;
 pub mod data_collector;
 pub mod dependency_injection;
+pub mod entity_classes;
 pub mod entity_property_writer;
 pub mod form;
 pub mod id_generator;

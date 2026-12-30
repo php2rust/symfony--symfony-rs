@@ -18,6 +18,7 @@ mod data_collector;
 mod dependency_injection;
 mod doctrine_caster_test;
 mod doctrine_test_helper;
+mod entity_classes_test;
 mod entity_property_writer_test;
 mod entity_resolver_mocks;
 mod form;
