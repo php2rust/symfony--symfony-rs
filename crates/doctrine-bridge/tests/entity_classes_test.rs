@@ -5,14 +5,18 @@
 
 use std::sync::{Arc, Once};
 
-use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_doctrine_bridge::entity_classes;
+use php2rust_doctrine_orm::collection_object::{self, ArrayCollectionObject};
 use php2rust_doctrine_orm::object::{EntityObject, method, register_method, void_method};
+use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_persistence::php_reflection::{
     self, MethodInfo, NewInstanceFn, register_class,
 };
 use rstest::rstest;
+use symfony_form::extension::core::types::{collection_type, text_type};
+use symfony_form::forms;
 use symfony_property_access::PropertyAccess;
 use symfony_property_access::property_accessor::PropertyAccessorInterface;
 use symfony_type_info::class_table;
@@ -34,6 +38,7 @@ fn instance_of(class: &'static str) -> NewInstanceFn {
 /// class Note extends Record implements \Countable {
 ///     public string $title;
 ///     private mixed $extra = null;
+///     public function __construct(?string $title = null) {} // the body only
 ///     public function rename(string $from, string $to): void {}
 ///     public function getTitle(): string {}      // the body only
 ///     public function setTitle(string $title): void {}
@@ -90,6 +95,17 @@ fn note() -> ClassInfo {
             void_method(|this, call| {
                 let entity = this.downcast_ref::<EntityObject>().unwrap();
                 entity.assign("title", call.argument(0)).map(drop)
+            }),
+        );
+        register_method(
+            NOTE,
+            "__construct",
+            void_method(|this, call| {
+                let entity = this.downcast_ref::<EntityObject>().unwrap();
+                match call.argument(0) {
+                    Value::Null => Ok(()),
+                    title => entity.assign("title", title).map(drop),
+                }
             }),
         );
         register_method(NOTE, "settle", void_method(|_, _| Ok(())));
@@ -161,6 +177,74 @@ fn the_accessor_calls_a_setter_that_has_only_a_body() {
 fn a_form_knows_the_class() {
     note();
     assert!(symfony_form::php::class_exists(NOTE));
+}
+
+/// The empty data of a form for the class is `new Note()`.
+#[test]
+fn a_form_makes_a_new_entity_with_its_constructor() {
+    note();
+    let entity = symfony_form::php::new_instance(NOTE).unwrap();
+    assert_eq!(Some(NOTE), entity.as_object().map(|note| note.class()));
+}
+
+#[test]
+fn a_form_gives_the_arguments_to_the_constructor() {
+    note();
+    let entity = symfony_form::php::new_instance_args(NOTE, &["Hello".into()]).unwrap();
+    let entity = entity.as_object().unwrap();
+    let title = entity.downcast_ref::<EntityObject>().unwrap().get("title");
+    assert_eq!(Some(Value::from("Hello")), title);
+}
+
+fn title(entity: &Value) -> Option<Value> {
+    let entity = entity.as_object()?.downcast_ref::<EntityObject>()?;
+    entity.get("title")
+}
+
+#[test]
+fn a_form_clones_an_entity() {
+    note();
+    let entity = symfony_form::php::new_instance_args(NOTE, &["Old".into()]).unwrap();
+    let copy = symfony_form::php::clone_object(&entity).unwrap();
+    let changed = copy.as_object().unwrap();
+    changed
+        .downcast_ref::<EntityObject>()
+        .unwrap()
+        .assign("title", "New".into())
+        .unwrap();
+    assert_eq!(
+        (Some("Old".into()), Some("New".into())),
+        (title(&entity), title(&copy))
+    );
+}
+
+/// `$form->submit(['new'])` for a collection that is not by reference. The
+/// object of the entity gets no new element: only its adder changes it.
+#[test]
+fn a_collection_field_does_not_change_the_collection_of_the_entity() {
+    note();
+    let known = Value::from("known");
+    let collection = Value::Object(ArrayCollectionObject::new(PhpArray::list([known])));
+    let options = php_array![
+        "data_class" => Value::Null,
+        "by_reference" => false,
+        "allow_add" => true,
+        "entry_type" => text_type::CLASS,
+    ];
+    let form = forms::create_form_factory()
+        .create(collection_type::CLASS, collection.clone(), options)
+        .unwrap();
+    let submitted = PhpArray::list(["known", "added"].map(Value::from));
+    form.submit(submitted.into(), true).unwrap();
+    let count = |collection: &Value| run_now(collection_object::get_values(collection));
+    let submitted = form.get_data().unwrap();
+    assert_eq!(
+        (1, 2),
+        (
+            count(&collection).unwrap().len(),
+            count(&submitted).unwrap().len()
+        )
+    );
 }
 
 #[test]

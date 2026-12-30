@@ -44,5 +44,6 @@ impl ExtensionLoader for DoctrineOrmLoader {
 
 /// `new DoctrineOrmExtension($registry)`.
 pub fn doctrine_orm_extension(registry: Arc<dyn ManagerRegistry>) -> DoctrineOrmExtension {
+    super::clone_with_orm();
     AbstractExtension::new(DoctrineOrmLoader { registry })
 }

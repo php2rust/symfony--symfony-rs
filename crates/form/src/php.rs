@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 use symfony_type_info::class_table::{self, ClassKind};
 
 use crate::callable::Callable;
@@ -302,18 +302,47 @@ pub fn instance_of(value: &Value, class: &str) -> bool {
     })
 }
 
-/// `clone $object`. A `stdClass` gets a shallow copy, as PHP's; other
-/// objects get a deep copy (php-value has no shallow clone), and objects
-/// that cannot be copied stay shared.
-pub fn clone_object(value: &Value) -> Value {
+/// Makes `clone $object` for the objects of another package, with what
+/// `__clone()` throws; `None` for any other object.
+pub type Cloner = fn(&Object) -> Option<Result<Object, Thrown>>;
+
+/// The functions given to [`register_cloner`].
+static CLONERS: std::sync::RwLock<Vec<Cloner>> = std::sync::RwLock::new(Vec::new());
+
+/// Adds a function that clones the objects of another package, one time
+/// for the process.
+pub fn register_cloner(cloner: Cloner) {
+    CLONERS
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .push(cloner);
+}
+
+/// `clone $object`. A `stdClass` and the objects that a function of
+/// [`register_cloner`] knows get a shallow copy, as PHP's; other objects
+/// get a deep copy (php-value has no shallow clone), and objects that
+/// cannot be copied stay shared.
+///
+/// # Errors
+///
+/// What `__clone()` throws.
+pub fn clone_object(value: &Value) -> Result<Value, Error> {
     let Some(object) = value.as_object() else {
-        return value.clone();
+        return Ok(value.clone());
     };
     if object.class().eq_ignore_ascii_case("stdClass") {
-        return php2rs_compatibility_tools::value::object::StdClass::object(object.properties());
+        let copy = php2rs_compatibility_tools::value::object::StdClass::object(object.properties());
+        return Ok(copy);
     }
-    php2rs_compatibility_tools::value::deep_clone::deep_clone(value)
-        .unwrap_or_else(|_| value.clone())
+    let cloners = CLONERS
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    if let Some(copy) = cloners.iter().find_map(|cloner| cloner(object)) {
+        return copy.map(Value::Object).map_err(Error::php);
+    }
+    let copy = php2rs_compatibility_tools::value::deep_clone::deep_clone(value);
+    Ok(copy.unwrap_or_else(|_| value.clone()))
 }
 
 /// `is_countable($value) && 0 === \count($value)`, and
@@ -382,20 +411,23 @@ pub fn array_replace_recursive(array: &PhpArray, replacement: &PhpArray) -> PhpA
     result
 }
 
-/// The constructor of a class for [`new_instance`]: `new $class()`.
-pub type ClassConstructor = std::sync::Arc<dyn Fn() -> Value + Send + Sync>;
+/// How [`new_instance`] and [`new_instance_args`] make an object.
+#[derive(Clone)]
+enum ClassConstructor {
+    /// Gives the object before `__construct()` runs.
+    Object(std::sync::Arc<dyn Fn() -> Value + Send + Sync>),
+    /// `new $class(...$arguments)`.
+    Constructed(std::sync::Arc<Construct>),
+}
+
+/// `new $class(...$arguments)`: the object after `__construct()`.
+type Construct = dyn Fn(&[Value]) -> Result<Object, Thrown> + Send + Sync;
 
 /// The classes [`new_instance`] can make, by lower-case name.
 static CONSTRUCTORS: std::sync::LazyLock<std::sync::Mutex<Vec<(String, ClassConstructor)>>> =
     std::sync::LazyLock::new(std::sync::Mutex::default);
 
-/// Declares a class that `new $class()` can make (a data class).
-///
-/// For a class whose constructor takes arguments, `constructor` gives the
-/// object before `__construct()` runs ([`new_instance_args`]). A class
-/// declared with symfony-php-classes needs no call of this function.
-pub fn register_class(class: &str, constructor: impl Fn() -> Value + Send + Sync + 'static) {
-    let constructor: ClassConstructor = std::sync::Arc::new(constructor);
+fn add_constructor(class: &str, constructor: ClassConstructor) {
     let class = class.trim_start_matches('\\');
     declare_class(class);
     let key = class.to_ascii_lowercase();
@@ -409,25 +441,55 @@ pub fn register_class(class: &str, constructor: impl Fn() -> Value + Send + Sync
     }
 }
 
+/// Declares a class that `new $class()` can make (a data class).
+///
+/// For a class whose constructor takes arguments, `constructor` gives the
+/// object before `__construct()` runs ([`new_instance_args`]). A class
+/// declared with symfony-php-classes needs no call of this function.
+pub fn register_class(class: &str, constructor: impl Fn() -> Value + Send + Sync + 'static) {
+    add_constructor(
+        class,
+        ClassConstructor::Object(std::sync::Arc::new(constructor)),
+    );
+}
+
+/// Declares a class whose objects `construct` makes from the arguments of
+/// `new $class(...$arguments)`, with what `__construct()` does and throws.
+pub fn register_constructor(
+    class: &str,
+    construct: impl Fn(&[Value]) -> Result<Object, Thrown> + Send + Sync + 'static,
+) {
+    add_constructor(
+        class,
+        ClassConstructor::Constructed(std::sync::Arc::new(construct)),
+    );
+}
+
 /// `new $class(...$arguments)`: the object of a class given to
-/// [`register_class`] or declared with symfony-php-classes, its
-/// constructor run with the arguments.
+/// [`register_class`] or [`register_constructor`], or declared with
+/// symfony-php-classes, its constructor run with the arguments.
 ///
 /// # Errors
 ///
 /// As [`new_instance`], and what the constructor throws.
 pub fn new_instance_args(class: &str, arguments: &[Value]) -> Result<Value, Error> {
-    if let Some(constructor) = class_constructor(class) {
-        let instance = constructor();
-        if let Some(object) = instance.as_object() {
-            php2rs_compatibility_tools::value::reflection::engine::call(
-                object,
-                "__construct",
-                arguments,
-            )
-            .map_err(Error::php)?;
+    match class_constructor(class) {
+        Some(ClassConstructor::Object(constructor)) => {
+            let instance = constructor();
+            if let Some(object) = instance.as_object() {
+                php2rs_compatibility_tools::value::reflection::engine::call(
+                    object,
+                    "__construct",
+                    arguments,
+                )
+                .map_err(Error::php)?;
+            }
+            return Ok(instance);
         }
-        return Ok(instance);
+        Some(ClassConstructor::Constructed(construct)) => {
+            return construct(arguments).map(Value::Object).map_err(Error::php);
+        }
+        None => {}
     }
     if symfony_php_classes::class_exists(class) {
         return symfony_php_classes::new_instance(class, arguments)
@@ -437,22 +499,23 @@ pub fn new_instance_args(class: &str, arguments: &[Value]) -> Result<Value, Erro
     new_instance(class)
 }
 
-/// The constructor given to [`register_class`].
+/// The constructor given to [`register_class`] or [`register_constructor`].
 fn class_constructor(class: &str) -> Option<ClassConstructor> {
     let key = class.trim_start_matches('\\').to_ascii_lowercase();
     CONSTRUCTORS
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .iter()
-        .find_map(|(name, constructor)| (*name == key).then(|| std::sync::Arc::clone(constructor)))
+        .find_map(|(name, constructor)| (*name == key).then(|| constructor.clone()))
 }
 
 /// `new $class()`: `stdClass`, `ArrayObject`, a class given to
-/// [`register_class`] or one declared with symfony-php-classes.
+/// [`register_class`] or [`register_constructor`], or one declared with symfony-php-classes.
 ///
 /// # Errors
 ///
-/// PHP's `Error` `Class "..." not found` for any other class.
+/// PHP's `Error` `Class "..." not found` for any other class, and what a
+/// constructor of [`register_constructor`] throws.
 pub fn new_instance(class: &str) -> Result<Value, Error> {
     let class = class.trim_start_matches('\\');
     if class.eq_ignore_ascii_case("stdClass") {
@@ -465,8 +528,12 @@ pub fn new_instance(class: &str) -> Result<Value, Error> {
             php2rs_compatibility_tools::value::object::ArrayObject::new(PhpArray::new()),
         ));
     }
-    if let Some(constructor) = class_constructor(class) {
-        return Ok(constructor());
+    match class_constructor(class) {
+        Some(ClassConstructor::Object(constructor)) => return Ok(constructor()),
+        Some(ClassConstructor::Constructed(construct)) => {
+            return construct(&[]).map(Value::Object).map_err(Error::php);
+        }
+        None => {}
     }
     if symfony_php_classes::class_exists(class) {
         return symfony_php_classes::new_instance(class, &[])

@@ -741,7 +741,7 @@ impl FormInterface for Form {
         }
         let mut model_data = if model_data.as_object().is_some() && !self.config.get_by_reference()
         {
-            php::clone_object(&model_data)
+            php::clone_object(&model_data)?
         } else {
             model_data
         };
