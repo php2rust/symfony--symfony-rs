@@ -174,7 +174,7 @@ fn register() {
 }
 
 /// Adds `PostAuthenticationToken` to an `unserialize()` class table.
-fn allow_class(classes: &mut Classes) {
+pub(crate) fn allow_class(classes: &mut Classes) {
     classes.allow_with_try(
         CLASS,
         Arc::new(|data: PhpArray| {

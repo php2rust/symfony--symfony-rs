@@ -88,6 +88,7 @@ mod oidc_token_refresher_test;
 mod oidc_user_info_token_handler_test;
 mod password_migrating_listener_test;
 mod persistent_remember_me_handler_test;
+mod php_test;
 mod private_key_jwt_test;
 mod query_access_token_authenticator_test;
 mod redirect_authentication_entry_point_test;

@@ -1632,5 +1632,5 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
 /// Adds the security classes to the table a session is unserialized
 /// with.
 fn session_classes(classes: &mut php2rs_compatibility_tools::value::serialize::Classes) {
-    symfony_security_core::php::allow_classes(classes);
+    symfony_security_http::php::allow_classes(classes);
 }

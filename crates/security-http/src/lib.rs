@@ -44,6 +44,7 @@ pub mod oauth2;
 #[cfg(feature = "oidc")]
 pub mod oidc;
 pub mod parameter_bag_utils;
+pub mod php;
 pub mod rate_limiter;
 pub mod remember_me;
 pub mod security_events;
