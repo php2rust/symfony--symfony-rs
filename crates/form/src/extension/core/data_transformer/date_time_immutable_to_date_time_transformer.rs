@@ -5,8 +5,9 @@
 //! Upstream: symfony/form Extension/Core/DataTransformer/DateTimeImmutableToDateTimeTransformer.php
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::date::object::DateTime;
+use php2rs_compatibility_tools::date::object::{DateTime, date_of};
 use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::object::is_instance;
 
 use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
@@ -22,8 +23,7 @@ impl DataTransformerInterface for DateTimeImmutableToDateTimeTransformer {
             return Ok(Value::Null);
         }
 
-        let Some(date) = object(value).and_then(|o| o.downcast_ref::<DateTimeImmutable>().cloned())
-        else {
+        let Some(date) = date_of_class(value, "DateTimeImmutable") else {
             return Err(Error::transformation_failed(
                 "Expected a \\DateTimeImmutable.",
             ));
@@ -38,9 +38,7 @@ impl DataTransformerInterface for DateTimeImmutableToDateTimeTransformer {
             return Ok(Value::Null);
         }
 
-        let Some(date) =
-            object(value).and_then(|o| o.downcast_ref::<DateTime>().map(DateTime::get))
-        else {
+        let Some(date) = date_of_class(value, "DateTime") else {
             return Err(Error::transformation_failed("Expected a \\DateTime."));
         };
 
@@ -49,10 +47,11 @@ impl DataTransformerInterface for DateTimeImmutableToDateTimeTransformer {
     }
 }
 
-/// The object a value holds.
-fn object(value: &Value) -> Option<&dyn php2rs_compatibility_tools::value::PhpObject> {
-    match value {
-        Value::Object(object) => Some(&**object),
-        _ => None,
-    }
+/// `$value instanceof $class`: the date of the value. It can also be a date
+/// that Doctrine DBAL read from a database, which has another Rust type.
+fn date_of_class(value: &Value, class: &str) -> Option<DateTimeImmutable> {
+    let object = value.as_object()?;
+    is_instance(&**object, class)
+        .then(|| date_of(value))
+        .flatten()
 }
