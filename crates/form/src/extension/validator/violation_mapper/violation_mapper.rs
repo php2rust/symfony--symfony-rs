@@ -14,7 +14,7 @@ use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_property_access::property_path_builder::{PathArg, PropertyPathBuilder};
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
-use symfony_validator::constraint_violation::ViolationObject;
+use symfony_validator::constraint_violation::{ConstraintViolation, ViolationObject};
 use symfony_validator::constraint_violation_list::ViolationRef;
 
 use super::ViolationMapperInterface;
@@ -23,7 +23,7 @@ use super::relative_path::RelativePath;
 use super::violation_path::ViolationPath;
 use crate::exception::Error;
 use crate::form_error::{self, FormError};
-use crate::form_interface::FormRef;
+use crate::form_interface::{FormRef, form_of, own_form_object};
 use crate::form_renderer::FormRendererInterface;
 use crate::php;
 
@@ -524,6 +524,25 @@ impl ViolationMapper {
     }
 }
 
+/// The violation as the cause of an error, which a form keeps. A form in the
+/// violation must not keep itself alive through its own error, so the
+/// violation gets [`own_form_object`].
+fn cause(violation: &ViolationRef) -> ViolationRef {
+    let root = form_of(violation.get_root());
+    let invalid_value = form_of(violation.get_invalid_value());
+    if root.is_none() && invalid_value.is_none() {
+        return Arc::clone(violation);
+    }
+    let mut cause = ConstraintViolation::clone(violation);
+    if let Some(form) = root {
+        cause = cause.with_root(own_form_object(&form));
+    }
+    if let Some(form) = invalid_value {
+        cause = cause.with_invalid_value(own_form_object(&form));
+    }
+    Arc::new(cause)
+}
+
 impl ViolationMapperInterface for ViolationMapper {
     fn map_violation(
         &self,
@@ -651,7 +670,7 @@ impl ViolationMapperInterface for ViolationMapper {
             Some(&String::from_utf8_lossy(&message_template)),
             violation.get_parameters().clone(),
             violation.get_plural(),
-            ViolationObject::value(Arc::clone(violation)),
+            ViolationObject::value(cause(violation)),
         ))
     }
 }

@@ -119,6 +119,20 @@ impl ConstraintViolation {
         }
     }
 
+    /// The violation with another `$root`.
+    #[must_use]
+    pub fn with_root(mut self, root: Value) -> Self {
+        self.root = root;
+        self
+    }
+
+    /// The violation with another `$invalidValue`.
+    #[must_use]
+    pub fn with_invalid_value(mut self, invalid_value: Value) -> Self {
+        self.invalid_value = invalid_value;
+        self
+    }
+
     /// The `$plural` argument.
     #[must_use]
     pub const fn with_plural(mut self, plural: Option<i64>) -> Self {

@@ -11,7 +11,7 @@
 //! Upstream: symfony/form FormInterface.php ClearableErrorsInterface.php
 
 use std::any::Any;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_property_access::PropertyPath;
@@ -295,19 +295,42 @@ pub trait FormInterface: Any + Send + Sync {
 /// `ClickableInterface::class`.
 pub const CLICKABLE_INTERFACE: &str = "Symfony\\Component\\Form\\ClickableInterface";
 
-/// The form as a PHP object, for callables that take a form.
+/// The form as a PHP object, for callables that take a form. The object of
+/// [`form_object`] keeps the form alive. The object of [`own_form_object`]
+/// does not.
 #[derive(Clone)]
-pub struct FormObject(pub FormRef);
+pub struct FormObject {
+    holder: Holder,
+    class: &'static str,
+}
+
+/// How a [`FormObject`] holds its form.
+#[derive(Clone)]
+enum Holder {
+    Strong(FormRef),
+    Weak(Weak<dyn FormInterface>),
+}
+
+impl FormObject {
+    /// The form, while it lives.
+    pub fn form(&self) -> Option<FormRef> {
+        match &self.holder {
+            Holder::Strong(form) => Some(Arc::clone(form)),
+            Holder::Weak(form) => form.upgrade(),
+        }
+    }
+}
 
 impl std::fmt::Debug for FormObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}({:?})", self.0.class(), self.0.get_name())
+        let name = self.form().map(|form| form.get_name());
+        write!(f, "{}({:?})", self.class, name.unwrap_or_default())
     }
 }
 
 impl PhpObject for FormObject {
     fn class(&self) -> &str {
-        self.0.class()
+        self.class
     }
 
     fn properties(&self) -> PhpArray {
@@ -316,7 +339,7 @@ impl PhpObject for FormObject {
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
-        let own = self.0.class();
+        let own = self.class;
         let parents: &[&str] = if own == crate::button::SUBMIT_CLASS {
             &[crate::button::CLASS, CLICKABLE_INTERFACE]
         } else if own == crate::button::FLOW_CLASS {
@@ -353,7 +376,7 @@ impl PhpObject for FormObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
-        let form = &self.0;
+        let form = self.form()?;
         let thrown = |error: Error| error.to_thrown();
         let name = name.to_ascii_lowercase();
         Some(match name.as_str() {
@@ -417,15 +440,28 @@ pub fn form_object(form: &FormRef) -> Value {
     }
     objects.retain(|_, object| object.strong_count() > 0);
     let object: php2rs_compatibility_tools::value::Object =
-        php2rs_compatibility_tools::value::value::new_object(FormObject(Arc::clone(form)));
+        php2rs_compatibility_tools::value::value::new_object(FormObject {
+            holder: Holder::Strong(Arc::clone(form)),
+            class: form.class(),
+        });
     objects.insert(address, Arc::downgrade(&object));
     Value::Object(object)
 }
 
+/// `$form` as a value that the form itself keeps, such as the root of the
+/// violation in one of its errors: it does not keep the form alive, or the
+/// form would never be freed. PHP's garbage collector frees such a cycle.
+///
+/// It is not the same (`===`) object as that of [`form_object`]. Compare the
+/// forms of both with [`form_of`].
+pub fn own_form_object(form: &FormRef) -> Value {
+    Value::new_object(FormObject {
+        holder: Holder::Weak(Arc::downgrade(form)),
+        class: form.class(),
+    })
+}
+
 /// The form a PHP value holds ([`form_object`]).
 pub fn form_of(value: &Value) -> Option<FormRef> {
-    value
-        .as_object()?
-        .downcast_ref::<FormObject>()
-        .map(|object| Arc::clone(&object.0))
+    value.as_object()?.downcast_ref::<FormObject>()?.form()
 }
