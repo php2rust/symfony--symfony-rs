@@ -84,6 +84,16 @@ fn class_named(short: &str) -> Option<(Class, Layout)> {
     })
 }
 
+/// The layout of a class. A class that extends an authentication exception
+/// and does not write its own data has the layout of its parent.
+fn layout_of(class: &Class) -> Option<Layout> {
+    if let Class::Subclass(subclass) = class {
+        return layout_of(&subclass.parent);
+    }
+    let name = class.name();
+    class_named(name.strip_prefix(NAMESPACE)?).map(|(_, layout)| layout)
+}
+
 /// The short class names of the authentication exceptions, which
 /// `unserialize()` reads with [`ExceptionObject::unserialize`].
 pub const AUTHENTICATION_EXCEPTION_CLASSES: [&str; 21] = [
@@ -163,11 +173,10 @@ impl ExceptionObject {
         self.line
     }
 
-    /// The short name of an authentication exception class, and its
-    /// layout.
+    /// How the exception's class nests its data: `None` for a class that
+    /// is not an authentication exception.
     fn layout(&self) -> Option<Layout> {
-        let short = self.class.strip_prefix(NAMESPACE)?;
-        class_named(short).map(|(_, layout)| layout)
+        layout_of(&self.error.class)
     }
 
     /// `AuthenticationException::__serialize()`.
@@ -239,13 +248,41 @@ impl ExceptionObject {
                 format!("{class} is not an authentication exception"),
             ));
         };
-        let mut object = Self::new(Error::new(class_value, ""));
+        Self::new(Error::new(class_value, "")).read(layout, data)
+    }
+
+    /// `unserialize()` of an object of a class of another crate that extends
+    /// an authentication exception ([`Class::Subclass`]): `exception` is a
+    /// new exception of this class.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::unserialize`].
+    pub fn unserialize_subclass(exception: Error, data: &PhpArray) -> Result<Self, Error> {
+        let object = Self::new(exception);
+        let Some(layout) = object.layout() else {
+            return Err(Error::php(
+                "Error",
+                format!("{} is not an authentication exception", object.class),
+            ));
+        };
+        object.read(layout, data)
+    }
+
+    /// `__unserialize($data)` of the exception's class.
+    fn read(self, layout: Layout, data: &PhpArray) -> Result<Self, Error> {
+        let mut object = self;
         match layout {
             Layout::Authentication => object.unserialize_authentication(data)?,
             Layout::AccountStatus => object.unserialize_account_status(data)?,
             Layout::CustomAccountStatus | Layout::CustomAuthentication => {
                 if stringable(data, 1) {
-                    return Err(cannot_unserialize(short.unwrap_or_default()));
+                    let short = if layout == Layout::CustomAccountStatus {
+                        "CustomUserMessageAccountStatusException"
+                    } else {
+                        "CustomUserMessageAuthenticationException"
+                    };
+                    return Err(cannot_unserialize(short));
                 }
                 let parent = array_at(data, 0);
                 if layout == Layout::CustomAccountStatus {
