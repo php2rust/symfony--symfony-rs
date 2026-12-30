@@ -1169,6 +1169,19 @@ impl Sapi {
     /// ended or [`Self::fastcgi_finish_request`] was called), headers
     /// sent if they were not.
     pub fn response(&mut self) -> CgiResponse {
+        let headers = self.header_lines();
+        CgiResponse {
+            headers,
+            body: if self.head {
+                Vec::new()
+            } else {
+                self.body.clone()
+            },
+        }
+    }
+
+    /// The header lines of [`Self::response`], sent if they were not.
+    fn header_lines(&mut self) -> Vec<PhpString> {
         self.send_headers();
         // A `Status:` header with a value.
         let is_status = |line: &PhpString| {
@@ -1222,20 +1235,25 @@ impl Sapi {
             }
             headers.push(line);
         }
-        CgiResponse {
-            headers,
-            body: if self.head {
-                Vec::new()
-            } else {
-                self.body.clone()
-            },
-        }
+        headers
     }
 
     /// The end of the script: buffers flushed, headers sent.
     pub fn end(&mut self) -> CgiResponse {
         self.flush_buffers();
         self.response()
+    }
+
+    /// [`Self::end`] with the body moved out: [`Self::take_body`] gives
+    /// nothing after it.
+    pub fn end_and_take(&mut self) -> CgiResponse {
+        self.flush_buffers();
+        let headers = self.header_lines();
+        let body = self.take_body();
+        CgiResponse {
+            headers,
+            body: if self.head { Vec::new() } else { body },
+        }
     }
 }
 
@@ -1254,6 +1272,20 @@ mod tests {
         std::fs::remove_file(&path)?;
         assert_eq!(mode & 0o777, 0o600);
         Ok(())
+    }
+
+    #[test]
+    fn the_end_is_the_same_when_the_body_is_taken() {
+        for (head, body) in [(false, &b"page"[..]), (true, b"page"), (false, b"")] {
+            let [mut one, mut other] = [(); 2].map(|()| {
+                let mut sapi = Sapi::new(&Ini::default(), head);
+                sapi.header(b"X-A: 1", true, 404);
+                sapi.echo(body);
+                sapi
+            });
+            assert_eq!(one.end().to_bytes(), other.end_and_take().to_bytes());
+            assert_eq!(other.take_body(), [] as [u8; 0]);
+        }
     }
 
     #[test]

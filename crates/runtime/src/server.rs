@@ -271,9 +271,15 @@ fn line_name(line: &[u8]) -> &[u8] {
 
 /// The HTTP response nginx makes of PHP-FPM's CGI response.
 pub fn into_response(cgi: &CgiResponse, head: bool) -> Response {
+    let body = if head { Vec::new() } else { cgi.body.clone() };
+    response_of(&cgi.headers, body)
+}
+
+/// [`into_response`] of the header lines, with a body that is not copied.
+fn response_of(headers: &[PhpString], body: Vec<u8>) -> Response {
     let mut status = StatusCode::OK;
     let mut response = Response::new(Body::empty());
-    for line in &cgi.headers {
+    for line in headers {
         let line = line.as_bytes();
         let Some(colon) = line.iter().position(|&b| b == b':') else {
             eprintln!(
@@ -318,8 +324,8 @@ pub fn into_response(cgi: &CgiResponse, head: bool) -> Response {
         }
     }
     *response.status_mut() = status;
-    if !head {
-        *response.body_mut() = Body::from(cgi.body.clone());
+    if !body.is_empty() {
+        *response.body_mut() = Body::from(body);
     }
     response
 }
@@ -413,7 +419,8 @@ impl FrontController {
         }
         // terminate() may still run after the response.
         if let Ok(start) = receiver.await {
-            let mut response = into_response(&start.response, head);
+            let CgiResponse { headers, body } = start.response;
+            let mut response = response_of(&headers, if head { Vec::new() } else { body });
             if let (Some(rest), false) = (start.rest, head) {
                 *response.body_mut() = Body::new(ChannelBody(rest));
             }
@@ -559,7 +566,7 @@ impl Delivery {
         if let Some(start) = self.start.take() {
             if ending {
                 let _ = start.send(Start {
-                    response: self.sapi.end(),
+                    response: self.sapi.end_and_take(),
                     rest: None,
                 });
                 return;
