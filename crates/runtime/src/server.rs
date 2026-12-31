@@ -56,7 +56,9 @@
 //! to the client as it is flushed and ends at `fastcgi_finish_request()`
 //! while `terminate()` runs, and then the request's state is cleared (superglobals, uploaded
 //! files, `Request`'s statics). A throwable that escapes is PHP's uncaught
-//! exception: logged, and a 500 if nothing was sent.
+//! exception: it goes to the handler of `engine::set_exception_handler()`
+//! (the bootstrap can register an `ErrorHandler`). Without one it is
+//! logged, and gives a 500 if nothing was sent.
 //!
 //! Upstream: none
 
@@ -80,10 +82,11 @@ use axum::http::{HeaderName, HeaderValue, StatusCode, Version};
 use axum::response::{IntoResponse, Response};
 use php2rs_compatibility_tools::value::clock::microtime;
 use php2rs_compatibility_tools::value::{Handle, PhpString};
+use symfony_error_handler::engine;
 use symfony_http_foundation::php::{set_flush_hook, set_globals, take_globals, with_output};
 use symfony_http_foundation::request::Request as PhpRequest;
 use symfony_http_foundation::sapi::{self, CgiRequest, CgiResponse, Ini, Sapi};
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{Throwable, to_thrown};
 use tokio::sync::Semaphore;
 
 use crate::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
@@ -343,6 +346,7 @@ pub struct FrontController {
     ini: Ini,
     kernel: KernelFactory,
     bootstrap: Option<Bootstrap>,
+    shutdown: Option<Bootstrap>,
     debug: bool,
     /// One permit for each request that may run.
     children: Arc<Semaphore>,
@@ -356,6 +360,7 @@ impl FrontController {
             ini,
             kernel,
             bootstrap: None,
+            shutdown: None,
             debug: false,
         }
     }
@@ -363,6 +368,17 @@ impl FrontController {
     #[must_use]
     pub fn with_bootstrap(mut self, bootstrap: Bootstrap) -> Self {
         self.bootstrap = Some(bootstrap);
+        self
+    }
+
+    /// Runs `shutdown` after each script, also after an uncaught throwable
+    /// and its exception handler, before the rest of the output goes out: a
+    /// `register_shutdown_function()`. An application that keeps values in
+    /// thread-local storage drops them here, because their destructors can
+    /// need other such storage, which may be gone when the thread ends.
+    #[must_use]
+    pub fn with_shutdown(mut self, shutdown: Bootstrap) -> Self {
+        self.shutdown = Some(shutdown);
         self
     }
 
@@ -475,7 +491,10 @@ impl FrontController {
             on_flush.borrow_mut().advance(Point::Flush);
         })));
 
-        let outcome = self.run_script();
+        let outcome = self.run_script().or_else(handle_uncaught);
+        if let Some(shutdown) = &self.shutdown {
+            shutdown();
+        }
         crate::set_finish_hook(None);
         set_flush_hook(None);
         let failed = outcome.is_err();
@@ -496,6 +515,21 @@ impl FrontController {
         let request = PhpRequest::create_from_globals().map_err(|e| Arc::new(e) as Throwable)?;
         let kernel = (self.kernel)()?;
         HttpKernelRunner::new(kernel, Handle::new(request), self.debug).run()
+    }
+}
+
+/// What PHP does with an uncaught throwable: `set_exception_handler()`'s
+/// handler gets it, once, and may still answer (an `ErrorHandler`, the
+/// kernel's `terminateWithException()`). The error stays uncaught when there
+/// is no handler, or when the handler throws. The exit code of a script with
+/// an uncaught throwable is 255.
+fn handle_uncaught(error: Throwable) -> Result<i64, Throwable> {
+    let Some(handler) = engine::set_exception_handler(None) else {
+        return Err(error);
+    };
+    match handler.call()(to_thrown(&*error)) {
+        Ok(()) => Ok(255),
+        Err(error) => Err(Arc::new(error)),
     }
 }
 
