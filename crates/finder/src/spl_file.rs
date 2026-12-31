@@ -27,7 +27,7 @@ pub const SPL_FILE_INFO: &str = "SplFileInfo";
 pub const SPL_FILE_OBJECT: &str = "SplFileObject";
 
 /// The classes and interfaces a `\SplFileInfo` is an instance of.
-const FILE_INFO_TYPES: &[&str] = &[SPL_FILE_INFO, "Stringable"];
+pub(crate) const FILE_INFO_TYPES: &[&str] = &[SPL_FILE_INFO, "Stringable"];
 /// The classes and interfaces a `\SplFileObject` is an instance of.
 const FILE_OBJECT_TYPES: &[&str] = &[
     SPL_FILE_OBJECT,
@@ -71,7 +71,7 @@ impl Clone for FileObject {
 }
 
 /// The `\SplFileInfo` methods that read the path or the file system.
-const FILE_INFO_METHODS: &[&str] = &[
+pub(crate) const FILE_INFO_METHODS: &[&str] = &[
     "getPath",
     "getFilename",
     "getBasename",
@@ -130,7 +130,7 @@ fn int(n: i64) -> Value {
 
 /// The `\SplFileInfo` method `name` (any case) of `pathname`, or `None`
 /// for another method.
-fn file_info_call(
+pub(crate) fn file_info_call(
     pathname: &[u8],
     name: &str,
     arguments: &[Value],

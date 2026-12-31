@@ -1442,8 +1442,9 @@ options_resolver() {
 finder() {
     local name out tmp
     mkdir -p oracle/out crates/finder/tests/data
-    for name in providers vectors; do
-        out=crates/finder/tests/data/$([[ $name == vectors ]] && echo php || echo providers).json
+    for name in providers vectors objects; do
+        out=$name; [[ $name == vectors ]] && out=php
+        out=crates/finder/tests/data/$out.json
         tmp=$(mktemp -p oracle/out)
         oracle "oracle/recorders/finder_$name.php" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"

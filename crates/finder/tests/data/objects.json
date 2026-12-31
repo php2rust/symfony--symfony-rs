@@ -1,0 +1,1070 @@
+{
+    "files": {
+        "b.html.twig": "<p>b</p>",
+        "a.txt": "the text",
+        ".hidden": "",
+        "c": "",
+        "photos/2.jpg": "22",
+        "photos/old/1.jpg": "1",
+        "words/a10.txt": "ten",
+        "words/a9.txt": "nine"
+    },
+    "cases": [
+        {
+            "name": "files of the folder",
+            "calls": [
+                [
+                    "depth",
+                    "== 0"
+                ],
+                [
+                    "files"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 3,
+            "hasResults": true
+        },
+        {
+            "name": "folders",
+            "calls": [
+                [
+                    "depth",
+                    "== 0"
+                ],
+                [
+                    "directories"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/photos",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "photos",
+                        "getFilenameWithoutExtension": "photos",
+                        "getFilename": "photos",
+                        "getExtension": "",
+                        "isFile": false,
+                        "isDir": true,
+                        "getType": "dir"
+                    }
+                },
+                {
+                    "key": "/words",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "words",
+                        "getFilenameWithoutExtension": "words",
+                        "getFilename": "words",
+                        "getExtension": "",
+                        "isFile": false,
+                        "isDir": true,
+                        "getType": "dir"
+                    }
+                }
+            ],
+            "count": 2,
+            "hasResults": true
+        },
+        {
+            "name": "files, then folders",
+            "calls": [
+                [
+                    "depth",
+                    0
+                ],
+                [
+                    "files"
+                ],
+                [
+                    "sortByName"
+                ],
+                [
+                    "directories"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/photos",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "photos",
+                        "getFilenameWithoutExtension": "photos",
+                        "getFilename": "photos",
+                        "getExtension": "",
+                        "isFile": false,
+                        "isDir": true,
+                        "getType": "dir"
+                    }
+                },
+                {
+                    "key": "/words",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "words",
+                        "getFilenameWithoutExtension": "words",
+                        "getFilename": "words",
+                        "getExtension": "",
+                        "isFile": false,
+                        "isDir": true,
+                        "getType": "dir"
+                    }
+                }
+            ],
+            "count": 2,
+            "hasResults": true
+        },
+        {
+            "name": "all files",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/photos/2.jpg",
+                    "file": {
+                        "getRelativePath": "photos",
+                        "getRelativePathname": "photos/2.jpg",
+                        "getFilenameWithoutExtension": "2",
+                        "getContents": "22",
+                        "getFilename": "2.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 2,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/photos/old/1.jpg",
+                    "file": {
+                        "getRelativePath": "photos/old",
+                        "getRelativePathname": "photos/old/1.jpg",
+                        "getFilenameWithoutExtension": "1",
+                        "getContents": "1",
+                        "getFilename": "1.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 1,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a10.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a10.txt",
+                        "getFilenameWithoutExtension": "a10",
+                        "getContents": "ten",
+                        "getFilename": "a10.txt",
+                        "getExtension": "txt",
+                        "getSize": 3,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 7,
+            "hasResults": true
+        },
+        {
+            "name": "natural order",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "name",
+                    "a*.txt"
+                ],
+                [
+                    "sortByName",
+                    true
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a10.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a10.txt",
+                        "getFilenameWithoutExtension": "a10",
+                        "getContents": "ten",
+                        "getFilename": "a10.txt",
+                        "getExtension": "txt",
+                        "getSize": 3,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 3,
+            "hasResults": true
+        },
+        {
+            "name": "two depths",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "depth",
+                    [
+                        "> 0",
+                        "< 2"
+                    ]
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/photos/2.jpg",
+                    "file": {
+                        "getRelativePath": "photos",
+                        "getRelativePathname": "photos/2.jpg",
+                        "getFilenameWithoutExtension": "2",
+                        "getContents": "22",
+                        "getFilename": "2.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 2,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a10.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a10.txt",
+                        "getFilenameWithoutExtension": "a10",
+                        "getContents": "ten",
+                        "getFilename": "a10.txt",
+                        "getExtension": "txt",
+                        "getSize": 3,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 3,
+            "hasResults": true
+        },
+        {
+            "name": "names",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "name",
+                    [
+                        "*.jpg",
+                        "*.twig"
+                    ]
+                ],
+                [
+                    "notName",
+                    "1*"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/photos/2.jpg",
+                    "file": {
+                        "getRelativePath": "photos",
+                        "getRelativePathname": "photos/2.jpg",
+                        "getFilenameWithoutExtension": "2",
+                        "getContents": "22",
+                        "getFilename": "2.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 2,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 2,
+            "hasResults": true
+        },
+        {
+            "name": "hidden files",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "depth",
+                    0
+                ],
+                [
+                    "ignoreDotFiles",
+                    false
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/.hidden",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": ".hidden",
+                        "getFilenameWithoutExtension": "",
+                        "getContents": "",
+                        "getFilename": ".hidden",
+                        "getExtension": "hidden",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 4,
+            "hasResults": true
+        },
+        {
+            "name": "without a folder",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "exclude",
+                    "photos"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a10.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a10.txt",
+                        "getFilenameWithoutExtension": "a10",
+                        "getContents": "ten",
+                        "getFilename": "a10.txt",
+                        "getExtension": "txt",
+                        "getSize": 3,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 5,
+            "hasResults": true
+        },
+        {
+            "name": "contents",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "contains",
+                    "text"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 1,
+            "hasResults": true
+        },
+        {
+            "name": "other contents",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "notContains",
+                    "/\\w/"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [],
+            "count": 0,
+            "hasResults": false
+        },
+        {
+            "name": "path",
+            "calls": [
+                [
+                    "path",
+                    "old"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/photos/old",
+                    "file": {
+                        "getRelativePath": "photos",
+                        "getRelativePathname": "photos/old",
+                        "getFilenameWithoutExtension": "old",
+                        "getFilename": "old",
+                        "getExtension": "",
+                        "isFile": false,
+                        "isDir": true,
+                        "getType": "dir"
+                    }
+                },
+                {
+                    "key": "/photos/old/1.jpg",
+                    "file": {
+                        "getRelativePath": "photos/old",
+                        "getRelativePathname": "photos/old/1.jpg",
+                        "getFilenameWithoutExtension": "1",
+                        "getContents": "1",
+                        "getFilename": "1.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 1,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 2,
+            "hasResults": true
+        },
+        {
+            "name": "other path",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "notPath",
+                    "/s\\//"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 3,
+            "hasResults": true
+        },
+        {
+            "name": "size",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "size",
+                    ">= 4"
+                ],
+                [
+                    "sortByName"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 3,
+            "hasResults": true
+        },
+        {
+            "name": "other order",
+            "calls": [
+                [
+                    "files"
+                ],
+                [
+                    "sortByName"
+                ],
+                [
+                    "reverseSorting"
+                ]
+            ],
+            "same": true,
+            "files": [
+                {
+                    "key": "/words/a9.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a9.txt",
+                        "getFilenameWithoutExtension": "a9",
+                        "getContents": "nine",
+                        "getFilename": "a9.txt",
+                        "getExtension": "txt",
+                        "getSize": 4,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/words/a10.txt",
+                    "file": {
+                        "getRelativePath": "words",
+                        "getRelativePathname": "words/a10.txt",
+                        "getFilenameWithoutExtension": "a10",
+                        "getContents": "ten",
+                        "getFilename": "a10.txt",
+                        "getExtension": "txt",
+                        "getSize": 3,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/photos/old/1.jpg",
+                    "file": {
+                        "getRelativePath": "photos/old",
+                        "getRelativePathname": "photos/old/1.jpg",
+                        "getFilenameWithoutExtension": "1",
+                        "getContents": "1",
+                        "getFilename": "1.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 1,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/photos/2.jpg",
+                    "file": {
+                        "getRelativePath": "photos",
+                        "getRelativePathname": "photos/2.jpg",
+                        "getFilenameWithoutExtension": "2",
+                        "getContents": "22",
+                        "getFilename": "2.jpg",
+                        "getExtension": "jpg",
+                        "getSize": 2,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/b.html.twig",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "b.html.twig",
+                        "getFilenameWithoutExtension": "b.html",
+                        "getContents": "<p>b</p>",
+                        "getFilename": "b.html.twig",
+                        "getExtension": "twig",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                },
+                {
+                    "key": "/a.txt",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "a.txt",
+                        "getFilenameWithoutExtension": "a",
+                        "getContents": "the text",
+                        "getFilename": "a.txt",
+                        "getExtension": "txt",
+                        "getSize": 8,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 7,
+            "hasResults": true
+        },
+        {
+            "name": "no files",
+            "calls": [
+                [
+                    "name",
+                    "nothing"
+                ]
+            ],
+            "same": true,
+            "files": [],
+            "count": 0,
+            "hasResults": false
+        },
+        {
+            "name": "wrong depth",
+            "calls": [
+                [
+                    "depth",
+                    "x"
+                ]
+            ],
+            "error": [
+                "InvalidArgumentException",
+                "Don't understand \"x\" as a number test."
+            ]
+        },
+        {
+            "name": "missing folder",
+            "calls": [
+                [
+                    "in",
+                    "/nothing/here"
+                ]
+            ],
+            "error": [
+                "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException",
+                "The \"/nothing/here\" directory does not exist."
+            ]
+        }
+    ],
+    "file": {
+        "instanceof": [
+            "SplFileInfo",
+            "Stringable"
+        ]
+    },
+    "finder": {
+        "instanceof": [
+            "IteratorAggregate",
+            "Countable",
+            "Traversable"
+        ]
+    }
+}

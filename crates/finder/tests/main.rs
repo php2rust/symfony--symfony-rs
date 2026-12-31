@@ -16,6 +16,7 @@ mod gitignore;
 mod glob;
 mod iterator_filters;
 mod number_comparator;
+mod objects;
 mod php;
 mod recursive_directory_iterator;
 mod sortable_iterator;

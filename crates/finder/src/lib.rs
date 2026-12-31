@@ -19,6 +19,7 @@ pub mod fs;
 mod gitignore;
 mod glob;
 pub mod iterator;
+pub mod object;
 pub use php2rs_compatibility_tools::regex as pcre;
 pub mod php;
 pub mod spl_file;
