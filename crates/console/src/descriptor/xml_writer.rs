@@ -10,7 +10,7 @@
 //! two spaces a level; an element with a text child is written as it is,
 //! without new lines or indentation inside it. In text `&`, `<`, `>` and
 //! CR are escaped; in attribute values also `"`, LF and TAB. A CDATA
-//! section is written as it is.
+//! section is written as it is, but a `]]>` in it is split over two sections.
 //!
 //! Upstream: none
 
@@ -147,7 +147,7 @@ fn write_element(element: &Element, level: usize, format: bool, out: &mut String
             Node::Text(text) => escape_text(text, out),
             Node::CData(data) => {
                 out.push_str("<![CDATA[");
-                out.push_str(data);
+                out.push_str(&data.replace("]]>", "]]]]><![CDATA[>"));
                 out.push_str("]]>");
             }
         }

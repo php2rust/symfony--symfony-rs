@@ -12,7 +12,7 @@
 //! level; an element with a text child is written as it is, without new
 //! lines or indentation inside it. In text `&`, `<`, `>` and CR are
 //! escaped; in attribute values also `"`, LF and TAB. A CDATA section is
-//! written as it is. A default namespace declaration (an `xmlns`
+//! written as it is, but a `]]>` in it is split over two sections. A default namespace declaration (an `xmlns`
 //! attribute) is written before the other attributes, as upstream's XLIFF
 //! fixtures record it; a prefixed one (`xmlns:mda`) keeps its place.
 //!
@@ -144,7 +144,7 @@ fn write_element(element: &Element, level: usize, format: bool, out: &mut String
             Node::Text(text) => escape_text(text, out),
             Node::CData(data) => {
                 out.push_str("<![CDATA[");
-                out.push_str(data);
+                out.push_str(&data.replace("]]>", "]]]]><![CDATA[>"));
                 out.push_str("]]>");
             }
         }

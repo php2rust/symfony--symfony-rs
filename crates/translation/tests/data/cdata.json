@@ -1,0 +1,34 @@
+{
+    "empty": {
+        "data": "",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[]]></root>\n"
+    },
+    "plain": {
+        "data": "<source> & <target>",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[<source> & <target>]]></root>\n"
+    },
+    "end mark alone": {
+        "data": "]]>",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[]]]]><![CDATA[>]]></root>\n"
+    },
+    "end mark between text": {
+        "data": "a ]]> b",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[a ]]]]><![CDATA[> b]]></root>\n"
+    },
+    "two end marks": {
+        "data": "]]>]]>",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[]]]]><![CDATA[>]]]]><![CDATA[>]]></root>\n"
+    },
+    "more brackets": {
+        "data": "]]]]>",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[]]]]]]><![CDATA[>]]></root>\n"
+    },
+    "brackets at the end": {
+        "data": "a]]",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[a]]]]></root>\n"
+    },
+    "only the last character": {
+        "data": ">",
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root><![CDATA[>]]></root>\n"
+    }
+}
