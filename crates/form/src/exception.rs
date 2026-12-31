@@ -10,6 +10,7 @@
 use std::fmt;
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use symfony_options_resolver::exception::Error as ResolverError;
 
 use crate::form_interface::FormRef;
 
@@ -354,5 +355,13 @@ impl std::error::Error for Error {}
 impl From<Thrown> for Error {
     fn from(thrown: Thrown) -> Self {
         Self::php(thrown)
+    }
+}
+
+/// An error of a type's `configureOptions()`: the same PHP exception.
+impl From<ResolverError> for Error {
+    fn from(error: ResolverError) -> Self {
+        let class = error.class().name();
+        Self::php(Thrown::new(class, error.message().clone(), 0))
     }
 }

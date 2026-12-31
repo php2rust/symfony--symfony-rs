@@ -20,6 +20,7 @@ use symfony_form::forms;
 use symfony_property_access::PropertyAccess;
 use symfony_property_access::property_accessor::PropertyAccessorInterface;
 use symfony_type_info::class_table;
+use symfony_validator::validator::ValidatorInterface;
 
 const RECORD: &str = "App\\EntityClasses\\Record";
 const NOTE: &str = "App\\EntityClasses\\Note";
@@ -123,6 +124,25 @@ fn the_parents_and_all_interfaces_are_declared() {
         info.interfaces
     );
     assert!(class_table::exists(RECORD));
+}
+
+/// PHP declares an interface with the class that implements it, and the
+/// validator reads the metadata of each interface.
+#[rstest]
+#[case::of_the_parent("App\\EntityClasses\\Titled")]
+#[case::of_the_interface("Stringable")]
+#[case::own("Countable")]
+fn an_interface_of_the_class_exists(#[case] interface: &str) {
+    note();
+    assert!(class_table::interface_exists(interface));
+}
+
+#[test]
+fn the_validator_reads_an_entity_with_interfaces() {
+    note();
+    let entity = Value::Object(EntityObject::object(NOTE).unwrap());
+    let errors = symfony_validator::validation::create_validator().validate(&entity, None, None);
+    assert_eq!(0, errors.unwrap().count());
 }
 
 #[rstest]

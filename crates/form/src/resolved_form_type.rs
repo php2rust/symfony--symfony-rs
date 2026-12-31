@@ -43,15 +43,6 @@ impl std::fmt::Debug for ResolvedFormType {
     }
 }
 
-/// An options-resolver error as this component's error.
-fn resolver_error(error: &symfony_options_resolver::exception::Error) -> Error {
-    Error::php(Thrown::new(
-        error.class().name(),
-        error.message().clone(),
-        0,
-    ))
-}
-
 impl ResolvedFormType {
     /// `new ResolvedFormType($innerType, $typeExtensions, $parent)`.
     pub fn new(
@@ -141,7 +132,7 @@ impl ResolvedFormTypeInterface for ResolvedFormType {
             // Only an options-resolver `ExceptionInterface` is wrapped: an
             // exception that a closure throws passes through.
             if !e.class().is_exception_interface() {
-                return resolver_error(&e);
+                return Error::from(e);
             }
             let mut thrown = Thrown::new(
                 e.class().name(),
@@ -152,7 +143,7 @@ impl ResolvedFormTypeInterface for ResolvedFormType {
                 ),
                 0,
             );
-            thrown.previous = Some(Box::new(resolver_error(&e).to_thrown()));
+            thrown.previous = Some(Box::new(Error::from(e).to_thrown()));
             Error::php(thrown)
         })?;
         let data_class = match options.get(&Key::from_bytes(b"data_class")) {
