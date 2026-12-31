@@ -14,7 +14,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::object::GenericObject;
-use php2rs_compatibility_tools::value::serialize::{Classes, Constructor, unserialize};
+use php2rs_compatibility_tools::value::serialize::{Classes, Constructor, serialize, unserialize};
 use php2rs_compatibility_tools::value::value::new_object;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Value};
 
@@ -23,6 +23,9 @@ use crate::policy::calendar_aligned_window::CalendarAlignedWindow;
 use crate::policy::sliding_window::SlidingWindow;
 use crate::policy::token_bucket::TokenBucket;
 use crate::policy::window::Window;
+
+/// The class of an object that `unserialize()` could not create.
+const INCOMPLETE_CLASS: &str = "__PHP_Incomplete_Class";
 
 type Cast = fn(&Object) -> Option<State>;
 
@@ -110,7 +113,23 @@ impl StateClasses {
     }
 
     /// The state a value holds, when it is an object of a listed class.
+    ///
+    /// A cache pool whose marshaller does not know the listed classes gives
+    /// a `__PHP_Incomplete_Class` back: it becomes the state it was written
+    /// from. Else each hit would begin a new window, and the limiter would
+    /// never refuse one.
     pub fn state_of(&self, value: &Value) -> Option<State> {
+        let is_incomplete = matches!(
+            value,
+            Value::Object(object) if object.class() == INCOMPLETE_CLASS
+        );
+        if is_incomplete {
+            return self.unserialize(serialize(value).as_bytes());
+        }
+        self.cast(value)
+    }
+
+    fn cast(&self, value: &Value) -> Option<State> {
         let Value::Object(object) = value else {
             return None;
         };
@@ -120,7 +139,7 @@ impl StateClasses {
     /// `unserialize($data)`: the state, or `None`.
     pub fn unserialize(&self, data: &[u8]) -> Option<State> {
         let value = unserialize(data, &self.classes, &Registry::empty())?;
-        self.state_of(&value)
+        self.cast(&value)
     }
 }
 

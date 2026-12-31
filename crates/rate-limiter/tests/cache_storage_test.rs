@@ -3,8 +3,12 @@
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::value::serialize::serialize;
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, serialize, unserialize};
 use php2rs_compatibility_tools::value::{PhpObject, Value};
+use php2rs_rustfony_rate_limiter::policy::rate::Rate;
+use php2rs_rustfony_rate_limiter::policy::sliding_window::SlidingWindow;
+use php2rs_rustfony_rate_limiter::policy::token_bucket::TokenBucket;
 use php2rs_rustfony_rate_limiter::policy::window::Window;
 use php2rs_rustfony_rate_limiter::state_classes::StateClasses;
 use php2rs_rustfony_rate_limiter::storage::cache_storage::CacheStorage;
@@ -166,6 +170,49 @@ fn testFetchExistingState() {
     let fetched: &dyn PhpObject = &*fetched;
     assert_eq!(Some(&window), fetched.downcast_ref::<Window>());
     assert_eq!(vec![sha1_test()], pool.calls.lock().unwrap().get_item);
+}
+
+/// What a storage reads from a pool that does not know the classes of the
+/// states: such a pool gives a `__PHP_Incomplete_Class` back.
+fn assert_unlisted_state_is_read(state: State) {
+    let data = serialize(&Value::Object(state as _));
+    let stored = unserialize(data.as_bytes(), &Classes::new(), &Registry::empty()).unwrap();
+    let storage = CacheStorage::new(PoolMock::returning(stored, true));
+
+    let fetched = storage.fetch("test").unwrap().unwrap();
+    assert_eq!(data, serialize(&Value::Object(fetched as _)));
+}
+
+#[test]
+fn a_window_from_a_pool_without_its_class_keeps_its_hits() {
+    let _clock = time_sensitive();
+    let mut window = Window::new("test", 10, 20, None);
+    window.add(3, None);
+    assert_unlisted_state_is_read(Arc::new(window));
+}
+
+#[test]
+fn a_sliding_window_from_a_pool_without_its_class_keeps_its_hits() {
+    let _clock = time_sensitive();
+    let mut window = SlidingWindow::new("test", 10).unwrap();
+    window.add(3);
+    assert_unlisted_state_is_read(Arc::new(window));
+}
+
+#[test]
+fn a_token_bucket_from_a_pool_without_its_class_keeps_its_tokens() {
+    let _clock = time_sensitive();
+    let mut bucket = TokenBucket::new("test", 10, Rate::per_second(10).unwrap(), None).unwrap();
+    bucket.set_tokens(4);
+    assert_unlisted_state_is_read(Arc::new(bucket));
+}
+
+#[test]
+fn an_unknown_class_is_no_state() {
+    let data = b"O:7:\"Unknown\":0:{}";
+    let stored = unserialize(data, &Classes::new(), &Registry::empty()).unwrap();
+    let storage = CacheStorage::new(PoolMock::returning(stored, true));
+    assert!(storage.fetch("test").unwrap().is_none());
 }
 
 #[test]
