@@ -9,6 +9,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::serialize::declare_class;
 use php2rs_compatibility_tools::value::{Object, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
 
@@ -30,8 +31,14 @@ impl<P: CacheItemPoolInterface> CacheStorage<P> {
         Self::with_classes(pool, StateClasses::new())
     }
 
-    /// A storage that also reads back the classes `classes` lists.
+    /// A storage that also reads back the classes `classes` lists. The
+    /// marshaller of the pool must find them, as PHP's autoloader does: else
+    /// each hit would begin a new window, and nothing would be refused.
     pub fn with_classes(pool: P, classes: StateClasses) -> Self {
+        for (class, constructor) in classes.constructors() {
+            let constructor = Arc::clone(constructor);
+            declare_class(class, Arc::new(move |data| Ok(constructor(data))));
+        }
         Self { pool, classes }
     }
 }

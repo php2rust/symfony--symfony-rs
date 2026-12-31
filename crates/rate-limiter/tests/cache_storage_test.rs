@@ -15,6 +15,7 @@ use php2rs_rustfony_rate_limiter::storage::cache_storage::CacheStorage;
 use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
 use php2rs_rustfony_rate_limiter::{State, php};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use symfony_cache::filesystem_adapter::FilesystemAdapter;
 
 use crate::support::time_sensitive;
 
@@ -205,6 +206,22 @@ fn a_token_bucket_from_a_pool_without_its_class_keeps_its_tokens() {
     let mut bucket = TokenBucket::new("test", 10, Rate::per_second(10).unwrap(), None).unwrap();
     bucket.set_tokens(4);
     assert_unlisted_state_is_read(Arc::new(bucket));
+}
+
+/// `cache.rate_limiter`: a pool that writes its values in files.
+#[test]
+fn a_pool_of_files_keeps_the_hits() {
+    let _clock = time_sensitive();
+    let folder = concat!(env!("CARGO_TARGET_TMPDIR"), "/rate-limiter");
+    let pool = FilesystemAdapter::create(b"", 0, Some(folder.as_bytes()), None).unwrap();
+    let storage = CacheStorage::new(pool);
+    let mut window = Window::new("test", 60, 5, None);
+    window.add(3, None);
+    storage.save(&(Arc::new(window.clone()) as State)).unwrap();
+
+    let fetched = storage.fetch("test").unwrap().unwrap();
+    let fetched: &dyn PhpObject = &*fetched;
+    assert_eq!(Some(&window), fetched.downcast_ref::<Window>());
 }
 
 #[test]
