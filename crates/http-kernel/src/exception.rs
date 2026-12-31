@@ -27,6 +27,7 @@ use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use symfony_http_foundation::exception::Error as FoundationError;
 
 /// A PHP `\Throwable`: shared, so `===` is [`same`].
 pub type Throwable = Arc<dyn std::error::Error + Send + Sync + 'static>;
@@ -44,6 +45,17 @@ pub fn from_box(error: symfony_event_dispatcher::Throwable) -> Throwable {
         Ok(shared) => *shared,
         Err(error) => Arc::from(error),
     }
+}
+
+/// The exception itself, when http-foundation carries it in its own error
+/// type: what a session handler, a session factory or a callback of a
+/// response threw.
+pub(crate) fn unwrap_foundation(error: Throwable) -> Throwable {
+    let thrown = error
+        .downcast_ref::<FoundationError>()
+        .and_then(FoundationError::thrown)
+        .cloned();
+    thrown.map_or(error, unwrap_foundation)
 }
 
 /// Another crate's error type as the PHP throwable it is (security-core's

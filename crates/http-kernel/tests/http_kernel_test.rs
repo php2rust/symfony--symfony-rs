@@ -35,6 +35,7 @@ use php2rs_rustfony_http_kernel::http_kernel::{
     same_kernel,
 };
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, EventObject, Listener};
+use symfony_http_foundation::exception::Error as FoundationError;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
 use symfony_http_foundation::request::Request;
@@ -406,6 +407,25 @@ fn testHandleHttpException() {
 
     assert_eq!(405, status(&response));
     assert_eq!(Some(PhpString::from("POST")), header(&response, "Allow"));
+}
+
+/// Not in PHPUnit: an exception of a session handler goes through
+/// http-foundation's error type and arrives as the same object.
+#[test]
+fn handle_unwraps_an_exception_http_foundation_carries() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    message_listener(&dispatcher);
+
+    let thrown = HttpException::bad_request(HttpArgs::message("Too many")).throwable();
+    let carried = FoundationError::from_throwable(Arc::clone(&thrown));
+    let kernel = kernel_with(&dispatcher, throws(Arc::new(carried)));
+
+    let response = kernel.handle(&new_request(), MAIN_REQUEST, true).unwrap();
+    assert_eq!(400, status(&response));
+    assert_eq!("Too many", content(&response));
+
+    let escaped = kernel.handle(&new_request(), MAIN_REQUEST, false);
+    assert!(same(&thrown, &escaped.unwrap_err()));
 }
 
 #[test]
