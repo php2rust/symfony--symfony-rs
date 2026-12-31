@@ -2,7 +2,8 @@
 //! persistence's class registry, and its method bodies in the ORM; the
 //! validator, the property accessor and the forms read type-info's class
 //! table. PHP has one reflection for all of them, so [`declare`] copies
-//! the declaration: properties, methods, parents and interfaces. A form
+//! the declaration: properties, methods, parents and interfaces. An interface
+//! that the class table does not have is declared there too. A form
 //! also makes new entities and clones them with the ORM.
 //!
 //! Upstream: none
@@ -68,10 +69,18 @@ fn add_interface(info: &mut ClassInfo, interface: &str) {
         return;
     }
     info.interfaces.push(interface.to_owned());
-    if let Some(declared) = php_reflection::class_info(interface) {
-        for parent in declared.interfaces() {
-            add_interface(info, parent);
-        }
+    let declared = php_reflection::class_info(interface);
+    let parents: Vec<&str> = declared
+        .iter()
+        .flat_map(|declared| declared.interfaces())
+        .map(AsRef::as_ref)
+        .collect();
+    // In PHP the interface of a class always exists. The validator reads it.
+    if !class_table::exists(interface) {
+        class_table::declare_interface(interface, &parents);
+    }
+    for parent in parents {
+        add_interface(info, parent);
     }
 }
 

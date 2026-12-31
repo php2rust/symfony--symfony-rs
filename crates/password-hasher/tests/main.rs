@@ -11,6 +11,7 @@
 )]
 
 mod command;
+mod exception;
 mod message_digest_password_hasher;
 mod migrating_password_hasher;
 mod native_password_hasher;

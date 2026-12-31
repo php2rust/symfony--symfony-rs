@@ -12,6 +12,8 @@
 
 use std::fmt;
 
+use php2rs_compatibility_tools::value::Thrown;
+
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Class {
@@ -116,6 +118,11 @@ impl Error {
     /// `getMessage()`.
     pub fn message(&self) -> &str {
         &self.message
+    }
+
+    /// The exception as PHP code sees it thrown.
+    pub fn to_thrown(&self) -> Thrown {
+        Thrown::new(self.class.name(), self.message.as_str(), 0)
     }
 
     /// `instanceof Exception\ExceptionInterface`.

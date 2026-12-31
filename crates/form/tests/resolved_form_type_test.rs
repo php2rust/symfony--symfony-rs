@@ -5,7 +5,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_form::exception::Error;
 use php2rs_rustfony_form::form_builder_interface::FormBuilderInterface;
 use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
@@ -22,21 +22,11 @@ use php2rs_rustfony_form::resolved_form_type_interface::{
 use php2rs_rustfony_form::{FormBuilder, FormFactory, FormRegistry, FormView, FormViewRef};
 use symfony_event_dispatcher::EventDispatcher;
 use symfony_options_resolver::OptionsResolver;
-use symfony_options_resolver::exception::Error as ResolverError;
 
 use crate::common::{assert_exception, assert_same};
 
 /// `FormType::class`.
 const FORM_TYPE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\FormType";
-
-/// An options resolver error as a form error.
-fn resolver_error(error: &ResolverError) -> Error {
-    Error::php(Thrown::new(
-        error.class().name(),
-        error.message().clone(),
-        0,
-    ))
-}
 
 /// `$this->calls`: `[method => [object, ...]]`, each object by its label.
 type Calls = Arc<Mutex<Vec<(&'static str, &'static str)>>>;
@@ -90,7 +80,7 @@ impl FormTypeInterface for UsageTrackingFormType {
                 .and_then(|r| r.set_required("foo"))
                 .map(drop)
         };
-        result.map_err(|e| resolver_error(&e))
+        result.map_err(Error::from)
     }
 
     fn build_form(
@@ -149,7 +139,7 @@ impl FormTypeExtensionInterface for UsageTrackingFormTypeExtension {
         resolver
             .set_defaults_array(&self.default_options)
             .map(drop)
-            .map_err(|e| resolver_error(&e))
+            .map_err(Error::from)
     }
 
     fn build_form(
@@ -254,11 +244,7 @@ fn testGetOptionsResolver() -> Result<(), Error> {
 
     crate::common::assert_equals(
         &Value::from(resolved_options),
-        &Value::from(
-            resolver
-                .resolve(&given_options)
-                .map_err(|e| resolver_error(&e))?,
-        ),
+        &Value::from(resolver.resolve(&given_options).map_err(Error::from)?),
     );
     Ok(())
 }
@@ -431,7 +417,7 @@ impl FormTypeInterface for NamedType {
         resolver
             .set_defined(["a", "b"])
             .map(drop)
-            .map_err(|e| resolver_error(&e))
+            .map_err(Error::from)
     }
 
     fn get_block_prefix(&self) -> String {
