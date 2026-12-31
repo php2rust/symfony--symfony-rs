@@ -42,7 +42,7 @@ use std::cell::RefCell;
 use std::fmt;
 use std::io::Write as _;
 use std::panic::Location;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
@@ -192,6 +192,50 @@ impl<F: ?Sized> Callable<F> {
     /// What is called.
     pub fn call(&self) -> &F {
         &self.call
+    }
+}
+
+/// A [`Callable`] that does not keep its object or closure alive. PHP frees a
+/// callable that holds its own holder; `Arc` does not.
+pub struct WeakCallable<F: ?Sized> {
+    identity: WeakIdentity,
+    call: Weak<F>,
+}
+
+/// An [`Identity`] with a weak object.
+enum WeakIdentity {
+    Function(&'static str),
+    Method(Weak<dyn Any + Send + Sync>, &'static str),
+    Closure,
+}
+
+impl<F: ?Sized> Callable<F> {
+    /// The callable, not kept alive.
+    pub fn downgrade(&self) -> WeakCallable<F> {
+        let identity = match &self.identity {
+            Identity::Function(name) => WeakIdentity::Function(name),
+            Identity::Method(object, method) => {
+                WeakIdentity::Method(Arc::downgrade(object), method)
+            }
+            Identity::Closure => WeakIdentity::Closure,
+        };
+        WeakCallable {
+            identity,
+            call: Arc::downgrade(&self.call),
+        }
+    }
+}
+
+impl<F: ?Sized> WeakCallable<F> {
+    /// The callable, when something else still holds it.
+    pub fn upgrade(&self) -> Option<Callable<F>> {
+        let identity = match &self.identity {
+            WeakIdentity::Function(name) => Identity::Function(name),
+            WeakIdentity::Method(object, method) => Identity::Method(object.upgrade()?, method),
+            WeakIdentity::Closure => Identity::Closure,
+        };
+        let call = self.call.upgrade()?;
+        Some(Callable { identity, call })
     }
 }
 

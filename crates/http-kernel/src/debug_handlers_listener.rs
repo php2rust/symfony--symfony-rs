@@ -42,7 +42,7 @@ use symfony_console::output::shared_output::SharedOutputRef;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_error_handler::engine::{
     self, E_COMPILE_ERROR, E_CORE_ERROR, E_ERROR, E_PARSE, E_RECOVERABLE_ERROR, E_USER_ERROR,
-    ExceptionCallable,
+    ExceptionCallable, ExceptionFn, WeakCallable,
 };
 use symfony_error_handler::error_handler::{ErrorHandler, ExceptionHandler, LoggerSpec};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
@@ -67,8 +67,10 @@ const CONSOLE_COMMAND: &str = "console.command";
 
 /// `DebugHandlersListener`.
 pub struct DebugHandlersListener {
-    /// `$earlyHandler` when it is an `ErrorHandler` (the only use).
-    early_handler: Option<Arc<ErrorHandler>>,
+    /// `$earlyHandler` when it is an `ErrorHandler` (the only use). Weak: the
+    /// handler gets a handler that holds the kernel, which holds this
+    /// listener, and PHP frees such a circle.
+    early_handler: Weak<ErrorHandler>,
     exception_handler: Mutex<Option<ExceptionCallable>>,
     web_mode: WebMode,
     first_call: AtomicBool,
@@ -105,11 +107,21 @@ impl WebMode {
 }
 
 /// The exception handler that was set for the main request: the error
-/// handler, its exception handler, and the one that it replaced.
+/// handler, its exception handler, and the one that it replaced. The first two
+/// are weak, because the exception handler holds the kernel, which holds the
+/// listener.
 struct Installed {
-    handler: Arc<ErrorHandler>,
-    exception_handler: ExceptionHandler,
+    handler: Weak<ErrorHandler>,
+    exception_handler: WeakCallable<ExceptionFn>,
     previous: Option<ExceptionHandler>,
+}
+
+impl Installed {
+    /// `$handler === $exceptionHandler`.
+    fn is(&self, handler: Option<&ExceptionHandler>) -> bool {
+        let own = self.exception_handler.upgrade();
+        own.is_some_and(|own| handler == Some(&ExceptionHandler::Callable(own)))
+    }
 }
 
 /// What a kernel event gives the listener: `isMainRequest()`,
@@ -241,7 +253,9 @@ impl DebugHandlersListener {
     /// `null` web mode is PHP's CLI SAPI: `false`.
     pub fn new(exception_handler: Option<ExceptionCallable>, web_mode: Option<WebMode>) -> Self {
         Self {
-            early_handler: current_error_handler(),
+            early_handler: current_error_handler()
+                .as_ref()
+                .map_or_default(Arc::downgrade),
             exception_handler: Mutex::new(exception_handler),
             web_mode: web_mode.unwrap_or(WebMode::Bool(false)),
             first_call: AtomicBool::new(true),
@@ -264,9 +278,12 @@ impl DebugHandlersListener {
         let Some(installed) = self.installed().take() else {
             return;
         };
-        let current = installed.handler.set_exception_handler(installed.previous);
-        if current.as_ref() != Some(&installed.exception_handler) {
-            installed.handler.set_exception_handler(current);
+        let Some(handler) = installed.handler.upgrade() else {
+            return;
+        };
+        let current = handler.set_exception_handler(installed.previous.clone());
+        if !installed.is(current.as_ref()) {
+            handler.set_exception_handler(current);
         }
     }
 
@@ -324,20 +341,21 @@ impl DebugHandlersListener {
         };
         drop(exception_handler);
 
-        let Some(handler) = current_error_handler().or_else(|| self.early_handler.clone()) else {
+        let Some(handler) = current_error_handler().or_else(|| self.early_handler.upgrade()) else {
             return Ok(());
         };
-        let exception_handler = ExceptionHandler::Callable(callable);
-        let mut previous = handler.set_exception_handler(Some(exception_handler.clone()));
+        let exception_handler = callable.downgrade();
+        let mut previous =
+            handler.set_exception_handler(Some(ExceptionHandler::Callable(callable)));
         if has_run {
             let mut installed = self.installed();
             if let Some(installed) = &*installed
-                && previous.as_ref() == Some(&installed.exception_handler)
+                && installed.is(previous.as_ref())
             {
                 previous.clone_from(&installed.previous);
             }
             *installed = Some(Installed {
-                handler: Arc::clone(&handler),
+                handler: Arc::downgrade(&handler),
                 exception_handler,
                 previous,
             });

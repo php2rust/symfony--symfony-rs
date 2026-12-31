@@ -15,14 +15,14 @@
 //! Upstream: symfony/http-kernel Tests/EventListener/DebugHandlersListenerTest.php
 
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 
 use php2rs_compatibility_tools::value::{Handle, Thrown};
 use php2rs_rustfony_http_kernel::argument_resolver::ArgumentResolver;
 use php2rs_rustfony_http_kernel::controller::ResponseHandle;
 use php2rs_rustfony_http_kernel::controller_resolver::{ClassRegistry, ControllerResolver};
 use php2rs_rustfony_http_kernel::debug_handlers_listener::{DebugHandlersListener, WebMode};
-use php2rs_rustfony_http_kernel::event::KernelEvent;
+use php2rs_rustfony_http_kernel::event::{KernelEvent, RequestEvent};
 use php2rs_rustfony_http_kernel::exception::Throwable;
 use php2rs_rustfony_http_kernel::http_kernel::{
     HttpKernel, HttpKernelInterface, KernelEvents, KernelRef, Options,
@@ -394,4 +394,47 @@ fn testConsoleEventIsHandledWhenWebModeClosureReturnsFalse() {
     };
     // `assertInstanceOf(\Closure::class, ...)`.
     assert_eq!(None, handler.method_name());
+}
+
+/// A kernel whose dispatcher has the listener, after a main request in this
+/// thread, whose error handler is `handler`.
+fn kernel_after_a_request(handler: &Arc<ErrorHandler>) -> Weak<dyn HttpKernelInterface> {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let resolver = ControllerResolver::new(Arc::new(ClassRegistry::new()), None);
+    let options = Options {
+        request_stack: None,
+        argument_resolver: Arc::new(ArgumentResolver::default()),
+        handle_all_throwables: false,
+    };
+    set_exception_handler(Some(handler.handle_exception_callable()));
+    let listener = Arc::new(DebugHandlersListener::new(None, None));
+    dispatcher.add_subscriber(listener).unwrap();
+    let kernel: KernelRef = HttpKernel::new(dispatcher.clone(), Arc::new(resolver), options);
+    let mut event = RequestEvent::new(
+        Arc::clone(&kernel),
+        create_request(),
+        Some(<dyn HttpKernelInterface>::MAIN_REQUEST),
+    );
+    let sent = dispatcher.dispatch(&mut event, Some(KernelEvents::REQUEST));
+    restore_exception_handler();
+    sent.unwrap();
+    Arc::downgrade(&kernel)
+}
+
+/// PHP frees the circle of the kernel, its listener and the error handler. A
+/// server makes a kernel for each request.
+#[test]
+fn a_kernel_is_freed_with_the_error_handler() {
+    let handler = ErrorHandler::new(None, false);
+    let kernel = kernel_after_a_request(&handler);
+    drop(handler);
+    assert_eq!(kernel.strong_count(), 0);
+}
+
+/// The error handler needs the kernel for a later exception.
+#[test]
+fn the_error_handler_keeps_the_kernel() {
+    let handler = ErrorHandler::new(None, false);
+    let kernel = kernel_after_a_request(&handler);
+    assert_eq!(kernel.strong_count(), 1);
 }
