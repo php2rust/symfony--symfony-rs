@@ -1118,3 +1118,19 @@ fn testProxyAuthorizationIsNotSentThroughTheTunnel() {
     let _guard = set_up();
     proxy_authorization_is_not_sent_through_the_tunnel::<Native>();
 }
+
+/// The message of PHP has the address and not its parts.
+#[test]
+fn testToArrayErrorHasTheAddress() {
+    let _guard = set_up();
+    let client = Native::get_http_client("testToArrayErrorHasTheAddress");
+    let url = "http://localhost:8057/chunked";
+    let response = client
+        .request("GET", url.as_bytes(), PhpArray::new())
+        .unwrap();
+    let error = response.to_array(true).unwrap_err();
+    assert_eq!(
+        format!("Syntax error for \"{url}\"."),
+        error.message().to_string_lossy()
+    );
+}

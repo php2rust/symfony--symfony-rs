@@ -1088,7 +1088,8 @@ pub fn to_array<R: CommonResponse>(response: &Arc<R>, throw: bool) -> Result<Php
         return Ok(data);
     }
 
-    let url = response.info_value("url");
+    // The native client keeps the parts of the address in its own `info`.
+    let url = response.handle().get_info(Some("url"));
     let url = url.to_php_string().unwrap_or_default();
     let decoded = match php2rs_compatibility_tools::value::json::decode_assoc(
         content.as_bytes(),
