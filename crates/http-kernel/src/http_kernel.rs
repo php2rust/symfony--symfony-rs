@@ -45,7 +45,7 @@ use crate::event::{
 };
 use crate::exception::{
     ControllerDoesNotReturnResponseException, HttpArgs, HttpException, REQUEST_EXCEPTION_INTERFACE,
-    Throwable, instance_of, message_of,
+    Throwable, instance_of, message_of, unwrap_foundation,
 };
 
 /// `KernelEvents`: the names of the events the kernel dispatches.
@@ -229,7 +229,8 @@ impl HttpKernel {
 
         self.request_stack.push(request.clone());
         let mut metadata = None;
-        let result = match self.handle_raw(request, request_type, &mut metadata) {
+        let raw = self.handle_raw(request, request_type, &mut metadata);
+        let result = match raw.map_err(unwrap_foundation) {
             Ok(response) => Ok(response),
             Err(e) if is_error(&e) && !self.handle_all_throwables => Err(e),
             Err(e) => {
