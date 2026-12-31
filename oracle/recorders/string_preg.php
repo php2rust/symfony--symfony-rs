@@ -28,7 +28,7 @@ foreach ($patterns as $pattern) {
                 }
             }
         }
-        foreach (['<$0>', '[$1|\2|${3}]'] as $to) {
+        foreach (['<$0>', '[$1|\2|${3}]', '[\\$1|\\\\\\2|\\$0]'] as $to) {
             $case['replace'][] = ['to' => $to, 'result' => preg_replace($pattern, $to, $subject)];
         }
         foreach ([0, \PREG_SPLIT_NO_EMPTY, \PREG_SPLIT_DELIM_CAPTURE, \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE] as $flags) {

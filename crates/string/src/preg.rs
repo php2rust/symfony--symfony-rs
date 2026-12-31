@@ -11,7 +11,7 @@
 //!
 //! Upstream: none
 
-use php2rs_compatibility_tools::regex::{Groups, MatchError, Pcre, PcreError};
+use php2rs_compatibility_tools::regex::{Groups, MatchError, Pcre, PcreError, expand};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::exception::{Error, Result};
@@ -191,7 +191,7 @@ impl Regex {
 
     /// `preg_replace($pattern, $replacement, $subject, $limit)`: `$n`,
     /// `${n}` and `\n` (n up to 99) name groups; an unmatched or missing
-    /// group is empty.
+    /// group is empty; a backslash keeps a `$` or a backslash as text.
     pub fn replace(
         &self,
         subject: &[u8],
@@ -253,49 +253,6 @@ impl Regex {
         }
         Ok(pieces)
     }
-}
-
-fn expand(replacement: &[u8], groups: &[Option<&[u8]>]) -> Vec<u8> {
-    let mut out = Vec::new();
-    let mut i = 0;
-    let digits_at = |j: usize| -> (usize, usize) {
-        let mut n = 0;
-        let mut k = j;
-        while k < replacement.len() && k < j + 2 && replacement[k].is_ascii_digit() {
-            n = n * 10 + usize::from(replacement[k] - b'0');
-            k += 1;
-        }
-        (n, k)
-    };
-    while i < replacement.len() {
-        let c = replacement[i];
-        let next = replacement.get(i + 1).copied();
-        if (c == b'$' || c == b'\\') && next.is_some_and(|b| b.is_ascii_digit()) {
-            let (n, k) = digits_at(i + 1);
-            if let Some(Some(g)) = groups.get(n) {
-                out.extend_from_slice(g);
-            }
-            i = k;
-        } else if c == b'$'
-            && next == Some(b'{')
-            && replacement.get(i + 2).is_some_and(u8::is_ascii_digit)
-        {
-            let (n, k) = digits_at(i + 2);
-            if replacement.get(k) == Some(&b'}') {
-                if let Some(Some(g)) = groups.get(n) {
-                    out.extend_from_slice(g);
-                }
-                i = k + 1;
-            } else {
-                out.push(c);
-                i += 1;
-            }
-        } else {
-            out.push(c);
-            i += 1;
-        }
-    }
-    out
 }
 
 #[expect(
