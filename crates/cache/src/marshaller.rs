@@ -102,7 +102,8 @@ pub trait MarshallerInterface: Send + Sync + fmt::Debug {
 /// single byte `0xA9`, which a Rust `&str` cannot hold.
 const WRAPPER_CLASS: &str = "\u{a9}";
 
-/// The classes `unserialize()` may build.
+/// The classes `unserialize()` may build, with those that a crate defines
+/// with `php2rs_compatibility_tools::value::serialize::declare_class()`.
 static CLASSES: LazyLock<RwLock<Classes>> = LazyLock::new(|| {
     let mut classes = Classes::new();
     classes.allow("stdClass");
@@ -249,7 +250,7 @@ impl MarshallerInterface for DefaultMarshaller {
         }
         let classes = CLASSES.read().unwrap_or_else(PoisonError::into_inner);
         let constants = ENUMS.read().unwrap_or_else(PoisonError::into_inner);
-        let reader = Unserializer::new(&classes, &constants);
+        let reader = Unserializer::new(&classes, &constants).allow_all();
         // the warnings go to the error handler, which may throw
         let Some(unserialized) = reader
             .unserialize(value)

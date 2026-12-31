@@ -24,7 +24,6 @@ use symfony_rate_limiter::service_object::{
     CACHE_STORAGE, IN_MEMORY_STORAGE, RATE_LIMITER_FACTORY, RATE_LIMITER_FACTORY_INTERFACE,
     RateLimiterFactoryObject, STORAGE_INTERFACE, StorageObject,
 };
-use symfony_rate_limiter::state_classes::StateClasses;
 use symfony_rate_limiter::storage::cache_storage::CacheStorage;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::storage::storage_interface::StorageInterface;
@@ -112,15 +111,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 &given,
             )
         })?;
-        // The pool's marshaller reads the states back, as PHP's
-        // autoloader finds their classes.
-        let classes = StateClasses::new();
-        for (class, constructor) in classes.constructors() {
-            symfony_cache::marshaller::register_class(class, Arc::clone(constructor));
-        }
         Ok(StorageObject::value(
             CACHE_STORAGE,
-            Arc::new(CacheStorage::with_classes(SharedAdapter(pool), classes)),
+            Arc::new(CacheStorage::new(SharedAdapter(pool))),
         ))
     });
     // `new InMemoryStorage()`.

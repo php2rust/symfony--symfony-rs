@@ -80,6 +80,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -4262,7 +4263,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#8e43b842d6bce9d41493e0b1b3d26e874a458332"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#49b84ccc80f989f39c0ade4a704ebc7a48644d75"
 dependencies = [
  "crc32fast",
  "curl",
@@ -7212,6 +7213,7 @@ version = "0.1.0+8.2.1"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-php-fig-cache",
+ "php2rs-rustfony-cache",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rs-rustfony-lock",
  "php2rs-rustfony-options-resolver",
@@ -11621,7 +11623,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
