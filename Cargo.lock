@@ -4263,7 +4263,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#49b84ccc80f989f39c0ade4a704ebc7a48644d75"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#43b01b51a14a528cfedc98b2121029de613cb246"
 dependencies = [
  "crc32fast",
  "curl",
