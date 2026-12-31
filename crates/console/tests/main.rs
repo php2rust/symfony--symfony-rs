@@ -82,6 +82,7 @@ mod progress_bar;
 mod progress_indicator;
 mod question;
 mod question_helper;
+mod recorded_cdata;
 mod resolver_support;
 #[cfg(feature = "var-dumper")]
 mod server_dump_command_test;

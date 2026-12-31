@@ -46,6 +46,7 @@ mod po_file_loader_test;
 mod pseudo_localization_translator_test;
 mod qt_file_loader_test;
 mod recorded_catalogue;
+mod recorded_cdata;
 mod recorded_qt;
 mod recorded_translator;
 mod recorded_xliff;

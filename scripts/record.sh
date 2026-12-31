@@ -69,6 +69,7 @@
 #   scripts/record.sh messenger-signing crates/messenger/tests/data/signing.json (SigningSerializer signatures and verdicts)
 #   scripts/record.sh var-dumper-traces crates/var-dumper/tests/data/traces.json (TraceStub, FrameStub and ArgsStub dumps)
 #   scripts/record.sh var-dumper-html crates/var-dumper/tests/data/html_dumper.json (HtmlDumper dumps, header included)
+#   scripts/record.sh dom-cdata crates/translation/tests/data/cdata.json (saveXML() of CDATA sections; console reads it too)
 #   scripts/record.sh var-dumper-dom crates/var-dumper/tests/data/dom_dumps.json (CliDumper dumps of DOM objects)
 #   scripts/record.sh var-dumper-intl crates/var-dumper/tests/data/intl_dumps.json (CliDumper dumps of intl objects, php-icu78)
 #   scripts/record.sh messenger-error-details crates/messenger/tests/data/error_details.json (serialized ErrorDetailsStamps and ValidationStamps)
@@ -2389,6 +2390,16 @@ var_dumper_intl() {
     echo "var-dumper intl dumps written to $out"
 }
 
+dom_cdata() {
+    local out=crates/translation/tests/data/cdata.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$PWD:/app:ro" -w /app php:8.4.27-cli-bookworm php oracle/recorders/dom_cdata.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "CDATA sections written to $out"
+}
+
 var_dumper_dom() {
     local out=crates/var-dumper/tests/data/dom_dumps.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2603,6 +2614,7 @@ case "${1:-}" in
     messenger-signing) messenger_signing ;;
     var-dumper-traces) var_dumper_traces ;;
     var-dumper-html) var_dumper_html ;;
+    dom-cdata) dom_cdata ;;
     var-dumper-dom) var_dumper_dom ;;
     var-dumper-intl) var_dumper_intl ;;
     messenger-error-details) messenger_error_details ;;
