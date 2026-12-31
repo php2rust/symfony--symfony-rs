@@ -28,6 +28,7 @@ use php2rs_rustfony_runtime::http_kernel_runner::{HttpKernelRunner, RunnableKern
 use php2rs_rustfony_runtime::server::{
     FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response,
 };
+use symfony_error_handler::engine::{self, ExceptionCallable};
 use symfony_http_foundation::event_stream_response::{self, EventCallback, Events};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{
@@ -265,6 +266,63 @@ impl HttpKernelInterface for StreamingKernel {
 }
 
 impl RunnableKernel for StreamingKernel {}
+
+/// A kernel that throws, with the exception handler `handler`. Also waits
+/// until the shutdown function has run.
+async fn uncaught(handler: ExceptionCallable) -> (StatusCode, Vec<u8>) {
+    let (sender, _receiver) = channel();
+    let sender = Arc::new(Mutex::new(sender));
+    let kernel = Arc::new(move || {
+        let kernel: Arc<dyn RunnableKernel> = Arc::new(FakeKernel {
+            content: "made",
+            fail: true,
+            terminated: Mutex::new(sender.lock().unwrap().clone()),
+        });
+        Ok(kernel)
+    });
+    let (ended, end) = channel();
+    let ended = Mutex::new(ended);
+    let front = FrontController::new(ServerConfig::default(), Ini::default(), kernel)
+        .with_bootstrap(Arc::new(move || {
+            engine::set_exception_handler(Some(handler.clone()));
+        }))
+        .with_shutdown(Arc::new(move || {
+            ended.lock().unwrap().send(()).unwrap();
+        }));
+    let response = Arc::new(front)
+        .router()
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = response.status();
+    let body = to_bytes(response.into_body(), 64).await.unwrap();
+    end.recv_timeout(Duration::from_secs(5)).unwrap();
+    (status, body.to_vec())
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_uncaught_throwable_goes_to_the_exception_handler() {
+    let handler = ExceptionCallable::closure(Arc::new(|error| {
+        let headers = ResponseHeaderBag::new([("X-Handled", "yes")]).unwrap();
+        let content = format!("handled: {}", error.message);
+        let mut response = Response::new(Some(content), 503, headers).unwrap();
+        response.send(true).unwrap();
+        Ok(())
+    }));
+    assert_eq!(
+        (StatusCode::SERVICE_UNAVAILABLE, b"handled: broken".to_vec()),
+        uncaught(handler).await
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_exception_handler_that_throws_leaves_the_error_uncaught() {
+    let handler = ExceptionCallable::closure(Arc::new(Err));
+    assert_eq!(
+        (StatusCode::INTERNAL_SERVER_ERROR, Vec::new()),
+        uncaught(handler).await
+    );
+}
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_streamed_response_is_sent_by_its_callback() {
