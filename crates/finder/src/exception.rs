@@ -8,6 +8,8 @@
 
 use std::fmt;
 
+use php2rs_compatibility_tools::value::Thrown;
+
 use crate::pcre::PcreError;
 
 /// What Finder throws, by PHP exception class.
@@ -58,6 +60,11 @@ impl Error {
                 _ => false,
             }
             || class == "Exception" && !matches!(self, Self::UnsupportedPattern(_))
+    }
+
+    /// The error as a PHP exception.
+    pub fn to_thrown(&self) -> Thrown {
+        Thrown::new(self.class(), self.message(), 0)
     }
 
     /// `getMessage()`.

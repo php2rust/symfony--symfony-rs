@@ -5649,6 +5649,7 @@ name = "php2rs-rustfony-finder"
 version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
+ "rstest",
  "serde_json",
 ]
 
