@@ -75,6 +75,10 @@ impl AuthenticatorFactoryInterface for JsonLoginFactory {
                 options.insert(name.clone(), value.clone());
             }
         }
+        let authenticator = container.set_definition(
+            &authenticator_id,
+            Definition::child("security.authenticator.json_login"),
+        )?;
         let success_handler = if isset(config, "success_handler") {
             Value::from(Reference::new(
                 &self.parent.create_authentication_success_handler(
@@ -99,10 +103,6 @@ impl AuthenticatorFactoryInterface for JsonLoginFactory {
         } else {
             Value::Null
         };
-        let authenticator = container.set_definition(
-            &authenticator_id,
-            Definition::child("security.authenticator.json_login"),
-        )?;
         authenticator.replace_argument(
             1,
             Value::from(Reference::new(user_provider_id.unwrap_or_default())),

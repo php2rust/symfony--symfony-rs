@@ -170,6 +170,11 @@ impl AuthenticatorFactoryInterface for LoginLinkFactory {
             php_array!["firewall" => firewall_name],
         );
 
+        let authenticator_id = format!("security.authenticator.login_link.{firewall_name}");
+        let authenticator = container.set_definition(
+            &authenticator_id,
+            Definition::child("security.authenticator.login_link"),
+        )?;
         let success_handler = self.parent.create_authentication_success_handler(
             key,
             container,
@@ -181,11 +186,6 @@ impl AuthenticatorFactoryInterface for LoginLinkFactory {
             container,
             firewall_name,
             &config,
-        )?;
-        let authenticator_id = format!("security.authenticator.login_link.{firewall_name}");
-        let authenticator = container.set_definition(
-            &authenticator_id,
-            Definition::child("security.authenticator.login_link"),
         )?;
         authenticator.replace_argument(0, ref_value(&linker_id))?;
         authenticator.replace_argument(2, ref_value(&success_handler))?;

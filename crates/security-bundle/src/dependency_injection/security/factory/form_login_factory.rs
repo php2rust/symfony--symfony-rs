@@ -71,6 +71,10 @@ impl AuthenticatorFactoryInterface for FormLoginFactory {
                 options.insert(name.clone(), value.clone());
             }
         }
+        let authenticator = container.set_definition(
+            &authenticator_id,
+            Definition::child("security.authenticator.form_login"),
+        )?;
         let success_handler = self.parent.create_authentication_success_handler(
             key,
             container,
@@ -86,10 +90,6 @@ impl AuthenticatorFactoryInterface for FormLoginFactory {
         let use_forward = options
             .get(&Key::from("use_forward"))
             .is_some_and(Value::is_truthy);
-        let authenticator = container.set_definition(
-            &authenticator_id,
-            Definition::child("security.authenticator.form_login"),
-        )?;
         authenticator.replace_argument(
             1,
             Value::from(Reference::new(user_provider_id.unwrap_or_default())),

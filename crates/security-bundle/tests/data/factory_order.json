@@ -1,0 +1,42 @@
+{
+    "form-login": [
+        [],
+        [
+            "security.authenticator.form_login.main",
+            "security.authentication.success_handler.main.form_login",
+            "security.authentication.failure_handler.main.form_login"
+        ]
+    ],
+    "json-login": [
+        {
+            "success_handler": "app.success",
+            "failure_handler": "app.failure"
+        },
+        [
+            "security.authenticator.json_login.main",
+            "security.authentication.success_handler.main.json_login",
+            "security.authentication.failure_handler.main.json_login"
+        ]
+    ],
+    "login-link": [
+        {
+            "check_route": "check",
+            "signature_properties": [
+                "id"
+            ]
+        },
+        [
+            "security.authenticator.login_link",
+            "security.authenticator.abstract_login_link_handler",
+            "security.authenticator.abstract_login_link_signature_hasher",
+            "security.authenticator.expired_login_link_storage",
+            "security.authenticator.cache.expired_links",
+            "security.authenticator.firewall_aware_login_link_handler",
+            "security.authenticator.login_link_signature_hasher.main",
+            "security.authenticator.login_link_handler.main",
+            "security.authenticator.login_link.main",
+            "security.authentication.success_handler.main.login_link",
+            "security.authentication.failure_handler.main.login_link"
+        ]
+    ]
+}
