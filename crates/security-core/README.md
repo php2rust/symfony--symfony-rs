@@ -60,6 +60,7 @@ assert!(!checker.is_granted(&Value::from("ROLE_ADMIN"), &Value::Null, None)?);
 | `UserPassword` constraint (feature `validator`) | `Validator/Constraints/UserPassword.php` | UserPasswordTest |
 | `UserPasswordValidator` (feature `validator`): the value must be the token user's password, checked by the user's hasher; empty values and users without password are violations; a user that is not a `PasswordAuthenticatedUserInterface` is a `ConstraintDefinitionException`. The salt of a `LegacyPasswordAuthenticatedUserInterface` is passed on. `user::password_user::PasswordUser` (feature `password-hasher`) gives a user to the hasher factory | `Validator/Constraints/UserPasswordValidator.php` | UserPasswordValidatorTestCase (Symfony 8 cases) |
 | Authentication exceptions as PHP objects ([`exception_object::ExceptionObject`]): `serialize()`/`unserialize()` with upstream's `__serialize()` layout, also for the session's last error; the translation files (`resources/translations`, given by `translations::CATALOGUES`) | `Exception/AuthenticationException.php`, `Resources/translations/*.xlf` | CustomUserMessageAuthenticationExceptionTest, UnserializeTrampolineTest, TranslationFilesTest |
+| PHP objects of an application as a voter (`voter::VoterObject`, with the `Vote` and its reasons) and as a user (`user::ObjectUser`) | `Authorization/Voter/VoterInterface.php`, `User/UserInterface.php` | security-bundle's recorded `objects-by-name` (15 cases) |
 
 Differences from PHP:
 

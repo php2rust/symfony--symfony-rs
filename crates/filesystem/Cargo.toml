@@ -33,6 +33,9 @@ symfony-deprecation-contracts = { workspace = true }
 [dev-dependencies]
 # makePathRelative()'s data provider.
 rstest = "0.26.1"
+# The recorded calls by name (tests/data/objects_by_name.json).
+php2rs-compatibility-tools = { workspace = true, features = ["vectors"] }
+serde_json = "1.0.154"
 
 [lints]
 workspace = true

@@ -40,6 +40,13 @@ pub trait UserInterface: PhpObject {
     /// `getUserIdentifier()`.
     fn get_user_identifier(&self) -> String;
 
+    /// The PHP object that this user stands for, when it is not the user
+    /// itself: `$token->getUser()` gives the object that the application
+    /// has, and not a copy.
+    fn object(&self) -> Option<Object> {
+        None
+    }
+
     /// The user as an `EquatableInterface`, when its class implements it.
     fn as_equatable(&self) -> Option<&dyn EquatableInterface> {
         None
@@ -86,8 +93,7 @@ pub trait EquatableInterface {
 
 /// The user as a PHP value.
 pub fn user_value(user: &UserRef) -> Value {
-    let object: Object = Arc::clone(user) as Object;
-    Value::Object(object)
+    Value::Object(user.object().unwrap_or_else(|| Arc::clone(user) as Object))
 }
 
 /// Gives back the user an object holds, when its class is registered.

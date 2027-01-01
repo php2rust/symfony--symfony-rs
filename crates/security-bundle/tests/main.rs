@@ -33,6 +33,7 @@ mod impersonate_url_generator_test;
 mod in_memory_factory_test;
 mod login_link;
 mod main_configuration_test;
+mod objects_by_name;
 mod oidc_factory_test;
 mod passes_recorded;
 mod remember_me;

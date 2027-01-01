@@ -20,6 +20,7 @@ mod authentication_listeners;
 pub(crate) mod authenticators;
 pub mod authorization;
 mod bridge;
+mod by_name;
 #[cfg(feature = "console")]
 mod commands;
 mod controllers;
@@ -82,12 +83,13 @@ use symfony_security_core::authorization::voter::closure_voter::CLOSURE_VOTER;
 use symfony_security_core::authorization::voter::role_voter::ROLE_HIERARCHY_VOTER;
 use symfony_security_core::authorization::voter::traceable_voter::TraceableVoter;
 use symfony_security_core::authorization::voter::{
-    AuthenticatedVoter, ClosureVoter, RoleVoter, VoterInterface,
+    AuthenticatedVoter, ClosureVoter, RoleVoter, VoterInterface, VoterObject,
 };
 use symfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
     TraceableAccessDecisionManager,
 };
+use symfony_security_core::user::ObjectUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::missing_user_provider::{
     MISSING_USER_PROVIDER, MissingUserProvider,
@@ -309,9 +311,11 @@ pub fn trust_resolver_of(value: &Value) -> Option<Arc<dyn AuthenticationTrustRes
     ServiceObject::<dyn AuthenticationTrustResolverInterface>::of(value)
 }
 
-/// The voter a value holds.
+/// The voter a value holds: one of the ported voters, or an object of an
+/// application's own voter class.
 pub fn voter_of(value: &Value) -> Option<Arc<dyn VoterInterface>> {
     ServiceObject::<dyn VoterInterface>::of(value)
+        .or_else(|| Some(Arc::new(VoterObject::of(value)?)))
 }
 
 /// The user provider a value holds.
@@ -650,6 +654,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     register_throwables();
+    // A token takes a user of an application's own class.
+    ObjectUser::register();
     // security-core
     add(registry, TOKEN_STORAGE, |_| {
         Ok(ServiceObject::with_methods(
@@ -888,10 +894,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManagerInterface",
             access_decision_manager_of,
         )?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             AUTHORIZATION_CHECKER,
             AUTHORIZATION_CHECKER_INTERFACES,
             Arc::new(AuthorizationChecker::new(token_storage, manager)),
+            by_name::CHECKER_METHODS,
         ))
     });
 
@@ -1415,10 +1422,11 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
                 authenticators.push((firewall, locator));
             }
         }
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             SECURITY_HELPER,
             AUTHORIZATION_CHECKER_INTERFACES,
             Arc::new(crate::Security::new(container, authenticators)),
+            by_name::SECURITY_METHODS,
         ))
     });
     add(registry, FIREWALL_CONFIG, |arguments| {
@@ -1447,10 +1455,11 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
             switch_user: array(11, "switchUser"),
             logout: array(12, "logout"),
         };
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             FIREWALL_CONFIG,
             &[],
             Arc::new(FirewallConfig::new(name, user_checker, options)),
+            by_name::FIREWALL_CONFIG_METHODS,
         ))
     });
     for class in [FIREWALL_CONTEXT, LAZY_FIREWALL_CONTEXT] {
@@ -1549,13 +1558,14 @@ fn register_bundle_classes(registry: &mut ClassRegistry) {
             }
             Ok(entries)
         };
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             FIREWALL_MAP,
             FIREWALL_MAP_INTERFACES,
             Arc::new(FirewallMap::lazy(
                 Arc::new(Contexts(container)),
                 Arc::new(entries),
             )),
+            by_name::FIREWALL_MAP_METHODS,
         ))
     });
     for class in [FIREWALL_LISTENER, TRACEABLE_FIREWALL_LISTENER] {

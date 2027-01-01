@@ -32,6 +32,7 @@ let _ = Filesystem::new();
 | `mkdir()` and `touch()` of several paths (`mkdir_all`, `touch` with a list or an iterator; a missing file created, `time` and `atime`), `chmod()` recursively, `chown()` and `chgrp()` by name or id (`lchown()`/`lchgrp()` on links, recursive; names from `/etc/passwd` and `/etc/group`), `rename()` (a directory that cannot be renamed is mirrored and removed), `readlink($path, true)`, `appendToFile()` (links followed, `LOCK_EX`), stream content as any `Read` (`dump_file_from`, `append_to_file_from`), `tempnam()` with a suffix or on another wrapper (`fopen($name, 'x+')`: `php://temp`, `http://` and `compress.zlib://` as PHP answers) | `Filesystem.php` | FilesystemTest's remaining tests (66 more); PHP's warnings checked with `php -r` |
 | `Path::getDirectory()`, `getFilenameWithoutExtension()`, `getExtension()` (`mb_strtolower()` for UTF-8), `hasExtension()`, `changeExtension()`, `isLocal()`, `getLongestCommonBasePath()`, `isBasePath()` | `Path.php` | PathTest's tests of them (the `\` rows on Windows) |
 | Exceptions: IOException (with `getPath()`), FileNotFoundException's generated messages, InvalidArgumentException, RuntimeException | `Exception/*.php` | ExceptionTest and the tests above |
+| The public methods by name on PHP values (`by_name::call()`), as PHP-style code calls the `filesystem` service: paths as a text, an array or a `\Traversable`, options of `mirror()`, `getPath()` of an IOException; a stream as content is refused | `Filesystem.php` | recorded `objects-by-name` (9 cases, 56 calls) |
 
 ## Rust shape
 

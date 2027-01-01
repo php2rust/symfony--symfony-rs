@@ -1,0 +1,132 @@
+//! The methods of the authorization checker, the `Security` helper, the
+//! firewall map and a firewall's configuration, which an application's
+//! PHP-style code calls by name.
+//!
+//! Upstream: none
+
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
+use symfony_http_kernel::exception::{Throwable, to_thrown};
+use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::authorization::AuthorizationChecker;
+use symfony_security_core::authorization::authorization_checker::call_checker;
+use symfony_security_core::user::user_interface::user_value;
+
+use super::object::{Method, ServiceObject};
+use super::{AUTHORIZATION_CHECKER, FIREWALL_CONFIG, FIREWALL_MAP, SECURITY_HELPER};
+use crate::Security;
+use crate::security::{FirewallConfig, FirewallMap};
+
+/// `AuthorizationChecker`.
+pub(super) const CHECKER_METHODS: &[Method<AuthorizationChecker>] = &[
+    ("isGranted", |checker, arguments| {
+        call_checker(AUTHORIZATION_CHECKER, checker, "isGranted", arguments)
+    }),
+    ("isGrantedForUser", |checker, arguments| {
+        call_checker(
+            AUTHORIZATION_CHECKER,
+            checker,
+            "isGrantedForUser",
+            arguments,
+        )
+    }),
+];
+
+/// `Security`.
+pub(super) const SECURITY_METHODS: &[Method<Security>] = &[
+    ("isGranted", |security, arguments| {
+        call_checker(SECURITY_HELPER, security, "isGranted", arguments)
+    }),
+    ("isGrantedForUser", |security, arguments| {
+        call_checker(SECURITY_HELPER, security, "isGrantedForUser", arguments)
+    }),
+    ("getUser", |security, _| {
+        nullable(security.get_user(), |user| user_value(&user))
+    }),
+    ("getToken", |security, _| {
+        nullable(security.get_token(), |token| token_value(&token))
+    }),
+    ("getFirewallConfig", |security, arguments| {
+        let request = request(SECURITY_HELPER, arguments)?;
+        nullable(security.get_firewall_config(&request), config_value)
+    }),
+];
+
+/// `FirewallMap`.
+pub(super) const FIREWALL_MAP_METHODS: &[Method<FirewallMap>] =
+    &[("getFirewallConfig", |map, arguments| {
+        let request = request(FIREWALL_MAP, arguments)?;
+        nullable(map.get_firewall_config(&request), config_value)
+    })];
+
+/// `FirewallConfig`.
+pub(super) const FIREWALL_CONFIG_METHODS: &[Method<FirewallConfig>] = &[
+    ("getName", |config, _| Ok(config.get_name().into())),
+    ("getRequestMatcher", |config, _| {
+        Ok(text(config.get_request_matcher()))
+    }),
+    ("isSecurityEnabled", |config, _| {
+        Ok(config.is_security_enabled().into())
+    }),
+    ("isStateless", |config, _| Ok(config.is_stateless().into())),
+    ("getProvider", |config, _| Ok(text(config.get_provider()))),
+    ("getContext", |config, _| Ok(text(config.get_context()))),
+    ("getEntryPoint", |config, _| {
+        Ok(text(config.get_entry_point()))
+    }),
+    ("getUserChecker", |config, _| {
+        Ok(config.get_user_checker().into())
+    }),
+    ("getAccessDeniedHandler", |config, _| {
+        Ok(text(config.get_access_denied_handler()))
+    }),
+    ("getAccessDeniedUrl", |config, _| {
+        Ok(text(config.get_access_denied_url()))
+    }),
+    ("getAuthenticators", |config, _| {
+        let names = config.get_authenticators().iter();
+        Ok(PhpArray::list(names.map(|name| name.as_str().into())).into())
+    }),
+    ("getSwitchUser", |config, _| {
+        Ok(array(config.get_switch_user()))
+    }),
+    ("getLogout", |config, _| Ok(array(config.get_logout()))),
+];
+
+/// The configuration of a firewall as a value.
+fn config_value(config: Arc<FirewallConfig>) -> Value {
+    ServiceObject::with_methods(FIREWALL_CONFIG, &[], config, FIREWALL_CONFIG_METHODS)
+}
+
+fn text(text: Option<&str>) -> Value {
+    text.map_or(Value::Null, Value::from)
+}
+
+fn array(array: Option<&PhpArray>) -> Value {
+    array.cloned().map_or(Value::Null, Value::from)
+}
+
+/// What a method gives, or `null`.
+fn nullable<T>(
+    result: Result<Option<T>, Throwable>,
+    value: impl FnOnce(T) -> Value,
+) -> Result<Value, Thrown> {
+    result
+        .map(|found| found.map_or(Value::Null, value))
+        .map_err(|error| to_thrown(&error))
+}
+
+/// The `Request $request` argument of `getFirewallConfig()`.
+fn request(class: &str, arguments: &[Value]) -> Result<RequestHandle, Thrown> {
+    let given = arguments.first().unwrap_or(&Value::Null);
+    RequestObject::handle(given).ok_or_else(|| {
+        let message = format!(
+            "{class}::getFirewallConfig(): Argument #1 ($request) must be of type Symfony\\Component\\HttpFoundation\\Request, {} given",
+            given.debug_type()
+        );
+        Thrown::new("TypeError", message, 0)
+    })
+}

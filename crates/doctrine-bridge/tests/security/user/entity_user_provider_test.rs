@@ -34,7 +34,7 @@ use symfony_security_core::exception::Error;
 use symfony_security_core::user::in_memory_user::InMemoryUser;
 use symfony_security_core::user::password_upgrader_interface::PasswordUpgraderInterface;
 use symfony_security_core::user::user_interface::{
-    EQUATABLE_INTERFACE, USER_INTERFACE, UserRef, user_of,
+    EQUATABLE_INTERFACE, USER_INTERFACE, UserRef, user_of, user_value,
 };
 use symfony_security_core::user::user_provider_interface::{
     AttributesBasedUserProviderInterface, UserProviderInterface,
@@ -199,6 +199,15 @@ fn testRefreshUserGetsUserByPrimaryKey() {
             .refresh_user(&EntityUser::user(Object::clone(&user1)))
             .unwrap()
     ));
+}
+
+/// `$token->getUser()` gives the object of the application, and not a copy.
+#[rstest]
+fn the_value_of_a_user_is_its_entity() {
+    let user = user(Some(1), Some(1), "user1");
+    let value = user_value(&EntityUser::user(Object::clone(&user)));
+    let object = value.as_object().unwrap();
+    assert!(std::ptr::addr_eq(Arc::as_ptr(object), Arc::as_ptr(&user)));
 }
 
 #[rstest]

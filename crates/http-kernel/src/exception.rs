@@ -162,6 +162,11 @@ pub fn attribute_status(e: &(dyn std::error::Error + 'static)) -> Option<i64> {
 pub fn to_thrown(
     e: &(dyn std::error::Error + 'static),
 ) -> php2rs_compatibility_tools::value::Thrown {
+    // `to_thrown(&throwable)` gives the shared pointer as the error, and
+    // not what it holds.
+    if let Some(e) = e.downcast_ref::<Throwable>() {
+        return to_thrown(&**e);
+    }
     if let Some(e) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
         return e.clone();
     }

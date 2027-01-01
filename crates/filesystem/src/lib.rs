@@ -10,6 +10,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod by_name;
 pub mod exception;
 pub mod filesystem;
 pub mod links;
