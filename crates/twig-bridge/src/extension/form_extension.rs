@@ -22,6 +22,7 @@
 )]
 
 pub mod definition;
+mod interpreted;
 
 use std::any::Any;
 use std::fmt;
@@ -40,6 +41,7 @@ use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::{Interpreter, Statement};
 use twig::runtime::{Call, R};
 use twig::token_parser::TokenParser;
 use twig::{Environment, Node, TwigCallable};
@@ -430,6 +432,14 @@ impl Extension for FormExtension {
 
     fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
         definition::compile_statement(compiler, node)
+    }
+
+    fn interpret_statement(
+        &self,
+        interpreter: &mut Interpreter<'_>,
+        node: &Node,
+    ) -> Result<Statement, Error> {
+        interpreted::statement(interpreter, node)
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

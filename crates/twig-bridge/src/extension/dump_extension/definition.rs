@@ -100,11 +100,7 @@ pub fn dump_node(values: Option<Node>, lineno: i64) -> Node {
 /// A `LogicException` for a node of another class, and what compiling
 /// the values gives.
 pub fn compile_statement(compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
-    if node.attr_bytes("class").as_deref() != Some(DUMP_NODE.as_bytes()) {
-        return Err(Error::logic(format!(
-            "The extension \"{CLASS}\" does not compile this node."
-        )));
-    }
+    check_class(node)?;
     compiler.write_line("if env.is_debug() {");
     compiler.indent();
 
@@ -136,4 +132,19 @@ pub fn compile_statement(compiler: &mut Compiler<'_>, node: &Node) -> Result<(),
     compiler.outdent();
     compiler.write_line("}");
     Ok(())
+}
+
+/// A `LogicException` for a node that is not this extension's statement.
+///
+/// # Errors
+///
+/// That exception.
+pub(super) fn check_class(node: &Node) -> Result<(), Error> {
+    if node.attr_bytes("class").as_deref() == Some(DUMP_NODE.as_bytes()) {
+        Ok(())
+    } else {
+        Err(Error::logic(format!(
+            "The extension \"{CLASS}\" does not compile this node."
+        )))
+    }
 }

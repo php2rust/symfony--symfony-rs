@@ -16,6 +16,7 @@ use std::collections::BTreeSet;
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use twig::TwigCallable;
 use twig::error::Error;
+use twig::interpreter::functions;
 use twig::runtime::{Call, R};
 
 /// `FILTER_COMPONENTS`.
@@ -127,6 +128,9 @@ impl Install {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct UndefinedCallableHandler;
 
+/// The path of [`empty_string`] in compiled templates.
+const EMPTY_STRING: &str = "::symfony_twig_bridge::undefined_callable_handler::empty_string";
+
 impl UndefinedCallableHandler {
     /// `Symfony\Bridge\Twig\UndefinedCallableHandler`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\UndefinedCallableHandler";
@@ -160,10 +164,12 @@ impl UndefinedCallableHandler {
         };
 
         if component == "webpack-encore-bundle" {
-            return Ok(Some(TwigCallable::function(name, None).rust(
-                "::symfony_twig_bridge::undefined_callable_handler::empty_string",
-                Vec::new(),
-            )));
+            // No extension declares the function, so the list of the build
+            // does not have it.
+            functions::add(&[(EMPTY_STRING, empty_string)]);
+            return Ok(Some(
+                TwigCallable::function(name, None).rust(EMPTY_STRING, Vec::new()),
+            ));
         }
 
         Err(Error::syntax(

@@ -29,6 +29,8 @@ use twig::loader::{ArrayLoader, CompiledLoader};
 use twig::runtime::{Call, R};
 use twig::{Environment, TwigCallable};
 
+use crate::engine;
+
 thread_local! {
     /// The `LocaleSwitcher` of the running test.
     static LOCALE_SWITCHER: RefCell<Option<Arc<LocaleSwitcher>>> = const { RefCell::new(None) };
@@ -68,10 +70,13 @@ fn twig(templates: Vec<(&'static str, &'static str)>) -> Arc<EnvironmentFn> {
         let extensions: Vec<Rc<dyn Extension>> = vec![Rc::new(MimeTestExtension)];
         let environment = Environment::new(extensions)?;
         let loader = ArrayLoader::new(templates.clone());
-        environment.set_loader(Rc::new(CompiledLoader::new(
-            Rc::new(loader),
-            super::generated::array::templates(),
-        )));
+        engine::set_loader(
+            &environment,
+            Rc::new(CompiledLoader::new(
+                Rc::new(loader),
+                super::generated::array::templates(),
+            )),
+        );
         Ok(environment)
     })
 }

@@ -4438,7 +4438,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "encoding_rs",
 ]
@@ -4446,7 +4446,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -8540,7 +8540,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-cssinliner-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
@@ -8552,7 +8552,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-inky-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-lorenzo-pinky",
@@ -8564,7 +8564,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-markdown-extra"
 version = "0.1.0+3.31.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-league-commonmark",
@@ -8577,7 +8577,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e3061519b03689cfaa66d4f5f68761da0039742e"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#db7582e199291097f2cb5da5f54ca8b549e8693c"
 dependencies = [
  "dunce",
  "php2rs-compatibility-tools",
@@ -8585,6 +8585,7 @@ dependencies = [
  "php2rs-ext-intl",
  "php2rs-php-fig-container",
  "php2rs-rustfony-deprecation-contracts",
+ "stacker",
  "twox-hash",
 ]
 

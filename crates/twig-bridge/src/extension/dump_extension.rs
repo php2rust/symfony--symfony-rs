@@ -14,6 +14,7 @@
 )]
 
 pub mod definition;
+mod interpreted;
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -29,6 +30,7 @@ use symfony_var_dumper::var_dumper;
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::{Interpreter, Statement};
 use twig::runtime::{Call, Environment, R};
 use twig::template::{Context, TemplateWrapper};
 use twig::token_parser::TokenParser;
@@ -124,6 +126,14 @@ impl Extension for DumpExtension {
 
     fn compile_statement(&self, compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
         definition::compile_statement(compiler, node)
+    }
+
+    fn interpret_statement(
+        &self,
+        interpreter: &mut Interpreter<'_>,
+        node: &Node,
+    ) -> Result<Statement, Error> {
+        interpreted::statement(interpreter, node)
     }
 
     fn as_any(&self) -> Option<&dyn Any> {

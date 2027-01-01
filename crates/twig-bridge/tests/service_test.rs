@@ -219,12 +219,22 @@ fn creates_templates_compiled_ahead_of_time() {
 }
 
 #[test]
-fn refuses_a_string_that_was_not_compiled() {
+fn renders_a_string_that_was_not_compiled() {
     let twig = twig();
-    let error = call(&twig, "createTemplate", &[Value::from("{{ nope }}")]).unwrap_err();
+    let source = format!("{{{{ name|upper }}}} {}", 1 + 1);
+    let template = call(&twig, "createTemplate", &[Value::from(source)]).unwrap();
+    let context = [Value::Array(php_array!["name" => "ada"])];
+    let output = call(&template, "render", &context).unwrap();
 
-    // twig-rs T035: only strings compiled at build time
-    assert_eq!("Twig\\Error\\RuntimeError", error.class);
+    assert_eq!("ADA 2", text(&output));
+}
+
+#[test]
+fn a_string_with_an_error_is_a_syntax_error() {
+    let twig = twig();
+    let error = call(&twig, "createTemplate", &[Value::from("{{ nope")]).unwrap_err();
+
+    assert_eq!("Twig\\Error\\SyntaxError", error.class);
 }
 
 #[test]

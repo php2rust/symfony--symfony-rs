@@ -18,6 +18,7 @@ mod command;
 mod dump_extension_test;
 #[cfg(feature = "emoji")]
 mod emoji_extension_test;
+mod engine;
 mod error_renderer;
 mod event_listener;
 mod expression_extension_test;

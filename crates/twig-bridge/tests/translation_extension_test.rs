@@ -31,6 +31,8 @@ use twig::extension::Extension;
 use twig::loader::{ArrayLoader as TwigArrayLoader, CompiledLoader};
 use twig::{Environment, EnvironmentOptions, Node, NodeClass, Source, compiler};
 
+use crate::engine;
+
 /// The compiled template sets (build.rs).
 #[allow(
     clippy::all,
@@ -91,7 +93,10 @@ fn set_template(twig: &Environment, templates: &[(&'static str, &'static str)]) 
             |(_, compiled)| compiled.to_vec(),
         );
     let loader = TwigArrayLoader::new(templates.to_vec());
-    twig.set_loader(Rc::new(CompiledLoader::new(Rc::new(loader), compiled)));
+    engine::set_loader(
+        twig,
+        Rc::new(CompiledLoader::new(Rc::new(loader), compiled)),
+    );
 }
 
 /// `$this->getTemplate($template)->render($variables)`.

@@ -226,9 +226,9 @@ pub fn functions() -> Vec<TwigCallable> {
     let mut functions: Vec<TwigCallable> = searched
         .into_iter()
         .map(|(name, parser)| {
-            TwigCallable::function(name, None)
-                .safe(&["html"])
-                .parser_callable(parser)
+            // The Rust function is that of the node which the parser makes,
+            // for the list of `compile_functions()`.
+            TwigCallable::clone(&search_and_render_block_function(name)).parser_callable(parser)
         })
         .collect();
     functions.extend([
@@ -431,11 +431,7 @@ pub fn form_theme_node(form: Node, resources: Node, lineno: i64, only: bool) -> 
 /// A `LogicException` for a node of another class, and what compiling
 /// the children gives.
 pub fn compile_statement(compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
-    if node.attr_bytes("class").as_deref() != Some(FORM_THEME_NODE.as_bytes()) {
-        return Err(Error::logic(format!(
-            "The extension \"{CLASS}\" does not compile this node."
-        )));
-    }
+    check_class(node)?;
     compiler.add_debug_info(node);
     let form = compiler.expr(&node.get_node("form")?)?;
     let resources = compiler.expr(&node.get_node("resources")?)?;
@@ -445,4 +441,19 @@ pub fn compile_statement(compiler: &mut Compiler<'_>, node: &Node) -> Result<(),
         runtime("set_theme")
     ));
     Ok(())
+}
+
+/// A `LogicException` for a node that is not this extension's statement.
+///
+/// # Errors
+///
+/// That exception.
+pub(super) fn check_class(node: &Node) -> Result<(), Error> {
+    if node.attr_bytes("class").as_deref() == Some(FORM_THEME_NODE.as_bytes()) {
+        Ok(())
+    } else {
+        Err(Error::logic(format!(
+            "The extension \"{CLASS}\" does not compile this node."
+        )))
+    }
 }
