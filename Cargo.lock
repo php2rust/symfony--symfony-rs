@@ -6926,6 +6926,7 @@ version = "0.1.0+8.2.0"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
+ "rstest",
  "serde_json",
 ]
 

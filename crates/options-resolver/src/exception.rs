@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,6 +69,26 @@ impl Class {
         }
     }
 
+    /// The class of a name: one of this module, or [`Class::Other`].
+    fn from_name(name: &str) -> Self {
+        [
+            Self::Access,
+            Self::InvalidArgument,
+            Self::InvalidOptions,
+            Self::MissingOptions,
+            Self::NoConfiguration,
+            Self::NoSuchOption,
+            Self::OptionDefinition,
+            Self::UndefinedOptions,
+        ]
+        .into_iter()
+        .find(|class| class.name() == name)
+        .unwrap_or_else(|| Self::Other {
+            class: name.to_owned(),
+            exception: !name.ends_with("Error"),
+        })
+    }
+
     /// `instanceof Exception\ExceptionInterface`.
     pub fn is_exception_interface(&self) -> bool {
         !matches!(self, Self::Other { .. })
@@ -120,6 +140,9 @@ impl Class {
 pub struct Error {
     class: Class,
     message: PhpString,
+    /// What a PHP closure threw, so that the caller catches the same
+    /// exception.
+    thrown: Option<Box<Thrown>>,
 }
 
 impl Error {
@@ -127,6 +150,7 @@ impl Error {
         Self {
             class,
             message: message.into(),
+            thrown: None,
         }
     }
 
@@ -153,6 +177,27 @@ impl Error {
     /// `instanceof $class`.
     pub fn is_a(&self, class: &Class) -> bool {
         self.class.is_a(class)
+    }
+}
+
+/// What a PHP closure threw.
+impl From<Thrown> for Error {
+    fn from(thrown: Thrown) -> Self {
+        Self {
+            class: Class::from_name(&thrown.class),
+            message: thrown.message.clone(),
+            thrown: Some(Box::new(thrown)),
+        }
+    }
+}
+
+/// The exception for PHP code: the same one that a PHP closure threw.
+impl From<Error> for Thrown {
+    fn from(error: Error) -> Self {
+        match error.thrown {
+            Some(thrown) => *thrown,
+            None => Self::new(error.class.name(), error.message, 0),
+        }
     }
 }
 

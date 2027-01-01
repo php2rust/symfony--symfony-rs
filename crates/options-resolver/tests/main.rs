@@ -12,5 +12,6 @@
 )]
 
 mod edges;
+mod object;
 mod options_resolver;
 mod options_resolver_introspector;
