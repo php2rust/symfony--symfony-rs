@@ -304,9 +304,9 @@ fn testMappingPathsContainingAPercentSign() {
         .filter_map(Definition::from_value)
         .map(|loader| config::string(&loader.argument(0).expect("a file")).replace("%%", "%"))
         .collect();
-    let real_path = std::fs::canonicalize(&file).unwrap();
+    let real_path = php2rs_compatibility_tools::value::path::realpath(file.as_bytes()).unwrap();
     assert!(
-        files.contains(&real_path.to_string_lossy().into_owned()),
+        files.contains(&String::from_utf8(real_path).unwrap()),
         "{files:?}"
     );
 }

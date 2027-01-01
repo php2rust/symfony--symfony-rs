@@ -22,6 +22,13 @@ use crate::extractor::php_ast::{
     AssignedValue, ClassKind, ClassLike, ClassRef, Expr, ExprId, File, Type,
 };
 
+/// `realpath($path)`.
+pub fn real_path(path: &[u8]) -> Option<PathBuf> {
+    php2rs_compatibility_tools::value::path::to_path(
+        &php2rs_compatibility_tools::value::path::realpath(path)?,
+    )
+}
+
 /// A PHP class autoloader: the class name to the file that declares it.
 pub type ClassFinder = Arc<dyn Fn(&[u8]) -> Option<PathBuf> + Send + Sync>;
 
@@ -460,7 +467,7 @@ impl CallResolver {
 
     /// `parseDeclaringFile()`, with the file's real path.
     fn parse(&self, path: &Path) -> Option<Arc<File>> {
-        let path = path.canonicalize().ok()?;
+        let path = real_path(&php2rs_compatibility_tools::value::path::from_path(path))?;
         if let Some(file) = self.parsed_files.borrow().get(&path) {
             return file.clone();
         }

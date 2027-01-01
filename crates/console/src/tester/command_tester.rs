@@ -24,6 +24,7 @@ use crate::output::console_output::ConsoleOutput;
 use crate::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 use crate::output::test_output::{MemoryStream, TestOutput};
 use crate::tester::execution_result::{ExecutionResult, Normalizer};
+use crate::tester::normalized;
 
 /// `run()`'s options.
 #[derive(Clone, Default)]
@@ -276,11 +277,12 @@ impl CommandTester {
         Ok(input)
     }
 
-    /// `getDisplay($normalize)`. `PHP_EOL` is `"\n"`, so normalizing
-    /// changes nothing.
-    pub fn get_display(&mut self, _normalize: bool) -> Result<String> {
+    /// `getDisplay($normalize)`: with `$normalize`, each `PHP_EOL` as
+    /// `"\n"`.
+    pub fn get_display(&mut self, normalize: bool) -> Result<String> {
         if let Some((stdout, _)) = &self.captured {
-            return Ok(String::from_utf8_lossy(&stdout.contents()).into_owned());
+            let display = String::from_utf8_lossy(&stdout.contents()).into_owned();
+            return Ok(normalized(display, normalize));
         }
         let output = self.output.as_mut().ok_or_else(|| ConsoleError::Other {
             class: "RuntimeException".to_owned(),
@@ -288,17 +290,19 @@ impl CommandTester {
                 "Output not initialized, did you execute the command before requesting the display?"
                     .to_owned(),
         })?;
-        Ok(String::from_utf8_lossy(output.get_stream()).into_owned())
+        let display = String::from_utf8_lossy(output.get_stream()).into_owned();
+        Ok(normalized(display, normalize))
     }
 
     /// `getErrorOutput($normalize)`: what the command wrote to the error
     /// output, when the run captured it separately.
-    pub fn get_error_output(&self, _normalize: bool) -> Result<String> {
+    pub fn get_error_output(&self, normalize: bool) -> Result<String> {
         let (_, stderr) = self.captured.as_ref().ok_or_else(|| ConsoleError::Other {
             class: "LogicException".to_owned(),
             message: "The error output is not available when the tester is run without \"capture_stderr_separately\" option set.".to_owned(),
         })?;
-        Ok(String::from_utf8_lossy(&stderr.contents()).into_owned())
+        let display = String::from_utf8_lossy(&stderr.contents()).into_owned();
+        Ok(normalized(display, normalize))
     }
 
     /// `getInput()`.

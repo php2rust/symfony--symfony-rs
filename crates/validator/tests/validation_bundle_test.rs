@@ -593,13 +593,19 @@ fn testTheJsonSchemaDescribesTheShapesOfAutoMapping(
     assert_eq!(valid, errors.is_empty(), "{errors:?}");
 }
 
+/// `realpath($path)`.
+fn real_path(path: &str) -> String {
+    let path = php2rs_compatibility_tools::value::path::realpath(path.as_bytes());
+    String::from_utf8(path.expect("a file")).expect("UTF-8")
+}
+
 fn mapping_paths(path: &str) -> PhpArray {
     php_array!["mapping" => php_array!["paths" => php_array![path]]]
 }
 
 #[test]
 fn testMappingPaths() {
-    let dir = format!("{DATA}/validation_mapping");
+    let dir = real_path(&format!("{DATA}/validation_mapping"));
     let container = load(mapping_paths(&dir));
 
     let file = |name: &str| vec![php_array![php_array![format!("{dir}/{name}")]]];
@@ -643,7 +649,7 @@ fn testMappingFilesAreTracked() {
         .filter_map(|resource| resource.as_any()?.downcast_ref::<FileResource>())
         .map(|resource| String::from_utf8_lossy(resource.get_resource()).replace('\\', "/"))
         .collect();
-    assert!(tracked.contains(&file), "{tracked:?}");
+    assert!(tracked.contains(&real_path(&file)), "{tracked:?}");
 }
 
 #[test]
@@ -671,11 +677,7 @@ fn testMappingPathsContainingAPercentSign() {
         .values()
         .map(|file| config::string(file).replace("%%", "%"))
         .collect();
-    let real_path = std::fs::canonicalize(&file).unwrap();
-    assert!(
-        files.contains(&real_path.to_string_lossy().into_owned()),
-        "{files:?}"
-    );
+    assert!(files.contains(&real_path(&file)), "{files:?}");
 }
 
 #[test]

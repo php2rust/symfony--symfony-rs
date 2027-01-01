@@ -51,7 +51,10 @@ fn cached_values(cache: &ArrayAdapter) -> Vec<Value> {
 /// `touch($path, $time)`.
 fn touch_at(path: &[u8], time: i64) -> TestResult {
     let time = UNIX_EPOCH + Duration::from_secs(u64::try_from(time)?);
-    std::fs::File::open(os(path))?.set_modified(time)?;
+    std::fs::File::options()
+        .write(true)
+        .open(os(path))?
+        .set_modified(time)?;
     Ok(())
 }
 

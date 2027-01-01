@@ -61,6 +61,10 @@ impl VersionChecker for MissingDependency {
 
 #[rstest]
 #[case(false)]
+#[cfg_attr(
+    windows,
+    ignore = "Windows paths cannot contain formatter tags, as upstream says"
+)]
 #[case(true)]
 fn testMissingDependencySuggestsTheRequireCommand(#[case] formatter_tags: bool) -> TestResult {
     let launcher = if formatter_tags {

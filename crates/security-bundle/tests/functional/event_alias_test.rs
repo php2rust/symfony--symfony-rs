@@ -39,8 +39,8 @@ fn request() -> RequestHandle {
 
 /// `testAliasedEvents()`'s dispatches, then `$container->get('test_subscriber')
 /// ->calledMethods`.
-fn called_methods() -> Option<PhpArray> {
-    with_test_case(CLASS, "testAliasedEvents", |case| {
+fn called_methods(test: &str) -> Option<PhpArray> {
+    with_test_case(CLASS, test, |case| {
         case.create_client(
             &php_array!["test_case" => "AliasedEvents", "root_config" => "config.yml"],
             &PhpArray::new(),
@@ -82,7 +82,7 @@ fn called_methods() -> Option<PhpArray> {
 
 #[test]
 fn testAliasedEvents() {
-    let Some(called_methods) = called_methods() else {
+    let Some(called_methods) = called_methods("testAliasedEvents") else {
         return;
     };
     assert_eq!(
@@ -97,7 +97,7 @@ fn testAliasedEvents() {
 
 #[test]
 fn the_calls_are_php_s() {
-    let Some(called_methods) = called_methods() else {
+    let Some(called_methods) = called_methods("the_calls_are_php_s") else {
         return;
     };
     let recorded = &data(CLASS).expect("recorded")["kernels"]["config.yml"]["called_methods"];

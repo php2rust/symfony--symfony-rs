@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::path::realpath;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::RegisterEncryptedColumnsPass;
 use php2rs_rustfony_doctrine_orm_key_management::dependency_injection::services::{
@@ -295,7 +296,10 @@ fn testAConfiguredTypeCannotTakeTheNameOfAnotherOne() {
 /// The files that declare the classes are files of this crate here.
 #[test]
 fn testTheFilesOfTheMappedClassesAndOfTheirParentsAreTracked() {
-    let file = |name: &str| format!("{}/tests/{name}", env!("CARGO_MANIFEST_DIR"));
+    let file = |name: &str| {
+        let file = format!("{}/tests/{name}", env!("CARGO_MANIFEST_DIR"));
+        String::from_utf8(realpath(file.as_bytes()).unwrap()).unwrap()
+    };
     let class = |short: &str, name: &str, attribute: &str| {
         let mut class = ClassMetadata::class(&fixture(short)).with_file(&file(name));
         class.attributes = vec![AttributeMetadata {

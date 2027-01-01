@@ -2374,7 +2374,9 @@ fn testDecoratesTag() {
 #[test]
 fn testFileIsTrackedBeforeItIsRead() {
     let path = std::env::temp_dir().join(format!("sf_yaml_{}", std::process::id()));
-    let file = path.to_string_lossy().into_owned();
+    std::fs::write(&path, "").unwrap();
+    let file = php2rs_compatibility_tools::value::path::realpath(path.to_string_lossy().as_bytes());
+    let file = String::from_utf8(file.unwrap()).unwrap();
     let new_loader = |container: &SharedContainer| {
         YamlFileLoader::new(
             container.clone(),

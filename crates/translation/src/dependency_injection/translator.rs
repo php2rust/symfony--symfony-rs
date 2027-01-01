@@ -20,7 +20,7 @@
 use std::ops::Deref;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php2rs_compatibility_tools::value::path::basename;
+use php2rs_compatibility_tools::value::path::{basename, realpath};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::resource::ResourceInterface;
 use symfony_config::resource::composer_resource::ComposerResource;
@@ -65,15 +65,6 @@ struct Overrides {
     deferred: Mutex<Deferred>,
     /// `$vendors`, once `findVendor()` asked for it.
     vendors: OnceLock<Vec<Vec<u8>>>,
-}
-
-/// `realpath($path)`, or `None` for `false`.
-fn realpath(path: &[u8]) -> Option<Vec<u8>> {
-    let resolved =
-        std::fs::canonicalize(php2rs_compatibility_tools::value::path::to_path(path)?).ok()?;
-    Some(php2rs_compatibility_tools::value::path::from_path(
-        &resolved,
-    ))
 }
 
 fn thrown(error: &Error) -> Thrown {

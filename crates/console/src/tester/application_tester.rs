@@ -19,6 +19,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::PhpArray;
 
 use super::command_tester::CommandTester;
+use super::normalized;
 use crate::application::Application;
 use crate::env;
 use crate::exception::{ConsoleError, Result};
@@ -194,27 +195,27 @@ impl ApplicationTester {
         Box::new(output)
     }
 
-    /// `getDisplay($normalize)`. `PHP_EOL` is `"\n"`, so normalizing
-    /// changes nothing.
-    pub fn get_display(&self, _normalize: bool) -> Result<String> {
+    /// `getDisplay($normalize)`: with `$normalize`, each `PHP_EOL` as
+    /// `"\n"`.
+    pub fn get_display(&self, normalize: bool) -> Result<String> {
         if self.output.is_none() {
             return Err(ConsoleError::Other {
                 class: "RuntimeException".to_owned(),
                 message: "Output not initialized, did you execute the command before requesting the display?".to_owned(),
             });
         }
-        Ok(self.stdout.contents())
+        Ok(normalized(self.stdout.contents(), normalize))
     }
 
     /// `getErrorOutput($normalize)`.
-    pub fn get_error_output(&self, _normalize: bool) -> Result<String> {
+    pub fn get_error_output(&self, normalize: bool) -> Result<String> {
         let Some(stderr) = &self.stderr else {
             return Err(ConsoleError::Other {
                 class: "LogicException".to_owned(),
                 message: "The error output is not available when the tester is run without \"capture_stderr_separately\" option set.".to_owned(),
             });
         };
-        Ok(stderr.contents())
+        Ok(normalized(stderr.contents(), normalize))
     }
 
     /// `getInput()`.
