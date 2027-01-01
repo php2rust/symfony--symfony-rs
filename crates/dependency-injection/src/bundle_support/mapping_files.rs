@@ -85,9 +85,14 @@ pub fn from_dir(
     for file in finder.get_iterator().map_err(|e| finder_error(&e))? {
         let file = file.map_err(|e| finder_error(&e))?;
         let extension = String::from_utf8_lossy(file.get_extension()).into_owned();
-        let real_path = file
-            .get_real_path()
-            .map_or_else(String::new, |p| String::from_utf8_lossy(&p).into_owned());
+        // A file inside the program (`vendor://`) has no real path.
+        let pathname = file.get_pathname();
+        let real_path = if symfony_finder::fs::is_url(pathname) {
+            pathname.to_vec()
+        } else {
+            file.get_real_path().unwrap_or_default()
+        };
+        let real_path = String::from_utf8_lossy(&real_path).into_owned();
         file_recorder(container, &extension, &real_path);
     }
     Ok(())

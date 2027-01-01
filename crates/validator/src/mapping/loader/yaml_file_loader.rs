@@ -12,14 +12,13 @@ use std::sync::{PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::numeric::is_numeric;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
-use symfony_yaml::{Flags, Parser};
 
 use crate::constraints::group_sequence::GroupSequence;
 use crate::exception::Error;
 use crate::mapping::class_metadata::ClassMetadata;
 use crate::mapping::loader::LoaderInterface;
 use crate::mapping::loader::abstract_loader::{AbstractLoader, constraint_argument};
-use crate::mapping::loader::file_loader::check_file;
+use crate::mapping::loader::file_loader::{check_file, parse_yaml_file};
 use crate::validator::ConstraintObject;
 
 /// What the loader keeps once it has read the file.
@@ -119,24 +118,22 @@ impl YamlFileLoader {
 
     /// `parseFile($path)`.
     fn parse_file(&self, path: &str) -> Result<PhpArray, Error> {
-        let classes = Parser::new()
-            .parse_file(path, Flags::PARSE_CONSTANT)
-            .map_err(|e| {
-                let mut thrown = Thrown::new(
-                    "InvalidArgumentException",
-                    format!(
-                        "The file \"{path}\" does not contain valid YAML: {}",
-                        e.get_message().to_string_lossy()
-                    ),
-                    0,
-                );
-                thrown.previous = Some(Box::new(Thrown::new(
-                    "Symfony\\Component\\Yaml\\Exception\\ParseException",
-                    e.get_message().to_string_lossy().into_owned(),
-                    0,
-                )));
-                Error::php(thrown)
-            })?;
+        let classes = parse_yaml_file(path).map_err(|e| {
+            let mut thrown = Thrown::new(
+                "InvalidArgumentException",
+                format!(
+                    "The file \"{path}\" does not contain valid YAML: {}",
+                    e.get_message().to_string_lossy()
+                ),
+                0,
+            );
+            thrown.previous = Some(Box::new(Thrown::new(
+                "Symfony\\Component\\Yaml\\Exception\\ParseException",
+                e.get_message().to_string_lossy().into_owned(),
+                0,
+            )));
+            Error::php(thrown)
+        })?;
 
         match classes {
             // empty file

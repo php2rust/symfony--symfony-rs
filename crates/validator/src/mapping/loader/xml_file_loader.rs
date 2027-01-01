@@ -14,12 +14,13 @@
 //! Upstream: symfony/validator Mapping/Loader/XmlFileLoader.php
 
 use std::path::Path;
-use std::sync::{PoisonError, RwLock};
+use std::sync::{LazyLock, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::dom::{Document, NodeId, NodeType};
 use php2rs_compatibility_tools::value::string::trim;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_config::util::xml_utils::{Validation, XmlUtils};
+use symfony_finder::embedded::embed;
 
 use crate::constraints::group_sequence::GroupSequence;
 use crate::exception::{Class, Error};
@@ -30,10 +31,17 @@ use crate::mapping::loader::file_loader::check_file;
 use crate::validator::ConstraintObject;
 
 /// `__DIR__.'/schema/dic/constraint-mapping/constraint-mapping-1.0.xsd'`.
-const SCHEMA: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/resources/schema/dic/constraint-mapping/constraint-mapping-1.0.xsd"
-);
+///
+/// It is compiled into the program, so that a program without the source
+/// files of this crate still finds it.
+static SCHEMA: LazyLock<String> = LazyLock::new(|| {
+    embed(
+        "symfony/validator/Mapping/Loader/schema/dic/constraint-mapping/constraint-mapping-1.0.xsd",
+        include_bytes!(
+            "../../../resources/schema/dic/constraint-mapping/constraint-mapping-1.0.xsd"
+        ),
+    )
+});
 
 /// An element of the mapping file, as `SimpleXML` shows it.
 #[derive(Debug, Clone)]
@@ -156,17 +164,20 @@ impl XmlFileLoader {
 
     /// `parseFile($path)`.
     fn parse_file(path: &str) -> Result<Element, Error> {
-        let dom = XmlUtils::load_file(Path::new(path), Some(Validation::Schema(Path::new(SCHEMA))))
-            .map_err(|e| {
-                let message = String::from_utf8_lossy(e.get_message()).into_owned();
-                let mut error = Error::new(Class::Mapping, message.clone());
-                error.previous = Some(Box::new(Error::php(Thrown::new(
-                    e.class().name(),
-                    message,
-                    e.get_code(),
-                ))));
-                error
-            })?;
+        let dom = XmlUtils::load_file(
+            Path::new(path),
+            Some(Validation::Schema(Path::new(&*SCHEMA))),
+        )
+        .map_err(|e| {
+            let message = String::from_utf8_lossy(e.get_message()).into_owned();
+            let mut error = Error::new(Class::Mapping, message.clone());
+            error.previous = Some(Box::new(Error::php(Thrown::new(
+                e.class().name(),
+                message,
+                e.get_code(),
+            ))));
+            error
+        })?;
         let Some(root) = dom.document_element() else {
             unreachable!("a loaded document has a root element");
         };

@@ -68,6 +68,7 @@ mod definition_error_exception_pass_test;
 mod definition_test;
 mod directory_loader_test;
 mod embedded_files_test;
+mod embedded_mapping_files_test;
 mod env_closure;
 mod env_closure_argument_test;
 mod env_configurator_test;

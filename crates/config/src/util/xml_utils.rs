@@ -29,6 +29,7 @@ use php2rs_compatibility_tools::value::numeric::{
     hexdec, is_numeric, string_to_float, string_to_int,
 };
 use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
+use symfony_finder::fs;
 
 use super::exception::{invalid_xml, xml_parsing};
 use crate::php::{bindec, ctype_digit, decoct, intval_octal, trim, truthy};
@@ -45,7 +46,8 @@ pub type ValidationCallable<'a> =
 
 /// `$schemaOrCallable` when not `null`.
 pub enum Validation<'a> {
-    /// An XSD schema file path. (In PHP a string naming a function, such as
+    /// An XSD schema file path, also a URL of a registered stream wrapper
+    /// (`vendor://`, a file inside the program). (In PHP a string naming a function, such as
     /// `"dir"`, is a callable instead; here the caller chooses.)
     Schema(&'a Path),
     Callable(ValidationCallable<'a>),
@@ -114,7 +116,7 @@ impl XmlUtils {
                         Err(e) => return Err(e),
                     }
                 }
-                Validation::Schema(path) if path.is_file() => {
+                Validation::Schema(path) if fs::is_file(&path_bytes(path)) => {
                     let source = match read_file(path) {
                         Ok(source) => source,
                         Err(e) => {
@@ -183,13 +185,14 @@ impl XmlUtils {
             m.extend_from_slice(after.as_bytes());
             m
         };
-        if !file.is_file() {
+        let location = path_bytes(file);
+        if !fs::is_file(&location) {
             return Err(Error::new(
                 Class::InvalidArgument,
                 message("Resource \"", "\" is not a file."),
             ));
         }
-        if std::fs::File::open(file).is_err() {
+        if !fs::is_readable(&location) {
             return Err(Error::new(
                 Class::InvalidArgument,
                 message("File \"", "\" is not readable."),
@@ -475,8 +478,12 @@ fn read_file_named(path: &Path, name: &[u8]) -> Result<Vec<u8>, Error> {
             message,
         )
     };
-    if path.is_dir() {
+    let location = path_bytes(path);
+    if fs::is_dir(&location) {
         return Err(io("File is a directory.".into()));
+    }
+    if fs::is_url(&location) {
+        return fs::read(&location).map_err(io);
     }
     std::fs::read(path).map_err(|e| {
         let reason = match e.kind() {

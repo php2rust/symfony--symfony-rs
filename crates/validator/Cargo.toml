@@ -54,11 +54,11 @@ data-collector = ["dep:symfony-http-kernel", "dep:symfony-var-dumper"]
 # The validator as RequestPayloadValueResolver's ValidatorInterface
 # (symfony/http-kernel uses symfony/validator when it is installed).
 http-kernel = ["dep:symfony-http-kernel"]
-# Command/DebugCommand.php (symfony/console and symfony/finder are in
+# Command/DebugCommand.php (symfony/console is in
 # upstream's require-dev only); the options are dumped with var-dumper.
 # Also the validator of console questions with constraints and its
 # ValidateQuestionInputListener (an event subscriber).
-console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-finder", "dep:symfony-event-dispatcher"]
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-event-dispatcher"]
 # Email's strict mode (egulias/email-validator is in upstream's suggest
 # only); without it a strict validation is an error.
 email-strict = ["dep:email-validator"]
@@ -105,7 +105,9 @@ symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 symfony-console = { workspace = true, optional = true }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
-symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder", optional = true }
+# The file system layer that the mapping loaders read through, so that a
+# mapping file can be inside the program (`vendor://`).
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }
 # NotCompromisedPassword: sha1() of the password and mb_convert_encoding()
 # from a single-byte charset.
 # WordCount: IntlBreakIterator's word boundaries (PLAN.md stack row "Word
