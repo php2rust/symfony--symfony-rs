@@ -398,3 +398,15 @@ fn the_twig_validator_takes_the_environment() {
             .is_some()
     );
 }
+
+/// A mapping file names the constraint, as PHP's autoloader finds it.
+#[cfg(feature = "validator")]
+#[test]
+fn the_constraint_of_a_template_is_known() {
+    registry();
+    assert!(
+        symfony_validator::constraints::arguments::is_constraint_class(
+            r"Symfony\Bridge\Twig\Validator\Constraints\Twig"
+        )
+    );
+}
