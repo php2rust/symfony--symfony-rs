@@ -1,10 +1,10 @@
 //! Port of Symfony\Component\Validator\Context\ExecutionContext.php as a
 //! PHP value: the `context` variable of the `Expression` and `When`
-//! constraints, with the getters an expression can call.
+//! constraints, with the methods an expression or the PHP-style validator of an application can
+//! call.
 //!
-//! An expression runs on a copy of the context, shared by the
-//! [`ContextObject`] while the expression runs; what the expression adds
-//! to it (violations of `is_valid()`) is copied back afterwards
+//! Such code runs on a copy of the context, shared by the
+//! [`ContextObject`] while the code runs; what it adds to the context (violations of `is_valid()`) is copied back afterwards
 //! ([`with_context_object`]).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
@@ -15,14 +15,22 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
+use crate::constraint_violation::Message;
+use crate::constraint_violation_list::ListObject;
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::Error;
+use crate::validator::validator_object::SharedValidatorObject;
+use crate::violation::violation_builder_object::ViolationBuilderObject;
 
 /// The PHP class of the context.
 pub const CLASS: &str = "Symfony\\Component\\Validator\\Context\\ExecutionContext";
 
-/// The methods an expression can call, as PHP spells them.
-const METHODS: [&str; 7] = [
+/// The methods that can be called, as PHP spells them.
+const METHODS: [&str; 11] = [
+    "addViolation",
+    "buildViolation",
+    "getViolations",
+    "getValidator",
     "getRoot",
     "getValue",
     "getObject",
@@ -32,11 +40,12 @@ const METHODS: [&str; 7] = [
     "getPropertyPath",
 ];
 
+/// A context that PHP objects share.
+pub(crate) type SharedContext = Arc<Mutex<ExecutionContext>>;
+
 /// The context as a PHP object.
 #[derive(Debug)]
-pub struct ContextObject {
-    context: Arc<Mutex<ExecutionContext>>,
-}
+pub struct ContextObject(pub(crate) SharedContext);
 
 impl ContextObject {
     /// The shared context, locked.
@@ -45,11 +54,60 @@ impl ContextObject {
     ///
     /// A `\RuntimeException` when a panic poisoned the lock.
     pub fn lock(&self) -> Result<MutexGuard<'_, ExecutionContext>, Error> {
-        lock(&self.context)
+        lock(&self.0)
+    }
+
+    /// The context that a value holds.
+    pub(crate) fn of(value: &Value) -> Option<SharedContext> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        Some(Arc::clone(&object.0))
+    }
+
+    fn call(&self, method: &str, arguments: &[Value]) -> Result<Value, Error> {
+        let first = arguments.first().cloned().unwrap_or_default();
+        let parameters = || {
+            let given = arguments.get(1).and_then(Value::as_array);
+            given.cloned().unwrap_or_default()
+        };
+        if method == "buildViolation" {
+            let message = Message::from_value(first)?;
+            return Ok(ViolationBuilderObject::value(
+                Arc::clone(&self.0),
+                message,
+                parameters(),
+            ));
+        }
+        let mut context = self.lock()?;
+        Ok(match method {
+            "addViolation" => {
+                context.add_violation(Message::from_value(first)?, parameters())?;
+                Value::Null
+            }
+            "getViolations" => ListObject::value(context.get_violations().clone()),
+            "getValidator" => SharedValidatorObject::value(context.get_validator()),
+            "getRoot" => context.get_root().clone(),
+            "getValue" => context.get_value()?,
+            "getObject" => context
+                .get_object()
+                .cloned()
+                .map_or(Value::Null, Value::Object),
+            "getGroup" => optional(context.get_group()),
+            "getClassName" => optional(context.get_class_name()),
+            "getPropertyName" => optional(context.get_property_name()),
+            _ => context.get_property_path(&text(&first)).into(),
+        })
     }
 }
 
-fn lock(context: &Mutex<ExecutionContext>) -> Result<MutexGuard<'_, ExecutionContext>, Error> {
+/// The text of a `string` argument; empty for `null`.
+pub(crate) fn text(value: &Value) -> String {
+    let text = value.to_php_string().unwrap_or_default();
+    text.to_string_lossy().into_owned()
+}
+
+pub(crate) fn lock(
+    context: &Mutex<ExecutionContext>,
+) -> Result<MutexGuard<'_, ExecutionContext>, Error> {
     context.lock().map_err(|_| {
         Error::new(
             crate::exception::Class::Runtime,
@@ -88,35 +146,13 @@ impl PhpObject for ContextObject {
         let method = METHODS
             .iter()
             .find(|method| method.eq_ignore_ascii_case(name))?;
-        let context = match self.lock() {
-            Ok(context) => context,
-            Err(error) => return Some(Err(error.to_thrown())),
-        };
-        let value = match *method {
-            "getRoot" => Ok(context.get_root().clone()),
-            "getValue" => context.get_value(),
-            "getObject" => Ok(context
-                .get_object()
-                .map_or(Value::Null, |object| Value::Object(object.clone()))),
-            "getGroup" => Ok(optional(context.get_group())),
-            "getClassName" => Ok(optional(context.get_class_name())),
-            "getPropertyName" => Ok(optional(context.get_property_name())),
-            _ => {
-                let sub_path = match arguments.first() {
-                    Some(Value::String(path)) => {
-                        String::from_utf8_lossy(path.as_bytes()).into_owned()
-                    }
-                    _ => String::new(),
-                };
-                Ok(Value::from(context.get_property_path(&sub_path).as_str()))
-            }
-        };
-        Some(value.map_err(|error| error.to_thrown()))
+        let result = self.call(method, arguments);
+        Some(result.map_err(|error| error.to_thrown()))
     }
 }
 
 /// Runs `run` with `context` as a [`ContextObject`] value, then makes
-/// `context` what the expression left in the shared copy.
+/// `context` what the code left in the shared copy.
 ///
 /// # Errors
 ///
@@ -126,9 +162,7 @@ pub fn with_context_object<T>(
     run: impl FnOnce(Value) -> Result<T, Error>,
 ) -> Result<T, Error> {
     let shared = Arc::new(Mutex::new(context.clone()));
-    let result = run(Value::new_object(ContextObject {
-        context: shared.clone(),
-    }));
+    let result = run(Value::new_object(ContextObject(Arc::clone(&shared))));
     *context = lock(&shared)?.clone();
     result
 }

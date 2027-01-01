@@ -21,11 +21,9 @@ use crate::constraint_validator_factory::{
     ConstraintValidatorFactoryInterface, ConstraintValidatorRef,
 };
 use crate::constraints;
+use crate::constraints::object_constraint_validator::{INTERFACE, ObjectConstraintValidator};
 use crate::dependency_injection::ConstraintValidatorObject;
 use crate::exception::{Class, Error};
-
-const CONSTRAINT_VALIDATOR_INTERFACE: &str =
-    "Symfony\\Component\\Validator\\ConstraintValidatorInterface";
 
 /// `class ContainerConstraintValidatorFactory implements
 /// ConstraintValidatorFactoryInterface`.
@@ -62,7 +60,8 @@ impl ContainerConstraintValidatorFactory {
         service
             .as_object()
             .and_then(|object| constraints::new_validator(object.class()))
-            .ok_or_else(|| Error::unexpected_type(&service, CONSTRAINT_VALIDATOR_INTERFACE))
+            .or_else(|| Some(Arc::new(ObjectConstraintValidator::of(&service)?)))
+            .ok_or_else(|| Error::unexpected_type(&service, INTERFACE))
     }
 }
 
