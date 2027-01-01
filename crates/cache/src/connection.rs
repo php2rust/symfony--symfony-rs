@@ -144,6 +144,7 @@ pub(crate) const UNSUPPORTED_DSN: &str = "Unsupported DSN: it does not start wit
     )),
     expect(
         unused_variables,
+        clippy::infallible_destructuring_match,
         clippy::needless_pass_by_value,
         reason = "no adapter is in this build"
     )
