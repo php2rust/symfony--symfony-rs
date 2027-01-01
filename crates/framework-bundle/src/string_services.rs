@@ -5,7 +5,7 @@
 //! The service keeps the locale (`setLocale($locale)`, which
 //! `LocaleAwareListener` calls on each request, and `getLocale()`, which
 //! gives `''` without one, as upstream's); `slug()` is symfony/string's
-//! `AsciiSlugger` on that locale. `withEmoji()` refuses all but `false`
+//! `AsciiSlugger` on that locale, and gives a `UnicodeString` object. `withEmoji()` refuses all but `false`
 //! (symfony/emoji is not ported).
 //!
 //! Upstream: none
@@ -14,6 +14,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::Error;
 use symfony_dependency_injection::service_object::ServiceObject;
+use symfony_string::StringObject;
 use symfony_string::slugger::{AsciiSlugger, SluggerInterface};
 
 /// `Symfony\Component\String\Slugger\AsciiSlugger`.
@@ -69,7 +70,7 @@ fn ascii_slugger(arguments: &PhpArray) -> Value {
                     text(2).as_deref(),
                 )
                 .map_err(|e| Error::logic(e.to_string()))?;
-            Ok(Value::from(slug.as_str()))
+            Ok(StringObject::value(slug))
         })
         .method("withEmoji", |object, arguments| {
             let emoji = arguments.first().is_none_or(Value::is_truthy);

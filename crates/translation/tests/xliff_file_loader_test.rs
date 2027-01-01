@@ -222,7 +222,7 @@ fn embedded_files_are_not_validated() {
     let url = symfony_finder::embedded::embed("acme/translations/messages.en.xlf", &contents);
 
     assert!(
-        XliffFileLoader::new(vec![b"vendor:/".to_vec()])
+        XliffFileLoader::default()
             .load(url.as_bytes(), b"en", b"messages")
             .is_ok()
     );

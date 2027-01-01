@@ -20,6 +20,7 @@ pub mod inflector;
 pub mod intl;
 pub mod lazy_string;
 pub mod mb;
+pub mod object;
 pub mod php;
 pub mod preg;
 pub mod slugger;
@@ -34,6 +35,7 @@ pub use exception::{Error, InvalidArgumentException, RuntimeException};
 pub use icu_transliterator::Transliterator;
 pub use inflector::{EnglishInflector, FrenchInflector, Inflector, SpanishInflector};
 pub use lazy_string::LazyString;
+pub use object::StringObject;
 pub use unicode_string::UnicodeString;
 
 /// `u($string)`.

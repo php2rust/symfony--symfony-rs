@@ -2,10 +2,10 @@
 // The event dispatcher, a message bus, a workflow, the cache pools, the
 // translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|translation|twig-bridge|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|string|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -584,7 +584,7 @@ final class InStock extends Constraint
 
     public function validatedBy(): string
     {
-        return 'shop.in_stock';
+        return 'not_a_service' === $this->mode ? InStockValidator::class : 'shop.in_stock';
     }
 
     public function getTargets(): array
@@ -601,6 +601,7 @@ final class InStockValidator extends ConstraintValidator
         $message = $constraint->message;
         switch ($constraint->mode) {
             case 'plain':
+            case 'not_a_service':
                 $context->addViolation($message, ['{{ value }}' => $value]);
                 break;
             case 'without_parameters':
@@ -698,7 +699,7 @@ function constraints(): array
     $one = static fn (string $mode, mixed $value = 'a ball') => static fn () => told($make()->validate($value, new InStock($mode)));
     $mapped = static fn (string $options, ?string $group = null) => static fn () => told($make("Stock:\n  constraints:\n    - \\InStock: { mode: describes, payload: [1] }\n  properties:\n    quantity:\n      - \\InStock: $options\n")->validate(new Stock(3), null, $group));
     $cases = [];
-    foreach (['plain', 'without_parameters', 'built', 'added_twice', 'in_context', 'another_validation', 'started_context', 'describes', 'unexpected_value', 'unexpected_type', 'throws'] as $mode) {
+    foreach (['plain', 'without_parameters', 'built', 'added_twice', 'in_context', 'another_validation', 'started_context', 'describes', 'unexpected_value', 'unexpected_type', 'throws', 'not_a_service'] as $mode) {
         $cases[$mode] = $one($mode);
     }
 
@@ -1097,7 +1098,53 @@ function files(): array
     return array_map(static fn (array $calls) => static fn () => $run($calls), $calls);
 }
 
-$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/**
+ * Calls of the methods of a UnicodeString, each on the string that the call
+ * before it gave; "%upper" stands for a callback. tests/objects_by_name.rs
+ * reads the calls from the recorded file.
+ */
+function strings(): array
+{
+    $calls = [
+        'case' => ['Été à la PLAGE', ['lower'], ['title', true], ['snake'], ['camel'], ['length'], ['upper'], ['__toString']],
+        'parts' => ['one, two, three', ['split', ', '], ['after', 'one, '], ['before', ', ', true], ['indexOf', 'o'], ['slice', 1, 2], ['bytesAt', 0], ['toString']],
+        'spaces' => ['  a  word  ', ['collapseWhitespace'], ['padBoth', 10, '*'], ['trim', '*'], ['truncate', 4, '…', true], ['ensureEnd', '!'], ['repeat', 2], ['reverse'], ['wordwrap', 3, '/', true]],
+        'questions' => ['Hello', ['isEmpty'], ['startsWith', ['x', 'He']], ['containsAny', 'll'], ['equalsTo', 'hello'], ['match', '/l(?<rest>.*)/'], ['ignoreCase'], ['equalsTo', 'hello'], ['width'], ['jsonSerialize']],
+        'other_classes' => ['é', ['codePointsAt', 0], ['toCodePointString'], ['normalize', 4], ['toByteString'], ['isUtf8'], ['length'], ['toUnicodeString']],
+        'callback' => ['a-b', ['replaceMatches', '/b/', '%upper'], ['replaceMatches', '/-/', '+'], ['REPLACE', 'a', 'c']],
+        'refused' => ['a', ['repeat', -1], ['slice', 'x'], ['replace', 'a'], ['append', []], ['normalize', 99], ['none']],
+    ];
+    $shown = static function (mixed $value) use (&$shown): mixed {
+        return match (true) {
+            $value instanceof \Symfony\Component\String\AbstractString => [$value::class, (string) $value],
+            \is_array($value) => array_map($shown, $value),
+            default => $value,
+        };
+    };
+    $run = static function (string $text, array ...$calls) use ($shown): array {
+        $string = new \Symfony\Component\String\UnicodeString($text);
+        $recorded = [$text];
+        foreach ($calls as $call) {
+            $arguments = array_map(static fn ($argument) => '%upper' === $argument ? static fn (array $m) => strtoupper($m[0]) : $argument, \array_slice($call, 1));
+            try {
+                $result = $string->{$call[0]}(...$arguments);
+                if ($result instanceof \Symfony\Component\String\AbstractString) {
+                    $string = $result;
+                }
+                $result = $shown($result);
+            } catch (\Throwable $e) {
+                $result = [$e::class, preg_replace('/(, called in | in \S+ on line ).*?( and|$)/', '$2', $e->getMessage())];
+            }
+            $recorded[] = [$call[0], \array_slice($call, 1), $result];
+        }
+
+        return $recorded;
+    };
+
+    return array_map(static fn (array $calls) => static fn () => $run(...$calls), $calls);
+}
+
+$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

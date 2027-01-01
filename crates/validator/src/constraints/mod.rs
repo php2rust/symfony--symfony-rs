@@ -98,7 +98,7 @@ use crate::exception::{Class, Error};
 pub const NAMESPACE: &str = "Symfony\\Component\\Validator\\Constraints\\";
 
 /// How to create a validator of a registered class.
-type CreateValidator = fn() -> ConstraintValidatorRef;
+type CreateValidator = std::sync::Arc<dyn Fn() -> Option<ConstraintValidatorRef> + Send + Sync>;
 
 /// The validator classes other crates register ([`register_validator`]):
 /// the class name (lower case) and how to create one.
@@ -107,23 +107,34 @@ static REGISTERED_VALIDATORS: std::sync::LazyLock<
 > = std::sync::LazyLock::new(Default::default);
 
 /// Makes `new $class()` of a validator class outside this crate (such as
-/// symfony/form's `FormValidator`) create the validator `create` returns.
-pub fn register_validator(class: &str, create: fn() -> ConstraintValidatorRef) {
+/// symfony/form's `FormValidator`) create the validator `create` returns;
+/// with `None`, the class does not exist.
+///
+/// The validators of an application that are PHP values are made with
+/// [`object_constraint_validator::ObjectConstraintValidator::of`].
+pub fn register_validator(
+    class: &str,
+    create: impl Fn() -> Option<ConstraintValidatorRef> + Send + Sync + 'static,
+) {
     REGISTERED_VALIDATORS
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .insert(class.trim_start_matches('\\').to_ascii_lowercase(), create);
+        .insert(
+            class.trim_start_matches('\\').to_ascii_lowercase(),
+            std::sync::Arc::new(create),
+        );
 }
 
 /// `new $class()` for the validator class `class` of a built-in
 /// constraint, or of a class registered with [`register_validator`].
 pub fn new_validator(class: &str) -> Option<ConstraintValidatorRef> {
-    if let Some(create) = REGISTERED_VALIDATORS
+    let registered = REGISTERED_VALIDATORS
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .get(&class.trim_start_matches('\\').to_ascii_lowercase())
-    {
-        return Some(create());
+        .cloned();
+    if let Some(create) = registered {
+        return create();
     }
     let short = class.trim_start_matches('\\').strip_prefix(NAMESPACE)?;
     let validator: ConstraintValidatorRef = match short {
