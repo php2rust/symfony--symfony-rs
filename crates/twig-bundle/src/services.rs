@@ -30,6 +30,7 @@ use symfony_twig_bridge::service::{
 };
 use twig::extension::Extension;
 use twig::extension::debug::DebugExtension;
+use twig::extension::string_loader::StringLoaderExtension;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::runtime_loader::Runtime;
 
@@ -38,6 +39,7 @@ pub const ENVIRONMENT_CONFIGURATOR: &str =
     "Symfony\\Bundle\\TwigBundle\\DependencyInjection\\Configurator\\EnvironmentConfigurator";
 const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 const DEBUG_EXTENSION: &str = "Twig\\Extension\\DebugExtension";
+const STRING_LOADER_EXTENSION: &str = "Twig\\Extension\\StringLoaderExtension";
 
 /// What the container calls on the `twig.runtime.escaper` service after
 /// its constructor (`addSafeClass()`, from the `twig.safe_class` resource
@@ -210,6 +212,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ExtensionObject::value(DEBUG_EXTENSION, || {
             // PHP's CLI SAPI: `dump`'s output is safe for HTML
             let extension: Rc<dyn Extension> = Rc::new(DebugExtension::new(true));
+            Ok(extension)
+        }))
+    });
+    // Not a service of the bundle: an application adds it for
+    // `template_from_string()`.
+    add(registry, STRING_LOADER_EXTENSION, |_| {
+        Ok(ExtensionObject::value(STRING_LOADER_EXTENSION, || {
+            let extension: Rc<dyn Extension> = Rc::new(StringLoaderExtension);
             Ok(extension)
         }))
     });
