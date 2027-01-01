@@ -13,7 +13,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
-use crate::stamp::{Stamp, StampInterface};
+use crate::stamp::{STAMP_INTERFACE, Stamp, StampInterface};
 use crate::transport::serialization::classes::{declared, to_stamp, type_error};
 
 /// A stamp whose class `unserialize()` did not know or was not allowed to
@@ -229,9 +229,134 @@ impl Envelope {
     }
 }
 
+/// A stamp of an application's class that has no Rust type.
+#[derive(Debug)]
+struct ObjectStamp(Object);
+
+impl PhpObject for ObjectStamp {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.0.properties()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        self.0.instance_of(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.0.methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.0.call_method(name, arguments)
+    }
+}
+
+impl StampInterface for ObjectStamp {}
+
+/// The stamps that PHP code passes (`StampInterface ...$stamps`).
+///
+/// # Errors
+///
+/// PHP's `TypeError` for a value that is not a stamp.
+pub(crate) fn stamps_of<'a>(values: impl Iterator<Item = &'a Value>) -> Result<Vec<Stamp>, Thrown> {
+    values
+        .enumerate()
+        .map(|(index, value)| {
+            value
+                .as_object()
+                .and_then(|object| {
+                    to_stamp(object).or_else(|| {
+                        object
+                            .instance_of(STAMP_INTERFACE)
+                            .then(|| Arc::new(ObjectStamp(Arc::clone(object))) as Stamp)
+                    })
+                })
+                .ok_or_else(|| {
+                    Thrown::new(
+                        "TypeError",
+                        format!(
+                            "{}::with(): Argument #{} must be of type {STAMP_INTERFACE}, {} given",
+                            Envelope::CLASS,
+                            index + 1,
+                            value.debug_type()
+                        ),
+                        0,
+                    )
+                })
+        })
+        .collect()
+}
+
+/// A stamp as PHP code gets it: an application's own object.
+fn stamp_value(stamp: &Stamp) -> Value {
+    let object = Arc::clone(stamp) as Object;
+    let own = object
+        .downcast_ref::<ObjectStamp>()
+        .map(|own| Arc::clone(&own.0));
+    Value::Object(own.unwrap_or(object))
+}
+
+impl Envelope {
+    fn call(&self, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
+        let class = || {
+            arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .map_or_else(String::new, |class| class.to_string_lossy().into_owned())
+        };
+        Ok(match name {
+            "getMessage" => Value::Object(Arc::clone(&self.message)),
+            "last" => self
+                .last(&class())
+                .as_ref()
+                .map_or(Value::Null, stamp_value),
+            "all" => {
+                let list = |stamps: &[Stamp]| PhpArray::list(stamps.iter().map(stamp_value));
+                if arguments.first().is_none_or(Value::is_null) {
+                    let mut all = PhpArray::new();
+                    for (class, stamps) in self.all() {
+                        all.insert(class.as_str(), Value::from(list(stamps)));
+                    }
+                    all.into()
+                } else {
+                    list(self.all_of(&class())).into()
+                }
+            }
+            "with" => Value::Object(self.with(stamps_of(arguments.iter())?).into_object()),
+            "withoutAll" => Value::Object(self.without_all(&class()).into_object()),
+            _ => Value::Object(self.without_stamps_of_type(&class()).into_object()),
+        })
+    }
+}
+
+/// The methods of an envelope that PHP code calls by name.
+const METHODS: [&str; 6] = [
+    "getMessage",
+    "last",
+    "all",
+    "with",
+    "withoutAll",
+    "withoutStampsOfType",
+];
+
 impl PhpObject for Envelope {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let name = METHODS
+            .into_iter()
+            .find(|known| known.eq_ignore_ascii_case(name))?;
+        Some(self.call(name, arguments))
     }
 
     /// The private properties `serialize()` writes: `stamps` (class =>

@@ -5557,6 +5557,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rs-rustfony-stopwatch",
+ "rstest",
  "serde_json",
 ]
 

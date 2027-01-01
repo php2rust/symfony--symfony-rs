@@ -18,6 +18,7 @@ mod event_dispatcher;
 mod generic_event;
 mod immutable_event_dispatcher;
 mod kernel_test;
+mod objects_by_name;
 mod register_listeners_pass;
 mod register_listeners_pass_vectors;
 mod traceable_event_dispatcher;

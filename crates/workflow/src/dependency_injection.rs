@@ -8,12 +8,14 @@
 //! Upstream: none
 
 pub mod attribute_reader;
+pub mod event_object;
 #[cfg(feature = "security")]
 mod guard_services;
 pub mod services;
 pub mod workflow_attribute_pass;
 pub mod workflow_debug_pass;
 pub mod workflow_guard_listener_pass;
+pub mod workflow_object;
 pub mod workflow_service_registrar;
 pub mod workflow_services;
 pub mod workflow_validator_pass;

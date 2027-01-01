@@ -101,6 +101,14 @@ impl PhpObject for ChainStamp {
         Self::CLASS
     }
 
+    fn methods(&self) -> Vec<String> {
+        crate::stamp::getter_names(self)
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<std::result::Result<Value, Thrown>> {
+        crate::stamp::call_getter(self, name)
+    }
+
     fn properties(&self) -> PhpArray {
         private_properties(
             Self::CLASS,
@@ -164,6 +172,14 @@ macro_rules! message_stamp {
         impl PhpObject for $name {
             fn class(&self) -> &str {
                 Self::CLASS
+            }
+
+            fn methods(&self) -> Vec<String> {
+                crate::stamp::getter_names(self)
+            }
+
+            fn call_method(&self, name: &str, _: &[Value]) -> Option<std::result::Result<Value, Thrown>> {
+                crate::stamp::call_getter(self, name)
             }
 
             fn properties(&self) -> PhpArray {

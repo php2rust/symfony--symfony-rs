@@ -142,7 +142,10 @@ impl std::error::Error for ThrowableError {}
 pub fn from_dispatcher_error(error: Box<dyn std::error::Error + Send + Sync>) -> Throwable {
     match error.downcast::<ThrowableError>() {
         Ok(error) => error.0,
-        Err(error) => thrown("Exception", error.to_string()),
+        Err(error) => match error.downcast::<Thrown>() {
+            Ok(thrown) => Arc::new(*thrown),
+            Err(error) => thrown("Exception", error.to_string()),
+        },
     }
 }
 

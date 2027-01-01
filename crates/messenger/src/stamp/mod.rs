@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 
 use crate::transport::serialization::classes::StampBuild;
 
@@ -223,6 +223,36 @@ pub(crate) fn private_properties(class: &str, properties: Vec<(&str, Value)>) ->
         array.insert(format!("\0{class}\0{name}"), value);
     }
     array
+}
+
+/// The getters of a stamp with these private properties: `getDelay` for
+/// `delay`. `force()` and `onlyDeduplicateInQueue()` have the name of their
+/// property.
+fn getters(properties: &PhpArray) -> impl Iterator<Item = (String, &Value)> {
+    properties.iter().filter_map(|(key, value)| {
+        let Key::Str(key) = key else {
+            return None;
+        };
+        let key = key.to_string_lossy();
+        let (_, name) = key.strip_prefix('\0')?.split_once('\0')?;
+        if matches!(name, "force" | "onlyDeduplicateInQueue") {
+            return Some((name.to_owned(), value));
+        }
+        let (first, rest) = name.split_at_checked(1)?;
+        Some((format!("get{}{rest}", first.to_ascii_uppercase()), value))
+    })
+}
+
+/// The names of the getters of a stamp.
+pub(crate) fn getter_names(stamp: &dyn PhpObject) -> Vec<String> {
+    getters(&stamp.properties()).map(|(name, _)| name).collect()
+}
+
+/// `$stamp->$name()` of a getter; `None` for another method.
+pub(crate) fn call_getter(stamp: &dyn PhpObject, name: &str) -> Option<Result<Value, Thrown>> {
+    getters(&stamp.properties())
+        .find(|(getter, _)| getter.eq_ignore_ascii_case(name))
+        .map(|(_, value)| Ok(value.clone()))
 }
 
 /// `instanceof` for a stamp class with the given interfaces.

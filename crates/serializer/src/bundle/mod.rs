@@ -35,6 +35,7 @@ use crate::dependency_injection::{
     AttributeMetadataPass, NamedSerializerNestedNormalizersPass, RemoveMissingDependenciesPass,
     SerializerPass,
 };
+#[cfg(any(feature = "yaml", feature = "xml-mapping"))]
 use crate::mapping::loader::LoaderInterface;
 
 /// `SerializerBundle::class`.

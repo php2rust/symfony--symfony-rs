@@ -52,6 +52,7 @@ assert!(event.is_propagation_stopped());
 | Feature `dependency-injection`: `AddEventAliasesPass` merges the aliases (`array_merge`) and the hot-path / no-preload lists (`array_values(array_unique(array_merge()))`) into the container parameters | `DependencyInjection/AddEventAliasesPass.php` | RegisterListenersPassTest; oracle cases |
 | Feature `dependency-injection`: `register_classes()` declares the dispatcher interfaces, `EventDispatcher`, `EventSubscriberInterface`, the two passes (constructors giving the pass, for `new $class()`) and `#[AsEventListener]` (constructor giving the attribute object) to a container's class registry, as the autoloader finds them | (autoloader) | The decorator tests |
 | Feature `dependency-injection`: a container-built `EventDispatcher` (`EventDispatcherObject`): `addListener()` and `addSubscriber()` calls from the container (upstream's `TypeError`s), `[Closure, 'method']` listeners resolved lazily, `[service, 'method']` listeners on `CallableObject` services (whose other methods a crate may add with `with_methods()`), other listener services through a resolver a crate registers (`register_listener_resolver()`; http-kernel's makes the kernel service a listener), upstream's `Call to undefined method` for a service without that method; `full_dispatcher_of()` gives the dispatcher with its whole interface (listeners, `dispatch()`) to a ported service that takes one | `EventDispatcher.php`, `RegisterListenersPass.php` | FrameworkBundle `console_application_runs_list_on_a_booted_kernel` |
+| Feature `dependency-injection`: code that works on PHP values calls `dispatch()` and `hasListeners()` of the dispatcher by name, with an event that is a PHP object (`ValueEvent`; it stops only if its class is a `StoppableEventInterface`); a listener service that is a PHP object with methods gets the event as a value and its name. For an event that is a Rust object, its crate gives the value with `register_event_converter()` | `EventDispatcher.php` | 7 recorded cases, `tests/objects_by_name.rs` |
 | Feature `dependency-injection`: `#[AsEventListener]` built from its attribute arguments (positional or named, coerced), `get_object_vars()` as `to_vars()` | `Attribute/AsEventListener.php` | Tagged-listener tests |
 
 Oracle vectors: `scripts/record.sh event-dispatcher` runs
@@ -62,6 +63,11 @@ event-dispatcher-di` runs `oracle/recorders/event_dispatcher_di.php` and
 writes `tests/data/di_passes.json`, which
 `tests/register_listeners_pass_vectors.rs` replays.
 
+`scripts/record.sh objects-by-name` runs
+`oracle/recorders/objects_by_name.php` and writes
+`tests/data/objects_by_name.json`, which `tests/objects_by_name.rs`
+replays.
+
 ## Rust shape
 
 - Events implement `EventObject` (`class()`, and `is_propagation_stopped()`
@@ -71,6 +77,8 @@ writes `tests/data/di_passes.json`, which
 - PHP objects in listeners implement `Callable`, which calls a method by
   name and returns `UndefinedMethod` (`Call to undefined method C::m()`)
   for one it lacks. Identity is the `Arc` allocation.
+- A listener that is a PHP object does not get the dispatcher, PHP's third
+  argument.
 - PHP's `getListeners(?string)` is `get_listeners(name)` and
   `get_all_listeners()`. Mutators return `Result` because the immutable
   dispatcher throws from them. Priorities are `i64`, as PHP's `int`.

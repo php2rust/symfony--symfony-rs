@@ -31,6 +31,7 @@ mod in_memory_metadata_store_test;
 mod instance_of_support_strategy_test;
 mod marking_test;
 mod method_marking_store_test;
+mod objects_by_name;
 mod properties_marking_store_test;
 mod registry_test;
 mod state_machine_test;
