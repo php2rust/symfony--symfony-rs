@@ -13,6 +13,12 @@ RUN rustup toolchain install 1.101.0 --profile minimal --component rustfmt --com
     && mkdir -p /work /cache/cargo /cache/target \
     && chown -R check:check /work /cache
 
+# Dependencies build without debug info: less memory and disk, same speed.
+# Cargo reads this file for every build below /.
+RUN mkdir -p /.cargo && printf '%s\n' \
+        '[profile.dev.package."*"]' 'debug = false' \
+        '[profile.test.package."*"]' 'debug = false' > /.cargo/config.toml
+
 COPY run.sh /usr/local/bin/linux-check
 ENV CARGO_HOME=/cache/cargo
 WORKDIR /work
