@@ -96,7 +96,7 @@ impl PhpObject for TraceableTagAwareAdapterObject {
 
     fn methods(&self) -> Vec<String> {
         let mut methods = pool_methods();
-        methods.push("withSubNamespace".to_owned());
+        methods.push("invalidateTags".to_owned());
         methods
     }
 
@@ -112,6 +112,12 @@ impl PhpObject for TraceableTagAwareAdapterObject {
                     .map(|pool| Value::new_object(Self(Arc::new(pool))))
                     .map_err(|e| crate::abstract_adapter::to_thrown(&e)),
             );
+        }
+        if name.eq_ignore_ascii_case("invalidateTags") {
+            return Some(crate::object_methods::call_invalidate_tags(
+                &*self.0,
+                arguments.first(),
+            ));
         }
         call_pool_method(&*self.0, name, arguments)
     }

@@ -23,7 +23,7 @@
 //!
 //! Upstream: symfony/cache Adapter/PhpArrayAdapter.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
@@ -38,7 +38,7 @@ use crate::adapter::{AdapterInterface, forward_reset};
 use crate::cache_item::CacheItem;
 use crate::exception::{Exception, Kind};
 use crate::value_wrapper::fresh;
-use crate::{PruneableInterface, ResettableInterface};
+use crate::{PruneableInterface, ResettableInterface, contracts_trait};
 
 /// `\Symfony\Component\Cache\Traits\CachedValueInterface::class`, as the
 /// generated file names it.
@@ -115,6 +115,8 @@ pub struct PhpArrayAdapter<P> {
     pool: P,
     /// `$this->keys` and `$this->values`; `None` until `initialize()`.
     state: Mutex<Option<Arc<Values>>>,
+    /// `$this->computing` of `ContractsTrait`.
+    computing: Mutex<HashSet<Vec<u8>>>,
 }
 
 impl<P: AdapterInterface> PhpArrayAdapter<P> {
@@ -127,6 +129,7 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
             file: file.into(),
             pool: fallback_pool,
             state: Mutex::new(None),
+            computing: Mutex::default(),
         }
     }
 
@@ -631,15 +634,17 @@ impl<P: AdapterInterface> AdapterInterface for PhpArrayAdapter<P> {
     fn reset_pool_with(&self, shutdown: bool) {
         forward_reset(&self.pool, shutdown);
     }
+
+    fn as_cache(&self) -> Option<&dyn CacheInterface<Item = CacheItem>> {
+        Some(self)
+    }
 }
 
-impl<P> CacheInterface for PhpArrayAdapter<P>
-where
-    P: AdapterInterface + CacheInterface<Item = CacheItem>,
-{
+impl<P: AdapterInterface> CacheInterface for PhpArrayAdapter<P> {
     type Item = CacheItem;
 
-    /// `get()`: a stored value, else the fallback pool's `get()`.
+    /// `get()`: a stored value, else the fallback pool's `get()`, or
+    /// `doGet()` on a fallback pool that is no `CacheInterface`.
     fn get(
         &self,
         key: &[u8],
@@ -648,9 +653,22 @@ where
         metadata: &mut PhpArray,
     ) -> Result<Value, Throwable> {
         let values = self.values()?;
-        match values.lookup(key) {
-            Some(value) => Ok(value),
-            None => CacheInterface::get(&self.pool, key, callback, beta, metadata),
+        if let Some(value) = values.lookup(key) {
+            return Ok(value);
+        }
+        match self.pool.as_cache() {
+            Some(pool) => pool.get(key, callback, beta, metadata),
+            None => contracts_trait::do_get(
+                &self.pool,
+                Self::CLASS,
+                &self.computing,
+                None,
+                key,
+                callback,
+                beta,
+                metadata,
+                None,
+            ),
         }
     }
 
@@ -712,8 +730,10 @@ impl php2rs_compatibility_tools::value::PhpObject for PhpArrayAdapterObject {
 
     fn methods(&self) -> Vec<String> {
         ["clear", "commit", "deleteItem", "hasItem", "prune", "reset"]
-            .map(str::to_owned)
-            .to_vec()
+            .iter()
+            .chain(&crate::object_methods::CONTRACT_METHODS)
+            .map(|&method| method.to_owned())
+            .collect()
     }
 
     fn call_method(
@@ -749,7 +769,7 @@ impl php2rs_compatibility_tools::value::PhpObject for PhpArrayAdapterObject {
                 .delete_item(&string(0))
                 .map(Value::Bool)
                 .map_err(thrown),
-            _ => return None,
+            _ => return crate::object_methods::call_contract_method(&*self.0, name, arguments),
         })
     }
 }

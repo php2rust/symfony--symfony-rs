@@ -143,13 +143,10 @@ impl PoolObject {
         let called = Arc::clone(&adapter);
         object.call = Box::new(move |name, arguments| {
             if name.eq_ignore_ascii_case("invalidateTags") {
-                let tags: Vec<Vec<u8>> = strings(arguments.first());
-                let tags: Vec<&[u8]> = tags.iter().map(Vec::as_slice).collect();
-                return Some(
-                    TagAwareAdapterInterface::invalidate_tags(&*called, &tags)
-                        .map(Value::Bool)
-                        .map_err(|e| abstract_adapter::to_thrown(&e)),
-                );
+                return Some(crate::object_methods::call_invalidate_tags(
+                    &*called,
+                    arguments.first(),
+                ));
             }
             call_object_method(&called, name, arguments)
         });
@@ -231,7 +228,7 @@ fn call_proxy(
             let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
             done(adapter.delete_items(&keys))
         }
-        _ => return None,
+        _ => return crate::object_methods::call_contract_method(adapter, name, arguments),
     })
 }
 
