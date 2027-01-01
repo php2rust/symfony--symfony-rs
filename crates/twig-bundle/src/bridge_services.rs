@@ -554,9 +554,11 @@ fn register_extractor(registry: &mut ClassRegistry) {
 /// `new TwigValidator($twig)`: the `twig.validator` service.
 #[cfg(feature = "validator")]
 fn register_validator(registry: &mut ClassRegistry) {
+    use symfony_twig_bridge::validator::constraints::twig::Twig;
     use symfony_twig_bridge::validator::constraints::twig_validator::TwigValidator;
     use symfony_validator::dependency_injection::ConstraintValidatorObject;
 
+    Twig::register();
     add(registry, TwigValidator::CLASS, |arguments| {
         let twig = environment(arguments, TwigValidator::CLASS)?;
         Ok(ConstraintValidatorObject::value(

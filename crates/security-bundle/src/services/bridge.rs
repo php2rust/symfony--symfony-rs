@@ -31,7 +31,7 @@ use symfony_password_hasher::{
 };
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_core::authorization::AuthorizationChecker;
-use symfony_security_core::validator::constraints::UserPasswordValidator;
+use symfony_security_core::validator::constraints::{UserPassword, UserPasswordValidator};
 use symfony_security_csrf::values::{CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of};
 use symfony_security_http::http_utils::UrlGenerator;
 use symfony_security_http::impersonate::ImpersonateUrlGenerator;
@@ -114,6 +114,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
 
 /// `security.validator.user_password` (`security.php`).
 fn register_user_password_validator(registry: &mut ClassRegistry) {
+    UserPassword::register();
     add(registry, USER_PASSWORD_VALIDATOR, |arguments| {
         let token_storage = required(
             arguments,
