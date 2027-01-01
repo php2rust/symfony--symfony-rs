@@ -18,7 +18,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::iteration::{Keys, foreach};
+use php2rs_compatibility_tools::value::{PhpObject, Value};
 use php2rs_rustfony_dependency_injection::{
     Caller, Container, ErrorKind, LocatorEntry, ServiceLocator, ServiceObject,
 };
@@ -237,4 +238,24 @@ fn testIsCountableAndIterable() {
     assert!(same(&Value::from("bar"), &services[0].1));
     assert_eq!("bar", services[1].0);
     assert!(same(&Value::from("baz"), &services[1].1));
+}
+
+/// `foreach ($locator as $id => $service)` in code of an application.
+#[test]
+fn a_loop_of_php_code_gets_each_service() {
+    let locator = ServiceLocator::new(vec![
+        ("foo".to_owned(), returns("bar")),
+        ("baz".to_owned(), returns("qux")),
+    ]);
+
+    let pairs: Result<Vec<_>, _> = foreach(&locator, Keys::With).unwrap().unwrap().collect();
+
+    assert_eq!(
+        pairs,
+        Ok(vec![
+            ("foo".into(), "bar".into()),
+            ("baz".into(), "qux".into())
+        ])
+    );
+    assert_eq!(PhpObject::php_count(&locator), Some(Ok(2)));
 }

@@ -1,23 +1,27 @@
-//! A `Request` as a PHP object, for templates (`app.request`): its methods
-//! that read it and its bags (`app.request.query.get('page')`,
-//! `request.headers.get('User-Agent')` in a route condition). The
-//! object shares the request ([`RequestHandle`]); each bag property is a
-//! copy of the bag at the time it is read, so a template reads bags but
-//! does not change them. Not upstream's.
+//! A `Request` as a PHP object, for templates (`app.request`) and for code
+//! in PHP style: its public methods, and its bags
+//! (`app.request.query.get('page')`, `$request->attributes->set('a', 1)`),
+//! which [`crate::bag_object`] makes. The object shares the request
+//! ([`RequestHandle`]), and a request has one object while something uses
+//! it, so `===` and `spl_object_id()` tell two requests apart. Not
+//! upstream's.
+//!
+//! Not there: `initialize()`, `overrideGlobals()`, `setSessionFactory()`
+//! and the static methods.
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
+};
 
+use crate::bag_object::{Bag, BagObject};
 use crate::exception::Error;
-use crate::header_bag::HeaderBag;
-use crate::input_bag::InputBag;
-use crate::parameter_bag::{ParameterBag, key_string};
-use crate::request::{ContentValue, Request};
+use crate::request::{ContentValue, Duplicate, Request};
 use crate::request_stack::RequestHandle;
-use crate::session_object::SessionObject;
+use crate::session_object::{SESSION_INTERFACE, SessionObject};
 
 /// `Symfony\Component\HttpFoundation\Request`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\Request";
@@ -34,10 +38,15 @@ pub const HEADER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\HeaderBa
 /// `Symfony\Component\HttpFoundation\ServerBag`.
 pub const SERVER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\ServerBag";
 
-/// The methods a template can call: upstream's public methods that read the
-/// request, and `setLocale()`. `getContent()` gives the string only.
+/// Upstream's public methods. `getContent()` gives the string only.
 const METHODS: &[&str] = &[
     "setLocale",
+    "setDefaultLocale",
+    "setMethod",
+    "setFormat",
+    "setRequestFormat",
+    "setSession",
+    "duplicate",
     "getLocale",
     "getDefaultLocale",
     "getMethod",
@@ -103,7 +112,15 @@ impl RequestObject {
     /// The object of `request`, as a value.
     #[must_use]
     pub fn value(request: RequestHandle) -> Value {
-        Value::Object(Arc::new(Self(request)))
+        let shared = request.clone();
+        let object = shared.with_mut(|own| {
+            own.object().get().unwrap_or_else(|| {
+                let object = Arc::new(Self(request));
+                own.object().set(&object);
+                object
+            })
+        });
+        Value::Object(object)
     }
 
     /// The request of a value that holds a `RequestObject`.
@@ -125,6 +142,97 @@ impl RequestObject {
             .map(Value::String)
             .map_err(|e| thrown(&e))
     }
+}
+
+/// The object of a request, as long as something uses it. A clone of the
+/// request is another request, which has none.
+#[derive(Debug, Default)]
+pub(crate) struct ObjectSlot(Weak<RequestObject>);
+
+impl ObjectSlot {
+    fn get(&self) -> Option<Arc<RequestObject>> {
+        self.0.upgrade()
+    }
+
+    fn set(&mut self, object: &Arc<RequestObject>) {
+        self.0 = Arc::downgrade(object);
+    }
+}
+
+impl Clone for ObjectSlot {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+/// PHP's error for a first argument (`parameter`: its name and type) of
+/// another type.
+pub(crate) fn wrong_type(
+    class: &str,
+    method: &str,
+    (name, expected): (&str, &str),
+    given: &Value,
+) -> Thrown {
+    Thrown::new(
+        "TypeError",
+        format!(
+            "{class}::{method}(): Argument #1 (${name}) must be of type {expected}, {} given",
+            given.debug_type()
+        ),
+        0,
+    )
+}
+
+/// The methods that change the request; `None` for another one.
+fn change(request: &mut Request, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    let argument = |index: usize| arguments.get(index).filter(|value| !value.is_null());
+    let text = |index: usize| {
+        argument(index)
+            .and_then(Value::to_php_string)
+            .unwrap_or_default()
+    };
+    match name {
+        "setlocale" => request.set_locale(text(0)),
+        "setdefaultlocale" => request.set_default_locale(text(0)),
+        "setmethod" => request.set_method(text(0)),
+        "setrequestformat" => {
+            request.set_request_format(argument(0).and_then(Value::to_php_string));
+        }
+        "setformat" => match argument(1) {
+            Some(Value::Array(types)) => {
+                let types = types.values().filter_map(Value::to_php_string);
+                request.set_format(text(0), types);
+            }
+            _ => request.set_format(text(0), [text(1)]),
+        },
+        "setsession" => {
+            let argument = arguments.first().unwrap_or(&Value::Null);
+            let Some(session) = SessionObject::session(argument) else {
+                return Some(Err(wrong_type(
+                    CLASS,
+                    "setSession",
+                    ("session", SESSION_INTERFACE),
+                    argument,
+                )));
+            };
+            request.set_session(session);
+        }
+        "duplicate" => {
+            let bag = |index: usize| argument(index).and_then(Value::as_array).cloned();
+            let duplicate = request.duplicate(Duplicate {
+                query: bag(0),
+                request: bag(1),
+                attributes: bag(2),
+                cookies: bag(3),
+                files: bag(4),
+                server: bag(5),
+            });
+            let value = |request| RequestObject::value(RequestHandle::new(request));
+            return Some(duplicate.map(value).map_err(|error| thrown(&error)));
+        }
+        _ => return None,
+    }
+    Some(Ok(Value::Null))
 }
 
 /// `?string`.
@@ -196,9 +304,7 @@ fn call(request: &mut Request, name: &str, arguments: &[Value]) -> Option<Result
             ContentValue::String(content) => Value::String(content),
             ContentValue::Resource(_) => Value::Null,
         }),
-        "getpayload" => request
-            .get_payload()
-            .map(|bag| BagObject::value(Bag::Input(bag))),
+        "getpayload" => request.get_payload().map(BagObject::of_input),
         "toarray" => request.to_array().map(Value::Array),
         "getetags" => Ok(strings(request.get_etags())),
         "isnocache" => Ok(Value::Bool(request.is_no_cache())),
@@ -232,24 +338,18 @@ impl PhpObject for RequestObject {
     }
 
     fn properties(&self) -> PhpArray {
-        let mut properties = PhpArray::new();
-        self.0.with(|r| {
-            let parameter = |bag: &ParameterBag| BagObject::value(Bag::Parameter(bag.clone()));
-            let input = |bag: &InputBag| BagObject::value(Bag::Input(bag.clone()));
-            properties.insert("attributes", parameter(r.attributes()));
-            properties.insert("request", input(r.request()));
-            properties.insert("query", input(r.query()));
-            properties.insert("cookies", input(r.cookies()));
-            properties.insert(
-                "server",
-                BagObject::value(Bag::Server(ParameterBag::clone(r.server()))),
-            );
-            properties.insert(
-                "headers",
-                BagObject::value(Bag::Header(r.headers().clone())),
-            );
-        });
-        properties
+        [
+            ("attributes", Bag::Attributes),
+            ("request", Bag::Request),
+            ("query", Bag::Query),
+            ("server", Bag::Server),
+            ("files", Bag::Files),
+            ("cookies", Bag::Cookies),
+            ("headers", Bag::Headers),
+        ]
+        .into_iter()
+        .map(|(name, bag)| (Key::from(name), BagObject::value(self.0.clone(), bag)))
+        .collect()
     }
 
     fn methods(&self) -> Vec<String> {
@@ -258,15 +358,6 @@ impl PhpObject for RequestObject {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let result = match name.to_ascii_lowercase().as_str() {
-            // `setLocale(string $locale): void`.
-            "setlocale" => {
-                let locale = arguments
-                    .first()
-                    .and_then(Value::to_php_string)
-                    .unwrap_or_default();
-                self.0.with_mut(|r| r.set_locale(locale));
-                Ok(Value::Null)
-            }
             "getlocale" => Ok(Value::String(self.0.with(Request::get_locale))),
             "getdefaultlocale" => Ok(Value::String(self.0.with(Request::get_default_locale))),
             "getmethod" => self.string(Request::get_method),
@@ -288,138 +379,16 @@ impl PhpObject for RequestObject {
                 .map(|ip| ip.map_or(Value::Null, Value::String))
                 .map_err(|e| thrown(&e)),
             "isxmlhttprequest" => Ok(Value::Bool(self.0.with(Request::is_xml_http_request))),
-            name => self
-                .0
-                .with_mut(|request| call(request, name, arguments))?
-                .map_err(|e| thrown(&e)),
+            name => self.0.with_mut(|request| {
+                change(request, name, arguments).or_else(|| {
+                    call(request, name, arguments).map(|result| result.map_err(|e| thrown(&e)))
+                })
+            })?,
         };
         Some(result)
     }
 
     fn instance_of(&self, class: &str) -> bool {
         class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS)
-    }
-}
-
-/// A copy of one of a request's bags.
-#[derive(Debug)]
-enum Bag {
-    Parameter(ParameterBag),
-    Input(InputBag),
-    /// The server bag, a `ParameterBag`.
-    Server(ParameterBag),
-    Header(HeaderBag),
-}
-
-/// A bag as a PHP object: `get()`, `has()`, `all()`, `keys()`, `count()`, and
-/// `getBoolean()` for all but the headers.
-#[derive(Debug)]
-struct BagObject(Bag);
-
-impl BagObject {
-    fn value(bag: Bag) -> Value {
-        Value::Object(Arc::new(Self(bag)))
-    }
-
-    fn all(&self) -> PhpArray {
-        match &self.0 {
-            Bag::Parameter(bag) | Bag::Server(bag) => bag.all().clone(),
-            Bag::Input(bag) => bag.all().clone(),
-            Bag::Header(bag) => bag
-                .all()
-                .iter()
-                .map(|(key, values)| {
-                    let values = values
-                        .iter()
-                        .map(|v| v.clone().map_or(Value::Null, Value::String));
-                    (key.clone(), Value::Array(PhpArray::list(values)))
-                })
-                .collect(),
-        }
-    }
-}
-
-impl PhpObject for BagObject {
-    fn class(&self) -> &str {
-        match self.0 {
-            Bag::Parameter(_) => PARAMETER_BAG_CLASS,
-            Bag::Input(_) => INPUT_BAG_CLASS,
-            Bag::Server(_) => SERVER_BAG_CLASS,
-            Bag::Header(_) => HEADER_BAG_CLASS,
-        }
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        let mut methods = vec!["get", "has", "all", "keys", "count"];
-        // `HeaderBag` is not a `ParameterBag`.
-        if !matches!(self.0, Bag::Header(_)) {
-            methods.push("getBoolean");
-        }
-        methods.into_iter().map(str::to_owned).collect()
-    }
-
-    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let key = arguments
-            .first()
-            .and_then(Value::to_php_string)
-            .unwrap_or_default();
-        let key = String::from_utf8_lossy(key.as_bytes());
-        let default = arguments.get(1).cloned().unwrap_or(Value::Null);
-        let result = match name.to_ascii_lowercase().as_str() {
-            "get" => match &self.0 {
-                Bag::Parameter(bag) | Bag::Server(bag) => Ok(bag.get(&key, default)),
-                Bag::Input(bag) => bag.get(&key, default).map_err(|e| thrown(&e)),
-                Bag::Header(bag) => {
-                    let default = if default.is_null() {
-                        None
-                    } else {
-                        default.to_php_string()
-                    };
-                    let default = default.as_ref().map(|d| d.to_string_lossy());
-                    Ok(bag
-                        .get(&key, default.as_deref())
-                        .map_or(Value::Null, Value::String))
-                }
-            },
-            "has" => Ok(Value::Bool(match &self.0 {
-                Bag::Parameter(bag) | Bag::Server(bag) => bag.has(&key),
-                Bag::Input(bag) => bag.has(&key),
-                Bag::Header(bag) => bag.has(&key),
-            })),
-            // `getBoolean(string $key, bool $default = false): bool`.
-            "getboolean" => {
-                let default = default.is_truthy();
-                match &self.0 {
-                    Bag::Parameter(bag) | Bag::Server(bag) => bag.get_boolean(&key, default),
-                    Bag::Input(bag) => bag.get_boolean(&key, default),
-                    Bag::Header(_) => return None,
-                }
-                .map(Value::Bool)
-                .map_err(|e| thrown(&e))
-            }
-            "all" => Ok(Value::Array(self.all())),
-            "keys" => Ok(Value::Array(
-                (0_i64..)
-                    .zip(self.all().keys().map(|key| Value::String(key_string(key))))
-                    .collect(),
-            )),
-            "count" => Ok(Value::Int(
-                i64::try_from(self.all().len()).unwrap_or(i64::MAX),
-            )),
-            _ => return None,
-        };
-        Some(result)
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        let class = class.trim_start_matches('\\');
-        class.eq_ignore_ascii_case(self.class())
-            || !matches!(self.0, Bag::Header(_)) && class.eq_ignore_ascii_case(PARAMETER_BAG_CLASS)
-            || class.eq_ignore_ascii_case("Countable")
-            || class.eq_ignore_ascii_case("IteratorAggregate")
     }
 }

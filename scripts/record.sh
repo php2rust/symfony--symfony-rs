@@ -158,7 +158,7 @@
 #   scripts/record.sh finder       crates/finder/tests/data/{providers,php}.json
 #   scripts/record.sh http-foundation crates/http-foundation/tests/data/{bags,header_utils,cookie,header_bags,server_bag,ip_utils,accept_header}.json
 #   scripts/record.sh http-foundation-files crates/http-foundation/tests/data/files.json (UploadedFile, FileBag)
-#   scripts/record.sh http-foundation-request crates/http-foundation/tests/data/request.json (Request)
+#   scripts/record.sh http-foundation-request crates/http-foundation/tests/data/request{,_object}.json (Request)
 #   scripts/record.sh http-foundation-response crates/http-foundation/tests/data/response.json (Response)
 #   scripts/record.sh http-foundation-streamed-response crates/http-foundation/tests/data/streamed_response.json (StreamedResponse)
 #   scripts/record.sh http-foundation-event-stream crates/http-foundation/tests/data/event_stream.json (EventStreamResponse, ServerEvent)
@@ -871,6 +871,12 @@ http_foundation_request() {
     python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["cases"]), "Request cases")' "$tmp"
     mv "$tmp" "$out"
     echo "Request vectors written to $out"
+    out=crates/http-foundation/tests/data/request_object.json
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/http_foundation_request_object.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Request as an object written to $out"
 }
 
 

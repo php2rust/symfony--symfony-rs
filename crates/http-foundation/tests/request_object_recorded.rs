@@ -1,0 +1,254 @@
+//! A request, its bags and the request stack as PHP objects, checked
+//! against `tests/data/request_object.json`, recorded by
+//! `oracle/recorders/http_foundation_request_object.php`
+//! (`scripts/record.sh http-foundation-request`). Each case here makes the
+//! same calls as the recorder's case of the same name.
+//!
+//! Upstream: none
+
+#![expect(
+    clippy::unwrap_used,
+    reason = "the helpers of the tests stop a test as a test does"
+)]
+
+use php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_INT;
+use php2rs_compatibility_tools::value::iteration::{Keys, foreach};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::ops::to_string;
+use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Thrown, Value, php_array};
+use php2rs_rustfony_http_foundation::request::Request;
+use php2rs_rustfony_http_foundation::request_object::RequestObject;
+use php2rs_rustfony_http_foundation::request_stack::RequestStack;
+use php2rs_rustfony_http_foundation::request_stack_object::RequestStackObject;
+use rstest::rstest;
+
+type Case = Result<Value, Thrown>;
+
+fn call(object: &Value, method: &str, arguments: &[Value]) -> Case {
+    let object = object.as_object().unwrap();
+    object.call_method(method, arguments).unwrap()
+}
+
+/// `$object->$name`.
+fn property(object: &Value, name: &str) -> Value {
+    let object = object.as_object().unwrap();
+    object.property(name.as_bytes()).unwrap()
+}
+
+fn request() -> Value {
+    let request = Request::create("/shop/cart?page=2&sort[name]=asc&n=12ab").unwrap();
+    RequestObject::value(Handle::new(request))
+}
+
+fn stack() -> Value {
+    RequestStackObject::value(RequestStack::default())
+}
+
+fn list<const N: usize>(values: [Case; N]) -> Case {
+    let values: Result<Vec<Value>, Thrown> = values.into_iter().collect();
+    Ok(PhpArray::list(values?).into())
+}
+
+/// `count($object)`.
+fn count(object: &Value) -> Case {
+    object
+        .as_object()
+        .unwrap()
+        .php_count()
+        .unwrap()
+        .map(Value::Int)
+}
+
+fn same(left: &Value, right: &Value) -> Value {
+    left.identical(right).into()
+}
+
+fn an_attribute_that_is_set_stays() -> Case {
+    let request = request();
+    let attributes = || property(&request, "attributes");
+    call(&attributes(), "set", &["a".into(), 1.into()])?;
+    let added = php_array!["b" => 2, 7 => "seven"];
+    call(&attributes(), "add", &[added.into()])?;
+    call(&attributes(), "remove", &["a".into()])?;
+    list([
+        call(&attributes(), "all", &[]),
+        call(&attributes(), "has", &["a".into()]),
+        call(&attributes(), "count", &[]),
+    ])
+}
+
+fn replaced_query() -> Case {
+    let query = property(&request(), "query");
+    call(&query, "replace", &[php_array!["x" => "1"].into()])?;
+    list([
+        call(&query, "all", &[]),
+        call(&query, "keys", &[]),
+        count(&query),
+    ])
+}
+
+fn the_typed_getters() -> Case {
+    let query = property(&request(), "query");
+    let get = |method: &str, arguments: &[Value]| call(&query, method, arguments);
+    list([
+        get("getInt", &["page".into()]),
+        get("getInt", &["none".into(), 5.into()]),
+        get("getString", &["n".into()]),
+        get("getAlpha", &["n".into()]),
+        get("getAlnum", &["n".into()]),
+        get("getDigits", &["n".into()]),
+        get("getBoolean", &["none".into(), true.into()]),
+        get("all", &["sort".into()]),
+        get(
+            "filter",
+            &["page".into(), 0.into(), FILTER_VALIDATE_INT.into()],
+        ),
+        get("filter", &["none".into(), "x".into()]),
+    ])
+}
+
+fn query(method: &str, arguments: &[Value]) -> Case {
+    call(&property(&request(), "query"), method, arguments)
+}
+
+fn the_headers() -> Case {
+    let headers = property(&request(), "headers");
+    let get = |method: &str, arguments: &[Value]| call(&headers, method, arguments);
+    let two = PhpArray::list(["b".into(), "c".into()]);
+    get(
+        "replace",
+        &[php_array!["X-One" => "a", "X-Two" => two].into()],
+    )?;
+    get("set", &["x-two".into(), "d".into(), false.into()])?;
+    get("add", &[php_array!["X-Three" => Value::Null].into()])?;
+    get("addCacheControlDirective", &["max-age".into(), "60".into()])?;
+    get("addCacheControlDirective", &["no-store".into()])?;
+    get("removeCacheControlDirective", &["max-age".into()])?;
+    list([
+        get("all", &[]),
+        get("all", &["X-TWO".into()]),
+        get("get", &["x-one".into()]),
+        get("get", &["none".into(), "default".into()]),
+        get("has", &["X-Three".into()]),
+        get("contains", &["x-two".into(), "c".into()]),
+        get("hasCacheControlDirective", &["no-store".into()]),
+        get("getCacheControlDirective", &["no-store".into()]),
+        get("keys", &[]),
+        count(&headers),
+        to_string(&headers).map(Value::String),
+    ])
+}
+
+fn a_loop_over_a_bag_has_text_keys() -> Case {
+    let attributes = property(&request(), "attributes");
+    let values = php_array![7 => "seven", "a" => 1];
+    call(&attributes, "replace", &[values.into()])?;
+    let pairs = foreach(&**attributes.as_object().unwrap(), Keys::With).unwrap()?;
+    let pairs: Result<Vec<Value>, Thrown> = pairs
+        .map(|pair| pair.map(|pair| PhpArray::list(<[Value; 2]>::from(pair)).into()))
+        .collect();
+    Ok(PhpArray::list(pairs?).into())
+}
+
+fn the_setters_of_the_request() -> Case {
+    let request = request();
+    call(&request, "setMethod", &["PUT".into()])?;
+    call(&request, "setLocale", &["fr".into()])?;
+    call(&request, "setRequestFormat", &["json".into()])?;
+    list([
+        call(&request, "getMethod", &[]),
+        call(&request, "getLocale", &[]),
+        call(&request, "getRequestFormat", &[]),
+        call(
+            &property(&request, "server"),
+            "get",
+            &["REQUEST_METHOD".into()],
+        ),
+    ])
+}
+
+fn a_duplicate_is_another_request() -> Case {
+    let request = request();
+    let attributes = property(&request, "attributes");
+    call(&attributes, "set", &["a".into(), 1.into()])?;
+    let duplicate = call(&request, "duplicate", &[php_array!["page" => "3"].into()])?;
+    let changed = property(&duplicate, "attributes");
+    call(&changed, "set", &["a".into(), 2.into()])?;
+    list([
+        Ok(same(&request, &duplicate)),
+        call(&attributes, "get", &["a".into()]),
+        call(&changed, "get", &["a".into()]),
+        call(&property(&duplicate, "query"), "all", &[]),
+    ])
+}
+
+fn the_stack_gives_the_same_objects() -> Case {
+    let stack = stack();
+    let get = |method: &str| call(&stack, method, &[]);
+    let (main, sub) = (request(), request());
+    let empty = list([
+        get("getCurrentRequest"),
+        get("getMainRequest"),
+        get("getParentRequest"),
+        get("pop"),
+    ]);
+    call(&stack, "push", std::slice::from_ref(&main))?;
+    call(&stack, "push", std::slice::from_ref(&sub))?;
+    list([
+        empty,
+        Ok(same(&get("getCurrentRequest")?, &sub)),
+        Ok(same(&get("getMainRequest")?, &main)),
+        Ok(same(&get("getParentRequest")?, &main)),
+        Ok(same(&get("pop")?, &sub)),
+        get("getParentRequest"),
+    ])
+}
+
+fn recorded(name: &str) -> Outcome {
+    let cases: serde_json::Value =
+        serde_json::from_str(include_str!("data/request_object.json")).unwrap();
+    let mut cases = cases.as_array().unwrap().iter();
+    let case = cases.find(|case| case["name"] == name).unwrap();
+    outcome(&case["outcome"]).unwrap()
+}
+
+#[rstest]
+#[case::an_attribute_that_is_set_stays(
+    "an_attribute_that_is_set_stays",
+    an_attribute_that_is_set_stays()
+)]
+#[case::replaced_query("replaced_query", replaced_query())]
+#[case::the_typed_getters("the_typed_getters", the_typed_getters())]
+#[case::a_number_is_no_bool("a_number_is_no_bool", query("getBoolean", &["page".into()]))]
+#[case::an_array_is_no_scalar("an_array_is_no_scalar", query("get", &["sort".into()]))]
+#[case::a_scalar_is_no_array("a_scalar_is_no_array", query("all", &["page".into()]))]
+#[case::an_input_bag_refuses_objects(
+    "an_input_bag_refuses_objects",
+    query("set", &["a".into(), StdClass::object(PhpArray::new())])
+)]
+#[case::the_headers("the_headers", the_headers())]
+#[case::a_loop_over_a_bag_has_text_keys(
+    "a_loop_over_a_bag_has_text_keys",
+    a_loop_over_a_bag_has_text_keys()
+)]
+#[case::the_setters_of_the_request("the_setters_of_the_request", the_setters_of_the_request())]
+#[case::a_duplicate_is_another_request(
+    "a_duplicate_is_another_request",
+    a_duplicate_is_another_request()
+)]
+#[case::the_stack_gives_the_same_objects(
+    "the_stack_gives_the_same_objects",
+    the_stack_gives_the_same_objects()
+)]
+#[case::no_session("no_session", call(&stack(), "getSession", &[]))]
+fn the_objects_do_what_php_does(#[case] name: &str, #[case] actual: Case) {
+    let actual = match actual {
+        Ok(value) => Outcome::Value(value),
+        Err(thrown) => Outcome::Throws {
+            class: thrown.class,
+            message: thrown.message.to_string(),
+        },
+    };
+    assert_eq!(actual, recorded(name));
+}
