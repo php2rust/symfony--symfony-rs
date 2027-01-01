@@ -9,11 +9,10 @@ use std::sync::{Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_property_access::PropertyPath;
-use symfony_yaml::{Flags, Parser};
 
 use crate::exception::Error;
 use crate::mapping::loader::LoaderInterface;
-use crate::mapping::loader::file_loader::{check_file, stream_is_local};
+use crate::mapping::loader::file_loader::{check_file, parse_yaml_file, stream_is_local};
 use crate::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 use crate::{Result, php};
 
@@ -83,15 +82,13 @@ impl YamlFileLoader {
                 self.file
             )));
         }
-        let classes = Parser::new()
-            .parse_file(&self.file, Flags::PARSE_CONSTANT)
-            .map_err(|e| {
-                Error::php(Thrown::new(
-                    "Symfony\\Component\\Yaml\\Exception\\ParseException",
-                    e.get_message().to_string_lossy().as_ref(),
-                    0,
-                ))
-            })?;
+        let classes = parse_yaml_file(&self.file).map_err(|e| {
+            Error::php(Thrown::new(
+                "Symfony\\Component\\Yaml\\Exception\\ParseException",
+                e.get_message().to_string_lossy().as_ref(),
+                0,
+            ))
+        })?;
         if !classes.is_truthy() {
             return Ok(PhpArray::new());
         }
