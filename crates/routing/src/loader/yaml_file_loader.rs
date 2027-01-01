@@ -12,6 +12,7 @@ use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::loader::{FileLoader, LoaderInterface, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
 use symfony_config::{Error as ConfigError, Located};
+use symfony_finder::fs;
 use symfony_yaml::{Flags, ParseException, Parser};
 
 use super::content_loader_trait::ContentLoader;
@@ -31,18 +32,25 @@ pub struct YamlFileLoader {
 /// `Yaml\Parser::parseFile($filename, $flags)`.
 pub type ParseFile = Arc<dyn Fn(&str, Flags) -> Result<Value, ParseException> + Send + Sync>;
 
-/// `stream_is_local($file)`: no scheme, or `file://`.
+/// The URL wrappers of PHP that are not local.
+const REMOTE: [&[u8]; 5] = [b"http", b"https", b"ftp", b"ftps", b"data"];
+
+/// `stream_is_local($file)`: not a URL of one of PHP's remote wrappers.
+/// A wrapper that the program registers, such as the one of the embedded
+/// files, is local.
 fn is_local(file: &[u8]) -> bool {
-    match file.windows(3).position(|w| w == b"://") {
-        Some(i) => {
-            let scheme = &file[..i];
-            !scheme
-                .iter()
-                .all(|b| b.is_ascii_alphanumeric() || b"+-.".contains(b))
-                || scheme.eq_ignore_ascii_case(b"file")
-        }
-        None => true,
+    !fs::scheme(file).is_some_and(|scheme| REMOTE.iter().any(|r| scheme.eq_ignore_ascii_case(r)))
+}
+
+/// `new Yaml\Parser()->parseFile($path, $flags)`, also of a file that a
+/// stream wrapper serves.
+fn parse_file(path: &[u8], shown: &str, flags: Flags) -> Result<Value, ParseException> {
+    let mut parser = Parser::new();
+    if !fs::is_url(path) {
+        return parser.parse_file(shown, flags);
     }
+    let contents = fs::read(path).map_err(ParseException::message_only)?;
+    parser.parse_contents(shown, &contents, flags)
 }
 
 impl YamlFileLoader {
@@ -91,7 +99,7 @@ impl YamlFileLoader {
             )));
         }
 
-        if !php2rs_compatibility_tools::value::path::to_path(&path).is_some_and(|p| p.exists()) {
+        if !fs::file_exists(&path) {
             return Err(invalid_argument(format!("File \"{shown}\" not found.")));
         }
 
@@ -105,7 +113,7 @@ impl YamlFileLoader {
             .clone();
         let parsed_config = match parser {
             Some(parse_file) => parse_file(&shown, Flags::PARSE_CONSTANT),
-            None => Parser::new().parse_file(&shown, Flags::PARSE_CONSTANT),
+            None => parse_file(&path, &shown, Flags::PARSE_CONSTANT),
         };
         let parsed_config = parsed_config.map_err(|e| {
             invalid_argument(format!(

@@ -23,7 +23,7 @@ path = "tests/main.rs"
 [features]
 # RouteCollection's resources (symfony/config's ResourceInterface, which
 # upstream lists in require-dev only).
-config = ["dep:symfony-config", "dep:psr-container"]
+config = ["dep:symfony-config", "dep:symfony-finder", "dep:psr-container"]
 # The YAML route loader (symfony/yaml is in upstream's require-dev only).
 yaml = ["config", "dep:symfony-yaml"]
 # RouterBundle, the DependencyInjection namespace, the attribute route
@@ -50,6 +50,8 @@ symfony-deprecation-contracts = { workspace = true }
 # Route conditions (upstream's require-dev; http-foundation already
 # depends on it).
 symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
+# The files inside the program, for the file loaders.
+symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder", optional = true }
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 symfony-yaml = { package = "php2rs-rustfony-yaml", version = "0.1.0", path = "../yaml", optional = true }
 
@@ -60,6 +62,7 @@ symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bund
 # the JSON schema of resources/schema (opis/json-schema).
 opis-json-schema = { workspace = true }
 symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml" }
+symfony-finder = { package = "php2rs-rustfony-finder", path = "../finder" }
 # The tests cover RouteCollection's resources too.
 symfony-routing = { package = "php2rs-rustfony-routing", path = ".", features = ["console", "dependency-injection"] }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection", features = ["vectors"] }

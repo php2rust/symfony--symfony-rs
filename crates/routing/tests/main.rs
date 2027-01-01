@@ -34,6 +34,7 @@ mod container_loader_test;
 mod container_router_test;
 mod delegating_loader_test;
 mod directory_loader_test;
+mod embedded_files_test;
 mod enum_requirement_test;
 mod expression_language_provider_test;
 mod find_class_recorded;
