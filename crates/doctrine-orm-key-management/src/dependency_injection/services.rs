@@ -21,7 +21,7 @@ use symfony_dependency_injection::bundle_support::service::{
 };
 use symfony_dependency_injection::class_metadata::{ClassRegistry, Reflector};
 use symfony_dependency_injection::closure::Closure;
-use symfony_dependency_injection::exception::{Error, from_thrown, to_thrown};
+use symfony_dependency_injection::exception::{Error, to_thrown};
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_key_management::blind_index::BlindIndexInterface;
@@ -210,8 +210,8 @@ pub fn register_classes(registry: &mut ClassRegistry, manager_of: ManagerOf) {
             let Reflector::Class(class) = reflector else {
                 return Ok(());
             };
-            let class = ReflectionClass::new(&class.name)
-                .map_err(|thrown| from_thrown(&thrown.class, &thrown.message.to_string_lossy()))?;
+            let class =
+                ReflectionClass::new(&class.name).map_err(|thrown| Error::from_thrown(&thrown))?;
             RegisterEncryptedColumnsPass::autoconfigure(definition, &class)
         }))
         .register(registry, RegisterEncryptedColumnsPass::CLASS);

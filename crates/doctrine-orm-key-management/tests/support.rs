@@ -129,7 +129,7 @@ pub fn column<'a>(row: &'a PhpArray, column: &str) -> &'a Value {
 /// The configuration of the ORM that the tests share.
 pub fn configuration() -> Configuration {
     fixture("");
-    let config = ORMSetup::create_configuration(true, None, None);
+    let config = ORMSetup::create_configuration(true, None, None).unwrap();
     let driver = AttributeDriver::new(Vec::<String>::new(), true).unwrap();
     config.set_metadata_driver_impl(Arc::new(driver));
     config.set_use_schema_editor_api(true);

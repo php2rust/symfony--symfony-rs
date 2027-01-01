@@ -38,19 +38,12 @@ pub const ENV_VAR_LOADER_INTERFACE: &str =
 /// `ResetInterface::class`.
 const RESET_INTERFACE: &str = "Symfony\\Contracts\\Service\\ResetInterface";
 
-fn from_thrown(thrown: &Thrown) -> Error {
-    Error::new(
-        ErrorKind::Other(thrown.class.clone()),
-        thrown.message.to_string_lossy().into_owned(),
-    )
-}
-
 /// An env var loader object: `$loader->loadEnvVars()`.
 struct ObjectLoader(Object);
 
 impl EnvVarLoaderInterface for ObjectLoader {
     fn load_env_vars(&self) -> Result<PhpArray> {
-        match call(&self.0, "loadEnvVars", &[]).map_err(|e| from_thrown(&e))? {
+        match call(&self.0, "loadEnvVars", &[]).map_err(|e| Error::from_thrown(&e))? {
             Value::Array(vars) => Ok(vars),
             other => Err(Error::new(
                 ErrorKind::Other("TypeError".to_owned()),
@@ -166,7 +159,7 @@ impl PhpObject for LoaderObject {
             self.loader
                 .load_env_vars()
                 .map(Value::Array)
-                .map_err(|e| Thrown::new(e.class(), e.message(), e.code())),
+                .map_err(crate::exception::to_thrown),
         )
     }
 }

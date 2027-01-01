@@ -9,11 +9,11 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use symfony_dependency_injection::Error as ContainerError;
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, type_error,
 };
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::from_thrown;
 
 use super::services::iterable;
 use crate::data_collector_translator::TranslatorBag;
@@ -108,7 +108,7 @@ fn collection_value(collection: TranslationProviderCollection) -> Value {
 /// `new TranslationProviderCollectionFactory($factories, $enabledLocales)`.
 fn new_collection_factory(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let factories = iterable(&argument(arguments, 0, "factories"))
-        .map_err(|e| from_thrown(&e.class, &e.message.to_string_lossy()))?
+        .map_err(|e| ContainerError::from_thrown(&e))?
         .iter()
         .map(|factory| {
             provider_factory_of(factory).ok_or_else(|| {

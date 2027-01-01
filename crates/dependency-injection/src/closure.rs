@@ -12,11 +12,14 @@ use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::value::PhpObject;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
 use crate::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata, ParameterMetadata};
-use crate::exception::Result;
+use crate::exception::{Result, to_thrown};
 use crate::object::downcast;
+
+/// The method that runs a closure.
+const INVOKE: &str = "__invoke";
 
 type Function = dyn Fn(&[Value]) -> Result<Value> + Send + Sync;
 
@@ -103,6 +106,20 @@ impl PhpObject for Closure {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec![INVOKE.to_owned()]
+    }
+
+    /// `$closure->__invoke(...$arguments)`.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case(INVOKE)
+            .then(|| self.invoke(arguments).map_err(to_thrown))
     }
 }
 
