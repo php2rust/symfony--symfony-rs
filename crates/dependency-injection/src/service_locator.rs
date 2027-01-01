@@ -22,11 +22,13 @@
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::iteration::PhpIterator;
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 
+use crate::argument::rewindable_generator::{Generator, generator_object, turns};
 use crate::container::{Container, is_falsy_id};
 use crate::container_interface::InvalidBehavior;
-use crate::exception::{Error, ErrorKind, Result};
+use crate::exception::{Error, ErrorKind, Result, to_thrown};
 use crate::ordered_map::{OrderedMap, ThreadStack};
 
 /// `Symfony\Component\DependencyInjection\ServiceLocator`.
@@ -160,6 +162,7 @@ impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
             "has",
             "__invoke",
             "count",
+            "getIterator",
             "getProvidedServices",
             "withContext",
         ]
@@ -171,7 +174,7 @@ impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
         &self,
         name: &str,
         arguments: &[Value],
-    ) -> Option<std::result::Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
+    ) -> Option<std::result::Result<Value, Thrown>> {
         let text = |i: usize| {
             arguments
                 .get(i)
@@ -183,6 +186,10 @@ impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
             "has" => Ok(Value::Bool(self.has(&text(0)))),
             "__invoke" => self.invoke(&text(0)).map(Option::unwrap_or_default),
             "count" => Ok(Value::Int(i64::try_from(self.count()).unwrap_or(i64::MAX))),
+            "getiterator" => {
+                let locator = self.copy();
+                Ok(generator_object(move || locator.pairs()))
+            }
             "getprovidedservices" => {
                 let mut services = PhpArray::new();
                 for (id, type_) in self.get_provided_services() {
@@ -194,7 +201,7 @@ impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
                 let context = match arguments.get(1) {
                     Some(Value::Object(object)) => object_context(object.clone()),
                     other => {
-                        return Some(Err(php2rs_compatibility_tools::value::value::Thrown::new(
+                        return Some(Err(Thrown::new(
                             "TypeError",
                             format!(
                                 "{}::withContext(): Argument #2 ($container) must be of type Symfony\\Component\\DependencyInjection\\Container, {} given",
@@ -209,9 +216,15 @@ impl php2rs_compatibility_tools::value::value::PhpObject for ServiceLocator {
             }
             _ => return None,
         };
-        Some(result.map_err(|e| {
-            php2rs_compatibility_tools::value::value::Thrown::new(e.class(), e.message(), e.code())
-        }))
+        Some(result.map_err(to_thrown))
+    }
+
+    fn iterator(&self) -> Option<std::result::Result<Box<dyn PhpIterator>, Thrown>> {
+        Some(Ok(turns(self.copy().pairs())))
+    }
+
+    fn php_count(&self) -> Option<std::result::Result<i64, Thrown>> {
+        Some(Ok(i64::try_from(self.count()).unwrap_or(i64::MAX)))
     }
 }
 
@@ -466,13 +479,36 @@ impl ServiceLocator {
     #[must_use]
     pub fn with_context_of(&self, external_id: &str, container: Arc<dyn LocatorContext>) -> Self {
         Self {
+            external_id: Some(external_id.to_owned()),
+            container: Some(container),
+            ..self.copy()
+        }
+    }
+
+    /// The same locator, for an iteration that can live longer than this
+    /// borrow.
+    fn copy(&self) -> Self {
+        Self {
             factories: self.factories.clone(),
             loading: ThreadStack::default(),
             provided_types: self.provided_types.clone(),
-            external_id: Some(external_id.to_owned()),
-            container: Some(container),
+            external_id: self.external_id.clone(),
+            container: self.container.clone(),
             argument: self.argument.clone(),
         }
+    }
+
+    /// The pairs of `getIterator()`, each made when the iteration reaches
+    /// it.
+    fn pairs(self) -> Generator {
+        let caller = Caller::new(self.class_name(), false);
+        Box::new(
+            self.get_provided_services()
+                .into_iter()
+                .map(move |(id, _)| {
+                    Ok((Value::from(id.as_str()), self.get_from(&id, Some(&caller))?))
+                }),
+        )
     }
 
     /// `count()`.
