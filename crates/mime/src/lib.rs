@@ -31,6 +31,7 @@ mod map;
 pub mod message;
 pub mod message_converter;
 pub mod mime_types;
+pub mod objects;
 pub mod part;
 pub mod php;
 pub mod raw_message;

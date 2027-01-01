@@ -38,6 +38,8 @@ mod messenger_support;
 mod native_transport_factory_test;
 mod null_transport_factory_test;
 mod null_transport_test;
+#[cfg(feature = "dependency-injection")]
+mod objects_by_name;
 mod remote_template_email_test;
 mod round_robin_transport_test;
 mod sendmail_transport_factory_test;

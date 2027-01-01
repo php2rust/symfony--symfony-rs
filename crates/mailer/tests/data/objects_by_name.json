@@ -1,0 +1,102 @@
+[
+    {
+        "name": "send",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "c2hvcEBleGFtcGxlLmNvbQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "string",
+                                                "YWRhQGV4YW1wbGUuY29t"
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "int",
+                                                1
+                                            ],
+                                            [
+                                                "string",
+                                                "Ym9iQGV4YW1wbGUuY29t"
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "RnJvbTogc2hvcEBleGFtcGxlLmNvbQ0KVG86IGFkYUBleGFtcGxlLmNvbQ0KU3ViamVjdDogT3JkZXINCk1lc3NhZ2UtSUQ6IHgNCk1JTUUtVmVyc2lvbjogMS4wDQpEYXRlOiB4DQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTgNCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IHF1b3RlZC1wcmludGFibGUNCg0KSGVsbG8="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "send_gives_nothing",
+        "outcome": [
+            "null"
+        ]
+    },
+    {
+        "name": "send_without_a_sender",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "An email must have a \"From\" or a \"Sender\" header."
+        ]
+    },
+    {
+        "name": "send_without_a_recipient",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "An email must have a \"To\", \"Cc\", or \"Bcc\" header."
+        ]
+    },
+    {
+        "name": "send_without_a_body",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "A message must have a text or an HTML part or attachments."
+        ]
+    }
+]

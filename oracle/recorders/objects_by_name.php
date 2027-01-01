@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator, the password hashers and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers, the mailer with its emails and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,messenger,password-hasher,translation,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|messenger|password-hasher|translation|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|mailer|messenger|mime|password-hasher|translation|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -23,6 +23,9 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Mailer\Mailer;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\MessageBus;
@@ -31,6 +34,8 @@ use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
@@ -751,7 +756,108 @@ function passwords(): array
     ];
 }
 
-$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** The message with the same boundary and ids at each run. */
+function same_text(string $message): string
+{
+    $message = preg_replace('/^(Date|Message-ID): .*\r\n/m', "$1: x\r\n", $message);
+    foreach (['/boundary=(\S+)/', '/Content-ID: <([^>]+)>/'] as $pattern) {
+        preg_match_all($pattern, $message, $found);
+        foreach ($found[1] as $i => $random) {
+            $message = str_replace($random, 'random'.$i, $message);
+        }
+    }
+
+    return $message;
+}
+
+function emails(): array
+{
+    $text = static fn (array $addresses) => array_map(static fn (Address $address) => $address->toString(), $addresses);
+    $order = static fn () => (new Email())->from(new Address('shop@example.com', 'The Shop'))->to('ada@example.com')->subject('Order é 12');
+
+    return [
+        'address_name' => static fn () => (new Address('ada@example.com', 'Ada'))->getName(),
+        'address_without_a_name' => static fn () => (new Address(' ada@example.com '))->toString(),
+        'address_with_an_encoded_name' => static fn () => (new Address('ada@exämple.com', 'Ada, É'))->toString(),
+        'address_from_a_text' => static fn () => Address::create('Ada L <ada@example.com>')->getName(),
+        'address_that_is_wrong' => static fn () => new Address('ada'),
+        'subject' => static fn () => $order()->getSubject(),
+        'no_subject' => static fn () => (new Email())->getSubject(),
+        'from' => static fn () => $text($order()->getFrom()),
+        'from_nobody' => static fn () => (new Email())->from(),
+        'recipients' => static fn () => $text($order()->addTo('bob@example.com', new Address('eve@example.com', 'Eve'))->getTo()),
+        'replaced_recipients' => static fn () => $text($order()->to('bob@example.com')->getTo()),
+        'copies' => static fn () => $text($order()->addCc('bob@example.com')->addCc('eve@example.com')->getCc()),
+        'hidden_copies' => static fn () => $text($order()->bcc('bob@example.com')->addBcc('eve@example.com')->getBcc()),
+        'reply_to' => static fn () => $text($order()->replyTo('help@example.com')->getReplyTo()),
+        'sender' => static fn () => $order()->sender('Shop <s@example.com>')->getSender()->getName(),
+        'no_sender' => static fn () => $order()->getSender(),
+        'date' => static fn () => $order()->date(new \DateTimeImmutable('2024-02-29 12:00:00 UTC'))->getDate()->format('c'),
+        'priority' => static fn () => $order()->priority(Email::PRIORITY_HIGH)->getPriority(),
+        'bodies' => static fn () => [($email = $order()->html('<p>é</p>')->text('e', 'iso-8859-1'))->getHtmlBody(), $email->getHtmlCharset(), $email->getTextBody(), $email->getTextCharset()],
+        'no_body' => static fn () => [$order()->getHtmlBody(), $order()->getHtmlCharset()],
+        'wrong_recipient' => static fn () => $order()->addTo('nobody'),
+        'without_a_body' => static fn () => $order()->toString(),
+        'message' => static fn () => same_text($order()->html('<p>é</p>')->toString()),
+        'message_with_files' => static fn () => same_text($order()->text('Hello')->html('<p>Hello <img src="cid:logo"></p>')->attach('a,b', 'list.csv', 'text/csv')->embed('GIF', 'logo', 'image/gif')->toString()),
+        'attached_path' => static fn () => same_text($order()->text('Hello')->attachFromPath('/demo/no-file.txt')->toString()),
+        'own_header' => static function () use ($order) {
+            $email = $order()->text('Hello');
+            $email->getHeaders()->addTextHeader('X-Shop', 'one')->addTextHeader('X-Order', '12');
+
+            return same_text($email->toString());
+        },
+        'header_names' => static fn () => $order()->getHeaders()->getNames(),
+        'removed_header' => static function () use ($order) {
+            $email = $order();
+            $email->getHeaders()->remove('Subject');
+
+            return [$email->getHeaders()->has('Subject'), $email->getHeaders()->has('From'), $email->getSubject()];
+        },
+        'types' => static fn () => [($email = new Email()) instanceof \Symfony\Component\Mime\RawMessage, $email instanceof \Symfony\Component\Mime\Message, $email instanceof Address, $email::class],
+    ];
+}
+
+/** Keeps the messages in the place of sending them. */
+final class KeptMails extends AbstractTransport
+{
+    public array $mails = [];
+
+    protected function doSend(SentMessage $message): void
+    {
+        $this->mails[] = [
+            $message->getEnvelope()->getSender()->toString(),
+            array_map(static fn (Address $address) => $address->toString(), $message->getEnvelope()->getRecipients()),
+            same_text($message->toString()),
+        ];
+    }
+
+    public function __toString(): string
+    {
+        return 'kept://';
+    }
+}
+
+function mails(): array
+{
+    $sent = static function (Email $email) {
+        $transport = new KeptMails();
+        (new Mailer($transport))->send($email);
+
+        return $transport->mails;
+    };
+    $email = static fn () => (new Email())->from('shop@example.com')->to('ada@example.com')->subject('Order')->text('Hello');
+
+    return [
+        'send' => static fn () => $sent($email()->addBcc('bob@example.com')),
+        'send_gives_nothing' => static fn () => (new Mailer(new KeptMails()))->send($email()),
+        'send_without_a_sender' => static fn () => $sent((new Email())->to('ada@example.com')->text('Hello')),
+        'send_without_a_recipient' => static fn () => $sent((new Email())->from('shop@example.com')->text('Hello')),
+        'send_without_a_body' => static fn () => $sent((new Email())->from('shop@example.com')->to('ada@example.com')),
+    ];
+}
+
+$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

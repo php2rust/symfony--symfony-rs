@@ -75,7 +75,7 @@ use crate::transport::transport_factory_interface::{
 use crate::transport::transport_interface::{SharedTransport, TransportInterface};
 use crate::transport::transports::Transports;
 use crate::transport_factory::{RateLimiterLocator, Transport};
-use crate::{EnvelopeRef, SentMessage, SharedMessage};
+use crate::{EnvelopeRef, SentMessage, SharedMessage, objects};
 
 /// `Mailer::class`.
 pub const MAILER: &str = "Symfony\\Component\\Mailer\\Mailer";
@@ -495,6 +495,15 @@ impl PhpObject for MailerObject {
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(MAILER) || class.eq_ignore_ascii_case(MAILER_INTERFACE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["send".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("send")
+            .then(|| objects::send(&*self.0, arguments))
     }
 }
 
