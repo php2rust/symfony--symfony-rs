@@ -7,10 +7,11 @@ use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::application::Application;
 use php2rs_rustfony_console::command::command::Command;
 use php2rs_rustfony_console::env::{server, set_server};
+#[cfg(not(windows))]
 use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
-use php2rs_rustfony_console::helper::command_invocation::{
-    Invoked, format as invocation, format_escaped,
-};
+#[cfg(not(windows))]
+use php2rs_rustfony_console::helper::command_invocation::format_escaped;
+use php2rs_rustfony_console::helper::command_invocation::{Invoked, format as invocation};
 
 const FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
 
@@ -48,6 +49,7 @@ fn launcher(command: &str) -> BackupGlobals {
 }
 
 /// No launcher, and the script as the current one.
+#[cfg(unix)]
 fn without_launcher(script: &str) -> BackupGlobals {
     let backup = BackupGlobals::new();
     set_server("PHP_SELF", Some(script));

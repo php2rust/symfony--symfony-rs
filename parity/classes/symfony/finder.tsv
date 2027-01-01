@@ -4,7 +4,7 @@ Comparator/DateComparator.php	DateComparator	24	ported	crates/finder/src/compara
 Comparator/NumberComparator.php	NumberComparator	37	ported	crates/finder/src/comparator/number_comparator.rs
 Exception/AccessDeniedException.php	AccessDeniedException	4	ported	crates/finder/src/exception.rs
 Exception/DirectoryNotFoundException.php	DirectoryNotFoundException	4	ported	crates/finder/src/exception.rs
-Finder.php	Finder	383	ported	crates/finder/src/finder.rs
+Finder.php	Finder	383	ported	crates/finder/src/finder.rs crates/finder/src/object.rs
 Gitignore.php	Gitignore	113	ported	crates/finder/src/gitignore.rs
 Glob.php	Glob	127	ported	crates/finder/src/glob.rs
 Iterator/CustomFilterIterator.php	CustomFilterIterator	25	ported	crates/finder/src/iterator/custom_filter_iterator.rs
@@ -21,4 +21,4 @@ Iterator/RecursiveDirectoryIterator.php	RecursiveDirectoryIterator	86	ported	cra
 Iterator/SizeRangeFilterIterator.php	SizeRangeFilterIterator	25	ported	crates/finder/src/iterator/size_range_filter_iterator.rs
 Iterator/SortableIterator.php	SortableIterator	89	ported	crates/finder/src/iterator/sortable_iterator.rs
 Iterator/VcsIgnoredFilterIterator.php	VcsIgnoredFilterIterator	158	ported	crates/finder/src/iterator/vcs_ignored_filter_iterator.rs
-SplFileInfo.php	SplFileInfo	37	ported	crates/finder/src/spl_file_info.rs
+SplFileInfo.php	SplFileInfo	37	ported	crates/finder/src/object.rs crates/finder/src/spl_file_info.rs

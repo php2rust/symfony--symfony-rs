@@ -5,7 +5,7 @@
 //! PHP reads the type of a closure's first parameter to know that a default
 //! is lazy. A Rust closure has no such type, so [`lazy_default`] marks it.
 //!
-//! Upstream: symfony/options-resolver OptionsResolver.php, OptionConfigurator.php
+//! Upstream: symfony/options-resolver OptionsResolver.php OptionConfigurator.php
 
 use std::sync::{Arc, Weak};
 
