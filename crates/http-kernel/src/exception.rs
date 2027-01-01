@@ -26,8 +26,11 @@
 use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use php2rs_compatibility_tools::value::value::new_object;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::exception::Error as FoundationError;
+
+use crate::throwable_object::ThrowableObject;
 
 /// A PHP `\Throwable`: shared, so `===` is [`same`].
 pub type Throwable = Arc<dyn std::error::Error + Send + Sync + 'static>;
@@ -177,6 +180,11 @@ pub fn to_thrown(
         return thrown;
     }
     let mut thrown = php2rs_compatibility_tools::value::Thrown::new(class_of(e), message_of(e), 0);
+    if let Some(e) = e.downcast_ref::<HttpException>() {
+        // PHP-style code can let it go on: the object keeps the status.
+        thrown.code = e.code;
+        thrown.object = Some(new_object(ThrowableObject(Arc::new(e.clone()))));
+    }
     thrown.previous =
         crate::throwable_object::previous_of(e).map(|previous| Box::new(to_thrown(&*previous)));
     thrown
@@ -231,6 +239,9 @@ pub fn ancestry(e: &(dyn std::error::Error + 'static)) -> Vec<&'static str> {
 
 /// `$e instanceof $class`.
 pub fn instance_of(e: &(dyn std::error::Error + 'static), class: &str) -> bool {
+    if let Some(thrown) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
+        return crate::thrown::is_a(thrown, class);
+    }
     ancestry(e).contains(&class)
         || conversion_of(e).is_some_and(|(conversion, _)| (conversion.instance_of)(e, class))
 }
@@ -281,6 +292,26 @@ pub enum PhpClass {
 }
 
 impl PhpClass {
+    /// All of them.
+    pub(crate) const ALL: [Self; 16] = [
+        Self::Exception,
+        Self::RuntimeException,
+        Self::LogicException,
+        Self::InvalidArgumentException,
+        Self::UnexpectedValueException,
+        Self::BadMethodCallException,
+        Self::ReflectionException,
+        Self::Error,
+        Self::TypeError,
+        Self::ArgumentCountError,
+        Self::ValueError,
+        Self::UnhandledMatchError,
+        Self::NearMissValueResolverException,
+        Self::ResolverNotFoundException,
+        Self::UnexpectedSessionUsageException,
+        Self::InvalidMetadataException,
+    ];
+
     /// The class and what it extends.
     pub const fn ancestry(self) -> &'static [&'static str] {
         match self {
@@ -471,6 +502,37 @@ pub enum HttpClass {
     Subclass(&'static str),
 }
 
+/// The classes of this component, which only need a name.
+const HTTP_CLASSES: [HttpClass; 27] = [
+    HttpClass::Http,
+    HttpClass::AccessDenied,
+    HttpClass::BadRequest,
+    HttpClass::Conflict,
+    HttpClass::Gone,
+    HttpClass::LengthRequired,
+    HttpClass::Locked,
+    HttpClass::MethodNotAllowed,
+    HttpClass::NotAcceptable,
+    HttpClass::NotFound,
+    HttpClass::PreconditionFailed,
+    HttpClass::PreconditionRequired,
+    HttpClass::ServiceUnavailable,
+    HttpClass::TooManyRequests,
+    HttpClass::Unauthorized,
+    HttpClass::UnprocessableEntity,
+    HttpClass::UnsupportedMediaType,
+    HttpClass::ConcurrentRequest,
+    HttpClass::PaymentRequired,
+    HttpClass::RequestTimeout,
+    HttpClass::ContentTooLarge,
+    HttpClass::RangeNotSatisfiable,
+    HttpClass::ExpectationFailed,
+    HttpClass::FailedDependency,
+    HttpClass::TooEarly,
+    HttpClass::UnavailableForLegalReasons,
+    HttpClass::NotImplemented,
+];
+
 const HTTP_EXCEPTION: &str = "Symfony\\Component\\HttpKernel\\Exception\\HttpException";
 
 impl HttpClass {
@@ -550,7 +612,45 @@ impl HttpClass {
         }
     }
 
-    fn ancestry(self) -> Vec<&'static str> {
+    /// The class of this component with the name.
+    pub(crate) fn named(name: &str) -> Option<Self> {
+        HTTP_CLASSES.into_iter().find(|class| class.name() == name)
+    }
+
+    /// The status code that the constructor of the class sets; `None` for
+    /// a class whose status code is an argument.
+    pub(crate) const fn status_code(self) -> Option<i64> {
+        Some(match self {
+            Self::Http | Self::Subclass(_) => return None,
+            Self::Conflict | Self::ConcurrentRequest => 409,
+            Self::AccessDenied => 403,
+            Self::BadRequest => 400,
+            Self::Gone => 410,
+            Self::LengthRequired => 411,
+            Self::Locked => 423,
+            Self::MethodNotAllowed => 405,
+            Self::NotAcceptable => 406,
+            Self::NotFound => 404,
+            Self::PreconditionFailed => 412,
+            Self::PreconditionRequired => 428,
+            Self::ServiceUnavailable => 503,
+            Self::TooManyRequests => 429,
+            Self::Unauthorized => 401,
+            Self::UnprocessableEntity => 422,
+            Self::UnsupportedMediaType => 415,
+            Self::PaymentRequired => 402,
+            Self::RequestTimeout => 408,
+            Self::ContentTooLarge => 413,
+            Self::RangeNotSatisfiable => 416,
+            Self::ExpectationFailed => 417,
+            Self::FailedDependency => 424,
+            Self::TooEarly => 425,
+            Self::UnavailableForLegalReasons => 451,
+            Self::NotImplemented => 501,
+        })
+    }
+
+    pub(crate) fn ancestry(self) -> Vec<&'static str> {
         let mut classes = Vec::with_capacity(7);
         if self != Self::Http {
             classes.push(self.name());

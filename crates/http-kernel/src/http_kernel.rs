@@ -47,6 +47,7 @@ use crate::exception::{
     ControllerDoesNotReturnResponseException, HttpArgs, HttpException, REQUEST_EXCEPTION_INTERFACE,
     Throwable, instance_of, message_of, unwrap_foundation,
 };
+use crate::thrown::http_status;
 
 /// `KernelEvents`: the names of the events the kernel dispatches.
 pub struct KernelEvents;
@@ -523,12 +524,12 @@ impl HttpKernel {
             || response.with(|r| r.is_client_error() || r.is_server_error() || r.is_redirect(None));
         if !keep {
             // ensure that we actually have an error response
-            if let Some(http) = e.downcast_ref::<HttpException>() {
+            if let Some((status, headers)) = http_status(&*e) {
                 // keep the HTTP status code and headers
-                let headers = header_values(http)?;
+                let headers = header_values_of(&headers)?;
                 response
                     .with_mut(|r| {
-                        r.set_status_code(http.get_status_code(), None)?;
+                        r.set_status_code(status, None)?;
                         r.headers_mut().add(headers)
                     })
                     .map_err(foundation)?;
@@ -592,12 +593,6 @@ impl TerminableInterface for HttpKernel {
 
 /// `$response->headers->add($e->getHeaders())`'s values: strings, scalars
 /// as PHP's string conversion gives them, lists of those.
-fn header_values(http: &HttpException) -> Result<Vec<(Vec<u8>, HeaderValues)>, Throwable> {
-    header_values_of(http.get_headers())
-}
-
-/// The response header values of a PHP headers array (see
-/// [`header_values`]).
 pub(crate) fn header_values_of(
     headers: &PhpArray,
 ) -> Result<Vec<(Vec<u8>, HeaderValues)>, Throwable> {

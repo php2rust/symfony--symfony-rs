@@ -140,6 +140,7 @@ mod ssi_test;
 mod store_test;
 mod sub_request_handler_test;
 mod surrogate_listener_test;
+mod thrown_recorded;
 mod time_data_collector_test;
 mod traceable_event_dispatcher_test;
 mod traceable_resolvers_test;

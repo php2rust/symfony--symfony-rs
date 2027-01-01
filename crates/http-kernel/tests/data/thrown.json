@@ -1,0 +1,471 @@
+[
+    {
+        "case": "an_own_not_found",
+        "class": "NoProduct",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "No mug",
+        "code": 5,
+        "status_code": 404,
+        "headers": {
+            "X-A": "b"
+        },
+        "previous": null,
+        "settings": [],
+        "status": 404,
+        "sent": {
+            "x-a": [
+                "b"
+            ]
+        },
+        "page": [
+            "NoProduct",
+            404,
+            null
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception NoProduct: \"No mug\""
+            ]
+        ]
+    },
+    {
+        "case": "an_own_unavailable",
+        "class": "Closed",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\ServiceUnavailableHttpException",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "Closed",
+        "code": 0,
+        "status_code": 503,
+        "headers": {
+            "Retry-After": 120
+        },
+        "previous": null,
+        "settings": [],
+        "status": 503,
+        "sent": {
+            "retry-after": [
+                "120"
+            ]
+        },
+        "page": [
+            "Closed",
+            503,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception Closed: \"Closed\""
+            ]
+        ]
+    },
+    {
+        "case": "an_own_status",
+        "class": "Teapot",
+        "above": [
+            "Exception",
+            "Stringable",
+            "Throwable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "Short",
+        "code": 0,
+        "status_code": 418,
+        "headers": {
+            "X-Tea": "green"
+        },
+        "previous": null,
+        "settings": [],
+        "status": 418,
+        "sent": {
+            "x-tea": [
+                "green"
+            ]
+        },
+        "page": [
+            "Teapot",
+            418,
+            null
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Teapot: \"Short\""
+            ]
+        ]
+    },
+    {
+        "case": "an_own_logic_exception",
+        "class": "Stop",
+        "above": [
+            "LogicException",
+            "Exception",
+            "Stringable",
+            "Throwable"
+        ],
+        "message": "Stop",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 500,
+        "sent": [],
+        "page": [
+            "Stop",
+            500,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception Stop: \"Stop\""
+            ]
+        ]
+    },
+    {
+        "case": "an_own_error",
+        "class": "Broken",
+        "above": [
+            "Error",
+            "Throwable",
+            "Stringable"
+        ],
+        "message": "Broken",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 500,
+        "sent": [],
+        "page": [
+            "Broken",
+            500,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception Broken: \"Broken\""
+            ]
+        ]
+    },
+    {
+        "case": "a_setting_for_the_parent",
+        "class": "Stop",
+        "above": [
+            "LogicException",
+            "Exception",
+            "Stringable",
+            "Throwable"
+        ],
+        "message": "Stop",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": {
+            "LogicException": {
+                "status_code": 409,
+                "log_level": "notice",
+                "log_channel": null
+            }
+        },
+        "status": 409,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException",
+            409,
+            "Stop"
+        ],
+        "log": [
+            [
+                "notice",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException: \"Stop\""
+            ]
+        ]
+    },
+    {
+        "case": "a_setting_for_the_interface",
+        "class": "Teapot",
+        "above": [
+            "Exception",
+            "Stringable",
+            "Throwable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "Short",
+        "code": 0,
+        "status_code": 418,
+        "headers": {
+            "X-Tea": "green"
+        },
+        "previous": null,
+        "settings": {
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface": {
+                "status_code": 410,
+                "log_level": null,
+                "log_channel": null
+            }
+        },
+        "status": 410,
+        "sent": {
+            "x-tea": [
+                "green"
+            ]
+        },
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\GoneHttpException",
+            410,
+            "Teapot"
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\GoneHttpException: \"Short\""
+            ]
+        ]
+    },
+    {
+        "case": "a_setting_with_the_same_status",
+        "class": "NoProduct",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "No mug",
+        "code": 0,
+        "status_code": 404,
+        "headers": [],
+        "previous": null,
+        "settings": {
+            "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException": {
+                "status_code": 404,
+                "log_level": "info",
+                "log_channel": null
+            }
+        },
+        "status": 404,
+        "sent": [],
+        "page": [
+            "NoProduct",
+            404,
+            null
+        ],
+        "log": [
+            [
+                "info",
+                "Uncaught PHP Exception NoProduct: \"No mug\""
+            ]
+        ]
+    },
+    {
+        "case": "a_previous_one",
+        "class": "NoProduct",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "No mug",
+        "code": 0,
+        "status_code": 404,
+        "headers": [],
+        "previous": "Stop",
+        "settings": [],
+        "status": 404,
+        "sent": [],
+        "page": [
+            "NoProduct",
+            404,
+            "Stop"
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception NoProduct: \"No mug\""
+            ]
+        ]
+    },
+    {
+        "case": "a_class_of_the_kernel",
+        "class": "Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface",
+            "Stringable",
+            "Throwable"
+        ],
+        "message": "Wrong",
+        "code": 0,
+        "status_code": 422,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 422,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException",
+            422,
+            null
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException: \"Wrong\""
+            ]
+        ]
+    },
+    {
+        "case": "a_class_below_a_class_of_the_kernel",
+        "class": "Symfony\\Component\\HttpKernel\\Exception\\ConcurrentRequestHttpException",
+        "above": [
+            "Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+        ],
+        "message": "A concurrent request is already being processed.",
+        "code": 0,
+        "status_code": 409,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 409,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\ConcurrentRequestHttpException",
+            409,
+            null
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\ConcurrentRequestHttpException: \"A concurrent request is already being processed.\""
+            ]
+        ]
+    },
+    {
+        "case": "a_class_of_php",
+        "class": "InvalidArgumentException",
+        "above": [
+            "LogicException",
+            "Exception",
+            "Stringable",
+            "Throwable"
+        ],
+        "message": "Wrong",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 500,
+        "sent": [],
+        "page": [
+            "InvalidArgumentException",
+            500,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception InvalidArgumentException: \"Wrong\""
+            ]
+        ]
+    },
+    {
+        "case": "a_setting_for_a_parent_in_php",
+        "class": "InvalidArgumentException",
+        "above": [
+            "LogicException",
+            "Exception",
+            "Stringable",
+            "Throwable"
+        ],
+        "message": "Wrong",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": {
+            "LogicException": {
+                "status_code": 400,
+                "log_level": null,
+                "log_channel": null
+            }
+        },
+        "status": 400,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+            400,
+            "InvalidArgumentException"
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException: \"Wrong\""
+            ]
+        ]
+    },
+    {
+        "case": "an_error_of_php",
+        "class": "TypeError",
+        "above": [
+            "Error",
+            "Throwable",
+            "Stringable"
+        ],
+        "message": "Wrong",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 500,
+        "sent": [],
+        "page": [
+            "TypeError",
+            500,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception TypeError: \"Wrong\""
+            ]
+        ]
+    }
+]

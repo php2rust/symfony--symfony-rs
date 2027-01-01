@@ -39,6 +39,7 @@ use crate::http_kernel::{HttpKernelInterface, KernelEvents};
 use crate::throwable_object::{
     ErrorView, ThrowableObject, is_error, throwable_of, with_innermost_previous,
 };
+use crate::thrown::http_status;
 use crate::user_exception::{ExceptionAttribute, ExceptionClass, UserException};
 
 /// `Symfony\Component\HttpKernel\EventListener\ErrorListener`.
@@ -118,9 +119,12 @@ impl ErrorListener {
             if !instance_of(&*throwable, class) {
                 continue;
             }
-            let http = throwable.downcast_ref::<HttpException>();
-            if http.is_none_or(|e| e.get_status_code() != status_code) {
-                let headers = http.map_or_default(|e| e.get_headers().clone());
+            let http = http_status(&*throwable);
+            if http
+                .as_ref()
+                .is_none_or(|(status, _)| *status != status_code)
+            {
+                let headers = http.map_or_default(|(_, headers)| headers);
                 throwable = http_exception(status_code, &throwable, headers);
                 event.set_throwable(Arc::clone(&throwable));
             }
@@ -333,8 +337,8 @@ impl ErrorListener {
         }
 
         let throwable = converted.unwrap_or(throwable);
-        match throwable.downcast_ref::<HttpException>() {
-            Some(e) if e.get_status_code() < 500 => LogLevel::Warning,
+        match http_status(throwable) {
+            Some((status, _)) if status < 500 => LogLevel::Warning,
             _ => LogLevel::Critical,
         }
     }
