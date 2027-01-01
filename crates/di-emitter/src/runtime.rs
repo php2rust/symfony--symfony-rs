@@ -704,7 +704,7 @@ impl Emitter<'_> {
         let create = deferred(&quote! { #real(c, rt) });
         let initializer = quote! {
             move || {
-                let rt = rt2;
+                let rt = &rt2;
                 #create
             }
         };

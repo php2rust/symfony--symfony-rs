@@ -40,7 +40,7 @@ pub const SHUTDOWN_INTERFACE: &str = "Symfony\\Contracts\\Service\\ShutdownInter
 /// A method: called with the object and the arguments.
 pub type Method = Arc<dyn Fn(&ServiceObject, &[Value]) -> Result<Value> + Send + Sync>;
 
-type Initializer = Box<dyn FnOnce() -> Result<Value> + Send>;
+type Initializer = Box<dyn FnMut() -> Result<Value> + Send>;
 
 enum Lazy {
     Uninitialized(Initializer),
@@ -94,7 +94,7 @@ impl ServiceObject {
         class: impl Into<String>,
         interfaces: &[&str],
         methods: &[&str],
-        initializer: impl FnOnce() -> Result<Self> + Send + 'static,
+        mut initializer: impl FnMut() -> Result<Self> + Send + 'static,
     ) -> Self {
         Self::lazy(
             class,
@@ -111,7 +111,7 @@ impl ServiceObject {
         class: impl Into<String>,
         interfaces: Vec<String>,
         methods: Vec<String>,
-        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+        initializer: impl FnMut() -> Result<Value> + Send + 'static,
     ) -> Self {
         Self {
             class: class.into(),
@@ -139,10 +139,7 @@ impl ServiceObject {
     /// uninitialized lazy proxy of the object `initializer` creates on
     /// first use. Its properties are dropped; its class, interfaces and
     /// methods stay.
-    pub fn reset_as_lazy_proxy(
-        &self,
-        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
-    ) {
+    pub fn reset_as_lazy_proxy(&self, initializer: impl FnMut() -> Result<Value> + Send + 'static) {
         *lock(&self.properties) = PhpArray::new();
         *lock(&self.lazy) = Some(Lazy::Uninitialized(Box::new(initializer)));
     }
@@ -272,13 +269,14 @@ impl ServiceObject {
                 self.set_lazy(Lazy::Initialized(real.clone()));
                 Ok(real)
             }
-            Lazy::Uninitialized(initializer) => match initializer() {
+            Lazy::Uninitialized(mut initializer) => match initializer() {
                 Ok(real) => {
                     self.set_lazy(Lazy::Initialized(real.clone()));
                     Ok(real)
                 }
+                // The next use tries again.
                 Err(e) => {
-                    self.set_lazy(Lazy::Initializing);
+                    self.set_lazy(Lazy::Uninitialized(initializer));
                     Err(e)
                 }
             },
@@ -524,7 +522,7 @@ pub fn is_lazy_object(value: &Value) -> bool {
 /// be made lazy: any other value is an `Error`.
 pub fn reset_as_lazy_proxy(
     value: &Value,
-    initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+    initializer: impl FnMut() -> Result<Value> + Send + 'static,
 ) -> Result<()> {
     match downcast::<ServiceObject>(value) {
         Some(service) => {

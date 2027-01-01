@@ -14,7 +14,7 @@ pub use add_mime_type_guesser_pass::AddMimeTypeGuesserPass;
 use mailer_objects::HeadersObject;
 use php2rs_compatibility_tools::value::Value;
 use symfony_dependency_injection::bundle_support::service::add_interfaces;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
 use symfony_dependency_injection::compiler::Pass;
 
 use crate::crypto::SMimeSigner;
@@ -56,7 +56,13 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.add_implementation(
         ClassMetadata::class(mime_types_object::MIME_TYPES)
             .with_interfaces(&[MIME_TYPES_INTERFACE, MIME_TYPE_GUESSER_INTERFACE])
-            .with_constructor(mime_types_object::construct),
+            .with_constructor(mime_types_object::construct)
+            .with_method(
+                MethodMetadata::public("getDefault")
+                    .with_static(true)
+                    .with_return_type("self")
+                    .with_implementation(|_| Ok(mime_types_object::default())),
+            ),
     );
     registry.add_implementation(
         ClassMetadata::class(mailer_objects::HEADERS)

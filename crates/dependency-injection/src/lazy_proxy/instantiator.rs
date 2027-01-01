@@ -25,7 +25,7 @@ use crate::service_creator::ServiceCreator;
 use crate::service_object::ServiceObject;
 
 /// The `$realInstantiator` callable: creates the real service.
-pub type RealInstantiator = Box<dyn FnOnce() -> Result<Value> + Send>;
+pub type RealInstantiator = Box<dyn FnMut() -> Result<Value> + Send>;
 
 /// `InstantiatorInterface`: lazy-loading proxies for services.
 pub trait InstantiatorInterface {
@@ -55,7 +55,7 @@ impl InstantiatorInterface for RealServiceInstantiator {
         _container: &dyn ContainerInterface,
         _definition: &Definition,
         _id: &str,
-        real_instantiator: RealInstantiator,
+        mut real_instantiator: RealInstantiator,
     ) -> Result<Value> {
         real_instantiator()
     }

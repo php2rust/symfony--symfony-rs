@@ -73,7 +73,7 @@ fn testInstantiateAbstractClassProxy() {
             &*Container::new(None),
             &definition,
             "foo",
-            Box::new(move || Ok(instance)),
+            Box::new(move || Ok(instance.clone())),
         )
         .unwrap();
 
@@ -128,7 +128,7 @@ fn testInstantiateProxy() {
                     &*Container::new(None),
                     &Definition::new(None, PhpArray::new()),
                     "foo",
-                    Box::new(move || Ok(returned)),
+                    Box::new(move || Ok(returned.clone())),
                 )
                 .unwrap()
         )
