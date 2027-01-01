@@ -15,6 +15,8 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use twig::Environment;
 use twig::extension::Extension;
 
+use super::php_extension::{PhpExtension, is_extension};
+
 /// What makes an extension on the thread that builds an environment.
 type Make = dyn Fn() -> Result<Rc<dyn Extension>, twig::Error> + Send + Sync;
 
@@ -34,6 +36,8 @@ pub struct ExtensionObject {
     configure: Option<fn(&Environment)>,
     /// The lazy object that stands for the service until it is used.
     lazy: Option<Lazy>,
+    /// The object of an application's own extension class.
+    object: Option<Value>,
 }
 
 /// A lazy object and what creates the service behind it.
@@ -63,6 +67,7 @@ impl ExtensionObject {
             reset: None,
             configure: None,
             lazy: None,
+            object: None,
         }
     }
 
@@ -80,6 +85,22 @@ impl ExtensionObject {
         extension
     }
 
+    /// The extension that `value` is, when its class is an application's
+    /// own: each environment asks the object for its functions, filters,
+    /// tests and globals.
+    #[must_use]
+    pub fn of_php_object(value: &Value) -> Option<Self> {
+        if !is_extension(value) {
+            return None;
+        }
+        let object = value.clone();
+        let mut extension = Self::new(value.debug_type(), move || {
+            Ok(Rc::new(PhpExtension::new(&object)?) as Rc<dyn Extension>)
+        });
+        extension.object = Some(value.clone());
+        Some(extension)
+    }
+
     /// The service itself: the one that a lazy object creates, now.
     ///
     /// # Errors
@@ -92,7 +113,8 @@ impl ExtensionObject {
         };
         let service = (lazy.initialize)(&lazy.object)
             .map_err(|e| twig::Error::exception(e.class, e.message.as_bytes().to_vec()))?;
-        Self::of(&service).ok_or_else(|| {
+        let own = || Self::of_php_object(&service).map(Arc::new);
+        Self::of(&service).or_else(own).ok_or_else(|| {
             twig::Error::logic(format!(
                 "The lazy extension \"{}\" has no Rust counterpart.",
                 self.class
@@ -102,10 +124,11 @@ impl ExtensionObject {
 
     /// The object that PHP code sees: the service, or its lazy object.
     pub(super) fn object(self: &Arc<Self>) -> Value {
-        self.lazy.as_ref().map_or_else(
-            || Value::Object(Arc::<Self>::clone(self)),
-            |lazy| lazy.object.clone(),
-        )
+        let object = self.lazy.as_ref().map(|lazy| &lazy.object);
+        object
+            .or(self.object.as_ref())
+            .cloned()
+            .unwrap_or_else(|| Value::Object(Arc::<Self>::clone(self)))
     }
 
     /// The service with the PHP method `reset()`, which `reset` runs.

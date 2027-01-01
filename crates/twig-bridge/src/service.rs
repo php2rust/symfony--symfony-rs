@@ -25,15 +25,18 @@
 //! Upstream: none
 
 mod array_loader_object;
+mod callable_object;
 mod chain_loader_object;
 mod environment_object;
 mod extension_object;
 mod filesystem_loader_object;
 mod lexer_object;
+mod php_extension;
 mod runtime_object;
 mod template_wrapper_object;
 
 pub use array_loader_object::{ArrayLoaderObject, CLASS as ARRAY_LOADER};
+pub use callable_object::{CallableKind, CallableObject};
 pub use chain_loader_object::{CLASS as CHAIN_LOADER, ChainLoaderObject};
 pub use environment_object::{CLASS as ENVIRONMENT, EnvironmentObject, LazyObjects};
 pub use extension_object::ExtensionObject;
