@@ -1,11 +1,11 @@
 <?php
-// The event dispatcher, a message bus, a workflow, the cache pools and the
-// translator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// The event dispatcher, a message bus, a workflow, the cache pools, the
+// translator and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,messenger,translation,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,messenger,translation,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|messenger|translation|workflow
+//   php objects_by_name.php cache|event-dispatcher|messenger|translation|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -35,6 +35,14 @@ use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
 use Symfony\Component\Translation\Translator;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\ConstraintValidator;
+use Symfony\Component\Validator\ConstraintValidatorFactory;
+use Symfony\Component\Validator\ConstraintViolationListInterface;
+use Symfony\Component\Validator\Exception\UnexpectedTypeException;
+use Symfony\Component\Validator\Exception\UnexpectedValueException;
+use Symfony\Component\Validator\Validation;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Metadata\InMemoryMetadataStore;
@@ -535,7 +543,151 @@ function translations(): array
     ];
 }
 
-$cases = ['cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'workflow' => workflows(...)][$argv[1]]();
+final class InStock extends Constraint
+{
+    public function __construct(
+        public string $mode = 'plain',
+        public string $message = '{{ value }} is not in stock.',
+        ?array $groups = null,
+        mixed $payload = null,
+    ) {
+        parent::__construct(groups: $groups, payload: $payload);
+    }
+
+    public function validatedBy(): string
+    {
+        return 'shop.in_stock';
+    }
+
+    public function getTargets(): array
+    {
+        return [self::CLASS_CONSTRAINT, self::PROPERTY_CONSTRAINT];
+    }
+}
+
+final class InStockValidator extends ConstraintValidator
+{
+    public function validate(mixed $value, Constraint $constraint): void
+    {
+        $context = $this->context;
+        $message = $constraint->message;
+        switch ($constraint->mode) {
+            case 'plain':
+                $context->addViolation($message, ['{{ value }}' => $value]);
+                break;
+            case 'without_parameters':
+                $context->addViolation($message);
+                break;
+            case 'built':
+                $context->buildViolation($message, ['{{ value }}' => 'x'])
+                    ->atPath('first')
+                    ->atPath('[second]')
+                    ->setParameter('{{ value }}', $value)
+                    ->setInvalidValue('another')
+                    ->setPlural(2)
+                    ->setCode('a-code')
+                    ->setCause('a cause')
+                    ->addViolation();
+                break;
+            case 'added_twice':
+                $builder = $context->buildViolation($message);
+                $builder->setParameters(['{{ value }}' => 1])->disableTranslation()->addViolation();
+                $builder->setParameters(['{{ value }}' => 2])->setTranslationDomain('shop')->atPath('later');
+                $builder->addViolation();
+                break;
+            case 'in_context':
+                $validator = $context->getValidator()->inContext($context);
+                $validator->atPath('nested')->validate('', [new Assert\NotBlank(), new InStock()], 'Default');
+                $validator->atPath('[other]')->validate(null, new Assert\NotNull());
+                $context->addViolation('{{ count }} so far', ['{{ count }}' => \count($validator->getViolations())]);
+                break;
+            case 'another_validation':
+                $violations = $context->getValidator()->validate('', new Assert\NotBlank());
+                $context->addViolation(\count($violations).' '.$violations->get(0)->getMessage().' '.$violations[0]->getCode());
+                break;
+            case 'started_context':
+                $violations = $context->getValidator()->startContext('a root')
+                    ->atPath('a')->validate('', new Assert\NotBlank())
+                    ->atPath('b')->validate(null, new InStock('without_parameters', 'none'))
+                    ->getViolations();
+                foreach ($violations as $violation) {
+                    $context->addViolation($violation->getPropertyPath().': '.$violation->getMessage());
+                }
+                break;
+            case 'describes':
+                $context->addViolation(json_encode([
+                    $context->getRoot(), $context->getValue(), null === $context->getObject(), $context->getGroup(), $context->getClassName(),
+                    $context->getPropertyName(), $context->getPropertyPath(), $context->getPropertyPath('sub'),
+                    \count($context->getViolations()), $constraint->groups, $constraint->payload,
+                ]));
+                break;
+            case 'unexpected_value':
+                throw new UnexpectedValueException($value, 'integer');
+            case 'unexpected_type':
+                throw new UnexpectedTypeException($value, 'integer');
+            default:
+                throw new DomainException('The value is refused.', 7);
+        }
+    }
+}
+
+final class Stock
+{
+    public function __construct(public mixed $quantity)
+    {
+    }
+}
+
+/** What a violation tells. */
+function told(ConstraintViolationListInterface $violations): array
+{
+    $told = [];
+    foreach ($violations as $violation) {
+        $constraint = $violation->getConstraint();
+        $root = $violation->getRoot();
+        $value = $violation->getInvalidValue();
+        $told[] = [$violation->getMessage(), $violation->getMessageTemplate(), $violation->getParameters(), $violation->getPropertyPath(),
+            \is_object($value) ? $value::class : $value, $violation->getPlural(), $violation->getCode(), $violation->getCause(), $constraint::class,
+            $constraint->groups, \is_object($root) ? $root::class : $root];
+    }
+
+    return $told;
+}
+
+function constraints(): array
+{
+    $make = static function (?string $mapping = null) {
+        $builder = Validation::createValidatorBuilder()
+            ->setConstraintValidatorFactory(new ConstraintValidatorFactory(['shop.in_stock' => new InStockValidator()]));
+        if (null !== $mapping) {
+            $file = tempnam(sys_get_temp_dir(), 'mapping');
+            file_put_contents($file, $mapping);
+            $builder->addYamlMapping($file);
+        }
+
+        return $builder->getValidator();
+    };
+    $one = static fn (string $mode, mixed $value = 'a ball') => static fn () => told($make()->validate($value, new InStock($mode)));
+    $mapped = static fn (string $options, ?string $group = null) => static fn () => told($make("Stock:\n  constraints:\n    - \\InStock: { mode: describes, payload: [1] }\n  properties:\n    quantity:\n      - \\InStock: $options\n")->validate(new Stock(3), null, $group));
+    $cases = [];
+    foreach (['plain', 'without_parameters', 'built', 'added_twice', 'in_context', 'another_validation', 'started_context', 'describes', 'unexpected_value', 'unexpected_type', 'throws'] as $mode) {
+        $cases[$mode] = $one($mode);
+    }
+
+    return $cases + [
+        'groups' => static fn () => told($make()->validate('a', [new InStock('describes', groups: ['a', 'b'], payload: 'p'), new InStock(groups: ['c'])], ['b', 'a'])),
+        'in_all' => static fn () => told($make()->validate(['x' => 1, 'y' => 2], new Assert\All([new InStock(), new InStock('built')]))),
+        'in_collection' => static fn () => told($make()->validate(['x' => 1], new Assert\Collection(['x' => new InStock('in_context')]))),
+        'sequentially' => static fn () => told($make()->validate(1, new Assert\Sequentially([new InStock(), new InStock('built')]))),
+        'mapped' => $mapped('{ mode: built }'),
+        'mapped_without_options' => $mapped('~'),
+        'mapped_with_groups' => $mapped('{ mode: describes, groups: [checkout] }', 'checkout'),
+        'mapped_with_an_unknown_option' => $mapped('{ unknown: 1 }'),
+    ];
+}
+
+
+$cases = ['cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

@@ -21,6 +21,9 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use crate::constraints::abstract_comparison::ComparisonRef;
 use crate::exception::{Class, Error};
 
+/// `Constraint::class`.
+pub const CLASS: &str = "Symfony\\Component\\Validator\\Constraint";
+
 /// A shared constraint.
 pub type ConstraintRef = Arc<dyn Constraint>;
 
@@ -315,7 +318,5 @@ macro_rules! constraint {
 
 /// Whether `class` names `Constraint` itself.
 pub fn is_constraint_class(class: &str) -> bool {
-    class
-        .trim_start_matches('\\')
-        .eq_ignore_ascii_case("Symfony\\Component\\Validator\\Constraint")
+    class.trim_start_matches('\\').eq_ignore_ascii_case(CLASS)
 }

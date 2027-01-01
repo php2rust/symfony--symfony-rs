@@ -155,6 +155,8 @@ symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", path = "../http
 psr-log = { workspace = true }
 # TranslationFilesTest checks the XLIFF files with XliffUtils::validateSchema.
 symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
+# The mapping files of the objects_by_name tests.
+tempfile = "3"
 
 [lints]
 workspace = true

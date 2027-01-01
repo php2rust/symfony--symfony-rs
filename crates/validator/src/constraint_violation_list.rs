@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, ops};
 
-use crate::constraint_violation::ConstraintViolation;
+use crate::constraint_violation::{ConstraintViolation, ViolationObject};
 use crate::exception::{Class, Error};
 
 /// A shared violation.
@@ -186,6 +186,16 @@ impl<'a> IntoIterator for &'a ConstraintViolationList {
 /// `ConstraintViolationList::class`.
 pub const CLASS: &str = "Symfony\\Component\\Validator\\ConstraintViolationList";
 
+/// The methods of a [`ListObject`] that only read the list.
+const LIST_METHODS: [&str; 6] = [
+    "count",
+    "has",
+    "get",
+    "offsetExists",
+    "offsetGet",
+    "__toString",
+];
+
 /// A list as a PHP object (what a normalizer receives): `foreach` gives
 /// the violations as [`ViolationObject`]s by offset, `count()` their
 /// number, and `(string)` its `__toString()`. [`ListObject::of`] gives
@@ -240,6 +250,33 @@ impl php2rs_compatibility_tools::value::PhpObject for ListObject {
 
     fn is_stringable(&self) -> bool {
         true
+    }
+
+    fn methods(&self) -> Vec<String> {
+        LIST_METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let offset = arguments.first().map_or(0, ops::to_int);
+        let name = name.to_ascii_lowercase();
+        Some(match name.as_str() {
+            "count" => self.php_count()?.map(Value::Int),
+            "has" | "offsetexists" => Ok(self.0.has(offset).into()),
+            "get" | "offsetget" => match self.0.get(offset) {
+                Ok(violation) => Ok(ViolationObject::value(Arc::clone(violation))),
+                Err(error) => Err(error.to_thrown()),
+            },
+            "__tostring" => Ok(self.0.to_php_string().into()),
+            _ => return None,
+        })
+    }
+
+    fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
+        self.call_method("offsetGet", std::slice::from_ref(offset))
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        Some(Ok(self.0.has(ops::to_int(offset))))
     }
 
     fn php_count(&self) -> Option<Result<i64, php2rs_compatibility_tools::value::Thrown>> {

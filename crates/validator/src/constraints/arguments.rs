@@ -21,8 +21,8 @@ use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 
 use crate::ConstraintRef;
-use crate::constraints::Common;
 use crate::constraints::composite::Nested;
+use crate::constraints::{Common, object_constraint};
 use crate::exception::{Class, Error};
 use crate::validator::ConstraintObject;
 
@@ -481,12 +481,10 @@ pub fn nested(value: Value) -> Vec<Nested> {
 
 /// One nested value: a constraint, or another value.
 pub fn nested_one(value: Value) -> Nested {
-    if let Value::Object(object) = &value
-        && let Some(constraint) = object.downcast_ref::<ConstraintObject>()
-    {
-        return Nested::Constraint(constraint.0.clone());
+    match ConstraintObject::constraint_of(&value) {
+        Some(Ok(constraint)) => Nested::Constraint(constraint),
+        _ => Nested::Value(value),
     }
-    Nested::Value(value)
 }
 
 /// Builds a constraint from its bound arguments.
@@ -531,6 +529,18 @@ pub fn register(
         );
 }
 
+/// The names of the constructor's parameters of the constraint class
+/// `class`.
+pub(crate) fn parameter_names(class: &str) -> Option<Vec<String>> {
+    factory(class).map_or_else(
+        || object_constraint::parameter_names(class),
+        |factory| {
+            let names = factory.signature.parameters.iter();
+            Some(names.map(|name| (*name).to_owned()).collect())
+        },
+    )
+}
+
 /// The factory of constraint class `class`.
 pub fn factory(class: &str) -> Option<Factory> {
     let class = class.trim_start_matches('\\');
@@ -546,7 +556,7 @@ pub fn factory(class: &str) -> Option<Factory> {
 
 /// Whether `class` is a constraint class the registry knows.
 pub fn is_constraint_class(class: &str) -> bool {
-    factory(class).is_some()
+    factory(class).is_some() || object_constraint::parameter_names(class).is_some()
 }
 
 /// `new $class(...$arguments)` for a constraint class.
@@ -556,6 +566,9 @@ pub fn is_constraint_class(class: &str) -> bool {
 /// PHP's `Error` for a class the registry does not know, the binding
 /// errors of [`Bound::bind`], and what the constructor throws.
 pub fn new_constraint(class: &str, arguments: Arguments) -> Result<ConstraintRef, Error> {
+    if let Some(constraint) = object_constraint::new_object(class, &arguments) {
+        return constraint;
+    }
     let factory = factory(class).ok_or_else(|| {
         php_error(
             "Error",

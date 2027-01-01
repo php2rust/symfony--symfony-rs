@@ -8,14 +8,17 @@
 pub mod recursive_contextual_validator;
 pub mod recursive_validator;
 pub mod traceable_validator;
+pub mod validator_object;
 
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::args::Parameter;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::constraint::ConstraintRef;
 use crate::constraint_violation_list::ConstraintViolationList;
+use crate::constraints::object_constraint::ObjectConstraint;
 use crate::context::execution_context::ExecutionContext;
 use crate::exception::Error;
 use crate::groups::Groups;
@@ -48,26 +51,19 @@ impl Constraints {
     /// An `UnexpectedTypeException` for any other value, or an array entry
     /// that is not a constraint.
     pub fn from_value(constraints: &Value) -> Result<Option<Self>, Error> {
-        let one = |value: &Value| match value {
-            Value::Object(object) => object
-                .downcast_ref::<ConstraintObject>()
-                .map(|constraint| constraint.0.clone()),
-            _ => None,
+        let one = |value: &Value, expected: &str| {
+            ConstraintObject::constraint_of(value)
+                .unwrap_or_else(|| Err(Error::unexpected_type(value, expected)))
         };
         match constraints {
             Value::Null => Ok(None),
             Value::Array(array) => array
                 .values()
-                .map(|value| {
-                    one(value).ok_or_else(|| {
-                        Error::unexpected_type(value, "Symfony\\Component\\Validator\\Constraint")
-                    })
-                })
+                .map(|value| one(value, crate::constraint::CLASS))
                 .collect::<Result<Vec<_>, _>>()
                 .map(|list| Some(Self::List(list))),
-            other => one(other).map(|one| Some(Self::One(one))).ok_or_else(|| {
-                Error::unexpected_type(other, "Symfony\\Component\\Validator\\Constraint|array")
-            }),
+            other => one(other, "Symfony\\Component\\Validator\\Constraint|array")
+                .map(|one| Some(Self::One(one))),
         }
     }
 }
@@ -87,6 +83,16 @@ impl ConstraintObject {
     pub fn list(constraints: &[ConstraintRef]) -> Value {
         Value::Array(PhpArray::list(constraints.iter().cloned().map(Self::value)))
     }
+
+    /// The constraint that a value holds: one of a [`ConstraintObject`], or
+    /// an object of an application's class that extends `Constraint`, whose
+    /// methods can throw. `None` for any other value.
+    pub fn constraint_of(value: &Value) -> Option<Result<ConstraintRef, Error>> {
+        if let Some(constraint) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Ok(constraint.0.clone()));
+        }
+        ObjectConstraint::of(value)
+    }
 }
 
 impl PhpObject for ConstraintObject {
@@ -100,6 +106,22 @@ impl PhpObject for ConstraintObject {
 
     fn instance_of(&self, class: &str) -> bool {
         self.0.instance_of(class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.0.methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        self.0.call_method(name, arguments)
+    }
+
+    fn method_parameters(&self, name: &str) -> Option<Vec<Parameter>> {
+        self.0.method_parameters(name)
+    }
+
+    fn property(&self, name: &[u8]) -> Option<Value> {
+        self.0.property(name)
     }
 }
 
@@ -169,7 +191,7 @@ pub trait ValidatorInterface: MetadataFactoryInterface {
 
 /// `ContextualValidatorInterface`. PHP's methods return the validator for
 /// chaining; here they return nothing (or an error).
-pub trait ContextualValidatorInterface {
+pub trait ContextualValidatorInterface: Send {
     /// `atPath($path)`.
     fn at_path(&mut self, path: &str) -> Result<(), Error>;
 
