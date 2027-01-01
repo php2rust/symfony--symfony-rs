@@ -30,6 +30,7 @@ use crate::mapping::factory::metadata_cache::{
 use crate::mapping::generic_metadata::AutoMappingStrategy;
 use crate::mapping::loader::LoaderInterface;
 use crate::mapping::member_metadata::MemberKind;
+use crate::php::attribute;
 
 /// `LazyLoadingMetadataFactory`.
 #[derive(Default)]
@@ -86,7 +87,11 @@ impl LazyLoadingMetadataFactory {
     pub fn get_class_metadata_for(&self, value: &Value) -> Result<Arc<SharedClassMetadata>, Error> {
         let class = class_of(value)?;
         // The class of an object exists, declared in the class table or not.
-        self.load(&class, matches!(value, Value::Object(_)))
+        let exists = matches!(value, Value::Object(_));
+        if exists && class_table::get(&class).is_none() {
+            attribute::declare_class_of_object(&class);
+        }
+        self.load(&class, exists)
     }
 
     /// `getMetadataFor($class)` for a class name.

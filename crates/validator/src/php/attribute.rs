@@ -130,6 +130,17 @@ pub fn declare(class: &str, attributes: ClassAttributes) {
         .insert(key(class), Arc::new(attributes));
 }
 
+/// Declares that `class` has no attributes, when nothing declared it: the
+/// class of an object exists, also when it is a class of a port that
+/// declares only the object.
+pub(crate) fn declare_class_of_object(class: &str) {
+    DECLARED
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(key(class))
+        .or_default();
+}
+
 /// The attributes of `class`, if it declared any.
 pub fn get(class: &str) -> Option<Arc<ClassAttributes>> {
     DECLARED
