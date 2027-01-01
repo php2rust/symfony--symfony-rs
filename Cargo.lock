@@ -7337,6 +7337,7 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-expression-language",
+ "php2rs-rustfony-finder",
  "php2rs-rustfony-http-foundation",
  "php2rs-rustfony-routing",
  "php2rs-rustfony-yaml",
