@@ -6,9 +6,11 @@
 //!
 //! Upstream: none
 
+use php2rs_compatibility_tools::value::object::ArrayObject;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_property_access::dependency_injection::{self, PropertyAccessorObject};
 use php2rs_rustfony_property_access::{PathArg, PropertyAccessorInterface};
+use rstest::rstest;
 use symfony_cache::array_adapter::ArrayAdapterObject;
 use symfony_cache::{ArrayAdapter, dependency_injection as cache_dependency_injection};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -155,4 +157,57 @@ fn create_cache_gives_a_null_adapter() {
             .get_value(&array, PathArg::String("[key]"))
             .unwrap()
     );
+}
+
+/// The service, and a value that PHP code would give it.
+fn call(method: &str, arguments: &[Value]) -> Result<Value, String> {
+    let accessor = construct(&registry(), dependency_injection::CLASS, &PhpArray::new()).unwrap();
+    accessor
+        .as_object()
+        .unwrap()
+        .call_method(method, arguments)
+        .expect("the method is there")
+        .map_err(|thrown| format!("{}: {}", thrown.class, thrown.message))
+}
+
+/// The methods by their names, as `$propertyAccessor->getValue()` calls
+/// them in PHP.
+#[rstest]
+#[case::get_value("getValue", "[name]", Ok("user".into()))]
+#[case::names_ignore_the_case("GETVALUE", "[name]", Ok("user".into()))]
+#[case::is_readable("isReadable", "[name]", Ok(true.into()))]
+#[case::is_not_readable("isReadable", "name", Ok(false.into()))]
+#[case::is_writable("isWritable", "[name]", Ok(true.into()))]
+#[case::an_error(
+    "getValue",
+    "name",
+    Err("Symfony\\Component\\PropertyAccess\\Exception\\NoSuchPropertyException: Cannot read property \"name\" from an array. Maybe you intended to write the property path as \"[name]\" instead.".to_owned()),
+)]
+fn a_method_by_its_name(
+    #[case] method: &str,
+    #[case] path: &str,
+    #[case] expected: Result<Value, String>,
+) {
+    let array = Value::Array(php_array!["name" => "user"]);
+    assert_eq!(expected, call(method, &[array, path.into()]));
+}
+
+#[test]
+fn set_value_by_its_name_changes_an_object() {
+    let object = Value::new_object(ArrayObject::new(PhpArray::new()));
+    call(
+        "setValue",
+        &[object.clone(), "[name]".into(), "user".into()],
+    )
+    .unwrap();
+    assert_eq!(
+        Ok(Value::from("user")),
+        call("getValue", &[object, "[name]".into()])
+    );
+}
+
+#[test]
+fn set_value_by_its_name_refuses_an_array() {
+    let array = Value::Array(PhpArray::new());
+    assert!(call("setValue", &[array, "[name]".into(), 1.into()]).is_err());
 }
