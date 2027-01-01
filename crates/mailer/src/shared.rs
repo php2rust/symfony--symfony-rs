@@ -88,6 +88,13 @@ impl SharedMessage {
     }
 }
 
+impl From<Arc<Mutex<AnyMessage>>> for SharedMessage {
+    /// The same object as `message`.
+    fn from(message: Arc<Mutex<AnyMessage>>) -> Self {
+        Self(message)
+    }
+}
+
 impl From<RawMessage> for SharedMessage {
     fn from(message: RawMessage) -> Self {
         Self::new(message)
