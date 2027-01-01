@@ -214,6 +214,20 @@ fn testLoadResourceDoesNotValidate() {
     );
 }
 
+/// The XLIFF files that are compiled into the program are not validated, as
+/// those of PHP's `vendor` directory.
+#[test]
+fn embedded_files_are_not_validated() {
+    let contents = std::fs::read(String::from_utf8(fixture("non-valid.xlf")).unwrap()).unwrap();
+    let url = symfony_finder::embedded::embed("acme/translations/messages.en.xlf", &contents);
+
+    assert!(
+        XliffFileLoader::new(vec![b"vendor:/".to_vec()])
+            .load(url.as_bytes(), b"en", b"messages")
+            .is_ok()
+    );
+}
+
 #[test]
 fn testLoadNonExistingResource() {
     assert_eq!(
