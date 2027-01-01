@@ -440,7 +440,7 @@ impl GlobResource {
         let pattern = expand_glob(&self.pattern).into_iter().next();
         let depth = pattern.map_or(0, |pattern| {
             let end = find(&pattern, b"/**/").map_or(pattern.len(), |i| i + 1);
-            pattern[..end].iter().filter(|byte| **byte == b'/').count()
+            pattern[..end].split(|byte| *byte == b'/').skip(1).count()
         });
         let entry = |path: &[u8]| {
             let mut slashes = (prefix_len..path.len()).filter(|i| path[*i] == b'/');

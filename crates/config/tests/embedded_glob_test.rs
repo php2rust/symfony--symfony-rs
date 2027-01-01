@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_rustfony_config::Error;
 use php2rs_rustfony_config::resource::GlobResource;
 use rstest::rstest;
 use symfony_finder::embedded;
@@ -24,20 +25,19 @@ const FILES: [&str; 8] = [
 ];
 
 /// The names of the files that `pattern` finds below `prefix`.
-fn names(prefix: &str, pattern: &str, recursive: bool) -> Vec<String> {
+fn names(prefix: &str, pattern: &str, recursive: bool) -> Result<Vec<String>, Error> {
     let resource = GlobResource::new(
         prefix.as_bytes(),
         pattern.as_bytes(),
         recursive,
         false,
         PhpArray::new(),
-    )
-    .unwrap();
-    let paths = resource.get_iterator().unwrap();
-    paths
+    )?;
+    let paths = resource.get_iterator()?;
+    Ok(paths
         .iter()
         .map(|path| String::from_utf8_lossy(&path[prefix.len()..]).into_owned())
-        .collect()
+        .collect())
 }
 
 #[rstest]
@@ -61,11 +61,11 @@ fn embedded_files_have_the_order_of_a_directory(
         embedded::embed(&format!("acme/glob-order/{file}"), b"");
     }
 
-    let expected = names(&root, pattern, recursive);
+    let expected = names(&root, pattern, recursive).unwrap();
 
     assert_eq!(expected.len(), count);
     assert_eq!(
-        names("vendor://acme/glob-order", pattern, recursive),
+        names("vendor://acme/glob-order", pattern, recursive).unwrap(),
         expected
     );
 }
