@@ -691,7 +691,11 @@ function constraints(): array
     ];
 }
 
-class Customer implements PasswordAuthenticatedUserInterface
+interface Buyer
+{
+}
+
+class Customer implements Buyer, PasswordAuthenticatedUserInterface
 {
     public function __construct(private ?string $password = null)
     {
@@ -732,6 +736,7 @@ function passwords(): array
         'hash' => static fn () => $hasher->hashPassword(new Customer(), 'secret'),
         'hash_with_the_salt_of_the_user' => static fn () => $hasher->hashPassword(new SaltedCustomer(), 'secret'),
         'hash_with_the_hasher_that_the_user_names' => static fn () => $hasher->hashPassword(new CustomerWithHasher(), 'secret'),
+        'hash_for_an_interface' => static fn () => (new UserPasswordHasher(new PasswordHasherFactory(['Buyer' => ['algorithm' => 'md5', 'encode_as_base64' => false, 'iterations' => 1]])))->hashPassword(new Customer(), 'secret'),
         'hash_a_password_that_is_too_long' => static fn () => $hasher->hashPassword(new Customer(), $long),
         'a_valid_password' => static fn () => $hasher->isPasswordValid(new Customer($hasher->hashPassword(new Customer(), 'secret')), 'secret'),
         'a_valid_password_with_salt' => static fn () => $hasher->isPasswordValid(new SaltedCustomer($hasher->hashPassword(new SaltedCustomer(), 'secret')), 'secret'),

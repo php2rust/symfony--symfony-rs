@@ -59,7 +59,7 @@ impl PhpObject for Customer {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        [USER, self.interface].contains(&class)
+        ["Customer", "Buyer", USER, self.interface].contains(&class)
     }
 
     fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -180,6 +180,17 @@ fn the_factory_gives_a_hasher(
     let answer = hasher.as_object().unwrap().call_method(method, &arguments);
 
     assert_eq!(told(answer.unwrap()), recorded(name));
+}
+
+/// The class information of an entity does not name its interfaces.
+#[rstest]
+fn a_hasher_is_configured_for_an_interface() {
+    let options = php_array!["algorithm" => "md5", "encode_as_base64" => false, "iterations" => 1];
+    let factory = PasswordHasherFactory::new([("Buyer", HasherConfig::options(options))]);
+
+    let hashed = hash(factory, user(USER, Value::Null), "secret");
+
+    assert_eq!(told(hashed), recorded("hash_for_an_interface"));
 }
 
 #[rstest]

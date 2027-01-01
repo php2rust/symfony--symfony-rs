@@ -21,6 +21,13 @@
         ]
     },
     {
+        "name": "hash_for_an_interface",
+        "outcome": [
+            "string",
+            "NWViZTIyOTRlY2QwZTBmMDhlYWI3NjkwZDJhNmVlNjk="
+        ]
+    },
+    {
         "name": "hash_a_password_that_is_too_long",
         "outcome": [
             "throws",
