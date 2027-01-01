@@ -31,6 +31,7 @@ mod message_test;
 mod mime_bundle_test;
 mod mime_types_object_test;
 mod mime_types_test;
+mod objects_by_name;
 mod part;
 mod php;
 mod raw_message_test;

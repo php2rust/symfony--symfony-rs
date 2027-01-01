@@ -53,6 +53,7 @@ in PHP is `clone_message()` and `clone_envelope()`.
 | `AbstractHttpTransport` (the client, `HttpClient::create()` when none is given; the response's `debug` info appended to the message or to the `HttpTransportException`) and `AbstractApiTransport` (only a `Message` is sent, `MessageConverter::toEmail()`) (feature `http-client`) | `Transport/AbstractHttpTransport.php`, `Transport/AbstractApiTransport.php`, `Exception/HttpTransportException.php` | AbstractApiTransportTest |
 | The `mailer:test` command (feature `console`) | `Command/MailerTestCommand.php` | MailerTestCommandTest |
 | `MailerBundle`, its compiler pass and the constructors of its services (feature `dependency-injection`); each bridge has `dependency_injection::register_classes()` | `MailerBundle.php`, `Resources/config/*.php`, `DependencyInjection/*.php` | ConfigurationTest, RemoveMissingDependenciesPassTest, MailerBundleTest |
+| `send()` of a mailer service, called by name with an email that is a PHP object (`symfony_mime::objects::EmailObject`); an envelope is refused (`objects`, feature `dependency-injection`) | `MailerInterface.php` | 5 cases recorded from PHP 8.5 (`tests/objects_by_name.rs`, `scripts/record.sh objects-by-name`) |
 
 `AbstractTransport` refuses a twig-bridge `TemplatedEmail` that was not
 rendered (an `Email` whose subclass state is not rendered:

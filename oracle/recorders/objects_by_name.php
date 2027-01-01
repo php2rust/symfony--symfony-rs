@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,messenger,translation,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|messenger|translation|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|mailer|messenger|mime|password-hasher|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -23,6 +23,9 @@ use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Mailer\Mailer;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\MessageBus;
@@ -31,6 +34,13 @@ use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
@@ -686,8 +696,226 @@ function constraints(): array
     ];
 }
 
+interface Buyer
+{
+}
 
-$cases = ['cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+class Customer implements Buyer, PasswordAuthenticatedUserInterface
+{
+    public function __construct(private ?string $password = null)
+    {
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+}
+
+final class SaltedCustomer extends Customer implements LegacyPasswordAuthenticatedUserInterface
+{
+    public function getSalt(): ?string
+    {
+        return 'salt';
+    }
+}
+
+final class CustomerWithHasher extends Customer implements PasswordHasherAwareInterface
+{
+    public function getPasswordHasherName(): ?string
+    {
+        return 'old';
+    }
+}
+
+function passwords(): array
+{
+    $factory = new PasswordHasherFactory([
+        'old' => ['algorithm' => 'md5', 'encode_as_base64' => false, 'iterations' => 1],
+        'Customer' => ['algorithm' => 'sha256', 'encode_as_base64' => true, 'iterations' => 3],
+    ]);
+    $hasher = new UserPasswordHasher($factory);
+    $long = str_repeat('a', 4097);
+
+    return [
+        'hash' => static fn () => $hasher->hashPassword(new Customer(), 'secret'),
+        'hash_with_the_salt_of_the_user' => static fn () => $hasher->hashPassword(new SaltedCustomer(), 'secret'),
+        'hash_with_the_hasher_that_the_user_names' => static fn () => $hasher->hashPassword(new CustomerWithHasher(), 'secret'),
+        'hash_for_an_interface' => static fn () => (new UserPasswordHasher(new PasswordHasherFactory(['Buyer' => ['algorithm' => 'md5', 'encode_as_base64' => false, 'iterations' => 1]])))->hashPassword(new Customer(), 'secret'),
+        'hash_a_password_that_is_too_long' => static fn () => $hasher->hashPassword(new Customer(), $long),
+        'a_valid_password' => static fn () => $hasher->isPasswordValid(new Customer($hasher->hashPassword(new Customer(), 'secret')), 'secret'),
+        'a_valid_password_with_salt' => static fn () => $hasher->isPasswordValid(new SaltedCustomer($hasher->hashPassword(new SaltedCustomer(), 'secret')), 'secret'),
+        'a_wrong_password' => static fn () => $hasher->isPasswordValid(new Customer($hasher->hashPassword(new Customer(), 'secret')), 'Secret'),
+        'a_user_without_a_password' => static fn () => $hasher->isPasswordValid(new Customer(), 'secret'),
+        'needs_rehash' => static fn () => $hasher->needsRehash(new Customer('hash')),
+        'hasher_of_a_user' => static fn () => $factory->getPasswordHasher(new Customer())->hash('secret'),
+        'hasher_of_a_name' => static fn () => $factory->getPasswordHasher('old')->hash('secret', 'salt'),
+        'hasher_verifies' => static fn () => $factory->getPasswordHasher('old')->verify(md5('secret'), 'secret'),
+        'hasher_class' => static fn () => $factory->getPasswordHasher('old')::class,
+        'hasher_of_an_unknown_name' => static fn () => $factory->getPasswordHasher('unknown'),
+    ];
+}
+
+/** The message with the same boundary and ids at each run. */
+function same_text(string $message): string
+{
+    $message = preg_replace('/^(Date|Message-ID): .*\r\n/m', "$1: x\r\n", $message);
+    foreach (['/boundary=(\S+)/', '/Content-ID: <([^>]+)>/'] as $pattern) {
+        preg_match_all($pattern, $message, $found);
+        foreach ($found[1] as $i => $random) {
+            $message = str_replace($random, 'random'.$i, $message);
+        }
+    }
+
+    return $message;
+}
+
+function emails(): array
+{
+    $text = static fn (array $addresses) => array_map(static fn (Address $address) => $address->toString(), $addresses);
+    $order = static fn () => (new Email())->from(new Address('shop@example.com', 'The Shop'))->to('ada@example.com')->subject('Order é 12');
+
+    return [
+        'address_name' => static fn () => (new Address('ada@example.com', 'Ada'))->getName(),
+        'address_without_a_name' => static fn () => (new Address(' ada@example.com '))->toString(),
+        'address_with_an_encoded_name' => static fn () => (new Address('ada@exämple.com', 'Ada, É'))->toString(),
+        'address_from_a_text' => static fn () => Address::create('Ada L <ada@example.com>')->getName(),
+        'address_that_is_wrong' => static fn () => new Address('ada'),
+        'subject' => static fn () => $order()->getSubject(),
+        'no_subject' => static fn () => (new Email())->getSubject(),
+        'from' => static fn () => $text($order()->getFrom()),
+        'from_nobody' => static fn () => (new Email())->from(),
+        'recipients' => static fn () => $text($order()->addTo('bob@example.com', new Address('eve@example.com', 'Eve'))->getTo()),
+        'replaced_recipients' => static fn () => $text($order()->to('bob@example.com')->getTo()),
+        'copies' => static fn () => $text($order()->addCc('bob@example.com')->addCc('eve@example.com')->getCc()),
+        'hidden_copies' => static fn () => $text($order()->bcc('bob@example.com')->addBcc('eve@example.com')->getBcc()),
+        'reply_to' => static fn () => $text($order()->replyTo('help@example.com')->getReplyTo()),
+        'sender' => static fn () => $order()->sender('Shop <s@example.com>')->getSender()->getName(),
+        'no_sender' => static fn () => $order()->getSender(),
+        'date' => static fn () => $order()->date(new \DateTimeImmutable('2024-02-29 12:00:00 UTC'))->getDate()->format('c'),
+        'priority' => static fn () => $order()->priority(Email::PRIORITY_HIGH)->getPriority(),
+        'bodies' => static fn () => [($email = $order()->html('<p>é</p>')->text('e', 'iso-8859-1'))->getHtmlBody(), $email->getHtmlCharset(), $email->getTextBody(), $email->getTextCharset()],
+        'no_body' => static fn () => [$order()->getHtmlBody(), $order()->getHtmlCharset()],
+        'wrong_recipient' => static fn () => $order()->addTo('nobody'),
+        'without_a_body' => static fn () => $order()->toString(),
+        'message' => static fn () => same_text($order()->html('<p>é</p>')->toString()),
+        'message_with_files' => static fn () => same_text($order()->text('Hello')->html('<p>Hello <img src="cid:logo"></p>')->attach('a,b', 'list.csv', 'text/csv')->embed('GIF', 'logo', 'image/gif')->toString()),
+        'attached_path' => static fn () => same_text($order()->text('Hello')->attachFromPath('/demo/no-file.txt')->toString()),
+        'own_header' => static function () use ($order) {
+            $email = $order()->text('Hello');
+            $email->getHeaders()->addTextHeader('X-Shop', 'one')->addTextHeader('X-Order', '12');
+
+            return same_text($email->toString());
+        },
+        'header_names' => static fn () => $order()->getHeaders()->getNames(),
+        'removed_header' => static function () use ($order) {
+            $email = $order();
+            $email->getHeaders()->remove('Subject');
+
+            return [$email->getHeaders()->has('Subject'), $email->getHeaders()->has('From'), $email->getSubject()];
+        },
+        'types' => static fn () => [($email = new Email()) instanceof \Symfony\Component\Mime\RawMessage, $email instanceof \Symfony\Component\Mime\Message, $email instanceof Address, $email::class],
+    ];
+}
+
+/** Keeps the messages in the place of sending them. */
+final class KeptMails extends AbstractTransport
+{
+    public array $mails = [];
+
+    protected function doSend(SentMessage $message): void
+    {
+        $this->mails[] = [
+            $message->getEnvelope()->getSender()->toString(),
+            array_map(static fn (Address $address) => $address->toString(), $message->getEnvelope()->getRecipients()),
+            same_text($message->toString()),
+        ];
+    }
+
+    public function __toString(): string
+    {
+        return 'kept://';
+    }
+}
+
+function mails(): array
+{
+    $sent = static function (Email $email) {
+        $transport = new KeptMails();
+        (new Mailer($transport))->send($email);
+
+        return $transport->mails;
+    };
+    $email = static fn () => (new Email())->from('shop@example.com')->to('ada@example.com')->subject('Order')->text('Hello');
+
+    return [
+        'send' => static fn () => $sent($email()->addBcc('bob@example.com')),
+        'send_gives_nothing' => static fn () => (new Mailer(new KeptMails()))->send($email()),
+        'send_without_a_sender' => static fn () => $sent((new Email())->to('ada@example.com')->text('Hello')),
+        'send_without_a_recipient' => static fn () => $sent((new Email())->from('shop@example.com')->text('Hello')),
+        'send_without_a_body' => static fn () => $sent((new Email())->from('shop@example.com')->to('ada@example.com')),
+    ];
+}
+
+/** An extension as an application writes it. */
+final class PriceExtension extends \Twig\Extension\AbstractExtension implements \Twig\Extension\GlobalsInterface
+{
+    public function getFunctions(): array
+    {
+        return [
+            new \Twig\TwigFunction('price', [$this, 'price'], ['is_safe' => ['html'], 'needs_context' => true]),
+            new \Twig\TwigFunction('total', $this->price(...), ['needs_environment' => true, 'is_variadic' => true]),
+        ];
+    }
+
+    public function getFilters(): array
+    {
+        return [new \Twig\TwigFilter('money', [$this, 'price'], ['pre_escape' => 'html', 'preserves_safety' => ['js']])];
+    }
+
+    public function getTests(): array
+    {
+        return [new \Twig\TwigTest('cheap', 'is_int', ['needs_context' => true])];
+    }
+
+    public function getGlobals(): array
+    {
+        return ['currency' => 'EUR'];
+    }
+
+    public function price(): string
+    {
+        return '1';
+    }
+}
+
+function twig_extensions(): array
+{
+    $twig = static function () {
+        $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader());
+        $twig->addExtension(new PriceExtension());
+
+        return $twig;
+    };
+    $safe = static fn (string $name) => $twig()->getFunction($name)->getSafe(new \Twig\Node\Node());
+    $own = static fn (\Twig\AbstractTwigCallable $c) => [$c->getName(), $c->getType(), $c->getCallable(), $c->needsCharset(), $c->needsEnvironment(), $c->needsContext(), $c->needsIsSandboxed(), $c->isAlwaysAllowedInSandbox(), $c->isVariadic(), (string) $c];
+
+    return [
+        'function' => static fn () => [($f = $twig()->getFunction('price'))->getName(), $f->needsContext(), $f->needsEnvironment(), $f->isVariadic(), $safe('price')],
+        'function_with_a_closure' => static fn () => [($f = $twig()->getFunction('total'))->getName(), $f->needsContext(), $f->needsEnvironment(), $f->isVariadic(), $safe('total')],
+        'filter' => static fn () => [($f = $twig()->getFilter('money'))->getName(), $f->getPreEscape(), $f->getPreservesSafety()],
+        'test' => static fn () => [($t = $twig()->getTest('cheap'))->getName(), $t->needsContext()],
+        'has_extension' => static fn () => $twig()->hasExtension(PriceExtension::class),
+        'extension' => static fn () => $twig()->getExtension(PriceExtension::class)::class,
+        'global' => static fn () => $twig()->getGlobals()['currency'],
+        'own_function' => static fn () => $own(new \Twig\TwigFunction('a', 'strlen', ['needs_charset' => true, 'is_variadic' => true])),
+        'own_filter' => static fn () => $own(new \Twig\TwigFilter('b', null, ['needs_is_sandboxed' => true, 'needs_environment' => true])),
+        'own_test' => static fn () => $own(new \Twig\TwigTest('c', null, ['needs_charset' => true, 'always_allowed_in_sandbox' => true])),
+        'wrong_deprecation_info' => static fn () => new \Twig\TwigFilter('a', null, ['deprecation_info' => 'old']),
+    ];
+}
+
+$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

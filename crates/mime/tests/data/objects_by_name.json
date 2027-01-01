@@ -1,0 +1,476 @@
+[
+    {
+        "name": "address_name",
+        "outcome": [
+            "string",
+            "QWRh"
+        ]
+    },
+    {
+        "name": "address_without_a_name",
+        "outcome": [
+            "string",
+            "YWRhQGV4YW1wbGUuY29t"
+        ]
+    },
+    {
+        "name": "address_with_an_encoded_name",
+        "outcome": [
+            "string",
+            "IkFkYSwgw4kiIDxhZGFAeG4tLWV4bXBsZS1jdWEuY29tPg=="
+        ]
+    },
+    {
+        "name": "address_from_a_text",
+        "outcome": [
+            "string",
+            "QWRhIEw="
+        ]
+    },
+    {
+        "name": "address_that_is_wrong",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\RfcComplianceException",
+            "Email \"ada\" does not comply with addr-spec of RFC 5322."
+        ]
+    },
+    {
+        "name": "subject",
+        "outcome": [
+            "string",
+            "T3JkZXIgw6kgMTI="
+        ]
+    },
+    {
+        "name": "no_subject",
+        "outcome": [
+            "null"
+        ]
+    },
+    {
+        "name": "from",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "IlRoZSBTaG9wIiA8c2hvcEBleGFtcGxlLmNvbT4="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "from_nobody",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "\"from()\" must be called with at least one address."
+        ]
+    },
+    {
+        "name": "recipients",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "YWRhQGV4YW1wbGUuY29t"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "Ym9iQGV4YW1wbGUuY29t"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "string",
+                        "IkV2ZSIgPGV2ZUBleGFtcGxlLmNvbT4="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "replaced_recipients",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "Ym9iQGV4YW1wbGUuY29t"
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "copies",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "Ym9iQGV4YW1wbGUuY29t"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "ZXZlQGV4YW1wbGUuY29t"
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "hidden_copies",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "Ym9iQGV4YW1wbGUuY29t"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "ZXZlQGV4YW1wbGUuY29t"
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "reply_to",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "aGVscEBleGFtcGxlLmNvbQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "sender",
+        "outcome": [
+            "string",
+            "U2hvcA=="
+        ]
+    },
+    {
+        "name": "no_sender",
+        "outcome": [
+            "null"
+        ]
+    },
+    {
+        "name": "date",
+        "outcome": [
+            "string",
+            "MjAyNC0wMi0yOVQxMjowMDowMCswMDowMA=="
+        ]
+    },
+    {
+        "name": "priority",
+        "outcome": [
+            "int",
+            2
+        ]
+    },
+    {
+        "name": "bodies",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "PHA+w6k8L3A+"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "dXRmLTg="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "string",
+                        "ZQ=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        3
+                    ],
+                    [
+                        "string",
+                        "aXNvLTg4NTktMQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "no_body",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "null"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "null"
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "wrong_recipient",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\RfcComplianceException",
+            "Email \"nobody\" does not comply with addr-spec of RFC 5322."
+        ]
+    },
+    {
+        "name": "without_a_body",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\LogicException",
+            "A message must have a text or an HTML part or attachments."
+        ]
+    },
+    {
+        "name": "message",
+        "outcome": [
+            "string",
+            "RnJvbTogVGhlIFNob3AgPHNob3BAZXhhbXBsZS5jb20+DQpUbzogYWRhQGV4YW1wbGUuY29tDQpTdWJqZWN0OiBPcmRlciA9P3V0Zi04P1E/PUMzPUE5Pz0gMTINCk1JTUUtVmVyc2lvbjogMS4wDQpEYXRlOiB4DQpNZXNzYWdlLUlEOiB4DQpDb250ZW50LVR5cGU6IHRleHQvaHRtbDsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogcXVvdGVkLXByaW50YWJsZQ0KDQo8cD49QzM9QTk8L3A+"
+        ]
+    },
+    {
+        "name": "message_with_files",
+        "outcome": [
+            "string",
+            "RnJvbTogVGhlIFNob3AgPHNob3BAZXhhbXBsZS5jb20+DQpUbzogYWRhQGV4YW1wbGUuY29tDQpTdWJqZWN0OiBPcmRlciA9P3V0Zi04P1E/PUMzPUE5Pz0gMTINCk1JTUUtVmVyc2lvbjogMS4wDQpEYXRlOiB4DQpNZXNzYWdlLUlEOiB4DQpDb250ZW50LVR5cGU6IG11bHRpcGFydC9taXhlZDsgYm91bmRhcnk9cmFuZG9tMA0KDQotLXJhbmRvbTANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L3JlbGF0ZWQ7IGJvdW5kYXJ5PXJhbmRvbTENCg0KLS1yYW5kb20xDQpDb250ZW50LVR5cGU6IG11bHRpcGFydC9hbHRlcm5hdGl2ZTsgYm91bmRhcnk9cmFuZG9tMg0KDQotLXJhbmRvbTINCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogcXVvdGVkLXByaW50YWJsZQ0KDQpIZWxsbw0KLS1yYW5kb20yDQpDb250ZW50LVR5cGU6IHRleHQvaHRtbDsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogcXVvdGVkLXByaW50YWJsZQ0KDQo8cD5IZWxsbyA8aW1nIHNyYz0zRCJjaWQ6cmFuZG9tMCI+PC9wPg0KLS1yYW5kb20yLS0NCg0KLS1yYW5kb20xDQpDb250ZW50LUlEOiA8cmFuZG9tMD4NCkNvbnRlbnQtVHlwZTogaW1hZ2UvZ2lmOyBuYW1lPWxvZ28NCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IGJhc2U2NA0KQ29udGVudC1EaXNwb3NpdGlvbjogaW5saW5lOyBuYW1lPWxvZ287IGZpbGVuYW1lPWxvZ28NCg0KUjBsRw0KLS1yYW5kb20xLS0NCg0KLS1yYW5kb20wDQpDb250ZW50LVR5cGU6IHRleHQvY3N2OyBuYW1lPWxpc3QuY3N2DQpDb250ZW50LVRyYW5zZmVyLUVuY29kaW5nOiBiYXNlNjQNCkNvbnRlbnQtRGlzcG9zaXRpb246IGF0dGFjaG1lbnQ7IG5hbWU9bGlzdC5jc3Y7IGZpbGVuYW1lPWxpc3QuY3N2DQoNCllTeGkNCi0tcmFuZG9tMC0tDQo="
+        ]
+    },
+    {
+        "name": "attached_path",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException",
+            "file_get_contents(/demo/no-file.txt): Failed to open stream: No such file or directory"
+        ]
+    },
+    {
+        "name": "own_header",
+        "outcome": [
+            "string",
+            "RnJvbTogVGhlIFNob3AgPHNob3BAZXhhbXBsZS5jb20+DQpUbzogYWRhQGV4YW1wbGUuY29tDQpTdWJqZWN0OiBPcmRlciA9P3V0Zi04P1E/PUMzPUE5Pz0gMTINClgtU2hvcDogb25lDQpYLU9yZGVyOiAxMg0KTUlNRS1WZXJzaW9uOiAxLjANCkRhdGU6IHgNCk1lc3NhZ2UtSUQ6IHgNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogcXVvdGVkLXByaW50YWJsZQ0KDQpIZWxsbw=="
+        ]
+    },
+    {
+        "name": "header_names",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "ZnJvbQ=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "dG8="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "string",
+                        "c3ViamVjdA=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "removed_header",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "bool",
+                        false
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "bool",
+                        true
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "null"
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "types",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "bool",
+                        true
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "bool",
+                        true
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "bool",
+                        false
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        3
+                    ],
+                    [
+                        "string",
+                        "U3ltZm9ueVxDb21wb25lbnRcTWltZVxFbWFpbA=="
+                    ]
+                ]
+            ]
+        ]
+    }
+]

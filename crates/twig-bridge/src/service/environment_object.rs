@@ -493,7 +493,13 @@ impl EnvironmentObject {
                             lazy.initialize,
                         )))
                         .map(|()| Value::Null),
-                    _ => missing("an extension"),
+                    (Some(object), _) => match ExtensionObject::of_php_object(object) {
+                        Some(extension) => self
+                            .add_extension(Arc::new(extension))
+                            .map(|()| Value::Null),
+                        None => missing(&format!("the extension \"{}\"", object.debug_type())),
+                    },
+                    (None, _) => missing("an extension"),
                 },
             },
             "addglobal" => {

@@ -95,6 +95,8 @@ twig = { workspace = true }
 
 [dev-dependencies]
 rstest = "0.26.1"
+# Reads the outcomes recorded from PHP.
+php2rs-compatibility-tools = { workspace = true, features = ["vectors"] }
 # The TLS server of tls_trust_test and its certificates.
 rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }

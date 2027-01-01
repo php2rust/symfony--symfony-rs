@@ -1,0 +1,109 @@
+[
+    {
+        "name": "hash",
+        "outcome": [
+            "string",
+            "V1RHckh0YkdGYUpkQTNIa2lHN0tjcnNBTjkxeWVWREh1N2pOSU1aVnRDYz0="
+        ]
+    },
+    {
+        "name": "hash_with_the_salt_of_the_user",
+        "outcome": [
+            "string",
+            "cGpUU2xnWDhCdFdpTExOMEorcHdUdVRwb0ZnelhyV1d3T2FkbTZlTDNzaz0="
+        ]
+    },
+    {
+        "name": "hash_with_the_hasher_that_the_user_names",
+        "outcome": [
+            "string",
+            "NWViZTIyOTRlY2QwZTBmMDhlYWI3NjkwZDJhNmVlNjk="
+        ]
+    },
+    {
+        "name": "hash_for_an_interface",
+        "outcome": [
+            "string",
+            "NWViZTIyOTRlY2QwZTBmMDhlYWI3NjkwZDJhNmVlNjk="
+        ]
+    },
+    {
+        "name": "hash_a_password_that_is_too_long",
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PasswordHasher\\Exception\\InvalidPasswordException",
+            "Invalid password."
+        ]
+    },
+    {
+        "name": "a_valid_password",
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "name": "a_valid_password_with_salt",
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "name": "a_wrong_password",
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "name": "a_user_without_a_password",
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "name": "needs_rehash",
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "name": "hasher_of_a_user",
+        "outcome": [
+            "string",
+            "V1RHckh0YkdGYUpkQTNIa2lHN0tjcnNBTjkxeWVWREh1N2pOSU1aVnRDYz0="
+        ]
+    },
+    {
+        "name": "hasher_of_a_name",
+        "outcome": [
+            "string",
+            "MGIwM2MxODM5ZDA5YTQxMjMxYmM2ZjcyNjc1MGQwNDA="
+        ]
+    },
+    {
+        "name": "hasher_verifies",
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "name": "hasher_class",
+        "outcome": [
+            "string",
+            "U3ltZm9ueVxDb21wb25lbnRcUGFzc3dvcmRIYXNoZXJcSGFzaGVyXE1lc3NhZ2VEaWdlc3RQYXNzd29yZEhhc2hlcg=="
+        ]
+    },
+    {
+        "name": "hasher_of_an_unknown_name",
+        "outcome": [
+            "throws",
+            "RuntimeException",
+            "No password hasher has been configured for account \"unknown\"."
+        ]
+    }
+]

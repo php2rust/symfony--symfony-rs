@@ -22,6 +22,8 @@ pub mod header;
 pub mod mailer;
 #[cfg(feature = "messenger")]
 pub mod messenger;
+#[cfg(feature = "dependency-injection")]
+pub mod objects;
 pub mod remote_template;
 pub mod remote_template_email;
 pub mod sent_message;

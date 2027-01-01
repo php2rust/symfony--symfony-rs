@@ -15,6 +15,7 @@ mod exception;
 mod message_digest_password_hasher;
 mod migrating_password_hasher;
 mod native_password_hasher;
+mod objects_by_name;
 mod password_hasher_factory;
 mod pbkdf2_password_hasher;
 mod php;

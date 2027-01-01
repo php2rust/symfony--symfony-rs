@@ -130,7 +130,7 @@ symfony-mailer = { package = "php2rs-rustfony-mailer", version = "0.1.0", path =
 symfony-workflow = { package = "php2rs-rustfony-workflow", version = "0.1.0", path = "../workflow", features = ["dependency-injection", "data-collector"] }
 # The object mapper services (object_mapper.php) and ReverseMappingPass.
 symfony-object-mapper = { package = "php2rs-rustfony-object-mapper", version = "0.1.0", path = "../object-mapper", features = ["dependency-injection", "http-kernel"] }
-symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", features = ["data-collector", "serializer", "lock", "console"] }
+symfony-messenger = { package = "php2rs-rustfony-messenger", version = "0.1.0", path = "../messenger", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }
 # The lock services (lock.php) and sys_get_temp_dir() of the flock store's
 # path (src/php_functions.rs).
 symfony-lock = { package = "php2rs-rustfony-lock", version = "0.1.0", path = "../lock", features = ["dependency-injection", "http-kernel", "rate-limiter"] }

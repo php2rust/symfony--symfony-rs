@@ -122,7 +122,7 @@ serde_json = "1.0.154"
 # The form layout tests: assertMatchesXpath() (\DOMDocument, \DOMXPath),
 # the CSRF extension and token manager, \Locale::setDefault('en').
 symfony-dom-crawler = { package = "php2rs-rustfony-dom-crawler", path = "../dom-crawler" }
-php2rs-compatibility-tools = { workspace = true, features = ["intl", "intl-format"] }
+php2rs-compatibility-tools = { workspace = true, features = ["intl", "intl-format", "vectors"] }
 # SerializerExtensionTest: the YAML encoder.
 symfony-serializer = { package = "php2rs-rustfony-serializer", path = "../serializer", features = ["yaml"] }
 symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }
