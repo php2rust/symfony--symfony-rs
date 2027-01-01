@@ -182,3 +182,37 @@ fn the_escaper_service_s_safe_classes_reach_the_environment() {
     assert_eq!(Value::from("<b>"), escape("App\\SafeHtml"));
     assert_eq!(Value::from("&lt;b&gt;"), escape("App\\Other"));
 }
+
+/// An application adds `Twig\Extension\StringLoaderExtension` to the
+/// environment as a service of its own.
+#[test]
+fn the_environment_takes_the_string_loader_extension() {
+    let registry = registry();
+    let loader = construct(
+        &registry,
+        "Twig\\Loader\\FilesystemLoader",
+        &PhpArray::new(),
+    );
+    let twig = construct(&registry, "Twig\\Environment", &php_array![0 => loader]);
+    let extension = construct(
+        &registry,
+        "Twig\\Extension\\StringLoaderExtension",
+        &PhpArray::new(),
+    );
+    twig.as_object()
+        .unwrap()
+        .call_method("addExtension", slice::from_ref(&extension))
+        .unwrap()
+        .unwrap();
+
+    let found = EnvironmentObject::of(&twig)
+        .unwrap()
+        .with_environment(|environment| {
+            Ok(environment
+                .function(b"template_from_string")
+                .unwrap()
+                .is_some())
+        })
+        .unwrap();
+    assert!(found);
+}
