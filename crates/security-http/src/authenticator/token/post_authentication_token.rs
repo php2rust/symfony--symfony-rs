@@ -165,7 +165,7 @@ impl PhpObject for PostAuthenticationToken {
 
 /// Lets `token_of()` find these tokens and the security-core
 /// `unserialize()` create them.
-fn register() {
+pub(crate) fn register() {
     static ONCE: Once = Once::new();
     register_token_class::<PostAuthenticationToken>();
     ONCE.call_once(|| {

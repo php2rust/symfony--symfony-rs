@@ -39,6 +39,7 @@ use symfony_security_core::user::user_interface::LegacyPasswordAuthenticatedUser
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 
 use super::refresh_user_result::RefreshUserResult;
+use crate::authenticator::token::post_authentication_token;
 use crate::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
 use crate::firewall::firewall_listener_interface::FirewallListenerInterface;
 
@@ -117,6 +118,8 @@ impl ContextListener {
             )
             .throwable());
         }
+        // A new process reads sessions before it makes its first token.
+        post_authentication_token::register();
 
         Ok(Arc::new(Self {
             token_storage,

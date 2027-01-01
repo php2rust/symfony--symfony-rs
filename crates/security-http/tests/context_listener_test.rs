@@ -12,6 +12,7 @@ use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, seri
 use php2rs_compatibility_tools::value::{
     Handle, Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
 };
+use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
 use php2rs_rustfony_security_http::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
 use php2rs_rustfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 use psr_log::{Context, LogLevel, LoggerInterface};
@@ -1456,4 +1457,51 @@ fn testTheEventCarriesTheTokenAndBothUsers() {
     ));
     assert_eq!("foo", original.get_user_identifier());
     assert!(Arc::ptr_eq(&refreshed_user, &refreshed));
+}
+
+/// The variable with the token of the session, two hexadecimal digits for
+/// each byte.
+const SESSION_TOKEN: &str = "SYMFONY_TEST_SESSION_TOKEN";
+
+/// The child: run by the next test only.
+#[test]
+#[ignore = "run by a test of this module in a new process"]
+fn childReadsTheToken() {
+    let digits = std::env::var(SESSION_TOKEN).unwrap();
+    let pairs = (0..digits.len()).step_by(2);
+    let token: Vec<u8> = pairs
+        .map(|at| u8::from_str_radix(&digits[at..at + 2], 16).unwrap())
+        .collect();
+    let session = session();
+    let token = Value::String(token.into());
+    session.set("_security_context_key", token).unwrap();
+    let request = request_with(&session, true);
+
+    let storage = authenticate(vec![supporting(Some(user("user", "pass")))], &request);
+
+    assert!(storage.get_token().unwrap().is_some());
+}
+
+/// A server that starts again keeps its users, as PHP does.
+#[test]
+fn testNewProcessReadsTheTokenOfAnAuthenticator() {
+    let token = PostAuthenticationToken::new(user("user", "pass"), "context_key", Vec::new());
+    let Value::String(token) = serialized(&token.unwrap().into_ref()) else {
+        panic!("a serialized token is a string");
+    };
+    let bytes = token.as_bytes().iter();
+    let digits: Vec<String> = bytes.map(|byte| format!("{byte:02x}")).collect();
+
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "context_listener_test::childReadsTheToken",
+            "--exact",
+            "--ignored",
+        ])
+        .env(SESSION_TOKEN, digits.concat())
+        .output()
+        .unwrap();
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{stdout}");
 }
