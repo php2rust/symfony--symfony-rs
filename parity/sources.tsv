@@ -4472,6 +4472,7 @@ crates/mailer/src/mailer.rs	symfony/mailer	Mailer.php	68bb6caafe6257b120ac6d725f
 crates/mailer/src/mailer.rs	symfony/mailer	MailerInterface.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
 crates/mailer/src/messenger/message_handler.rs	symfony/mailer	Messenger/MessageHandler.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
 crates/mailer/src/messenger/send_email_message.rs	symfony/mailer	Messenger/SendEmailMessage.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
+crates/mailer/src/objects.rs	symfony/mailer	MailerInterface.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
 crates/mailer/src/remote_template.rs	symfony/mailer	RemoteTemplate.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
 crates/mailer/src/remote_template_email.rs	symfony/mailer	RemoteTemplateEmail.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
 crates/mailer/src/sent_message.rs	symfony/mailer	SentMessage.php	68bb6caafe6257b120ac6d725fb05e1d564f6fd5
@@ -5110,6 +5111,9 @@ crates/mime/src/message_converter.rs	symfony/mime	MessageConverter.php	22111da90
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypes.php	22111da90250ee557ebd67161ae7e66cb7b95f90
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypesInterface.php	22111da90250ee557ebd67161ae7e66cb7b95f90
 crates/mime/src/mime_types.rs	symfony/mime	MimeTypeGuesserInterface.php	22111da90250ee557ebd67161ae7e66cb7b95f90
+crates/mime/src/objects.rs	symfony/mime	Email.php	22111da90250ee557ebd67161ae7e66cb7b95f90
+crates/mime/src/objects.rs	symfony/mime	Address.php	22111da90250ee557ebd67161ae7e66cb7b95f90
+crates/mime/src/objects.rs	symfony/mime	Header/Headers.php	22111da90250ee557ebd67161ae7e66cb7b95f90
 crates/mime/src/part.rs	symfony/mime	Part/AbstractPart.php	22111da90250ee557ebd67161ae7e66cb7b95f90
 crates/mime/src/part/abstract_multipart_part.rs	symfony/mime	Part/AbstractMultipartPart.php	22111da90250ee557ebd67161ae7e66cb7b95f90
 crates/mime/src/part/abstract_multipart_part.rs	symfony/mime	Part/Multipart/AlternativePart.php	22111da90250ee557ebd67161ae7e66cb7b95f90
@@ -5524,6 +5528,8 @@ crates/password-hasher/src/hasher/sodium_password_hasher.rs	symfony/password-has
 crates/password-hasher/src/hasher/user_password_hasher.rs	symfony/password-hasher	Hasher/UserPasswordHasher.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
 crates/password-hasher/src/hasher/user_password_hasher_interface.rs	symfony/password-hasher	Hasher/UserPasswordHasherInterface.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
 crates/password-hasher/src/legacy_password_hasher_interface.rs	symfony/password-hasher	LegacyPasswordHasherInterface.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
+crates/password-hasher/src/objects.rs	symfony/password-hasher	Hasher/UserPasswordHasher.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
+crates/password-hasher/src/objects.rs	symfony/password-hasher	Hasher/PasswordHasherFactory.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
 crates/password-hasher/src/password_hasher_interface.rs	symfony/password-hasher	PasswordHasherInterface.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
 crates/password-hasher/src/user.rs	symfony/security-core	User/LegacyPasswordAuthenticatedUserInterface.php	f2000fe26901772676bf4f12553b94d87a79ff13
 crates/password-hasher/tests/command/user_password_hash_command_test.rs	symfony/password-hasher	Tests/Command/UserPasswordHashCommandTest.php	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d
@@ -7810,6 +7816,10 @@ crates/twig-bridge/src/mime/body_renderer.rs	symfony/twig-bridge	Mime/BodyRender
 crates/twig-bridge/src/mime/notification_email.rs	symfony/twig-bridge	Mime/NotificationEmail.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/mime/templated_email.rs	symfony/twig-bridge	Mime/TemplatedEmail.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/mime/wrapped_templated_email.rs	symfony/twig-bridge	Mime/WrappedTemplatedEmail.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
+crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/AbstractTwigCallable.php	v3.30.0
+crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigFunction.php	v3.30.0
+crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigFilter.php	v3.30.0
+crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigTest.php	v3.30.0
 crates/twig-bridge/src/translation/twig_extractor.rs	symfony/twig-bridge	Translation/TwigExtractor.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/undefined_callable_handler.rs	symfony/twig-bridge	UndefinedCallableHandler.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/validator/constraints/twig.rs	symfony/twig-bridge	Validator/Constraints/Twig.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
@@ -8210,6 +8220,8 @@ crates/validator/src/constraints/not_compromised_password.rs	symfony/validator	C
 crates/validator/src/constraints/not_compromised_password.rs	symfony/validator	Constraints/NotCompromisedPasswordValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/constraints/not_null.rs	symfony/validator	Constraints/NotNull.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/constraints/not_null.rs	symfony/validator	Constraints/NotNullValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/constraints/object_constraint_validator.rs	symfony/validator	ConstraintValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/constraints/object_constraint_validator.rs	symfony/validator	ConstraintValidatorInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/constraints/password_strength.rs	symfony/validator	Constraints/PasswordStrength.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/constraints/password_strength.rs	symfony/validator	Constraints/PasswordStrengthValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/constraints/range.rs	symfony/validator	Constraints/Range.php	e0271cb307ba3914c1019ddc09352027ab47db5b
@@ -8319,9 +8331,13 @@ crates/validator/src/validator/recursive_contextual_validator.rs	symfony/validat
 crates/validator/src/validator/recursive_contextual_validator.rs	symfony/validator	GroupProviderInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/validator/recursive_validator.rs	symfony/validator	Validator/RecursiveValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/validator/traceable_validator.rs	symfony/validator	Validator/TraceableValidator.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/validator/validator_object.rs	symfony/validator	Validator/ValidatorInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/validator/validator_object.rs	symfony/validator	Validator/ContextualValidatorInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/validator_builder.rs	symfony/validator	ValidatorBuilder.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/violation/constraint_violation_builder.rs	symfony/validator	Violation/ConstraintViolationBuilder.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/src/violation/constraint_violation_builder.rs	symfony/validator	Violation/ConstraintViolationBuilderInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/violation/violation_builder_object.rs	symfony/validator	Violation/ConstraintViolationBuilder.php	e0271cb307ba3914c1019ddc09352027ab47db5b
+crates/validator/src/violation/violation_builder_object.rs	symfony/validator	Violation/ConstraintViolationBuilderInterface.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/tests/command/debug_command_test.rs	symfony/validator	Tests/Command/DebugCommandTest.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/tests/constraint_test.rs	symfony/validator	Tests/ConstraintTest.php	e0271cb307ba3914c1019ddc09352027ab47db5b
 crates/validator/tests/constraint_validator_factory_test.rs	symfony/validator	Tests/ConstraintValidatorFactoryTest.php	e0271cb307ba3914c1019ddc09352027ab47db5b

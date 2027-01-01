@@ -6,7 +6,7 @@
 //! `deprecation_info` are code that runs when a template is compiled. A
 //! PHP object cannot give it here, so an environment refuses them.
 //!
-//! Upstream: twig/twig AbstractTwigCallable.php TwigFunction.php TwigFilter.php TwigTest.php
+//! Upstream: twig/twig src/AbstractTwigCallable.php src/TwigFunction.php src/TwigFilter.php src/TwigTest.php
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, ops};
 use twig::TwigCallable;
