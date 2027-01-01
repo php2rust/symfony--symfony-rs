@@ -6,8 +6,10 @@
 //! PARSE_CUSTOM_TAGS`). Its `!php/const` and `!php/enum` tags read the
 //! loader's YAML [`Environment`] ([`YamlFileLoader::set_yaml_environment`];
 //! PHP's core constants by default), in place of the PHP process's
-//! constants and classes. symfony-yaml is always there, so the "Yaml
-//! component is not installed" error cannot happen.
+//! constants and classes. The constants and enums of the classes that the
+//! container's class registry declares are added to it. symfony-yaml is
+//! always there, so the "Yaml component is not installed" error cannot
+//! happen.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -25,6 +27,7 @@ use symfony_yaml::{Environment, Flags, Parser};
 
 use super::content_loader_trait::{ContentLoader, Parsed};
 use super::ini_file_loader::extension;
+use super::yaml_constants::with_class_constants;
 use super::{FileLoader, SharedContainer, UndefinedExtensionHandler, cfg, lock};
 use crate::container_builder::TrackContents;
 use crate::exception::Error;
@@ -94,6 +97,7 @@ impl YamlFileLoader {
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
+        let environment = self.with_class_constants(environment, file);
         let mut parser = Parser::with_environment(environment);
 
         let configuration = parser
@@ -106,6 +110,18 @@ impl YamlFileLoader {
             })?;
 
         self.validate(configuration, file)
+    }
+
+    /// `environment` with the constants of the container's classes that
+    /// `file` names. A file that cannot be read adds none: the parser
+    /// gives upstream's error for it.
+    fn with_class_constants(&self, environment: Arc<Environment>, file: &str) -> Arc<Environment> {
+        let text = php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
+            .and_then(|path| std::fs::read(path).ok())
+            .unwrap_or_default();
+        let classes = lock(self.file.container()).class_registry();
+        with_class_constants(&environment, &String::from_utf8_lossy(&text), &classes)
+            .map_or(environment, Arc::new)
     }
 
     /// `validate($content, $file)`.
