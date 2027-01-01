@@ -227,6 +227,14 @@ impl PhpObject for ErrorDetailsStamp {
         Self::CLASS
     }
 
+    fn methods(&self) -> Vec<String> {
+        crate::stamp::getter_names(self)
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        crate::stamp::call_getter(self, name)
+    }
+
     fn properties(&self) -> PhpArray {
         private_properties(
             Self::CLASS,

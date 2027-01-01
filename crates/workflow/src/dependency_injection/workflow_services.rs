@@ -20,13 +20,17 @@ use symfony_dependency_injection::class_metadata::{
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_event_dispatcher::Callable;
 use symfony_event_dispatcher::attribute::AsEventListener;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, callable_of, dispatcher_of};
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, callable_of, dispatcher_of, register_event_converter,
+};
 use symfony_expression_language::application_constants;
 
+use super::event_object;
 use super::services::{
     AS_EVENT_LISTENER, BUILD_EVENT_NAME_TRAIT, ServiceObject, WORKFLOW_TRAIT, add, argument,
     definition_of, text, to_container, type_error,
 };
+use super::workflow_object::{self, workflow_value};
 use crate::attribute::{AsListener, Kind};
 use crate::event_listener::AuditTrailListener;
 use crate::marking_store::{MarkingStoreInterface, MethodMarkingStore};
@@ -46,7 +50,6 @@ pub const SUPPORT_STRATEGY_INTERFACE: &str =
     "Symfony\\Component\\Workflow\\SupportStrategy\\WorkflowSupportStrategyInterface";
 
 const WORKFLOW_INTERFACES: &[&str] = &[WORKFLOW_INTERFACE];
-const STATE_MACHINE_INTERFACES: &[&str] = &[WORKFLOW_INTERFACE, Workflow::CLASS];
 
 /// The workflow a service value holds.
 pub fn workflow_of(value: &Value) -> Option<Arc<dyn WorkflowInterface>> {
@@ -159,9 +162,16 @@ fn set_workflow<T: WorkflowTrait>(object: &T, arguments: &[Value]) -> Result<Val
 #[expect(clippy::unnecessary_wraps, reason = "a constructor of the registry")]
 fn new_registry(_: &PhpArray) -> DiResult<Value> {
     Ok(Service::new(Registry::CLASS, Arc::new(Registry::new()))
-        .with_methods(&["addWorkflow"], |registry, _, arguments| {
-            Some(add_workflow(registry, arguments))
-        })
+        .with_methods(
+            &["addWorkflow", "has", "get", "all"],
+            |registry, name, arguments| {
+                Some(if name.eq_ignore_ascii_case("addWorkflow") {
+                    add_workflow(registry, arguments)
+                } else {
+                    workflow_object::call_registry(registry, name, arguments)
+                })
+            },
+        )
         .into_value())
 }
 
@@ -237,12 +247,7 @@ fn new_workflow(class: &'static str, arguments: &PhpArray) -> DiResult<Value> {
     };
     let workflow: Arc<dyn WorkflowInterface> =
         make(definition, store, dispatcher, name, events).map_err(|e| to_container(&e))?;
-    let interfaces = if is_state_machine {
-        STATE_MACHINE_INTERFACES
-    } else {
-        WORKFLOW_INTERFACES
-    };
-    Ok(ServiceObject::value(class, interfaces, workflow))
+    Ok(workflow_value(workflow))
 }
 
 /// `new MethodMarkingStore($singleState = false, $property = 'marking')`.
@@ -371,6 +376,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         }
     }
     register_listener_attributes(registry);
+    register_event_converter(event_object::with_value);
     add(
         registry,
         Workflow::CLASS,

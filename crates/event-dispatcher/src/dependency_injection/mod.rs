@@ -11,6 +11,7 @@ mod add_event_aliases_pass;
 mod compile_listeners_pass;
 mod event_dispatcher_object;
 mod register_listeners_pass;
+mod value_events;
 
 use std::sync::Arc;
 
@@ -29,6 +30,7 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
+pub use value_events::{CallWithValue, EventConverter, ValueEvent, register_event_converter};
 
 use crate::attribute::AsEventListener;
 use crate::{CompiledEventDispatcher, ScopedEventDispatcher, SubscribedMethod, Subscription};

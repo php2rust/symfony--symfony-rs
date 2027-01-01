@@ -21,6 +21,7 @@
 #   scripts/record.sh converter-fixture oracle/apps/converter-fixture/responses.json (M1-D fixture)
 #   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
 #   scripts/record.sh event-dispatcher-di crates/event-dispatcher/tests/data/di_passes.json (RegisterListenersPass, AddEventAliasesPass)
+#   scripts/record.sh objects-by-name crates/{event-dispatcher,messenger,workflow}/tests/data/objects_by_name.json (PHP code that dispatches events, sends messages and uses workflows)
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
 #   scripts/record.sh http-client-test-server crates/http-client-contracts/tests/data/test_server.json (php -S on the contracts' test server)
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
@@ -1554,6 +1555,20 @@ mime_phrase() {
     echo "PHRASE_PATTERN answers written to $out"
 }
 
+# The dispatcher, a message bus and a workflow as PHP code uses them.
+objects_by_name() {
+    local crate out tmp
+    mkdir -p oracle/out
+    for crate in event-dispatcher messenger workflow; do
+        out=crates/$crate/tests/data/objects_by_name.json
+        tmp=$(mktemp -p oracle/out)
+        oracle oracle/recorders/objects_by_name.php "$crate" > "$tmp"
+        python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "cases")' "$tmp"
+        mv "$tmp" "$out"
+        echo "calls by name written to $out"
+    done
+}
+
 # The assertions of symfony/workflow's dumper tests: loads upstream/symfony/workflow.
 workflow_dumpers() {
     local out=crates/workflow/tests/data/dumpers.json tmp
@@ -2762,6 +2777,7 @@ case "${1:-}" in
     mime-phrase) mime_phrase ;;
     mime-serialize) mime_serialize ;;
     mime-strip-tags) mime_strip_tags ;;
+    objects-by-name) objects_by_name ;;
     workflow-dumpers) workflow_dumpers ;;
     expression-language) expression_language ;;
     expression-language-serialized) expression_language_serialized ;;
@@ -2785,5 +2801,5 @@ case "${1:-}" in
     icu-transliterator) icu_transliterator ;;
     emoji) emoji ;;
     all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; mime_fileinfo_text; password_hasher; expression_language; expression_language_serialized; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; http_kernel_virtual_request_stack; framework_bundle_routing_files; runtime_console_application_runner; twig_bundle_lint_command; debug_bundle_server_dump_placeholder; debug_bundle_boot; asset_mapper_import_map_install; framework_bundle_http_cache; error_handler_logs_view; security_http_login_link_notification; doctrine_bridge_entity_factory; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|tls-trust|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-fileinfo-text|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|expression-language-constants|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|http-kernel-virtual-request-stack|framework-bundle-routing-files|runtime-console-application-runner|twig-bundle-lint-command|debug-bundle-server-dump-placeholder|debug-bundle-boot|asset-mapper-import-map-install|framework-bundle-http-cache|error-handler-logs-view|security-http-login-link-notification|doctrine-bridge-entity-factory|http-kernel-virtual-request-stack|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|objects-by-name|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|tls-trust|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|mime-fileinfo|mime-fileinfo-text|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|expression-language-constants|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|http-kernel-virtual-request-stack|framework-bundle-routing-files|runtime-console-application-runner|twig-bundle-lint-command|debug-bundle-server-dump-placeholder|debug-bundle-boot|asset-mapper-import-map-install|framework-bundle-http-cache|error-handler-logs-view|security-http-login-link-notification|doctrine-bridge-entity-factory|http-kernel-virtual-request-stack|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
 esac

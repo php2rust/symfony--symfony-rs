@@ -254,6 +254,27 @@ impl Error {
         &self.message
     }
 
+    /// The exception as PHP code gets it: what a listener or the subject
+    /// threw stays the same.
+    #[must_use]
+    pub fn into_thrown(self) -> Thrown {
+        if let Some(thrown) = self.thrown {
+            return *thrown;
+        }
+        let message = match self.listener {
+            Some(throwable) => match throwable.downcast::<Thrown>() {
+                Ok(thrown) => return *thrown,
+                Err(throwable) => throwable.to_string(),
+            },
+            None => self.message,
+        };
+        let class = match self.class {
+            Class::Listener => "Exception",
+            class => class.name(),
+        };
+        Thrown::new(class, message, 0)
+    }
+
     /// The PHP throwable, for [`Class::Thrown`].
     pub fn thrown_value(&self) -> Option<&Thrown> {
         self.thrown.as_deref()

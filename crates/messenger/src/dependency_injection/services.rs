@@ -37,7 +37,8 @@ use symfony_dependency_injection::service_locator::ServiceLocator;
 use symfony_event_dispatcher::dependency_injection::dispatcher_of;
 
 use crate::container::ContainerInterface;
-use crate::exception::{ExceptionClass, MessengerException, Throwable};
+use crate::envelope::stamps_of;
+use crate::exception::{ExceptionClass, MessengerException, Throwable, to_thrown};
 use crate::handler::handler_descriptor::{HandlerDescriptor, HandlerFn, StampParameter};
 use crate::handler::handlers_locator::{HandlersLocator, HandlersLocatorInterface};
 use crate::middleware::{
@@ -188,6 +189,34 @@ impl MessageBusObject {
         })
     }
 
+    /// `dispatch($message, $stamps = [])`.
+    fn dispatch(&self, arguments: &[Value]) -> std::result::Result<Value, Thrown> {
+        let type_error = |position: usize, name: &str, expected: &str, given: &Value| {
+            Thrown::new(
+                "TypeError",
+                format!(
+                    "{}::dispatch(): Argument #{position} (${name}) must be of type {expected}, {} given",
+                    self.class,
+                    given.debug_type()
+                ),
+                0,
+            )
+        };
+        let message = arguments.first().unwrap_or(&Value::Null);
+        let Some(object) = message.as_object() else {
+            return Err(type_error(1, "message", "object", message));
+        };
+        let stamps = match arguments.get(1) {
+            None => Vec::new(),
+            Some(Value::Array(stamps)) => stamps_of(stamps.values())?,
+            Some(other) => return Err(type_error(2, "stamps", "array", other)),
+        };
+        self.bus
+            .dispatch(Arc::clone(object), stamps)
+            .map(|envelope| Value::Object(envelope.into_object()))
+            .map_err(|error| to_thrown(&error))
+    }
+
     /// The `RoutableMessageBus` a PHP value holds, if it is one.
     pub fn routable_of(value: &Value) -> Option<Arc<dyn RoutableMessageBusInterface>> {
         value.as_object()?.downcast_ref::<Self>()?.routable.clone()
@@ -206,6 +235,19 @@ impl PhpObject for MessageBusObject {
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(self.class) || class.eq_ignore_ascii_case(MESSAGE_BUS_INTERFACE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["dispatch".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("dispatch")
+            .then(|| self.dispatch(arguments))
     }
 }
 

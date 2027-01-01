@@ -41,7 +41,8 @@ symfony-deprecation-contracts = { workspace = true }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = ".", features = ["debug", "dependency-injection"] }
 # PHPUnit's assertEquals() for the RegisterListenersPass tests.
 php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
-# Reading the oracle's vectors (tests/data/di_passes.json).
+rstest = "0.26.1"
+# Reading the oracle's vectors (tests/data/*.json).
 serde_json = "1.0.154"
 
 [lints]

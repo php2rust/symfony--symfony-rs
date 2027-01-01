@@ -55,11 +55,23 @@ pub(super) const WORKFLOW_TRAIT: &str = "Symfony\\Component\\Workflow\\WorkflowT
 const METADATA_STORE_INTERFACES: &[&str] = &[METADATA_STORE_INTERFACE];
 const DEFINITION_VALIDATOR_INTERFACES: &[&str] = &[DEFINITION_VALIDATOR_INTERFACE];
 
+/// The code of the methods: the object, the name of the method and its
+/// arguments.
+type Call<T> = fn(&Arc<T>, &str, &[Value]) -> Result<Value, Thrown>;
+
+/// The methods of an object that PHP code can call by name.
+pub(crate) struct Methods<T: ?Sized> {
+    pub(crate) names: &'static [&'static str],
+    /// Calls the method, which is one of `names`.
+    pub(crate) call: Call<T>,
+}
+
 /// A workflow object as a PHP object of its class.
 pub struct ServiceObject<T: ?Sized + Send + Sync + 'static> {
     class: String,
     interfaces: &'static [&'static str],
     inner: Arc<T>,
+    methods: Option<Methods<T>>,
 }
 
 impl<T: ?Sized + Send + Sync + 'static> fmt::Debug for ServiceObject<T> {
@@ -82,6 +94,22 @@ impl<T: ?Sized + Send + Sync + 'static> ServiceObject<T> {
             class: class.into(),
             interfaces,
             inner,
+            methods: None,
+        })
+    }
+
+    /// [`Self::value`] with methods.
+    pub(crate) fn with_methods(
+        class: impl Into<String>,
+        interfaces: &'static [&'static str],
+        inner: Arc<T>,
+        methods: Methods<T>,
+    ) -> Value {
+        Value::new_object(Self {
+            class: class.into(),
+            interfaces,
+            inner,
+            methods: Some(methods),
         })
     }
 
@@ -109,6 +137,20 @@ impl<T: ?Sized + Send + Sync + 'static> PhpObject for ServiceObject<T> {
                 .interfaces
                 .iter()
                 .any(|interface| interface.eq_ignore_ascii_case(class))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let names = self.methods.as_ref().map_or(&[][..], |m| m.names);
+        names.iter().map(|&name| name.to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let methods = self.methods.as_ref()?;
+        let name = methods
+            .names
+            .iter()
+            .find(|known| known.eq_ignore_ascii_case(name))?;
+        Some((methods.call)(&self.inner, name, arguments))
     }
 }
 

@@ -28,9 +28,11 @@ use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable}
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::closure::Closure;
+use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcherInterface;
 
+use super::value_events::{self, ValueEvent};
 use super::{
     CONTRACTS_EVENT_DISPATCHER_INTERFACE, EVENT_DISPATCHER, EVENT_DISPATCHER_INTERFACE,
     LISTENER_INTROSPECTION_INTERFACE, PSR_EVENT_DISPATCHER_INTERFACE,
@@ -219,6 +221,42 @@ impl EventDispatcherObject {
         Ok(Value::Null)
     }
 
+    /// `dispatch($event, $eventName = null)` of an event that is a PHP
+    /// object.
+    fn dispatch(&self, arguments: &[Value]) -> Result<Value, Thrown> {
+        let event = arguments.first().unwrap_or(&Value::Null);
+        let Some(object) = event.as_object() else {
+            return Err(self.type_error("dispatch", 1, "event", "object", event));
+        };
+        let name = match arguments.get(1) {
+            None | Some(Value::Null) => None,
+            Some(Value::String(name)) => Some(name.to_string_lossy().into_owned()),
+            Some(other) => {
+                return Err(self.type_error("dispatch", 2, "eventName", "?string", other));
+            }
+        };
+        let mut dispatched = ValueEvent::new(Arc::clone(object));
+        self.dispatcher
+            .dispatch(&mut dispatched, name.as_deref())
+            .map_err(thrown_of)?;
+        Ok(event.clone())
+    }
+
+    /// `hasListeners($eventName = null)`.
+    fn has_listeners(
+        &self,
+        dispatcher: &dyn EventDispatcherInterface,
+        arguments: &[Value],
+    ) -> Result<Value, Thrown> {
+        match arguments.first() {
+            None | Some(Value::Null) => Ok(dispatcher.has_listeners(None).into()),
+            Some(Value::String(name)) => Ok(dispatcher
+                .has_listeners(Some(&name.to_string_lossy()))
+                .into()),
+            Some(other) => Err(self.type_error("hasListeners", 1, "eventName", "?string", other)),
+        }
+    }
+
     fn type_error(
         &self,
         method: &str,
@@ -270,10 +308,10 @@ impl PhpObject for EventDispatcherObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        let mut methods = match self.full {
-            Some(_) => vec!["addListener".to_owned(), "addSubscriber".to_owned()],
-            None => Vec::new(),
-        };
+        let mut methods = vec!["dispatch".to_owned()];
+        if self.full.is_some() {
+            methods.extend(["addListener", "addSubscriber", "hasListeners"].map(str::to_owned));
+        }
         if self.reset.is_some() {
             methods.push("reset".to_owned());
         }
@@ -294,7 +332,13 @@ impl PhpObject for EventDispatcherObject {
             shutdown();
             return Some(Ok(Value::Null));
         }
+        if name.eq_ignore_ascii_case("dispatch") {
+            return Some(self.dispatch(arguments));
+        }
         let full = self.full.as_deref()?;
+        if name.eq_ignore_ascii_case("hasListeners") {
+            return Some(self.has_listeners(full, arguments));
+        }
         if name.eq_ignore_ascii_case("addListener") {
             Some(self.add_listener(full, arguments))
         } else if name.eq_ignore_ascii_case("addSubscriber") {
@@ -302,6 +346,17 @@ impl PhpObject for EventDispatcherObject {
         } else {
             None
         }
+    }
+}
+
+/// What a listener threw, as PHP throws it.
+fn thrown_of(throwable: Throwable) -> Thrown {
+    match throwable.downcast::<Thrown>() {
+        Ok(thrown) => *thrown,
+        Err(throwable) => match throwable.downcast::<symfony_dependency_injection::Error>() {
+            Ok(error) => to_thrown(*error),
+            Err(throwable) => Thrown::new("Error", throwable.to_string(), 0),
+        },
     }
 }
 
@@ -472,7 +527,7 @@ pub fn subscriber_of(value: &Value) -> Option<Arc<dyn EventSubscriber>> {
 }
 
 /// `name` as a `&'static str`, allocated once per distinct name.
-fn intern(name: &str) -> &'static str {
+pub(super) fn intern(name: &str) -> &'static str {
     static NAMES: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
     let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(interned) = names.get(name) {
@@ -590,12 +645,8 @@ fn object_of(service: &Value) -> Object {
         };
     callable_of(service)
         .or_else(|| resolved_listener(service))
-        .unwrap_or_else(|| {
-            Arc::new(NotCallable(intern(&match service.as_object() {
-                Some(object) => object.class().to_owned(),
-                None => service.debug_type(),
-            })))
-        })
+        .or_else(|| service.as_object().map(value_events::listener))
+        .unwrap_or_else(|| Arc::new(NotCallable(intern(&service.debug_type()))))
 }
 
 /// A service closure that threw: the listener throws it when called.
