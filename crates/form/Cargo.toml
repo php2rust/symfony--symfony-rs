@@ -56,6 +56,9 @@ symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version
 sha2 = { version = "0.11.2", default-features = false }
 # Property paths in the choice options (PropertyAccessDecorator).
 symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access" }
+# The views of a choice list, in order and found by their keys
+# (DefaultChoiceListFactory).
+indexmap = "2"
 # The translator of the transformation failure messages.
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # The countries, currencies, languages, locales and time zones of the
