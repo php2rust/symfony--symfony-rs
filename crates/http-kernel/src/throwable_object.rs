@@ -34,14 +34,17 @@ impl ThrowableObject {
     }
 }
 
-/// The throwable a [`ThrowableObject`] value holds.
+/// The throwable a value holds: that of a [`ThrowableObject`], or a
+/// [`Thrown`] with the exception object of PHP-style code.
 pub fn throwable_of(value: &Value) -> Option<Throwable> {
     let Value::Object(object) = value else {
         return None;
     };
-    object
-        .downcast_ref::<ThrowableObject>()
-        .map(|o| Arc::clone(&o.0))
+    if let Some(known) = object.downcast_ref::<ThrowableObject>() {
+        return Some(Arc::clone(&known.0));
+    }
+    let is_throwable = object.instance_of("Throwable");
+    is_throwable.then(|| Arc::new(Thrown::from_object(Arc::clone(object))) as Throwable)
 }
 
 const METHODS: [&str; 7] = [
@@ -151,9 +154,13 @@ pub fn register_object_conversion(conversion: ObjectConversion) {
     }
 }
 
-/// A throwable as a PHP object: the object a registered conversion gives,
-/// else a [`ThrowableObject`].
+/// A throwable as a PHP object: the object that PHP-style code threw, the
+/// object a registered conversion gives, else a [`ThrowableObject`].
 pub fn throwable_value(throwable: &Throwable) -> Value {
+    let thrown = throwable.downcast_ref::<Thrown>();
+    if let Some(object) = thrown.and_then(|thrown| thrown.object.as_ref()) {
+        return Value::Object(Arc::clone(object));
+    }
     let conversions = OBJECT_CONVERSIONS
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

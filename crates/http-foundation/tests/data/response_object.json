@@ -1,0 +1,1883 @@
+[
+    {
+        "name": "an_empty_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": ""
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 200
+            },
+            {
+                "on": "",
+                "method": "getProtocolVersion",
+                "arguments": [],
+                "gives": "1.0"
+            },
+            {
+                "on": "",
+                "method": "getCharset",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "isOk",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isEmpty",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isRedirect",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": "no-cache, private"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "getMaxAge",
+                "arguments": [],
+                "gives": null
+            }
+        ]
+    },
+    {
+        "name": "a_response_with_its_setters",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "Hello",
+            404,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT",
+                "X-One": "a",
+                "x-two": [
+                    "b",
+                    "c"
+                ]
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "isNotFound",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isClientError",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "setContent",
+                "arguments": [
+                    "New"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "New"
+            },
+            {
+                "on": "",
+                "method": "setContent",
+                "arguments": [
+                    null
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": ""
+            },
+            {
+                "on": "",
+                "method": "setStatusCode",
+                "arguments": [
+                    503,
+                    "Later"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "isServerError",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "setProtocolVersion",
+                "arguments": [
+                    "1.1"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setCharset",
+                "arguments": [
+                    "UTF-8"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getCharset",
+                "arguments": [],
+                "gives": "UTF-8"
+            },
+            {
+                "on": "",
+                "method": "__toString",
+                "arguments": [],
+                "gives": "HTTP/1.1 503 Later\r\nCache-Control: no-cache, private\r\nDate:          Fri, 01 Jan 2027 10:00:00 GMT\r\nX-One:         a\r\nX-Two:         b\r\nX-Two:         c\r\n\r\n"
+            },
+            {
+                "on": "",
+                "method": "setStatusCode",
+                "arguments": [
+                    200
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "isSuccessful",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isInvalid",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isInformational",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isRedirection",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isForbidden",
+                "arguments": [],
+                "gives": false
+            }
+        ]
+    },
+    {
+        "name": "the_cache_of_a_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT",
+                "Age": "10"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "setPublic",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setMaxAge",
+                "arguments": [
+                    600
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getMaxAge",
+                "arguments": [],
+                "gives": 600
+            },
+            {
+                "on": "",
+                "method": "setSharedMaxAge",
+                "arguments": [
+                    300
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getMaxAge",
+                "arguments": [],
+                "gives": 300
+            },
+            {
+                "on": "",
+                "method": "getAge",
+                "arguments": [],
+                "gives": 10
+            },
+            {
+                "on": "",
+                "method": "getTtl",
+                "arguments": [],
+                "gives": 290
+            },
+            {
+                "on": "",
+                "method": "isCacheable",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isFresh",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isValidateable",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "setTtl",
+                "arguments": [
+                    50
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setClientTtl",
+                "arguments": [
+                    20
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setStaleIfError",
+                "arguments": [
+                    5
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setStaleWhileRevalidate",
+                "arguments": [
+                    6
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setImmutable",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "isImmutable",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "setImmutable",
+                "arguments": [
+                    false
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "Cache-Control"
+                ],
+                "gives": "max-age=30, public, s-maxage=60, stale-if-error=5, stale-while-revalidate=6"
+            },
+            {
+                "on": "",
+                "method": "mustRevalidate",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "expire",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "Age"
+                ],
+                "gives": "60"
+            },
+            {
+                "on": "",
+                "method": "setPrivate",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "Cache-Control"
+                ],
+                "gives": "max-age=30, private, s-maxage=60, stale-if-error=5, stale-while-revalidate=6"
+            }
+        ]
+    },
+    {
+        "name": "the_dates_of_a_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getDate",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2027-01-01T10:00:00+00:00"
+            },
+            {
+                "on": "",
+                "method": "setDate",
+                "arguments": [
+                    [
+                        "@new",
+                        "DateTime",
+                        [
+                            "2026-02-03 04:05:06 +0200"
+                        ]
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getDate",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2026-02-03T02:05:06+00:00"
+            },
+            {
+                "on": "",
+                "method": "getExpires",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "setExpires",
+                "arguments": [
+                    [
+                        "@new",
+                        "DateTimeImmutable",
+                        [
+                            "2026-02-04 00:00:00 UTC"
+                        ]
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getExpires",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2026-02-04T00:00:00+00:00"
+            },
+            {
+                "on": "",
+                "method": "getMaxAge",
+                "arguments": [],
+                "gives": 78894
+            },
+            {
+                "on": "",
+                "method": "setExpires",
+                "arguments": [
+                    null
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getExpires",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "setLastModified",
+                "arguments": [
+                    [
+                        "@new",
+                        "DateTime",
+                        [
+                            "2020-01-01 00:00:00 UTC"
+                        ]
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getLastModified",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2020-01-01T00:00:00+00:00"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "last-modified"
+                ],
+                "gives": "Wed, 01 Jan 2020 00:00:00 GMT"
+            },
+            {
+                "on": "",
+                "method": "setLastModified",
+                "arguments": [
+                    null
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getLastModified",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "setCache",
+                "arguments": [
+                    {
+                        "last_modified": [
+                            "@new",
+                            "DateTime",
+                            [
+                                "2021-01-01 00:00:00 UTC"
+                            ]
+                        ],
+                        "max_age": 9,
+                        "public": true
+                    }
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getLastModified",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2021-01-01T00:00:00+00:00"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": "max-age=9, public"
+            },
+            {
+                "on": "headers",
+                "method": "getDate",
+                "arguments": [
+                    "Date"
+                ],
+                "gives": "DateTimeImmutable 2026-02-03T02:05:06+00:00"
+            }
+        ]
+    },
+    {
+        "name": "the_validators_of_a_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "text",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "setEtag",
+                "arguments": [
+                    "abc"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": "\"abc\""
+            },
+            {
+                "on": "",
+                "method": "isNotModified",
+                "arguments": [
+                    [
+                        "@request",
+                        "/",
+                        {
+                            "If-None-Match": "\"other\""
+                        }
+                    ]
+                ],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 200
+            },
+            {
+                "on": "",
+                "method": "isNotModified",
+                "arguments": [
+                    [
+                        "@request",
+                        "/",
+                        {
+                            "If-None-Match": "\"abc\""
+                        }
+                    ]
+                ],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 304
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": ""
+            },
+            {
+                "on": "",
+                "method": "setEtag",
+                "arguments": [
+                    "abc",
+                    true
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": "W/\"abc\""
+            },
+            {
+                "on": "",
+                "method": "setEtag",
+                "arguments": [
+                    null
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "hasVary",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "setVary",
+                "arguments": [
+                    [
+                        "Accept",
+                        "Cookie"
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setVary",
+                "arguments": [
+                    "X-One, X-Two",
+                    false
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getVary",
+                "arguments": [],
+                "gives": [
+                    "Accept",
+                    "Cookie",
+                    "X-One",
+                    "X-Two"
+                ]
+            },
+            {
+                "on": "",
+                "method": "hasVary",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "setNotModified",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 304
+            }
+        ]
+    },
+    {
+        "name": "wrong_options_of_the_cache",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "setCache",
+                "arguments": [
+                    {
+                        "none": 1
+                    }
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "Response does not support the following options: \"none\"."
+            },
+            {
+                "on": "",
+                "method": "setStatusCode",
+                "arguments": [
+                    99
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The HTTP status code \"99\" is not valid."
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 99
+            }
+        ]
+    },
+    {
+        "name": "a_prepared_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "text",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "setContentSafe",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "prepare",
+                "arguments": [
+                    [
+                        "@request",
+                        "/a.html",
+                        []
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-type"
+                ],
+                "gives": "text/html; charset=utf-8"
+            },
+            {
+                "on": "",
+                "method": "getProtocolVersion",
+                "arguments": [],
+                "gives": "1.1"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "preference-applied"
+                ],
+                "gives": "safe"
+            }
+        ]
+    },
+    {
+        "name": "a_status_that_does_not_exist",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            1000
+        ],
+        "made": {
+            "throws": "InvalidArgumentException",
+            "message": "The HTTP status code \"1000\" is not valid."
+        },
+        "calls": []
+    },
+    {
+        "name": "the_headers_of_a_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "headers",
+                "method": "set",
+                "arguments": [
+                    "X-One",
+                    "a"
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "set",
+                "arguments": [
+                    "X-One",
+                    "b",
+                    false
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "all",
+                "arguments": [
+                    "x-one"
+                ],
+                "gives": [
+                    "a",
+                    "b"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "all",
+                "arguments": [],
+                "gives": {
+                    "date": [
+                        "Fri, 01 Jan 2027 10:00:00 GMT"
+                    ],
+                    "cache-control": [
+                        "no-cache, private"
+                    ],
+                    "x-one": [
+                        "a",
+                        "b"
+                    ]
+                }
+            },
+            {
+                "on": "headers",
+                "method": "allPreserveCase",
+                "arguments": [],
+                "gives": {
+                    "Date": [
+                        "Fri, 01 Jan 2027 10:00:00 GMT"
+                    ],
+                    "Cache-Control": [
+                        "no-cache, private"
+                    ],
+                    "X-One": [
+                        "a",
+                        "b"
+                    ]
+                }
+            },
+            {
+                "on": "headers",
+                "method": "keys",
+                "arguments": [],
+                "gives": [
+                    "date",
+                    "cache-control",
+                    "x-one"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "count",
+                "arguments": [],
+                "gives": 3
+            },
+            {
+                "on": "headers",
+                "method": "has",
+                "arguments": [
+                    "X-ONE"
+                ],
+                "gives": true
+            },
+            {
+                "on": "headers",
+                "method": "contains",
+                "arguments": [
+                    "x-one",
+                    "b"
+                ],
+                "gives": true
+            },
+            {
+                "on": "headers",
+                "method": "remove",
+                "arguments": [
+                    "x-one"
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "x-one",
+                    "none"
+                ],
+                "gives": "none"
+            },
+            {
+                "on": "headers",
+                "method": "add",
+                "arguments": [
+                    {
+                        "X-Two": "2",
+                        "X-Three": null
+                    }
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "addCacheControlDirective",
+                "arguments": [
+                    "max-age",
+                    60
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "hasCacheControlDirective",
+                "arguments": [
+                    "max-age"
+                ],
+                "gives": true
+            },
+            {
+                "on": "headers",
+                "method": "getCacheControlDirective",
+                "arguments": [
+                    "max-age"
+                ],
+                "gives": "60"
+            },
+            {
+                "on": "headers",
+                "method": "removeCacheControlDirective",
+                "arguments": [
+                    "max-age"
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": "no-cache, private"
+            },
+            {
+                "on": "headers",
+                "method": "__toString",
+                "arguments": [],
+                "gives": "Cache-Control: no-cache, private\r\nDate:          Fri, 01 Jan 2027 10:00:00 GMT\r\nX-Three:       \r\nX-Two:         2\r\n"
+            },
+            {
+                "on": "headers",
+                "method": "replace",
+                "arguments": [
+                    {
+                        "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+                    }
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "allPreserveCaseWithoutCookies",
+                "arguments": [],
+                "gives": {
+                    "Date": [
+                        "Fri, 01 Jan 2027 10:00:00 GMT"
+                    ],
+                    "Cache-Control": [
+                        "no-cache, private"
+                    ]
+                }
+            },
+            {
+                "on": "headers",
+                "method": "makeDisposition",
+                "arguments": [
+                    "attachment",
+                    "größe.pdf",
+                    "size.pdf"
+                ],
+                "gives": "attachment; filename=size.pdf; filename*=utf-8''gr%C3%B6%C3%9Fe.pdf"
+            },
+            {
+                "on": "headers",
+                "method": "makeDisposition",
+                "arguments": [
+                    "none",
+                    "a"
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The disposition must be either \"attachment\" or \"inline\"."
+            }
+        ]
+    },
+    {
+        "name": "the_cookies_of_a_response",
+        "class": "Symfony\\Component\\HttpFoundation\\Response",
+        "arguments": [
+            "",
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Response"
+        },
+        "calls": [
+            {
+                "on": "headers",
+                "method": "setCookie",
+                "arguments": [
+                    [
+                        "@new",
+                        "Symfony\\Component\\HttpFoundation\\Cookie",
+                        [
+                            "a",
+                            "1",
+                            0
+                        ]
+                    ]
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "setCookie",
+                "arguments": [
+                    [
+                        "@new",
+                        "Symfony\\Component\\HttpFoundation\\Cookie",
+                        [
+                            "b",
+                            null,
+                            1,
+                            "/x",
+                            "example.org",
+                            true,
+                            false,
+                            true,
+                            null,
+                            false
+                        ]
+                    ]
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "getCookies",
+                "arguments": [],
+                "gives": [
+                    "cookie a=1; path=/; httponly; samesite=lax",
+                    "cookie b=deleted; expires=N; Max-Age=0; path=/x; domain=example.org; secure"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "getCookies",
+                "arguments": [
+                    "array"
+                ],
+                "gives": {
+                    "": {
+                        "/": {
+                            "a": "cookie a=1; path=/; httponly; samesite=lax"
+                        }
+                    },
+                    "example.org": {
+                        "/x": {
+                            "b": "cookie b=deleted; expires=N; Max-Age=0; path=/x; domain=example.org; secure"
+                        }
+                    }
+                }
+            },
+            {
+                "on": "headers",
+                "method": "getCookies",
+                "arguments": [
+                    "other"
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "Format \"other\" invalid (flat, array)."
+            },
+            {
+                "on": "headers",
+                "method": "count",
+                "arguments": [],
+                "gives": 2
+            },
+            {
+                "on": "headers",
+                "method": "all",
+                "arguments": [
+                    "set-cookie"
+                ],
+                "gives": [
+                    "a=1; path=/; httponly; samesite=lax",
+                    "b=deleted; expires=N; Max-Age=0; path=/x; domain=example.org; secure"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "removeCookie",
+                "arguments": [
+                    "a"
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "getCookies",
+                "arguments": [],
+                "gives": [
+                    "cookie b=deleted; expires=N; Max-Age=0; path=/x; domain=example.org; secure"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "clearCookie",
+                "arguments": [
+                    "c"
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "clearCookie",
+                "arguments": [
+                    "d",
+                    "/y",
+                    "example.org",
+                    true,
+                    false,
+                    "strict",
+                    true
+                ],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "getCookies",
+                "arguments": [],
+                "gives": [
+                    "cookie b=deleted; expires=N; Max-Age=0; path=/x; domain=example.org; secure",
+                    "cookie d=deleted; expires=N; Max-Age=0; path=/y; domain=example.org; secure; samesite=strict; partitioned",
+                    "cookie c=deleted; expires=N; Max-Age=0; path=/; httponly"
+                ]
+            },
+            {
+                "on": "headers",
+                "method": "allPreserveCaseWithoutCookies",
+                "arguments": [],
+                "gives": {
+                    "Date": [
+                        "Fri, 01 Jan 2027 10:00:00 GMT"
+                    ],
+                    "Cache-Control": [
+                        "no-cache, private"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "name": "a_redirect",
+        "class": "Symfony\\Component\\HttpFoundation\\RedirectResponse",
+        "arguments": [
+            "/cart?a=1&b=2",
+            302,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getTargetUrl",
+                "arguments": [],
+                "gives": "/cart?a=1&b=2"
+            },
+            {
+                "on": "",
+                "method": "isRedirect",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isRedirect",
+                "arguments": [
+                    "/cart?a=1&b=2"
+                ],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isRedirect",
+                "arguments": [
+                    "/other"
+                ],
+                "gives": false
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "location"
+                ],
+                "gives": "/cart?a=1&b=2"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='/cart?a=1&amp;b=2'\" />\n\n        <title>Redirecting to /cart?a=1&amp;b=2</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"/cart?a=1&amp;b=2\">/cart?a=1&amp;b=2</a>.\n    </body>\n</html>"
+            },
+            {
+                "on": "",
+                "method": "setTargetUrl",
+                "arguments": [
+                    "https://example.org/\"x\""
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getTargetUrl",
+                "arguments": [],
+                "gives": "https://example.org/\"x\""
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "Location"
+                ],
+                "gives": "https://example.org/\"x\""
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url='https://example.org/&quot;x&quot;'\" />\n\n        <title>Redirecting to https://example.org/&quot;x&quot;</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"https://example.org/&quot;x&quot;\">https://example.org/&quot;x&quot;</a>.\n    </body>\n</html>"
+            },
+            {
+                "on": "",
+                "method": "setTargetUrl",
+                "arguments": [
+                    ""
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "Cannot redirect to an empty URL."
+            },
+            {
+                "on": "",
+                "method": "getTargetUrl",
+                "arguments": [],
+                "gives": "https://example.org/\"x\""
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 302
+            }
+        ]
+    },
+    {
+        "name": "a_permanent_redirect",
+        "class": "Symfony\\Component\\HttpFoundation\\RedirectResponse",
+        "arguments": [
+            "/",
+            301,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse"
+        },
+        "calls": [
+            {
+                "on": "headers",
+                "method": "has",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 301
+            }
+        ]
+    },
+    {
+        "name": "a_redirect_to_nothing",
+        "class": "Symfony\\Component\\HttpFoundation\\RedirectResponse",
+        "arguments": [
+            ""
+        ],
+        "made": {
+            "throws": "InvalidArgumentException",
+            "message": "Cannot redirect to an empty URL."
+        },
+        "calls": []
+    },
+    {
+        "name": "a_redirect_with_another_status",
+        "class": "Symfony\\Component\\HttpFoundation\\RedirectResponse",
+        "arguments": [
+            "/",
+            200
+        ],
+        "made": {
+            "throws": "InvalidArgumentException",
+            "message": "The HTTP status code is not a redirect (\"200\" given)."
+        },
+        "calls": []
+    },
+    {
+        "name": "a_json_response",
+        "class": "Symfony\\Component\\HttpFoundation\\JsonResponse",
+        "arguments": [
+            {
+                "a": "<b>",
+                "c": [
+                    1,
+                    2
+                ]
+            },
+            201,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\JsonResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "{\"a\":\"\\u003Cb\\u003E\",\"c\":[1,2]}"
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 201
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-type"
+                ],
+                "gives": "application/json"
+            },
+            {
+                "on": "",
+                "method": "getEncodingOptions",
+                "arguments": [],
+                "gives": 15
+            },
+            {
+                "on": "",
+                "method": "setEncodingOptions",
+                "arguments": [
+                    128
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "{\n    \"a\": \"<b>\",\n    \"c\": [\n        1,\n        2\n    ]\n}"
+            },
+            {
+                "on": "",
+                "method": "setCallback",
+                "arguments": [
+                    "my.call"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "/**/my.call({\n    \"a\": \"<b>\",\n    \"c\": [\n        1,\n        2\n    ]\n});"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-type"
+                ],
+                "gives": "text/javascript"
+            },
+            {
+                "on": "",
+                "method": "setCallback",
+                "arguments": [
+                    "not valid"
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The callback name is not valid."
+            },
+            {
+                "on": "",
+                "method": "setCallback",
+                "arguments": [
+                    null
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setData",
+                "arguments": [
+                    {
+                        "x": null
+                    }
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "{\n    \"x\": null\n}"
+            },
+            {
+                "on": "",
+                "method": "setData",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "[]"
+            },
+            {
+                "on": "",
+                "method": "setJson",
+                "arguments": [
+                    "{\"y\":1}"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "{\"y\":1}"
+            },
+            {
+                "on": "",
+                "method": "setContent",
+                "arguments": [
+                    "text"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "text"
+            },
+            {
+                "on": "",
+                "method": "setStatusCode",
+                "arguments": [
+                    422
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getEncodingOptions",
+                "arguments": [],
+                "gives": 128
+            }
+        ]
+    },
+    {
+        "name": "an_empty_json_response",
+        "class": "Symfony\\Component\\HttpFoundation\\JsonResponse",
+        "arguments": [],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\JsonResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "{}"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-type"
+                ],
+                "gives": "application/json"
+            }
+        ]
+    },
+    {
+        "name": "a_json_response_of_json",
+        "class": "Symfony\\Component\\HttpFoundation\\JsonResponse",
+        "arguments": [
+            "[1]",
+            200,
+            [],
+            true
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\JsonResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": "[1]"
+            }
+        ]
+    },
+    {
+        "name": "a_json_response_of_no_json",
+        "class": "Symfony\\Component\\HttpFoundation\\JsonResponse",
+        "arguments": [
+            [],
+            200,
+            [],
+            true
+        ],
+        "made": {
+            "throws": "TypeError",
+            "message": "\"Symfony\\Component\\HttpFoundation\\JsonResponse::__construct\": If $json is set to true, argument $data must be a string or object implementing __toString(), \"array\" given."
+        },
+        "calls": []
+    },
+    {
+        "name": "a_cookie",
+        "class": "Symfony\\Component\\HttpFoundation\\Cookie",
+        "arguments": [
+            "name",
+            "v w",
+            1900000000,
+            "/p",
+            "example.org",
+            true,
+            true,
+            false,
+            "Strict"
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Cookie"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getName",
+                "arguments": [],
+                "gives": "name"
+            },
+            {
+                "on": "",
+                "method": "getValue",
+                "arguments": [],
+                "gives": "v w"
+            },
+            {
+                "on": "",
+                "method": "getExpiresTime",
+                "arguments": [],
+                "gives": 1900000000
+            },
+            {
+                "on": "",
+                "method": "getPath",
+                "arguments": [],
+                "gives": "/p"
+            },
+            {
+                "on": "",
+                "method": "getDomain",
+                "arguments": [],
+                "gives": "example.org"
+            },
+            {
+                "on": "",
+                "method": "isSecure",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isHttpOnly",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "isRaw",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "getSameSite",
+                "arguments": [],
+                "gives": "strict"
+            },
+            {
+                "on": "",
+                "method": "isPartitioned",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isCleared",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "withValue",
+                "arguments": [
+                    "x"
+                ],
+                "gives": "cookie name=x; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withValue",
+                "arguments": [
+                    null
+                ],
+                "gives": "cookie name=deleted; expires=N; Max-Age=0; path=/p; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withDomain",
+                "arguments": [
+                    null
+                ],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withPath",
+                "arguments": [
+                    ""
+                ],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withSecure",
+                "arguments": [
+                    false
+                ],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withHttpOnly",
+                "arguments": [
+                    false
+                ],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; secure; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withRaw",
+                "arguments": [],
+                "gives": "cookie name=v w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withSameSite",
+                "arguments": [
+                    null
+                ],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; secure; httponly"
+            },
+            {
+                "on": "",
+                "method": "withPartitioned",
+                "arguments": [],
+                "gives": "cookie name=v%20w; expires=Sun, 17 Mar 2030 17:46:40 GMT; Max-Age=N; path=/p; domain=example.org; secure; httponly; samesite=strict; partitioned"
+            },
+            {
+                "on": "",
+                "method": "withExpires",
+                "arguments": [
+                    0
+                ],
+                "gives": "cookie name=v%20w; path=/p; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withExpires",
+                "arguments": [
+                    [
+                        "@new",
+                        "DateTime",
+                        [
+                            "2035-01-01 00:00:00 UTC"
+                        ]
+                    ]
+                ],
+                "gives": "cookie name=v%20w; expires=Mon, 01 Jan 2035 00:00:00 GMT; Max-Age=N; path=/p; domain=example.org; secure; httponly; samesite=strict"
+            },
+            {
+                "on": "",
+                "method": "withSameSite",
+                "arguments": [
+                    "other"
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The \"sameSite\" parameter value is not valid."
+            },
+            {
+                "on": "",
+                "method": "getValue",
+                "arguments": [],
+                "gives": "v w"
+            }
+        ]
+    },
+    {
+        "name": "a_cookie_with_defaults",
+        "class": "Symfony\\Component\\HttpFoundation\\Cookie",
+        "arguments": [
+            "name"
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\Cookie"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getValue",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "getPath",
+                "arguments": [],
+                "gives": "/"
+            },
+            {
+                "on": "",
+                "method": "getDomain",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "getSameSite",
+                "arguments": [],
+                "gives": "lax"
+            },
+            {
+                "on": "",
+                "method": "isSecure",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "isHttpOnly",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "on": "",
+                "method": "getMaxAge",
+                "arguments": [],
+                "gives": 0
+            }
+        ]
+    },
+    {
+        "name": "a_cookie_without_a_name",
+        "class": "Symfony\\Component\\HttpFoundation\\Cookie",
+        "arguments": [
+            ""
+        ],
+        "made": {
+            "throws": "InvalidArgumentException",
+            "message": "The cookie name cannot be empty."
+        },
+        "calls": []
+    }
+]

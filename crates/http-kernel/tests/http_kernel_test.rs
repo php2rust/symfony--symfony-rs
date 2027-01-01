@@ -21,7 +21,7 @@ use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_http_kernel::controller::{
     ArgumentResolverInterface, Controller, ControllerResolverInterface, ControllerResult,
-    Parameter, ResponseHandle,
+    Parameter, ResponseHandle, request_value,
 };
 use php2rs_rustfony_http_kernel::event::{
     ControllerArgumentsEvent, ControllerEvent, ExceptionEvent, FinishRequestEvent, RequestEvent,
@@ -38,9 +38,12 @@ use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, EventO
 use symfony_http_foundation::exception::Error as FoundationError;
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
+use symfony_http_foundation::redirect_response;
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::response_object::ResponseObject;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 
 type Error = Box<dyn std::error::Error + Send + Sync>;
@@ -1243,4 +1246,28 @@ fn controller_result_messages() {
             message_of(e.as_ref()).to_string_lossy()
         );
     }
+}
+
+/// A controller in PHP style: `return new RedirectResponse('/cart')`.
+#[test]
+fn a_response_object_is_a_response() {
+    let arguments = ["/cart".into()];
+    let response = ResponseObject::construct(redirect_response::CLASS, &arguments)
+        .unwrap()
+        .unwrap();
+    let kernel = kernel_with(
+        &Arc::new(EventDispatcher::new()),
+        Controller::new(move |_| Ok(ControllerResult::Value(response.clone()))),
+    );
+    let response = kernel.handle(&new_request(), MAIN_REQUEST, false).unwrap();
+    let url = response.with(|response| response.redirect_target_url().cloned());
+    assert_eq!(url, Some("/cart".into()));
+}
+
+/// `$request === $requestStack->getCurrentRequest()` in a controller.
+#[test]
+fn a_controller_gets_the_same_request_object() {
+    let request = new_request();
+    let object = RequestObject::value(request.clone());
+    assert!(request_value(&request).identical(&object));
 }

@@ -88,6 +88,7 @@ mod response_header_same_test;
 mod response_is_redirected_test;
 mod response_is_successful_test;
 mod response_is_unprocessable_test;
+mod response_object_recorded;
 mod response_recorded;
 mod response_status_code_same_test;
 mod response_test;

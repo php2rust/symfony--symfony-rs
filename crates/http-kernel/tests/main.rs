@@ -71,6 +71,7 @@ mod error_listener_test;
 mod esi_fragment_renderer_test;
 mod esi_test;
 mod event_data_collector_test;
+mod event_object_recorded;
 mod exception_data_collector_test;
 mod exception_event_test;
 mod expression_collector_test;

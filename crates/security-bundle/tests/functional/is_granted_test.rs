@@ -29,9 +29,9 @@ use symfony_event_dispatcher::{
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
 use symfony_http_kernel::controller::{Controller, ControllerResult, Parameter};
-use symfony_http_kernel::controller_arguments_event_object;
 use symfony_http_kernel::controller_metadata::ArgumentMetadata;
 use symfony_http_kernel::controller_resolver::{Class, ClassRegistry, Method};
+use symfony_http_kernel::event_object;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_http_kernel::map_payload_attribute::MapRequestPayload;
 use symfony_http_kernel::program::{self, Program};
@@ -311,7 +311,7 @@ pub fn register_services(registry: &mut Classes) {
             let subscriber = SubscribingValueResolver::new(resolver);
             Ok(CallableObject::subscriber(Arc::new(subscriber))
                 .with_methods(&["onKernelControllerArguments"], move |_, arguments| {
-                    Some(controller_arguments_event_object::listen(
+                    Some(event_object::listen(
                         &format!("{DECORATING_VALUE_RESOLVER}::onKernelControllerArguments"),
                         arguments,
                         |event| inner.on_kernel_controller_arguments(event),

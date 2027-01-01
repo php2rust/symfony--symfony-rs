@@ -56,6 +56,15 @@ impl From<RedirectResponse> for Response {
 }
 
 impl RedirectResponse {
+    /// The `RedirectResponse` that `response` is ([`Response::class`]).
+    pub(crate) fn of(mut response: Response) -> Self {
+        let target_url = response.take_redirect_target().unwrap_or_default();
+        Self {
+            response,
+            target_url,
+        }
+    }
+
     /// `getContent()`: always a string, as the class is not a
     /// `StreamedResponse`.
     pub fn get_content(&self) -> &PhpString {

@@ -47,7 +47,9 @@ use symfony_error_handler::error_renderer::html_error_renderer::{
 };
 use symfony_error_handler::{ErrorRendererInterface, FileLinkFormatter};
 use symfony_event_dispatcher::EventSubscriber;
-use symfony_event_dispatcher::dependency_injection::{CallableObject, dispatcher_of};
+use symfony_event_dispatcher::dependency_injection::{
+    CallableObject, dispatcher_of, register_event_converter,
+};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::uri_signer::{DefaultExpiration, Expiration, Secrets, UriSigner};
@@ -97,7 +99,7 @@ use crate::value_resolver::{
     DefaultValueResolver, RequestAttributeValueResolver, RequestValueResolver,
     SessionValueResolver, VariadicValueResolver,
 };
-use crate::{attribute, controller_attributes_listener, program};
+use crate::{attribute, controller_attributes_listener, event_object, program};
 
 pub mod error_handler_configurator;
 mod fragments;
@@ -1583,6 +1585,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 /// and `HtmlErrorRenderer` with its two factories.
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    register_event_converter(event_object::with_value);
     register_fragment_classes(registry);
     fragments::register_classes(registry);
     register_uri_signer_classes(registry);

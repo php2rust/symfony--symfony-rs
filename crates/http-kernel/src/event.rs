@@ -874,6 +874,7 @@ impl FinishRequestEvent {
 kernel_event!(FinishRequestEvent, "FinishRequestEvent", base);
 
 /// `TerminateEvent`: after the response was sent.
+#[derive(Clone)]
 pub struct TerminateEvent {
     base: KernelEvent,
     response: ResponseHandle,
