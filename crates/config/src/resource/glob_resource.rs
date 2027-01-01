@@ -310,7 +310,7 @@ impl GlobResource {
 
         if self.pattern.is_empty() && fs::is_file(&self.prefix) {
             paths = Some(vec![(self.prefix.clone(), None)]);
-        } else if fs::scheme(&self.prefix).is_some_and(|s| s == embedded::SCHEME.as_bytes()) {
+        } else if is_embedded(&self.prefix) {
             // As for a phar: glob() does not know the wrapper, the Finder
             // reads its directories.
         } else if !self.prefix.starts_with(b"phar://") {
@@ -426,7 +426,27 @@ impl GlobResource {
             let item = item.map_err(|e| Error::new(Class::Runtime, e.to_string()))?;
             out.push(item.get_pathname().to_vec());
         }
+        if is_embedded(&self.prefix) {
+            self.sort_as_directory(&mut out, prefix_len);
+        }
         Ok(out)
+    }
+
+    /// Embedded files stand for the files of a directory, so they come in
+    /// the order of `glob()`: by the entry that the pattern finds without
+    /// its `/**/`, then by path. So the files of `form/` come before
+    /// `form.yaml`.
+    fn sort_as_directory(&self, paths: &mut [Vec<u8>], prefix_len: usize) {
+        let pattern = expand_glob(&self.pattern).into_iter().next();
+        let depth = pattern.map_or(0, |pattern| {
+            let end = find(&pattern, b"/**/").map_or(pattern.len(), |i| i + 1);
+            pattern[..end].iter().filter(|byte| **byte == b'/').count()
+        });
+        let entry = |path: &[u8]| {
+            let mut slashes = (prefix_len..path.len()).filter(|i| path[*i] == b'/');
+            path[..slashes.nth(depth).unwrap_or(path.len())].to_vec()
+        };
+        paths.sort_by(|a, b| strnatcmp(&entry(a), &entry(b)).then_with(|| strnatcmp(a, b)));
     }
 
     /// `RecursiveIteratorIterator(RecursiveCallbackFilterIterator(
@@ -828,6 +848,11 @@ fn split_braces(pattern: &[u8]) -> Vec<Vec<u8>> {
     }
     out.push(pattern[last..].to_vec());
     out
+}
+
+/// The path is one of the files that a program contains.
+fn is_embedded(path: &[u8]) -> bool {
+    fs::scheme(path).is_some_and(|scheme| scheme == embedded::SCHEME.as_bytes())
 }
 
 /// `expandGlob()`: the patterns a `{a,b}` pattern stands for.

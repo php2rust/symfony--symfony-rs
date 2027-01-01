@@ -22,6 +22,7 @@ mod default_value_conversions;
 mod definition_file_loader_test;
 mod delegating_loader_test;
 mod directory_resource_test;
+mod embedded_glob_test;
 mod enum_node_definition_test;
 mod enum_node_test;
 mod expr_builder_test;
