@@ -1484,7 +1484,7 @@ fn childReadsTheToken() {
 
 /// A server that starts again keeps its users, as PHP does.
 #[test]
-fn testNewProcessReadsTheTokenOfAnAuthenticator() {
+fn new_process_reads_the_token_of_an_authenticator() {
     let token = PostAuthenticationToken::new(user("user", "pass"), "context_key", Vec::new());
     let Value::String(token) = serialized(&token.unwrap().into_ref()) else {
         panic!("a serialized token is a string");

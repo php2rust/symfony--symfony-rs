@@ -1121,9 +1121,9 @@ fn testProxyAuthorizationIsNotSentThroughTheTunnel() {
 
 /// The message of PHP has the address and not its parts.
 #[test]
-fn testToArrayErrorHasTheAddress() {
+fn to_array_error_has_the_address() {
     let _guard = set_up();
-    let client = Native::get_http_client("testToArrayErrorHasTheAddress");
+    let client = Native::get_http_client("to_array_error_has_the_address");
     let url = "http://localhost:8057/chunked";
     let response = client
         .request("GET", url.as_bytes(), PhpArray::new())

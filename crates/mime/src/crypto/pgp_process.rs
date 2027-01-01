@@ -71,6 +71,7 @@ impl Drop for PassphraseFile {
 
 /// A directory only the user can open.
 fn make_private_dir(path: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets a mode"))]
     let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);

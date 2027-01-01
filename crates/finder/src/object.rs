@@ -6,7 +6,7 @@
 //! so [`FinderObject`] holds it; each method that gives `$this` gives another
 //! handle of the same finder.
 //!
-//! Upstream: symfony/finder Finder.php, SplFileInfo.php
+//! Upstream: symfony/finder Finder.php SplFileInfo.php
 
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};

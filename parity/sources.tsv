@@ -2038,6 +2038,8 @@ crates/finder/src/iterator/recursive_directory_iterator.rs	symfony/finder	Iterat
 crates/finder/src/iterator/size_range_filter_iterator.rs	symfony/finder	Iterator/SizeRangeFilterIterator.php	56d63a0e663c8369e06d3a53db022426afc9246a
 crates/finder/src/iterator/sortable_iterator.rs	symfony/finder	Iterator/SortableIterator.php	56d63a0e663c8369e06d3a53db022426afc9246a
 crates/finder/src/iterator/vcs_ignored_filter_iterator.rs	symfony/finder	Iterator/VcsIgnoredFilterIterator.php	56d63a0e663c8369e06d3a53db022426afc9246a
+crates/finder/src/object.rs	symfony/finder	Finder.php	56d63a0e663c8369e06d3a53db022426afc9246a
+crates/finder/src/object.rs	symfony/finder	SplFileInfo.php	56d63a0e663c8369e06d3a53db022426afc9246a
 crates/finder/src/spl_file_info.rs	symfony/finder	SplFileInfo.php	56d63a0e663c8369e06d3a53db022426afc9246a
 crates/finder/tests/comparator.rs	symfony/finder	Tests/Comparator/ComparatorTest.php	56d63a0e663c8369e06d3a53db022426afc9246a
 crates/finder/tests/date_comparator.rs	symfony/finder	Tests/Comparator/DateComparatorTest.php	56d63a0e663c8369e06d3a53db022426afc9246a
@@ -5484,6 +5486,8 @@ crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/NoCo
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/NoSuchOptionException.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/OptionDefinitionException.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
 crates/options-resolver/src/exception.rs	symfony/options-resolver	Exception/UndefinedOptionsException.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
+crates/options-resolver/src/object.rs	symfony/options-resolver	OptionsResolver.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
+crates/options-resolver/src/object.rs	symfony/options-resolver	OptionConfigurator.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
 crates/options-resolver/src/option_configurator.rs	symfony/options-resolver	OptionConfigurator.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
 crates/options-resolver/src/options_resolver.rs	symfony/options-resolver	OptionsResolver.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
 crates/options-resolver/src/options_resolver.rs	symfony/options-resolver	Options.php	0a2aa769aced59924bbf5a370aa3def83c836a0f
