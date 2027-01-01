@@ -15,9 +15,11 @@ pub mod traceable_voter;
 )]
 pub mod voter;
 pub mod voter_interface;
+pub mod voter_object;
 
 pub use authenticated_voter::AuthenticatedVoter;
 pub use closure_voter::ClosureVoter;
 pub use role_voter::RoleVoter;
 pub use voter::Voter;
 pub use voter_interface::{CacheableVoterInterface, Vote, VoterInterface};
+pub use voter_object::VoterObject;

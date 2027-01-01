@@ -2,15 +2,19 @@
 // The event dispatcher, a message bus, a workflow, the cache pools, the
 // translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|mailer|messenger|mime|password-hasher|translation|twig-bridge|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
 require '/work/upstream/symfony/workflow/Tests/Subject.php';
 
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
+use Symfony\Bundle\SecurityBundle\Security\FirewallContext;
+use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\ChainAdapter;
@@ -22,7 +26,10 @@ use Symfony\Component\Cache\Adapter\ProxyAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Cache\CacheItem;
+use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -39,8 +46,19 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
+use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
+use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
@@ -915,7 +933,171 @@ function twig_extensions(): array
     ];
 }
 
-$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** A voter as an application writes it. */
+final class OrderVoter implements CacheableVoterInterface
+{
+    public array $log = [];
+
+    public function supportsAttribute(string $attribute): bool
+    {
+        $this->log[] = ['supportsAttribute', $attribute];
+
+        return str_starts_with($attribute, 'ORDER_');
+    }
+
+    public function supportsType(string $subjectType): bool
+    {
+        $this->log[] = ['supportsType', $subjectType];
+
+        return 'int' !== $subjectType;
+    }
+
+    public function vote(TokenInterface $token, mixed $subject, array $attributes, ?Vote $vote = null): int
+    {
+        $this->log[] = ['vote', $token->getUser()?->getUserIdentifier(), $subject, $attributes, $vote ? $vote::class : null];
+        if ('broken' === $subject) {
+            throw new \LogicException('No order.');
+        }
+        if ('mine' === $subject) {
+            return self::ACCESS_GRANTED;
+        }
+        $vote?->addReason('The order is of another customer.');
+        $vote?->addReason('It is locked.');
+
+        return self::ACCESS_DENIED;
+    }
+}
+
+/** A voter that the decision manager asks about each attribute. */
+final class AnyVoter implements VoterInterface
+{
+    public function vote(TokenInterface $token, mixed $subject, array $attributes, ?Vote $vote = null): int
+    {
+        return 'any' === $subject ? self::ACCESS_GRANTED : self::ACCESS_ABSTAIN;
+    }
+}
+
+/** A user as an application writes it. */
+final class AppUser implements UserInterface
+{
+    public function getRoles(): array
+    {
+        return ['ROLE_APP'];
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return 'app';
+    }
+}
+
+function security(): array
+{
+    $user = new InMemoryUser('anna', 'pass', ['ROLE_USER']);
+    $storage = static function (bool $signedIn = true) use ($user): TokenStorage {
+        $storage = new TokenStorage();
+        if ($signedIn) {
+            $storage->setToken(new UsernamePasswordToken($user, 'main', ['ROLE_USER']));
+        }
+
+        return $storage;
+    };
+    $checker = static fn (object $voter, bool $signedIn = true) => new AuthorizationChecker($storage($signedIn), new AccessDecisionManager([$voter]));
+    $ask = static function (mixed ...$arguments) use ($checker): array {
+        $voter = new OrderVoter();
+        $granted = $checker($voter)->isGranted(...$arguments);
+
+        return [$granted, $voter->log];
+    };
+    $config = static fn () => new FirewallConfig('main', 'app.checker', 'app.matcher', true, true, 'app.users', 'main', 'app.entry', 'app.denied', '/denied', ['form_login', 'remember_me'], ['parameter' => '_switch_user'], ['path' => '/logout']);
+    $map = static fn (bool $known = true) => new FirewallMap(new ServiceLocator(['main' => static fn () => new FirewallContext([], null, null, $config())]), new RewindableGenerator(static function () use ($known) { if ($known) { yield 'main' => null; } }, $known ? 1 : 0));
+    $helper = static fn (bool $signedIn = true, bool $known = true) => new Security(new ServiceLocator([
+        'security.token_storage' => static fn () => $storage($signedIn),
+        'security.authorization_checker' => static fn () => $checker(new OrderVoter(), $signedIn),
+        'security.firewall.map' => static fn () => $map($known),
+    ]));
+    $read = static fn (FirewallConfig $c) => [$c->getName(), $c->getUserChecker(), $c->getRequestMatcher(), $c->isSecurityEnabled(), $c->isStateless(), $c->getProvider(), $c->getContext(), $c->getEntryPoint(), $c->getAccessDeniedHandler(), $c->getAccessDeniedUrl(), $c->getAuthenticators(), $c->getSwitchUser(), $c->getLogout()];
+
+    return [
+        'an_own_voter_grants' => static fn () => $ask('ORDER_VIEW', 'mine'),
+        'an_own_voter_denies' => static fn () => $ask('ORDER_VIEW', 'other'),
+        'an_attribute_it_does_not_support' => static fn () => $ask('ROLE_USER', 'mine'),
+        'a_type_it_does_not_support' => static fn () => $ask('ORDER_VIEW', 5),
+        'an_own_voter_that_throws' => static fn () => $ask('ORDER_VIEW', 'broken'),
+        'a_voter_without_a_cache' => static fn () => [$checker(new AnyVoter())->isGranted('A', 'any'), $checker(new AnyVoter())->isGranted('A', 'none')],
+        'the_reasons' => static function () use ($checker) {
+            $decision = new AccessDecision();
+            $checker(new OrderVoter())->isGranted('ORDER_VIEW', 'other', $decision);
+
+            return $decision->getMessage();
+        },
+        'the_checker_for_a_user' => static fn () => [$checker(new OrderVoter())->isGrantedForUser($user, 'ORDER_VIEW', 'mine'), $checker(new OrderVoter())->isGrantedForUser($user, 'ORDER_VIEW', 'other')],
+        'an_own_user' => static function () use ($checker) {
+            $voter = new OrderVoter();
+            $granted = $checker($voter)->isGrantedForUser(new AppUser(), 'ORDER_VIEW', 'mine');
+
+            return [$granted, $voter->log];
+        },
+        'the_helper' => static fn () => [$helper()->isGranted('ORDER_VIEW', 'mine'), $helper()->isGranted('ORDER_VIEW', 'other'), $helper()->getUser()->getUserIdentifier(), $helper()->getToken()::class],
+        'the_helper_without_a_token' => static fn () => [$helper(false)->getUser(), $helper(false)->getToken()],
+        'the_helper_with_a_voter_that_throws' => static fn () => $helper()->isGranted('ORDER_VIEW', 'broken'),
+        'the_firewall_of_the_helper' => static fn () => $read($helper()->getFirewallConfig(new Request())),
+        'the_firewall_of_the_map' => static fn () => $read($map()->getFirewallConfig(new Request())),
+        'no_firewall' => static fn () => [$helper(true, false)->getFirewallConfig(new Request()), $map(false)->getFirewallConfig(new Request())],
+    ];
+}
+
+/**
+ * Calls of the methods of a Filesystem in an empty directory, with "%d" as
+ * the name of the directory. tests/objects_by_name.rs reads the calls from
+ * the recorded file.
+ */
+function files(): array
+{
+    $calls = [
+        'remove' => [['dumpFile', '%d/a/b.txt', 'text'], ['exists', '%d/a/b.txt'], ['remove', '%d/a/b.txt'], ['exists', '%d/a/b.txt'], ['exists', '%d/a'], ['remove', ['%d/a', '%d/none']], ['exists', '%d/a']],
+        'remove_an_iterator' => [['mkdir', ['%d/a', '%d/b']], ['remove', new \ArrayObject(['%d/a', '%d/b'])], ['exists', '%d/a'], ['exists', '%d/b']],
+        'content' => [['dumpFile', '%d/f', 'one'], ['appendToFile', '%d/f', ' two'], ['appendToFile', '%d/f', 3, true], ['readFile', '%d/f'], ['dumpFile', '%d/f', null], ['readFile', '%d/f']],
+        'copy_and_rename' => [['dumpFile', '%d/f', 'one'], ['copy', '%d/f', '%d/g'], ['rename', '%d/f', '%d/h'], ['exists', ['%d/g', '%d/h']], ['exists', ['%d/g', '%d/f']], ['rename', '%d/g', '%d/h'], ['rename', '%d/g', '%d/h', true], ['exists', '%d/g']],
+        'links' => [['dumpFile', '%d/f', 'one'], ['symlink', '%d/f', '%d/link'], ['readlink', '%d/link'], ['readlink', '%d/f'], ['readlink', '%d/link', true], ['hardlink', '%d/f', ['%d/h1', '%d/h2']], ['readFile', '%d/h2']],
+        'mirror' => [['dumpFile', '%d/a/x/f', 'one'], ['dumpFile', '%d/b/old', 'old'], ['mirror', '%d/a', '%d/b'], ['exists', ['%d/b/x/f', '%d/b/old']], ['mirror', '%d/a', '%d/b', null, ['delete' => true]], ['exists', '%d/b/old'], ['readFile', '%d/b/x/f']],
+        'modes_and_times' => [['touch', '%d/f', 1000, 2000], ['chmod', '%d/f', 0o640], ['chmod', ['%d/f'], 0o666, 0o022, true], ['touch', ['%d/g', '%d/h']], ['exists', ['%d/g', '%d/h']]],
+        'paths' => [['isAbsolutePath', '/a'], ['isAbsolutePath', 'a'], ['makePathRelative', '/a/b', '/a/c/d'], ['MAKEPATHRELATIVE', '/a', '/a'], ['makePathRelative', '/a', 'b']],
+        'refused' => [['readFile', '%d/none'], ['copy', '%d/none', '%d/f'], ['dumpFile', '%d/f', ['a']], ['remove', null], ['exists', 1.5], ['rename', '%d/none', '%d/f'], ['chown', '%d/none', 0]],
+    ];
+    $run = static function (array $calls): array {
+        $dir = sys_get_temp_dir().'/files-by-name';
+        $filesystem = new \Symfony\Component\Filesystem\Filesystem();
+        $filesystem->remove($dir);
+        $filesystem->mkdir($dir);
+        $place = static function (mixed $value) use (&$place, $dir): mixed {
+            return match (true) {
+                \is_string($value) => str_replace('%d', $dir, $value),
+                \is_array($value) => array_map($place, $value),
+                $value instanceof \ArrayObject => new \ArrayObject($place($value->getArrayCopy())),
+                default => $value,
+            };
+        };
+        $recorded = [];
+        foreach ($calls as $call) {
+            $arguments = \array_slice($call, 1);
+            try {
+                $result = $filesystem->{$call[0]}(...$place($arguments));
+            } catch (\Throwable $e) {
+                $path = $e instanceof \Symfony\Component\Filesystem\Exception\IOException ? $e->getPath() : null;
+                $result = [$e::class, preg_replace('/, called in .*$/', '', $e->getMessage()), $path];
+            }
+            $recorded[] = [$call[0], $arguments, json_decode(str_replace($dir, '%d', json_encode($result, \JSON_UNESCAPED_SLASHES)), true)];
+        }
+        $filesystem->remove($dir);
+
+        return $recorded;
+    };
+
+    return array_map(static fn (array $calls) => static fn () => $run($calls), $calls);
+}
+
+$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

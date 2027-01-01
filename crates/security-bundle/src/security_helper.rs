@@ -20,7 +20,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_foundation::session::session_interface::SessionInterface;
 use symfony_http_kernel::controller::ResponseHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::services::arc_of;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
@@ -614,7 +614,7 @@ impl AuthorizationCheckerInterface for Security {
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error> {
         self.is_granted_with(attribute, subject, access_decision)
-            .map_err(|e| Error::php("RuntimeException", e.to_string()))
+            .map_err(|e| Error::thrown(to_thrown(&e)))
     }
 
     fn as_user_checker(&self) -> Option<&dyn UserAuthorizationCheckerInterface> {
@@ -639,7 +639,7 @@ impl UserAuthorizationCheckerInterface for Security {
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error> {
         self.is_granted_for_user_with(user, attribute, subject, access_decision)
-            .map_err(|e| Error::php("RuntimeException", e.to_string()))
+            .map_err(|e| Error::thrown(to_thrown(&e)))
     }
 }
 
@@ -652,6 +652,6 @@ impl GuestAuthorizationCheckerInterface for Security {
         access_decision: Option<&mut AccessDecision>,
     ) -> Result<bool, Error> {
         self.is_granted_for_user_with(user, attribute, subject, access_decision)
-            .map_err(|e| Error::php("RuntimeException", e.to_string()))
+            .map_err(|e| Error::thrown(to_thrown(&e)))
     }
 }

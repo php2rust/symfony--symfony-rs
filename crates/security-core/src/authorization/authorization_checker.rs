@@ -306,45 +306,54 @@ impl php2rs_compatibility_tools::value::PhpObject for AuthorizationCheckerObject
         methods
     }
 
-    /// `isGranted($attribute, $subject)` and `isGrantedForUser($user,
-    /// $attribute, $subject)`, as an expression calls them.
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let argument = |index: usize| arguments.get(index).cloned().unwrap_or_default();
-        let result = if name.eq_ignore_ascii_case("isGranted") {
-            self.checker.is_granted(&argument(0), &argument(1), None)
-        } else if name.eq_ignore_ascii_case("isGrantedForUser") {
-            let user = user_of(&argument(0));
-            match (self.checker.as_guest_checker(), &user) {
-                (Some(checker), user) if user.is_some() || argument(0).is_null() => checker
-                    .is_granted_for_user_or_guest(user.as_ref(), &argument(1), &argument(2), None),
-                (None, Some(user)) => self.checker.as_user_checker()?.is_granted_for_user(
-                    user,
-                    &argument(1),
-                    &argument(2),
-                    None,
-                ),
-                _ => {
-                    return Some(Err(Thrown::new(
-                        "TypeError",
-                        format!(
-                            "{}::isGrantedForUser(): Argument #1 ($user) must be of type {}{USER_INTERFACE}, {} given",
-                            self.class,
-                            if self.checker.as_guest_checker().is_some() {
-                                "?"
-                            } else {
-                                ""
-                            },
-                            argument(0).debug_type()
-                        ),
-                        0,
-                    )));
-                }
-            }
-        } else {
-            return None;
-        };
-        Some(result.map(Value::Bool).map_err(|e| e.to_thrown()))
+        let known = self.methods();
+        let method = known
+            .iter()
+            .find(|known| known.eq_ignore_ascii_case(name))?;
+        Some(call_checker(&self.class, &*self.checker, method, arguments))
     }
+}
+
+/// `isGranted($attribute, $subject)` and `isGrantedForUser($user,
+/// $attribute, $subject)` of `checker`, an object of `class`, as PHP code
+/// calls them.
+///
+/// # Errors
+///
+/// What the voters throw, and PHP's `TypeError` for a value that is not a
+/// user.
+pub fn call_checker(
+    class: &str,
+    checker: &dyn AuthorizationCheckerInterface,
+    method: &str,
+    arguments: &[Value],
+) -> Result<Value, Thrown> {
+    let argument = |index: usize| arguments.get(index).cloned().unwrap_or_default();
+    let result = if method == "isGranted" {
+        checker.is_granted(&argument(0), &argument(1), None)
+    } else {
+        let given = argument(0);
+        let user = user_of(&given);
+        let (attribute, subject) = (argument(1), argument(2));
+        match (checker.as_guest_checker(), checker.as_user_checker(), &user) {
+            (Some(checker), _, user) if user.is_some() || given.is_null() => {
+                checker.is_granted_for_user_or_guest(user.as_ref(), &attribute, &subject, None)
+            }
+            (None, Some(checker), Some(user)) => {
+                checker.is_granted_for_user(user, &attribute, &subject, None)
+            }
+            (guest, ..) => {
+                let nullable = if guest.is_some() { "?" } else { "" };
+                let message = format!(
+                    "{class}::isGrantedForUser(): Argument #1 ($user) must be of type {nullable}{USER_INTERFACE}, {} given",
+                    given.debug_type()
+                );
+                return Err(Thrown::new("TypeError", message, 0));
+            }
+        }
+    };
+    result.map(Value::Bool).map_err(|error| error.to_thrown())
 }
 
 /// What reads the authorization checker a PHP value holds: the code that
