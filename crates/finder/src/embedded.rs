@@ -77,12 +77,13 @@ fn entries(dir: &[u8]) -> Option<Vec<Vec<u8>>> {
         prefix.push(b'/');
     }
     let mut names: Vec<Vec<u8>> = Vec::new();
-    for path in files().keys() {
+    // The paths are sorted, so those of a directory are together.
+    for (path, _) in files().range(prefix.clone()..) {
         let Some(rest) = path.strip_prefix(prefix.as_slice()) else {
-            continue;
+            break;
         };
         let name = rest.split(|c| *c == b'/').next().unwrap_or_default();
-        if !name.is_empty() && !names.iter().any(|n| n == name) {
+        if !name.is_empty() && names.last().is_none_or(|n| n != name) {
             names.push(name.to_vec());
         }
     }

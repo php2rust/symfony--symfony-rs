@@ -27,7 +27,7 @@ use std::sync::OnceLock;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use symfony_finder::php::strnatcmp;
-use symfony_finder::{Finder, Glob, fs};
+use symfony_finder::{Finder, Glob, embedded, fs};
 
 use super::{
     ResourceInterface, SelfCheckingResourceInterface, is_reproducible_build, resolve, scandir,
@@ -310,6 +310,9 @@ impl GlobResource {
 
         if self.pattern.is_empty() && fs::is_file(&self.prefix) {
             paths = Some(vec![(self.prefix.clone(), None)]);
+        } else if fs::scheme(&self.prefix).is_some_and(|s| s == embedded::SCHEME.as_bytes()) {
+            // As for a phar: glob() does not know the wrapper, the Finder
+            // reads its directories.
         } else if !self.prefix.starts_with(b"phar://") {
             let has_globstar = php::contains(&self.pattern, b"/**/");
             if !has_globstar && (self.glob_brace || !self.pattern.contains(&b'{')) {

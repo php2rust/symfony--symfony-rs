@@ -60,21 +60,10 @@ fn scandir(path: &[u8]) -> Result<Vec<Vec<u8>>, ConfigError> {
             ),
         )
     };
-    let dir = php2rs_compatibility_tools::value::path::to_path(path).ok_or_else(failed)?;
-    let entries = std::fs::read_dir(dir).map_err(|_| failed())?;
     let mut names = vec![b".".to_vec(), b"..".to_vec()];
-    for entry in entries {
-        let entry = entry.map_err(|_| failed())?;
-        names.push(php2rs_compatibility_tools::value::path::from_os_str(
-            &entry.file_name(),
-        ));
-    }
+    names.extend(symfony_finder::fs::read_dir(path).map_err(|_| failed())?);
     names.sort();
     Ok(names)
-}
-
-fn is_dir(path: &[u8]) -> bool {
-    php2rs_compatibility_tools::value::path::to_path(path).is_some_and(|p| p.is_dir())
 }
 
 impl LoaderInterface for DirectoryLoader {
@@ -103,7 +92,7 @@ impl LoaderInterface for DirectoryLoader {
                 let mut full = path.clone();
                 full.push(b'/');
                 full.extend_from_slice(&dir);
-                if is_dir(&full) {
+                if symfony_finder::fs::is_dir(&full) {
                     dir.push(b'/'); // append / to allow recursion
                 }
 

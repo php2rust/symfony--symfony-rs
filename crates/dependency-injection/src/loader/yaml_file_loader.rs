@@ -23,6 +23,7 @@ use symfony_config::loader::{
     FileLoader as BaseFileLoader, LoaderInterface, LoaderResolverInterface,
 };
 use symfony_config::{Error as ConfigError, Located};
+use symfony_finder::fs;
 use symfony_yaml::{Environment, Flags, Parser};
 
 use super::content_loader_trait::{ContentLoader, Parsed};
@@ -84,9 +85,7 @@ impl YamlFileLoader {
             ))));
         }
 
-        if !php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
-            .is_some_and(|p| p.is_file())
-        {
+        if !fs::is_file(file.as_bytes()) {
             return Err(cfg(Error::invalid_argument(format!(
                 "The file \"{file}\" does not exist."
             ))));
@@ -97,30 +96,30 @@ impl YamlFileLoader {
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .clone();
-        let environment = self.with_class_constants(environment, file);
-        let mut parser = Parser::with_environment(environment);
-
-        let configuration = parser
-            .parse_file(file, Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS)
-            .map_err(|e| {
-                cfg(Error::invalid_argument(format!(
-                    "The file \"{file}\" does not contain valid YAML: {}",
-                    e.get_message().to_string_lossy()
-                )))
-            })?;
+        let invalid = |reason: &str| {
+            cfg(Error::invalid_argument(format!(
+                "The file \"{file}\" does not contain valid YAML: {reason}"
+            )))
+        };
+        let contents = fs::read(file.as_bytes())
+            .map_err(|_| invalid(&format!("File \"{file}\" cannot be read.")))?;
+        let environment = self.with_class_constants(environment, &contents);
+        let configuration = Parser::with_environment(environment)
+            .parse_contents(
+                file,
+                &contents,
+                Flags::PARSE_CONSTANT | Flags::PARSE_CUSTOM_TAGS,
+            )
+            .map_err(|e| invalid(&e.get_message().to_string_lossy()))?;
 
         self.validate(configuration, file)
     }
 
     /// `environment` with the constants of the container's classes that
-    /// `file` names. A file that cannot be read adds none: the parser
-    /// gives upstream's error for it.
-    fn with_class_constants(&self, environment: Arc<Environment>, file: &str) -> Arc<Environment> {
-        let text = php2rs_compatibility_tools::value::path::to_path(file.as_bytes())
-            .and_then(|path| std::fs::read(path).ok())
-            .unwrap_or_default();
+    /// `yaml` names.
+    fn with_class_constants(&self, environment: Arc<Environment>, yaml: &[u8]) -> Arc<Environment> {
         let classes = lock(self.file.container()).class_registry();
-        with_class_constants(&environment, &String::from_utf8_lossy(&text), &classes)
+        with_class_constants(&environment, &String::from_utf8_lossy(yaml), &classes)
             .map_or(environment, Arc::new)
     }
 
@@ -207,18 +206,15 @@ impl YamlFileLoader {
     }
 }
 
-/// `stream_is_local($file)`: no scheme, or `file://`.
+/// The URL wrappers of PHP that are not local.
+const REMOTE: [&[u8]; 5] = [b"http", b"https", b"ftp", b"ftps", b"data"];
+
+/// `stream_is_local($file)`: not a URL of one of PHP's remote wrappers.
+/// A wrapper that the program registers, such as the one of the embedded
+/// files, is local.
 fn is_local(file: &str) -> bool {
-    match file.find("://") {
-        Some(i) => {
-            let scheme = &file[..i];
-            !scheme
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"+-.".contains(&b))
-                || scheme.eq_ignore_ascii_case("file")
-        }
-        None => true,
-    }
+    !fs::scheme(file.as_bytes())
+        .is_some_and(|scheme| REMOTE.iter().any(|r| scheme.eq_ignore_ascii_case(r)))
 }
 
 impl LoaderInterface for YamlFileLoader {

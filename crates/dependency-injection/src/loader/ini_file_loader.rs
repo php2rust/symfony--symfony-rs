@@ -149,8 +149,7 @@ impl LoaderInterface for IniFileLoader {
             .map_err(cfg)?;
 
         let constants = self.constants();
-        let content = php2rs_compatibility_tools::value::path::to_path(&path)
-            .and_then(|p| std::fs::read(p).ok());
+        let content = symfony_finder::fs::read(&path).ok();
 
         // first pass to catch parsing errors
         let result = content
