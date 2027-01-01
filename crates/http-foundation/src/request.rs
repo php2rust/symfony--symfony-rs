@@ -61,6 +61,7 @@ use crate::header_bag::{HeaderBag, HeaderValues};
 use crate::input_bag::InputBag;
 use crate::parameter_bag::ParameterBag;
 use crate::php::{Stream, with_globals};
+use crate::request_object::ObjectSlot;
 use crate::server_bag::ServerBag;
 use crate::session::session_interface::SessionInterface;
 use crate::{header_utils, ip_utils};
@@ -700,6 +701,7 @@ pub struct Request {
     trusted_values_cache: HashMap<Vec<u8>, Vec<Value>>,
     is_iis_rewrite: bool,
     session: SessionSlot,
+    object: ObjectSlot,
 }
 
 impl Default for Request {
@@ -733,6 +735,7 @@ impl Default for Request {
             trusted_values_cache: HashMap::new(),
             is_iis_rewrite: false,
             session: SessionSlot::None,
+            object: ObjectSlot::default(),
         }
     }
 }
@@ -2085,6 +2088,11 @@ impl Request {
         let locale = locale.into();
         set_php_default_locale(&locale);
         self.locale = Some(locale);
+    }
+
+    /// The object of this request for code in PHP style.
+    pub(crate) const fn object(&mut self) -> &mut ObjectSlot {
+        &mut self.object
     }
 
     /// `getLocale()`.

@@ -10,6 +10,7 @@
 
 pub mod accept_header;
 pub mod accept_language;
+mod bag_object;
 pub mod binary_file_response;
 pub mod chain_request_matcher;
 pub mod cookie;
