@@ -25,6 +25,7 @@ mod dependency_injection;
 mod exception;
 mod fixtures;
 mod mapping;
+mod objects_by_name;
 mod php;
 mod resources;
 mod test;

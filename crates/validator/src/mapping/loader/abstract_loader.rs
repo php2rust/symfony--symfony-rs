@@ -80,10 +80,8 @@ impl AbstractLoader {
 /// PHP's `TypeError` for a value that is not a constraint.
 #[cfg(any(feature = "yaml", feature = "xml"))]
 pub(crate) fn constraint_argument(value: &Value, method: &str) -> Result<ConstraintRef, Error> {
-    if let Value::Object(object) = value
-        && let Some(constraint) = object.downcast_ref::<crate::validator::ConstraintObject>()
-    {
-        return Ok(constraint.0.clone());
+    if let Some(constraint) = crate::validator::ConstraintObject::constraint_of(value) {
+        return constraint;
     }
     Err(Error::php(php2rs_compatibility_tools::value::Thrown::new(
         "TypeError",

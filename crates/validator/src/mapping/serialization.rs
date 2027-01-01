@@ -33,7 +33,9 @@ use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serial
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpString, Thrown, Value};
 
 use crate::constraint::ConstraintRef;
-use crate::constraints::arguments::{Arguments, factory, is_constraint_class, new_constraint};
+use crate::constraints::arguments::{
+    Arguments, is_constraint_class, new_constraint, parameter_names,
+};
 use crate::constraints::group_sequence::GroupSequence;
 use crate::exception::{Class, Error};
 use crate::mapping::class_metadata::{ClassMetadata, MemberId};
@@ -436,7 +438,7 @@ impl Reader {
             return Ok(constraint.clone());
         }
         let class = object.class().to_owned();
-        let Some(factory) = factory(&class) else {
+        let Some(parameters) = parameter_names(&class) else {
             return Err(invalid(format!("\"{class}\" is not a constraint class.")));
         };
         let mut arguments = Arguments::new();
@@ -453,7 +455,7 @@ impl Reader {
             }
             // A property the constructor sets by itself (`Positive`'s
             // `value`, a fixed message) is no parameter: checked below
-            if factory.signature.parameters.contains(&name.as_str()) {
+            if parameters.contains(&name) {
                 arguments.0.push((Some(name), value));
             }
         }
@@ -470,7 +472,7 @@ impl Reader {
         // A compound constraint makes its nested constraints by itself: the
         // groups they got later (the implicit group of the class) are not
         // arguments
-        if !factory.signature.parameters.contains(&"constraints") {
+        if !parameters.iter().any(|name| name == "constraints") {
             restore_nested_groups(&constraint, object);
         }
         // The constraint must hold the properties that were read, as the

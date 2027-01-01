@@ -21,7 +21,7 @@ use crate::constraint_violation::ConstraintViolation;
 use crate::constraint_violation_list::ConstraintViolationList;
 use crate::constraints::Common;
 use crate::constraints::all::All;
-use crate::constraints::composite::Nested;
+use crate::constraints::arguments::nested_one;
 use crate::exception::{Class, Error};
 use crate::groups::Groups;
 use crate::validator::{ConstraintObject, Constraints, ValidatorInterface};
@@ -117,13 +117,7 @@ pub fn validation_failed(value: &Value, violations: &dyn PayloadViolationList) -
 ///
 /// What the constraint's constructor throws.
 pub fn all(constraints: &Value) -> Result<Value, Throwable> {
-    let nested_of = |value: &Value| match value {
-        Value::Object(object) => object.downcast_ref::<ConstraintObject>().map_or_else(
-            || Nested::Value(value.clone()),
-            |c| Nested::Constraint(c.0.clone()),
-        ),
-        other => Nested::Value(other.clone()),
-    };
+    let nested_of = |value: &Value| nested_one(value.clone());
     let nested = match constraints {
         Value::Array(array) => array.values().map(nested_of).collect(),
         other => vec![nested_of(other)],

@@ -39,6 +39,7 @@ use crate::validator::ValidatorInterface;
 use crate::validator::recursive_contextual_validator::{GroupProviderLocator, ProvidedGroups};
 use crate::validator::recursive_validator::RecursiveValidator;
 use crate::validator::traceable_validator::{Disabled, TraceableValidator};
+use crate::validator::validator_object::{VALIDATOR_METHODS, call_validator_method};
 use crate::validator_builder::ValidatorBuilder;
 
 /// `Symfony\Component\Validator\Validation`.
@@ -366,11 +367,18 @@ impl PhpObject for TraceableValidatorObject {
         is_one_of(TRACEABLE_VALIDATOR_TYPES, class)
     }
 
-    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        name.eq_ignore_ascii_case("reset").then(|| {
+    fn methods(&self) -> Vec<String> {
+        let methods = VALIDATOR_METHODS.iter().chain(&["reset"]);
+        methods.map(|method| (*method).to_owned()).collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("reset") {
             self.0.reset();
-            Ok(Value::Null)
-        })
+            return Some(Ok(Value::Null));
+        }
+        let validator = Arc::clone(&self.0) as Arc<dyn ValidatorInterface>;
+        call_validator_method(&validator, name, arguments)
     }
 }
 
@@ -424,6 +432,15 @@ impl PhpObject for ValidatorObject {
 
     fn instance_of(&self, class: &str) -> bool {
         is_one_of(VALIDATOR_TYPES, class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        VALIDATOR_METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let validator = Arc::clone(&self.0) as Arc<dyn ValidatorInterface>;
+        call_validator_method(&validator, name, arguments)
     }
 }
 

@@ -61,6 +61,8 @@ pub mod no_suspicious_characters;
 pub mod not_blank;
 pub mod not_compromised_password;
 pub mod not_null;
+pub mod object_constraint;
+pub mod object_constraint_validator;
 pub mod password_strength;
 pub mod range;
 pub mod regex;
