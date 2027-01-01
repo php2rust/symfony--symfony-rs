@@ -525,8 +525,20 @@ impl Parser {
                 "File \"{filename}\" cannot be read."
             )));
         };
+        self.parse_contents(filename, &contents, flags)
+    }
+
+    /// What `parseFile()` does after it read the file: parses `contents`,
+    /// and the errors name `filename`. For a file that a stream wrapper
+    /// serves, which this component does not know.
+    pub fn parse_contents(
+        &mut self,
+        filename: &str,
+        contents: &[u8],
+        flags: Flags,
+    ) -> Result<Value, ParseException> {
         self.filename = Some(filename.to_owned());
-        let result = self.parse(&contents, flags);
+        let result = self.parse(contents, flags);
         self.filename = None;
         result
     }
