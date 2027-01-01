@@ -11,10 +11,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::vectors::phpunit_equals;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_event_dispatcher::Subscription;
 use php2rs_rustfony_event_dispatcher::attribute::AsEventListener;
 use php2rs_rustfony_event_dispatcher::dependency_injection::{
-    AddEventAliasesPass, RegisterListenersPass,
+    AddEventAliasesPass, RegisterListenersPass, declare_subscriber,
 };
 use symfony_dependency_injection::argument::ServiceClosureArgument;
 use symfony_dependency_injection::class_metadata::{
@@ -1970,4 +1971,34 @@ fn asEventListenerArguments() {
     )])))
     .unwrap_err();
     assert_eq!(&ErrorKind::Other("TypeError".to_string()), error.kind());
+}
+
+/// The class of a recorded registry has `getSubscribedEvents()` without
+/// its answer: `declare_subscriber()` gives the answer to that method.
+#[test]
+fn declare_subscriber_gives_a_known_method_its_answer() {
+    const CLASS: &str = "App\\Subscriber";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(
+        ClassMetadata::class(CLASS)
+            .with_method(MethodMetadata::public("getSubscribedEvents").with_static(true)),
+    );
+
+    declare_subscriber(
+        &mut registry,
+        CLASS,
+        [("event", Subscription::Method("onEvent"))],
+    );
+
+    let class = registry.class(CLASS).unwrap();
+    let answers: Vec<_> = class
+        .methods
+        .iter()
+        .filter(|method| method.name == "getSubscribedEvents")
+        .map(|method| method.returns.clone())
+        .collect();
+    assert_eq!(
+        vec![Some(Value::Array(php_array!["event" => "onEvent"]))],
+        answers
+    );
 }
