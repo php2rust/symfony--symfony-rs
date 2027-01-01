@@ -41,6 +41,7 @@ pub mod glob_file_loader;
 pub mod ini_file_loader;
 pub mod php_file_loader;
 pub mod undefined_extension_handler;
+mod yaml_constants;
 pub mod yaml_file_loader;
 
 pub use closure_loader::ClosureLoader;
