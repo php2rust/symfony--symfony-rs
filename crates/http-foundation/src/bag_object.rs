@@ -10,14 +10,15 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::filter::FILTER_DEFAULT;
 use php2rs_compatibility_tools::value::iteration::{PairsIterator, PhpIterator};
 use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::ops::to_int;
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, datetime};
 
 use crate::exception::Result;
-use crate::header_bag::{HeaderValues, Values};
+use crate::header_bag::{HeaderBag, HeaderValues, Values};
 use crate::input_bag::InputBag;
 use crate::parameter_bag::{ParameterBag, key_string};
 use crate::request::Request;
@@ -25,12 +26,13 @@ use crate::request_object::{
     HEADER_BAG_CLASS, INPUT_BAG_CLASS, PARAMETER_BAG_CLASS, SERVER_BAG_CLASS, thrown,
 };
 use crate::request_stack::RequestHandle;
+use crate::response::date_argument;
 
 /// `Symfony\Component\HttpFoundation\FileBag`.
 pub const FILE_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\FileBag";
 
 /// The methods that every bag has.
-const METHODS: [&str; 10] = [
+pub(crate) const METHODS: [&str; 10] = [
     "all",
     "keys",
     "replace",
@@ -55,7 +57,7 @@ const PARAMETER_METHODS: [&str; 7] = [
 ];
 
 /// The methods of `HeaderBag` alone.
-const HEADER_METHODS: [&str; 6] = [
+pub(crate) const HEADER_METHODS: [&str; 6] = [
     "__toString",
     "contains",
     "addCacheControlDirective",
@@ -101,27 +103,45 @@ macro_rules! read {
 }
 
 /// The arguments of a call.
-struct Arguments<'a>(&'a [Value]);
+pub(crate) struct Arguments<'a>(pub(crate) &'a [Value]);
 
 impl Arguments<'_> {
-    fn value(&self, index: usize) -> Value {
+    pub(crate) fn value(&self, index: usize) -> Value {
         self.0.get(index).cloned().unwrap_or(Value::Null)
     }
 
-    fn given(&self, index: usize) -> bool {
+    pub(crate) fn given(&self, index: usize) -> bool {
         self.0.get(index).is_some_and(|value| !value.is_null())
     }
 
-    fn string(&self, index: usize) -> PhpString {
+    pub(crate) fn string(&self, index: usize) -> PhpString {
         self.value(index).to_php_string().unwrap_or_default()
     }
 
-    fn text(&self, index: usize) -> String {
+    pub(crate) fn text(&self, index: usize) -> String {
         self.string(index).to_string_lossy().into_owned()
     }
 
-    fn array(&self, index: usize) -> PhpArray {
+    pub(crate) fn array(&self, index: usize) -> PhpArray {
         self.value(index).as_array().cloned().unwrap_or_default()
+    }
+
+    /// `?string`.
+    pub(crate) fn nullable(&self, index: usize) -> Option<PhpString> {
+        self.given(index).then(|| self.string(index))
+    }
+
+    /// `bool`, or `default` when it is not there.
+    pub(crate) fn flag(&self, index: usize, default: bool) -> bool {
+        self.0.get(index).map_or(default, Value::is_truthy)
+    }
+
+    /// The headers of an array.
+    pub(crate) fn headers(&self, index: usize) -> Vec<(Vec<u8>, HeaderValues)> {
+        let headers = self.array(index);
+        let headers = headers.iter();
+        let headers = headers.map(|(key, values)| (key.bytes().to_vec(), to_header(values)));
+        headers.collect()
     }
 }
 
@@ -176,7 +196,7 @@ impl BagObject {
         let key = arguments.text(0);
         self.request.with_mut(|request| {
             let bag = match self.bag {
-                Bag::Headers => return change_headers(request, name, arguments),
+                Bag::Headers => return change_headers(request.headers_mut(), name, arguments),
                 Bag::Files => return change_files(request, name, arguments),
                 Bag::Attributes => request.attributes_mut(),
                 Bag::Server => &mut **request.server_mut(),
@@ -196,25 +216,9 @@ impl BagObject {
     }
 
     /// The methods that only headers have, and those that differ there.
-    fn read_header(&self, name: &str, arguments: &Arguments<'_>) -> Option<Value> {
-        let key = arguments.text(0);
-        self.request.with(|request| {
-            let bag = request.headers();
-            Some(match name {
-                "__tostring" => Value::String(bag.to_php_string()),
-                "all" if arguments.given(0) => header_values(&bag.all_of(&key)),
-                "get" => {
-                    let default = arguments.given(1).then(|| arguments.text(1));
-                    bag.get(&key, default.as_deref())
-                        .map_or(Value::Null, Value::String)
-                }
-                "has" => Value::Bool(bag.has(&key)),
-                "contains" => Value::Bool(bag.contains(&key, &arguments.text(1))),
-                "hascachecontroldirective" => Value::Bool(bag.has_cache_control_directive(&key)),
-                "getcachecontroldirective" => bag.get_cache_control_directive(&key),
-                _ => return None,
-            })
-        })
+    fn read_header(&self, name: &str, arguments: &Arguments<'_>) -> Option<Result<Value>> {
+        self.request
+            .with(|request| read_headers(request.headers(), name, arguments))
     }
 
     /// The methods of `ParameterBag` that read.
@@ -294,27 +298,54 @@ fn change_files(
     })
 }
 
+/// The methods that only headers have, and those that differ there.
+pub(crate) fn read_headers(
+    bag: &HeaderBag,
+    name: &str,
+    arguments: &Arguments<'_>,
+) -> Option<Result<Value>> {
+    let key = arguments.text(0);
+    if name == "getdate" {
+        let date = bag.get_date(&key, date_argument(&arguments.value(1)));
+        return Some(date.map(date_value));
+    }
+    Some(Ok(match name {
+        "__tostring" => Value::String(bag.to_php_string()),
+        "all" if arguments.given(0) => header_values(&bag.all_of(&key)),
+        "get" => {
+            let default = arguments.given(1).then(|| arguments.text(1));
+            bag.get(&key, default.as_deref())
+                .map_or(Value::Null, Value::String)
+        }
+        "has" => Value::Bool(bag.has(&key)),
+        "contains" => Value::Bool(bag.contains(&key, &arguments.text(1))),
+        "hascachecontroldirective" => Value::Bool(bag.has_cache_control_directive(&key)),
+        "getcachecontroldirective" => bag.get_cache_control_directive(&key),
+        _ => return None,
+    }))
+}
+
+/// `?\DateTimeImmutable`.
+pub(crate) fn date_value(date: Option<datetime::DateTimeImmutable>) -> Value {
+    date.map_or(Value::Null, |date| {
+        Value::new_object(DateTimeImmutable::from(&date))
+    })
+}
+
 /// The methods that change the headers.
-fn change_headers(
-    request: &mut Request,
+pub(crate) fn change_headers(
+    bag: &mut HeaderBag,
     name: &str,
     arguments: &Arguments<'_>,
 ) -> Option<Result<()>> {
-    let bag = request.headers_mut();
     let key = arguments.text(0);
-    let headers = || {
-        let headers = arguments.array(0);
-        let headers = headers.iter();
-        let headers = headers.map(|(key, values)| (key.bytes().to_vec(), to_header(values)));
-        headers.collect::<Vec<_>>()
-    };
     Some(match name {
-        "replace" => bag.replace(headers()),
-        "add" => bag.add(headers()),
+        "replace" => bag.replace(arguments.headers(0)),
+        "add" => bag.add(arguments.headers(0)),
         "set" => bag.set(
             key.as_bytes(),
             to_header(&arguments.value(1)),
-            !arguments.given(2) || arguments.value(2).is_truthy(),
+            arguments.flag(2, true),
         ),
         "remove" => {
             bag.remove(&key);
@@ -322,9 +353,9 @@ fn change_headers(
         }
         "addcachecontroldirective" => bag.add_cache_control_directive(
             &key,
-            match arguments.value(1) {
-                Value::Null => Value::Bool(true),
-                value => value,
+            match arguments.0.get(1) {
+                None => Value::Bool(true),
+                Some(value) => value.clone(),
             },
         ),
         "removecachecontroldirective" => bag.remove_cache_control_directive(&key),
@@ -333,7 +364,7 @@ fn change_headers(
 }
 
 /// The values of a header, as an array.
-fn header_values(values: &Values) -> Value {
+pub(crate) fn header_values(values: &Values) -> Value {
     let values = values
         .iter()
         .map(|value| value.clone().map_or(Value::Null, Value::String));
@@ -341,7 +372,7 @@ fn header_values(values: &Values) -> Value {
 }
 
 /// `string|string[]|null $values`.
-fn to_header(value: &Value) -> HeaderValues {
+pub(crate) fn to_header(value: &Value) -> HeaderValues {
     match value {
         Value::Array(values) => {
             HeaderValues::Many(values.values().map(Value::to_php_string).collect())
@@ -388,8 +419,8 @@ impl PhpObject for BagObject {
             return Some(changed.map_err(|error| thrown(&error)));
         }
         if self.bag == Bag::Headers {
-            if let Some(value) = self.read_header(&name, &arguments) {
-                return Some(Ok(value));
+            if let Some(result) = self.read_header(&name, &arguments) {
+                return Some(result.map_err(|error| thrown(&error)));
             }
         } else if let Some(result) = self.read(&name, &arguments) {
             return Some(result.map_err(|error| thrown(&error)));

@@ -61,7 +61,7 @@ use crate::header_bag::{HeaderBag, HeaderValues};
 use crate::input_bag::InputBag;
 use crate::parameter_bag::ParameterBag;
 use crate::php::{Stream, with_globals};
-use crate::request_object::ObjectSlot;
+use crate::request_object::{ObjectSlot, RequestObject};
 use crate::server_bag::ServerBag;
 use crate::session::session_interface::SessionInterface;
 use crate::{header_utils, ip_utils};
@@ -701,7 +701,7 @@ pub struct Request {
     trusted_values_cache: HashMap<Vec<u8>, Vec<Value>>,
     is_iis_rewrite: bool,
     session: SessionSlot,
-    object: ObjectSlot,
+    object: ObjectSlot<RequestObject>,
 }
 
 impl Default for Request {
@@ -2091,7 +2091,7 @@ impl Request {
     }
 
     /// The object of this request for code in PHP style.
-    pub(crate) const fn object(&mut self) -> &mut ObjectSlot {
+    pub(crate) const fn object(&mut self) -> &mut ObjectSlot<RequestObject> {
         &mut self.object
     }
 

@@ -1,0 +1,524 @@
+[
+    {
+        "name": "a_request_without_a_response",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 2
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "hasResponse",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": null
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "a_request_with_a_response",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "hasResponse",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "a_stopped_event",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\FinishRequestEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": false,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "a_wrong_response",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+        "calls": [
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent::setResponse(): Argument #1 ($response) must be of type Symfony\\Component\\HttpFoundation\\Response, string given"
+            },
+            {
+                "method": "hasResponse",
+                "arguments": [],
+                "gives": false
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "a_wrong_response_of_an_exception",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent",
+        "calls": [
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@exception"
+                ],
+                "throws": "Symfony\\Component\\HttpKernel\\Event\\RequestEvent::setResponse(): Argument #1 ($response) must be of type Symfony\\Component\\HttpFoundation\\Response, InvalidArgumentException given"
+            },
+            {
+                "method": "setThrowable",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent::setThrowable(): Argument #1 ($exception) must be of type Throwable, string given"
+            },
+            {
+                "method": "hasResponse",
+                "arguments": [],
+                "gives": false
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "a_response",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Response 200"
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    null
+                ],
+                "throws": "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent::setResponse(): Argument #1 ($response) must be of type Symfony\\Component\\HttpFoundation\\Response, null given"
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": false,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": true
+        }
+    },
+    {
+        "name": "a_view",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\ViewEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getControllerResult",
+                "arguments": [],
+                "gives": {
+                    "a": 1
+                }
+            },
+            {
+                "method": "setControllerResult",
+                "arguments": [
+                    {
+                        "b": 2
+                    }
+                ],
+                "gives": null
+            },
+            {
+                "method": "getControllerResult",
+                "arguments": [],
+                "gives": {
+                    "b": 2
+                }
+            },
+            {
+                "method": "hasResponse",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "an_exception",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\ExceptionEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getThrowable",
+                "arguments": [],
+                "gives": "LogicException first"
+            },
+            {
+                "method": "setThrowable",
+                "arguments": [
+                    "@exception"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getThrowable",
+                "arguments": [],
+                "gives": "InvalidArgumentException second"
+            },
+            {
+                "method": "isAllowingCustomResponseCode",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "allowCustomResponseCode",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isAllowingCustomResponseCode",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isKernelTerminating",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "the_end",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\TerminateEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Response 200"
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": false,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    },
+    {
+        "name": "the_arguments",
+        "class": "Symfony\\Component\\HttpKernel\\Event\\ControllerArgumentsEvent",
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getRequestType",
+                "arguments": [],
+                "gives": 1
+            },
+            {
+                "method": "isMainRequest",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getArguments",
+                "arguments": [],
+                "gives": [
+                    "x"
+                ]
+            },
+            {
+                "method": "getNamedArguments",
+                "arguments": [],
+                "gives": {
+                    "name": "x",
+                    "page": 1
+                }
+            },
+            {
+                "method": "setArguments",
+                "arguments": [
+                    [
+                        "y",
+                        2
+                    ]
+                ],
+                "gives": null
+            },
+            {
+                "method": "getArguments",
+                "arguments": [],
+                "gives": [
+                    "y",
+                    2
+                ]
+            },
+            {
+                "method": "getNamedArguments",
+                "arguments": [],
+                "gives": {
+                    "name": "y",
+                    "page": 2
+                }
+            },
+            {
+                "method": "getAttributes",
+                "arguments": [],
+                "gives": []
+            }
+        ],
+        "is": {
+            "Symfony\\Component\\HttpKernel\\Event\\KernelEvent": true,
+            "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": false,
+            "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
+        }
+    }
+]

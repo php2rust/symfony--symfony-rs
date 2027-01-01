@@ -23,8 +23,10 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::reflection::MethodInfo;
 use php2rs_compatibility_tools::value::{Handle, Value};
+use symfony_http_foundation::request_object::{self, RequestObject};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
+use symfony_http_foundation::response_object::ResponseObject;
 
 use crate::exception::Throwable;
 
@@ -133,57 +135,17 @@ impl Parameter {
 pub const CLOSURE_NAME: &str = "{closure}";
 
 /// `Symfony\Component\HttpFoundation\Request`.
-pub const REQUEST_CLASS: &str = "Symfony\\Component\\HttpFoundation\\Request";
+pub const REQUEST_CLASS: &str = request_object::CLASS;
 
-/// A `Request` passed as a PHP value (a controller argument): the same
-/// object as the handle.
-#[derive(Debug)]
-pub struct RequestObject(pub RequestHandle);
-
-impl php2rs_compatibility_tools::value::PhpObject for RequestObject {
-    fn class(&self) -> &str {
-        REQUEST_CLASS
-    }
-
-    /// Its public bags (`attributes`, `query`, `headers`, ...).
-    fn properties(&self) -> php2rs_compatibility_tools::value::PhpArray {
-        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
-            .as_object()
-            .map_or_else(php2rs_compatibility_tools::value::PhpArray::new, |o| {
-                o.properties()
-            })
-    }
-
-    /// http-foundation's `RequestObject` getters (`getClientIp()`,
-    /// `getMethod()`, ...), for an expression or a template.
-    fn methods(&self) -> Vec<String> {
-        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
-            .as_object()
-            .map_or_else(Vec::new, |o| o.methods())
-    }
-
-    fn call_method(
-        &self,
-        name: &str,
-        arguments: &[Value],
-    ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
-        symfony_http_foundation::request_object::RequestObject::value(self.0.clone())
-            .as_object()
-            .and_then(|o| o.call_method(name, arguments))
-    }
-}
-
-/// The request as a controller argument.
+/// The request as a controller argument: the same object as
+/// `$requestStack->getCurrentRequest()` gives.
 pub fn request_value(request: &RequestHandle) -> Value {
-    Value::Object(Arc::new(RequestObject(request.clone())))
+    RequestObject::value(request.clone())
 }
 
 /// The request a controller argument holds, if it is one.
 pub fn as_request(value: &Value) -> Option<RequestHandle> {
-    match value {
-        Value::Object(o) => o.downcast_ref::<RequestObject>().map(|r| r.0.clone()),
-        _ => None,
-    }
+    RequestObject::handle(value)
 }
 
 type Callable = dyn Fn(&[Value]) -> Result<ControllerResult, Throwable> + Send + Sync;
@@ -297,9 +259,15 @@ impl Controller {
         }
     }
 
-    /// `$controller(...$arguments)`.
+    /// `$controller(...$arguments)`. A response that PHP-style code made
+    /// (a [`ResponseObject`]) is a response, as any other.
     pub fn call(&self, arguments: &[Value]) -> Result<ControllerResult, Throwable> {
-        (self.function)(arguments)
+        let result = (self.function)(arguments)?;
+        let ControllerResult::Value(value) = &result else {
+            return Ok(result);
+        };
+        let response = ResponseObject::handle(value);
+        Ok(response.map_or(result, ControllerResult::Response))
     }
 
     /// `$a == $b` for closures, `===` for other callables: the same

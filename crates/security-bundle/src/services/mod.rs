@@ -62,7 +62,7 @@ use symfony_event_dispatcher::dependency_injection::{
 use symfony_event_dispatcher::{EventDispatcherInterface, EventSubscriber};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
-use symfony_http_kernel::controller_arguments_event_object;
+use symfony_http_kernel::event_object;
 use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::services::{ValueResolverObject, arc_of, argument};
@@ -1371,7 +1371,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
         let payload = argument(arguments, 2, "mapRequestPayload");
         if let Some(closure) = Closure::from_value(&payload).cloned() {
             listener = listener.with_map_request_payload(Arc::new(move |event| {
-                controller_arguments_event_object::call(&closure, event)
+                event_object::call(&closure, event)
             }));
         }
         Ok(subscriber(Arc::new(listener), &[]))

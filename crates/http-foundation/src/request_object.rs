@@ -144,24 +144,37 @@ impl RequestObject {
     }
 }
 
-/// The object of a request, as long as something uses it. A clone of the
-/// request is another request, which has none.
-#[derive(Debug, Default)]
-pub(crate) struct ObjectSlot(Weak<RequestObject>);
+/// The object of a request or a response, as long as something uses it. A
+/// clone of the request is another request, which has none, and the object
+/// says nothing about whether two of them are equal.
+#[derive(Debug)]
+pub(crate) struct ObjectSlot<T>(Weak<T>);
 
-impl ObjectSlot {
-    fn get(&self) -> Option<Arc<RequestObject>> {
+impl<T> ObjectSlot<T> {
+    pub(crate) fn get(&self) -> Option<Arc<T>> {
         self.0.upgrade()
     }
 
-    fn set(&mut self, object: &Arc<RequestObject>) {
+    pub(crate) fn set(&mut self, object: &Arc<T>) {
         self.0 = Arc::downgrade(object);
     }
 }
 
-impl Clone for ObjectSlot {
+impl<T> Default for ObjectSlot<T> {
+    fn default() -> Self {
+        Self(Weak::new())
+    }
+}
+
+impl<T> Clone for ObjectSlot<T> {
     fn clone(&self) -> Self {
         Self::default()
+    }
+}
+
+impl<T> PartialEq for ObjectSlot<T> {
+    fn eq(&self, _: &Self) -> bool {
+        true
     }
 }
 

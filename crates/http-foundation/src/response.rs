@@ -23,6 +23,7 @@
 //!
 //! Upstream: symfony/http-foundation Response.php
 
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::clock::time;
 use php2rs_compatibility_tools::value::compare::loose_equals;
@@ -33,11 +34,14 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use crate::binary_file_response::BinaryFile;
 use crate::exception::{Class, Error, Result};
 use crate::header_bag::{HeaderValues, ResponseHeaderBag, Values};
+use crate::json_response::JsonState;
 use crate::php::{
     FinishRequest, OutputCall, PHP_OUTPUT_HANDLER_CLEANABLE, PHP_OUTPUT_HANDLER_FLUSHABLE,
     PHP_OUTPUT_HANDLER_REMOVABLE, with_output,
 };
 use crate::request::Request;
+use crate::request_object::ObjectSlot;
+use crate::response_object::ResponseObject;
 use crate::streamed_response::{Stream, Throwable};
 use crate::targeted_cache_control::TargetedCacheControl;
 
@@ -158,6 +162,10 @@ pub struct Response {
     binary: Option<Box<BinaryFile>>,
     /// `getTargetUrl()` of a `RedirectResponse` made into a response.
     redirect_target: Option<PhpString>,
+    /// The `JsonResponse` state, for an instance of that subclass.
+    json: Option<Box<JsonState>>,
+    /// Its PHP object, as long as something uses it.
+    object: ObjectSlot<ResponseObject>,
 }
 
 impl Default for Response {
@@ -183,6 +191,8 @@ impl Response {
             stream: None,
             binary: None,
             redirect_target: None,
+            json: None,
+            object: ObjectSlot::default(),
         }
     }
 }
@@ -271,6 +281,16 @@ fn type_error(method: &str, parameter: &str, expected: &str, given: &Value) -> E
             given.debug_type()
         ),
     )
+}
+
+/// A date object of any class, for a header: in UTC.
+pub(crate) fn date_argument(value: &Value) -> Option<DateTimeImmutable> {
+    let date = date_of(value)?;
+    Some(DateTimeImmutable::from_timestamp(
+        date.get_timestamp(),
+        0,
+        TimeZone::Utc,
+    ))
 }
 
 /// A `setCache()` value passed to an `int` parameter.
@@ -436,10 +456,38 @@ impl Response {
         self.redirect_target = Some(target_url);
     }
 
+    /// Takes the mark of [`set_redirect_target`](Self::set_redirect_target).
+    pub(crate) const fn take_redirect_target(&mut self) -> Option<PhpString> {
+        self.redirect_target.take()
+    }
+
+    /// Marks the response as a `JsonResponse`.
+    pub(crate) fn set_json_state(&mut self, state: JsonState) {
+        self.json = Some(Box::new(state));
+    }
+
+    /// The `JsonResponse` state.
+    pub(crate) fn json_state(&self) -> Option<&JsonState> {
+        self.json.as_deref()
+    }
+
+    /// Takes the mark of [`set_json_state`](Self::set_json_state).
+    pub(crate) fn take_json_state(&mut self) -> Option<JsonState> {
+        self.json.take().map(|state| *state)
+    }
+
+    /// The place of its PHP object.
+    pub(crate) const fn object(&mut self) -> &mut ObjectSlot<ResponseObject> {
+        &mut self.object
+    }
+
     /// `$response::class`.
     pub fn class(&self) -> &'static str {
         if self.redirect_target.is_some() {
             return crate::redirect_response::CLASS;
+        }
+        if self.json.is_some() {
+            return crate::json_response::CLASS;
         }
         if self.binary.is_some() {
             return crate::binary_file_response::CLASS;
@@ -1165,10 +1213,7 @@ impl Response {
         }
 
         if let Some(date) = option("last_modified") {
-            let parsed = date
-                .as_object()
-                .and_then(|object| object.downcast_ref::<DateTimeImmutable>())
-                .cloned()
+            let parsed = date_argument(date)
                 .ok_or_else(|| type_error("setLastModified", "date", "?DateTimeInterface", date))?;
             self.set_last_modified(Some(&parsed))?;
         }

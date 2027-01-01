@@ -157,9 +157,26 @@ impl DerefMut for JsonResponse {
     }
 }
 
+/// What a `JsonResponse` has more than a `Response`, kept by the response
+/// that it was made into.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct JsonState {
+    data: PhpString,
+    callback: Option<PhpString>,
+    pub(crate) encoding_options: i64,
+}
+
 impl From<JsonResponse> for Response {
+    /// The response, still an instance of `JsonResponse`
+    /// ([`Response::class`]).
     fn from(response: JsonResponse) -> Self {
-        response.response
+        let mut base = response.response;
+        base.set_json_state(JsonState {
+            data: response.data,
+            callback: response.callback,
+            encoding_options: response.encoding_options,
+        });
+        base
     }
 }
 
@@ -193,6 +210,21 @@ fn has_integer_outside_range(json: &[u8]) -> bool {
 }
 
 impl JsonResponse {
+    /// The `JsonResponse` that `response` is ([`Response::class`]).
+    pub(crate) fn of(mut response: Response) -> Self {
+        let state = response.take_json_state().unwrap_or_else(|| JsonState {
+            data: PhpString::default(),
+            callback: None,
+            encoding_options: Self::DEFAULT_ENCODING_OPTIONS,
+        });
+        Self {
+            response,
+            data: state.data,
+            callback: state.callback,
+            encoding_options: state.encoding_options,
+        }
+    }
+
     /// `getContent()`: always a string, as the class is not a
     /// `StreamedResponse`.
     pub fn get_content(&self) -> &PhpString {

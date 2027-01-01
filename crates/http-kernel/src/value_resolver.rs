@@ -11,7 +11,7 @@
 //! given to `int` is not reproduced; the value is truncated, as PHP does.
 //!
 //! `RequestValueResolver` gives the request for an argument typed
-//! `Request` (as a [`crate::controller::RequestObject`]); subclasses of
+//! `Request` ([`crate::controller::request_value`]); subclasses of
 //! `Request` do not exist in this port. `SessionValueResolver` gives the
 //! request's session as a `SessionObject`; a PHP subclass of `Session` is
 //! known by `session_object::declare_session_class()`.
