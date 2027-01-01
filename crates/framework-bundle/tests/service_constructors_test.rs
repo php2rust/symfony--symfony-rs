@@ -41,6 +41,14 @@ fn the_filesystem_service_holds_a_filesystem() {
 }
 
 #[test]
+fn the_methods_of_the_filesystem_service_are_called_by_name() {
+    let filesystem = construct(FILESYSTEM, &PhpArray::new()).unwrap();
+    let filesystem = filesystem.as_object().unwrap();
+    let answer = filesystem.call_method("isAbsolutePath", &["/a".into()]);
+    assert_eq!(answer.unwrap().unwrap(), true.into());
+}
+
+#[test]
 fn the_error_handler_configurator_configures_a_handler() {
     use symfony_http_kernel::services::error_handler_configurator::{
         CLASS, error_handler_configurator_of,

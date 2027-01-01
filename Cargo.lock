@@ -5646,6 +5646,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-finder",
  "rstest",
+ "serde_json",
 ]
 
 [[package]]
