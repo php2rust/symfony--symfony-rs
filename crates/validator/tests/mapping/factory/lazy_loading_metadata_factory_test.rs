@@ -19,6 +19,7 @@ use php2rs_rustfony_validator::mapping::factory::{
     LazyLoadingMetadataFactory, MetadataCache, MetadataFactoryInterface,
 };
 use php2rs_rustfony_validator::mapping::generic_metadata::AutoMappingStrategy;
+use php2rs_rustfony_validator::mapping::loader::attribute_loader::AttributeLoader;
 use php2rs_rustfony_validator::mapping::loader::{
     LoaderInterface, StaticMethodLoader, static_method_loader,
 };
@@ -335,6 +336,32 @@ fn testNonClassNameStringValues() {
     let result = factory.get_metadata_for(&tested_value);
     assert!(matches!(result, Err(e) if e.class == Class::NoSuchMetadata));
     assert_eq!(cache.get_item_calls.load(Ordering::SeqCst), 0);
+}
+
+/// As `SendEmailMessage` of the Mailer on a bus that validates its
+/// messages: the attribute loader reads a class that only its object
+/// declares.
+#[test]
+fn the_attribute_loader_accepts_the_class_of_an_object() -> TestResult {
+    #[derive(Debug)]
+    struct Message;
+
+    impl PhpObject for Message {
+        fn class(&self) -> &'static str {
+            "App\\MessageOfAnObject"
+        }
+
+        fn properties(&self) -> PhpArray {
+            PhpArray::new()
+        }
+    }
+
+    let loader: Arc<dyn LoaderInterface> = Arc::new(AttributeLoader::new(true, Vec::new()));
+    let factory = LazyLoadingMetadataFactory::new(Some(loader));
+    let metadata = factory.get_class_metadata_for(&Value::new_object(Message))?;
+
+    assert_eq!(0, metadata.read().get_constraints().len());
+    Ok(())
 }
 
 /// The class of an object exists, also when the class table does not know
