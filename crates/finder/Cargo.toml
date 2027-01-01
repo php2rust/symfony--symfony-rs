@@ -21,7 +21,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
-php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
+php2rs-compatibility-tools = { workspace = true, features = ["embedded-files", "regex", "value"] }
 
 [dev-dependencies]
 php2rs-compatibility-tools = { workspace = true, features = ["test-support", "value", "vectors"] }
