@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use indexmap::IndexMap;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, ops};
 
@@ -114,33 +115,29 @@ impl DefaultChoiceListFactory {
 
 /// A PHP array in building: keys in order, set in place.
 #[derive(Debug)]
-struct Keyed<T>(Vec<(Key, T)>);
+struct Keyed<T>(IndexMap<Key, T>);
 
 impl<T> Default for Keyed<T> {
     fn default() -> Self {
-        Self(Vec::new())
+        Self(IndexMap::new())
     }
 }
 
 impl<T> Keyed<T> {
     /// `$array[$key] = $value`.
     fn set(&mut self, key: Key, value: T) {
-        if let Some(slot) = self.0.iter_mut().find(|(k, _)| *k == key) {
-            slot.1 = value;
-        } else {
-            self.0.push((key, value));
-        }
+        self.0.insert(key, value);
     }
 
     fn get(&self, key: &Key) -> Option<&T> {
-        self.0.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+        self.0.get(key)
     }
 
     fn get_mut(&mut self, key: &Key) -> Option<&mut T> {
-        self.0.iter_mut().find(|(k, _)| k == key).map(|(_, v)| v)
+        self.0.get_mut(key)
     }
 
-    const fn is_empty(&self) -> bool {
+    fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 }
@@ -569,7 +566,7 @@ fn uksort(nodes: &mut Keyed<Node>, compare: impl Fn(&Key, &Key) -> Ordering) {
         }
         sorted.insert(position, entry);
     }
-    nodes.0 = sorted;
+    nodes.0 = sorted.into_iter().collect();
 }
 
 /// The `createView()` arguments, checked.
@@ -739,10 +736,10 @@ impl ChoiceListFactoryInterface for DefaultChoiceListFactory {
             // addChoiceViewsGroupedByCallable()
             preferred_views
                 .0
-                .retain(|(_, view)| !matches!(view, Node::Group(_, choices) if choices.is_empty()));
+                .retain(|_, view| !matches!(view, Node::Group(_, choices) if choices.is_empty()));
             other_views
                 .0
-                .retain(|(_, view)| !matches!(view, Node::Group(_, choices) if choices.is_empty()));
+                .retain(|_, view| !matches!(view, Node::Group(_, choices) if choices.is_empty()));
 
             let mut normalized = Keyed::default();
             for (key, group_views_order) in preferred_views_order.0 {
