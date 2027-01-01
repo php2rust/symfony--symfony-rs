@@ -84,6 +84,7 @@ mod kernel_test_case_fresh_cache_test;
 mod kernel_test_case_http_cache_test;
 mod kernel_test_case_test;
 mod mailer_test;
+mod messenger_middleware_test;
 mod messenger_test;
 mod micro_kernel_trait;
 mod mime_type_guesser_boot_test;

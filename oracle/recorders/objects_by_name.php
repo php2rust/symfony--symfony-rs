@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,messenger,translation,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,messenger,password-hasher,translation,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|messenger|translation|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|messenger|password-hasher|translation|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -31,6 +31,11 @@ use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
@@ -686,8 +691,62 @@ function constraints(): array
     ];
 }
 
+class Customer implements PasswordAuthenticatedUserInterface
+{
+    public function __construct(private ?string $password = null)
+    {
+    }
 
-$cases = ['cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+}
+
+final class SaltedCustomer extends Customer implements LegacyPasswordAuthenticatedUserInterface
+{
+    public function getSalt(): ?string
+    {
+        return 'salt';
+    }
+}
+
+final class CustomerWithHasher extends Customer implements PasswordHasherAwareInterface
+{
+    public function getPasswordHasherName(): ?string
+    {
+        return 'old';
+    }
+}
+
+function passwords(): array
+{
+    $factory = new PasswordHasherFactory([
+        'old' => ['algorithm' => 'md5', 'encode_as_base64' => false, 'iterations' => 1],
+        'Customer' => ['algorithm' => 'sha256', 'encode_as_base64' => true, 'iterations' => 3],
+    ]);
+    $hasher = new UserPasswordHasher($factory);
+    $long = str_repeat('a', 4097);
+
+    return [
+        'hash' => static fn () => $hasher->hashPassword(new Customer(), 'secret'),
+        'hash_with_the_salt_of_the_user' => static fn () => $hasher->hashPassword(new SaltedCustomer(), 'secret'),
+        'hash_with_the_hasher_that_the_user_names' => static fn () => $hasher->hashPassword(new CustomerWithHasher(), 'secret'),
+        'hash_a_password_that_is_too_long' => static fn () => $hasher->hashPassword(new Customer(), $long),
+        'a_valid_password' => static fn () => $hasher->isPasswordValid(new Customer($hasher->hashPassword(new Customer(), 'secret')), 'secret'),
+        'a_valid_password_with_salt' => static fn () => $hasher->isPasswordValid(new SaltedCustomer($hasher->hashPassword(new SaltedCustomer(), 'secret')), 'secret'),
+        'a_wrong_password' => static fn () => $hasher->isPasswordValid(new Customer($hasher->hashPassword(new Customer(), 'secret')), 'Secret'),
+        'a_user_without_a_password' => static fn () => $hasher->isPasswordValid(new Customer(), 'secret'),
+        'needs_rehash' => static fn () => $hasher->needsRehash(new Customer('hash')),
+        'hasher_of_a_user' => static fn () => $factory->getPasswordHasher(new Customer())->hash('secret'),
+        'hasher_of_a_name' => static fn () => $factory->getPasswordHasher('old')->hash('secret', 'salt'),
+        'hasher_verifies' => static fn () => $factory->getPasswordHasher('old')->verify(md5('secret'), 'secret'),
+        'hasher_class' => static fn () => $factory->getPasswordHasher('old')::class,
+        'hasher_of_an_unknown_name' => static fn () => $factory->getPasswordHasher('unknown'),
+    ];
+}
+
+$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

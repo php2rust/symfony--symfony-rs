@@ -1,9 +1,7 @@
 //! Port of Symfony\Component\Form\Extension\PasswordHasher\EventListener\PasswordHasherListener.php.
 //!
-//! The user object is a PHP value: [`PasswordUser`] gives it to the
-//! password hasher as a `PasswordAuthenticatedUserInterface` (its class,
-//! parents and interfaces from its class information, and
-//! `getPassword()` and `getPasswordHasherName()` called on the object).
+//! The user object is a PHP value, which [`PasswordUser`] gives to the
+//! password hasher.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -12,11 +10,10 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_password_hasher::UserPasswordHasherInterface;
-use symfony_password_hasher::hasher::password_hasher_aware_interface::PasswordHasherAwareInterface;
-use symfony_password_hasher::user::{PasswordAuthenticatedUserInterface, PhpClass, UserObject};
+pub use symfony_password_hasher::objects::{PASSWORD_AUTHENTICATED_USER_INTERFACE, PasswordUser};
 use symfony_property_access::{PathArg, PropertyAccess, PropertyPath};
 
 use crate::choice_list::factory::property_access_decorator::PropertyAccessorRef;
@@ -25,98 +22,8 @@ use crate::extension::core::types::repeated_type;
 use crate::form_event::FormEvent;
 use crate::form_interface::FormRef;
 
-/// `PasswordAuthenticatedUserInterface::class`.
-pub const PASSWORD_AUTHENTICATED_USER_INTERFACE: &str =
-    "Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface";
-
-/// `PasswordHasherAwareInterface::class`.
-const PASSWORD_HASHER_AWARE_INTERFACE: &str =
-    "Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherAwareInterface";
-
 /// The user password hasher this listener calls.
 pub type UserPasswordHasherRef = Arc<dyn UserPasswordHasherInterface + Send + Sync>;
-
-/// The class names [`PhpClass`] borrows, kept for the program's life
-/// (a program names a bounded set of classes).
-static CLASS_NAMES: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
-
-fn class_name(name: &str) -> &'static str {
-    let mut names = CLASS_NAMES.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(interned) = names.iter().find(|n| **n == name) {
-        return interned;
-    }
-    let interned: &'static str = Box::leak(name.to_owned().into_boxed_str());
-    names.push(interned);
-    interned
-}
-
-/// A PHP object that implements `PasswordAuthenticatedUserInterface`,
-/// as the password hasher takes it.
-pub struct PasswordUser {
-    object: Object,
-    class: &'static str,
-    parents: Vec<&'static str>,
-}
-
-impl fmt::Debug for PasswordUser {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("PasswordUser")
-            .field("class", &self.class)
-            .finish_non_exhaustive()
-    }
-}
-
-impl PasswordUser {
-    /// The user `value` holds: an object that is a
-    /// `PasswordAuthenticatedUserInterface`.
-    pub fn of(value: &Value) -> Option<Self> {
-        let object = value.as_object()?;
-        if !object.instance_of(PASSWORD_AUTHENTICATED_USER_INTERFACE) {
-            return None;
-        }
-        let mut parents = vec![PASSWORD_AUTHENTICATED_USER_INTERFACE];
-        if let Some(info) = object.class_info() {
-            parents.extend(info.parents.iter().map(|p| class_name(p)));
-            parents.extend(info.interfaces.iter().map(|i| class_name(i)));
-        }
-        Some(Self {
-            class: class_name(object.class()),
-            object: Arc::clone(object),
-            parents,
-        })
-    }
-
-    fn call_string(&self, method: &str) -> Option<String> {
-        match self.object.call_method(method, &[]) {
-            Some(Ok(Value::String(s))) => Some(s.to_string_lossy().into_owned()),
-            _ => None,
-        }
-    }
-}
-
-impl UserObject for PasswordUser {
-    fn php_class(&self) -> PhpClass<'_> {
-        PhpClass::new(self.class, &self.parents)
-    }
-
-    fn as_password_hasher_aware(&self) -> Option<&dyn PasswordHasherAwareInterface> {
-        self.object
-            .instance_of(PASSWORD_HASHER_AWARE_INTERFACE)
-            .then_some(self as &dyn PasswordHasherAwareInterface)
-    }
-}
-
-impl PasswordHasherAwareInterface for PasswordUser {
-    fn get_password_hasher_name(&self) -> Option<String> {
-        self.call_string("getPasswordHasherName")
-    }
-}
-
-impl PasswordAuthenticatedUserInterface for PasswordUser {
-    fn get_password(&self) -> Option<String> {
-        self.call_string("getPassword")
-    }
-}
 
 /// A password `registerPassword()` keeps: `['form' => ...,
 /// 'property_path' => ..., 'password' => ...]`.

@@ -37,6 +37,7 @@ assert!(!hasher.needs_rehash(&hash));
 | Verification through a chain of hashers | `MigratingPasswordHasher.php` | MigratingPasswordHasherTest (2) |
 | Hashers by user class (with parent classes and interfaces), by hasher name (`PasswordHasherAwareInterface`) or by string; `algorithm` (`auto`, `bcrypt`, `native`, `sodium`, `argon2i`, `argon2id`, `pbkdf2`, `plaintext`, digest names), `migrate_from`, `instance`, `class` and `arguments` (positional and named, PHP's scalar coercion); the default migration chains; upstream's messages | `PasswordHasherFactory.php` | PasswordHasherFactoryTest (16); 36 configurations and 3 subjects recorded |
 | Hash, verify and `needsRehash()` for a user, with the salt of a legacy user | `UserPasswordHasher.php` | UserPasswordHasherTest (5) |
+| The methods of the user password hasher, the factory and a hasher, called by name with the user object of an application: its salt and the hasher that it names are used. Rust: a class name that `getPasswordHasher()` gets does not count as its parent classes | `UserPasswordHasher.php`, `PasswordHasherFactory.php` | `tests/objects_by_name.rs` (recorded: `scripts/record.sh objects-by-name`) |
 | `security:hash-password` (feature `console`): the password from the argument, standard input (`-`) or a hidden question, the user class from the argument or a choice, the generated salt and its confirmation, the table and notes; completion of the user class | `Command/UserPasswordHashCommand.php` | UserPasswordHashCommandTest (24) |
 
 Vectors: `scripts/record.sh password-hasher` runs
