@@ -30,6 +30,7 @@ pub mod locale_fallback_provider;
 pub mod locale_switcher;
 pub mod logging_translator;
 pub mod message_catalogue;
+pub mod message_catalogue_object;
 pub mod php;
 pub mod provider;
 pub mod pseudo_localization_translator;
@@ -58,5 +59,6 @@ pub use loader::{
 pub use locale_fallback_provider::LocaleFallbackProvider;
 pub use locale_switcher::LocaleSwitcher;
 pub use message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
+pub use message_catalogue_object::MessageCatalogueObject;
 pub use translator::{Translator, TranslatorSubclass};
 pub use util::XliffUtils;

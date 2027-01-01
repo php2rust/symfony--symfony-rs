@@ -25,7 +25,10 @@ use super::services::{LOCALE_AWARE_INTERFACE, MessageFormatterObject, translator
 use super::translator::Translator;
 use super::{TRANSLATOR_BAG_INTERFACE, TRANSLATOR_INTERFACE};
 use crate::data_collector_translator::TranslatorBag;
+use crate::loader::LoaderObject;
 use crate::message_catalogue::MessageCatalogue;
+use crate::message_catalogue_object::MessageCatalogueObject;
+use crate::translator::Translator as BaseTranslator;
 
 /// `Symfony\Component\Translation\DependencyInjection\Translator`.
 pub const TRANSLATOR: &str = "Symfony\\Component\\Translation\\DependencyInjection\\Translator";
@@ -140,9 +143,14 @@ fn strings_of(value: Option<&Value>) -> Vec<String> {
     }
 }
 
-/// `$translator->$name(...$arguments)` for the methods beyond
-/// `trans()` and `getLocale()`.
-fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+/// `$translator->$name(...$arguments)` for the methods of the component's
+/// `Translator` beyond `trans()` and `getLocale()`: for the container value
+/// of a translator that extends it ([`translator_bag_value`]).
+pub fn call_translator_method(
+    translator: &BaseTranslator,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
     let argument = |i: usize| arguments.get(i).cloned().unwrap_or_default();
     let optional = |i: usize| arguments.get(i).filter(|v| !v.is_null()).map(string_of);
     Some(match name.to_ascii_lowercase().as_str() {
@@ -157,10 +165,32 @@ fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Resu
                 .map(|()| Value::Null)
         }
         "getfallbacklocales" => Ok(Value::Array(PhpArray::list(
-            crate::translator::Translator::get_fallback_locales(translator)
+            translator
+                .get_fallback_locales()
                 .into_iter()
                 .map(Value::from),
         ))),
+        "getcatalogue" => translator
+            .get_catalogue(optional(0).as_deref())
+            .map(MessageCatalogueObject::value),
+        "getcatalogues" => Ok(catalogue_values(translator.get_catalogues())),
+        "addloader" => {
+            let loader = argument(1);
+            match LoaderObject::of(&loader) {
+                Some(loader) => {
+                    translator.add_loader(&string_of(&argument(0)), loader);
+                    Ok(Value::Null)
+                }
+                None => Err(Thrown::new(
+                    "TypeError",
+                    format!(
+                        "Symfony\\Component\\Translation\\Translator::addLoader(): Argument #2 ($loader) must be of type Symfony\\Component\\Translation\\Loader\\LoaderInterface, {} given",
+                        loader.debug_type()
+                    ),
+                    0,
+                )),
+            }
+        }
         "setconfigcachefactory" => {
             if let Some(factory) = ConfigCacheFactoryObject::of(&argument(0)) {
                 translator.set_config_cache_factory(Arc::new(factory));
@@ -182,16 +212,42 @@ fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Resu
             translator.add_global_parameter(&string_of(&argument(0)), argument(1));
             Ok(Value::Null)
         }
-        "getglobalparameters" => Ok(Value::Array(
-            crate::translator::Translator::get_global_parameters(translator),
-        )),
+        "getglobalparameters" => Ok(Value::Array(translator.get_global_parameters())),
+        _ => return None,
+    })
+}
+
+/// Catalogues as a PHP list.
+pub(super) fn catalogue_values(catalogues: Vec<MessageCatalogue>) -> Value {
+    Value::Array(PhpArray::list(
+        catalogues.into_iter().map(MessageCatalogueObject::value),
+    ))
+}
+
+/// The methods that the container's translator overrides, then those of
+/// the component's.
+fn call(translator: &Translator, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    let argument = |i: usize| arguments.get(i).cloned().unwrap_or_default();
+    let optional = |i: usize| arguments.get(i).filter(|v| !v.is_null()).map(string_of);
+    Some(match name.to_ascii_lowercase().as_str() {
+        "addresource" => {
+            let domain = optional(3);
+            translator
+                .add_resource(
+                    &string_of(&argument(0)),
+                    argument(1),
+                    &string_of(&argument(2)),
+                    domain.as_deref(),
+                )
+                .map(|()| Value::Null)
+        }
         "warmup" => {
             let build_dir = optional(1);
             translator
                 .warm_up(&string_of(&argument(0)), build_dir.as_deref())
                 .map(|files| Value::Array(PhpArray::list(files.into_iter().map(Value::from))))
         }
-        _ => return None,
+        _ => return call_translator_method(translator, name, arguments),
     })
 }
 

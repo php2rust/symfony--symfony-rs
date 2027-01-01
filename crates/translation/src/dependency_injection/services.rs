@@ -31,6 +31,7 @@ use crate::loader::{
 };
 use crate::locale_switcher::{self, LocaleSwitcher, LocaleSwitcherObject};
 use crate::logging_translator::LoggingTranslator;
+use crate::message_catalogue_object::MessageCatalogueObject;
 
 /// `Symfony\Component\Translation\IdentityTranslator`.
 pub const IDENTITY_TRANSLATOR: &str = "Symfony\\Component\\Translation\\IdentityTranslator";
@@ -499,6 +500,18 @@ fn decorator_call(
                 .into_iter()
                 .map(Value::from),
         ))),
+        "getcatalogue" => {
+            let locale = arguments
+                .first()
+                .filter(|v| !v.is_null())
+                .and_then(string_of);
+            decorator
+                .get_catalogue(locale.as_deref())
+                .map(MessageCatalogueObject::value)
+        }
+        "getcatalogues" => Ok(super::translator_object::catalogue_values(
+            decorator.get_catalogues(),
+        )),
         "getglobalparameters" => Ok(Value::Array(
             decorator.get_global_parameters().unwrap_or_default(),
         )),

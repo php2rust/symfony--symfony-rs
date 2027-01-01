@@ -1,11 +1,11 @@
 <?php
-// The event dispatcher, a message bus, a workflow and the cache pools as an
-// application's PHP code uses them, as typed JSON (scripts/record.sh
+// The event dispatcher, a message bus, a workflow, the cache pools and the
+// translator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,messenger,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,messenger,translation,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|messenger|workflow
+//   php objects_by_name.php cache|event-dispatcher|messenger|translation|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -31,6 +31,10 @@ use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\Loader\LoaderInterface;
+use Symfony\Component\Translation\MessageCatalogue;
+use Symfony\Component\Translation\Translator;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Metadata\InMemoryMetadataStore;
@@ -423,7 +427,115 @@ function caches(): array
     return $cases;
 }
 
-$cases = ['cache' => caches(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'workflow' => workflows(...)][$argv[1]]();
+/** A loader of an application. */
+final class GreetingLoader implements LoaderInterface
+{
+    public function load(mixed $resource, string $locale, string $domain = 'messages'): MessageCatalogue
+    {
+        if ('refused' === $resource) {
+            throw new DomainException('The resource is refused.', 7);
+        }
+
+        return new MessageCatalogue($locale, [$domain => ['greeting' => $resource.' ('.$locale.')']]);
+    }
+}
+
+/** A translator of an application with its own rule for fallback locales. */
+final class ShopTranslator extends Translator
+{
+    protected function computeFallbackLocales(string $locale): array
+    {
+        $computed = parent::computeFallbackLocales($locale);
+
+        return 'fr' === $locale ? ['shop_fr', ...$computed] : $computed;
+    }
+}
+
+function translations(): array
+{
+    $make = static function (string $class = Translator::class): Translator {
+        $translator = new $class('en');
+        $translator->setFallbackLocales(['en']);
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addLoader('greeting', new GreetingLoader());
+        $translator->addResource('array', ['a' => 'a (en)', 'b' => 'b (en)'], 'en');
+        $translator->addResource('array', ['a' => 'a (fr)'], 'fr');
+        $translator->addResource('array', ['price' => 'prix'], 'fr', 'shop');
+
+        return $translator;
+    };
+
+    return [
+        'a_loader_of_the_application' => static function () use ($make) {
+            $translator = $make();
+            $translator->addResource('greeting', 'hello', 'de');
+
+            return [$translator->trans('greeting', [], null, 'de'), $translator->trans('a', [], null, 'de')];
+        },
+        'a_loader_that_throws' => static function () use ($make) {
+            $translator = $make();
+            $translator->addResource('greeting', 'refused', 'de');
+            $translator->trans('greeting', [], null, 'de');
+        },
+        'a_loader_that_is_none' => static fn () => $make()->addLoader('x', new Message('x')),
+        'a_loader_by_name' => static function () {
+            $catalogue = (new ArrayLoader())->load(['a' => ['b' => 'text']], 'en');
+
+            return [$catalogue->getLocale(), $catalogue->all()];
+        },
+        'the_catalogues' => static function () use ($make) {
+            $translator = $make();
+            $french = $translator->getCatalogue('fr');
+            $seen = [$french->getLocale(), $french->getDomains(), $french->all('messages'), $french->all(),
+                $french->getFallbackCatalogue()->getLocale(), $french->getFallbackCatalogue()->getFallbackCatalogue(),
+                $translator->getCatalogue()->getLocale()];
+            $french->set('c', 'c (new)');
+            $seen[] = $translator->trans('c', [], null, 'fr');
+            foreach ($translator->getCatalogues() as $catalogue) {
+                $seen[] = $catalogue->getLocale();
+            }
+
+            return $seen;
+        },
+        'a_catalogue' => static function () use ($make) {
+            $translator = $make();
+            $catalogue = $translator->getCatalogue('fr');
+            $catalogue->add(['x' => 'x1', 'y' => 'y1'], 'other');
+            $catalogue->replace(['z' => 'z1'], 'shop');
+            $catalogue->addCatalogue((new ArrayLoader())->load(['n' => 'n1'], 'fr', 'new'));
+            $catalogue->setMetadata('k', 'v', 'other');
+            $catalogue->setCatalogueMetadata('file', ['x'], 'other');
+            $seen = [$catalogue->has('b'), $catalogue->defines('b'), $catalogue->get('b'), $catalogue->get('none'),
+                $catalogue->get('price', 'shop'), $catalogue->get('x', 'other'), $catalogue->all('shop'), $catalogue->getDomains(),
+                $catalogue->getMetadata('k', 'other'), $catalogue->getMetadata('', 'other'), $catalogue->getMetadata('k'),
+                $catalogue->getCatalogueMetadata('file', 'other')];
+            $catalogue->deleteMetadata('k', 'other');
+            $catalogue->deleteCatalogueMetadata('file', 'other');
+            $seen[] = $catalogue->getMetadata('k', 'other');
+            $seen[] = $catalogue->getCatalogueMetadata('file', 'other');
+
+            return $seen;
+        },
+        'a_catalogue_of_another_locale' => static function () use ($make) {
+            $translator = $make();
+            $translator->getCatalogue('fr')->addCatalogue($translator->getCatalogue('en'));
+        },
+        'a_fallback_catalogue_of_the_same_locale' => static function () use ($make) {
+            $catalogue = $make()->getCatalogue('fr');
+            $catalogue->addFallbackCatalogue($catalogue);
+        },
+        'an_own_rule_for_fallback_locales' => static function () use ($make) {
+            $translator = $make(ShopTranslator::class);
+            $translator->addResource('array', ['b' => 'b (shop)'], 'shop_fr');
+            $fallback = $translator->getCatalogue('fr')->getFallbackCatalogue();
+
+            return [$translator->trans('b', [], null, 'fr'), $translator->trans('a', [], null, 'fr'),
+                $fallback->getLocale(), $fallback->getFallbackCatalogue()->getLocale()];
+        },
+    ];
+}
+
+$cases = ['cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

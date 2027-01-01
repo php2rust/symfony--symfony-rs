@@ -49,12 +49,23 @@ use crate::translatable_message::TranslatableMessage;
 /// A config cache factory the translator can share.
 pub type SharedConfigCacheFactory = Arc<dyn ConfigCacheFactoryInterface + Send + Sync>;
 
-/// The methods a subclass overrides (`FrameworkBundle`'s translator).
+/// The methods a subclass overrides (`FrameworkBundle`'s translator, or an
+/// application's own).
 pub trait TranslatorSubclass: Send + Sync {
     /// Run first by `initializeCatalogue($locale)` (before the parent's).
     fn before_initialize_catalogue(&self, translator: &Translator) -> Result<(), Thrown> {
         let _ = translator;
         Ok(())
+    }
+
+    /// `computeFallbackLocales($locale)`, with what the parent's gives.
+    fn compute_fallback_locales(
+        &self,
+        locale: &str,
+        computed: Vec<String>,
+    ) -> Result<Vec<String>, Thrown> {
+        let _ = locale;
+        Ok(computed)
     }
 
     /// Run after the parent's `doLoadCatalogue($locale)`, with the catalogue
@@ -682,9 +693,13 @@ impl Translator {
     /// `computeFallbackLocales($locale)`.
     pub fn compute_fallback_locales(&self, locale: &str) -> Result<Vec<String>, Thrown> {
         let provider = self.lock().locale_fallback_provider.clone();
-        provider
+        let computed = provider
             .compute_fallback_locales(locale)
-            .map_err(|e| thrown(&e))
+            .map_err(|e| thrown(&e))?;
+        match &self.subclass {
+            Some(subclass) => subclass.compute_fallback_locales(locale, computed),
+            None => Ok(computed),
+        }
     }
 
     fn get_config_cache_factory(&self) -> SharedConfigCacheFactory {
