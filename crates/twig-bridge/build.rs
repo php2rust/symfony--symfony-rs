@@ -579,6 +579,7 @@ fn main() {
     // SecurityExtensionTest and SerializerExtensionTest.
     compile_json_templates("callables", Rc::new(CallablesExtension));
     compile_translation_templates();
+    compile_functions();
 
     let root = manifest_dir().join("tests/fixtures/service");
     println!("cargo:rerun-if-changed={}", root.display());
@@ -600,6 +601,33 @@ fn main() {
         .unwrap_or_else(|e| panic!("{e}"));
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("service_templates.rs");
     fs::write(out, module).unwrap();
+}
+
+/// The Rust functions of the extensions above, for the tests that read
+/// their templates at run time (`tests/engine.rs`).
+#[expect(
+    clippy::disallowed_types,
+    reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
+)]
+fn compile_functions() {
+    let extensions: Vec<Rc<dyn Extension>> = vec![
+        Rc::new(FormExtension),
+        Rc::new(TranslationExtension::default()),
+        Rc::new(ExpressionExtension),
+        Rc::new(HtmlSanitizerExtension),
+        Rc::new(CallablesExtension),
+        Rc::new(ServiceTestExtension),
+        Rc::new(MimeTestExtension),
+        #[cfg(feature = "email-templates")]
+        Rc::new(twig_cssinliner_extra::CssInlinerExtension),
+        #[cfg(feature = "email-templates")]
+        Rc::new(twig_inky_extra::InkyExtension),
+        #[cfg(feature = "email-templates")]
+        Rc::new(twig_markdown_extra::MarkdownExtension),
+    ];
+    let code = compiler::compile_functions(&Environment::new(extensions).unwrap());
+    let out = env::var("OUT_DIR").unwrap();
+    fs::write(Path::new(&out).join("functions.rs"), code).unwrap();
 }
 
 /// The crate's directory, read when the script runs: a path compiled in

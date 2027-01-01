@@ -34,6 +34,7 @@ use twig::runtime_loader::{FactoryRuntimeLoader, Runtime};
 use twig::{Environment, EnvironmentOptions};
 
 use super::alternating_row_type::AlternatingRowType;
+use crate::engine;
 use crate::form_extension_field_helpers_test::StubTranslator;
 
 /// `Symfony\Component\Form\Extension\Core\Type\FormType`.
@@ -130,9 +131,12 @@ fn environment(layout: &Layout) -> Rc<Environment> {
         },
     )
     .unwrap();
-    environment.set_loader(Rc::new(CompiledArrayLoader {
-        templates: (layout.templates)(),
-    }));
+    engine::set_loader(
+        &environment,
+        Rc::new(CompiledArrayLoader {
+            templates: (layout.templates)(),
+        }),
+    );
     for (name, value) in (layout.globals)() {
         environment.add_global(name, value).unwrap();
     }

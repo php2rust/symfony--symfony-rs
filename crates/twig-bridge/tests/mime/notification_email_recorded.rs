@@ -31,6 +31,8 @@ use twig_inky_extra::InkyExtension;
 use twig_markdown_extra::runtime::RUNTIME_CLASS;
 use twig_markdown_extra::{MarkdownExtension, MarkdownInterface, MarkdownRuntime};
 
+use crate::engine;
+
 const EMAILS: &str = include_str!("../data/notification_emails.json");
 const BODIES: &str = include_str!("../data/notification_email_bodies.json");
 
@@ -58,9 +60,12 @@ fn environment() -> Result<Environment, twig::Error> {
             Ok(runtime)
         },
     )));
-    environment.set_loader(Rc::new(CompiledArrayLoader {
-        templates: email_templates::templates(),
-    }));
+    engine::set_loader(
+        &environment,
+        Rc::new(CompiledArrayLoader {
+            templates: email_templates::templates(),
+        }),
+    );
     Ok(environment)
 }
 

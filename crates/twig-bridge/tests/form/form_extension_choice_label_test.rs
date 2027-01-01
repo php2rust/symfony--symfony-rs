@@ -22,6 +22,7 @@ use twig::{Environment, EnvironmentOptions};
 
 use super::form_layout_test_case::{Case, StubCsrfTokenManager};
 use super::layout_templates;
+use crate::engine;
 
 const THEMES: [&str; 11] = [
     "form_div_layout.html.twig",
@@ -53,9 +54,12 @@ fn case() -> Case {
         },
     )
     .unwrap();
-    environment.set_loader(Rc::new(CompiledArrayLoader {
-        templates: layout_templates(),
-    }));
+    engine::set_loader(
+        &environment,
+        Rc::new(CompiledArrayLoader {
+            templates: layout_templates(),
+        }),
+    );
     Case::with_environment(
         forms::create_form_factory_builder().get_form_factory(),
         Rc::new(environment),

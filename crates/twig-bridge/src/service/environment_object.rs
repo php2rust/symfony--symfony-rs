@@ -18,6 +18,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thr
 use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
+use super::template_wrapper_object::StringTemplate;
 use super::{
     ArrayLoaderObject, ExtensionObject, FilesystemLoaderObject, LexerObject, RuntimeLoaderObject,
     TemplateWrapperObject,
@@ -428,15 +429,15 @@ impl EnvironmentObject {
     /// What loading the template throws.
     pub fn load(&self, name: &[u8]) -> Result<TemplateWrapperObject, twig::Error> {
         let wrapper = self.with_environment(|environment| environment.load(name))?;
-        self.wrapper(wrapper.name())
+        self.wrapper(wrapper.name(), None)
     }
 
-    /// `createTemplate($template, $name)`: a string compiled ahead of time
-    /// (twig-rs T035).
+    /// `createTemplate($template, $name)`. A string that the build did not
+    /// compile is read at run time (`twig::interpreter`).
     ///
     /// # Errors
     ///
-    /// What loading the template throws (a string that was not compiled).
+    /// What reading the template throws.
     pub fn create_template(
         &self,
         template: &[u8],
@@ -444,14 +445,22 @@ impl EnvironmentObject {
     ) -> Result<TemplateWrapperObject, twig::Error> {
         let wrapper =
             self.with_environment(|environment| environment.create_template(template, name))?;
-        self.wrapper(wrapper.name())
+        let string = StringTemplate {
+            template: template.to_vec(),
+            name: name.map(<[u8]>::to_vec),
+        };
+        self.wrapper(wrapper.name(), Some(string))
     }
 
-    fn wrapper(&self, name: &[u8]) -> Result<TemplateWrapperObject, twig::Error> {
+    fn wrapper(
+        &self,
+        name: &[u8],
+        string: Option<StringTemplate>,
+    ) -> Result<TemplateWrapperObject, twig::Error> {
         let this = self
             .this()
             .ok_or_else(|| twig::Error::logic("The Twig environment service is gone."))?;
-        Ok(TemplateWrapperObject::new(this, name.to_vec()))
+        Ok(TemplateWrapperObject::new(this, name.to_vec(), string))
     }
 
     #[expect(

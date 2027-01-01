@@ -36,6 +36,7 @@ def commands(metadata: dict, bash: str) -> list[tuple[str, ...]]:
         # skips checkouts that are already at their pinned ref.
         (bash, "scripts/fetch-upstream.sh"),
         ("cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"),
+        (python, "scripts/interpreter_check.py"),
         (bash, "scripts/sources.sh", "--check"),
         (bash, "scripts/parity-check.sh"),
         (python, "scripts/classes.py", "check"),

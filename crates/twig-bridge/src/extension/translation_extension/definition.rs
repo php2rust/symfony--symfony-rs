@@ -203,38 +203,62 @@ pub fn trans_node(
     extension_node(CLASS, TRANS_NODE, nodes, Vec::new(), lineno)
 }
 
+/// What `TransNode::compile()` reads of its node: the arguments of
+/// [`trans_node()`](super::trans_node).
+pub(super) struct TransCall {
+    pub(super) message: Node,
+    pub(super) defaults: Node,
+    /// The `with` expression, when it is not an array literal.
+    pub(super) vars: Option<Node>,
+    pub(super) domain: Node,
+    pub(super) locale: Option<Node>,
+    pub(super) count: Option<Node>,
+}
+
+impl TransCall {
+    pub(super) fn of(node: &Node) -> Result<Self, Error> {
+        let mut defaults = expression::array(Vec::new(), -1);
+        let mut vars = None;
+        if let Some(node_vars) = node.node("vars") {
+            if node_vars.is(NodeClass::ArrayExpression) {
+                defaults = node_vars;
+            } else {
+                vars = Some(node_vars);
+            }
+        }
+        let (message, defaults) =
+            compile_string(node, &node.get_node("body")?, defaults, vars.is_some())?;
+        Ok(Self {
+            message,
+            defaults,
+            vars,
+            domain: node
+                .node("domain")
+                .unwrap_or_else(|| constant("messages", node.line())),
+            locale: node.node("locale"),
+            count: node.node("count"),
+        })
+    }
+}
+
 /// `TransNode::compile()`.
 fn compile_trans_node(compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
     compiler.add_debug_info(node);
 
-    let mut defaults = expression::array(Vec::new(), -1);
-    let mut vars = None;
-    if let Some(node_vars) = node.node("vars") {
-        if node_vars.is(NodeClass::ArrayExpression) {
-            defaults = node_vars;
-        } else {
-            vars = Some(node_vars);
-        }
-    }
-    let (msg, defaults) = compile_string(node, &node.get_node("body")?, defaults, vars.is_some())?;
-    let msg = compiler.expr(&msg)?;
-    let defaults = compiler.expr(&defaults)?;
-    let vars = match &vars {
+    let call = TransCall::of(node)?;
+    let msg = compiler.expr(&call.message)?;
+    let defaults = compiler.expr(&call.defaults)?;
+    let vars = match &call.vars {
         Some(vars) => format!("Some({})", compiler.expr(vars)?),
         None => "None".to_owned(),
     };
-    let domain = match node.node("domain") {
-        Some(domain) => compiler.expr(&domain)?,
-        None => compiler.expr(&constant("messages", node.line()))?,
+    let domain = compiler.expr(&call.domain)?;
+    let mut optional = |child: Option<Node>| match child {
+        Some(child) => compiler.expr(&child),
+        None => Ok("rt::Value::Null".to_owned()),
     };
-    let locale = match node.node("locale") {
-        Some(locale) => compiler.expr(&locale)?,
-        None => "rt::Value::Null".to_owned(),
-    };
-    let count = match node.node("count") {
-        Some(count) => compiler.expr(&count)?,
-        None => "rt::Value::Null".to_owned(),
-    };
+    let locale = optional(call.locale)?;
+    let count = optional(call.count)?;
     compiler.write_line(&format!(
         "{RUNTIME}trans_node(env, out, {msg}, {defaults}, {vars}, {domain}, {locale}, {count})?;"
     ));
@@ -376,14 +400,32 @@ fn is_for_self(node: &Node) -> bool {
 /// A `LogicException` for a node of another class, and what compiling
 /// the children gives.
 pub fn compile_statement(compiler: &mut Compiler<'_>, node: &Node) -> Result<(), Error> {
-    if is_class(node, TRANS_NODE) {
-        compile_trans_node(compiler, node)
-    } else if is_class(node, TRANS_DEFAULT_DOMAIN_NODE) {
-        Ok(())
-    } else {
-        Err(Error::logic(format!(
-            "The extension \"{CLASS}\" does not compile this node."
-        )))
+    match StatementNode::of(node)? {
+        StatementNode::Trans => compile_trans_node(compiler, node),
+        StatementNode::DefaultDomain => Ok(()),
+    }
+}
+
+/// The classes of the extension's statement nodes.
+pub(super) enum StatementNode {
+    /// `TransNode`.
+    Trans,
+    /// `TransDefaultDomainNode`.
+    DefaultDomain,
+}
+
+impl StatementNode {
+    /// The class of a node; a `LogicException` for another class.
+    pub(super) fn of(node: &Node) -> Result<Self, Error> {
+        if is_class(node, TRANS_NODE) {
+            Ok(Self::Trans)
+        } else if is_class(node, TRANS_DEFAULT_DOMAIN_NODE) {
+            Ok(Self::DefaultDomain)
+        } else {
+            Err(Error::logic(format!(
+                "The extension \"{CLASS}\" does not compile this node."
+            )))
+        }
     }
 }
 

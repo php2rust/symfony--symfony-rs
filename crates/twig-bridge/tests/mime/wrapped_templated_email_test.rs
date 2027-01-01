@@ -23,6 +23,8 @@ use symfony_twig_bridge::mime::{
 use twig::Environment;
 use twig::loader::{ArrayLoader, CompiledLoader, FilesystemLoader};
 
+use crate::engine;
+
 const TEMPLATES: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/fixtures/mime/templates/"
@@ -107,10 +109,13 @@ fn build_email(template: &str) -> Email {
         let loader = FilesystemLoader::new([TEMPLATES], None)?;
         loader.add_path(ASSETS, "assets")?;
         let environment = Environment::new(Vec::new())?;
-        environment.set_loader(Rc::new(CompiledLoader::new(
-            Rc::new(loader),
-            super::generated::files::TEMPLATES.iter().copied(),
-        )));
+        engine::set_loader(
+            &environment,
+            Rc::new(CompiledLoader::new(
+                Rc::new(loader),
+                super::generated::files::TEMPLATES.iter().copied(),
+            )),
+        );
         Ok(environment)
     });
     let renderer = BodyRenderer::new(
@@ -131,10 +136,10 @@ fn build_email(template: &str) -> Email {
 fn wrapped(message: Email) -> WrappedTemplatedEmail {
     let twig = EnvironmentFn::new(|| {
         let environment = Environment::new(Vec::new())?;
-        environment.set_loader(Rc::new(CompiledLoader::new(
-            Rc::new(ArrayLoader::default()),
-            [],
-        )));
+        engine::set_loader(
+            &environment,
+            Rc::new(CompiledLoader::new(Rc::new(ArrayLoader::default()), [])),
+        );
         Ok(environment)
     });
     WrappedTemplatedEmail::new(twig, Arc::new(Mutex::new(message)))

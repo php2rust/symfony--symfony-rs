@@ -17,11 +17,29 @@ pub const CLASS: &str = "Twig\\TemplateWrapper";
 pub struct TemplateWrapperObject {
     environment: Arc<EnvironmentObject>,
     name: Vec<u8>,
+    /// What `createTemplate()` was given, for a template of a string: no
+    /// loader has it.
+    string: Option<StringTemplate>,
+}
+
+/// The arguments of `createTemplate($template, $name)`.
+#[derive(Debug)]
+pub(super) struct StringTemplate {
+    pub(super) template: Vec<u8>,
+    pub(super) name: Option<Vec<u8>>,
 }
 
 impl TemplateWrapperObject {
-    pub(super) const fn new(environment: Arc<EnvironmentObject>, name: Vec<u8>) -> Self {
-        Self { environment, name }
+    pub(super) const fn new(
+        environment: Arc<EnvironmentObject>,
+        name: Vec<u8>,
+        string: Option<StringTemplate>,
+    ) -> Self {
+        Self {
+            environment,
+            name,
+            string,
+        }
     }
 
     /// `getTemplateName()`.
@@ -37,7 +55,13 @@ impl TemplateWrapperObject {
     /// What rendering the template throws.
     pub fn render(&self, context: PhpArray) -> Result<Vec<u8>, twig::Error> {
         self.environment.with_environment(|environment| {
-            environment.load(&self.name)?.render(environment, context)
+            let template = match &self.string {
+                Some(string) => {
+                    environment.create_template(&string.template, string.name.as_deref())?
+                }
+                None => environment.load(&self.name)?,
+            };
+            template.render(environment, context)
         })
     }
 }
