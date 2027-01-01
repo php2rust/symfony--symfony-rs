@@ -1440,6 +1440,12 @@ options_resolver() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "OptionsResolver edge cases written to $out"
+    out=crates/options-resolver/tests/data/object.json
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/options_resolver_object.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "OptionsResolver as an object written to $out"
 }
 
 finder() {

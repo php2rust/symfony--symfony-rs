@@ -13,6 +13,7 @@ struct ReadmeExample;
 
 pub mod debug;
 pub mod exception;
+pub mod object;
 mod option_configurator;
 mod options_resolver;
 pub mod php;
