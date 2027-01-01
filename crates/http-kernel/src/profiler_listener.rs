@@ -261,7 +261,7 @@ impl ProfilerListener {
         }
 
         if let Some(matcher) = &self.matcher
-            && !request.with_mut(|r| matcher.matches(r))?
+            && !matcher.matches_shared(&request)?
         {
             return Ok(());
         }

@@ -3,8 +3,8 @@
 //! which Rust code reads with [`SessionObject::session`] and
 //! [`SessionFactoryObject::factory`]. The factory object has the method
 //! `createSession()`; the session object has the methods of
-//! `SessionInterface` (but those of the bags' registration) and
-//! `getFlashBag()`, whose object is a [`FlashBagObject`]. A session
+//! `SessionInterface` (but `registerBag()`) and `getFlashBag()`; the
+//! objects of the bags are in [`crate::session_bag_object`]. A session
 //! handler is a [`SessionHandlerObject`]. Not upstream's.
 //!
 //! PHP knows every class; here a PHP class that implements
@@ -22,10 +22,10 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::exception::Result;
 use crate::request_object::thrown;
-use crate::session::flash::flash_bag_interface::FlashBagInterface;
 use crate::session::session_factory_interface::SessionFactoryInterface;
 use crate::session::session_interface::SessionInterface;
 use crate::session::storage::handler::SessionHandlerInterface;
+use crate::session_bag_object::{FlashBagObject, bag_value, metadata_bag_value};
 
 /// `Symfony\Component\HttpFoundation\Session\SessionInterface`.
 pub const SESSION_INTERFACE: &str = "Symfony\\Component\\HttpFoundation\\Session\\SessionInterface";
@@ -160,10 +160,12 @@ const SESSION_METHODS: &[&str] = &[
     "remove",
     "clear",
     "isStarted",
+    "getBag",
+    "getMetadataBag",
 ];
 
 /// The string argument at `position`.
-fn text(arguments: &[Value], position: usize) -> String {
+pub(crate) fn text(arguments: &[Value], position: usize) -> String {
     arguments
         .get(position)
         .and_then(Value::to_php_string)
@@ -171,7 +173,7 @@ fn text(arguments: &[Value], position: usize) -> String {
 }
 
 /// The array argument at `position`, `[]` when not given.
-fn array(arguments: &[Value], position: usize) -> PhpArray {
+pub(crate) fn array(arguments: &[Value], position: usize) -> PhpArray {
     arguments
         .get(position)
         .and_then(Value::as_array)
@@ -180,7 +182,7 @@ fn array(arguments: &[Value], position: usize) -> PhpArray {
 }
 
 /// `?int $lifetime`.
-fn lifetime(arguments: &[Value], position: usize) -> Option<i64> {
+pub(crate) fn lifetime(arguments: &[Value], position: usize) -> Option<i64> {
     arguments
         .get(position)
         .filter(|value| !value.is_null())
@@ -217,63 +219,11 @@ fn call_session_method(
         "getflashbag" => session
             .as_flash_bag_aware()?
             .get_flash_bag()
-            .map(|flash_bag| Value::new_object(FlashBagObject(flash_bag))),
+            .map(|flash_bag| Value::new_object(FlashBagObject::new(flash_bag))),
+        "getbag" => session.get_bag(&text(arguments, 0)).map(bag_value),
+        "getmetadatabag" => Ok(metadata_bag_value(session.get_metadata_bag())),
         _ => return None,
     })
-}
-
-/// `Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface`.
-const FLASH_BAG_INTERFACE: &str =
-    "Symfony\\Component\\HttpFoundation\\Session\\Flash\\FlashBagInterface";
-
-/// The flash bag of a session.
-pub struct FlashBagObject(Arc<dyn FlashBagInterface>);
-
-impl std::fmt::Debug for FlashBagObject {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("FlashBagObject").finish_non_exhaustive()
-    }
-}
-
-impl PhpObject for FlashBagObject {
-    fn class(&self) -> &str {
-        FLASH_BAG_INTERFACE
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        [
-            "add", "set", "peek", "peekAll", "get", "all", "setAll", "has", "keys",
-        ]
-        .map(str::to_owned)
-        .to_vec()
-    }
-
-    fn call_method(
-        &self,
-        name: &str,
-        arguments: &[Value],
-    ) -> Option<std::result::Result<Value, Thrown>> {
-        let null = |()| Value::Null;
-        let kind = text(arguments, 0);
-        let argument = arguments.get(1).cloned().unwrap_or_default();
-        let result = match name.to_ascii_lowercase().as_str() {
-            "add" => self.0.add(&kind, argument).map(null),
-            "set" => self.0.set(&kind, argument).map(null),
-            "peek" => self.0.peek(&kind, array(arguments, 1)).map(Value::Array),
-            "peekall" => self.0.peek_all().map(Value::Array),
-            "get" => self.0.get(&kind, array(arguments, 1)).map(Value::Array),
-            "all" => self.0.all().map(Value::Array),
-            "setall" => self.0.set_all(array(arguments, 0)).map(null),
-            "has" => self.0.has(&kind).map(Value::Bool),
-            "keys" => self.0.keys().map(|keys| Value::Array(PhpArray::list(keys))),
-            _ => return None,
-        };
-        Some(result.map_err(|error| thrown(&error)))
-    }
 }
 
 /// A session factory, and the class it is an instance of.

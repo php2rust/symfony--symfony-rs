@@ -15,6 +15,7 @@
 extern crate php2rs_rustfony_security_bundle as symfony_security_bundle;
 
 mod abstract_factory_test;
+mod application_objects;
 mod cache_warmer;
 mod command;
 mod compiler;

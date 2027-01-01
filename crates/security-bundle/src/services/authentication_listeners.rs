@@ -18,10 +18,10 @@ use symfony_http_kernel::services::argument;
 use symfony_password_hasher::PasswordHasherFactoryInterface;
 use symfony_security_core::Error as SecurityError;
 use symfony_security_core::authentication::token::TokenRef;
-use symfony_security_core::user::UserRef;
 use symfony_security_core::user::chain_user_checker::ChainUserChecker;
 use symfony_security_core::user::in_memory_user_checker::InMemoryUserChecker;
 use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
+use symfony_security_core::user::{UserCheckerObject, UserRef};
 use symfony_security_csrf::values::token_manager_of;
 use symfony_security_http::event_listener::is_csrf_token_valid_attribute_listener::IS_CSRF_TOKEN_VALID_ATTRIBUTE_LISTENER;
 use symfony_security_http::event_listener::{
@@ -88,8 +88,9 @@ impl UserCheckerInterface for Shared {
 }
 
 /// The user checker a value holds.
-fn user_checker_of(value: &Value) -> Option<Arc<dyn UserCheckerInterface>> {
+pub fn user_checker_of(value: &Value) -> Option<Arc<dyn UserCheckerInterface>> {
     ServiceObject::<dyn UserCheckerInterface>::of(value)
+        .or_else(|| Some(Arc::new(UserCheckerObject::of(value)?)))
 }
 
 /// A user checker service.

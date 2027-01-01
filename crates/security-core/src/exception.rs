@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, ops};
 
 use crate::authentication::token::TokenRef;
 use crate::authorization::access_decision::AccessDecision;
@@ -446,7 +446,8 @@ impl Error {
             short.to_owned()
         };
         if let Class::Php(thrown) = &self.class
-            && thrown.class.trim_start_matches('\\') == class.trim_start_matches('\\')
+            && (thrown.class.trim_start_matches('\\') == class.trim_start_matches('\\')
+                || object_is_a(thrown, class))
         {
             return true;
         }
@@ -475,6 +476,9 @@ impl Error {
     pub fn user_identifier(&self) -> Option<String> {
         match &self.class {
             Class::UserNotFound(identifier) => identifier.clone(),
+            Class::Php(thrown) => object_getter(thrown, "getUserIdentifier")?
+                .to_php_string()
+                .map(|identifier| identifier.to_string_lossy().into_owned()),
             _ => None,
         }
     }
@@ -538,6 +542,24 @@ impl From<Thrown> for Error {
     }
 }
 
+/// `$e instanceof $class` for the exception object that PHP code threw. A
+/// short name is one of this component's classes.
+fn object_is_a(thrown: &Thrown, class: &str) -> bool {
+    thrown.object.as_ref().is_some_and(|object| {
+        if class.contains('\\') {
+            object.instance_of(class.trim_start_matches('\\'))
+        } else {
+            object.instance_of(&format!("{NAMESPACE}{class}"))
+        }
+    })
+}
+
+/// `$e->$getter()` for the exception object that PHP code threw, when it
+/// has the method.
+fn object_getter(thrown: &Thrown, getter: &str) -> Option<Value> {
+    thrown.object.as_ref()?.call_method(getter, &[])?.ok()
+}
+
 /// `getMessageKey()` of an authentication exception of this class.
 fn message_key_of(class: &Class) -> String {
     match class {
@@ -575,6 +597,14 @@ fn message_key_of(class: &Class) -> String {
             _ => "Too many failed login attempts, please try again later.".to_owned(),
         },
         Class::UserNotFound(_) => "Username could not be found.".to_owned(),
+        Class::Php(thrown) => match object_getter(thrown, "getMessageKey") {
+            Some(key) => {
+                ops::to_string(&key).map_or_default(|key| key.to_string_lossy().into_owned())
+            }
+            None => Class::component_class(&thrown.class)
+                .as_ref()
+                .map_or_else(|| message_key_of(&Class::Authentication), message_key_of),
+        },
         Class::Subclass(subclass) => subclass
             .message_key
             .map_or_else(|| message_key_of(&subclass.parent), str::to_owned),
@@ -601,6 +631,13 @@ fn message_data_of(class: &Class) -> PhpArray {
             data
         }
         Class::Subclass(subclass) => message_data_of(&subclass.parent),
+        Class::Php(thrown) => object_getter(thrown, "getMessageData")
+            .and_then(|data| data.as_array().cloned())
+            .or_else(|| {
+                let class = Class::component_class(&thrown.class)?;
+                Some(message_data_of(&class))
+            })
+            .unwrap_or_default(),
         _ => PhpArray::new(),
     }
 }

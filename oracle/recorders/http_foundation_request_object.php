@@ -11,8 +11,18 @@ require __DIR__ . '/lib/typed.php';
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 $request = static fn () => Request::create('/shop/cart?page=2&sort[name]=asc&n=12ab');
+
+$session = static function () {
+    $session = new Session(new MockArraySessionStorage());
+    $session->start();
+
+    return $session;
+};
 
 $cases = [
     'an_attribute_that_is_set_stays' => static function () use ($request) {
@@ -90,6 +100,28 @@ $cases = [
         return [$empty, $s->getCurrentRequest() === $sub, $s->getMainRequest() === $main,
             $s->getParentRequest() === $main, $s->pop() === $sub, $s->getParentRequest()];
     },
+    'the_bags_of_a_session' => static function () use ($session) {
+        $s = $session();
+        $flashes = $s->getBag('flashes');
+        $flashes->add('notice', 'saved');
+        $s->getFlashBag()->add('notice', 'sent');
+        $attributes = $s->getBag('attributes');
+        $attributes->set('cart', 7);
+        $s->set('locale', 'fr');
+
+        return [$flashes->getName(), $flashes->getStorageKey(), $flashes->peek('notice'), $flashes->clear(), $flashes->all(),
+            $attributes->getName(), $attributes->getStorageKey(), $attributes->has('cart'), $attributes->get('none', 'default'), $attributes->all(),
+            $s->get('cart'), $attributes->remove('cart'), $attributes->clear(), $s->all(), $flashes instanceof SessionBagInterface];
+    },
+    'the_metadata_bag_of_a_session' => static function () use ($session) {
+        $m = $session()->getMetadataBag();
+        $before = $m->getCreated() === $m->getLastUsed();
+        $m->stampNew(60);
+        $m->setName('meta');
+
+        return [$before, $m->getLifetime(), $m->getName(), $m->getStorageKey(), $m->clear()];
+    },
+    'an_unknown_bag_of_a_session' => static fn () => $session()->getBag('none'),
     'no_session' => static fn () => (new RequestStack())->getSession(),
 ];
 

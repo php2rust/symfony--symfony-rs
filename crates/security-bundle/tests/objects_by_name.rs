@@ -27,20 +27,20 @@ use symfony_security_core::authorization::access_decision::AccessDecision;
 use symfony_security_core::user::user_interface::{USER_INTERFACE, user_value};
 use symfony_security_core::user::{InMemoryUser, UserRef};
 
-type Case = Result<Value, Thrown>;
+pub type Case = Result<Value, Thrown>;
 
-fn call(object: &Value, method: &str, arguments: &[Value]) -> Case {
+pub fn call(object: &Value, method: &str, arguments: &[Value]) -> Case {
     let object = object.as_object().unwrap();
     object.call_method(method, arguments).unwrap()
 }
 
-fn list<const N: usize>(values: [Case; N]) -> Case {
+pub fn list<const N: usize>(values: [Case; N]) -> Case {
     let values: Result<Vec<Value>, Thrown> = values.into_iter().collect();
     Ok(PhpArray::list(values?).into())
 }
 
 /// `new $class(...$arguments)`.
-fn construct(class: &str, arguments: &PhpArray) -> Value {
+pub fn construct(class: &str, arguments: &PhpArray) -> Value {
     let mut registry = ClassRegistry::new();
     register_classes(&mut registry);
     let constructor = registry.class(class).unwrap().constructor.clone().unwrap();
@@ -157,7 +157,7 @@ impl PhpObject for AnyVoter {
 
 /// `AppUser` of the recorder.
 #[derive(Debug)]
-struct AppUser;
+pub struct AppUser;
 
 impl PhpObject for AppUser {
     fn class(&self) -> &'static str {
@@ -181,7 +181,7 @@ impl PhpObject for AppUser {
     }
 }
 
-fn user() -> UserRef {
+pub fn user() -> UserRef {
     let roles = vec!["ROLE_USER".to_owned()];
     Arc::new(InMemoryUser::new(Some("anna"), Some("pass"), roles, true).unwrap())
 }
@@ -365,7 +365,18 @@ fn the_helper() -> Case {
     ])
 }
 
-fn recorded(name: &str) -> Outcome {
+/// The result of a case, as the recorder writes it.
+pub fn told(actual: Case) -> Outcome {
+    match actual {
+        Ok(value) => Outcome::Value(value),
+        Err(thrown) => Outcome::Throws {
+            class: thrown.class,
+            message: thrown.message.to_string(),
+        },
+    }
+}
+
+pub fn recorded(name: &str) -> Outcome {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/objects_by_name.json")).unwrap();
     let mut cases = cases.as_array().unwrap().iter();
@@ -408,12 +419,5 @@ fn recorded(name: &str) -> Outcome {
     list([firewall_config(&helper(token_storage(true), firewall_map(false))), firewall_config(&firewall_map(false))])
 )]
 fn the_security_services_do_what_php_does(#[case] name: &str, #[case] actual: Case) {
-    let actual = match actual {
-        Ok(value) => Outcome::Value(value),
-        Err(thrown) => Outcome::Throws {
-            class: thrown.class,
-            message: thrown.message.to_string(),
-        },
-    };
-    assert_eq!(actual, recorded(name));
+    assert_eq!(told(actual), recorded(name));
 }

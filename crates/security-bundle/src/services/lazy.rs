@@ -228,7 +228,7 @@ impl UserProviderInterface for LazyUserProvider {
         }
     }
 
-    fn class(&self) -> &'static str {
+    fn class(&self) -> &str {
         self.0.get().as_ref().map_or(
             "Symfony\\Component\\Security\\Core\\User\\UserProviderInterface",
             |provider| provider.class(),

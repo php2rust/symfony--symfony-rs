@@ -19,16 +19,18 @@ use symfony_http_foundation::request_matcher::path_request_matcher::PathRequestM
 use symfony_http_foundation::request_matcher::port_request_matcher::PortRequestMatcher;
 use symfony_http_foundation::request_matcher::scheme_request_matcher::SchemeRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::request_matcher_object::{
+    REQUEST_MATCHER_INTERFACE, RequestMatcherObject,
+};
+use symfony_http_foundation::request_object::{self, RequestObject};
 use symfony_http_foundation::request_stack::RequestHandle;
-use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::services::argument;
 use symfony_security_http::access_map::{AccessMap, AccessMapInterface, Patterns};
 
 use super::object::{self, ServiceObject};
 use super::{add, type_error};
 
-const REQUEST_MATCHER_INTERFACE: &str =
-    "Symfony\\Component\\HttpFoundation\\RequestMatcherInterface";
 const REQUEST_MATCHER_INTERFACES: &[&str] = &[REQUEST_MATCHER_INTERFACE];
 const NAMESPACE: &str = "Symfony\\Component\\HttpFoundation\\RequestMatcher\\";
 const CHAIN_REQUEST_MATCHER: &str = "Symfony\\Component\\HttpFoundation\\ChainRequestMatcher";
@@ -36,11 +38,31 @@ const CHAIN_REQUEST_MATCHER: &str = "Symfony\\Component\\HttpFoundation\\ChainRe
 /// The request matcher a value holds.
 pub fn request_matcher_of(value: &Value) -> Option<Arc<dyn RequestMatcherInterface>> {
     ServiceObject::<dyn RequestMatcherInterface>::of(value)
+        .or_else(|| Some(Arc::new(RequestMatcherObject::of(value)?)))
 }
 
 fn matcher(class: &str, matcher: Arc<dyn RequestMatcherInterface>) -> Value {
-    ServiceObject::value(class, REQUEST_MATCHER_INTERFACES, matcher)
+    ServiceObject::with_methods(class, REQUEST_MATCHER_INTERFACES, matcher, MATCHER_METHODS)
 }
+
+/// `matches($request)`, for the code of an application that takes the
+/// matcher of a firewall.
+const MATCHER_METHODS: &[object::Method<dyn RequestMatcherInterface>] = &[(
+    "matches",
+    |matcher, arguments| {
+        let request = arguments.first().unwrap_or(&Value::Null);
+        let request = RequestObject::handle(request).ok_or_else(|| {
+            let message = format!(
+                "{REQUEST_MATCHER_INTERFACE}::matches(): Argument #1 ($request) must be of type {}, {} given",
+                request_object::CLASS,
+                request.debug_type()
+            );
+            Thrown::new("TypeError", message, 0)
+        })?;
+        let matches = matcher.matches_shared(&request);
+        matches.map(Value::Bool).map_err(|error| to_thrown(&*error))
+    },
+)];
 
 /// A `string|string[]` argument: its strings.
 fn strings(value: &Value) -> Vec<PhpString> {

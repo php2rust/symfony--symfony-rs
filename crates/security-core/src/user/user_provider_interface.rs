@@ -23,7 +23,11 @@ pub trait UserProviderInterface: Send + Sync {
     fn load_user_by_identifier(&self, identifier: &str) -> Result<UserRef, Error>;
 
     /// `$provider::class`, as logs name the provider.
-    fn class(&self) -> &'static str {
+    #[expect(
+        clippy::unnecessary_literal_bound,
+        reason = "a provider of an application knows its class only at run time"
+    )]
+    fn class(&self) -> &str {
         "UserProviderInterface@anonymous"
     }
 

@@ -171,7 +171,7 @@ impl FirewallMap {
         for (context_id, request_matcher) in self.entries()? {
             let matches = match request_matcher {
                 None => true,
-                Some(matcher) => request.with_mut(|r| matcher.matches(r))?,
+                Some(matcher) => matcher.matches_shared(request)?,
             };
             if matches {
                 request.with_mut(|r| {
