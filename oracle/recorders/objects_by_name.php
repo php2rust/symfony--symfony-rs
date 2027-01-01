@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator, the password hashers, the mailer with its emails and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|mailer|messenger|mime|password-hasher|translation|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|mailer|messenger|mime|password-hasher|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -857,7 +857,65 @@ function mails(): array
     ];
 }
 
-$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** An extension as an application writes it. */
+final class PriceExtension extends \Twig\Extension\AbstractExtension implements \Twig\Extension\GlobalsInterface
+{
+    public function getFunctions(): array
+    {
+        return [
+            new \Twig\TwigFunction('price', [$this, 'price'], ['is_safe' => ['html'], 'needs_context' => true]),
+            new \Twig\TwigFunction('total', $this->price(...), ['needs_environment' => true, 'is_variadic' => true]),
+        ];
+    }
+
+    public function getFilters(): array
+    {
+        return [new \Twig\TwigFilter('money', [$this, 'price'], ['pre_escape' => 'html', 'preserves_safety' => ['js']])];
+    }
+
+    public function getTests(): array
+    {
+        return [new \Twig\TwigTest('cheap', 'is_int', ['needs_context' => true])];
+    }
+
+    public function getGlobals(): array
+    {
+        return ['currency' => 'EUR'];
+    }
+
+    public function price(): string
+    {
+        return '1';
+    }
+}
+
+function twig_extensions(): array
+{
+    $twig = static function () {
+        $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader());
+        $twig->addExtension(new PriceExtension());
+
+        return $twig;
+    };
+    $safe = static fn (string $name) => $twig()->getFunction($name)->getSafe(new \Twig\Node\Node());
+    $own = static fn (\Twig\AbstractTwigCallable $c) => [$c->getName(), $c->getType(), $c->getCallable(), $c->needsCharset(), $c->needsEnvironment(), $c->needsContext(), $c->needsIsSandboxed(), $c->isAlwaysAllowedInSandbox(), $c->isVariadic(), (string) $c];
+
+    return [
+        'function' => static fn () => [($f = $twig()->getFunction('price'))->getName(), $f->needsContext(), $f->needsEnvironment(), $f->isVariadic(), $safe('price')],
+        'function_with_a_closure' => static fn () => [($f = $twig()->getFunction('total'))->getName(), $f->needsContext(), $f->needsEnvironment(), $f->isVariadic(), $safe('total')],
+        'filter' => static fn () => [($f = $twig()->getFilter('money'))->getName(), $f->getPreEscape(), $f->getPreservesSafety()],
+        'test' => static fn () => [($t = $twig()->getTest('cheap'))->getName(), $t->needsContext()],
+        'has_extension' => static fn () => $twig()->hasExtension(PriceExtension::class),
+        'extension' => static fn () => $twig()->getExtension(PriceExtension::class)::class,
+        'global' => static fn () => $twig()->getGlobals()['currency'],
+        'own_function' => static fn () => $own(new \Twig\TwigFunction('a', 'strlen', ['needs_charset' => true, 'is_variadic' => true])),
+        'own_filter' => static fn () => $own(new \Twig\TwigFilter('b', null, ['needs_is_sandboxed' => true, 'needs_environment' => true])),
+        'own_test' => static fn () => $own(new \Twig\TwigTest('c', null, ['needs_charset' => true, 'always_allowed_in_sandbox' => true])),
+        'wrong_deprecation_info' => static fn () => new \Twig\TwigFilter('a', null, ['deprecation_info' => 'old']),
+    ];
+}
+
+$cases = ['password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

@@ -21,7 +21,7 @@
 #   scripts/record.sh converter-fixture oracle/apps/converter-fixture/responses.json (M1-D fixture)
 #   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
 #   scripts/record.sh event-dispatcher-di crates/event-dispatcher/tests/data/di_passes.json (RegisterListenersPass, AddEventAliasesPass)
-#   scripts/record.sh objects-by-name crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,validator,workflow}/tests/data/objects_by_name.json (PHP code that uses cache pools, password hashers, translators and validators, dispatches events, sends messages and uses workflows)
+#   scripts/record.sh objects-by-name crates/{cache,event-dispatcher,mailer,messenger,mime,password-hasher,translation,twig-bridge,validator,workflow}/tests/data/objects_by_name.json (PHP code that uses cache pools, password hashers, translators and validators, dispatches events, sends messages and uses workflows)
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
 #   scripts/record.sh http-client-test-server crates/http-client-contracts/tests/data/test_server.json (php -S on the contracts' test server)
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
@@ -1559,7 +1559,7 @@ mime_phrase() {
 objects_by_name() {
     local crate out tmp
     mkdir -p oracle/out
-    for crate in cache event-dispatcher mailer messenger mime password-hasher translation validator workflow; do
+    for crate in cache event-dispatcher mailer messenger mime password-hasher translation twig-bridge validator workflow; do
         out=crates/$crate/tests/data/objects_by_name.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/objects_by_name.php "$crate" > "$tmp"

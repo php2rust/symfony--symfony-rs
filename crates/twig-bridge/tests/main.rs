@@ -34,6 +34,7 @@ mod logout_url_extension_test;
 mod mime;
 mod node;
 mod node_visitor;
+mod objects_by_name;
 mod routing_extension_test;
 mod security_extension_test;
 mod serializer_extension_test;
