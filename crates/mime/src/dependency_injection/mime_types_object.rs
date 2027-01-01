@@ -153,7 +153,7 @@ impl PhpObject for MimeTypesObject {
                 }
                 None => Err(type_error("setDefault", MIME_TYPES)),
             },
-            "getdefault" => Ok(Value::new_object(Self(MimeTypes::get_default()))),
+            "getdefault" => Ok(default()),
             "registerguesser" => match guesser_of(&first) {
                 Some(guesser) => {
                     self.0.register_guesser(guesser);
@@ -178,6 +178,11 @@ impl PhpObject for MimeTypesObject {
             _ => return None,
         })
     }
+}
+
+/// `MimeTypes::getDefault()`, which can also make a service.
+pub fn default() -> Value {
+    Value::new_object(MimeTypesObject(MimeTypes::get_default()))
 }
 
 /// `new MimeTypes(array $map = [])`.

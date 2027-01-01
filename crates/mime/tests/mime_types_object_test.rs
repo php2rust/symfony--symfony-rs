@@ -5,8 +5,18 @@
 //!
 //! Upstream: none
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
-use php2rs_rustfony_mime::dependency_injection::mime_types_object::{MimeTypesObject, construct};
+use php2rs_rustfony_mime::MimeTypes;
+use php2rs_rustfony_mime::dependency_injection::mime_types_object::{
+    MIME_TYPES, MimeTypesObject, construct,
+};
+use php2rs_rustfony_mime::dependency_injection::register_classes;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_dependency_injection::definition::Definition;
 
 /// A guesser service: `isGuesserSupported()` is true, `guessMimeType()`
 /// gives a fixed type.
@@ -99,4 +109,28 @@ fn register_guesser_refuses_a_value_that_is_not_a_guesser() {
         .unwrap()
         .expect_err("a TypeError");
     assert_eq!("TypeError", thrown.class);
+}
+
+/// `<service class="Symfony\Component\Mime\MimeTypes" constructor="getDefault"/>`.
+#[test]
+fn a_service_can_be_the_default_mime_types() {
+    let mut classes = ClassRegistry::new();
+    register_classes(&mut classes);
+    let mut container = ContainerBuilder::new();
+    container.set_class_registry(Arc::new(classes));
+    let definition = Definition::new(Some(MIME_TYPES), PhpArray::new());
+    definition.set_factory(Value::Array(PhpArray::list([
+        MIME_TYPES.into(),
+        "getDefault".into(),
+    ])));
+    definition.set_public(true);
+    container.set_definition("mime", definition).unwrap();
+
+    let service = container
+        .get("mime", InvalidBehavior::Exception)
+        .unwrap()
+        .expect("a service");
+
+    let types = MimeTypesObject::of(&service).expect("the MIME types");
+    assert!(Arc::ptr_eq(&types, &MimeTypes::get_default()));
 }

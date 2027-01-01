@@ -246,7 +246,7 @@ impl ServiceCreator {
         id: &str,
         class: &str,
         interfaces: &[&str],
-        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+        initializer: impl FnMut() -> Result<Value> + Send + 'static,
     ) -> Result<Value> {
         let definition = crate::definition::Definition::new(Some(class), PhpArray::new());
         definition.set_lazy(true);
@@ -271,7 +271,7 @@ impl ServiceCreator {
         &self,
         id: &str,
         class: &str,
-        initializer: impl FnOnce() -> Result<Value> + Send + 'static,
+        initializer: impl FnMut() -> Result<Value> + Send + 'static,
     ) -> Result<Value> {
         // PHP's own `stdClass` is always there.
         let metadata = self.classes.class(class).or_else(|| {

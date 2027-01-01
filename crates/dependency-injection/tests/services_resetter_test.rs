@@ -385,9 +385,11 @@ fn testResetNativeLazyObjects() {
     let new =
         |resets: &Counter| ServiceObject::new("class@anonymous").method("reset", bump(resets));
     let lazy_service = {
-        let instance = new(&lazy_resets);
-        ServiceObject::lazy_proxy("class@anonymous", &[], &["reset"], move || Ok(instance))
-            .into_value()
+        let lazy_resets = lazy_resets.clone();
+        ServiceObject::lazy_proxy("class@anonymous", &[], &["reset"], move || {
+            Ok(new(&lazy_resets))
+        })
+        .into_value()
     };
     let resetter = ServicesResetter::new(
         services(vec![

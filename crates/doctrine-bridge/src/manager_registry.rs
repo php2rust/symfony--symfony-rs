@@ -71,7 +71,7 @@ pub fn reset_container_service(container: &Container, name: &str) -> Result<(), 
         reset_as_lazy_proxy(&manager, move || initialize_lazy_object(&instance))
     } else {
         // A non-lazy manager cannot be rebuilt in place, so it forwards to the new instance instead
-        reset_as_lazy_proxy(&manager, move || Ok::<Value, _>(instance))
+        reset_as_lazy_proxy(&manager, move || Ok::<Value, _>(instance.clone()))
     };
     reset.map_err(|e| {
         let mut logic = Thrown::new(

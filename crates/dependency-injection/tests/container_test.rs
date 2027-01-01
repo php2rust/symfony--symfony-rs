@@ -902,7 +902,7 @@ fn testResetInitializesLazyServicesResetter() {
             "Symfony\\Component\\DependencyInjection\\ServicesResetter",
             vec![RESET_INTERFACE.to_owned(), SHUTDOWN_INTERFACE.to_owned()],
             vec!["reset".to_owned()],
-            move || Ok(resetter),
+            move || Ok(resetter.clone()),
         );
         let container = Container::new(None);
         container
@@ -1236,4 +1236,29 @@ fn testResetDoesNotInitializeLazyServices() {
     container.lock().unwrap().reset();
 
     assert_eq!(0, LAZY_RESETTABLE_INSTANCES.load(Ordering::SeqCst));
+}
+
+/// PHP 8.5: after the initializer of a lazy proxy threw,
+/// `isUninitializedLazyObject()` is true, and the next use calls the
+/// initializer again.
+#[test]
+fn a_lazy_object_whose_initializer_failed_tries_again() {
+    let mut tries = 0;
+    let lazy = ServiceObject::lazy("C", Vec::new(), vec!["m".to_owned()], move || {
+        tries += 1;
+        if tries == 1 {
+            return Err(Error::invalid_argument("first"));
+        }
+        Ok(ServiceObject::new("C")
+            .method("m", |_, _| Ok(Value::from("ok")))
+            .into_value())
+    })
+    .into_value();
+
+    assert_eq!("first", call_method(&lazy, "m", &[]).unwrap_err().message());
+    assert!(is_uninitialized_lazy_object(&lazy));
+    assert!(same(
+        &Value::from("ok"),
+        &call_method(&lazy, "m", &[]).unwrap()
+    ));
 }

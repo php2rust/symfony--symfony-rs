@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex, Weak};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
+use php2rust_doctrine_orm::object::{self, Call};
 use php2rust_doctrine_orm::query_builder::QueryBuilder;
 use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
 
@@ -31,6 +32,40 @@ pub const QUERY_BUILDER: &str = "Doctrine\\ORM\\QueryBuilder";
 pub const ENTITY_REPOSITORY: &str = "Doctrine\\ORM\\EntityRepository";
 /// `Doctrine\Persistence\ObjectRepository`.
 pub const OBJECT_REPOSITORY: &str = "Doctrine\\Persistence\\ObjectRepository";
+
+/// The methods of `EntityManagerInterface`.
+const ENTITY_MANAGER_METHODS: [&str; 30] = [
+    "getRepository",
+    "getCache",
+    "getConnection",
+    "getMetadataFactory",
+    "getExpressionBuilder",
+    "beginTransaction",
+    "wrapInTransaction",
+    "commit",
+    "rollback",
+    "createQuery",
+    "createNativeQuery",
+    "createQueryBuilder",
+    "find",
+    "refresh",
+    "getReference",
+    "close",
+    "lock",
+    "getEventManager",
+    "getConfiguration",
+    "isOpen",
+    "getUnitOfWork",
+    "newHydrator",
+    "getProxyFactory",
+    "getFilters",
+    "getClassMetadata",
+    "persist",
+    "remove",
+    "clear",
+    "flush",
+    "contains",
+];
 
 /// An object manager as a PHP object. One manager has one object (PHP's
 /// object identity, which the choice list caches hash).
@@ -119,6 +154,23 @@ impl PhpObject for ObjectManagerObject {
         class.eq_ignore_ascii_case(self.class())
             || class.eq_ignore_ascii_case(OBJECT_MANAGER)
             || (self.is_orm && class.eq_ignore_ascii_case(ENTITY_MANAGER_INTERFACE))
+    }
+
+    /// The methods that the application declares for the class, see
+    /// [`object::register_method`].
+    fn methods(&self) -> Vec<String> {
+        let class = self.class();
+        ENTITY_MANAGER_METHODS
+            .iter()
+            .filter(|name| object::find_method(class, name).is_some())
+            .map(|&name| name.to_owned())
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let body = object::find_method(self.class(), name)?;
+        let this = Self::value(&self.manager);
+        Some(body(this.as_object()?, Call::with(arguments)))
     }
 }
 
