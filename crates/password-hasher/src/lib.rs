@@ -16,6 +16,7 @@ pub mod command;
 pub mod exception;
 pub mod hasher;
 pub mod legacy_password_hasher_interface;
+pub mod objects;
 pub mod password_hasher_interface;
 pub mod php;
 pub mod user;

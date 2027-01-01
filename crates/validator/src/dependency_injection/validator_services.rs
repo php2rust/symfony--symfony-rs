@@ -753,6 +753,13 @@ const INTERFACES: [&str; 4] = [
 
 /// `new NotCompromisedPasswordValidator($httpClient, $charset, $enabled,
 /// $endpoint)`.
+#[cfg_attr(
+    not(feature = "http-client"),
+    expect(
+        clippy::unnecessary_wraps,
+        reason = "the signature of a container's constructor"
+    )
+)]
 fn construct_not_compromised_password_validator(arguments: &PhpArray) -> Result<Value, DiError> {
     let charset = argument(arguments, 1, "charset")
         .as_ref()

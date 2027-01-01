@@ -27,6 +27,7 @@ use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::services::argument;
 use symfony_password_hasher::{
     HasherConfig, PasswordHasherFactory, PasswordHasherFactoryInterface, UserPasswordHasher,
+    objects,
 };
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_security_core::authorization::AuthorizationChecker;
@@ -141,11 +142,12 @@ fn register_user_password_validator(registry: &mut ClassRegistry) {
 fn register_password_hashers(registry: &mut ClassRegistry) {
     add(registry, PASSWORD_HASHER_FACTORY, |arguments| {
         let hashers = password_hashers(&argument(arguments, 0, "passwordHashers"))?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             PASSWORD_HASHER_FACTORY,
             PASSWORD_HASHER_FACTORY_INTERFACES,
             Arc::new(PasswordHasherFactory::new(hashers))
                 as Arc<dyn PasswordHasherFactoryInterface>,
+            &[("getPasswordHasher", objects::get_password_hasher)],
         ))
     });
     add(registry, USER_PASSWORD_HASHER, |arguments| {
@@ -157,10 +159,15 @@ fn register_password_hashers(registry: &mut ClassRegistry) {
             PASSWORD_HASHER_FACTORY_INTERFACES[0],
             ServiceObject::<dyn PasswordHasherFactoryInterface>::of,
         )?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             USER_PASSWORD_HASHER,
             USER_PASSWORD_HASHER_INTERFACES,
             Arc::new(UserPasswordHasher::new(factory)),
+            &[
+                ("hashPassword", objects::hash_password),
+                ("isPasswordValid", objects::is_password_valid),
+                ("needsRehash", objects::needs_rehash),
+            ],
         ))
     });
     add(registry, PasswordHasherListener::CLASS, |arguments| {
