@@ -31,6 +31,11 @@ fn slug_construct_arg_service(arguments: &PhpArray) -> Value {
             slugger
                 .call_method("slug", &[Value::from("Стойността трябва да бъде лъжа")])
                 .unwrap_or(Ok(Value::Null))
+                // `hello(): string` converts the `UnicodeString`.
+                .map(|slug| {
+                    slug.to_php_string_or_stringable()
+                        .map_or(Value::Null, Value::String)
+                })
                 .map_err(|e| {
                     symfony_dependency_injection::exception::Error::logic(format!("{e:?}"))
                 })

@@ -501,14 +501,12 @@ fn testTheXliffLoaderDoesNotValidateTheTranslationsOfVendorPackages() {
     let loader = container
         .get_definition("translation.loader.xliff")
         .unwrap();
-    let mut vendors: Vec<String> = ComposerResource::new()
+    let vendors: Vec<String> = ComposerResource::new()
         .get_vendors()
         .into_iter()
         .map(|vendor| String::from_utf8(vendor).unwrap())
         .collect();
     assert_eq!(vec![vendor_dir], vendors);
-    // the files that are compiled into the program (`vendor://`)
-    vendors.push("vendor:/".to_owned());
     assert_eq!(vendors, strings(Some(&loader.argument(0).unwrap())));
 }
 

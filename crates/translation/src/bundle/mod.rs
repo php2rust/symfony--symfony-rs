@@ -395,8 +395,6 @@ fn load_services(
         .get_vendors()
         .into_iter()
         .map(|vendor| String::from_utf8_lossy(&vendor).into_owned())
-        // the files of the bundles that are compiled into the program (`vendor://`)
-        .chain(std::iter::once("vendor:/".to_owned()))
         .collect::<Vec<_>>();
     let vendors = escape(container, &vendors);
     container

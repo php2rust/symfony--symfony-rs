@@ -70,10 +70,9 @@ fn new_dummy_validator() -> ConstraintValidatorRef {
 
 #[test]
 fn testGetInstance() -> Result<(), php2rs_rustfony_validator::Error> {
-    php2rs_rustfony_validator::constraints::register_validator(
-        DUMMY_CONSTRAINT_VALIDATOR,
-        new_dummy_validator,
-    );
+    php2rs_rustfony_validator::constraints::register_validator(DUMMY_CONSTRAINT_VALIDATOR, || {
+        Some(new_dummy_validator())
+    });
     let factory = ConstraintValidatorFactory::default();
     let before = DUMMY_VALIDATORS.load(Ordering::SeqCst);
     factory.get_instance(&DummyConstraint::new())?;

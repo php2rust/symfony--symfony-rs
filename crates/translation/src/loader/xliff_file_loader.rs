@@ -81,6 +81,9 @@ pub trait LoaderInterface: Send + Sync {
     }
 }
 
+/// How the URL of a file that is compiled into the program starts.
+const EMBEDDED: &[u8] = b"vendor://";
+
 /// `XliffFileLoader`.
 #[derive(Clone, Debug, Default)]
 pub struct XliffFileLoader {
@@ -98,14 +101,16 @@ impl XliffFileLoader {
     }
 
     /// Whether `$resource`, a file name, is in one of the directories
-    /// whose files are not validated.
+    /// whose files are not validated, or is compiled into the program:
+    /// those files are PHP's `vendor` directory.
     fn skips_validation(&self, resource: &[u8]) -> bool {
-        self.skip_validation_dirs.iter().any(|dir| {
-            resource
-                .strip_prefix(dir.as_slice())
-                .and_then(<[u8]>::first)
-                .is_some_and(|&b| b == b'/' || std::path::is_separator(char::from(b)))
-        })
+        resource.starts_with(EMBEDDED)
+            || self.skip_validation_dirs.iter().any(|dir| {
+                resource
+                    .strip_prefix(dir.as_slice())
+                    .and_then(<[u8]>::first)
+                    .is_some_and(|&b| b == b'/' || std::path::is_separator(char::from(b)))
+            })
     }
 
     /// `validate($dom, $resource)`.

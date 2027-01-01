@@ -120,7 +120,7 @@ pub fn register_classes() {
     }
     symfony_validator::constraints::register_validator(
         &format!("{}Validator", Form::CLASS),
-        FormValidator::create,
+        || Some(FormValidator::create()),
     );
     // `#[AssertForm]` builds `new Form(...)`.
     arguments::register(

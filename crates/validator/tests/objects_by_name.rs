@@ -16,7 +16,8 @@ use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, json, php_array};
 use php2rs_rustfony_validator::constraints::all::All;
 use php2rs_rustfony_validator::constraints::arguments::{Arguments, nested_one, new_constraint};
-use php2rs_rustfony_validator::constraints::{Common, object_constraint};
+use php2rs_rustfony_validator::constraints::object_constraint_validator::ObjectConstraintValidator;
+use php2rs_rustfony_validator::constraints::{self, Common, object_constraint};
 use php2rs_rustfony_validator::container_constraint_validator_factory::ContainerConstraintValidatorFactory;
 use php2rs_rustfony_validator::groups::Groups;
 use php2rs_rustfony_validator::validator::{ConstraintObject, Constraints, ValidatorInterface};
@@ -55,6 +56,9 @@ impl PhpObject for InStock {
 
     fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
         Some(Ok(match name {
+            "validatedBy" if self.0.get(&"mode".into()) == Some(&"not_a_service".into()) => {
+                "InStockValidator".into()
+            }
             "validatedBy" => "shop.in_stock".into(),
             "getTargets" => php_array!["class", "property"].into(),
             _ => return None,
@@ -122,7 +126,7 @@ impl InStockValidator {
             .unwrap()
             .to_string()
         {
-            "plain" => add(message, php_array!["{{ value }}" => value.clone()]),
+            "plain" | "not_a_service" => add(message, php_array!["{{ value }}" => value.clone()]),
             "without_parameters" => add(message, PhpArray::new()),
             "built" => built(&context, message, value),
             "added_twice" => added_twice(&context, message),
@@ -281,6 +285,10 @@ fn validator(mapping: Option<&str>) -> Arc<dyn ValidatorInterface> {
     let object = Value::new_object(InStockValidator::default());
     let container = Container::new(None);
     container.set("shop.in_stock", Some(object)).unwrap();
+    constraints::register_validator("InStockValidator", || {
+        let object = Value::new_object(InStockValidator::default());
+        Some(Arc::new(ObjectConstraintValidator::of(&object)?))
+    });
     let factory = ContainerConstraintValidatorFactory::new(container);
     let mut builder = ValidatorBuilder::new();
     builder.set_constraint_validator_factory(Arc::new(factory));
@@ -343,7 +351,8 @@ fn a_validator_calls_its_context(
         "describes",
         "unexpected_value",
         "unexpected_type",
-        "throws"
+        "throws",
+        "not_a_service"
     )]
     mode: &str,
 ) {

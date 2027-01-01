@@ -111,10 +111,9 @@ fn factory(container: Arc<Container>) -> ContainerConstraintValidatorFactory {
 
 #[test]
 fn testGetInstanceCreatesValidator() {
-    php2rs_rustfony_validator::constraints::register_validator(
-        DUMMY_CONSTRAINT_VALIDATOR,
-        new_dummy_validator,
-    );
+    php2rs_rustfony_validator::constraints::register_validator(DUMMY_CONSTRAINT_VALIDATOR, || {
+        Some(new_dummy_validator())
+    });
     let factory = factory(Container::new(None));
     let before = DUMMY_VALIDATORS.load(Ordering::SeqCst);
     factory
