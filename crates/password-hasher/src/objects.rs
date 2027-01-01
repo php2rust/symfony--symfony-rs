@@ -107,6 +107,13 @@ impl UserObject for PasswordUser {
         PhpClass::new(self.class, &self.parents)
     }
 
+    /// The object knows more than its class information, which an entity
+    /// does not have.
+    fn instance_of(&self, class: &str) -> bool {
+        self.object.instance_of(class.trim_start_matches('\\'))
+            || self.php_class().instance_of(class)
+    }
+
     fn as_password_hasher_aware(&self) -> Option<&dyn PasswordHasherAwareInterface> {
         self.object
             .instance_of(PASSWORD_HASHER_AWARE_INTERFACE)

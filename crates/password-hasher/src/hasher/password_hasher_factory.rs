@@ -437,7 +437,7 @@ impl PasswordHasherFactoryInterface for PasswordHasherFactory {
             for class in entries {
                 let class_name = String::from_utf8_lossy(&class.bytes()).into_owned();
                 let matches = match user {
-                    HasherSubject::Object(object) => object.php_class().instance_of(&class_name),
+                    HasherSubject::Object(object) => object.instance_of(&class_name),
                     HasherSubject::Class(name) => {
                         name.is_subclass_of(&class_name)
                             || loose_equals(&Value::string(name.name), &class.to_value())

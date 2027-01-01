@@ -47,6 +47,11 @@ pub trait UserObject: Send + Sync {
     /// `get_class($this)` and its parents and interfaces.
     fn php_class(&self) -> PhpClass<'_>;
 
+    /// `$this instanceof $class`.
+    fn instance_of(&self, class: &str) -> bool {
+        self.php_class().instance_of(class)
+    }
+
     /// `$this instanceof PasswordHasherAwareInterface`.
     fn as_password_hasher_aware(&self) -> Option<&dyn PasswordHasherAwareInterface> {
         None
