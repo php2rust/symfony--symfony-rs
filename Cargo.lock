@@ -5217,6 +5217,7 @@ dependencies = [
  "php2rs-rustfony-filesystem",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-yaml",
+ "rstest",
  "serde_json",
  "twox-hash",
 ]

@@ -824,29 +824,30 @@ impl ClassRegistry {
     }
 
     /// `getInterfaceNames()`: every interface the class implements,
-    /// inherited ones included.
+    /// inherited ones included, in PHP's order.
+    ///
+    /// The interfaces of the parent come first, then the declared ones,
+    /// then the ones that each of those extends, in the reverse order. PHP
+    /// also reverses the interfaces of the parent for a class that declares
+    /// none itself, and for its own (internal) classes.
     pub fn interface_names(&self, class: &ClassMetadata) -> Vec<String> {
-        let mut names: Vec<String> = Vec::new();
-        let mut pending: Vec<String> = Vec::new();
-        let mut current = Some(Arc::new(class.clone()));
-        while let Some(c) = current {
-            pending.extend(c.interfaces.iter().cloned());
-            current = c.parent.as_deref().and_then(|p| self.class(p));
+        let parent = class.parent.as_deref().and_then(|p| self.class(p));
+        let mut names = parent.map_or_else(Vec::new, |parent| self.interface_names(&parent));
+        if class.interfaces.is_empty() || class.is_internal {
+            names.reverse();
         }
-        pending.reverse();
-        while let Some(name) = pending.pop() {
-            let Some(interface) = self.class(&name) else {
-                continue;
-            };
-            if names
-                .iter()
-                .any(|n| n.eq_ignore_ascii_case(&interface.name))
-            {
-                continue;
-            }
-            names.push(interface.name.clone());
-            for parent in interface.interfaces.iter().rev() {
-                pending.push(parent.clone());
+        let declared: Vec<_> = class
+            .interfaces
+            .iter()
+            .filter_map(|name| self.class(name))
+            .collect();
+        let extended: Vec<_> = declared
+            .iter()
+            .flat_map(|interface| self.interface_names(interface).into_iter().rev())
+            .collect();
+        for name in declared.iter().map(|i| i.name.clone()).chain(extended) {
+            if !names.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
+                names.push(name);
             }
         }
         names

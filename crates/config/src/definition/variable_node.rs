@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::json::JsonFlags;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Kind, Node, undefined_method};
 use crate::definition::exception::{Class, Error};
@@ -149,6 +149,19 @@ impl From<Value> for DefaultValue {
         Self::Value(v)
     }
 }
+
+/// The values that a configuration gives as a default.
+macro_rules! default_from {
+    ($($type:ty),*) => {
+        $(impl From<$type> for DefaultValue {
+            fn from(value: $type) -> Self {
+                Self::Value(Value::from(value))
+            }
+        })*
+    };
+}
+
+default_from!(bool, i64, f64, &str, String, PhpArray);
 
 impl From<DefaultClosure> for DefaultValue {
     fn from(f: DefaultClosure) -> Self {

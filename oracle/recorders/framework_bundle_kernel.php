@@ -231,6 +231,10 @@ while ($queue) {
     $kind = $r->isEnum() ? 'enum' : ($r->isInterface() ? 'interface' : ($r->isTrait() ? 'trait' : 'class'));
     $parent = $r->getParentClass() ?: null;
     $interfaces = $r->isInterface() ? $r->getInterfaceNames() : array_values(array_diff($r->getInterfaceNames(), $parent?->getInterfaceNames() ?? []));
+    if (!$interfaces && $parent && count($r->getInterfaceNames()) > 1 && $r->getInterfaceNames() === $parent->getInterfaceNames()) {
+        // The class declares an interface of its parent again: without a declaration the order is the reverse.
+        $interfaces = [$r->getInterfaceNames()[0]];
+    }
     foreach ([...$interfaces, ...$r->getTraitNames(), ...($parent ? [$parent->name] : [])] as $ancestor) {
         $queue[] = $ancestor;
     }
