@@ -11,6 +11,8 @@
     reason = "the helpers of the tests stop a test as a test does"
 )]
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::filter::FILTER_VALIDATE_INT;
 use php2rs_compatibility_tools::value::iteration::{Keys, foreach};
 use php2rs_compatibility_tools::value::object::StdClass;
@@ -21,6 +23,10 @@ use php2rs_rustfony_http_foundation::request::Request;
 use php2rs_rustfony_http_foundation::request_object::RequestObject;
 use php2rs_rustfony_http_foundation::request_stack::RequestStack;
 use php2rs_rustfony_http_foundation::request_stack_object::RequestStackObject;
+use php2rs_rustfony_http_foundation::session::Session;
+use php2rs_rustfony_http_foundation::session::session_interface::SessionInterface;
+use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use php2rs_rustfony_http_foundation::session_object::SessionObject;
 use rstest::rstest;
 
 type Case = Result<Value, Thrown>;
@@ -205,6 +211,61 @@ fn the_stack_gives_the_same_objects() -> Case {
     ])
 }
 
+/// A started `Session` in memory.
+fn session() -> Value {
+    let storage = Arc::new(MockArraySessionStorage::new("MOCKSESSID", None));
+    let session = Session::new(storage, None, None, None).unwrap();
+    session.start().unwrap();
+    SessionObject::value(Arc::new(session))
+}
+
+fn the_bags_of_a_session() -> Case {
+    let session = session();
+    let flashes = call(&session, "getBag", &["flashes".into()])?;
+    call(&flashes, "add", &["notice".into(), "saved".into()])?;
+    let same_bag = call(&session, "getFlashBag", &[])?;
+    call(&same_bag, "add", &["notice".into(), "sent".into()])?;
+    let attributes = call(&session, "getBag", &["attributes".into()])?;
+    call(&attributes, "set", &["cart".into(), 7.into()])?;
+    call(&session, "set", &["locale".into(), "fr".into()])?;
+    let is_bag = flashes
+        .as_object()
+        .unwrap()
+        .instance_of("Symfony\\Component\\HttpFoundation\\Session\\SessionBagInterface");
+    list([
+        call(&flashes, "getName", &[]),
+        call(&flashes, "getStorageKey", &[]),
+        call(&flashes, "peek", &["notice".into()]),
+        call(&flashes, "clear", &[]),
+        call(&flashes, "all", &[]),
+        call(&attributes, "getName", &[]),
+        call(&attributes, "getStorageKey", &[]),
+        call(&attributes, "has", &["cart".into()]),
+        call(&attributes, "get", &["none".into(), "default".into()]),
+        call(&attributes, "all", &[]),
+        call(&session, "get", &["cart".into()]),
+        call(&attributes, "remove", &["cart".into()]),
+        call(&attributes, "clear", &[]),
+        call(&session, "all", &[]),
+        Ok(is_bag.into()),
+    ])
+}
+
+fn the_metadata_bag_of_a_session() -> Case {
+    let bag = call(&session(), "getMetadataBag", &[])?;
+    let created = call(&bag, "getCreated", &[])?;
+    let before = same(&created, &call(&bag, "getLastUsed", &[])?);
+    call(&bag, "stampNew", &[60.into()])?;
+    call(&bag, "setName", &["meta".into()])?;
+    list([
+        Ok(before),
+        call(&bag, "getLifetime", &[]),
+        call(&bag, "getName", &[]),
+        call(&bag, "getStorageKey", &[]),
+        call(&bag, "clear", &[]),
+    ])
+}
+
 fn recorded(name: &str) -> Outcome {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/request_object.json")).unwrap();
@@ -240,6 +301,15 @@ fn recorded(name: &str) -> Outcome {
 #[case::the_stack_gives_the_same_objects(
     "the_stack_gives_the_same_objects",
     the_stack_gives_the_same_objects()
+)]
+#[case::the_bags_of_a_session("the_bags_of_a_session", the_bags_of_a_session())]
+#[case::the_metadata_bag_of_a_session(
+    "the_metadata_bag_of_a_session",
+    the_metadata_bag_of_a_session()
+)]
+#[case::an_unknown_bag_of_a_session(
+    "an_unknown_bag_of_a_session",
+    call(&session(), "getBag", &["none".into()])
 )]
 #[case::no_session("no_session", call(&stack(), "getSession", &[]))]
 fn the_objects_do_what_php_does(#[case] name: &str, #[case] actual: Case) {

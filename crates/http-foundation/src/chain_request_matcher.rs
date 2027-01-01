@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use crate::request::Request;
 use crate::request_matcher_interface::RequestMatcherInterface;
+use crate::request_stack::RequestHandle;
 use crate::streamed_response::Throwable;
 
 /// `new ChainRequestMatcher($matchers)`.
@@ -30,6 +31,15 @@ impl RequestMatcherInterface for ChainRequestMatcher {
     fn matches(&self, request: &mut Request) -> Result<bool, Throwable> {
         for matcher in &self.matchers {
             if !matcher.matches(request)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    fn matches_shared(&self, request: &RequestHandle) -> Result<bool, Throwable> {
+        for matcher in &self.matchers {
+            if !matcher.matches_shared(request)? {
                 return Ok(false);
             }
         }

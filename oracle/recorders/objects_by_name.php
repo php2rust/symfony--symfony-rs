@@ -29,7 +29,10 @@ use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\ChainRequestMatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
@@ -55,10 +58,20 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
+use Symfony\Component\Security\Core\Exception\AccountStatusException;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Security\Core\Exception\DisabledException;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\ChainUserChecker;
+use Symfony\Component\Security\Core\User\ChainUserProvider;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
+use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
@@ -992,6 +1005,77 @@ final class AppUser implements UserInterface
     }
 }
 
+/** A user provider of an application. It writes what it is asked. */
+final class AppUsers implements UserProviderInterface, PasswordUpgraderInterface
+{
+    public array $log = [];
+
+    public function refreshUser(UserInterface $user): UserInterface
+    {
+        $this->log[] = ['refreshUser', $user->getUserIdentifier()];
+
+        return $user;
+    }
+
+    public function supportsClass(string $class): bool
+    {
+        $this->log[] = ['supportsClass', $class];
+
+        return AppUser::class === $class;
+    }
+
+    public function loadUserByIdentifier(string $identifier): UserInterface
+    {
+        $this->log[] = ['loadUserByIdentifier', $identifier];
+        if ('app' !== $identifier) {
+            $e = new UserNotFoundException('No user.');
+            $e->setUserIdentifier($identifier);
+            throw $e;
+        }
+
+        return new AppUser();
+    }
+
+    public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
+    {
+        $this->log[] = ['upgradePassword', $newHashedPassword];
+    }
+}
+
+/** A user checker of an application, with an error of its own. */
+final class AppChecker implements UserCheckerInterface
+{
+    public array $log = [];
+
+    public function checkPreAuth(UserInterface $user): void
+    {
+        $this->log[] = ['checkPreAuth', $user->getUserIdentifier()];
+        if ('anna' === $user->getUserIdentifier()) {
+            throw new SuspendedException('Suspended for {{ days }} days.', ['{{ days }}' => 3]);
+        }
+    }
+
+    public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
+    {
+        $this->log[] = ['checkPostAuth', $user->getUserIdentifier(), $token?->getUserIdentifier()];
+    }
+}
+
+class SuspendedException extends CustomUserMessageAccountStatusException
+{
+}
+
+/** A request matcher of an application, which also changes the request. */
+final class AppMatcher implements RequestMatcherInterface
+{
+    public function matches(Request $request): bool
+    {
+        $request->attributes->set('seen', $request->getPathInfo());
+
+        return str_starts_with($request->getPathInfo(), '/app');
+    }
+}
+
 function security(): array
 {
     $user = new InMemoryUser('anna', 'pass', ['ROLE_USER']);
@@ -1044,6 +1128,47 @@ function security(): array
         'the_helper_with_a_voter_that_throws' => static fn () => $helper()->isGranted('ORDER_VIEW', 'broken'),
         'the_firewall_of_the_helper' => static fn () => $read($helper()->getFirewallConfig(new Request())),
         'the_firewall_of_the_map' => static fn () => $read($map()->getFirewallConfig(new Request())),
+        'an_own_user_provider' => static function () {
+            $users = new AppUsers();
+            $chain = new ChainUserProvider([$users]);
+            $user = $chain->loadUserByIdentifier('app');
+
+            return [$user::class, $chain->refreshUser($user)::class, $chain->supportsClass(AppUser::class), $chain->supportsClass('Other'), $users->log];
+        },
+        'a_user_that_the_own_provider_does_not_know' => static function () {
+            try {
+                (new AppUsers())->loadUserByIdentifier('eve');
+            } catch (\Exception $e) {
+                return [$e::class, $e->getMessage(), $e->getUserIdentifier(), $e->getMessageKey(), $e->getMessageData(), $e instanceof AuthenticationException, $e instanceof AccountStatusException];
+            }
+        },
+        'an_own_user_checker' => static function () use ($user) {
+            $checker = new AppChecker();
+            $chain = new ChainUserChecker([$checker]);
+            $chain->checkPreAuth(new AppUser());
+            $chain->checkPostAuth(new AppUser(), new UsernamePasswordToken($user, 'main'));
+            $chain->checkPostAuth(new AppUser());
+
+            return $checker->log;
+        },
+        'an_own_user_checker_that_refuses' => static function () use ($user) {
+            try {
+                (new ChainUserChecker([new AppChecker()]))->checkPreAuth($user);
+            } catch (\Exception $e) {
+                return [$e::class, $e->getMessage(), $e->getMessageKey(), $e->getMessageData(), $e instanceof AuthenticationException, $e instanceof AccountStatusException, $e instanceof CustomUserMessageAccountStatusException, $e instanceof DisabledException];
+            }
+        },
+        'a_request_matcher' => static fn () => [(new PathRequestMatcher('^/a'))->matches(Request::create('/a/b')), (new PathRequestMatcher('^/a'))->matches(Request::create('/b'))],
+        'an_own_request_matcher' => static function () {
+            $chain = new ChainRequestMatcher([new PathRequestMatcher('^/a'), new AppMatcher()]);
+            $seen = [];
+            foreach (['/app/x', '/a', '/b'] as $path) {
+                $request = Request::create($path);
+                $seen[] = [$chain->matches($request), $request->attributes->get('seen')];
+            }
+
+            return $seen;
+        },
         'no_firewall' => static fn () => [$helper(true, false)->getFirewallConfig(new Request()), $map(false)->getFirewallConfig(new Request())],
     ];
 }

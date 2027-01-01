@@ -72,7 +72,7 @@ impl FirewallMapInterface for FirewallMap {
         for (matcher, listeners) in &self.map {
             let matches = match matcher {
                 None => true,
-                Some(matcher) => request.with_mut(|request| matcher.matches(request))?,
+                Some(matcher) => matcher.matches_shared(request)?,
             };
             if matches {
                 return Ok(listeners.clone());

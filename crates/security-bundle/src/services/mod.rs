@@ -16,7 +16,7 @@
 //! Upstream: none
 
 pub mod access_token;
-mod authentication_listeners;
+pub mod authentication_listeners;
 pub(crate) mod authenticators;
 pub mod authorization;
 mod bridge;
@@ -89,12 +89,12 @@ use symfony_security_core::authorization::{
     AccessDecisionManager, AuthorizationChecker, AuthorizationCheckerInterface,
     TraceableAccessDecisionManager,
 };
-use symfony_security_core::user::ObjectUser;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
 use symfony_security_core::user::missing_user_provider::{
     MISSING_USER_PROVIDER, MissingUserProvider,
 };
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
+use symfony_security_core::user::{ObjectUser, UserProviderObject};
 use symfony_security_http::access_map::AccessMapInterface;
 use symfony_security_http::attribute::IsGrantedContext;
 use symfony_security_http::authentication::ExposeSecurityLevel;
@@ -321,6 +321,7 @@ pub fn voter_of(value: &Value) -> Option<Arc<dyn VoterInterface>> {
 /// The user provider a value holds.
 pub fn user_provider_of(value: &Value) -> Option<Arc<dyn UserProviderInterface>> {
     ServiceObject::<dyn UserProviderInterface>::of(value)
+        .or_else(|| Some(Arc::new(UserProviderObject::of(value)?)))
 }
 
 /// The access decision manager a value holds.

@@ -34,7 +34,6 @@ use symfony_security_core::authorization::{
 };
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::UserRef;
-use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
 use symfony_security_csrf::CsrfToken;
 use symfony_security_csrf::values::token_manager_of;
 use symfony_security_http::authentication::authenticator_manager::{
@@ -47,6 +46,7 @@ use symfony_security_http::parameter_bag_utils;
 
 use crate::security::firewall_config::FirewallConfig;
 use crate::security::firewall_map::FirewallMap;
+use crate::services::authentication_listeners::user_checker_of;
 use crate::services::object::ServiceObject;
 use crate::services::token_storage_of;
 
@@ -328,7 +328,7 @@ impl Security {
         let authenticator = self.get_authenticator(authenticator_name, &firewall_name)?;
 
         let id = "security.user_checker_locator";
-        let user_checker = ServiceObject::<dyn UserCheckerInterface>::of(
+        let user_checker = user_checker_of(
             &self
                 .locator(id)?
                 .get(&firewall_name)
