@@ -1,15 +1,27 @@
 <?php
-// The event dispatcher, a message bus and a workflow as an application's PHP
-// code uses them, as typed JSON (scripts/record.sh objects-by-name).
-// crates/{event-dispatcher,messenger,workflow}/tests/objects_by_name.rs build
+// The event dispatcher, a message bus, a workflow and the cache pools as an
+// application's PHP code uses them, as typed JSON (scripts/record.sh
+// objects-by-name).
+// crates/{cache,event-dispatcher,messenger,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php event-dispatcher|messenger|workflow
+//   php objects_by_name.php cache|event-dispatcher|messenger|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
 require '/work/upstream/symfony/workflow/Tests/Subject.php';
 
+use Symfony\Component\Cache\Adapter\AdapterInterface;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\ChainAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemTagAwareAdapter;
+use Symfony\Component\Cache\Adapter\NullAdapter;
+use Symfony\Component\Cache\Adapter\PhpArrayAdapter;
+use Symfony\Component\Cache\Adapter\ProxyAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
+use Symfony\Component\Cache\Adapter\TraceableAdapter;
+use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
@@ -308,7 +320,110 @@ function workflows(): array
     ];
 }
 
-$cases = ['event-dispatcher' => events(...), 'messenger' => messages(...), 'workflow' => workflows(...)][$argv[1]]();
+/** The same calls on each pool: "pool.calls". */
+function caches(): array
+{
+    if ('1' !== ini_get('zend.assertions')) {
+        // the array pools check their keys with assert(), as the Rust port does
+        throw new LogicException('Run PHP with zend.assertions=1.');
+    }
+    $folder = sys_get_temp_dir().'/objects-by-name-'.getmypid();
+    $pools = [
+        'array' => static fn () => new ArrayAdapter(),
+        'filesystem' => static fn () => new FilesystemAdapter('a'.bin2hex(random_bytes(4)), 0, $folder),
+        'filesystem_tags' => static fn () => new FilesystemTagAwareAdapter('a'.bin2hex(random_bytes(4)), 0, $folder),
+        'tags' => static fn () => new TagAwareAdapter(new ArrayAdapter()),
+        'null' => static fn () => new NullAdapter(),
+        'proxy' => static fn () => new ProxyAdapter(new ArrayAdapter()),
+        'chain' => static fn () => new ChainAdapter([new ArrayAdapter(), new ArrayAdapter()]),
+        'php_array' => static fn () => new PhpArrayAdapter($folder.'/none.php', new ArrayAdapter()),
+        'traceable' => static fn () => new TraceableAdapter(new ArrayAdapter()),
+    ];
+    $calls = [
+        'get_and_delete' => static function (AdapterInterface $pool): array {
+            $count = 0;
+            $callback = static function (CacheItem $item, bool $save) use (&$count) {
+                return [++$count, $item->getKey(), $item->isHit(), $save];
+            };
+
+            return [$pool->get('a', $callback), $pool->get('a', $callback), $pool->hasItem('a'), $pool->delete('a'),
+                $pool->get('a', $callback), $pool->delete('none'), $pool->get('a', $callback, \INF), $pool->get('a', $callback, 0.0)];
+        },
+        'items' => static function (AdapterInterface $pool): array {
+            $item = $pool->getItem('a');
+            $seen = [$item->getKey(), $item->isHit(), $item->get(), $item->getMetadata()];
+            $seen[] = $item->set(['x' => 1]) === $item;
+            $seen[] = $item->expiresAfter(60) === $item;
+            $seen[] = $item->get();
+            $seen[] = $pool->save($item);
+            $seen[] = $pool->saveDeferred($pool->getItem('b')->set('later'));
+            $seen[] = $pool->commit();
+            foreach ($pool->getItems(['a', 'b', 'c']) as $key => $found) {
+                $seen[] = [$key, $found->getKey(), $found->isHit(), $found->get()];
+            }
+            $seen[] = $pool->deleteItem('a');
+            $seen[] = $pool->getItem('a')->isHit();
+
+            return $seen;
+        },
+        'an_item_that_expires' => static function (AdapterInterface $pool): array {
+            $count = 0;
+            $ended = static function (CacheItem $item) use (&$count) {
+                $item->expiresAfter(-10);
+
+                return ++$count;
+            };
+            $later = static function (CacheItem $item) use (&$count) {
+                $item->expiresAt(new DateTimeImmutable('2100-01-01 00:00:00 UTC'));
+
+                return ++$count;
+            };
+
+            return [$pool->get('a', $ended), $pool->get('a', $ended), $pool->get('b', $later), $pool->get('b', $later)];
+        },
+        'a_callback_that_throws' => static fn (AdapterInterface $pool) => $pool->get('a', static fn () => throw new DomainException('The value is refused.', 7)),
+        'a_negative_beta' => static fn (AdapterInterface $pool) => $pool->get('a', static fn () => 1, -1.0),
+        'an_invalid_key' => static fn (AdapterInterface $pool) => $pool->get('a{b}', static fn () => 1),
+        'an_invalid_key_to_delete' => static fn (AdapterInterface $pool) => $pool->delete('a{b}'),
+        'a_wrong_lifetime' => static fn (AdapterInterface $pool) => $pool->getItem('a')->expiresAfter('soon'),
+        'a_tag' => static fn (AdapterInterface $pool) => $pool->get('a', static function (CacheItem $item) {
+            $item->tag(['x', 'y']);
+
+            return 'tagged';
+        }),
+        'a_sub_namespace' => static function (AdapterInterface $pool): array {
+            $sub = $pool->withSubNamespace('sub');
+
+            return [$sub->get('a', static fn () => 1), $sub->hasItem('a'), $pool->hasItem('a')];
+        },
+    ];
+    $invalidate = static function (AdapterInterface $pool): array {
+        $count = 0;
+        $callback = static function (CacheItem $item) use (&$count) {
+            $item->tag('x');
+
+            return ++$count;
+        };
+
+        return [$pool->get('a', $callback), $pool->get('a', $callback), $pool->invalidateTags(['y']), $pool->get('a', $callback),
+            $pool->invalidateTags(['x']), $pool->get('a', $callback)];
+    };
+    $cases = [];
+    foreach ($pools as $name => $make) {
+        foreach ($calls as $call => $run) {
+            if ('a_sub_namespace' !== $call || method_exists($make(), 'withSubNamespace')) {
+                $cases[$name.'.'.$call] = static fn () => $run($make());
+            }
+        }
+    }
+    foreach (['filesystem_tags', 'tags'] as $name) {
+        $cases[$name.'.invalidate_tags'] = static fn () => $invalidate($pools[$name]());
+    }
+
+    return $cases;
+}
+
+$cases = ['cache' => caches(...), 'event-dispatcher' => events(...), 'messenger' => messages(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

@@ -181,14 +181,16 @@ impl php2rs_compatibility_tools::value::PhpObject for NullAdapterObject {
             "deleteItems",
             "invalidateTags",
         ]
-        .map(str::to_owned)
-        .to_vec()
+        .iter()
+        .chain(&crate::object_methods::CONTRACT_METHODS)
+        .map(|&method| method.to_owned())
+        .collect()
     }
 
     fn call_method(
         &self,
         name: &str,
-        _arguments: &[Value],
+        arguments: &[Value],
     ) -> Option<Result<Value, php2rs_compatibility_tools::value::value::Thrown>> {
         match name.to_ascii_lowercase().as_str() {
             // every write succeeds, every lookup misses
@@ -196,7 +198,7 @@ impl php2rs_compatibility_tools::value::PhpObject for NullAdapterObject {
                 Some(Ok(Value::Bool(true)))
             }
             "hasitem" => Some(Ok(Value::Bool(false))),
-            _ => None,
+            _ => crate::object_methods::call_contract_method(&NullAdapter, name, arguments),
         }
     }
 }

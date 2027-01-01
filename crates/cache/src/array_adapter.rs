@@ -726,8 +726,10 @@ impl php2rs_compatibility_tools::value::PhpObject for ArrayAdapterObject {
             "reset",
             "setLogger",
         ]
-        .map(str::to_owned)
-        .to_vec()
+        .iter()
+        .chain(&crate::object_methods::CONTRACT_METHODS)
+        .map(|&method| method.to_owned())
+        .collect()
     }
 
     fn call_method(
@@ -772,7 +774,7 @@ impl php2rs_compatibility_tools::value::PhpObject for ArrayAdapterObject {
                 }
                 Ok(Value::Null)
             }
-            _ => return None,
+            _ => return crate::object_methods::call_contract_method(&self.0, name, arguments),
         })
     }
 }

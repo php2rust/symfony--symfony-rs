@@ -56,6 +56,7 @@ pub mod mongo_db_tag_aware_adapter;
 #[cfg(feature = "mongodb")]
 mod mongo_db_trait;
 pub mod null_adapter;
+pub mod object_methods;
 pub mod parameter_normalizer;
 #[cfg(feature = "pdo")]
 pub mod pdo_adapter;
@@ -105,6 +106,7 @@ pub use filesystem_adapter::FilesystemAdapter;
 pub use filesystem_tag_aware_adapter::FilesystemTagAwareAdapter;
 pub use marshaller::{DefaultMarshaller, MarshallerInterface};
 pub use null_adapter::NullAdapter;
+pub use object_methods::CacheItemObject;
 pub use php_array_adapter::PhpArrayAdapter;
 pub use php_files_adapter::PhpFilesAdapter;
 pub use proxy_adapter::ProxyAdapter;

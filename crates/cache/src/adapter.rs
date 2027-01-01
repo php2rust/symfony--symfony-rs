@@ -175,9 +175,12 @@ pub(crate) fn pool_methods() -> Vec<String> {
         "hasItem",
         "prune",
         "reset",
+        "withSubNamespace",
     ]
-    .map(str::to_owned)
-    .to_vec()
+    .iter()
+    .chain(&crate::object_methods::CONTRACT_METHODS)
+    .map(|&method| method.to_owned())
+    .collect()
 }
 
 /// A pool of an application as a PHP object (a container service): what a
@@ -262,6 +265,6 @@ pub(crate) fn call_pool_method(
             let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
             pool.delete_items(&keys).map(Value::Bool).map_err(thrown)
         }
-        _ => return None,
+        _ => return crate::object_methods::call_contract_method(pool, name, arguments),
     })
 }

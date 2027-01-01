@@ -488,7 +488,9 @@ impl php2rs_compatibility_tools::value::PhpObject for FilesystemTagAwareAdapterO
     }
 
     fn methods(&self) -> Vec<String> {
-        crate::abstract_adapter::object_methods()
+        let mut methods = crate::abstract_adapter::object_methods();
+        methods.push("invalidateTags".to_owned());
+        methods
     }
 
     fn call_method(
@@ -496,6 +498,12 @@ impl php2rs_compatibility_tools::value::PhpObject for FilesystemTagAwareAdapterO
         name: &str,
         arguments: &[Value],
     ) -> Option<Result<Value, php2rs_compatibility_tools::value::Thrown>> {
+        if name.eq_ignore_ascii_case("invalidateTags") {
+            return Some(crate::object_methods::call_invalidate_tags(
+                &*self.0,
+                arguments.first(),
+            ));
+        }
         crate::abstract_adapter::call_object_method(&self.0, name, arguments)
     }
 }

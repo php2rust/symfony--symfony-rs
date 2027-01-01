@@ -955,13 +955,20 @@ pub fn object_methods() -> Vec<String> {
         "reset",
         "setCallbackWrapper",
         "setLogger",
+        "withSubNamespace",
     ]
-    .map(str::to_owned)
-    .to_vec()
+    .iter()
+    .chain(&crate::object_methods::CONTRACT_METHODS)
+    .map(|&method| method.to_owned())
+    .collect()
 }
 
 /// A cache error as a PHP throwable.
 pub fn to_thrown(e: &Throwable) -> php2rs_compatibility_tools::value::value::Thrown {
+    // what PHP code of an application threw stays as it is
+    if let Some(thrown) = e.downcast_ref::<php2rs_compatibility_tools::value::value::Thrown>() {
+        return thrown.clone();
+    }
     let (class, message) = Exception::of(&**e).map_or_else(
         || ("Exception".to_owned(), e.to_string()),
         |e| (e.class().to_owned(), e.message.clone()),
@@ -971,10 +978,11 @@ pub fn to_thrown(e: &Throwable) -> php2rs_compatibility_tools::value::value::Thr
 
 /// `$adapter->$name(...$arguments)` on a pool that is a PHP object (a
 /// container service): `clear()`, `prune()`, `reset()`, `commit()`,
-/// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()`,
+/// `hasItem()`, `deleteItem()`, `deleteItems()`, `enableVersioning()`, the
+/// methods of the cache contracts (see [`crate::object_methods`]),
 /// `setCallbackWrapper()` (a [`CallbackWrapperObject`](crate::CallbackWrapperObject))
 /// and `setLogger()` (a logger object); `None` for another method.
-pub fn call_object_method<B: Backend + PruneableInterface>(
+pub fn call_object_method<B: Backend + PruneableInterface + 'static>(
     adapter: &AbstractAdapter<B>,
     name: &str,
     arguments: &[Value],
@@ -994,7 +1002,7 @@ pub fn unpruneable_object_methods() -> Vec<String> {
 }
 
 /// [`call_object_method`] for a pool without `prune()`.
-pub fn call_unpruneable_object_method<B: Backend>(
+pub fn call_unpruneable_object_method<B: Backend + 'static>(
     adapter: &AbstractAdapter<B>,
     name: &str,
     arguments: &[Value],
@@ -1050,7 +1058,7 @@ pub fn call_unpruneable_object_method<B: Backend>(
             let keys: Vec<&[u8]> = keys.iter().map(Vec::as_slice).collect();
             adapter.delete_items(&keys).map(Value::Bool).map_err(thrown)
         }
-        _ => return None,
+        _ => return crate::object_methods::call_contract_method(adapter, name, arguments),
     })
 }
 
