@@ -17,7 +17,7 @@ use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, add_interfaces, argument, string_argument, type_error,
 };
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::exception::{Error, from_thrown, to_thrown};
+use symfony_dependency_injection::exception::{Error, to_thrown};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::object::downcast;
 use symfony_dependency_injection::service_locator::ServiceLocator;
@@ -91,7 +91,7 @@ const REWRAPPABLE_TYPES: &[&str] = &[
 
 /// An exception of the component, as the container throws it.
 pub fn container_error(thrown: &Thrown) -> Error {
-    from_thrown(&thrown.class, &thrown.message.to_string_lossy())
+    Error::from_thrown(thrown)
 }
 
 /// The arguments of the constructor of `class`.

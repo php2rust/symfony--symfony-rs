@@ -497,12 +497,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                         .unwrap_or(Value::Null)
                 };
                 let exception_handler = exception_callable(argument(0, "exceptionHandler"))
-                    .map_err(|e| {
-                        symfony_dependency_injection::exception::from_thrown(
-                            &e.class,
-                            &String::from_utf8_lossy(e.message.as_bytes()),
-                        )
-                    })?;
+                    .map_err(|e| symfony_dependency_injection::Error::from_thrown(&e))?;
                 let web_mode = match argument(1, "webMode") {
                     Value::Null => None,
                     Value::Object(object) if object.downcast_ref::<Closure>().is_some() => {

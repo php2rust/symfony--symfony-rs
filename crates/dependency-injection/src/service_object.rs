@@ -389,10 +389,7 @@ pub fn call_method(value: &Value, name: &str, args: &[Value]) -> Result<Value> {
     }
     match object.call_method(name, args) {
         Some(Ok(value)) => Ok(value),
-        Some(Err(thrown)) => Err(crate::exception::from_thrown(
-            &thrown.class,
-            &thrown.message.to_string_lossy(),
-        )),
+        Some(Err(thrown)) => Err(Error::from_thrown(&thrown)),
         None => Err(undefined_method(object.class(), name)),
     }
 }

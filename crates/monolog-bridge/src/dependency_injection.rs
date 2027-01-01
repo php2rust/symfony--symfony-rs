@@ -11,7 +11,7 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::bundle_support::service::{add_class, argument, typed_argument};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::from_thrown;
+use symfony_dependency_injection::exception::Error;
 use symfony_notifier::dependency_injection::notifier_of;
 
 use crate::handler::NotifierHandler;
@@ -79,6 +79,6 @@ fn notifier_handler(arguments: &PhpArray) -> Result<Value> {
     let bubble = argument(arguments, 2, "bubble");
     let bubble = bubble.is_null() || bubble.is_truthy();
     let handler = NotifierHandler::new(notifier, level, bubble)
-        .map_err(|thrown| from_thrown(&thrown.class, &thrown.message.to_string_lossy()))?;
+        .map_err(|thrown| Error::from_thrown(&thrown))?;
     Ok(Value::Object(Arc::new(HandlerObject(Arc::new(handler)))))
 }

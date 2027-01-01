@@ -13,7 +13,7 @@ use php2rust_doctrine_orm::mapping::typed_field_mapper::{
 use php2rust_doctrine_persistence::php_reflection::{ReflectionClass, ReflectionProperty};
 use symfony_dependency_injection::argument::LazyProxyArgument;
 use symfony_dependency_injection::compiler::CompilerPassInterface;
-use symfony_dependency_injection::exception::from_thrown;
+use symfony_dependency_injection::exception::Error;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, InvalidBehavior, Reference, Result,
 };
@@ -208,8 +208,8 @@ impl RegisterEncryptedColumnsPass {
     }
 }
 
-fn thrown(thrown: &Thrown) -> symfony_dependency_injection::exception::Error {
-    from_thrown(&thrown.class, &thrown.message.to_string_lossy())
+fn thrown(thrown: &Thrown) -> Error {
+    Error::from_thrown(thrown)
 }
 
 impl CompilerPassInterface for RegisterEncryptedColumnsPass {

@@ -57,6 +57,7 @@ mod check_reference_validity_pass_test;
 mod check_type_declarations_pass_test;
 mod child_definition_test;
 mod closure_loader_test;
+mod closure_test;
 mod container_bag_test;
 mod container_builder_test;
 mod container_configurator_test;

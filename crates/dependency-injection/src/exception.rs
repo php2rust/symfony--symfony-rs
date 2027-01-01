@@ -16,6 +16,8 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_compatibility_tools::value::Thrown;
+
 /// A result with this crate's [`Error`].
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
@@ -745,26 +747,55 @@ thread_local! {
     static RAISED: std::cell::RefCell<Option<Error>> = const { std::cell::RefCell::new(None) };
 }
 
-/// `$e` thrown through PHP code: its class, message and code, the error
-/// kept for [`from_thrown`].
-pub fn to_thrown(error: Error) -> php2rs_compatibility_tools::value::value::Thrown {
-    let thrown = php2rs_compatibility_tools::value::value::Thrown::new(
-        error.class(),
-        error.message(),
-        error.code(),
-    );
+/// `$e` thrown through PHP code: its class, message, code and previous
+/// exceptions, the error kept for [`from_thrown`].
+pub fn to_thrown(error: Error) -> Thrown {
+    let thrown = thrown_of(&error);
     RAISED.with(|raised| *raised.borrow_mut() = Some(error));
     thrown
 }
 
-/// The exception of this class and message caught from PHP code: the
-/// component error [`to_thrown`] threw, else an error of that class.
-pub fn from_thrown(class: &str, message: &str) -> Error {
-    if let Some(error) = RAISED.with(|raised| {
+/// The class, the message, the code and the previous exceptions of `error`.
+fn thrown_of(error: &Error) -> Thrown {
+    let mut thrown = Thrown::new(error.class(), error.message(), error.code());
+    thrown.previous = error
+        .previous()
+        .map(|previous| Box::new(thrown_of(previous)));
+    thrown
+}
+
+impl Error {
+    /// The exception `thrown` caught from PHP code, with its code and its
+    /// previous exceptions. It is the component error when [`to_thrown`]
+    /// threw it.
+    pub fn from_thrown(thrown: &Thrown) -> Self {
+        let message = thrown.message.to_string_lossy();
+        if let Some(error) = take_raised(&thrown.class, &message) {
+            return error;
+        }
+        let error = Self::new(ErrorKind::from_class(&thrown.class), message).with_code(thrown.code);
+        match &thrown.previous {
+            Some(previous) => error.with_previous(Self::from_thrown(previous)),
+            None => error,
+        }
+    }
+}
+
+/// The error that [`to_thrown`] kept, when it has this class and message.
+fn take_raised(class: &str, message: &str) -> Option<Error> {
+    RAISED.with(|raised| {
         raised
             .borrow_mut()
             .take_if(|e| e.class() == class && e.message() == message)
-    }) {
+    })
+}
+
+/// The exception of this class and message caught from PHP code: the
+/// component error [`to_thrown`] threw, else an error of that class. A
+/// caller that has the `Thrown` uses [`Error::from_thrown`], which also
+/// keeps the code and the previous exceptions.
+pub fn from_thrown(class: &str, message: &str) -> Error {
+    if let Some(error) = take_raised(class, message) {
         return error;
     }
     let kind = ErrorKind::from_class(class);
