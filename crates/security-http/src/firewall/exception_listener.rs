@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Weak};
 
-use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Thrown, Value};
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_event_dispatcher::{
@@ -22,6 +22,7 @@ use symfony_http_kernel::exception::{
     HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of,
 };
 use symfony_http_kernel::http_kernel::{HttpKernelInterface, KernelEvents};
+use symfony_http_kernel::throwable_object::previous_of;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolverInterface;
 use symfony_security_core::authentication::token::TokenRef;
@@ -99,13 +100,17 @@ fn previous(e: &(dyn std::error::Error + 'static)) -> Option<Throwable> {
     if let Some(error) = e.downcast_ref::<Error>() {
         return error.previous.as_deref().map(shared);
     }
-    if let Some(error) = e.downcast_ref::<HttpException>() {
-        return error.get_previous().cloned();
+    previous_of(e)
+}
+
+/// `$e` as an exception of security-core: one that it threw, or one that
+/// PHP-style code made of its classes or of an application's own below them.
+fn security_error(e: &Throwable) -> Option<Error> {
+    if let Some(error) = e.downcast_ref::<Error>() {
+        return Some(error.clone());
     }
-    if let Some(error) = e.downcast_ref::<PhpException>() {
-        return error.get_previous().cloned();
-    }
-    None
+    let thrown = e.downcast_ref::<Thrown>()?;
+    Some(Error::thrown(thrown.clone()))
 }
 
 impl ExceptionListener {
@@ -154,13 +159,13 @@ impl ExceptionListener {
     pub fn on_kernel_exception(&self, event: &mut ExceptionEvent) -> Result<(), Throwable> {
         let mut exception = Some(Arc::clone(event.get_throwable()));
         while let Some(current) = exception {
-            if let Some(error) = current.downcast_ref::<Error>() {
+            if let Some(error) = &security_error(&current) {
                 if error.is_authentication_exception() {
                     self.handle_authentication_exception(event, &current, error);
                     return Ok(());
                 }
 
-                if matches!(error.class, Class::AccessDenied(_)) {
+                if error.is_a("AccessDeniedException") {
                     return self.handle_access_denied_exception(event, &current, error);
                 }
 
@@ -169,7 +174,7 @@ impl ExceptionListener {
                     return Ok(());
                 }
 
-                if matches!(error.class, Class::Logout) {
+                if error.is_a("LogoutException") {
                     self.handle_logout_exception(event, &current, error);
                     return Ok(());
                 }

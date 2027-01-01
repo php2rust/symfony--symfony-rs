@@ -6061,6 +6061,7 @@ dependencies = [
  "php2rs-seldaek-monolog",
  "regex",
  "rstest",
+ "serde",
  "serde_json",
  "sha2 0.11.3",
  "tokio",

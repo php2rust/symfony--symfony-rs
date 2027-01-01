@@ -21,6 +21,7 @@ use crate::exception::{
     HttpException, PhpException, REQUEST_EXCEPTION_INTERFACE, Throwable, ancestry, class_of,
     converted, instance_of, message_of,
 };
+use crate::thrown::http_status;
 use crate::user_exception::UserException;
 
 /// A throwable as a PHP object.
@@ -172,6 +173,9 @@ pub fn throwable_value(throwable: &Throwable) -> Value {
 
 /// `getPrevious()` of a throwable this crate knows.
 pub fn previous_of(e: &(dyn Error + 'static)) -> Option<Throwable> {
+    if let Some(thrown) = e.downcast_ref::<Thrown>() {
+        return crate::thrown::previous(thrown);
+    }
     if let Some(e) = e.downcast_ref::<PhpException>() {
         return e.get_previous().cloned();
     }
@@ -186,9 +190,6 @@ pub fn previous_of(e: &(dyn Error + 'static)) -> Option<Throwable> {
 
 /// `$e instanceof \Error`.
 pub fn is_error(e: &(dyn Error + 'static)) -> bool {
-    if let Some(thrown) = e.downcast_ref::<Thrown>() {
-        return thrown.class.ends_with("Error");
-    }
     instance_of(e, "Error")
 }
 
@@ -311,9 +312,7 @@ impl symfony_error_handler::Throwable for ErrorView<'_> {
     }
 
     fn http_status(&self) -> Option<(i64, PhpArray)> {
-        self.0
-            .downcast_ref::<HttpException>()
-            .map(|e| (e.get_status_code(), e.get_headers().clone()))
+        http_status(self.0)
     }
 
     fn is_request_exception(&self) -> bool {

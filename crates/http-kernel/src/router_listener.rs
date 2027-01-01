@@ -70,6 +70,7 @@ use crate::controller::ResponseHandle;
 use crate::event::{ExceptionEvent, FinishRequestEvent, RequestEvent};
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable, instance_of};
 use crate::http_kernel::KernelEvents;
+use crate::throwable_object::previous_of;
 
 /// `Symfony\Component\HttpKernel\EventListener\RouterListener`.
 pub const CLASS: &str = "Symfony\\Component\\HttpKernel\\EventListener\\RouterListener";
@@ -474,9 +475,7 @@ impl RouterListener {
         if !instance_of(throwable.as_ref(), NOT_FOUND_HTTP) {
             return Ok(());
         }
-        let no_configuration = throwable
-            .downcast_ref::<HttpException>()
-            .and_then(HttpException::get_previous)
+        let no_configuration = previous_of(throwable.as_ref())
             .is_some_and(|previous| instance_of(previous.as_ref(), NO_CONFIGURATION));
         if no_configuration {
             event.set_response(Handle::new(self.create_welcome_response()?));

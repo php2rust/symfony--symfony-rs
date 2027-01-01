@@ -9,7 +9,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
+use php2rs_compatibility_tools::value::value::new_object;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Thrown, Value};
 use php2rs_rustfony_security_http::attribute::IsGrantedContext;
 use php2rs_rustfony_security_http::authorization::AccessDeniedHandlerInterface;
 use php2rs_rustfony_security_http::entry_point::{
@@ -1286,4 +1287,67 @@ fn testReAuthenticationEntryPointIsNotStartedWhenAnotherAttributeMayHaveFailed()
         &[IS_AUTHENTICATED_RECENTLY, "ROLE_ADMIN"],
         Some(access_decision),
     ));
+}
+
+/// An exception object that PHP-style code made of an application's class
+/// below `$parent`, as PHP gives it its message.
+#[derive(Debug)]
+struct OwnException {
+    parent: &'static str,
+    message: &'static str,
+}
+
+impl PhpObject for OwnException {
+    fn class(&self) -> &'static str {
+        "App\\OwnException"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        [self.parent, "RuntimeException", "Exception", "Throwable"].contains(&class)
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        (name == "getMessage").then(|| Ok(self.message.into()))
+    }
+}
+
+/// `throw new App\OwnException('Not you')`, a class below `$parent`.
+fn own_exception(parent: &'static str) -> Throwable {
+    let message = "Not you";
+    Arc::new(Thrown::from_object(new_object(OwnException {
+        parent,
+        message,
+    })))
+}
+
+#[test]
+fn an_own_access_denied_exception_answers_403() {
+    let exception =
+        own_exception("Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException");
+    let mut event = create_event(&exception, kernel());
+    let listener = create_exception_listener(Arguments {
+        trust_resolver: Some(create_trust_resolver(true)),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+    assert_previous(&event, &exception);
+}
+
+#[rstest]
+#[case::access_denied("AccessDeniedException")]
+#[case::authentication("AuthenticationException")]
+fn an_own_exception_starts_the_sign_in(#[case] parent: &str) {
+    let parent = format!("Symfony\\Component\\Security\\Core\\Exception\\{parent}");
+    let mut event = create_event(&own_exception(parent.leak()), kernel());
+    let listener = create_exception_listener(Arguments {
+        trust_resolver: Some(create_trust_resolver(false)),
+        authentication_entry_point: Some(create_entry_point(None)),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+    assert_eq!("OK", content(event.get_response().unwrap()));
 }
