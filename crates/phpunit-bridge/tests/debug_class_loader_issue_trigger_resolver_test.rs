@@ -6,7 +6,6 @@
 //!
 //! Upstream: symfony/phpunit-bridge Tests/DebugClassLoaderIssueTriggerResolverTest.php
 
-use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::Value;
@@ -36,10 +35,12 @@ fn file(name: &str) -> String {
 
 /// `__FILE__`.
 fn this_file() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/debug_class_loader_issue_trigger_resolver_test.rs");
-    let path = php2rs_compatibility_tools::value::path::from_path(&path.canonicalize().unwrap());
-    String::from_utf8(path).unwrap()
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/debug_class_loader_issue_trigger_resolver_test.rs"
+    );
+    let path = php2rs_compatibility_tools::value::path::realpath(path.as_bytes());
+    String::from_utf8(path.unwrap()).unwrap()
 }
 
 /// Declares the fixture classes on this thread.

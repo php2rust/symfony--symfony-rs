@@ -404,7 +404,9 @@ fn testDataClassTypesTrackTheFilesOfTheClassesAndTraitsTheyRead() {
         let name = class.rsplit('\\').next().unwrap_or(class);
         let file = directory.join(format!("{name}.php"));
         std::fs::write(&file, "").expect("a file");
-        let file = file.to_str().expect("a path").to_owned();
+        let file =
+            php2rs_compatibility_tools::value::path::realpath(file.to_string_lossy().as_bytes());
+        let file = String::from_utf8(file.expect("a path")).expect("UTF-8");
         let metadata = classes.class(class).expect("a class");
         classes.add_class((*metadata).clone().with_file(&file));
         files.push(file);

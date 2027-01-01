@@ -156,7 +156,8 @@ fn source_file(source: &str) -> String {
         std::process::id()
     ));
     std::fs::write(&path, source).expect("source");
-    String::from_utf8_lossy(&php2rs_compatibility_tools::value::path::from_path(&path)).into_owned()
+    let path = php2rs_compatibility_tools::value::path::realpath(path.to_string_lossy().as_bytes());
+    String::from_utf8(path.expect("a path")).expect("UTF-8")
 }
 
 /// The page without the day's ghost shape (none on the recording day).

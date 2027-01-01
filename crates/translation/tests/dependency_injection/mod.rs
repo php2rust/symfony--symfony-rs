@@ -19,8 +19,8 @@ pub fn vendor_dir() -> String {
     static VENDOR_DIR: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
         let dir = format!("{}/translation-vendor", env!("CARGO_TARGET_TMPDIR"));
         std::fs::create_dir_all(format!("{dir}/composer")).unwrap();
-        let dir = std::fs::canonicalize(dir).unwrap();
-        let dir = dir.to_string_lossy().into_owned();
+        let dir = php2rs_compatibility_tools::value::path::realpath(dir.as_bytes());
+        let dir = String::from_utf8(dir.unwrap()).unwrap();
         std::fs::write(
             format!("{dir}/composer/installed.json"),
             "{\"packages\": []}",

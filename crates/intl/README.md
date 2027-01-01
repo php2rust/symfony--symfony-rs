@@ -55,8 +55,6 @@ providers' locales and code lists the ported tests read), the key order of
 
 ## Differences
 
-- `getNames()` of `en_US_POSIX`, whose collation php-intl does not
-  provide, is refused (`Error::Unsupported`); its names are read.
 - The data update tooling is not ported: the bundle writers and compiler,
   the data generators, `IntlBundleReader`, `LocaleScanner`, `GitRepository`,
   `IcuVersion`, `Version` and `GzipStreamWrapper` (the data has no

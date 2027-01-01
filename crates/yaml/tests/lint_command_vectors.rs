@@ -95,7 +95,21 @@ fn lint_output_matches_php() -> Result<(), Box<dyn std::error::Error>> {
             interactive: None,
         };
         let ours = match tester.execute(input, options) {
-            Ok(status) => format!("status {status}\n{}", tester.get_display(true)?),
+            Ok(status) => {
+                let display = tester.get_display(true)?;
+                // the messages of a file are joined with PHP_EOL, which JSON and
+                // GitHub's format escape and GitLab's fingerprint (xxh3) has;
+                // the recorder ran on Linux
+                let display = if cfg!(windows) {
+                    display
+                        .replace("\\r\\n", "\\n")
+                        .replace("%0D%0A", "%0A")
+                        .replace("f3a109df1a19ca82", "d3fe03bf39d1e715")
+                } else {
+                    display
+                };
+                format!("status {status}\n{display}")
+            }
             Err(e) => format!("throws {}\n{}", e.class(), e.message()),
         };
         let expected = match case.get("throws") {

@@ -12,7 +12,7 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use php2rs_compatibility_tools::regex::Pcre;
 
 use super::php_ast::File;
-use super::visitor::call_resolver::{CallResolver, ClassFinder};
+use super::visitor::call_resolver::{CallResolver, ClassFinder, real_path};
 use super::visitor::{ClassConstants, NodeVisitor, Scope, Target};
 use super::{AbstractFileExtractor, ExtractorInterface, Resource};
 use crate::exception::{Class, Error};
@@ -126,14 +126,7 @@ impl ExtractorInterface for PhpAstExtractor {
             Resource::Path(path) => std::slice::from_ref(path),
             Resource::Paths(paths) => paths,
         };
-        let extracted_paths = paths
-            .iter()
-            .filter_map(|path| {
-                php2rs_compatibility_tools::value::path::to_path(path)?
-                    .canonicalize()
-                    .ok()
-            })
-            .collect();
+        let extracted_paths = paths.iter().filter_map(|path| real_path(path)).collect();
         let calls = CallResolver::new(self.class_finder.clone(), extracted_paths);
         for file in self.extract_files(resource)? {
             self.extract_file(&file, catalogue, &calls)?;

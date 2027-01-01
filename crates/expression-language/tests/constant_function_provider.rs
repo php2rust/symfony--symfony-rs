@@ -46,13 +46,25 @@ fn registry() -> Registry {
     registry
 }
 
+/// `\PHP_EOL`.
+const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
+
 fn language(allowed_constants: &[&str]) -> ExpressionLanguage {
     let provider = ConstantFunctionProvider::new(allowed_constants, Arc::new(registry())).unwrap();
     ExpressionLanguage::with(None, &[&provider]).unwrap()
 }
 
+/// The calls that `data/constants.json` has from PHP on Linux, with the
+/// `PHP_EOL` of this system.
 fn data() -> Json {
-    serde_json::from_str(include_str!("data/constants.json")).unwrap()
+    let mut data: Json = serde_json::from_str(include_str!("data/constants.json")).unwrap();
+    for row in data["calls"].as_array_mut().unwrap() {
+        if row[2] == "PHP_EOL" && row[4][0] == "returns" {
+            row[4][1] = json!(PHP_EOL);
+            row[6][1] = json!(PHP_EOL);
+        }
+    }
+    data
 }
 
 /// The allowed constants of a recorded row.
@@ -163,7 +175,7 @@ fn testAllowedConstant() {
             json!("admin"),
         ),
         (vec!["PHP_VERSION"], "PHP_VERSION", json!("8.4.27")),
-        (vec!["PHP_*"], "PHP_EOL", json!("\n")),
+        (vec!["PHP_*"], "PHP_EOL", json!(PHP_EOL)),
         (vec!["E_ALL", secret], secret, json!("secret")),
         (
             vec![&*format!("{foo_enum}::*")],

@@ -11,6 +11,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
+use php2rs_compatibility_tools::value::path::realpath;
 use php2rs_rustfony_asset_mapper::factory::serialized_asset::{
     serialize_asset, serialize_cache, unserialize_asset, unserialize_cache,
 };
@@ -65,7 +66,16 @@ fn touch_at(path: &[u8], seconds: i64) -> std::io::Result<()> {
     if !path.exists() {
         std::fs::File::create(&path)?;
     }
-    std::fs::File::open(path)?.set_modified(time)
+    let mut options = std::fs::File::options();
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        // FILE_WRITE_ATTRIBUTES, FILE_FLAG_BACKUP_SEMANTICS: directories too
+        options.access_mode(0x100).custom_flags(0x0200_0000);
+    }
+    #[cfg(not(windows))]
+    options.read(true);
+    options.open(path)?.set_modified(time)
 }
 
 #[test]
@@ -306,7 +316,10 @@ fn testAssetIsRebuiltWhenItsSourceChangesInTheSecondTheCacheWasWritten() -> Test
         .find(|path| *path != os(&source_path))
         .ok_or("no cache file")?;
     std::fs::write(os(&source_path), "new content")?;
-    std::fs::File::open(os(&source_path))?.set_modified(cache_file.metadata()?.modified()?)?;
+    std::fs::File::options()
+        .write(true)
+        .open(os(&source_path))?
+        .set_modified(cache_file.metadata()?.modified()?)?;
 
     let factory = MockFactory::returning(mapped_asset);
     CachedMappedAssetFactory::new(Arc::clone(&factory) as _, cache_dir.0.clone(), true)
@@ -516,13 +529,20 @@ fn serialized_cache_recorded() -> TestResult {
     let dependency = asset("d.css", b"/src/d.css", None);
     mapped_asset.add_dependency(Arc::clone(&dependency));
     mapped_asset.add_dependency(dependency);
+    // the recorder's "/usr" and "/etc/passwd" are not on each computer
+    let real = |path: &str| realpath(&fixture(path)).ok_or("no fixture");
+    let (directory, file) = (real("/dir1")?, real("/dir1/file1.css")?);
     let resources: [Arc<dyn ResourceInterface>; 3] = [
-        Arc::new(DirectoryResource::new(b"/usr", None)?),
-        Arc::new(FileResource::new(b"/etc/passwd")?),
+        Arc::new(DirectoryResource::new(&directory, None)?),
+        Arc::new(FileResource::new(&file)?),
         Arc::new(FileExistenceResource::new(b"/src/missing.js")),
     ];
 
-    let expected = recorded("cache file");
+    let string = |path: &[u8]| format!("s:{}:\"{}\"", path.len(), s(path));
+    let expected = s(&recorded("cache file"))
+        .replace(&string(b"/usr"), &string(&directory))
+        .replace(&string(b"/etc/passwd"), &string(&file))
+        .into_bytes();
     let actual = serialize_cache(&resources, &mapped_asset)?;
     // the hash of a directory says which of its entries changed last, so
     // it is different on each computer

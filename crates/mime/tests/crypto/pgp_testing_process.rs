@@ -75,11 +75,22 @@ pub fn email(text: &str) -> Email {
     e
 }
 
+/// `convertToMsysPath()`: on Windows, `C:\dir` as `/c/dir`.
+fn path_argument(path: &Path) -> String {
+    let path = path.to_str().unwrap();
+    match path.split_once(':') {
+        Some((drive, rest)) if cfg!(windows) => {
+            format!("/{}{}", drive.to_lowercase(), rest.replace('\\', "/"))
+        }
+        _ => path.to_owned(),
+    }
+}
+
 /// `execute()`.
 fn execute(command: &[&str], input: &[u8], home: &Path) -> Result<Vec<u8>, Error> {
     let process = Process::new([&["gpg"], command].concat());
     let mut env = PhpArray::new();
-    env.insert("GNUPGHOME", home.to_str().unwrap().into());
+    env.insert("GNUPGHOME", path_argument(home).into());
     process.set_env(env);
     if !input.is_empty() {
         process.set_input(Some(Input::Text(input.to_vec())))?;
@@ -96,7 +107,8 @@ fn temporary_gnupg_home() -> TemporaryDir {
 /// `verify($data, $signature, $pgpKey)`.
 pub fn verify(data: &[u8], signature: &[u8], pgp_key: &str) -> bool {
     let home = temporary_gnupg_home();
-    execute(&["--import", pgp_key], b"", home.path()).unwrap();
+    let pgp_key = path_argument(Path::new(pgp_key));
+    execute(&["--import", &pgp_key], b"", home.path()).unwrap();
     let files = TemporaryDir::new();
     let signature_file = files.path().join("signature");
     let data_file = files.path().join("data");
@@ -106,8 +118,8 @@ pub fn verify(data: &[u8], signature: &[u8], pgp_key: &str) -> bool {
         "--auto-key-locate",
         "local",
         "--verify",
-        signature_file.to_str().unwrap(),
-        data_file.to_str().unwrap(),
+        &path_argument(&signature_file),
+        &path_argument(&data_file),
     ];
     execute(&command, data, home.path()).is_ok()
 }
@@ -117,7 +129,11 @@ pub fn decrypt(data: &[u8], pgp_key: &str, passphrase: &str) -> String {
     let home = temporary_gnupg_home();
     let passphrase = ["--pinentry-mode", "loopback", "--passphrase", passphrase];
     execute(
-        &[&passphrase[..], &["--import", pgp_key]].concat(),
+        &[
+            &passphrase[..],
+            &["--import", &path_argument(Path::new(pgp_key))],
+        ]
+        .concat(),
         b"",
         home.path(),
     )
@@ -125,10 +141,11 @@ pub fn decrypt(data: &[u8], pgp_key: &str, passphrase: &str) -> String {
     let files = TemporaryDir::new();
     let data_file = files.path().join("data");
     fs::write(&data_file, data).unwrap();
+    let data_file = path_argument(&data_file);
     let command = [
         &["--auto-key-locate", "local"],
         &passphrase[..],
-        &["--decrypt", data_file.to_str().unwrap()],
+        &["--decrypt", &data_file],
     ]
     .concat();
     String::from_utf8(execute(&command, data, home.path()).unwrap()).unwrap()

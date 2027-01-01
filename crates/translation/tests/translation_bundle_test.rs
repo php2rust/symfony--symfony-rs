@@ -262,10 +262,16 @@ impl Drop for ProjectDir {
 
 /// `touch($path, $time)`, for a directory too.
 fn touch(path: &str, time: SystemTime) {
-    std::fs::File::open(path)
-        .unwrap()
-        .set_modified(time)
-        .unwrap();
+    let mut options = std::fs::File::options();
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        // FILE_WRITE_ATTRIBUTES, FILE_FLAG_BACKUP_SEMANTICS
+        options.access_mode(0x100).custom_flags(0x0200_0000);
+    }
+    #[cfg(not(windows))]
+    options.read(true);
+    options.open(path).unwrap().set_modified(time).unwrap();
 }
 
 /// `$container->register('config_cache_factory',

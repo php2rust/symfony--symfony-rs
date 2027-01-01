@@ -67,15 +67,16 @@ impl ExecutionResult {
         self.normalize(self.output.get_error_output_contents(), normalize)
     }
 
-    /// `normalize($value, $normalize)`. `PHP_EOL` is `"\n"`, so the last
-    /// replacement changes nothing.
+    /// `normalize($value, $normalize)`.
     fn normalize(&self, value: String, normalize: bool) -> String {
         if !normalize {
             return value;
         }
 
-        self.normalizers
+        let value = self
+            .normalizers
             .iter()
-            .fold(value, |value, normalizer| normalizer(&value))
+            .fold(value, |value, normalizer| normalizer(&value));
+        super::normalized(value, true)
     }
 }

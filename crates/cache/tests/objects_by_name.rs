@@ -29,6 +29,8 @@ use php2rs_rustfony_cache::{
 use rstest::rstest;
 use tempfile::TempDir;
 
+use crate::filesystem_tag_aware_adapter_test::can_symlink;
+
 type Case = Result<Value, Thrown>;
 
 static RECORDED: LazyLock<serde_json::Value> =
@@ -320,6 +322,10 @@ fn a_sub_namespace_does_what_php_does(
 
 #[rstest]
 fn tags_do_what_php_does(#[values("filesystem_tags", "tags")] name: &str) {
+    // the adapter links each tag to its items, which Windows can refuse
+    if name == "filesystem_tags" && !can_symlink() {
+        return;
+    }
     check(name, "invalidate_tags");
 }
 

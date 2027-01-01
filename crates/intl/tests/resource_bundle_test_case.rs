@@ -131,21 +131,12 @@ pub fn diff(a: &[String], b: &[String]) -> Vec<String> {
     a.iter().filter(|x| !b.contains(x)).cloned().collect()
 }
 
-/// The locales of `provideLocales()` whose collation php-intl's `Collator`
-/// refuses, so whose `getNames()` this port refuses.
-pub const REFUSED_COLLATIONS: [&str; 1] = ["en_US_POSIX"];
-
-/// Runs a test for every locale of `provideLocales()`. A locale of
-/// [`REFUSED_COLLATIONS`] must be refused; any other error fails.
+/// Runs a test for every locale of `provideLocales()`. An error fails.
 #[track_caller]
 pub fn for_each_locale(mut test: impl FnMut(&str) -> Result<(), Error>) {
-    let mut refused = Vec::new();
     for locale in locales() {
-        match test(&locale) {
-            Ok(()) => {}
-            Err(Error::Unsupported(_)) => refused.push(locale),
-            Err(e) => panic!("{locale}: {e:?}"),
+        if let Err(e) = test(&locale) {
+            panic!("{locale}: {e:?}");
         }
     }
-    assert_eq!(REFUSED_COLLATIONS.as_slice(), refused);
 }

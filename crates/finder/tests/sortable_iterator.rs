@@ -290,7 +290,9 @@ fn testSortingPreservesKeysAndEqualValueOrder() {
         ("b", "b.php"),
     ];
     for (mode, reverse, expected_keys) in provideStableSortModes() {
-        let paths = files.map(|(_, path)| format!("{tmp}/{path}"));
+        // no such files: where the file system ignores case, "a.php" and
+        // "A.php" of a real directory are one file
+        let paths = files.map(|(_, path)| format!("{tmp}/symfony-finder-no-such-directory/{path}"));
         let sorted: Vec<&str> = SortableIterator::new(infos(&paths), mode.clone(), reverse)
             .get_iterator()
             .map(|f| {

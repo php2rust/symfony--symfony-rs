@@ -140,7 +140,7 @@ impl TagStorage for FailingTagFilesystem {
 /// Whether the system lets this process create symbolic links, which the
 /// adapter stores its tags in. Windows does with a privilege or in
 /// Developer Mode only; elsewhere the tests always run.
-fn can_symlink() -> bool {
+pub fn can_symlink() -> bool {
     #[cfg(windows)]
     {
         static CAN: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
