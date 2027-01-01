@@ -95,6 +95,7 @@
 #   scripts/record.sh di-abstract-extension crates/dependency-injection/tests/data/abstract_extension.json
 #   scripts/record.sh di-kernel-bundle crates/dependency-injection/tests/data/kernel_bundle.json
 #   scripts/record.sh di-hash crates/dependency-injection/tests/data/hash.json
+#   scripts/record.sh di-interface-order crates/dependency-injection/tests/data/interface_order.json (the order of getInterfaceNames())
 #   scripts/record.sh monolog-server-log-command crates/monolog-bridge/tests/data/server_log_command.json (server:log on ServerLogHandler lines; monolog from the demo's vendor/)
 #   scripts/record.sh service-contracts-attributes crates/service-contracts/tests/data/attributes.json (Required and SubscribedService objects)
 #   scripts/record.sh di-service-subscriber-trait crates/dependency-injection/tests/data/service_subscriber_trait.json (the deprecated ServiceSubscriberTrait)
@@ -1808,6 +1809,16 @@ di_hash() {
     echo "ContainerBuilder::hash() vectors written to $out"
 }
 
+di_interface_order() {
+    local out=crates/dependency-injection/tests/data/interface_order.json tmp
+    mkdir -p oracle/out crates/dependency-injection/tests/data
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/di_interface_order.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
+    mv "$tmp" "$out"
+    echo "getInterfaceNames() vectors written to $out"
+}
+
 console_pcntl() {
     local out=crates/console/tests/data/pcntl.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -2675,6 +2686,7 @@ case "${1:-}" in
     di-service-subscriber-trait) di_service_subscriber_trait ;;
     di-attributes) di_attributes ;;
     di-hash) di_hash ;;
+    di-interface-order) di_interface_order ;;
     http-kernel-bundle) http_kernel_bundle ;;
     http-kernel-virtual-request-stack) http_kernel_virtual_request_stack ;;
     framework-bundle-routing-files) framework_bundle_routing_files ;;

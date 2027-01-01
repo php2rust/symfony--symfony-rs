@@ -1,0 +1,535 @@
+{
+    "php": "8.5.14",
+    "classes": [
+        {
+            "name": "IA",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "IB",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "IC",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "IAChild",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [
+                "IA"
+            ],
+            "names": [
+                "IA"
+            ]
+        },
+        {
+            "name": "IBoth",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [
+                "IB",
+                "IA"
+            ],
+            "names": [
+                "IB",
+                "IA"
+            ]
+        },
+        {
+            "name": "IDeep",
+            "kind": "interface",
+            "parent": null,
+            "interfaces": [
+                "IBoth",
+                "IC"
+            ],
+            "names": [
+                "IBoth",
+                "IC",
+                "IA",
+                "IB"
+            ]
+        },
+        {
+            "name": "Direct",
+            "kind": "class",
+            "parent": null,
+            "interfaces": [
+                "IC",
+                "IA",
+                "IB"
+            ],
+            "names": [
+                "IC",
+                "IA",
+                "IB"
+            ]
+        },
+        {
+            "name": "Nested",
+            "kind": "class",
+            "parent": null,
+            "interfaces": [
+                "IDeep",
+                "IAChild"
+            ],
+            "names": [
+                "IDeep",
+                "IAChild",
+                "IB",
+                "IA",
+                "IC",
+                "IBoth"
+            ]
+        },
+        {
+            "name": "Inherits",
+            "kind": "class",
+            "parent": "Direct",
+            "interfaces": [],
+            "names": [
+                "IB",
+                "IA",
+                "IC"
+            ]
+        },
+        {
+            "name": "InheritsTwice",
+            "kind": "class",
+            "parent": "Inherits",
+            "interfaces": [],
+            "names": [
+                "IC",
+                "IA",
+                "IB"
+            ]
+        },
+        {
+            "name": "Adds",
+            "kind": "class",
+            "parent": "Direct",
+            "interfaces": [
+                "IAChild"
+            ],
+            "names": [
+                "IC",
+                "IA",
+                "IB",
+                "IAChild"
+            ]
+        },
+        {
+            "name": "AddsToInherited",
+            "kind": "class",
+            "parent": "Inherits",
+            "interfaces": [
+                "IDeep"
+            ],
+            "names": [
+                "IB",
+                "IA",
+                "IC",
+                "IDeep",
+                "IBoth"
+            ]
+        },
+        {
+            "name": "RepeatsOne",
+            "kind": "class",
+            "parent": "Direct",
+            "interfaces": [
+                "IB"
+            ],
+            "names": [
+                "IC",
+                "IA",
+                "IB"
+            ]
+        },
+        {
+            "name": "InheritsRepeated",
+            "kind": "class",
+            "parent": "RepeatsOne",
+            "interfaces": [],
+            "names": [
+                "IB",
+                "IA",
+                "IC"
+            ]
+        },
+        {
+            "name": "InheritsNested",
+            "kind": "class",
+            "parent": "Nested",
+            "interfaces": [],
+            "names": [
+                "IBoth",
+                "IC",
+                "IA",
+                "IB",
+                "IAChild",
+                "IDeep"
+            ]
+        },
+        {
+            "name": "Traversable",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "IteratorAggregate",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Traversable"
+            ],
+            "names": [
+                "Traversable"
+            ]
+        },
+        {
+            "name": "ArrayAccess",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "Serializable",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "Countable",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "ArrayObject",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "IteratorAggregate",
+                "Traversable",
+                "ArrayAccess",
+                "Serializable",
+                "Countable"
+            ],
+            "names": [
+                "IteratorAggregate",
+                "Traversable",
+                "ArrayAccess",
+                "Serializable",
+                "Countable"
+            ]
+        },
+        {
+            "name": "Iterator",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Traversable"
+            ],
+            "names": [
+                "Traversable"
+            ]
+        },
+        {
+            "name": "SeekableIterator",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Iterator",
+                "Traversable"
+            ],
+            "names": [
+                "Iterator",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "RecursiveIterator",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Iterator",
+                "Traversable"
+            ],
+            "names": [
+                "Iterator",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "ArrayIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "SeekableIterator",
+                "Traversable",
+                "Iterator",
+                "ArrayAccess",
+                "Serializable",
+                "Countable"
+            ],
+            "names": [
+                "SeekableIterator",
+                "Traversable",
+                "Iterator",
+                "ArrayAccess",
+                "Serializable",
+                "Countable"
+            ]
+        },
+        {
+            "name": "RecursiveArrayIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "ArrayIterator",
+            "interfaces": [
+                "RecursiveIterator"
+            ],
+            "names": [
+                "Countable",
+                "Serializable",
+                "ArrayAccess",
+                "Iterator",
+                "Traversable",
+                "SeekableIterator",
+                "RecursiveIterator"
+            ]
+        },
+        {
+            "name": "Stringable",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "OuterIterator",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Iterator",
+                "Traversable"
+            ],
+            "names": [
+                "Iterator",
+                "Traversable"
+            ]
+        },
+        {
+            "name": "IteratorIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "OuterIterator",
+                "Traversable",
+                "Iterator"
+            ],
+            "names": [
+                "OuterIterator",
+                "Traversable",
+                "Iterator"
+            ]
+        },
+        {
+            "name": "CachingIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "IteratorIterator",
+            "interfaces": [
+                "Stringable",
+                "ArrayAccess",
+                "Countable"
+            ],
+            "names": [
+                "Stringable",
+                "Iterator",
+                "Traversable",
+                "OuterIterator",
+                "ArrayAccess",
+                "Countable"
+            ]
+        },
+        {
+            "name": "SplFileInfo",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Stringable"
+            ],
+            "names": [
+                "Stringable"
+            ]
+        },
+        {
+            "name": "DirectoryIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "SplFileInfo",
+            "interfaces": [
+                "SeekableIterator",
+                "Traversable",
+                "Iterator"
+            ],
+            "names": [
+                "Stringable",
+                "SeekableIterator",
+                "Traversable",
+                "Iterator"
+            ]
+        },
+        {
+            "name": "FilesystemIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "DirectoryIterator",
+            "interfaces": [],
+            "names": [
+                "Iterator",
+                "Traversable",
+                "SeekableIterator",
+                "Stringable"
+            ]
+        },
+        {
+            "name": "RecursiveDirectoryIterator",
+            "kind": "class",
+            "internal": true,
+            "parent": "FilesystemIterator",
+            "interfaces": [
+                "RecursiveIterator"
+            ],
+            "names": [
+                "Stringable",
+                "SeekableIterator",
+                "Traversable",
+                "Iterator",
+                "RecursiveIterator"
+            ]
+        },
+        {
+            "name": "SplFileObject",
+            "kind": "class",
+            "internal": true,
+            "parent": "SplFileInfo",
+            "interfaces": [
+                "RecursiveIterator",
+                "Traversable",
+                "Iterator",
+                "SeekableIterator"
+            ],
+            "names": [
+                "Stringable",
+                "RecursiveIterator",
+                "Traversable",
+                "Iterator",
+                "SeekableIterator"
+            ]
+        },
+        {
+            "name": "SplTempFileObject",
+            "kind": "class",
+            "internal": true,
+            "parent": "SplFileObject",
+            "interfaces": [],
+            "names": [
+                "SeekableIterator",
+                "Iterator",
+                "Traversable",
+                "RecursiveIterator",
+                "Stringable"
+            ]
+        },
+        {
+            "name": "Throwable",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Stringable"
+            ],
+            "names": [
+                "Stringable"
+            ]
+        },
+        {
+            "name": "Exception",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "Stringable",
+                "Throwable"
+            ],
+            "names": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        {
+            "name": "ErrorException",
+            "kind": "class",
+            "internal": true,
+            "parent": "Exception",
+            "interfaces": [],
+            "names": [
+                "Throwable",
+                "Stringable"
+            ]
+        },
+        {
+            "name": "DateTimeInterface",
+            "kind": "interface",
+            "internal": true,
+            "parent": null,
+            "interfaces": [],
+            "names": []
+        },
+        {
+            "name": "DateTimeImmutable",
+            "kind": "class",
+            "internal": true,
+            "parent": null,
+            "interfaces": [
+                "DateTimeInterface"
+            ],
+            "names": [
+                "DateTimeInterface"
+            ]
+        }
+    ]
+}

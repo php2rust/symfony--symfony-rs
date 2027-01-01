@@ -18,6 +18,7 @@ mod class_existence_resource_test;
 mod composer_resource_test;
 mod config_cache_factory_test;
 mod config_cache_test;
+mod default_value_conversions;
 mod definition_file_loader_test;
 mod delegating_loader_test;
 mod directory_resource_test;

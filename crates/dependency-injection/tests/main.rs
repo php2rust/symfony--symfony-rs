@@ -86,6 +86,7 @@ mod ini_file_loader_test;
 mod inline_service_definitions_pass_test;
 mod integration_callable_attributes_test;
 mod integration_test;
+mod interface_order_recorded;
 mod invalid_parameter_type_exception_test;
 mod json_schema_config_dump_pass_test;
 mod kernel_file_locator_test;
