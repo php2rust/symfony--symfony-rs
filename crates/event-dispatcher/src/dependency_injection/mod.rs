@@ -190,6 +190,11 @@ pub fn declare_subscriber(
             .interfaces
             .push(EVENT_SUBSCRIBER_INTERFACE.to_owned());
     }
+    // A class that PHP's reflection described has the method without its
+    // answer.
+    metadata
+        .methods
+        .retain(|method| !method.name.eq_ignore_ascii_case("getSubscribedEvents"));
     let events = events
         .into_iter()
         .map(|(event, subscription)| (Key::from(event), subscription_value(&subscription)))
