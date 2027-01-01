@@ -1,5 +1,5 @@
 # symfony/mime at 22111da90250ee557ebd67161ae7e66cb7b95f90: upstream file	classes	code lines	status	rust files
-Address.php	Address	109	ported	crates/mime/src/address.rs
+Address.php	Address	109	ported	crates/mime/src/address.rs crates/mime/src/objects.rs
 BodyRendererInterface.php	BodyRendererInterface	5	ported	crates/mime/src/body_renderer_interface.rs
 CharacterStream.php	CharacterStream	168	ported	crates/mime/src/character_stream.rs
 Crypto/DkimOptions.php	DkimOptions	44	ported	crates/mime/src/crypto/dkim_options.rs
@@ -12,7 +12,7 @@ Crypto/SMimeEncrypter.php	SMimeEncrypter	35	ported	crates/mime/src/crypto/smime_
 Crypto/SMimeSigner.php	SMimeSigner	34	ported	crates/mime/src/crypto/smime_signer.rs
 DependencyInjection/AddMimeTypeGuesserPass.php	AddMimeTypeGuesserPass	21	ported	crates/mime/src/dependency_injection/add_mime_type_guesser_pass.rs
 DraftEmail.php	DraftEmail	20	ported	crates/mime/src/email.rs
-Email.php	Email	335	ported	crates/mime/src/email.rs crates/mime/src/serialization.rs
+Email.php	Email	335	ported	crates/mime/src/email.rs crates/mime/src/objects.rs crates/mime/src/serialization.rs
 Encoder/AddressEncoderInterface.php	AddressEncoderInterface	6	ported	crates/mime/src/encoder.rs
 Encoder/Base64ContentEncoder.php	Base64ContentEncoder	26	ported	crates/mime/src/encoder/base64.rs
 Encoder/Base64Encoder.php	Base64Encoder	17	ported	crates/mime/src/encoder/base64.rs
@@ -39,7 +39,7 @@ Group.php	Group	23	ported	crates/mime/src/group.rs
 Header/AbstractHeader.php	AbstractHeader	203	ported	crates/mime/src/header/abstract_header.rs
 Header/DateHeader.php	DateHeader	30	ported	crates/mime/src/header/date_header.rs
 Header/HeaderInterface.php	HeaderInterface	15	ported	crates/mime/src/header.rs
-Header/Headers.php	Headers	215	ported	crates/mime/src/header/headers.rs
+Header/Headers.php	Headers	215	ported	crates/mime/src/header/headers.rs crates/mime/src/objects.rs
 Header/IdentificationHeader.php	IdentificationHeader	50	ported	crates/mime/src/header/identification_header.rs
 Header/MailboxHeader.php	MailboxHeader	40	ported	crates/mime/src/header/mailbox_header.rs
 Header/MailboxListHeader.php	MailboxListHeader	95	ported	crates/mime/src/header/mailbox_list_header.rs
