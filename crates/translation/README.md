@@ -54,6 +54,7 @@ Stage logs: [m1-c-xml-x3-xliff.md](../../docs/milestones/m1-c-xml-x3-xliff.md),
 | `StaticMessage` (a `TranslatableInterface` that is not translated); `TranslatableMessage` translated by a `Translator` | `StaticMessage.php`, `TranslatableMessage.php` | StaticMessageTest (1), TranslatableTest (2, 6 cases) |
 | `LoggingTranslator`: `getGlobalParameters()`; decorates a `TranslatorBag`; a warning for a message no catalogue has, a debug message for one a fallback catalogue answers and for a locale change; `__call()` is not ported | `LoggingTranslator.php` | LoggingTranslatorTest (2) |
 | `TranslationDataCollector` (feature `data-collector`): the translator's locale, fallback locales and global parameters, and late the collected messages merged by locale, domain and id (count, non-empty parameters), the count of each state, cloned as var-dumper `Data` | `DataCollector/TranslationDataCollector.php` | TranslationDataCollectorTest (3 of 3) |
+| Translators, catalogues and loaders called by name on PHP values, as PHP-style services of an application call them (`MessageCatalogueObject`, `LoaderObject`): an application can have its own loader and its own translator with another rule for fallback locales (`TranslatorSubclass::compute_fallback_locales`) | `Translator.php`, `MessageCatalogue.php`, `Loader/LoaderInterface.php` | 9 cases recorded from PHP 8.5 (`tests/objects_by_name.rs`, `scripts/record.sh objects-by-name`) |
 
 Vectors: `scripts/record.sh translation-xliff` runs
 `oracle/recorders/translation_xliff.php` and writes `tests/data/xliff.json`,
