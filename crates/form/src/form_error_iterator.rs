@@ -163,26 +163,26 @@ impl FormErrorIterator {
     /// `ConstraintViolation` with one of the codes.
     #[must_use]
     pub fn find_by_codes(&self, codes: &[&str]) -> Self {
+        let has_code = |error: &FormErrorRef| {
+            error.get_cause().as_object().is_some_and(|object| {
+                object.instance_of("Symfony\\Component\\Validator\\ConstraintViolation")
+                    && object
+                        .call_method("getCode", &[])
+                        .and_then(Result::ok)
+                        .and_then(|code| code.to_php_string())
+                        .is_some_and(|code| codes.iter().any(|c| code.as_bytes() == c.as_bytes()))
+            })
+        };
         let errors = self
             .errors
             .iter()
-            .filter(|item| {
-                item.error().is_some_and(|error| {
-                    let cause = error.get_cause();
-                    cause.as_object().is_some_and(|object| {
-                        object.instance_of("Symfony\\Component\\Validator\\ConstraintViolation")
-                            && object
-                                .call_method("getCode", &[])
-                                .and_then(Result::ok)
-                                .is_some_and(|code| {
-                                    code.to_php_string().is_some_and(|code| {
-                                        codes.iter().any(|c| code.as_bytes() == c.as_bytes())
-                                    })
-                                })
-                    })
-                })
+            .filter_map(|item| match item {
+                ErrorItem::Iterator(iterator) => {
+                    let children = iterator.find_by_codes(codes);
+                    (!children.errors.is_empty()).then_some(ErrorItem::Iterator(children))
+                }
+                ErrorItem::Error(error) => has_code(error).then(|| item.clone()),
             })
-            .cloned()
             .collect();
         Self::new(Arc::clone(&self.form), errors)
     }

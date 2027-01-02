@@ -5,10 +5,15 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
 use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::data_mapper::DataMapper;
+use php2rs_rustfony_form::extension::core::types::form_type;
 use php2rs_rustfony_form::flow::data_storage::{DataStorageRef, InMemoryDataStorage};
+use php2rs_rustfony_form::flow::form_flow::FormFlow;
 use php2rs_rustfony_form::flow::form_flow_builder::FormFlowBuilder;
 use php2rs_rustfony_form::flow::step_accessor::{PropertyPathStepAccessor, StepAccessorRef};
+use php2rs_rustfony_form::flow::step_flow_builder::StepFlowBuilder;
 use php2rs_rustfony_form::form_builder_interface::{
     BuilderChild, FormBuilderInterface, FormBuilderRef,
 };
@@ -129,5 +134,35 @@ fn testNestedFormFlowException() -> Result {
         "Nested form flows is not currently supported.",
         builder.get_form().map(|_| ()),
     );
+    Ok(())
+}
+
+#[test]
+fn testFlowStartsAtTheNestedStepWithTheHighestPriority() -> Result {
+    for data in [Value::Array(PhpArray::new()), Value::Null] {
+        let test = set_up()?;
+        let builder = test.builder("test")?;
+        builder.set_compound(true)?;
+        builder.set_data_mapper(Some(Arc::new(DataMapper::default()) as DataMapperRef))?;
+        builder.set_data(data)?;
+        builder.set_data_storage(Arc::clone(&test.data_storage))?;
+        builder.set_step_accessor(Arc::clone(&test.step_accessor));
+        let group = StepFlowBuilder::new("group", form_type::CLASS, PhpArray::new());
+        group
+            .set_group(true)?
+            .add_step("details", None, PhpArray::new(), None, 0)?
+            .add_step("intro", None, PhpArray::new(), None, 10)?;
+        builder.add_step_builder(group);
+        builder.add_step("confirm", None, PhpArray::new(), None, 0)?;
+
+        let form = builder.get_form()?;
+        let cursor = FormFlow::of(&form).expect("a flow").get_cursor();
+
+        assert_eq!(
+            ["group", "intro", "details", "confirm"],
+            *cursor.get_steps()
+        );
+        assert_eq!("intro", cursor.get_current_step());
+    }
     Ok(())
 }

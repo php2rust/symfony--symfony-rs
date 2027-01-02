@@ -8,6 +8,7 @@ use php2rs_rustfony_form::exception::Error;
 use php2rs_rustfony_form::extension::core::types::week_type;
 use php2rs_rustfony_form::form_interface::form_of;
 use php2rs_rustfony_form::{Callable, FormRef, FormViewRef};
+use rstest::rstest;
 
 use super::base_type_test_case::{self as base, Case, assert_identical, child, var};
 use super::date_types_common::{error_bubbles_up, has_var};
@@ -251,9 +252,10 @@ fn testSubmitNullWithSingleText() -> Result<(), Error> {
     let form = create(arr!["widget" => "single_text", "input" => "string"])?;
     form.submit(Value::Null, true)?;
 
+    assert!(form.is_synchronized());
     assert!(form.get_data()?.is_null());
-    assert!(form.get_norm_data()?.is_null());
-    assert_identical(&Value::from(""), &form.get_view_data()?);
+    assert_identical(&nulls(), &form.get_norm_data()?);
+    assert!(form.get_view_data()?.is_null());
     Ok(())
 }
 
@@ -412,4 +414,104 @@ fn testPassLabelToView() -> Result<(), Error> {
 #[test]
 fn testPassMultipartFalseToView() -> Result<(), Error> {
     base::test_pass_multipart_false_to_view(&CASE)
+}
+
+#[rstest]
+fn testSubmitArrayWithNonexistentWeek(
+    #[values("choice", "text")] widget: &str,
+) -> Result<(), Error> {
+    let form = create(arr!["years" => list![2021], "widget" => widget, "input" => "array"])?;
+
+    // 2021 has 52 ISO weeks
+    form.submit(Value::from(arr!["year" => "2021", "week" => "53"]), true)?;
+
+    assert!(!form.is_synchronized());
+    assert!(form.get_data()?.is_null());
+    assert_eq!(1, form.get_errors(false, true)?.count());
+    Ok(())
+}
+
+#[test]
+fn testSubmitArrayWithWeekZeroAndTextWidget() -> Result<(), Error> {
+    let form = create(arr!["years" => list![2021], "widget" => "text", "input" => "array"])?;
+
+    form.submit(Value::from(arr!["year" => "2021", "week" => "0"]), true)?;
+
+    assert!(!form.is_synchronized());
+    assert!(form.get_data()?.is_null());
+    Ok(())
+}
+
+#[rstest]
+fn testSubmitArrayWithLastWeekOfLongYear(
+    #[values("choice", "text")] widget: &str,
+) -> Result<(), Error> {
+    let form = create(arr!["years" => list![2020], "widget" => widget, "input" => "array"])?;
+
+    form.submit(Value::from(arr!["year" => "2020", "week" => "53"]), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(
+        &Value::from(arr!["year" => 2020, "week" => 53]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[rstest]
+fn testSubmitArrayWithYearOnly(#[values("choice", "text")] widget: &str) -> Result<(), Error> {
+    let form = create(arr![
+        "years" => list![2021],
+        "widget" => widget,
+        "input" => "array",
+        "required" => false,
+    ])?;
+
+    form.submit(Value::from(arr!["year" => "2021", "week" => ""]), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(
+        &Value::from(arr!["year" => 2021, "week" => Value::Null]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testSubmitArrayKeepsOtherKeysOfTheInitialData() -> Result<(), Error> {
+    let form = base::factory().create(
+        CASE.tested_type,
+        Value::from(arr!["year" => 2020, "week" => 5, "label" => "sprint"]),
+        arr!["years" => list![2020], "widget" => "text", "input" => "array"],
+    )?;
+
+    form.submit(Value::from(arr!["year" => "2020", "week" => "6"]), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(
+        &Value::from(arr!["year" => 2020, "week" => 6, "label" => "sprint"]),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case::array("array", Value::from(arr!["year" => 2026, "week" => 52]), nulls())]
+#[case::string("string", Value::from("2026-W52"), Value::Null)]
+fn testSubmitEmptySingleTextClearsTheWeek(
+    #[case] input: &str,
+    #[case] data: Value,
+    #[case] expected: Value,
+) -> Result<(), Error> {
+    let form = base::factory().create(
+        CASE.tested_type,
+        data,
+        arr!["widget" => "single_text", "input" => input, "required" => false],
+    )?;
+    form.submit(Value::from(""), true)?;
+
+    assert!(form.is_synchronized());
+    assert_identical(&expected, &form.get_data()?);
+    assert!(form.get_view_data()?.is_null());
+    Ok(())
 }

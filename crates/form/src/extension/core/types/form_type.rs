@@ -24,7 +24,7 @@ use crate::extension::core::event_listener::TrimListener;
 use crate::form_builder_interface::FormBuilderInterface;
 use crate::form_interface::{FormRef, form_of};
 use crate::form_type_interface::FormTypeInterface;
-use crate::form_view::FormViewRef;
+use crate::form_view::{FormViewRef, view_of};
 use crate::php;
 
 /// `FormType::class`.
@@ -221,11 +221,28 @@ fn collect_form_attr(
     identifier: &mut Option<Value>,
     referencing: &mut Vec<FormViewRef>,
 ) {
-    for (name, child) in form.all() {
-        let Some(child_view) = view.offset_get(&name) else {
-            continue;
-        };
+    let mut children: Vec<(FormViewRef, FormRef)> = form
+        .all()
+        .into_iter()
+        .filter_map(|(name, child)| Some((view.offset_get(&name)?, child)))
+        .collect();
 
+    // the prototypes of a collection are not among its children
+    let config = form.get_config();
+    children.extend(
+        view_of(&view.var("prototype"))
+            .zip(form_of(&config.get_attribute("prototype", Value::Null))),
+    );
+    if let (Value::Array(views), Value::Array(prototypes)) = (
+        view.var("prototypes"),
+        config.get_attribute("prototypes", Value::Null),
+    ) {
+        children.extend(prototypes.iter().filter_map(|(name, prototype)| {
+            Some((views.get(name).and_then(view_of)?, form_of(prototype)?))
+        }));
+    }
+
+    for (child_view, child) in children {
         let form_attr = child
             .get_config()
             .get_option("form_attr", Value::Bool(false));

@@ -12,6 +12,8 @@ use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
 use super::date_type::{current_year, part_empty_data, range, string_option};
 use super::{array_option, choice_type, integer_type, option, resolver_error};
+use crate::callback_transformer::CallbackTransformer;
+use crate::data_transformer_interface::DataTransformerInterface;
 use crate::exception::Error;
 use crate::extension::core::data_transformer::WeekToArrayTransformer;
 use crate::form_builder_interface::{BuilderChild, FormBuilderInterface};
@@ -97,6 +99,33 @@ fn build_compound(
             }
         }
         builder.add(BuilderChild::from(part), widget_type(widget), part_options)?;
+    }
+
+    if string_option(options, "input")? == "array" {
+        // the "string" input and the "single_text" widget already reject weeks that don't exist in the given year;
+        // partial submissions (year or week missing) are left to the existing handling
+        builder.add_view_transformer(
+            Arc::new(CallbackTransformer::new(
+                |value| Ok(value.clone()),
+                |value| {
+                    if let Value::Array(array) = value {
+                        let week: PhpArray = PARTS
+                            .iter()
+                            .filter_map(|part| {
+                                let value = array.get(&Key::from(*part))?;
+                                (!value.is_null()).then(|| (Key::from(*part), value.clone()))
+                            })
+                            .collect();
+                        if week.len() == PARTS.len() {
+                            WeekToArrayTransformer.reverse_transform(&Value::Array(week))?;
+                        }
+                    }
+
+                    Ok(value.clone())
+                },
+            )),
+            false,
+        )?;
     }
     Ok(())
 }

@@ -13,19 +13,22 @@
 //!
 //! Upstream: symfony/form Extension/Core/DataMapper/ConstructorMapper.php
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use php2rs_compatibility_tools::value::reflection::{
-    ParameterInfo, ParameterKind, PropertyInfo, engine,
+    ParameterInfo, ParameterKind, PropertyInfo, Visibility, engine,
 };
 use php2rs_compatibility_tools::value::{Object, Value};
 use symfony_property_access::PropertyPathInterface;
+use symfony_property_info::extractor::reflection_extractor::ReflectionExtractor;
+use symfony_property_info::{Context, WriteType};
 
 use crate::class_reflection::ReflectionClass;
 use crate::exception::{Class, Error, MissingConstructorArguments};
 use crate::form::inherit_data_aware;
 use crate::form_interface::FormRef;
 use crate::php;
+use crate::util::empty_data_guesser::write_info_extractor;
 
 /// `getConstructor($class)`: what the mapper knows of a class.
 #[expect(
@@ -36,6 +39,9 @@ struct Constructor {
     parameters: Vec<ParameterInfo>,
     promoted: Vec<PropertyInfo>,
     readonly: Vec<PropertyInfo>,
+    /// The optional parameters whose property can be written without the
+    /// constructor.
+    writable: Vec<String>,
     required: bool,
     replaceable: bool,
 }
@@ -193,7 +199,9 @@ fn arguments(
 
     for parameter in &constructor.parameters {
         let name = parameter.name.as_str();
-        let form = mapped_form(forms, name);
+        // the data mapper writes these properties once the object is created
+        let form = mapped_form(forms, name)
+            .filter(|_| !constructor.writable.iter().any(|writable| writable == name));
 
         let previous_value = match (previous, property(&constructor.promoted, name)) {
             (Some(previous), Some(property)) => property_value(previous, property)?,
@@ -299,12 +307,37 @@ fn property_value(object: &Object, property: &PropertyInfo) -> Result<Option<Val
     }
 }
 
+/// `isWritable($class, $property)`: whether a property can be written
+/// without the constructor, by its mutators or directly.
+fn is_writable(class: &ReflectionClass, property: &str) -> bool {
+    static WRITE_INFO_EXTRACTOR: LazyLock<ReflectionExtractor> =
+        LazyLock::new(write_info_extractor);
+
+    let context = Context {
+        enable_getter_setter_extraction: Some(true),
+        enable_constructor_extraction: Some(false),
+        ..Context::default()
+    };
+    let Ok(write_info) = WRITE_INFO_EXTRACTOR.write_info(&class.info, property, &context) else {
+        return false;
+    };
+
+    match write_info.get_type() {
+        WriteType::AdderAndRemover => true,
+        WriteType::Method | WriteType::Property => write_info
+            .get_visibility()
+            .is_ok_and(|visibility| visibility == Visibility::Public),
+        _ => false,
+    }
+}
+
 /// `getConstructor($class)`.
 fn constructor(class: &ReflectionClass) -> Constructor {
     let mut constructor = Constructor {
         parameters: Vec::new(),
         promoted: Vec::new(),
         readonly: Vec::new(),
+        writable: Vec::new(),
         required: false,
         replaceable: true,
     };
@@ -342,6 +375,13 @@ fn constructor(class: &ReflectionClass) -> Constructor {
             if property.is_readonly() {
                 constructor.readonly.push(property.clone());
             }
+        }
+
+        if parameter.default.is_some()
+            && property(&constructor.readonly, &parameter.name).is_none()
+            && is_writable(class, &parameter.name)
+        {
+            constructor.writable.push(parameter.name.clone());
         }
     }
 

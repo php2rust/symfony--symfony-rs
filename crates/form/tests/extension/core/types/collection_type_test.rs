@@ -1910,3 +1910,53 @@ fn testKeepAsListKeepsTheMissingFieldsOfTheRenumberedEntriesWithoutClearingThem(
     assert!(!entry.get("lastName")?.is_submitted());
     Ok(())
 }
+
+/// The view of a form named `parent` with a `children` collection.
+fn parent_view(parent_options: PhpArray, options: PhpArray) -> Result<FormViewRef, Error> {
+    collection_types::register();
+    let builder = base::factory().create_named_builder(
+        "parent",
+        form_type::CLASS,
+        Value::Null,
+        parent_options,
+    )?;
+    base::add(&builder, "children", CASE.tested_type, options)?;
+    builder.get_form()?.create_view(None)
+}
+
+/// `$view->vars['attr']['form']`.
+#[track_caller]
+fn assert_references_parent(view: &FormViewRef) {
+    let attr = view.var("attr");
+    let form = attr
+        .as_array()
+        .and_then(|attr| attr.get(&Key::from("form")));
+    assert_eq!(Some(&Value::from("form_parent")), form);
+}
+
+#[test]
+fn testPrototypeReferencesTheForm() -> Result<(), Error> {
+    let view = parent_view(
+        arr!["form_attr" => true],
+        arr!["entry_type" => AuthorType::CLASS, "allow_add" => true],
+    )?;
+
+    let prototype = view_of(&base::child(&view, "children").var("prototype")).expect("a prototype");
+
+    assert_references_parent(&prototype);
+    assert_references_parent(&base::child(&prototype, "firstName"));
+    Ok(())
+}
+
+#[test]
+fn testFormIdIsSetWhenOnlyThePrototypeReferencesIt() -> Result<(), Error> {
+    let view = parent_view(
+        PhpArray::new(),
+        arr!["entry_options" => arr!["form_attr" => true], "allow_add" => true],
+    )?;
+
+    assert_identical(&Value::from("form_parent"), &view.var("form_id"));
+    let prototype = view_of(&base::child(&view, "children").var("prototype")).expect("a prototype");
+    assert_references_parent(&prototype);
+    Ok(())
+}

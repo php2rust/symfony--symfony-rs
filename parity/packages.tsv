@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
-# moved: symfony/form symfony/http-client symfony/validator symfony/var-exporter (v8.2.2)
-# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/console symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/framework-bundle symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
+# moved: symfony/var-exporter (v8.2.2)
+# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/console symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/validator symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -49,7 +49,7 @@ symfony/doctrine-messenger	v8.2.3	c0a0d5a33b0727cf76c097cfe42b6b9a83c43883	https
 symfony/doctrine-orm-key-management	v8.2.1	4503fa6c754efb926fdcc602bb9b3fc5a72be99c	https://github.com/symfony/doctrine-orm-key-management.git
 symfony/dom-crawler	v8.2.3	290646cd436bc41087ed07c3fab23e1fad63b195	https://github.com/symfony/dom-crawler.git
 symfony/dotenv	v8.2.3	b94ed27e2f747c848860262f69e746cc3f172949	https://github.com/symfony/dotenv.git
-symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com/symfony/emoji.git
+symfony/emoji	v8.2.3	e8c78b7e9b0dedcf4e191437c43eb3237a6a6073	https://github.com/symfony/emoji.git
 symfony/engagespot-notifier	v8.2.3	76e03f8576b00a5c0a98b1b797e99bdee26bcff0	https://github.com/symfony/engagespot-notifier.git
 symfony/error-handler	v8.2.3	4e5cfd4c43ef004b0438c12abeed9899f3df868b	https://github.com/symfony/error-handler.git
 symfony/esendex-notifier	v8.2.3	ccc83259d55d7914498b1c866c23a37fa381e11c	https://github.com/symfony/esendex-notifier.git
@@ -64,7 +64,7 @@ symfony/filesystem	v8.2.3	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411	https://githu
 symfony/finder	v8.2.3	df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.2.3	b3bfcc581fac5d7c8c212b691e39deaa55e7ecb9	https://github.com/symfony/firebase-notifier.git
 symfony/flysystem-key-management	v8.2.0	af0a08ccb012825736a9b53436ef2dced54efdf2	https://github.com/symfony/flysystem-key-management.git
-symfony/form	v8.2.2	8e0f74297704b33a2821f33ac42d54170a81b2ec	https://github.com/symfony/form.git
+symfony/form	v8.2.3	e2281d349accad748b7f3bd61a08dc0daa24cdac	https://github.com/symfony/form.git
 symfony/forty-six-elks-notifier	v8.2.3	ff6cb4cec88fecb5bc822a246e13025269a61e65	https://github.com/symfony/forty-six-elks-notifier.git
 symfony/framework-bundle	v8.2.3	be24d6880440357f53cffe02df39dc891324b343	https://github.com/symfony/framework-bundle.git
 symfony/free-mobile-notifier	v8.2.3	af47485fa41bc13439e128753a30ae357eb09b96	https://github.com/symfony/free-mobile-notifier.git
@@ -75,7 +75,7 @@ symfony/google-cloud-key-management	v8.2.3	22b978b5f27ff3ae4fcf185b2033ea083d25f
 symfony/google-mailer	v8.2.3	1a413c87ccb9edcebb3e48165cdf1f53fad8dd22	https://github.com/symfony/google-mailer.git
 symfony/hashicorp-vault-key-management	v8.2.3	75fad903cdd440760bb040c1d8cbd7dba9ccf180	https://github.com/symfony/hashicorp-vault-key-management.git
 symfony/html-sanitizer	v8.2.3	411cd671762ebbfb00c2bd437019c0d48aeda511	https://github.com/symfony/html-sanitizer.git
-symfony/http-client	v8.2.2	76286980ba2eb91cff4e7de054ddcae2de9bbf50	https://github.com/symfony/http-client.git
+symfony/http-client	v8.2.3	020afd9d29ab335de99ba997346a900f8f983d5f	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.8.1	f9f94260f787446c6fd430b2ae1969fe41ae1ba8	https://github.com/symfony/http-client-contracts.git
 symfony/http-foundation	v8.2.3	05abdb74eecea2528f001bcd8fb710f6de8483b5	https://github.com/symfony/http-foundation.git
 symfony/http-kernel	v8.2.3	51bbbde0bc6db7e8546d60fadaf89b58d6cd2142	https://github.com/symfony/http-kernel.git
@@ -203,7 +203,7 @@ symfony/twitter-notifier	v8.2.3	057cde57abb46a019e9c3993e20222ebb3a39b22	https:/
 symfony/type-info	v8.2.3	3452f44fd719e6157add9530114f2c8123e4fef6	https://github.com/symfony/type-info.git
 symfony/uid	v8.2.3	038d04a73270d2c6bffcb2e0c976ca47c3c68358	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.2.3	e8b494acab5ad8765b5fb2e364d8807632facbc8	https://github.com/symfony/unifonic-notifier.git
-symfony/validator	v8.2.2	e0271cb307ba3914c1019ddc09352027ab47db5b	https://github.com/symfony/validator.git
+symfony/validator	v8.2.3	44e91d1f0505c52ed416b2b7c205747e2a80aa87	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.2.3	ed72342217888314fc29dd200b119a49cc9be73e	https://github.com/symfony/var-dumper.git
 symfony/var-exporter	v8.2.2	c92a25ec1bd1533bf3459ef1f7e20453c61f903a	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.2.3	513c7a7bc6936fabec29054fcf836dc86da8ffce	https://github.com/symfony/vonage-notifier.git

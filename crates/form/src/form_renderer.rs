@@ -25,9 +25,10 @@ pub const CACHE_KEY_VAR: &str = "unique_block_prefix";
 /// The state of a renderer's recursive calls.
 #[derive(Debug, Default)]
 struct State {
-    block_name_hierarchy_map: HashMap<String, Vec<String>>,
-    hierarchy_level_map: HashMap<String, usize>,
-    variable_stack: HashMap<String, Vec<PhpArray>>,
+    /// By block name suffix and view.
+    block_name_hierarchy_map: HashMap<(String, usize), Vec<String>>,
+    hierarchy_level_map: HashMap<(String, usize), usize>,
+    variable_stack: HashMap<usize, Vec<PhpArray>>,
 }
 
 /// `FormRenderer`: renders form views with a renderer engine.
@@ -48,6 +49,11 @@ fn string_var(view: &FormViewRef, name: &str) -> Result<String, Error> {
     Ok(php::string_cast(&view.var(name))?
         .to_string_lossy()
         .into_owned())
+}
+
+/// `spl_object_id($view)`.
+fn object_id(view: &FormViewRef) -> usize {
+    std::sync::Arc::as_ptr(view).addr()
 }
 
 /// `$view->vars['block_prefixes']` as strings.
@@ -166,14 +172,14 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
     /// whether this call opened the scope.
     fn enter_scope(
         &self,
-        view_cache_key: &str,
+        view_cache_key: usize,
         view: &FormViewRef,
         variables: PhpArray,
     ) -> Result<(PhpArray, bool), Error> {
         let mut state = self.state();
         // The variables are cached globally for a view (instead of for the
         // current suffix)
-        let (scope_variables, var_init) = match state.variable_stack.get(view_cache_key) {
+        let (scope_variables, var_init) = match state.variable_stack.get(&view_cache_key) {
             // Reuse the current scope and merge it with the explicitly passed variables
             Some(stack) => (stack.last().cloned().unwrap_or_default(), false),
             None => {
@@ -185,20 +191,20 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         let variables = merge_variables(&scope_variables, variables)?;
         state
             .variable_stack
-            .entry(view_cache_key.to_owned())
+            .entry(view_cache_key)
             .or_default()
             .push(variables.clone());
         Ok((variables, var_init))
     }
 
     /// Clears the stack of a view after a block.
-    fn leave_scope(&self, view_cache_key: &str, var_init: bool) {
+    fn leave_scope(&self, view_cache_key: usize, var_init: bool) {
         let mut state = self.state();
-        if let Some(stack) = state.variable_stack.get_mut(view_cache_key) {
+        if let Some(stack) = state.variable_stack.get_mut(&view_cache_key) {
             stack.pop();
         }
         if var_init {
-            state.variable_stack.remove(view_cache_key);
+            state.variable_stack.remove(&view_cache_key);
         }
     }
 
@@ -221,8 +227,8 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             );
         };
 
-        let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
-        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables)?;
+        let view_cache_key = object_id(view);
+        let (variables, var_init) = self.enter_scope(view_cache_key, view, variables)?;
 
         // Do the rendering
         let html = self
@@ -230,7 +236,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             .render_block(view, &resource, block_name, variables);
 
         // Clear the stack
-        self.leave_scope(&view_cache_key, var_init);
+        self.leave_scope(view_cache_key, var_init);
 
         html
     }
@@ -267,8 +273,8 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
         }
 
         // The cache key for storing the variables and types
-        let view_cache_key = string_var(view, CACHE_KEY_VAR)?;
-        let view_and_suffix_cache_key = format!("{view_cache_key}{block_name_suffix}");
+        let view_cache_key = object_id(view);
+        let view_and_suffix_cache_key = (block_name_suffix.to_owned(), view_cache_key);
 
         // The block hierarchies of the templates: see upstream's comment. A
         // block that calls searchAndRenderBlock() again for the same view
@@ -372,7 +378,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             );
         };
 
-        let (variables, var_init) = self.enter_scope(&view_cache_key, view, variables)?;
+        let (variables, var_init) = self.enter_scope(view_cache_key, view, variables)?;
 
         // In order to make recursive calls possible, we need to store the block hierarchy,
         // the current level of the hierarchy and the variables so that this method can
@@ -397,7 +403,7 @@ impl<E: FormRendererEngineInterface> FormRenderer<E> {
             .render_block(view, &resource, &block_name, variables);
 
         // Clear the stack
-        self.leave_scope(&view_cache_key, var_init);
+        self.leave_scope(view_cache_key, var_init);
 
         {
             let mut state = self.state();

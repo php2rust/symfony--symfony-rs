@@ -22,7 +22,8 @@ use rstest::rstest;
 use crate::common::{assert_exception, date_immutable, error_messages, with_defaults};
 use crate::fixtures::classes::{
     self, ACCOUNT, OPTIONAL_ARGUMENTS, READONLY_ADDRESS, READONLY_CHILD, READONLY_ENTITY,
-    READONLY_PERSON, READONLY_WITH_WRITE_ONLY_VIRTUAL, assert_object_equals,
+    READONLY_PERSON, READONLY_WITH_OPTIONAL_ARGUMENTS, READONLY_WITH_WRITE_ONLY_VIRTUAL,
+    assert_object_equals,
 };
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;
@@ -584,5 +585,61 @@ fn testReplacingDataWithWriteOnlyVirtualPromotedPropertyUsesDefaultValue() -> Re
 
     assert!(form.is_synchronized());
     assert_object_equals(&classes::new(class, list!["Fabien"]), &form.get_data()?);
+    Ok(())
+}
+
+/// `createReadonlyWithOptionalArgumentsForm($data)`.
+fn create_optional_arguments_form(data: Value) -> Result<FormRef> {
+    let builder = builder(READONLY_WITH_OPTIONAL_ARGUMENTS, data)?;
+    add(&builder, "reference", text_type::CLASS, PhpArray::new())?;
+    add(
+        &builder,
+        "tags",
+        collection_type::CLASS,
+        arr!["allow_add" => true],
+    )?;
+    add(&builder, "name", text_type::CLASS, PhpArray::new())?;
+    builder.get_form()
+}
+
+/// `new ReadonlyWithOptionalArguments($reference, new \ArrayObject($tags), $name)`.
+fn with_optional_arguments(reference: &str, tags: PhpArray, name: &str) -> Value {
+    classes::new(
+        READONLY_WITH_OPTIONAL_ARGUMENTS,
+        list![reference, tags, name],
+    )
+}
+
+#[test]
+fn testMutatorsOfOptionalArgumentsAreCalled() -> Result {
+    let form = create_optional_arguments_form(Value::Null)?;
+
+    submit(
+        &form,
+        arr!["reference" => "A1", "tags" => list!["a", "b"], "name" => "bernhard"],
+    )?;
+
+    assert_object_equals(
+        &with_optional_arguments("A1", list!["a", "b"], "BERNHARD"),
+        &form.get_data()?,
+    );
+    Ok(())
+}
+
+#[test]
+fn testMutatorsOfOptionalArgumentsAreCalledWhenTheDataIsReplaced() -> Result {
+    let data = with_optional_arguments("A1", list!["a"], "BERNHARD");
+    let form = create_optional_arguments_form(data.clone())?;
+
+    submit(
+        &form,
+        arr!["reference" => "A2", "tags" => list!["a", "b"], "name" => "fabien"],
+    )?;
+
+    assert!(!data.identical(&form.get_data()?));
+    assert_object_equals(
+        &with_optional_arguments("A2", list!["a", "b"], "FABIEN"),
+        &form.get_data()?,
+    );
     Ok(())
 }

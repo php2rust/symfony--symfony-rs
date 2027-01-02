@@ -11,6 +11,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_options_resolver::{OptionClosure, OptionsResolver};
 use symfony_translation_contracts::TranslatorInterface;
+use symfony_validator::mapping::factory::MetadataFactoryInterface;
 use symfony_validator::validator::ValidatorInterface;
 
 use super::base_validator_extension;
@@ -46,15 +47,22 @@ impl FormTypeValidatorExtension {
 
     /// `new FormTypeValidatorExtension($validator, $violationMapper,
     /// $formRenderer, $translator)`: without a violation mapper, a
-    /// `ViolationMapper` over the renderer and the translator.
+    /// `ViolationMapper` over the renderer, the translator and the
+    /// validator.
     pub fn new(
         validator: Arc<dyn ValidatorInterface>,
         violation_mapper: Option<Arc<dyn ViolationMapperInterface>>,
         form_renderer: Option<Arc<dyn FormRendererInterface>>,
         translator: Option<Arc<dyn TranslatorInterface>>,
     ) -> Self {
-        let violation_mapper = violation_mapper
-            .unwrap_or_else(|| Arc::new(ViolationMapper::new(form_renderer, translator)));
+        let violation_mapper = violation_mapper.unwrap_or_else(|| {
+            let metadata_factory: Arc<dyn MetadataFactoryInterface> = Arc::clone(&validator) as _;
+            Arc::new(ViolationMapper::new(
+                form_renderer,
+                translator,
+                Some(metadata_factory),
+            ))
+        });
         Self {
             validator,
             violation_mapper,

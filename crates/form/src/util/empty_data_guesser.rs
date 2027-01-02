@@ -13,13 +13,15 @@ use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_compatibility_tools::value::reflection::Visibility;
+use php2rs_compatibility_tools::value::reflection::{Type, Visibility};
 use symfony_property_info::extractor::reflection_extractor::{
     ALLOW_MAGIC_GET, ALLOW_MAGIC_SET, ALLOW_PUBLIC, ReflectionExtractor,
 };
 use symfony_property_info::{Context, WriteType};
 
+use crate::callable::Callable;
 use crate::class_reflection::{ReflectionClass, named_type};
+use crate::form_interface::form_of;
 
 /// `EmptyDataGuesser`.
 pub(crate) struct EmptyDataGuesser {
@@ -28,19 +30,25 @@ pub(crate) struct EmptyDataGuesser {
     guesses: Mutex<HashMap<(String, String), Value>>,
 }
 
+/// `new ReflectionExtractor(['set'], null, null, false)`, the same
+/// extractor as `PropertyAccessor`.
+pub(crate) fn write_info_extractor() -> ReflectionExtractor {
+    ReflectionExtractor::new(
+        Some(vec!["set".to_owned()]),
+        None,
+        None,
+        false,
+        ALLOW_PUBLIC,
+        None,
+        ALLOW_MAGIC_GET | ALLOW_MAGIC_SET,
+    )
+}
+
 impl Default for EmptyDataGuesser {
     fn default() -> Self {
         Self {
             // the same extractor as PropertyAccessor, so that the guess follows what it will write to
-            write_info_extractor: ReflectionExtractor::new(
-                Some(vec!["set".to_owned()]),
-                None,
-                None,
-                false,
-                ALLOW_PUBLIC,
-                None,
-                ALLOW_MAGIC_GET | ALLOW_MAGIC_SET,
-            ),
+            write_info_extractor: write_info_extractor(),
             guesses: Mutex::default(),
         }
     }
@@ -65,6 +73,8 @@ impl EmptyDataGuesser {
         let guess = match self.write_target_type(class, property) {
             Some((name, false)) => match name.as_str() {
                 "string" => Value::from(""),
+                // unlike an empty string, zero is not blank for the validator, so a property that is still null is left as is
+                "int" | "float" if is_null_by_default(class, property) => zero_unless_null(),
                 "int" | "float" => Value::from("0"),
                 "bool" => Value::Bool(false),
                 _ => Value::Null,
@@ -146,4 +156,45 @@ fn promoted_readonly_property_type(
     } else {
         None
     }
+}
+
+/// `static fn (FormInterface $form): ?string => null === $form->getData()
+/// ? null : '0'`.
+fn zero_unless_null() -> Value {
+    Callable::new(|arguments| {
+        let data = match arguments.first().and_then(form_of) {
+            Some(form) => form.get_data()?,
+            None => Value::Null,
+        };
+        Ok(if data.is_null() {
+            Value::Null
+        } else {
+            Value::from("0")
+        })
+    })
+    .to_value()
+}
+
+/// `isNullByDefault($class, $property)`: whether the property accepts null
+/// and starts with it, although its mutator refuses null.
+fn is_null_by_default(class: &str, property: &str) -> bool {
+    let Some((class, property)) =
+        ReflectionClass::new(class).and_then(|class| class.property_or_inherited(property))
+    else {
+        return false;
+    };
+    let is_null = |value: Option<&Value>| value.is_none_or(Value::is_null);
+
+    if class.is_promoted(&property) {
+        return class
+            .info
+            .constructor()
+            .and_then(|method| method.parameters.iter().find(|p| p.name == property.name))
+            .is_some_and(|parameter| {
+                parameter.ty.as_ref().is_none_or(Type::allows_null)
+                    && is_null(parameter.default.as_ref())
+            });
+    }
+
+    property.ty.as_ref().is_none_or(Type::allows_null) && is_null(property.default.as_ref())
 }

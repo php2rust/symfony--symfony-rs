@@ -194,3 +194,12 @@ fn testReverseTransformFailures() {
         );
     }
 }
+
+#[test]
+fn testTransformEmptyString() -> Result<(), Error> {
+    let Value::Array(actual) = WeekToArrayTransformer.transform(&Value::from(""))? else {
+        panic!("not an array");
+    };
+    assert_same(&arr!["year" => Value::Null, "week" => Value::Null], &actual);
+    Ok(())
+}

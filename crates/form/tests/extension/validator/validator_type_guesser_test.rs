@@ -377,3 +377,21 @@ fn testGuessMimeTypesForConstraintWithMimeTypesEmptyStringValue() -> Result {
     assert!(!type_guess.get_options().contains_key(&"attr".into()));
     Ok(())
 }
+
+#[test]
+fn testMaxLengthAndPatternAreNotGuessedFromRange() -> Result {
+    let constraint = Range::new(RangeOptions {
+        min: Value::Int(-90),
+        max: Value::Int(90),
+        ..RangeOptions::default()
+    })?;
+
+    let guesser = set_up().guesser;
+    assert!(
+        guesser
+            .guess_max_length_for_constraint(&constraint)?
+            .is_none()
+    );
+    assert!(guesser.guess_pattern_for_constraint(&constraint)?.is_none());
+    Ok(())
+}
