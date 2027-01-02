@@ -118,8 +118,5 @@ fn testSuccessfulResponseIsA200() {
     let response = RequestParserInterface::create_successful_response(&parser, None).unwrap();
 
     assert_eq!(200, response.get_status_code());
-    assert_eq!(
-        Some(PhpString::from("OK")),
-        response.get_content().map(|content| content.clone())
-    );
+    assert_eq!(Some(PhpString::from("OK")), response.get_content().cloned());
 }

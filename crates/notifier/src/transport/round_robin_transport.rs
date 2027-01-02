@@ -330,7 +330,6 @@ impl TransportInterface for RoundRobinTransport {
 #[cfg(test)]
 #[expect(
     non_snake_case,
-    clippy::expect_used,
     reason = "test code: PHPUnit's test names, and a panic is a test failure"
 )]
 mod tests {
