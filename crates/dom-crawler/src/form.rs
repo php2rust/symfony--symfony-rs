@@ -85,15 +85,23 @@ impl Form {
     pub fn get_values(&self) -> PhpArray {
         let mut values = PhpArray::new();
         for (name, field) in self.fields.all() {
-            if field.is_disabled() {
-                continue;
-            }
-            if !matches!(field, FormField::File(_)) && field.has_value() {
+            // when several fields have the same name, the last one that has a value to submit wins
+            for field in std::iter::successors(Some(field), |field| field.previous()) {
+                if field.is_disabled() || matches!(field, FormField::File(_)) || !field.has_value()
+                {
+                    continue;
+                }
                 let value = field.as_choice().map_or_else(
                     || field.get_value().clone(),
                     ChoiceFormField::get_submitted_value,
                 );
+                // keep an empty selection as the fallback while looking for an earlier submitted value
+                let is_empty_selection = field.as_choice().is_some()
+                    && matches!(&value, Value::Array(selected) if selected.is_empty());
                 values.insert(Key::from_bytes(name.as_bytes()), value);
+                if !is_empty_selection {
+                    break;
+                }
             }
         }
         values
@@ -218,38 +226,35 @@ impl Form {
         let button = self.button.clone();
         let document = self.state.node.owner_document();
 
-        // add submitted button if it has a valid name
-        if button.node_name() != "form"
-            && button.has_attribute("name")
-            && !button.get_attribute("name").is_empty()
-        {
-            if button.node_name() == "input"
-                && button.get_attribute("type").to_lowercase() == "image"
-            {
-                let name = button.get_attribute("name");
-                button.set_attribute("value", "0")?;
-
-                // temporarily change the name of the input node for the x coordinate
-                button.set_attribute("name", &format!("{name}.x"))?;
-                self.set(InputFormField::new(button.clone())?.into());
-
-                // temporarily change the name of the input node for the y coordinate
-                button.set_attribute("name", &format!("{name}.y"))?;
-                self.set(InputFormField::new(button.clone())?.into());
-
-                // restore the original name of the input node
-                button.set_attribute("name", &name)?;
+        let mut button_field = None;
+        if button.node_name() == "input" && button.get_attribute("type").to_lowercase() == "image" {
+            let name = button.get_attribute("name");
+            let prefix = if name.is_empty() {
+                name
             } else {
-                self.set(InputFormField::new(button)?.into());
+                format!("{name}.")
+            };
+            for axis in ["x", "y"] {
+                let mut field = InputFormField::new(button.clone())?;
+                // upstream renames the node while it creates the field
+                field.state.name = format!("{prefix}{axis}");
+                field.set_value(&Value::from("0"))?;
+                self.set(field.into());
             }
+        } else if button.node_name() != "form" && !button.get_attribute("name").is_empty() {
+            let field = FormField::from(InputFormField::new(button.clone())?);
+            self.set(field.clone());
+            button_field = Some(field);
         }
+        let button_field =
+            button_field.filter(|field| !field.get_name().contains("[]") && !field.is_disabled());
 
         // find form elements corresponding to the current form
         let node = self.state.node.clone();
         let field_nodes = if root_node(&node).node_type() != NodeType::Document {
             // the HTML5 form attribute is ignored outside of a document, so the elements of a detached form are its descendants
             document.xpath_query(
-                b"( descendant::input | descendant::button | descendant::textarea | descendant::select )[( not(ancestor::template) or ancestor::turbo-stream )]",
+                b"( descendant::input | descendant::button | descendant::textarea | descendant::select )[not(ancestor::datalist) and (not(ancestor::template) or ancestor::turbo-stream)]",
                 Some(&node),
                 &[],
             )
@@ -257,24 +262,28 @@ impl Form {
             // corresponding elements are either descendants or have a matching HTML5 form attribute
             let form_id = Crawler::xpath_literal(&node.get_attribute("id"));
             let query = format!(
-                "( descendant::input[@form={form_id}] | descendant::button[@form={form_id}] | descendant::textarea[@form={form_id}] | descendant::select[@form={form_id}] | //form[@id={form_id}]//input[not(@form)] | //form[@id={form_id}]//button[not(@form)] | //form[@id={form_id}]//textarea[not(@form)] | //form[@id={form_id}]//select[not(@form)] )[( not(ancestor::template) or ancestor::turbo-stream )]"
+                "( descendant::input[@form={form_id}] | descendant::button[@form={form_id}] | descendant::textarea[@form={form_id}] | descendant::select[@form={form_id}] | //form[@id={form_id}]//input[not(@form)] | //form[@id={form_id}]//button[not(@form)] | //form[@id={form_id}]//textarea[not(@form)] | //form[@id={form_id}]//select[not(@form)] )[not(ancestor::datalist) and (not(ancestor::template) or ancestor::turbo-stream)]"
             );
             document.xpath_query(query.as_bytes(), None, &[])
         } else {
             // do the xpath query with $this->node as the context node, to only find descendant elements
             // however, descendant elements with form attribute are not part of this form
             document.xpath_query(
-                b"( descendant::input[not(@form)] | descendant::button[not(@form)] | descendant::textarea[not(@form)] | descendant::select[not(@form)] )[( not(ancestor::template) or ancestor::turbo-stream )]",
+                b"( descendant::input[not(@form)] | descendant::button[not(@form)] | descendant::textarea[not(@form)] | descendant::select[not(@form)] )[not(ancestor::datalist) and (not(ancestor::template) or ancestor::turbo-stream)]",
                 Some(&node),
                 &[],
             )
         };
         for node in field_nodes.unwrap_or_default() {
-            self.add_field(node)?;
+            match &button_field {
+                // a preceding field may have overwritten the button registered first
+                Some(field) if node == button => self.set(field.clone()),
+                _ => self.add_field(node)?,
+            }
         }
 
         if let Some(base_href) = self.base_href.clone().filter(|b| truthy(b))
-            && !node.get_attribute("action").is_empty()
+            && !self.get_raw_uri().is_empty()
         {
             self.state.current_uri = Some(base_href);
         }
@@ -288,7 +297,7 @@ impl Form {
         let node_name = node.node_name();
         let r#type = node.get_attribute("type").to_lowercase();
         if node_name == "select" || node_name == "input" && r#type == "checkbox" {
-            self.set(ChoiceFormField::new(node)?.into());
+            self.set_field(ChoiceFormField::new(node)?.into());
         } else if node_name == "input" && r#type == "radio" {
             // there may be other fields with the same name that are no choice
             // fields already registered (see https://github.com/symfony/symfony/issues/11689)
@@ -301,18 +310,30 @@ impl Form {
                 .and_then(FormField::as_choice_mut)
             {
                 Some(choice) => choice.add_choice(&node)?,
-                None => self.set(ChoiceFormField::new(node)?.into()),
+                None => self.set_field(ChoiceFormField::new(node)?.into()),
             }
         } else if node_name == "input" && r#type == "file" {
-            self.set(FileFormField::new(node)?.into());
+            self.set_field(FileFormField::new(node)?.into());
         } else if node_name == "input"
             && !["submit", "button", "image", "reset"].contains(&r#type.as_str())
         {
-            self.set(InputFormField::new(node)?.into());
+            self.set_field(InputFormField::new(node)?.into());
         } else if node_name == "textarea" {
-            self.set(TextareaFormField::new(node)?.into());
+            self.set_field(TextareaFormField::new(node)?.into());
         }
         Ok(())
+    }
+
+    /// `setField()`: adds a field, which keeps the field of the same name
+    /// that it replaces.
+    fn set_field(&mut self, mut field: FormField) {
+        let name = field.get_name();
+        if !name.contains("[]")
+            && let Ok(Entry::Field(previous)) = self.get(name)
+        {
+            field.set_previous(previous.clone());
+        }
+        self.set(field);
     }
 }
 
@@ -353,8 +374,12 @@ impl UriElement for Form {
                 .and_then(|u| u.query)
                 .filter(|q| !q.is_empty() && q.as_slice() != b"0")
                 .map_or_default(|q| parse_str(&q));
-            let merged = array_merge(&current_parameters, &self.get_values());
-            let query_string = http_build_query(&merged, b"&").unwrap_or_default();
+            // array_replace(): a field named with a number keeps its name
+            let mut parameters = current_parameters;
+            for (name, value) in self.get_values().iter() {
+                parameters.insert(name.clone(), value.clone());
+            }
+            let query_string = http_build_query(&parameters, b"&").unwrap_or_default();
             let query_string = String::from_utf8_lossy(&query_string);
             let base = &uri[..uri.find(['?', '#']).unwrap_or(uri.len())];
             let fragment = uri.find('#').map_or("", |p| &uri[p..]);
@@ -369,7 +394,7 @@ impl UriElement for Form {
 /// from a button that has one, else the form's `action`.
 fn raw_uri(button: &DomNode, form: &DomNode) -> String {
     // If the form was created from a button rather than the form node, check for HTML5 action overrides
-    if button != form && truthy(&button.get_attribute("formaction")) {
+    if button != form && button.has_attribute("formaction") {
         return button.get_attribute("formaction");
     }
     form.get_attribute("action")
@@ -488,21 +513,4 @@ fn replace_recursive(base: &mut PhpArray, replacement: &PhpArray) {
             _ => base.insert(key.clone(), value.clone()),
         }
     }
-}
-
-/// `array_merge($a, $b)`: string keys of `b` replace, integer keys are
-/// renumbered.
-fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
-    let mut out = PhpArray::new();
-    for array in [a, b] {
-        for (key, value) in array.iter() {
-            match key {
-                Key::Int(_) => {
-                    let _ = out.push(value.clone());
-                }
-                Key::Str(_) => out.insert(key.clone(), value.clone()),
-            }
-        }
-    }
-    out
 }

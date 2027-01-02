@@ -7,8 +7,9 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/ImportMapAuditorTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_compatibility_tools::value::url::rawurldecode;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_asset_mapper::Class;
 use php2rs_rustfony_asset_mapper::import_map::{
@@ -215,5 +216,149 @@ fn testAuditErrorWithPercentSignInResponse() -> TestResult {
         "Error 502 auditing packages. Response: <body style=\"width:100%;\">Bad Gateway</body>",
         error.message_lossy()
     );
+    Ok(())
+}
+
+/// `createAdvisory($ghsaId, $package)`, in a list.
+fn create_advisory(ghsa_id: &str, package: &str) -> Value {
+    list(vec![array(vec![
+        ("ghsa_id", Value::from(ghsa_id)),
+        ("cve_id", Value::Null),
+        (
+            "url",
+            Value::from(format!("https://api.github.com/advisories/{ghsa_id}")),
+        ),
+        ("summary", Value::from("A short summary of the advisory.")),
+        ("severity", Value::from("critical")),
+        (
+            "vulnerabilities",
+            list(vec![vulnerability(
+                "npm",
+                package,
+                Some(b"< 4.0.0"),
+                "4.0.0",
+            )]),
+        ),
+    ])])
+}
+
+type Urls = Arc<Mutex<Vec<String>>>;
+
+/// An auditor whose client answers `respond($url)`; the requested URLs are
+/// recorded.
+fn recording_auditor(
+    entries: Vec<ImportMapEntry>,
+    respond: impl Fn(&str) -> (Value, Option<String>) + Send + Sync + 'static,
+) -> BoxResult<(ImportMapAuditor, Urls)> {
+    let urls = Urls::default();
+    let requested = Arc::clone(&urls);
+    let factory = ResponseFactory::callback(move |_, url, _| {
+        let url = s(url);
+        let (advisories, link) = respond(&url);
+        requested
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(url);
+        let mut info = PhpArray::new();
+        if let Some(link) = link {
+            info.insert("response_headers", array(vec![("Link", Value::from(link))]));
+        }
+        Ok(JsonMockResponse::new(&advisories, info)?.into())
+    });
+    let auditor = ImportMapAuditor::new(
+        Arc::new(FnImportMapConfig::default().with_entries(ImportMapEntries::new(entries))),
+        Some(Arc::new(MockHttpClient::new(factory, None))),
+    )?;
+    Ok((auditor, urls))
+}
+
+#[test]
+fn testAuditReadsAllThePages() -> TestResult {
+    const NEXT_URL: &str =
+        "https://api.github.com/advisories?affects=json5%401.0.0&per_page=100&after=cursor";
+    let (auditor, urls) = recording_auditor(vec![create_remote_entry("json5", b"1.0.0")], |url| {
+        if url == NEXT_URL {
+            (
+                    create_advisory("GHSA-2", "json5"),
+                    Some("<https://api.github.com/advisories?affects=json5%401.0.0&per_page=100&before=cursor>; rel=\"prev\"".to_owned()),
+                )
+        } else {
+            (
+                create_advisory("GHSA-1", "json5"),
+                Some(format!(
+                    "<https://api.github.com/advisories?per_page=100&before=cursor>; rel=\"prev\", <{NEXT_URL}>; rel=\"next\""
+                )),
+            )
+        }
+    })?;
+
+    let audit = auditor.audit()?;
+
+    let ids: Vec<String> = audit[0]
+        .vulnerabilities
+        .iter()
+        .map(|vulnerability| s(&vulnerability.ghsa_id))
+        .collect();
+    assert_eq!(vec!["GHSA-1", "GHSA-2"], ids);
+    let urls = urls.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(2, urls.len());
+    assert!(urls[0].contains("per_page=100"));
+    Ok(())
+}
+
+#[test]
+fn testAuditReportsAPackageWithSeveralEntriesOnce() -> TestResult {
+    let (auditor, urls) = recording_auditor(
+        vec![
+            create_remote_entry("bootstrap", b"3.0.0"),
+            create_remote_entry("bootstrap/dist/css/bootstrap.min.css", b"3.0.0"),
+        ],
+        |_| (create_advisory("GHSA-1", "bootstrap"), None),
+    )?;
+
+    let audit = auditor.audit()?;
+
+    let urls = urls.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(1, urls.len());
+    assert_eq!(
+        1,
+        s(&rawurldecode(urls[0].as_bytes()))
+            .matches("bootstrap@3.0.0")
+            .count()
+    );
+    assert_eq!(1, audit.len());
+    assert_eq!(1, audit[0].vulnerabilities.len());
+    Ok(())
+}
+
+#[test]
+fn testAuditSplitsLongListsOfPackages() -> TestResult {
+    let entries = (0..250)
+        .map(|i| create_remote_entry(&format!("@fortawesome/free-solid-svg-icons-{i}"), b"1.0.0"))
+        .collect();
+    // an advisory can be about packages that are not in the same request
+    let (auditor, urls) = recording_auditor(entries, |_| {
+        (
+            create_advisory("GHSA-1", "@fortawesome/free-solid-svg-icons-249"),
+            None,
+        )
+    })?;
+
+    let audit = auditor.audit()?;
+
+    assert_eq!(250, audit.len());
+    assert_eq!(1, audit[249].vulnerabilities.len());
+    let urls = urls.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(3, urls.len());
+    assert!(urls.iter().all(|url| url.len() < 8000));
+    let affects: usize = urls
+        .iter()
+        .map(|url| {
+            s(&rawurldecode(url.as_bytes()))
+                .matches("@fortawesome/")
+                .count()
+        })
+        .sum();
+    assert_eq!(250, affects);
     Ok(())
 }

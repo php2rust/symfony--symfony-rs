@@ -133,7 +133,9 @@ impl ChoiceFormField {
             if node.has_attribute("multiple") {
                 self.multiple = true;
                 self.state.value = Value::from(PhpArray::new());
-                self.state.name = self.state.name.replace("[]", "");
+                if let Some(name) = self.state.name.strip_suffix("[]") {
+                    self.state.name = name.to_owned();
+                }
             }
             let mut found = false;
             let options = node
@@ -377,11 +379,7 @@ impl ChoiceFormField {
             if let Value::Array(values) = &value {
                 self.selected_options.clear();
                 for (key, v) in values.iter() {
-                    let option = self.options.iter().enumerate().position(|(i, option)| {
-                        loose_equals(&Value::from(option.value.as_str()), v)
-                            && !self.selected_options.iter().any(|(_, s)| *s == i)
-                    });
-                    if let Some(option) = option {
+                    if let Some(option) = self.find_option(&display(v), &self.selected_options) {
                         self.selected_options.push((key.clone(), option));
                     }
                 }
@@ -389,33 +387,55 @@ impl ChoiceFormField {
             } else {
                 self.state.set_value(&value, "FormField")?;
                 if self.r#type == "radio" {
-                    self.checked_radio = self.radio_to_check();
+                    self.checked_radio = self.radio_to_check(&display(&self.state.value));
                 } else if self.r#type == "select" {
-                    let option = self.options_with_value().next();
-                    self.selected_option = option;
+                    self.selected_option = self.find_option(&display(&self.state.value), &[]);
                 }
             }
         }
         Ok(())
     }
 
-    /// The options that have the field's value (`==`).
-    fn options_with_value(&self) -> impl Iterator<Item = usize> {
+    /// The options that have a value (`==`), and whether it is exactly the
+    /// same value.
+    fn options_with_value<'a>(
+        &'a self,
+        value: &'a str,
+    ) -> impl Iterator<Item = (usize, bool)> + 'a {
+        let loose = Value::from(value);
         self.options
             .iter()
             .enumerate()
-            .filter(|(_, option)| {
-                loose_equals(&Value::from(option.value.as_str()), &self.state.value)
-            })
-            .map(|(i, _)| i)
+            .filter(move |(_, option)| loose_equals(&Value::from(option.value.as_str()), &loose))
+            .map(move |(i, option)| (i, option.value == value))
     }
 
-    /// `checkRadio()`: the first enabled radio with the field's value, or
-    /// the first one with that value if all are disabled.
-    fn radio_to_check(&self) -> Option<usize> {
-        self.options_with_value()
-            .find(|&i| !self.options[i].disabled)
-            .or_else(|| self.options_with_value().next())
+    /// `findOption()`: the first option with the value that is not
+    /// selected, or the first one with an equal value (`==`).
+    fn find_option(&self, value: &str, selected: &[(Key, usize)]) -> Option<usize> {
+        let options = || {
+            self.options_with_value(value)
+                .filter(|(i, _)| !selected.iter().any(|(_, s)| s == i))
+        };
+        let same = options().find(|(_, is_same)| *is_same);
+        same.or_else(|| options().next()).map(|(i, _)| i)
+    }
+
+    /// `checkRadio()`: the first enabled radio with the value, or the first
+    /// one with that value if all are disabled; or else the same for the
+    /// radios with an equal value (`==`).
+    fn radio_to_check(&self, value: &str) -> Option<usize> {
+        let first = |same: bool| {
+            let radios = || {
+                self.options_with_value(value)
+                    .filter(move |(_, is_same)| *is_same == same)
+                    .map(|(i, _)| i)
+            };
+            radios()
+                .find(|&i| !self.options[i].disabled)
+                .or_else(|| radios().next())
+        };
+        first(true).or_else(|| first(false))
     }
 
     fn not_an_option(&self, value: &Value) -> Error {

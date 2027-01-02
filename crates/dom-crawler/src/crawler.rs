@@ -20,6 +20,7 @@ use crate::abstract_uri_element::UriElement;
 use crate::dom::{DomDocument, DomNode, NodeType, XPathValue};
 use crate::error::Error;
 use crate::form::Form;
+use crate::html_encoding;
 use crate::image::Image;
 use crate::link::Link;
 use crate::markup_declarations::has_markup_declarations;
@@ -997,17 +998,17 @@ impl Crawler {
             .cached_namespaces
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        if let Some(cached) = cache.get(prefix) {
-            return cached.clone();
-        }
-        // find the namespace in scope of the last element that has one
         let name = if self.default_namespace_prefix == prefix {
             "xmlns".to_owned()
         } else {
             format!("xmlns:{prefix}")
         };
+        if let Some(cached) = cache.get(&name) {
+            return cached.clone();
+        }
+        // find the namespace in scope of the last element that has one
         let namespace = document.last_declaration(&name);
-        cache.insert(prefix.to_owned(), namespace.clone());
+        cache.insert(name, namespace.clone());
         namespace
     }
 
@@ -1022,6 +1023,9 @@ impl Crawler {
         crawler.is_html = self.is_html;
         crawler.document.clone_from(&self.document);
         crawler.namespaces.clone_from(&self.namespaces);
+        crawler
+            .default_namespace_prefix
+            .clone_from(&self.default_namespace_prefix);
         crawler.cached_namespaces = Arc::clone(&self.cached_namespaces);
         crawler
     }
@@ -1184,14 +1188,11 @@ fn converts_ascii(charset: &str) -> bool {
     !CHANGED.iter().any(|c| c.eq_ignore_ascii_case(charset))
 }
 
-/// `parseHtml5()`: the content decoded from the charset (sniffing a BOM
-/// first) and parsed as `Dom\HTMLDocument` does. An unknown charset is
-/// ignored, as upstream retries without it.
+/// `parseHtml5()`: the content decoded from the charset, or for an unknown
+/// charset from the encoding that the parser guesses, and parsed as
+/// `Dom\HTMLDocument` does.
 fn parse_html5(content: &[u8], charset: &str) -> DomDocument {
-    let encoding =
-        encoding_rs::Encoding::for_label(charset.as_bytes()).unwrap_or(encoding_rs::UTF_8);
-    let (decoded, _, _) = encoding.decode(content);
-    DomDocument::from_html5(&decoded)
+    DomDocument::from_html5(&html_encoding::decode(content, charset).0)
 }
 
 /// `rootNode()`.

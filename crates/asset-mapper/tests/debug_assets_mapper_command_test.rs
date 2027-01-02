@@ -3,10 +3,14 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/Command/DebugAssetsMapperCommandTest.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_asset_mapper::AssetMapperRepository;
+use php2rs_rustfony_asset_mapper::command::DebugAssetMapperCommand;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
-use crate::common::TestResult;
+use crate::common::{FnAssetMapper, ScratchDir, TestResult, os};
 use crate::kernel::{AssetMapperTestAppKernel, lock};
 
 fn tester() -> Result<CommandTester, Box<dyn std::error::Error + Send + Sync>> {
@@ -111,5 +115,29 @@ fn testCommandFiltersVendor() -> TestResult {
     assert!(!display.contains("vendor/lodash/"));
     assert!(!display.contains("@hotwired/stimulus"));
     assert!(display.contains("dir2/"));
+    Ok(())
+}
+
+#[test]
+fn testCommandFindsNameInTheShortenedPartOfAPath() -> TestResult {
+    let scratch = ScratchDir::new("debug_shortened_path");
+    let project_dir = scratch.path("");
+    let directory = scratch.path("/assets/themes/winter-holidays/components/navigation-menu/icons");
+    std::fs::create_dir_all(os(&directory))?;
+    let repository = AssetMapperRepository::new(vec![(directory, Vec::new())], project_dir.clone());
+
+    let mut tester = CommandTester::new(DebugAssetMapperCommand::command(
+        Arc::new(FnAssetMapper::default()),
+        Arc::new(repository),
+        &project_dir,
+    )?);
+    tester.execute(
+        input(&[("name", Value::from("components"))]),
+        ExecuteOptions::default(),
+    )?;
+
+    let display = tester.get_display(false)?;
+    assert!(display.contains("..."), "{display}");
+    assert!(!display.contains("No paths found."), "{display}");
     Ok(())
 }

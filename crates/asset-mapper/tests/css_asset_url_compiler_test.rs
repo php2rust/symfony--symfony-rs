@@ -29,7 +29,7 @@ fn mapped(
     ))
 }
 
-/// The stub's `getAssetFromSourcePath()`: foo.png and more-styles.css
+/// The stub's `getAssetFromSourcePath()`: the images, and more-styles.css
 /// (under `$more_styles_dir`).
 fn asset_mapper(more_styles: &'static [u8]) -> FnAssetMapper {
     FnAssetMapper::default().on_source_path(move |path| {
@@ -38,6 +38,31 @@ fn asset_mapper(more_styles: &'static [u8]) -> FnAssetMapper {
                 "images/foo.png",
                 "/assets/images/foo.png",
                 "/assets/images/foo.123456.png",
+            )),
+            b"/project/assets/images/foo(1).png" => Some(mapped(
+                "images/foo(1).png",
+                "/assets/images/foo(1).png",
+                "/assets/images/foo(1).123456.png",
+            )),
+            b"/project/assets/images/foo bar.png" => Some(mapped(
+                "images/foo bar.png",
+                "/assets/images/foo bar.png",
+                "/assets/images/foo bar.123456.png",
+            )),
+            b"/project/assets/data/foo.png" => Some(mapped(
+                "data/foo.png",
+                "/assets/data/foo.png",
+                "/assets/data/foo.123456.png",
+            )),
+            b"/project/assets/http/foo.png" => Some(mapped(
+                "http/foo.png",
+                "/assets/http/foo.png",
+                "/assets/http/foo.123456.png",
+            )),
+            b"/project/assets/datatables.css" => Some(mapped(
+                "datatables.css",
+                "/assets/datatables.css",
+                "/assets/datatables.abcd123.css",
             )),
             p if p == more_styles => Some(mapped(
                 "more-styles.css",

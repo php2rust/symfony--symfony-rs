@@ -262,14 +262,14 @@ impl CommandHandler for DebugAssetMapperCommand {
                 .map_err(console_error)?
             {
                 let mut path = self.relativize_path(&path);
-                if !full {
-                    path = self.shorten_path(&path);
-                }
                 if let Some(name) = name.as_deref().filter(|_| has_name)
                     && !contains(&path, name)
                     && !contains(&namespace, name)
                 {
                     continue;
+                }
+                if !full {
+                    path = self.shorten_path(&path);
                 }
                 path_rows.push((path, namespace));
             }

@@ -64,6 +64,7 @@
 #   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
 #   scripts/record.sh dom-xpath    crates/dom-xpath/tests/data/xpath.json (DOMXPath::evaluate() on loadHTML() documents)
 #   scripts/record.sh dom-crawler-html5 crates/dom-crawler/tests/data/html5.json (Crawler::parseHtml5() trees and saveHTML())
+#   scripts/record.sh dom-crawler-encodings crates/dom-crawler/tests/data/encodings.json (the encodings Crawler::parseHtml5() reads)
 #   scripts/record.sh php-html5    crates/php-html5/tests/data/trees.json (Dom\HTMLDocument trees, as html-sanitizer reads them)
 #   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
@@ -461,6 +462,17 @@ dom_crawler_html5() {
     python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "documents")' "$tmp"
     mv "$tmp" "$out"
     echo "HTML5 trees written to $out"
+}
+
+dom_crawler_encodings() {
+    local out=crates/dom-crawler/tests/data/encodings.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/dom_crawler_encodings.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "documents")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Encodings written to $out"
 }
 
 php_html5() {
@@ -2752,6 +2764,7 @@ case "${1:-}" in
     asset-mapper-compile-debug) asset_mapper_compile_debug ;;
     dom-xpath) dom_xpath ;;
     dom-crawler-html5) dom_crawler_html5 ;;
+    dom-crawler-encodings) dom_crawler_encodings ;;
     php-html5) php_html5 ;;
     dom-crawler-charsets) dom_crawler_charsets ;;
     clock) clock ;;

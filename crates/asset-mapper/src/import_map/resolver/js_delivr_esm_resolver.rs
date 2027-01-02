@@ -21,7 +21,8 @@ use symfony_http_client::contracts::{HttpClientInterface, Response};
 use super::{
     DownloadedPackage, PackageResolverInterface, ProgressCallback, ResolvedImportMapPackage,
 };
-use crate::compiler::ASSET_URL_PATTERN;
+use crate::compiler::parser::JavaScriptImportScanner;
+use crate::compiler::{ASSET_URL_PATTERN, asset_url};
 use crate::exception::{Class, Error, Result};
 use crate::import_map::batch_http_client::{BatchHttpClient, throw_first_error};
 use crate::import_map::{ImportMapEntry, ImportMapType, PackageRequireOptions};
@@ -33,9 +34,7 @@ pub const URL_PATTERN_DIST: &str = "https://cdn.jsdelivr.net/npm/%s@%s%s/+esm";
 pub const URL_PATTERN_ENTRYPOINT: &str =
     "https://data.jsdelivr.com/v1/packages/npm/%s@%s/entrypoints";
 
-pub const IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|await\simport\()("/npm/((?:@[^/]+/)?[^@]+?)(?:@([^/]+))?((?:/[^/]+)*?)/\+esm")(?:\)*)#"#;
-
-const RELATIVE_IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|await\simport\()(['"](\.{1,2}/[^'"]+)['"])(?:\)*)#"#;
+pub const IMPORT_REGEX: &str = r#"#(?:import\s*(?:[\w$]+,)?(?:(?:\{[^}]*\}|[\w$]+|\*\s*as\s+[\w$]+)\s*\bfrom\s*)?|export\s*(?:\{[^}]*\}|\*)\s*from\s*|import\()("/npm/((?:@[^/]+/)?[^@]+?)(?:@([^/]+))?((?:/[^/]+)*?)/\+esm")(?:\)*)#"#;
 
 /// The files requested so far, with their package.
 type RequestedFiles = HashSet<(Vec<u8>, Vec<u8>)>;
@@ -43,8 +42,6 @@ type RequestedFiles = HashSet<(Vec<u8>, Vec<u8>)>;
 const ES_MODULE_SHIMS: &[u8] = b"es-module-shims";
 
 static IMPORT_PATTERN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(IMPORT_REGEX.as_bytes()));
-static RELATIVE_IMPORT_PATTERN: LazyLock<Result<Pcre>> =
-    LazyLock::new(|| compile(RELATIVE_IMPORT_REGEX.as_bytes()));
 static CSS_URL_PATTERN: LazyLock<Result<Pcre>> =
     LazyLock::new(|| compile(ASSET_URL_PATTERN.as_bytes()));
 static JS_SOURCE_MAP: LazyLock<Result<Pcre>> =
@@ -86,10 +83,31 @@ fn get<'a>(array: &'a PhpArray, key: &str) -> Option<&'a Value> {
     array.get(&Key::from_bytes(key.as_bytes()))
 }
 
+/// A package to require, and whether it is only imported lazily.
+struct Requirement {
+    options: PackageRequireOptions,
+    is_lazy: bool,
+}
+
+/// The extra files of a file, and whether they are only imported lazily.
+#[derive(Default)]
+struct ExtraFiles(Vec<(Vec<u8>, bool)>);
+
+impl ExtraFiles {
+    /// `$extraFiles[$path] = $isLazy && ($extraFiles[$path] ?? true)`.
+    fn add(&mut self, path: Vec<u8>, is_lazy: bool) {
+        match self.0.iter_mut().find(|(name, _)| *name == path) {
+            Some((_, lazy)) => *lazy = *lazy && is_lazy,
+            None => self.0.push((path, is_lazy)),
+        }
+    }
+}
+
 /// A package being resolved: its options, the current response, its
 /// name and path, and the resolved version.
 struct RequiredPackage {
     options: PackageRequireOptions,
+    is_lazy: bool,
     response: Response,
     package_name: Vec<u8>,
     file_path: Vec<u8>,
@@ -102,6 +120,7 @@ struct ExtraFileRequest {
     extra_file: Vec<u8>,
     package_name: Vec<u8>,
     version: Vec<u8>,
+    is_lazy: bool,
 }
 
 /// `final class JsDelivrEsmResolver`.
@@ -134,9 +153,7 @@ impl JsDelivrEsmResolver {
     }
 
     /// `fetchPackageRequirementsFromImports($content)`.
-    fn fetch_package_requirements_from_imports(
-        content: &[u8],
-    ) -> Result<Vec<PackageRequireOptions>> {
+    fn fetch_package_requirements_from_imports(content: &[u8]) -> Result<Vec<Requirement>> {
         // imports from jsdelivr follow a predictable format
         let mut dependencies = Vec::new();
         for groups in preg_match_all(pattern(&IMPORT_PATTERN)?, content)? {
@@ -149,13 +166,16 @@ impl JsDelivrEsmResolver {
             let package_name = [part(2), part(4)].concat();
 
             check_package_path(&package_name)?;
-            dependencies.push(PackageRequireOptions::new(
-                package_name,
-                version.as_deref(),
-                None,
-                None,
-                false,
-            ));
+            dependencies.push(Requirement {
+                options: PackageRequireOptions::new(
+                    package_name,
+                    version.as_deref(),
+                    None,
+                    None,
+                    false,
+                ),
+                is_lazy: part(0).starts_with(b"import("),
+            });
         }
 
         Ok(dependencies)
@@ -167,7 +187,7 @@ impl JsDelivrEsmResolver {
     fn make_imports_bare(
         content: &[u8],
         dependencies: &mut Vec<Vec<u8>>,
-        extra_files: &mut Vec<Vec<u8>>,
+        extra_files: &mut ExtraFiles,
         r#type: ImportMapType,
         source_file_path: &[u8],
         use_esm: bool,
@@ -191,9 +211,13 @@ impl JsDelivrEsmResolver {
                 )
                 .map_err(|e| Error::new(Class::PhpRuntime, e.0))??
             } else {
-                for groups in preg_match_all(pattern(&RELATIVE_IMPORT_PATTERN)?, content)? {
-                    let path = group(content, &groups, 2).unwrap_or_default();
-                    extra_files.push(resolve_relative_package_path(source_file_path, path)?);
+                for import in JavaScriptImportScanner::scan(content) {
+                    if import.text.starts_with(b"./") || import.text.starts_with(b"../") {
+                        extra_files.add(
+                            resolve_relative_package_path(source_file_path, import.text)?,
+                            import.is_dynamic,
+                        );
+                    }
                 }
                 content.to_vec()
             };
@@ -214,10 +238,7 @@ impl JsDelivrEsmResolver {
         }
 
         for groups in preg_match_all(pattern(&CSS_URL_PATTERN)?, content)? {
-            // the url() branch's path is group 2, the @import branch's group 5
-            let path = group(content, &groups, 2)
-                .or_else(|| group(content, &groups, 5))
-                .unwrap_or_default();
+            let path = asset_url(content, &groups).path;
             if path.starts_with(b"data:") {
                 continue;
             }
@@ -228,7 +249,7 @@ impl JsDelivrEsmResolver {
 
             let source_file_path = [b"/".as_slice(), source_file_path].concat();
             let directory = php2rs_compatibility_tools::value::path::dirname(&source_file_path);
-            extra_files.push(Path::join(&[&directory, path])?);
+            extra_files.add(Path::join(&[&directory, path])?, false);
         }
 
         pattern(&CSS_SOURCE_MAP)?
@@ -260,11 +281,11 @@ impl JsDelivrEsmResolver {
     /// The version request of each package not resolved yet.
     fn request_versions(
         &self,
-        packages_to_require: &[PackageRequireOptions],
+        packages_to_require: Vec<Requirement>,
         resolved_packages: &[(Vec<u8>, ResolvedImportMapPackage)],
     ) -> Result<Vec<RequiredPackage>> {
         let mut required_packages = Vec::new();
-        for options in packages_to_require {
+        for Requirement { options, is_lazy } in packages_to_require {
             let package_specifier = trim_slashes(&options.package_module_specifier);
 
             // avoid resolving the same package twice
@@ -299,7 +320,8 @@ impl JsDelivrEsmResolver {
             }
             let response = self.get(&version_url)?;
             required_packages.push(RequiredPackage {
-                options: options.clone(),
+                options,
+                is_lazy,
                 response,
                 package_name,
                 file_path,
@@ -315,9 +337,9 @@ impl JsDelivrEsmResolver {
     #[expect(clippy::too_many_lines, reason = "upstream's loop body")]
     fn resolve_pass(
         &self,
-        packages_to_require: &[PackageRequireOptions],
+        packages_to_require: Vec<Requirement>,
         resolved_packages: &mut Vec<(Vec<u8>, ResolvedImportMapPackage)>,
-    ) -> Result<Vec<PackageRequireOptions>> {
+    ) -> Result<Vec<Requirement>> {
         // request the version of each package
         let mut required_packages =
             self.request_versions(packages_to_require, resolved_packages)?;
@@ -326,11 +348,14 @@ impl JsDelivrEsmResolver {
         let mut find_version_errors = Vec::new();
         let mut entrypoint_responses: Vec<(Vec<u8>, Response, Vec<u8>)> = Vec::new();
         for required in &mut required_packages {
-            if required.response.get_status_code()? != 200 {
-                find_version_errors.push((
-                    required.package_name.clone(),
-                    Arc::clone(&required.response),
-                ));
+            let status = required.response.get_status_code()?;
+            if status != 200 {
+                if status != 404 || !required.is_lazy {
+                    find_version_errors.push((
+                        required.package_name.clone(),
+                        Arc::clone(&required.response),
+                    ));
+                }
                 continue;
             }
 
@@ -386,14 +411,25 @@ impl JsDelivrEsmResolver {
         })?;
 
         // process the contents of each package & add the resolved package
-        let mut next_packages = Vec::new();
+        let mut next_packages: Vec<(Vec<u8>, Requirement)> = Vec::new();
         let mut get_content_errors = Vec::new();
         for required in required_packages {
-            if required.response.get_status_code()? != 200 {
-                get_content_errors.push((
-                    required.options.package_module_specifier.clone(),
-                    Arc::clone(&required.response),
-                ));
+            // upstream removes the lazy packages that have no version
+            let Some(version) = required.version else {
+                continue;
+            };
+            let is_lazy = required.is_lazy;
+            let status = required.response.get_status_code()?;
+            if status != 200 {
+                // the package works without the modules that it imports
+                // lazily and that jsDelivr cannot find (404), build (500),
+                // or that are too big for it (403)
+                if !is_lazy || !matches!(status, 403 | 404 | 500) {
+                    get_content_errors.push((
+                        required.options.package_module_specifier.clone(),
+                        Arc::clone(&required.response),
+                    ));
+                }
                 continue;
             }
 
@@ -408,20 +444,34 @@ impl JsDelivrEsmResolver {
                 ImportMapType::Js
             };
             let key = required.options.package_module_specifier.clone();
-            let resolved = ResolvedImportMapPackage::new(
-                required.options,
-                required.version.unwrap_or_default(),
-                r#type,
-            );
+            let resolved = ResolvedImportMapPackage::new(required.options, version, r#type);
             match resolved_packages.iter_mut().find(|(name, _)| *name == key) {
                 Some(slot) => slot.1 = resolved,
                 None => resolved_packages.push((key, resolved)),
             }
 
             let content = required.response.get_content(true)?;
-            next_packages.extend(Self::fetch_package_requirements_from_imports(
-                content.as_bytes(),
-            )?);
+            for mut dependency in Self::fetch_package_requirements_from_imports(content.as_bytes())?
+            {
+                dependency.is_lazy |= is_lazy;
+                let id = [
+                    dependency.options.package_module_specifier.as_slice(),
+                    b"@",
+                    dependency
+                        .options
+                        .version_constraint
+                        .as_deref()
+                        .unwrap_or_default(),
+                ]
+                .concat();
+
+                // many modules can import the same one
+                match next_packages.iter_mut().find(|(name, _)| *name == id) {
+                    Some(_) if dependency.is_lazy => {}
+                    Some((_, slot)) => *slot = dependency,
+                    None => next_packages.push((id, dependency)),
+                }
+            }
         }
 
         throw_first_error(&get_content_errors, |status, packages| {
@@ -431,9 +481,18 @@ impl JsDelivrEsmResolver {
         })?;
 
         // process any pending CSS entrypoints
-        next_packages.extend(Self::css_entrypoint_packages(entrypoint_responses)?);
-
-        Ok(next_packages)
+        Ok(next_packages
+            .into_iter()
+            .map(|(_, requirement)| requirement)
+            .chain(
+                Self::css_entrypoint_packages(entrypoint_responses)?
+                    .into_iter()
+                    .map(|options| Requirement {
+                        options,
+                        is_lazy: false,
+                    }),
+            )
+            .collect())
     }
 
     /// The CSS entrypoint of each package without a path, when jsDelivr
@@ -491,19 +550,21 @@ impl JsDelivrEsmResolver {
         package: &[u8],
         package_name: &[u8],
         version: &[u8],
-        extra_files: Vec<Vec<u8>>,
+        extra_files: ExtraFiles,
         requested: &mut RequestedFiles,
     ) -> Result<Vec<ExtraFileRequest>> {
         extra_files
+            .0
             .into_iter()
-            .filter(|file| requested.insert((package.to_vec(), file.clone())))
-            .map(|extra_file| {
+            .filter(|(file, _)| requested.insert((package.to_vec(), file.clone())))
+            .map(|(extra_file, is_lazy)| {
                 let url = url(URL_PATTERN_DIST_CSS, &[package_name, version, &extra_file]);
                 Ok(ExtraFileRequest {
                     response: self.get(&url)?,
                     extra_file,
                     package_name: package_name.to_vec(),
                     version: version.to_vec(),
+                    is_lazy,
                 })
             })
             .collect()
@@ -522,12 +583,17 @@ impl JsDelivrEsmResolver {
         let mut extra_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)> = Vec::new();
         for (package, responses) in package_file_responses {
             for request in responses {
-                if request.response.get_status_code()? != 200 {
-                    extra_file_errors.push((package.clone(), request.response));
+                let status = request.response.get_status_code()?;
+                if status != 200 {
+                    // the package works without the missing files that it
+                    // imports lazily
+                    if !request.is_lazy || status != 404 {
+                        extra_file_errors.push((package.clone(), request.response));
+                    }
                     continue;
                 }
 
-                let mut extra_files = Vec::new();
+                let mut extra_files = ExtraFiles::default();
 
                 let mut content = request.response.get_content(true)?.as_bytes().to_vec();
                 // only rewrite what can carry imports: an extra file can also be a font, an image or a source map
@@ -565,6 +631,9 @@ impl JsDelivrEsmResolver {
                     }
                 }
 
+                for (_, is_lazy) in &mut extra_files.0 {
+                    *is_lazy |= request.is_lazy;
+                }
                 let requests = self.request_extra_files(
                     &package,
                     &request.package_name,
@@ -654,12 +723,17 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
         packages_to_require: &[PackageRequireOptions],
     ) -> Result<Vec<ResolvedImportMapPackage>> {
         let mut resolved_packages = Vec::new();
-        let mut packages_to_require = packages_to_require.to_vec();
+        let mut packages_to_require: Vec<Requirement> = packages_to_require
+            .iter()
+            .map(|options| Requirement {
+                options: options.clone(),
+                is_lazy: false,
+            })
+            .collect();
 
         // `goto resolve_packages` while the contents add packages
         while !packages_to_require.is_empty() {
-            packages_to_require =
-                self.resolve_pass(&packages_to_require, &mut resolved_packages)?;
+            packages_to_require = self.resolve_pass(packages_to_require, &mut resolved_packages)?;
         }
 
         Ok(resolved_packages
@@ -712,18 +786,20 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
         let mut contents: Vec<(Vec<u8>, DownloadedPackage)> = Vec::new();
         let mut extra_file_responses: Vec<(Vec<u8>, Vec<ExtraFileRequest>)> = Vec::new();
         let mut requested = RequestedFiles::new();
-        for (package, response, entry) in &responses {
+        // each response is dropped when its package is done: the contents of
+        // all of them do not stay in memory
+        for (package, response, entry) in responses {
             if response.get_status_code()? != 200 {
-                errors.push((package.clone(), Arc::clone(response)));
+                errors.push((package, response));
                 continue;
             }
 
             if let Some(callback) = progress_callback {
-                callback(package, "started", response.as_ref(), total);
+                callback(&package, "started", response.as_ref(), total);
             }
 
             let mut dependencies = Vec::new();
-            let mut extra_files = Vec::new();
+            let mut extra_files = ExtraFiles::default();
             let content = Self::make_imports_bare(
                 response.get_content(true)?.as_bytes(),
                 &mut dependencies,
@@ -746,7 +822,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
                 requested.insert((package.clone(), package_path));
             }
             let requests = self.request_extra_files(
-                package,
+                &package,
                 &entry.get_package_name(),
                 entry.version.as_deref().unwrap_or_default(),
                 extra_files,
@@ -757,7 +833,7 @@ impl PackageResolverInterface for JsDelivrEsmResolver {
             }
 
             if let Some(callback) = progress_callback {
-                callback(package, "finished", response.as_ref(), total);
+                callback(&package, "finished", response.as_ref(), total);
             }
         }
 

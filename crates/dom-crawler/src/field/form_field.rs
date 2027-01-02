@@ -12,6 +12,7 @@ use php2rs_compatibility_tools::value::Value;
 use crate::crawler::Crawler;
 use crate::dom::DomNode;
 use crate::error::Error;
+use crate::field::FormField;
 
 /// What a `FormField` holds.
 #[derive(Debug, Clone)]
@@ -19,6 +20,9 @@ pub struct FormFieldState {
     pub(crate) node: DomNode,
     pub(crate) name: String,
     pub(crate) value: Value,
+    /// The field of the same name that this one replaced in the form
+    /// (`Form::$previousFields`).
+    pub(crate) previous: Option<Box<FormField>>,
 }
 
 impl FormFieldState {
@@ -29,6 +33,7 @@ impl FormFieldState {
             node,
             name,
             value: Value::Null,
+            previous: None,
         }
     }
 

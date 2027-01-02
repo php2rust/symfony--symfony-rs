@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/ImportMap/Resolver/JsDelivrEsmResolverTest.php
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::regex::Pcre;
@@ -17,6 +18,7 @@ use php2rs_rustfony_asset_mapper::import_map::{
     ImportMapEntry, ImportMapType, PackageRequireOptions,
 };
 use php2rs_rustfony_asset_mapper::{Class, Error};
+use rstest::rstest;
 use symfony_http_client::{FactoryItem, MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::common::{TestResult, bytes, opt_bytes, provider, s};
@@ -544,4 +546,254 @@ fn testDownloadPackagesRejectsDotSegmentsInImports() -> TestResult {
 
     assert_rejects_dot_segments(&error);
     Ok(())
+}
+
+const MISSING: &str = "Couldn't find the requested file.";
+
+/// A client that answers `respond($url)`: the status and the body.
+fn responding_client(
+    respond: impl Fn(&str) -> (i64, String) + Send + Sync + 'static,
+) -> Arc<MockHttpClient> {
+    Arc::new(MockHttpClient::new(
+        ResponseFactory::callback(move |_, url, _| {
+            let (status, body) = respond(&s(url));
+            let mut info = PhpArray::new();
+            info.insert("http_code", Value::Int(status));
+            Ok(MockResponse::new(body.into_bytes(), info).into())
+        }),
+        Some("https://example.com"),
+    ))
+}
+
+/// The answers about versions and entrypoints that the tests of lazy
+/// imports share; `None` for another URL.
+fn metadata(url: &str) -> Option<(i64, String)> {
+    if url.contains("/resolved") {
+        Some((200, r#"{"version":"1.0.0"}"#.to_owned()))
+    } else if url.contains("/entrypoints") {
+        Some((200, r#"{"entrypoints":[]}"#.to_owned()))
+    } else {
+        None
+    }
+}
+
+fn raw_editor() -> Vec<(Vec<u8>, ImportMapEntry)> {
+    vec![(
+        b"editor".to_vec(),
+        ImportMapEntry::create_remote(
+            b"editor".to_vec(),
+            ImportMapType::Js,
+            b"/any/path".to_vec(),
+            b"1.0.0".to_vec(),
+            b"editor/index.js".to_vec(),
+            false,
+        )
+        .with_use_esm(false),
+    )]
+}
+
+fn specifiers(client: Arc<MockHttpClient>, package: &str) -> Result<Vec<String>, Error> {
+    let packages = JsDelivrEsmResolver::new(Some(client))?
+        .resolve_packages(&[PackageRequireOptions::new(package, None, None, None, false)])?;
+    Ok(packages
+        .iter()
+        .map(|package| s(&package.require_options.package_module_specifier))
+        .collect())
+}
+
+fn assert_runtime_error(error: &Error, message: &str) {
+    assert_eq!(Class::Runtime, error.class());
+    assert!(
+        error.message_lossy().contains(message),
+        "{}",
+        error.message_lossy()
+    );
+}
+
+#[test]
+fn testDownloadRawPackageSkipsTheLazyFilesThatAreMissing() -> TestResult {
+    let client = responding_client(|url| {
+        if url.ends_with("/editor@1.0.0/index.js") {
+            (200, r#"import "./core.js"; const css = () => import("./css.js"), node = () => import("./node.js");"#.to_owned())
+        } else if url.ends_with("/editor@1.0.0/core.js") {
+            (200, "core".to_owned())
+        } else if url.ends_with("/editor@1.0.0/css.js") {
+            (200, "css".to_owned())
+        } else {
+            (404, MISSING.to_owned())
+        }
+    });
+
+    let packages =
+        JsDelivrEsmResolver::new(Some(client))?.download_packages(&raw_editor(), None)?;
+
+    assert_eq!(
+        vec![
+            (b"/core.js".to_vec(), b"core".to_vec()),
+            (b"/css.js".to_vec(), b"css".to_vec())
+        ],
+        packages[0].1.extra_files
+    );
+    Ok(())
+}
+
+/// The error when `/index.js` has `content` and each other file answers
+/// `status`.
+fn raw_package_error(
+    content: &'static str,
+    status: i64,
+    body: &'static str,
+) -> Result<Option<Error>, Error> {
+    let client = responding_client(move |url| {
+        if url.ends_with("/editor@1.0.0/index.js") {
+            (200, content.to_owned())
+        } else {
+            (status, body.to_owned())
+        }
+    });
+    Ok(JsDelivrEsmResolver::new(Some(client))?
+        .download_packages(&raw_editor(), None)
+        .err())
+}
+
+#[test]
+fn testDownloadRawPackageFailsWhenALazyFileCannotBeDownloaded() -> TestResult {
+    assert_runtime_error(
+        &raw_package_error(
+            r#"const css = () => import("./css.js");"#,
+            503,
+            "Service unavailable",
+        )?
+        .ok_or("no exception")?,
+        "Error 503 downloading extra imported files from jsDelivr for \"editor\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testDownloadRawPackageFailsWhenAnImportedFileIsMissing() -> TestResult {
+    assert_runtime_error(
+        &raw_package_error(
+            r#"const lazy = () => import("./core.js"); import "./core.js";"#,
+            404,
+            MISSING,
+        )?
+        .ok_or("no exception")?,
+        "Error 404 downloading extra imported files from jsDelivr for \"editor\".",
+    );
+    Ok(())
+}
+
+#[test]
+fn testResolvePackagesSkipsTheLazyImportsThatFail() -> TestResult {
+    let client = responding_client(|url| {
+        if url.contains("/unknown/resolved") {
+            return (404, "Not found".to_owned());
+        }
+        metadata(url).unwrap_or_else(|| {
+            let (status, body) = if url.ends_with("/editor@1.0.0/+esm") {
+                (200, r#"const l=[()=>import("/npm/editor@1.0.0/css.js/+esm"),()=>import("/npm/editor@1.0.0/php.js/+esm"),()=>import("/npm/unknown/+esm"),()=>import("/npm/huge@1.0.0/+esm"),()=>import("/npm/sharp@1.0.0/+esm")]"#)
+            } else if url.ends_with("/huge@1.0.0/+esm") {
+                (403, "Package size exceeded the configured limit of 150 MB.")
+            } else if url.ends_with("/sharp@1.0.0/+esm") {
+                (500, "Failed to bundle sharp@1.0.0 as ESM.")
+            } else if url.ends_with("/editor@1.0.0/css.js/+esm") {
+                (200, r#"import"/npm/css-parser@1.0.0/+esm""#)
+            } else {
+                (404, MISSING)
+            };
+            (status, body.to_owned())
+        })
+    });
+
+    assert_eq!(
+        vec!["editor", "editor/css.js"],
+        specifiers(client, "editor")?
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case::version(
+    "/highlighter/resolved",
+    "Error 503 finding version from jsDelivr for the following packages: \"highlighter\"."
+)]
+#[case::content(
+    "/highlighter@1.0.0/+esm",
+    "Error 503 requiring packages from jsDelivr for \"highlighter\"."
+)]
+fn testResolvePackagesFailsWhenALazyImportFailsWithAnotherError(
+    #[case] failing_url: &'static str,
+    #[case] expected_message: &str,
+) {
+    let client = responding_client(move |url| {
+        if url.contains(failing_url) {
+            return (503, "Service unavailable".to_owned());
+        }
+        metadata(url).unwrap_or_else(|| {
+            (
+                200,
+                r#"const l=()=>import("/npm/highlighter/+esm")"#.to_owned(),
+            )
+        })
+    });
+
+    let error = specifiers(client, "editor").expect_err("no exception");
+    assert_runtime_error(&error, expected_message);
+}
+
+#[test]
+fn testResolvePackagesRequestsAModuleImportedSeveralTimesOnce() -> TestResult {
+    let urls = Arc::new(Mutex::new(Vec::new()));
+    let requested = Arc::clone(&urls);
+    let client = responding_client(move |url| {
+        requested
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(url.to_owned());
+        metadata(url).unwrap_or_else(|| {
+            let body = if url.ends_with("/charts@1.0.0/+esm") {
+                r#"import"/npm/colors@1.0.0/+esm";const l=[()=>import("/npm/bar@1.0.0/+esm"),()=>import("/npm/pie@1.0.0/+esm")]"#
+            } else if url.ends_with("/shapes@1.0.0/+esm") {
+                "shapes"
+            } else {
+                r#"import"/npm/shapes@1.0.0/+esm""#
+            };
+            (200, body.to_owned())
+        })
+    });
+
+    assert_eq!(
+        vec!["charts", "colors", "bar", "pie", "shapes"],
+        specifiers(client, "charts")?
+    );
+    let urls = urls.lock().unwrap_or_else(PoisonError::into_inner);
+    let unique: HashSet<&String> = urls.iter().collect();
+    assert_eq!(unique.len(), urls.len(), "{urls:?}");
+    Ok(())
+}
+
+#[rstest]
+#[case::first(
+    r#"import"/npm/css-parser@1.0.0/+esm";const l=()=>import("/npm/css-parser@1.0.0/+esm")"#
+)]
+#[case::last(
+    r#"const l=()=>import("/npm/css-parser@1.0.0/+esm");import"/npm/css-parser@1.0.0/+esm""#
+)]
+fn testResolvePackagesFailsWhenAnImportThatIsNotLazyFails(#[case] content: &'static str) {
+    let client = responding_client(move |url| {
+        metadata(url).unwrap_or_else(|| {
+            if url.ends_with("/editor@1.0.0/+esm") {
+                (200, content.to_owned())
+            } else {
+                (404, MISSING.to_owned())
+            }
+        })
+    });
+
+    let error = specifiers(client, "editor").expect_err("no exception");
+    assert_runtime_error(
+        &error,
+        "Error 404 requiring packages from jsDelivr for \"css-parser\".",
+    );
 }
