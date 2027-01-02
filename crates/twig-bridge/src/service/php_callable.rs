@@ -9,6 +9,8 @@
 //!
 //! Upstream: twig/twig src/Util/ReflectionCallable.php src/Util/CallableParameters.php src/Node/Expression/CallExpression.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::reflection::{
     MethodInfo, ParameterInfo, ParameterKind, Type,
@@ -23,13 +25,29 @@ use twig::{Error, TwigCallable};
 use super::EnvironmentObject;
 use super::runtime_object::runtime_value;
 
+/// The Rust code of a static PHP method.
+#[derive(Clone)]
+pub struct StaticMethod(Arc<Code>);
+
+type Code = dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync;
+
+impl StaticMethod {
+    /// A method that `code` runs.
+    #[must_use]
+    pub fn new(code: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(code))
+    }
+}
+
 /// What a template calls.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 enum Target {
     /// A closure, or a method of an object.
     Method(Object, String),
     /// `[Runtime::class, 'method']` or `'Class::method'`.
     Class(String, String),
+    /// A static method whose Rust code is known.
+    Static(StaticMethod),
 }
 
 impl Target {
@@ -66,27 +84,45 @@ impl Target {
                 None => class_table::method(object.class(), method),
             },
             Self::Class(class, method) => class_table::method(class, method),
+            Self::Static(_) => None,
         }
     }
 
-    /// The object and the method. Twig calls a static method on its class,
-    /// and another method on the runtime of the class.
-    fn resolve(&self, call: &Call<'_>, extension: &Value) -> Result<(Object, String), Error> {
-        let (class, method) = match self {
-            Self::Method(object, method) => return Ok((object.clone(), method.clone())),
-            Self::Class(class, method) => (class.trim_start_matches('\\'), method),
+    /// Calls the method. Twig calls a static method on its class, and
+    /// another method on the runtime of the class.
+    fn call(&self, call: &Call<'_>, extension: &Value, arguments: &[Value]) -> R {
+        let (object, method) = match self {
+            Self::Static(StaticMethod(code)) => return code(arguments).map_err(Error::from),
+            Self::Method(object, method) => (object.clone(), method),
+            Self::Class(class, method) => (
+                owner(call, extension, class.trim_start_matches('\\'), method)?,
+                method,
+            ),
         };
-        if let Value::Object(extension) = extension
-            && extension.class().eq_ignore_ascii_case(class)
-        {
-            return Ok((extension.clone(), method.clone()));
-        }
-        match runtime_value(&call.env.runtime(class)?) {
-            Some(Value::Object(runtime)) => Ok((runtime, method.clone())),
-            _ => Err(Error::logic(format!(
-                "The runtime \"{class}\" has no PHP method \"{method}\"."
-            ))),
-        }
+        let answer = object.call_method(method, arguments).unwrap_or_else(|| {
+            Err(Thrown::new(
+                "Error",
+                format!("Call to undefined method {}::{method}()", object.class()),
+                0,
+            ))
+        });
+        answer.map_err(Error::from)
+    }
+}
+
+/// The object of `class`: the extension that declares the callable, or a
+/// runtime.
+fn owner(call: &Call<'_>, extension: &Value, class: &str, method: &str) -> Result<Object, Error> {
+    if let Value::Object(extension) = extension
+        && extension.class().eq_ignore_ascii_case(class)
+    {
+        return Ok(extension.clone());
+    }
+    match runtime_value(&call.env.runtime(class)?) {
+        Some(Value::Object(runtime)) => Ok(runtime),
+        _ => Err(Error::logic(format!(
+            "The runtime \"{class}\" has no PHP method \"{method}\"."
+        ))),
     }
 }
 
@@ -178,29 +214,35 @@ pub(super) fn with_callable(
     let parameters = target.reflection().map_or_else(Vec::new, |function| {
         function.parameters.iter().map(parameter).collect()
     });
-    let extension = extension.clone();
-    let options = twig.clone();
-    twig.by_name(parameters, move |call, given| {
-        run(&options, &target, &extension, call, given)
-    })
+    bound(twig, parameters, target, extension.clone())
 }
 
-fn run(
-    twig: &TwigCallable,
-    target: &Target,
-    extension: &Value,
-    call: &Call<'_>,
-    given: Vec<Value>,
-) -> R {
-    let mut arguments = own_arguments(twig, call)?;
-    arguments.extend(given);
-    let (object, method) = target.resolve(call, extension)?;
-    let answer = object.call_method(&method, &arguments).unwrap_or_else(|| {
-        Err(Thrown::new(
-            "Error",
-            format!("Call to undefined method {}::{method}()", object.class()),
-            0,
-        ))
-    });
-    answer.map_err(Error::from)
+/// `twig`, a callable of an attribute, which calls the method that it names
+/// ([`TwigCallable::callable`]). The method has these parameters, and the
+/// code `static_method` if it is static.
+#[must_use]
+pub fn with_method(
+    twig: TwigCallable,
+    parameters: Vec<Parameter>,
+    static_method: Option<StaticMethod>,
+) -> TwigCallable {
+    let named = || Target::of(&Value::from(twig.callable()?));
+    match static_method.map(Target::Static).or_else(named) {
+        Some(target) => bound(twig, parameters, target, Value::Null),
+        None => twig,
+    }
+}
+
+fn bound(
+    twig: TwigCallable,
+    parameters: Vec<Parameter>,
+    target: Target,
+    extension: Value,
+) -> TwigCallable {
+    let options = twig.clone();
+    twig.by_name(parameters, move |call, given| {
+        let mut arguments = own_arguments(&options, call)?;
+        arguments.extend(given);
+        target.call(call, &extension, &arguments)
+    })
 }

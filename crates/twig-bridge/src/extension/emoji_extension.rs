@@ -34,6 +34,17 @@ impl EmojiExtension {
     /// `EmojiExtension::class`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::emoji_extension",
+            crate::extension::emoji_extension,
+            [emojify]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(EmojiExtension::class)`.
     #[must_use]
@@ -103,11 +114,7 @@ impl Extension for EmojiExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::emoji_extension",
-            crate::extension::emoji_extension,
-            [emojify]
-        )
+        Self::rust_functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

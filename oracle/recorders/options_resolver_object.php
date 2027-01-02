@@ -25,6 +25,22 @@ $cases = [
         ->setDefault('a', 'x')
         ->setDefault('a', static fn (Options $o, $previous) => $previous . 'y')
         ->resolve(),
+    'a_declared_closure_is_lazy' => static fn () => (new OptionsResolver())
+        ->setDefaults(['a' => 2, 'b' => static function (Options $o) { return $o['a'] * 10; }])
+        ->resolve(['a' => 4]),
+    'a_declared_closure_with_a_nullable_type_is_lazy' => static fn () => (new OptionsResolver())
+        ->setDefaults(['a' => 2, 'b' => static function (?Options $o) { return $o['a'] * 10; }])
+        ->resolve(),
+    'a_declared_closure_gets_the_previous_value' => static fn () => (new OptionsResolver())
+        ->setDefault('a', 'x')
+        ->setDefault('a', static function (Options $o, $previous) { return $previous . 'y'; })
+        ->resolve(),
+    'a_declared_closure_of_a_union_is_a_value' => static fn () => (new OptionsResolver())
+        ->setDefault('a', static function (Options|array $o) { return 1; })
+        ->resolve()['a'] instanceof Closure,
+    'a_declared_closure_without_a_type_is_a_value' => static fn () => (new OptionsResolver())
+        ->setDefault('a', static function ($o) { return 1; })
+        ->resolve()['a'] instanceof Closure,
     'a_closure_checks_the_value' => static fn () => (new OptionsResolver())
         ->setDefault('a', 2)
         ->setAllowedValues('a', static fn ($value) => $value > 1)

@@ -106,6 +106,7 @@ mod memory_data_collector_test;
 mod merge_extension_configuration_pass_test;
 mod moved_classes_test;
 mod not_tagged_controller_value_resolver_test;
+mod object_controllers_recorded;
 mod profiler_csv_test;
 mod profiler_listener_test;
 mod profiler_test;

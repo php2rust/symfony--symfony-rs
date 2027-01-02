@@ -1268,8 +1268,8 @@ impl RequestHandlerInterface for MockRequestHandler {
         Ok(())
     }
 
-    fn is_file_upload(&self, _data: &Value) -> bool {
-        false
+    fn is_file_upload(&self, _data: &Value) -> Result<bool, Error> {
+        Ok(false)
     }
 
     fn as_any(&self) -> &dyn Any {

@@ -42,6 +42,17 @@ impl LogoutUrlExtension {
     /// `Symfony\Bridge\Twig\Extension\LogoutUrlExtension`.
     pub const CLASS: &str = definition::CLASS;
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::logout_url_extension",
+            crate::extension::logout_url_extension,
+            [logout_url, logout_path, logout_form, logout_button]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(LogoutUrlExtension::class)`.
     #[must_use]
@@ -135,11 +146,7 @@ impl Extension for LogoutUrlExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::logout_url_extension",
-            crate::extension::logout_url_extension,
-            [logout_url, logout_path, logout_form, logout_button]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

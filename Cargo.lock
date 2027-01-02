@@ -80,7 +80,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -4274,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#1c82b7e90de5e694a3c826d7d697c4f27510142c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4449,7 +4448,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "encoding_rs",
 ]
@@ -4457,7 +4456,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -5598,6 +5597,7 @@ version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
+ "rstest",
  "serde_json",
 ]
 
@@ -8570,7 +8570,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-cssinliner-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
@@ -8582,7 +8582,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-inky-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-lorenzo-pinky",
@@ -8594,7 +8594,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-markdown-extra"
 version = "0.1.0+3.31.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-league-commonmark",
@@ -8607,7 +8607,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#34498e7edea1d4f33b32237af0d6a1bc459a513c"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "dunce",
  "php2rs-compatibility-tools",
@@ -11663,7 +11663,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

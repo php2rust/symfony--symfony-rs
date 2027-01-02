@@ -51,6 +51,25 @@ impl WorkflowExtension {
     /// `Symfony\Bridge\Twig\Extension\WorkflowExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WorkflowExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::workflow_extension",
+            crate::extension::workflow_extension,
+            [
+                workflow_can,
+                workflow_transitions,
+                workflow_transition,
+                workflow_has_marked_place,
+                workflow_marked_places,
+                workflow_metadata,
+                workflow_transition_blockers
+            ]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(WorkflowExtension::class)`.
     #[must_use]
@@ -304,19 +323,7 @@ impl Extension for WorkflowExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::workflow_extension",
-            crate::extension::workflow_extension,
-            [
-                workflow_can,
-                workflow_transitions,
-                workflow_transition,
-                workflow_has_marked_place,
-                workflow_marked_places,
-                workflow_metadata,
-                workflow_transition_blockers
-            ]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

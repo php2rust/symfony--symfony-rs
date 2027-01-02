@@ -53,6 +53,17 @@ impl WebLinkExtension {
     /// `Symfony\Bridge\Twig\Extension\WebLinkExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WebLinkExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::web_link_extension",
+            crate::extension::web_link_extension,
+            [link, preload, dns_prefetch, preconnect, prefetch, prerender]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(WebLinkExtension::class)`.
     #[must_use]
@@ -159,11 +170,7 @@ impl Extension for WebLinkExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::web_link_extension",
-            crate::extension::web_link_extension,
-            [link, preload, dns_prefetch, preconnect, prefetch, prerender]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

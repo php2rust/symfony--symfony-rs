@@ -1,7 +1,9 @@
 //! Port of Symfony\Component\ExpressionLanguage\Node\GetAttrNode.php.
 //!
-//! Objects are php-value objects: a property is read from
-//! `PhpObject::properties()`; a method is called when the object is a
+//! Objects are php-value objects: a property is read with
+//! `PhpObject::try_property()`, or else with the object's `__get()`. One
+//! that code outside the class cannot read gives null (PHP throws an
+//! `Error`). A method is called when the object is a
 //! [`crate::object::MethodObject`] that has it, `__invoke` of a
 //! `Closure`, or a method that `PhpObject::methods()` lists (called with
 //! `PhpObject::call_method()`); an `ArrayAccess` is php-value's
@@ -12,7 +14,7 @@
 //! Upstream: symfony/expression-language Node/GetAttrNode.php
 
 use php2rs_compatibility_tools::value::object::{ArrayObject, Closure};
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use super::{ArrayNode, Flag, Node};
 use crate::compiler::Compiler;
@@ -61,6 +63,26 @@ pub struct GetAttrNode {
 /// The class `convertToArrayAccess()` belongs to, as compiled code
 /// names it.
 pub const CLASS: &str = "Symfony\\Component\\ExpressionLanguage\\Node\\GetAttrNode";
+
+/// `$object->$name`.
+fn read_property(object: &Object, name: &PhpString) -> Result<Value, Error> {
+    if let Some(value) = object.try_property(name.as_bytes())? {
+        return Ok(value);
+    }
+    let has_magic_get = object
+        .methods()
+        .iter()
+        .any(|method| method.eq_ignore_ascii_case("__get"));
+    let is_null = object
+        .public_properties()
+        .get_bytes(name.as_bytes())
+        .is_some();
+    if is_null || !has_magic_get {
+        return Ok(Value::Null);
+    }
+    let value = object.call_method("__get", &[Value::String(name.clone())]);
+    Ok(value.transpose()?.unwrap_or(Value::Null))
+}
 
 impl GetAttrNode {
     /// `new GetAttrNode($node, $attribute, $arguments, $type)`.
@@ -209,14 +231,10 @@ impl GetAttrNode {
                     return Err(self.property_error("get property", "non-object"));
                 }
                 let property = php::to_string(&self.attribute.constant_value())?;
-                Ok(match &value {
-                    Value::Object(o) => o
-                        .properties()
-                        .get(&Key::from_bytes(property.as_bytes()))
-                        .cloned()
-                        .unwrap_or(Value::Null),
-                    _ => Value::Null,
-                })
+                match &value {
+                    Value::Object(object) => read_property(object, &property),
+                    _ => Ok(Value::Null),
+                }
             }
             GetAttrType::Method => {
                 if value.is_null() && self.attribute_is_null_safe() {
