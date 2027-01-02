@@ -10,10 +10,12 @@
     reason = "the helpers of the tests stop a test as a test does"
 )]
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
 use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array, request_objects};
 use php2rs_rustfony_options_resolver::OptionsResolver;
 use php2rs_rustfony_options_resolver::object::{lazy_default, resolver_value};
 use rstest::rstest;
@@ -328,4 +330,28 @@ fn the_object_does_what_php_does(#[case] name: &str, #[case] actual: Case) {
 #[test]
 fn the_exception_of_a_closure_keeps_its_code() {
     assert_eq!(throwing_normalizer().unwrap_err().code, 7);
+}
+
+/// A closure among the options that holds `$options`: the two refer to each
+/// other, and PHP frees them at the end of the request.
+#[test]
+fn a_closure_that_holds_its_options_is_freed_with_the_request() {
+    let held = Arc::new(());
+    let inner = Arc::clone(&held);
+    request_objects::start();
+    let lazy = Closure::new(move |args| {
+        let (options, held) = (args[0].clone(), Arc::clone(&inner));
+        Value::new_object(Closure::new(move |_| {
+            let _ = &held;
+            options.clone()
+        }))
+    });
+    let options = [("entry_options", lazy_default(lazy, false))];
+    resolver()
+        .call("setDefaults", &[PhpArray::from_iter(options).into()])
+        .call("resolve", &[])
+        .unwrap();
+    let during = Arc::strong_count(&held);
+    request_objects::free();
+    assert_eq!((during, Arc::strong_count(&held)), (3, 1));
 }
