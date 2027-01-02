@@ -15,13 +15,17 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::{Value, php_array};
 use php2rs_rustfony_mailer::event::FailedMessageEvent;
 use php2rs_rustfony_mailer::event_listener::MessageListener;
+use php2rs_rustfony_mailer::header::TrackingHeader;
 use php2rs_rustfony_mailer::transport::{AbstractTransport, NullTransport, TransportInterface};
-use php2rs_rustfony_mailer::{RemoteTemplateEmail, RemoteTemplateEmailExt, SharedMessage};
+use php2rs_rustfony_mailer::{
+    RemoteTemplateEmail, RemoteTemplateEmailExt, SentMessage, SharedMessage,
+};
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_event_dispatcher::{
     EventDispatcher, EventDispatcherInterface as _, EventSubscriber, Listener,
 };
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_mime::header::{HeaderBody, Headers};
 use symfony_mime::raw_message::RawMessage;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 use symfony_rate_limiter::{RateLimit, RateLimiterFactory};
@@ -30,7 +34,7 @@ use twig::Environment;
 use twig::loader::{ArrayLoader, CompiledLoader};
 
 use crate::support::{
-    CountingTransport, FakeTransport, NeverLimiter, envelope, rejecting_dispatcher,
+    CountingTransport, FakeTransport, NeverLimiter, email, envelope, rejecting_dispatcher,
 };
 
 /// `assertEqualsWithDelta($expected, $actual, 1)`.
@@ -277,5 +281,73 @@ fn testRejectMessage() {
             .send(&message, Some(&envelope))
             .expect("no error")
             .is_none()
+    );
+}
+
+/// `addTrackingHeaders()` of the anonymous transport.
+fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
+    let tracking = TrackingHeader::from_headers(headers).unwrap_or_default();
+    let flag = |flag: Option<bool>| flag.map_or_else(|| "null".to_owned(), |flag| flag.to_string());
+    headers.add_text_header(
+        "X-Provider-Track",
+        format!(
+            "[{},{}]",
+            flag(tracking.get_opens()),
+            flag(tracking.get_clicks())
+        ),
+    )?;
+    headers.remove(TrackingHeader::NAME);
+    Ok(())
+}
+
+#[test]
+fn testTrackingFlagsAddedByAListener() {
+    let dispatcher = Arc::new(EventDispatcher::new());
+    let mut defaults = Headers::default();
+    defaults
+        .add(TrackingHeader::create(Some(false), Some(false)).expect("a header"))
+        .expect("added");
+    let listener = MessageListener::new(Some(defaults), None, &MessageListener::DEFAULT_RULES)
+        .expect("a listener");
+    dispatcher
+        .add_subscriber(Arc::new(listener))
+        .expect("subscribed");
+    let mut transport = CountingTransport::new(Some(dispatcher));
+    transport.base = transport.base.with_tracking_headers(add_tracking_headers);
+
+    let message = SharedMessage::from(email("fabien@example.com", "helene@example.com", "Hello"));
+    let provider_track = |sent: &SentMessage| {
+        sent.get_original_message()
+            .with_headers(|headers| headers.get_header_body("X-Provider-Track"))
+            .flatten()
+    };
+    let sent = transport
+        .send(&message, None)
+        .expect("sent")
+        .expect("a message");
+    assert!(
+        matches!(provider_track(&sent), Some(HeaderBody::Text(text)) if text == b"[false,false]")
+    );
+    let text = sent.get_message().lock().to_string().expect("the message");
+    assert!(!String::from_utf8_lossy(&text).contains(TrackingHeader::NAME));
+
+    message
+        .with_headers_mut(|headers| {
+            headers
+                .add(TrackingHeader::create(Some(true), None).expect("a header"))
+                .map(|_| ())
+        })
+        .expect("headers")
+        .expect("added");
+    let sent = transport
+        .send(&message, None)
+        .expect("sent")
+        .expect("a message");
+    assert!(
+        matches!(provider_track(&sent), Some(HeaderBody::Text(text)) if text == b"[true,null]")
+    );
+    assert_eq!(
+        Some(true),
+        message.with_headers(|headers| headers.has(TrackingHeader::NAME))
     );
 }

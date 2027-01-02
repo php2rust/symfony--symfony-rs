@@ -87,7 +87,6 @@ impl TransportInterface for Transports {
         let Some(transport) = header else {
             return default.send(message, envelope);
         };
-        message.with_headers_mut(|headers| headers.remove("X-Transport"));
         let Some((_, selected)) = self.transports.iter().find(|(n, _)| *n == transport) else {
             let names: Vec<&str> = self.transports.iter().map(|(n, _)| n.as_str()).collect();
             return Err(Error::invalid_argument(format!(
@@ -95,6 +94,7 @@ impl TransportInterface for Transports {
                 names.join("\", \"")
             )));
         };
+        message.with_headers_mut(|headers| headers.remove("X-Transport"));
         selected.send(message, envelope).inspect_err(|_| {
             message.with_headers_mut(|headers| {
                 let _ = headers.add_text_header("X-Transport", transport.as_bytes());

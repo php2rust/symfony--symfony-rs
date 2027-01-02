@@ -6529,6 +6529,7 @@ dependencies = [
  "rustls",
  "serde_json",
  "socket2",
+ "tempfile",
 ]
 
 [[package]]

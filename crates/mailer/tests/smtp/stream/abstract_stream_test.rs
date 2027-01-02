@@ -1,11 +1,12 @@
 //! Upstream: symfony/mailer Tests/Transport/Smtp/Stream/AbstractStreamTest.php
 
-use std::io::Write;
+use std::any::Any;
+use std::io::{self, Write};
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 use php2rs_rustfony_mailer::Result;
-use php2rs_rustfony_mailer::transport::smtp::stream::{AbstractStream, Stream, replace};
+use php2rs_rustfony_mailer::transport::smtp::stream::{AbstractStream, Stream, StreamIo, replace};
 use rstest::rstest;
 
 #[rstest]
@@ -72,5 +73,46 @@ fn testHasPendingData() {
     assert_eq!(
         b"421 4.4.1 Connection timed out\r\n".to_vec(),
         stream.read_line().unwrap()
+    );
+}
+
+/// A stream that cannot be read (upstream opens a file with the mode `w`).
+struct UnreadableIo;
+
+impl StreamIo for UnreadableIo {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+
+    fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+        Err(io::Error::other("Bad file descriptor"))
+    }
+
+    fn poll_readable(&mut self) -> bool {
+        true
+    }
+
+    fn into_any(self: Box<Self>) -> Box<dyn Any + Send> {
+        self
+    }
+}
+
+#[test]
+fn testReadLineFailureKeepsTheReasonApartFromTheHost() {
+    let mut stream = PairStream {
+        base: AbstractStream::with_io(Box::new(UnreadableIo)),
+    };
+
+    let error = stream.read_line().expect_err("the read fails");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(
+        error
+            .message()
+            .starts_with("Unable to read from connection to \"pair\": fgets(): "),
+        "{error}"
     );
 }

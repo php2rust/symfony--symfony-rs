@@ -1,6 +1,6 @@
 //! Upstream: symfony/mailer Tests/Transport/RoundRobinTransportTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock, Weak};
 
 use php2rs_rustfony_mailer::SharedMessage;
 use php2rs_rustfony_mailer::transport::{RoundRobinTransport, TransportInterface};
@@ -253,4 +253,103 @@ fn testStopStopsTheTransportsThatHoldAConnection() {
         transport.send(&message, Some(&envelope)).expect("sent");
     }
     assert!(streams.iter().all(|stream| !stream.is_closed()));
+}
+
+/// Fails for the message `rejected`.
+fn rejecting(name: &str) -> Arc<MockTransport> {
+    MockTransport::deciding(name, |message| {
+        let text = message.lock().to_string().expect("the message");
+        if text == b"rejected" {
+            failure()
+        } else {
+            Behavior::Null
+        }
+    })
+}
+
+/// Fails after more than the retry period.
+fn slow_failure(name: &str) -> Arc<MockTransport> {
+    MockTransport::deciding(name, |_| {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+        failure()
+    })
+}
+
+#[test]
+fn testSendAfterAllTransportsFailed() {
+    let t1 = rejecting("t1");
+    let t2 = rejecting("t2");
+    let t =
+        RoundRobinTransport::new(vec![t1.shared(), t2.shared()], None, None).expect("transport");
+    t.set_cursor(0);
+
+    let error = t
+        .send(&SharedMessage::from(RawMessage::new("rejected")), None)
+        .expect_err("all transports fail");
+    assert_eq!("All transports failed.", error.message());
+
+    t.send(&SharedMessage::from(RawMessage::new("accepted")), None)
+        .expect("sent");
+    assert_transports(&t, Some(1), &[]);
+    assert_eq!((2, 1), (t1.calls(), t2.calls()));
+}
+
+#[test]
+fn testSendTriesEachTransportOnceWhenFailuresLastLongerThanTheRetryPeriod() {
+    let t1 = slow_failure("t1");
+    let t2 = slow_failure("t2");
+    let t =
+        RoundRobinTransport::new(vec![t1.shared(), t2.shared()], Some(0), None).expect("transport");
+
+    let error = t.send(&raw(), None).expect_err("all transports fail");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(error.message().contains("All transports failed."));
+    assert_eq!((1, 1), (t1.calls(), t2.calls()));
+}
+
+/// `microtime(true)`.
+fn now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("a time after 1970")
+        .as_secs_f64()
+}
+
+#[test]
+fn testSendKeepsSkippingDeadTransportsWhenAnotherOneCanBeRetried() {
+    let t1 = MockTransport::new("t1");
+    let t2 = MockTransport::new("t2");
+    let t = RoundRobinTransport::new(vec![t1.shared(), t2.shared()], Some(60), None)
+        .expect("transport");
+    t.set_cursor(1);
+    t.set_dead_transport(0, now() - 70.0);
+    t.set_dead_transport(1, now() - 10.0);
+
+    t.send(&raw(), None).expect("sent");
+    assert_transports(&t, Some(1), &[&t2]);
+    assert_eq!((1, 0), (t1.calls(), t2.calls()));
+}
+
+#[test]
+fn testSendRetriesADeadTransportWhenItsRetryPeriodEndsWhileTheOthersFail() {
+    let group: Arc<OnceLock<Weak<RoundRobinTransport>>> = Arc::default();
+    let t1 = MockTransport::with("t1", vec![failure()]);
+    let t2 = MockTransport::new("t2");
+    let in_t3 = group.clone();
+    let t3 = MockTransport::inspecting("t3", vec![failure()], move |_| {
+        // the retry period of $t2 ends
+        let group = in_t3.get().and_then(Weak::upgrade).expect("the transport");
+        group.set_dead_transport(1, 0.0);
+    });
+    let t = Arc::new(
+        RoundRobinTransport::new(vec![t1.shared(), t2.shared(), t3.shared()], Some(0), None)
+            .expect("transport"),
+    );
+    group.set(Arc::downgrade(&t)).expect("set one time");
+    t.set_cursor(0);
+    t.set_dead_transport(1, f64::INFINITY);
+
+    t.send(&raw(), None).expect("sent");
+    assert_transports(&t, Some(2), &[&t1, &t3]);
+    assert_eq!((1, 1, 1), (t1.calls(), t2.calls(), t3.calls()));
 }

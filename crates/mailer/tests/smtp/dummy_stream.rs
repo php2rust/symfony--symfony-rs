@@ -26,6 +26,16 @@ pub enum Variant {
     /// `PendingDataAfterStartTlsStream`: offers `STARTTLS`, and has
     /// pending data after that command.
     PendingDataAfterStartTls,
+    /// Refuses the recipient `missing@example.org` and then `RSET`, and a
+    /// new transaction on the same connection.
+    FailingReset,
+    /// `initialize()` throws from the second time.
+    RefuseReconnection,
+    /// `XOAuth2ErrorChallengeStream`: `AUTH XOAUTH2` gets a challenge,
+    /// which takes an empty response.
+    XOAuth2ErrorChallenge,
+    /// The write of the message's first chunk throws.
+    FailingMessage,
 }
 
 #[derive(Debug)]
@@ -83,6 +93,13 @@ impl DummyStream {
                 tls_started: false,
             })),
         }
+    }
+
+    /// The anonymous subclass whose `readLine()` gives `lines` in turn.
+    pub fn with_lines(lines: &[&str]) -> Self {
+        let stream = Self::default();
+        stream.state().responses = lines.iter().map(|line| line.as_bytes().to_vec()).collect();
+        stream
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -171,7 +188,14 @@ impl Stream for DummyStream {
     }
 
     fn initialize(&mut self) -> Result<()> {
+        let variant = self.variant;
         let mut state = self.state();
+        if variant == Variant::RefuseReconnection && !std::mem::take(&mut state.armed) {
+            return Err(Error::transport("Connection refused."));
+        }
+        if variant == Variant::FailingReset {
+            state.commands.clear();
+        }
         state.closed = false;
         state.next_response = b"220 localhost ESMTP".to_vec();
         Ok(())
@@ -190,6 +214,23 @@ impl Stream for DummyStream {
         state.commands.push(bytes.to_vec());
         if bytes.starts_with(b"dGltZWRvdXQ=") {
             return Err(Error::transport("Connection to \"localhost\" timed out."));
+        }
+        if variant == Variant::FailingMessage && bytes == b"partial message\r\n" {
+            return Err(Error::transport("Stream failed"));
+        }
+        if variant == Variant::XOAuth2ErrorChallenge {
+            let challenge = bytes.starts_with(b"AUTH XOAUTH2");
+            let challenged = !std::mem::replace(&mut state.armed, !challenge);
+            let response: Option<&[u8]> = if challenge {
+                Some(b"334 eyJzdGF0dXMiOiI0MDEiLCJzY2hlbWVzIjoiYmVhcmVyIiwic2NvcGUiOiJodHRwczovL21haWwuZ29vZ2xlLmNvbS8ifQ==\r\n")
+            } else if challenged && bytes == b"\r\n" {
+                Some(b"535 5.7.8 Username and Password not accepted.\r\n")
+            } else if challenged {
+                Some(b"501 5.5.2 Cannot Decode response\r\n")
+            } else {
+                None
+            };
+            state.responses = response.map(<[u8]>::to_vec).into_iter().collect();
         }
         state.next_response = reply(bytes).as_bytes().to_vec();
         if matches!(variant, Variant::FailNextPing | Variant::QueuedAfterPing)
@@ -222,6 +263,20 @@ impl Stream for DummyStream {
         if variant == Variant::FailGreeting && state.armed {
             state.armed = false;
             return Ok(b"421 4.3.2 Service not available\r\n".to_vec());
+        }
+        if variant == Variant::FailingReset {
+            let has_reset = state.commands.iter().any(|command| command == b"RSET\r\n");
+            let response: Option<&[u8]> = match state.commands.last().map(Vec::as_slice) {
+                Some(command) if has_reset && command.starts_with(b"MAIL FROM:") => {
+                    Some(b"503 Transaction still in progress\r\n")
+                }
+                Some(b"RCPT TO:<missing@example.org>\r\n") => Some(b"550 Unknown recipient\r\n"),
+                Some(b"RSET\r\n") => Some(b"451 Reset failed\r\n"),
+                _ => None,
+            };
+            if let Some(response) = response {
+                return Ok(response.to_vec());
+            }
         }
         if let Some(response) = state.responses.pop_front() {
             return Ok(response);

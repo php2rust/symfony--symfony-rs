@@ -146,10 +146,10 @@ impl EsmtpTransportFactory {
             stream.set_stream_options(options);
         });
 
-        if let Some(user) = dsn.get_user().filter(|u| !u.is_empty() && *u != "0") {
+        if let Some(user) = dsn.get_user() {
             transport.set_username(user);
         }
-        if let Some(password) = dsn.get_password().filter(|p| !p.is_empty() && *p != "0") {
+        if let Some(password) = dsn.get_password() {
             transport.set_password(password);
         }
         let local_domain = dsn.get_option("local_domain", Value::Null);

@@ -121,6 +121,14 @@ fn factory() -> Transport {
     "roundrobin(dummy://a dummy://b)?retry_period=15",
     Expected::Group(Kind::RoundRobin, vec![a(), b()], 15)
 )]
+#[case::nested_transport_with_retry_period_followed_by_another_transport(
+    "failover(roundrobin(dummy://a dummy://b)?retry_period=5 dummy://a)",
+    Expected::Group(Kind::Failover, vec![Expected::Group(Kind::RoundRobin, vec![a(), b()], 5), a()], 60)
+)]
+#[case::nested_and_outer_transports_with_retry_periods(
+    "failover(roundrobin(dummy://a dummy://b)?retry_period=5 dummy://b)?retry_period=15",
+    Expected::Group(Kind::Failover, vec![Expected::Group(Kind::RoundRobin, vec![a(), b()], 5), b()], 15)
+)]
 fn testFromString(#[case] dsn: &str, #[case] transport: Expected) {
     assert_equals(
         &transport,

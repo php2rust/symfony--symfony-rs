@@ -20,6 +20,10 @@ use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
 use crate::transport::AbstractTransport;
 
+/// The `TransportExceptionInterface` of the HTTP client contracts.
+const HTTP_CLIENT_TRANSPORT_EXCEPTION: &str =
+    "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface";
+
 /// A `HttpClientInterface` object.
 pub type SharedHttpClient = Arc<dyn HttpClientInterface>;
 
@@ -145,7 +149,9 @@ impl AbstractHttpTransport {
     }
 
     /// `doSend($message)`: the debug information of the response is added
-    /// to the message, or to the `HttpTransportException`.
+    /// to the message, or to the `HttpTransportException`. An exception of
+    /// the HTTP client about the connection becomes a `TransportException`,
+    /// so that a failover transport uses its next transport.
     ///
     /// # Errors
     ///
@@ -165,6 +171,9 @@ impl AbstractHttpTransport {
                 let debug = error.get_response().map_or_else(String::new, debug_info);
                 error.append_debug(&debug);
                 Err(error)
+            }
+            Err(error) if error.is_a(HTTP_CLIENT_TRANSPORT_EXCEPTION) => {
+                Err(Error::transport(error.message().to_owned()).with_previous(Arc::new(error)))
             }
             Err(error) => Err(error),
         }

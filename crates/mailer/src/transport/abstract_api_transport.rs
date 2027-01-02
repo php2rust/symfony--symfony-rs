@@ -20,9 +20,10 @@ use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mime::message_converter::MessageConverter;
-use symfony_mime::part::Body;
+use symfony_mime::part::{Body, TextPart};
 use symfony_mime::{Address, Email, Message};
 
+use crate::envelope::DELAYED_CLASS;
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
@@ -118,7 +119,8 @@ impl AbstractApiTransport {
             Err(error) => return Err(error.into()),
         };
 
-        let envelope = message.get_envelope().clone();
+        let envelope = prefer_from_over_return_path(&email, message.get_envelope())?;
+        let email = read_bodies(remove_copies_not_in_envelope(email, &envelope)?)?;
         do_send_api(message, email, envelope)
     }
 
@@ -157,5 +159,90 @@ impl AbstractApiTransport {
             Body::String(bytes) => Some(bytes.clone()),
             Body::Stream(_) | Body::File(_) => None,
         }
+    }
+}
+
+/// `preferFromOverReturnPath()`: an API needs the author as the sender, not
+/// the `Return-Path` that the envelope took from the headers.
+fn prefer_from_over_return_path(email: &Email, envelope: &EnvelopeRef) -> Result<EnvelopeRef> {
+    let Some(from) = email.get_from().into_iter().next() else {
+        return Ok(envelope.clone());
+    };
+    let return_path = email.get_return_path();
+    let is_return_path = {
+        let envelope = envelope.lock();
+        // the sender is the object of the Return-Path header
+        envelope.class() == DELAYED_CLASS
+            && return_path.is_some_and(|return_path| {
+                envelope
+                    .get_sender()
+                    .is_ok_and(|sender| sender.is_same(&return_path))
+            })
+    };
+    if from.has_unicode_localpart() || email.get_sender().is_some() || !is_return_path {
+        return Ok(envelope.clone());
+    }
+    let envelope = envelope.clone_envelope();
+    envelope.lock().set_sender(from)?;
+    Ok(envelope)
+}
+
+/// `removeCopiesNotInEnvelope()`: an API sends the `Cc` and `Bcc` recipients
+/// of the e-mail as they are, but a message goes only to the recipients of
+/// its envelope, for example when the `EnvelopeListener` replaces them.
+fn remove_copies_not_in_envelope(mut email: Email, envelope: &EnvelopeRef) -> Result<Email> {
+    let recipients = envelope.lock().get_recipients();
+    let in_envelope = |addresses: &[Address]| -> Vec<Address> {
+        addresses
+            .iter()
+            .filter(|address| {
+                recipients
+                    .iter()
+                    .any(|recipient| recipient.get_address() == address.get_address())
+            })
+            .cloned()
+            .collect()
+    };
+    let (all_copies, all_hidden) = (email.get_cc(), email.get_bcc());
+    let (cc, bcc) = (in_envelope(&all_copies), in_envelope(&all_hidden));
+    if cc.len() == all_copies.len() && bcc.len() == all_hidden.len() {
+        return Ok(email);
+    }
+
+    let headers = email.get_headers_mut();
+    headers.remove("Cc");
+    headers.remove("Bcc");
+    if !cc.is_empty() {
+        email.cc(cc)?;
+    }
+    if !bcc.is_empty() {
+        email.bcc(bcc)?;
+    }
+    Ok(email)
+}
+
+/// `readBodies()`: the bodies that are streams, as strings.
+fn read_bodies(mut email: Email) -> Result<Email> {
+    if let Some(text) = read_body(email.get_text_body())? {
+        let charset = email.get_text_charset().unwrap_or("utf-8").to_owned();
+        email.text(Some(text), &charset)?;
+    }
+    if let Some(html) = read_body(email.get_html_body())? {
+        let charset = email.get_html_charset().unwrap_or("utf-8").to_owned();
+        email.html(Some(html), &charset)?;
+    }
+    Ok(email)
+}
+
+/// `readBody()` of a body that is a stream. Upstream throws for a stream
+/// that is not seekable and was read before; a stream of this port keeps
+/// its bytes, so it gives them again.
+fn read_body(body: Option<&Body>) -> Result<Option<Body>> {
+    match body {
+        Some(body @ Body::Stream(_)) => {
+            let part = TextPart::new(body.clone(), None, "plain", None)?;
+            Ok(Some(Body::String(part.get_body()?)))
+        }
+        _ => Ok(None),
     }
 }

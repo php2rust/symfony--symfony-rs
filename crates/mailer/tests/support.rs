@@ -46,6 +46,9 @@ pub fn failure() -> Behavior {
 /// What a mock runs with each message.
 type OnSend = Box<dyn Fn(&SharedMessage) + Send + Sync>;
 
+/// What a mock answers to each message.
+type Decide = Box<dyn Fn(&SharedMessage) -> Behavior + Send + Sync>;
+
 /// What a mock transport does on `send()`.
 #[derive(Clone)]
 pub enum Behavior {
@@ -62,6 +65,7 @@ pub struct MockTransport {
     behaviors: Mutex<Vec<Behavior>>,
     calls: Mutex<Vec<SharedMessage>>,
     on_send: Option<OnSend>,
+    decide: Option<Decide>,
 }
 
 impl MockTransport {
@@ -77,6 +81,7 @@ impl MockTransport {
             behaviors: Mutex::new(behaviors),
             calls: Mutex::new(Vec::new()),
             on_send: None,
+            decide: None,
         })
     }
 
@@ -92,6 +97,21 @@ impl MockTransport {
             behaviors: Mutex::new(behaviors),
             calls: Mutex::new(Vec::new()),
             on_send: Some(Box::new(on_send)),
+            decide: None,
+        })
+    }
+
+    /// A mock that answers each message with `decide`.
+    pub fn deciding(
+        name: &str,
+        decide: impl Fn(&SharedMessage) -> Behavior + Send + Sync + 'static,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            name: name.to_owned(),
+            behaviors: Mutex::new(Vec::new()),
+            calls: Mutex::new(Vec::new()),
+            on_send: None,
+            decide: Some(Box::new(decide)),
         })
     }
 
@@ -133,7 +153,9 @@ impl TransportInterface for MockTransport {
         if let Some(on_send) = &self.on_send {
             on_send(message);
         }
-        let behavior = {
+        let behavior = if let Some(decide) = &self.decide {
+            decide(message)
+        } else {
             let mut behaviors = self
                 .behaviors
                 .lock()

@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
-# moved: symfony/console symfony/form symfony/http-client symfony/mailer symfony/security-core symfony/security-http symfony/validator symfony/var-exporter (v8.2.2)
-# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/framework-bundle symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
+# moved: symfony/console symfony/form symfony/http-client symfony/security-core symfony/security-http symfony/validator symfony/var-exporter (v8.2.2)
+# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/framework-bundle symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -104,7 +104,7 @@ symfony/lox24-notifier	v8.2.3	f5c62823b1c0fbcb6b55cc8d6e723e3410870014	https://g
 symfony/mail-kite-mailer	v8.2.0	76350235489f8fe69ffff65021fee89f3398ffbf	https://github.com/symfony/mail-kite-mailer.git
 symfony/mail-pace-mailer	v8.2.0	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
 symfony/mailchimp-mailer	v8.2.1	98250731bcbb2ae25ed230d437c606e6e9e77838	https://github.com/symfony/mailchimp-mailer.git
-symfony/mailer	v8.2.2	68bb6caafe6257b120ac6d725fb05e1d564f6fd5	https://github.com/symfony/mailer.git
+symfony/mailer	v8.2.3	491edfc54ac655c6edb77b2fff9b0314dd5313b8	https://github.com/symfony/mailer.git
 symfony/mailer-send-mailer	v8.2.0	76b75869e59e1b747b091524706e933987ac5515	https://github.com/symfony/mailer-send-mailer.git
 symfony/mailgun-mailer	v8.2.1	c04a4c9aff77a9757d8b9c054b0f9a0932071249	https://github.com/symfony/mailgun-mailer.git
 symfony/mailjet-mailer	v8.2.0	4cf98dad3080518d55cfe83e9c34dd90ef01ab20	https://github.com/symfony/mailjet-mailer.git

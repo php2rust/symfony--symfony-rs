@@ -11,7 +11,7 @@ use crate::event_listener::PgpPublicKeyRepositoryInterface;
 use crate::exception::Result;
 
 /// `final class InMemoryPgpPublicKeyRepository`: PGP public keys from a map
-/// of e-mail addresses to file paths.
+/// of e-mail addresses (the case does not matter) to file paths.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InMemoryPgpPublicKeyRepository {
     public_keys: HashMap<String, String>,
@@ -29,7 +29,7 @@ impl InMemoryPgpPublicKeyRepository {
         Self {
             public_keys: public_keys
                 .into_iter()
-                .map(|(email, path)| (email.into(), path.into()))
+                .map(|(email, path)| (email.into().to_ascii_lowercase(), path.into()))
                 .collect(),
         }
     }
@@ -37,6 +37,6 @@ impl InMemoryPgpPublicKeyRepository {
 
 impl PgpPublicKeyRepositoryInterface for InMemoryPgpPublicKeyRepository {
     fn find_public_key_path_for(&self, email: &str) -> Result<Option<String>> {
-        Ok(self.public_keys.get(email).cloned())
+        Ok(self.public_keys.get(&email.to_ascii_lowercase()).cloned())
     }
 }

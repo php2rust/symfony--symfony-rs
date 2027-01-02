@@ -272,7 +272,7 @@ impl SmtpState {
             let esmtp = self.esmtp_mut();
             (esmtp.username.clone(), esmtp.authenticators.clone())
         };
-        if username.is_empty() || username == "0" {
+        if username.is_empty() {
             return Ok(());
         }
         let mut code = None;
