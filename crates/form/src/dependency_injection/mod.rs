@@ -8,6 +8,7 @@
 #[cfg(feature = "data-collector")]
 pub mod data_collector_services;
 mod form_pass;
+mod helper_classes;
 pub mod services;
 
 pub use form_pass::FormPass;

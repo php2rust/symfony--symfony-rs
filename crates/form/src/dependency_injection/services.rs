@@ -72,6 +72,8 @@ use crate::form_renderer::FormRendererInterface;
 use crate::form_type_extension_interface::{FormTypeExtensionInterface, FormTypeExtensionRef};
 use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
+use crate::objects::factory::{factory_of, factory_value};
+use crate::objects::types::{OwnFormType, OwnTypeExtension};
 use crate::request_handler_interface::RequestHandlerRef;
 use crate::resolved_form_type_factory::{ResolvedFormTypeFactory, ResolvedFormTypeFactoryRef};
 use crate::type_info_form_type_guesser::TypeInfoFormTypeGuesser;
@@ -188,7 +190,6 @@ const FORM_TYPE_GUESSER_INTERFACE: &[&str] =
     &["Symfony\\Component\\Form\\FormTypeGuesserInterface"];
 const FORM_EXTENSION_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormExtensionInterface"];
 const FORM_REGISTRY_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormRegistryInterface"];
-const FORM_FACTORY_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\FormFactoryInterface"];
 const RESOLVED_FORM_TYPE_FACTORY_INTERFACE: &[&str] =
     &["Symfony\\Component\\Form\\ResolvedFormTypeFactoryInterface"];
 const CHOICE_LIST_FACTORY_INTERFACE: &[&str] =
@@ -220,9 +221,11 @@ pub fn form_type_value_with_methods(
     }))
 }
 
-/// The form type a value holds ([`form_type_value`]).
+/// The form type a value holds ([`form_type_value`]), or the object of an
+/// application's own class.
 pub fn form_type_of(value: &Value) -> Option<FormTypeRef> {
     ServiceObject::<dyn crate::form_type_interface::FormTypeInterface>::of(value)
+        .or_else(|| Some(Arc::new(OwnFormType::of(value.as_object()?)?)))
 }
 
 /// A form type extension as a PHP value.
@@ -230,9 +233,11 @@ pub fn form_type_extension_value(extension: FormTypeExtensionRef) -> Value {
     ServiceObject::value(extension.class(), FORM_TYPE_EXTENSION_INTERFACE, extension)
 }
 
-/// The form type extension a value holds ([`form_type_extension_value`]).
+/// The form type extension a value holds ([`form_type_extension_value`]),
+/// or the object of an application's own class.
 pub fn form_type_extension_of(value: &Value) -> Option<FormTypeExtensionRef> {
     ServiceObject::<dyn FormTypeExtensionInterface>::of(value)
+        .or_else(|| Some(Arc::new(OwnTypeExtension::of(value.as_object()?)?)))
 }
 
 /// A sanitizer service: an object with `sanitize($input)`.
@@ -301,7 +306,7 @@ pub fn form_type_guesser_of(value: &Value) -> Option<FormTypeGuesserRef> {
 
 /// The form factory a value holds (the `form.factory` service).
 pub fn form_factory_of(value: &Value) -> Option<FormFactoryRef> {
-    ServiceObject::<dyn crate::form_factory_interface::FormFactoryInterface>::of(value)
+    factory_of(value)
 }
 
 /// The form registry a value holds (the `form.registry` service).
@@ -822,6 +827,7 @@ pub fn extended_types(registry: &mut ClassRegistry, class: &str, types: &[String
 /// the metadata the registry already has for them.
 #[expect(clippy::too_many_lines, reason = "one constructor per service class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
+    super::helper_classes::register_classes(registry);
     if registry.class(COMPILER_PASS_INTERFACE).is_none() {
         registry.add_class(ClassMetadata::interface(COMPILER_PASS_INTERFACE));
     }
@@ -896,11 +902,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             form_registry_of,
         )?;
         let factory: FormFactoryRef = FormFactory::new(form_registry);
-        Ok(ServiceObject::value(
-            FORM_FACTORY,
-            FORM_FACTORY_INTERFACE,
-            factory,
-        ))
+        Ok(factory_value(&factory))
     });
     add(registry, DependencyInjectionExtension::CLASS, |arguments| {
         let class = DependencyInjectionExtension::CLASS;

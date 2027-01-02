@@ -295,6 +295,24 @@ impl php2rs_compatibility_tools::value::PhpObject for FormViewObject {
         }
     }
 
+    /// `$view->vars = $vars` and `$view->children = $children`.
+    fn set_property(&self, name: &[u8], value: Value) -> Option<Result<(), Thrown>> {
+        let view = self.view()?;
+        let value = value.as_array()?;
+        match name {
+            b"vars" => view.set_vars(value.clone()),
+            b"children" => {
+                let children = value.iter().filter_map(|(name, child)| {
+                    let name = String::from_utf8_lossy(&name.bytes()).into_owned();
+                    Some((name, view_of(child)?))
+                });
+                view.set_children(children.collect());
+            }
+            _ => return None,
+        }
+        Some(Ok(()))
+    }
+
     fn methods(&self) -> Vec<String> {
         METHODS.iter().map(|&m| m.to_owned()).collect()
     }

@@ -13,7 +13,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, Weak};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::Error;
@@ -21,6 +21,7 @@ use crate::form_config_interface::FormConfigRef;
 use crate::form_error::FormErrorRef;
 use crate::form_error_iterator::FormErrorIterator;
 use crate::form_view::FormViewRef;
+use crate::objects::{self, Arguments, Called};
 
 /// A shared form.
 pub type FormRef = Arc<dyn FormInterface>;
@@ -359,7 +360,9 @@ impl PhpObject for FormObject {
             &[]
         };
         class.eq_ignore_ascii_case(own)
-            || class.eq_ignore_ascii_case("Symfony\\Component\\Form\\FormInterface")
+            || INTERFACES
+                .iter()
+                .any(|interface| class.eq_ignore_ascii_case(interface))
             || parents
                 .iter()
                 .any(|parent| class.eq_ignore_ascii_case(parent))
@@ -368,7 +371,11 @@ impl PhpObject for FormObject {
     /// The getters an expression (`this.getParent().get("x").getData()`)
     /// calls.
     fn methods(&self) -> Vec<String> {
-        FORM_OBJECT_METHODS.map(str::to_owned).to_vec()
+        FORM_OBJECT_METHODS
+            .iter()
+            .chain(&objects::form::METHODS)
+            .map(|&method| method.to_owned())
+            .collect()
     }
 
     fn call_method(
@@ -401,10 +408,44 @@ impl PhpObject for FormObject {
             "getname" => Ok(Value::from(form.get_name())),
             "issubmitted" => Ok(Value::Bool(form.is_submitted())),
             "issynchronized" => Ok(Value::Bool(form.is_synchronized())),
-            _ => return None,
+            name => return objects::form::call(&form, name, Arguments(arguments)),
         })
     }
+
+    fn offset_get(&self, offset: &Value) -> Called {
+        self.call_method("offsetGet", std::slice::from_ref(offset))
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
+        let exists = self.call_method("offsetExists", std::slice::from_ref(offset))?;
+        Some(exists.map(|exists| exists.is_truthy()))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        let unset = self.call_method("offsetUnset", std::slice::from_ref(offset))?;
+        Some(unset.map(drop))
+    }
+
+    fn php_count(&self) -> Option<Result<i64, Thrown>> {
+        Some(Ok(i64::try_from(self.form()?.count()).unwrap_or(i64::MAX)))
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let children = objects::form::children(&self.form()?);
+        let children = children.iter();
+        Some(Ok(children
+            .map(|(name, child)| (name.to_value(), child.clone()))
+            .collect()))
+    }
 }
+
+/// What every form is an instance of.
+const INTERFACES: [&str; 4] = [
+    "Symfony\\Component\\Form\\FormInterface",
+    "ArrayAccess",
+    "Traversable",
+    "Countable",
+];
 
 /// The methods of [`FormObject`] that PHP code (expressions) calls.
 const FORM_OBJECT_METHODS: [&str; 11] = [

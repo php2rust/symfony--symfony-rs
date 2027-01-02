@@ -107,4 +107,16 @@ pub trait FormBuilderInterface: FormConfigBuilderInterface {
     ///
     /// What building the form throws.
     fn get_form(&self) -> Result<FormRef, Error>;
+
+    /// This builder, shared: for a form type of an application's own
+    /// class, which gets the builder as a PHP object. `None` for a builder
+    /// that no form type made.
+    fn shared(&self) -> Option<FormBuilderRef> {
+        None
+    }
+
+    /// Lets the builder know the handle that [`Self::shared`] gives.
+    fn set_shared(&self, this: &FormBuilderRef) {
+        let _ = this;
+    }
 }

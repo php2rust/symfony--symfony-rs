@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/form FormBuilder.php
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher::{EventSubscriber, Listener};
@@ -60,6 +60,8 @@ impl Children {
 pub struct FormBuilder {
     config: FormConfigBuilder,
     children: Mutex<Children>,
+    /// The builder as its form type shares it.
+    shared: OnceLock<Weak<dyn FormBuilderInterface>>,
 }
 
 impl std::fmt::Debug for FormBuilder {
@@ -90,6 +92,7 @@ impl FormBuilder {
         Ok(Arc::new(Self {
             config,
             children: Mutex::default(),
+            shared: OnceLock::new(),
         }))
     }
 
@@ -197,6 +200,7 @@ impl FormConfigBuilderInterface for FormBuilder {
         Ok(Arc::new(Self {
             config: self.config.locked_copy()?,
             children: Mutex::default(),
+            shared: OnceLock::new(),
         }))
     }
 }
@@ -320,5 +324,14 @@ impl FormBuilderInterface for FormBuilder {
             form.initialize()?;
         }
         Ok(form)
+    }
+
+    fn shared(&self) -> Option<FormBuilderRef> {
+        self.shared.get()?.upgrade()
+    }
+
+    fn set_shared(&self, this: &FormBuilderRef) {
+        // Only the first handle counts: a builder has one.
+        let _ = self.shared.set(Arc::downgrade(this));
     }
 }

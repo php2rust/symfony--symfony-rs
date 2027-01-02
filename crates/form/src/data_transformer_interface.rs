@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Object, Value};
 
 use crate::exception::Error;
 
@@ -20,6 +20,12 @@ pub trait DataTransformerInterface: Send + Sync {
     /// `reverseTransform($value)`: from the transformed representation
     /// back to the original one.
     fn reverse_transform(&self, value: &Value) -> Result<Value, Error>;
+
+    /// The object of an application's own class that does the work, if
+    /// there is one.
+    fn own_object(&self) -> Option<Object> {
+        None
+    }
 }
 
 /// A shared data transformer.

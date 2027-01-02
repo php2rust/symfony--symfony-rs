@@ -58,6 +58,7 @@ pub mod forms;
 pub mod guess;
 pub mod intl_time_zone;
 pub mod native_request_handler;
+pub mod objects;
 pub mod php;
 pub mod preloaded_extension;
 pub mod request_handler_interface;
