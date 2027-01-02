@@ -15,7 +15,7 @@ use symfony_console::exception::Result;
 use symfony_console::input::SuggestedValues;
 use symfony_console::input::input::Input;
 use symfony_console::input::input_argument::REQUIRED;
-use symfony_console::output::output::OutputInterface;
+use symfony_console::output::output::{OUTPUT_RAW, OutputInterface};
 
 use super::{Vault, error_style, text, vault_error};
 
@@ -99,7 +99,7 @@ impl CommandHandler for SecretsRevealCommand {
 
         let key = Key::from_bytes(name.as_bytes());
         if let Some(value) = local_secrets.as_ref().and_then(|local| local.get(&key)) {
-            io.writeln_all(&[text(value)], 0)?;
+            io.writeln_all(&[text(value)], OUTPUT_RAW)?;
         } else {
             match secrets.get(&key) {
                 None => {
@@ -112,7 +112,7 @@ impl CommandHandler for SecretsRevealCommand {
 
                     return Ok(INVALID);
                 }
-                Some(value) => io.writeln_all(&[text(value)], 0)?,
+                Some(value) => io.writeln_all(&[text(value)], OUTPUT_RAW)?,
             }
         }
 

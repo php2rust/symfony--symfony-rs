@@ -2,9 +2,13 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsRemoveCommandTest.php
 
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::php_array;
 use php2rs_rustfony_framework_bundle::command::secrets_remove_command::SecretsRemoveCommand;
 use rstest::rstest;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::{StubVault, names, shared};
 
@@ -23,4 +27,24 @@ fn testComplete(
     let tester = CommandCompletionTester::new(command);
     let suggestions = tester.complete(input).unwrap();
     assert_eq!(expected_suggestions, suggestions);
+}
+
+#[test]
+fn testExecuteWhenLocalVaultIsDisabled() {
+    let vault = StubVault::listing(names(&["SECRET"]));
+    let calls = Arc::clone(&vault.calls);
+
+    let mut tester =
+        CommandTester::new(SecretsRemoveCommand::command(shared(vault), None).unwrap());
+
+    assert_eq!(
+        0,
+        tester
+            .execute(php_array!["name" => "SECRET"], ExecuteOptions::default())
+            .unwrap()
+    );
+    assert_eq!(
+        vec![("remove", "SECRET".to_owned())],
+        *calls.lock().unwrap()
+    );
 }

@@ -472,10 +472,7 @@ impl Descriptor for MarkdownDescriptor {
                     let _ = write!(text, "\n- Tag: `{}`", key_string(tag_name));
                     if let Value::Array(parameters) = parameters {
                         for (name, value) in parameters {
-                            let value = match value {
-                                Value::Array(_) => format_parameter(value),
-                                other => string(other),
-                            };
+                            let value = format_parameter(value);
                             let _ = write!(text, "\n    - {}: {value}", ucfirst(&key_string(name)));
                         }
                     }

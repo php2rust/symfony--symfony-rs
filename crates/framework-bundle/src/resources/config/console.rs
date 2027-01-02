@@ -61,7 +61,7 @@ const SUGGEST_MISSING_PACKAGE_SUBSCRIBER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\EventListener\\SuggestMissingPackageSubscriber";
 const VALIDATE_QUESTION_INPUT_LISTENER: &str =
     "Symfony\\Component\\Console\\EventListener\\ValidateQuestionInputListener";
-const XLIFF_LINT_COMMAND: &str = "Symfony\\Component\\Translation\\Command\\XliffLintCommand";
+const XLIFF_LINT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\XliffLintCommand";
 const YAML_LINT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintCommand";
 const YAML_LINT_SCHEMA_RESOLVER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintSchemaResolver";

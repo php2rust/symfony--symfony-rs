@@ -133,5 +133,6 @@ mod web_test_case_test;
 mod webhook_test;
 mod workflow_test;
 mod xliff_lint_command_test;
+mod xliff_lint_functional_test;
 mod yaml_lint_command_test;
 mod yaml_lint_schema_resolver_test;

@@ -344,6 +344,58 @@ fn testMapRequestPayloadWithUploadedFiles() {
     });
 }
 
+#[test]
+fn testMapRequestPayloadWithUploadedFilesAndAnObjectNormalizerOfTheApp() {
+    program::declare(api_attributes_program());
+    with_test_case(
+        CLASS,
+        "testMapRequestPayloadWithUploadedFilesAndAnObjectNormalizerOfTheApp",
+        |case| {
+            let client = case
+                .create_client(
+                    &php_array![
+                        "test_case" => "ApiAttributesWithAppNormalizerTest",
+                        "debug" => false,
+                    ],
+                    &PhpArray::new(),
+                )
+                .expect("createClient");
+            let dir = TempDir::new("sf_api_attributes_app_normalizer");
+            let path = format!("{}/php1234", dir.0);
+            std::fs::write(&path, "Lyon").expect("the file");
+            let file = UploadedFile::new(path.as_str(), "paris.txt", None, None, true)
+                .expect("UploadedFile");
+
+            let (status, content) = client.with_mut(|browser| {
+                browser
+                    .request(
+                        "POST",
+                        "/map-request-with-uploaded-files",
+                        RequestOptions {
+                            parameters: php_array!["title" => "Lyon"],
+                            files: php_array![
+                                "gallery" => PhpArray::list([Value::new_object(file)]),
+                            ],
+                            server: php_array!["HTTP_ACCEPT" => "application/json"],
+                            ..RequestOptions::default()
+                        },
+                    )
+                    .expect("request");
+                browser.get_response().expect("getResponse").with(|r| {
+                    let content = r.get_content().map_or_default(PhpString::to_string_lossy);
+                    (r.get_status_code(), content.into_owned())
+                })
+            });
+
+            assert_eq!(200, status, "{content}");
+            assert_eq!(
+                r#"{"title":"Lyon","image":null,"gallery":["paris.txt"]}"#,
+                content
+            );
+        },
+    );
+}
+
 /// `createClient($options)`, then `$client->request($method, $uri)`.
 fn requested(
     case: &Case,

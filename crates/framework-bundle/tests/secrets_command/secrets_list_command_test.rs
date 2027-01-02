@@ -80,3 +80,19 @@ fn testExecute(#[case] single_command: bool) {
     assert!(display.contains("// Local values override secret values."));
     assert!(display.contains("// Use symfony console secrets:set --local to define them."));
 }
+
+#[test]
+fn testExecuteKeepsTextThatLooksLikeStyleTags() {
+    let vault = StubVault::listing(php_array!["A" => "<info>a</info>"]);
+
+    let mut tester = CommandTester::new(SecretsListCommand::command(shared(vault), None).unwrap());
+    assert_eq!(
+        0,
+        tester
+            .execute(php_array!["--reveal" => true], ExecuteOptions::default())
+            .unwrap()
+    );
+
+    let display = tester.get_display(true).unwrap();
+    assert!(display.contains(r#""<info>a</info>""#), "{display}");
+}

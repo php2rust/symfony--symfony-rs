@@ -1,4 +1,4 @@
-# symfony/framework-bundle at 7edb6bae60b02210cef78d86ca72ed18730769ba: upstream file	classes	code lines	status	rust files
+# symfony/framework-bundle at be24d6880440357f53cffe02df39dc891324b343: upstream file	classes	code lines	status	rust files
 CacheWarmer/AbstractPhpFileCacheWarmer.php	AbstractPhpFileCacheWarmer	9	ported	crates/framework-bundle/src/moved_classes.rs
 CacheWarmer/CachePoolClearerCacheWarmer.php	CachePoolClearerCacheWarmer	9	ported	crates/framework-bundle/src/moved_classes.rs
 CacheWarmer/RouterCacheWarmer.php	RouterCacheWarmer	9	ported	crates/framework-bundle/src/moved_classes.rs
@@ -28,7 +28,7 @@ Command/RouterMatchCommand.php	RouterMatchCommand	9	ported	crates/framework-bund
 Command/SecretsDecryptToLocalCommand.php	SecretsDecryptToLocalCommand	74	ported	crates/framework-bundle/src/command/secrets_decrypt_to_local_command.rs
 Command/SecretsEncryptFromLocalCommand.php	SecretsEncryptFromLocalCommand	47	ported	crates/framework-bundle/src/command/secrets_encrypt_from_local_command.rs
 Command/SecretsGenerateKeysCommand.php	SecretsGenerateKeysCommand	78	ported	crates/framework-bundle/src/command/secrets_generate_keys_command.rs
-Command/SecretsListCommand.php	SecretsListCommand	68	ported	crates/framework-bundle/src/command/secrets_list_command.rs
+Command/SecretsListCommand.php	SecretsListCommand	69	ported	crates/framework-bundle/src/command/secrets_list_command.rs
 Command/SecretsRemoveCommand.php	SecretsRemoveCommand	67	ported	crates/framework-bundle/src/command/secrets_remove_command.rs
 Command/SecretsRevealCommand.php	SecretsRevealCommand	51	ported	crates/framework-bundle/src/command/secrets_reveal_command.rs
 Command/SecretsSetCommand.php	SecretsSetCommand	109	ported	crates/framework-bundle/src/command/secrets_set_command.rs
@@ -40,9 +40,9 @@ Command/YamlLintCommand.php	YamlLintCommand	32	ported	crates/framework-bundle/sr
 Command/YamlLintSchemaResolver.php	YamlLintSchemaResolver	44	ported	crates/framework-bundle/src/command/yaml_lint_schema_resolver.rs
 Console/Application.php	Application	151	ported	crates/framework-bundle/src/console/application.rs
 Console/Descriptor/Descriptor.php	Descriptor	373	ported	crates/framework-bundle/src/console/descriptor/descriptor.rs
-Console/Descriptor/JsonDescriptor.php	JsonDescriptor	388	ported	crates/framework-bundle/src/console/descriptor/json_descriptor.rs
+Console/Descriptor/JsonDescriptor.php	JsonDescriptor	396	ported	crates/framework-bundle/src/console/descriptor/json_descriptor.rs
 Console/Descriptor/MarkdownDescriptor.php	MarkdownDescriptor	363	ported	crates/framework-bundle/src/console/descriptor/markdown_descriptor.rs
-Console/Descriptor/TextDescriptor.php	TextDescriptor	638	ported	crates/framework-bundle/src/console/descriptor/text_descriptor.rs
+Console/Descriptor/TextDescriptor.php	TextDescriptor	642	ported	crates/framework-bundle/src/console/descriptor/text_descriptor.rs
 Console/Descriptor/XmlDescriptor.php	XmlDescriptor	509	ported	crates/framework-bundle/src/console/descriptor/xml_descriptor.rs
 Console/Helper/DescriptorHelper.php	DescriptorHelper	19	ported	crates/framework-bundle/src/console/helper/descriptor_helper.rs
 Controller/AbstractController.php	AbstractController	285	ported	crates/framework-bundle/src/controller/abstract_controller.rs
@@ -80,17 +80,17 @@ EventListener/ConsoleProfilerListener.php	ConsoleProfilerListener	128	ported	cra
 EventListener/SuggestMissingPackageSubscriber.php	SuggestMissingPackageSubscriber	82	ported	crates/framework-bundle/src/event_listener/suggest_missing_package_subscriber.rs
 FrameworkBundle.php	FrameworkBundle	236	ported	crates/framework-bundle/src/framework_bundle.rs
 HttpCache/HttpCache.php	HttpCache	53	ported	crates/framework-bundle/src/http_cache.rs
-Kernel/MicroKernelTrait.php	MicroKernelTrait	116	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
+Kernel/MicroKernelTrait.php	MicroKernelTrait	169	ported	crates/framework-bundle/src/kernel/micro_kernel_trait.rs
 KernelBrowser.php	KernelBrowser	245	ported	crates/framework-bundle/src/kernel_browser.rs
 Resources/bin/check-unused-known-tags.php	-	9	n/a: developer script for Symfony's own repository	
 Resources/config/cache_debug.php	-	15	ported	crates/framework-bundle/src/resources/config/cache_debug.rs
 Resources/config/collectors.php	-	63	ported	crates/framework-bundle/src/resources/config/collectors.rs
-Resources/config/console.php	-	202	ported	crates/framework-bundle/src/resources/config/console.rs
+Resources/config/console.php	-	203	ported	crates/framework-bundle/src/resources/config/console.rs
 Resources/config/debug.php	-	42	ported	crates/framework-bundle/src/resources/config/debug.rs
 Resources/config/debug_prod.php	-	27	ported	crates/framework-bundle/src/resources/config/debug_prod.rs
 Resources/config/error_renderer.php	-	38	ported	crates/framework-bundle/src/resources/config/error_renderer.rs
 Resources/config/esi.php	-	11	ported	crates/framework-bundle/src/resources/config/esi.rs
-Resources/config/form.php	-	152	ported	crates/framework-bundle/src/resources/config/form.rs
+Resources/config/form.php	-	155	ported	crates/framework-bundle/src/resources/config/form.rs
 Resources/config/form_csrf.php	-	18	ported	crates/framework-bundle/src/resources/config/form_csrf.rs
 Resources/config/form_debug.php	-	22	ported	crates/framework-bundle/src/resources/config/form_debug.rs
 Resources/config/fragment_listener.php	-	9	ported	crates/framework-bundle/src/resources/config/fragment_listener.rs

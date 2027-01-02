@@ -215,7 +215,7 @@ impl AbstractVault for DotenvVault {
 
         self.set_last_message(Some(format!(
             "Secret \"{name}\" {} in \"{}\".",
-            if count > 0 { "added" } else { "updated" },
+            if count > 0 { "updated" } else { "added" },
             get_pretty_path(&self.dotenv_file)
         )));
         Ok(())

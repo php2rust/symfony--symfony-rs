@@ -276,20 +276,25 @@ fn format_methods(methods: &PhpArray) -> String {
         .join("|")
 }
 
-/// `formatRouterConfig($config)`.
-fn format_router_config(config: &PhpArray) -> String {
+/// `formatParameter($value)`: the parent's text, escaped.
+fn parameter_text(value: &Value) -> String {
+    OutputFormatter::escape(&format_parameter(value))
+}
+
+/// `formatRouterConfig($config, $controllerText)`.
+fn format_router_config(config: &PhpArray, controller_text: Option<&str>) -> String {
     if config.is_empty() {
         return "NONE".to_owned();
     }
 
     let mut config_as_string = String::new();
     for (key, value) in ksort(config) {
-        let _ = write!(
-            config_as_string,
-            "\n{}: {}",
-            key_string(&key),
-            format_value(&value)
-        );
+        let key = key_string(&key);
+        let value = match controller_text {
+            Some(controller_text) if key == "_controller" => controller_text.to_owned(),
+            _ => OutputFormatter::escape(&format_value(&value)),
+        };
+        let _ = write!(config_as_string, "\n{key}: {value}");
     }
 
     config_as_string.trim_matches(TRIM).to_owned()
@@ -425,16 +430,20 @@ impl Descriptor for TextDescriptor {
     ) -> Result<()> {
         let raw_output = options.raw_text;
 
-        let mut defaults = route.defaults().clone();
-        if let Some(controller) = route.default_value(b"_controller") {
-            let controller_text = format_callable(controller)?;
-            let text = if raw_output {
-                controller_text
-            } else {
-                self.format_controller_link(controller, &controller_text, options.container)
-            };
-            defaults.insert("_controller", Value::from(text.as_str()));
-        }
+        let controller = route
+            .default_value(b"_controller")
+            .filter(|controller| !controller.is_null());
+        let controller_text = match controller {
+            Some(controller) => {
+                let controller_text = format_callable(controller)?;
+                Some(if raw_output {
+                    controller_text
+                } else {
+                    self.format_controller_link(controller, &controller_text, options.container)
+                })
+            }
+            None => None,
+        };
 
         let host = !route.host().is_empty();
         let compiled = compile(route, options)?;
@@ -442,7 +451,10 @@ impl Descriptor for TextDescriptor {
         let mut table_rows = vec![
             Row::cells([cell("Route Name"), cell(options.name.unwrap_or_default())]),
             Row::cells([cell("Path"), cell(route.path().to_string_lossy())]),
-            Row::cells([cell("Path Regex"), cell(compiled.regex().to_string_lossy())]),
+            Row::cells([
+                cell("Path Regex"),
+                cell(OutputFormatter::escape(&compiled.regex().to_string_lossy())),
+            ]),
             Row::cells([
                 cell("Host"),
                 cell(if host {
@@ -456,7 +468,7 @@ impl Descriptor for TextDescriptor {
                 cell(if host {
                     compiled
                         .host_regex()
-                        .map_or_default(|r| r.to_string_lossy().into_owned())
+                        .map_or_default(|r| OutputFormatter::escape(&r.to_string_lossy()))
                 } else {
                     String::new()
                 }),
@@ -475,18 +487,29 @@ impl Descriptor for TextDescriptor {
                 cell(if route.requirements().is_empty() {
                     "NO CUSTOM".to_owned()
                 } else {
-                    format_router_config(route.requirements())
+                    format_router_config(route.requirements(), None)
                 }),
             ]),
             Row::cells([cell("Class"), cell(route_class(options))]),
-            Row::cells([cell("Defaults"), cell(format_router_config(&defaults))]),
-            Row::cells([cell("Options"), cell(format_router_config(route.options()))]),
+            Row::cells([
+                cell("Defaults"),
+                cell(format_router_config(
+                    route.defaults(),
+                    controller_text.as_deref(),
+                )),
+            ]),
+            Row::cells([
+                cell("Options"),
+                cell(format_router_config(route.options(), None)),
+            ]),
         ];
 
         if !route.condition().is_empty() {
             table_rows.push(Row::cells([
                 cell("Condition"),
-                cell(route.condition().to_string_lossy()),
+                cell(OutputFormatter::escape(
+                    &route.condition().to_string_lossy(),
+                )),
             ]));
         }
 
@@ -511,7 +534,7 @@ impl Descriptor for TextDescriptor {
             let parameter = key_string(&parameter);
             table_rows.push(Row::cells([
                 cell(parameter.as_str()),
-                cell(format_parameter(&value)),
+                cell(parameter_text(&value)),
             ]));
 
             if let Some(deprecation) = deprecation_of(&deprecated_parameters, &parameter) {
@@ -693,16 +716,10 @@ impl Descriptor for TextDescriptor {
                             }
                             for tag_name in &max_tags {
                                 let tag_value = match tag {
-                                    Value::Array(tag) => tag
-                                        .get(&Key::from(tag_name.as_str()))
-                                        .cloned()
-                                        .unwrap_or_else(|| Value::from("")),
-                                    _ => Value::from(""),
+                                    Value::Array(tag) => tag.get(&Key::from(tag_name.as_str())),
+                                    _ => None,
                                 };
-                                row.push(match tag_value {
-                                    Value::Array(_) => cell(format_parameter(&tag_value)),
-                                    other => Cell::Value(other),
-                                });
+                                row.push(cell(tag_value.map_or_default(parameter_text)));
                             }
                             if *key == Key::Int(0) {
                                 row.push(class_cell(definition.class()));
@@ -792,11 +809,11 @@ impl Descriptor for TextDescriptor {
                         Value::Array(parameters) => parameters
                             .iter()
                             .map(|(key, value)| {
-                                let value = match value {
-                                    Value::Array(_) => format_parameter(value),
-                                    other => string(other),
-                                };
-                                format!("<info>{}</info>: {value}", key_string(key))
+                                format!(
+                                    "<info>{}</info>: {}",
+                                    key_string(key),
+                                    parameter_text(value)
+                                )
                             })
                             .collect(),
                         _ => Vec::new(),
@@ -876,10 +893,7 @@ impl Descriptor for TextDescriptor {
 
         let arguments = definition.arguments();
         if !arguments.is_empty() {
-            let mut arguments_information = Vec::new();
-            for argument in arguments.values() {
-                arguments_information.extend(argument_information(argument, options.is_debug));
-            }
+            let arguments_information = format_arguments(&arguments, options.is_debug);
 
             table_rows.push(Row::cells([
                 cell("Arguments"),
@@ -1019,7 +1033,7 @@ impl Descriptor for TextDescriptor {
                     matches = true;
                     io.section(&format!("%env({}:{})%", env.processor, env.name))?;
                     let processed = if env.default_available || env.runtime_available {
-                        dump.dump(&env.processed_value)
+                        OutputFormatter::escape(&dump.dump(&env.processed_value))
                     } else {
                         "n/a".to_owned()
                     };
@@ -1183,7 +1197,7 @@ impl Descriptor for TextDescriptor {
         let parameter_name = options.parameter.unwrap_or_default();
         let mut rows = vec![Row::cells([
             cell(parameter_name),
-            cell(format_parameter(parameter)),
+            cell(parameter_text(parameter)),
         ])];
 
         if let Some(deprecation) = deprecation {
@@ -1197,7 +1211,7 @@ impl Descriptor for TextDescriptor {
 /// `$dump($value)` when the value is available, else `n/a`.
 fn available_dump(dump: &mut Dumper, available: bool, value: &Value) -> String {
     if available {
-        dump.dump(value)
+        OutputFormatter::escape(&dump.dump(value))
     } else {
         "n/a".to_owned()
     }
@@ -1267,7 +1281,15 @@ const fn yes_or_no(yes: bool) -> &'static str {
     if yes { "yes" } else { "no" }
 }
 
-/// The lines `describeContainerDefinition()` gives an argument.
+/// `formatArguments($arguments, $options)`.
+fn format_arguments(arguments: &PhpArray, is_debug: bool) -> Vec<String> {
+    arguments
+        .values()
+        .flat_map(|argument| argument_information(argument, is_debug))
+        .collect()
+}
+
+/// The lines of `formatArguments()` for one argument.
 fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
     let argument = match ServiceClosureArgument::from_value(argument) {
         Some(closure) => closure
@@ -1297,17 +1319,8 @@ fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
             format!("Iterator ({} element(s))", values.len())
         }];
 
-        for reference in values.values() {
-            let line = LazyProxyArgument::from_value(reference).map_or_else(
-                || {
-                    let reference = Reference::from_value(reference)
-                        .map_or_else(|| string(reference), |r| r.id().to_owned());
-                    format!("Service({reference})")
-                },
-                |lazy_proxy| format_lazy_proxy_argument(&lazy_proxy),
-            );
-            lines.push(format!("- {line}"));
-        }
+        let information = format_arguments(&values, is_debug);
+        lines.extend(information.iter().map(|line| format!("- {line}")));
         return lines;
     }
     if let Some(class_map) = TaggedClassMapArgument::from_value(&argument) {
@@ -1353,7 +1366,7 @@ fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
             if default.is_null() {
                 String::new()
             } else {
-                format!(", default: {}", format_parameter(default))
+                format!(", default: {}", parameter_text(default))
             }
         )];
     }
@@ -1370,6 +1383,6 @@ fn argument_information(argument: &Value, is_debug: bool) -> Vec<String> {
     }
     match &argument {
         Value::Array(array) => vec![format!("Array ({} element(s))", array.len())],
-        other => vec![string(other)],
+        other => vec![parameter_text(other)],
     }
 }

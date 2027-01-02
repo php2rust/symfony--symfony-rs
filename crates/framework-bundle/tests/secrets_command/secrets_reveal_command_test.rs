@@ -68,3 +68,11 @@ fn testOnlyLocalVaultContainsName() {
 
     assert_eq!("secretValue", display(&mut tester));
 }
+
+#[test]
+fn testExecuteKeepsTextThatLooksLikeStyleTags() {
+    let mut tester = tester(php_array!["secretKey" => r"<info>a</info>\<b"], None);
+    assert_eq!(SUCCESS, execute(&mut tester, "secretKey"));
+
+    assert_eq!(r"<info>a</info>\<b", display(&mut tester));
+}

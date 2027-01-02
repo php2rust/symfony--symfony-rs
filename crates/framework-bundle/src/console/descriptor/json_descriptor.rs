@@ -17,8 +17,9 @@ use symfony_dependency_injection::argument::{
     TaggedClassMapArgument,
 };
 use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::dumper::expression_text;
 use symfony_dependency_injection::parameter_bag::ParameterBag;
-use symfony_dependency_injection::reference::Reference;
+use symfony_dependency_injection::reference::{Parameter, Reference};
 use symfony_dependency_injection::{Alias, Definition};
 use symfony_event_dispatcher::{EventDispatcherInterface, Listener};
 use symfony_routing::route::Route;
@@ -663,6 +664,20 @@ fn describe_value(
         data.insert("type", Value::from("service"));
         data.insert("id", Value::from(reference.id()));
         return Ok(Value::Array(data));
+    }
+
+    if let Some(parameter) = Parameter::from_value(&value) {
+        return Ok(Value::Array(php_array![
+            "type" => "parameter",
+            "id" => parameter.id()
+        ]));
+    }
+
+    if let Some(text) = expression_text(&value) {
+        return Ok(Value::Array(php_array![
+            "type" => "expression",
+            "text" => text
+        ]));
     }
 
     if let Some(argument) = AbstractArgument::from_value(&value) {

@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::value::Thrown;
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rs_rustfony_framework_bundle::command::Vault;
 use php2rs_rustfony_framework_bundle::secrets::{AbstractVault, DotenvVault, SodiumVault};
 use symfony_dotenv::Globals;
@@ -74,15 +74,26 @@ pub fn dotenv_vault(env: PhpArray) -> Vault {
 }
 
 /// `$this->createStub(AbstractVault::class)`, with `list()` answering
-/// `list`: every other method gives its type's default.
+/// `list` and `remove()` whether the name is in it: every other method
+/// gives its type's default.
 #[derive(Debug, Default)]
 pub struct StubVault {
     pub list: PhpArray,
+    /// The calls of `seal()` and `remove()`: the method and the name.
+    pub calls: Arc<Mutex<Vec<(&'static str, String)>>>,
 }
 
 impl StubVault {
     pub fn listing(list: PhpArray) -> Self {
-        Self { list }
+        Self {
+            list,
+            ..Self::default()
+        }
+    }
+
+    fn called(&self, method: &'static str, name: &str) {
+        let mut calls = self.calls.lock().unwrap();
+        calls.push((method, name.to_owned()));
     }
 }
 
@@ -97,7 +108,8 @@ impl AbstractVault for StubVault {
         Ok(false)
     }
 
-    fn seal(&self, _name: &str, _value: &[u8]) -> Result<(), Thrown> {
+    fn seal(&self, name: &str, _value: &[u8]) -> Result<(), Thrown> {
+        self.called("seal", name);
         Ok(())
     }
 
@@ -105,8 +117,9 @@ impl AbstractVault for StubVault {
         Ok(None)
     }
 
-    fn remove(&self, _name: &str) -> Result<bool, Thrown> {
-        Ok(false)
+    fn remove(&self, name: &str) -> Result<bool, Thrown> {
+        self.called("remove", name);
+        Ok(self.list.contains_key(&Key::from(name)))
     }
 
     fn list(&self, _reveal: bool) -> Result<PhpArray, Thrown> {
