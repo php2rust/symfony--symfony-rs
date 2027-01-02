@@ -18,15 +18,18 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use common::vectors::{b64, check, check_text, data, decode, same};
+use common::vectors::{b64, check, check_text, data, decode, language_with_both, same};
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::{EnumCase, StdClass};
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, php_array,
+};
 use php2rs_rustfony_expression_language::{
     ArrayCache, CacheItemPool, Class, ConstantFunctionProvider, Error, Exception,
     ExpressionFunction, ExpressionFunctionProvider, ExpressionLanguage, IGNORE_UNKNOWN_VARIABLES,
     MethodObject, ParsedExpression, PhpFunctions,
 };
+use rstest::rstest;
 use serde_json::Value as Json;
 
 use crate::common;
@@ -279,7 +282,7 @@ fn php_eval(expression: &str, names: &PhpArray, foo: Option<&Value>) -> (Json, V
         })
         .unwrap_or_else(|| panic!("no recorded eval of {expression}"))
         .clone();
-    let compiled = common::vectors::language().compile(expression, names);
+    let compiled = language_with_both().compile(expression, names);
     if let Some(difference) = check_text(&row[3], &compiled) {
         panic!("{expression}: {difference}");
     }
@@ -1321,4 +1324,25 @@ fn testParseAlreadyParsedExpressionReturnsSameObject() {
         &parsed,
         &el.parse(&parsed, &none(), 0).unwrap()
     ));
+}
+
+/// `provideNotOperatorAfterPunctuation()`.
+#[rstest]
+#[case::array("[not foo, 1]", php_array![true, 1].into())]
+#[case::array_without_whitespace("[1,not foo]", php_array![1, true].into())]
+#[case::array_access("[\"a\", \"b\"][not foo]", "b".into())]
+#[case::function_arguments("both(true,not foo)", true.into())]
+#[case::hash_value("{a:not foo}", php_array!["a" => true].into())]
+#[case::ternary("foo ?not foo:not (not foo)", false.into())]
+#[case::unary_operator("!not foo", false.into())]
+#[case::binary_operator("true==not foo", true.into())]
+#[case::hash_key("{not : 1}", php_array!["not" => 1].into())]
+fn testNotOperatorAfterPunctuation(#[case] expression: &str, #[case] expected: Value) {
+    let values = php_array!["foo" => false];
+
+    let evaluated = language_with_both().evaluate(expression, &values).unwrap();
+    assert!(same(&expected, &evaluated), "{evaluated:?}");
+
+    let (outcome, _) = php_eval(expression, &php_array!["foo"], None);
+    assert_php_returned(&outcome, expected);
 }

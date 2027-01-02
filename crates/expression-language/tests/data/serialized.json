@@ -125,7 +125,7 @@
                 "b"
             ],
             "Tzo1NzoiU3ltZm9ueVxDb21wb25lbnRcRXhwcmVzc2lvbkxhbmd1YWdlXE5vZGVcQ29uZGl0aW9uYWxOb2RlIjoyOntzOjU6Im5vZGVzIjthOjM6e3M6NToiZXhwcjEiO086NTA6IlN5bWZvbnlcQ29tcG9uZW50XEV4cHJlc3Npb25MYW5ndWFnZVxOb2RlXE5hbWVOb2RlIjoyOntzOjU6Im5vZGVzIjthOjA6e31zOjEwOiJhdHRyaWJ1dGVzIjthOjE6e3M6NDoibmFtZSI7czoxOiJhIjt9fXM6NToiZXhwcjIiO3I6MztzOjU6ImV4cHIzIjtPOjUwOiJTeW1mb255XENvbXBvbmVudFxFeHByZXNzaW9uTGFuZ3VhZ2VcTm9kZVxOYW1lTm9kZSI6Mjp7czo1OiJub2RlcyI7YTowOnt9czoxMDoiYXR0cmlidXRlcyI7YToxOntzOjQ6Im5hbWUiO3M6MToiYiI7fX19czoxMDoiYXR0cmlidXRlcyI7YTowOnt9fQ==",
-            "ConditionalNode(\n    NameNode(name: 'a')\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n)",
+            "ConditionalNode(\n    NameNode(name: 'a')\n    NameNode(name: 'b')\n)",
             "(a ?: b)"
         ],
         [

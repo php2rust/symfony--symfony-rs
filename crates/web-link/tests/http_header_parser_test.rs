@@ -109,6 +109,26 @@ fn testParseEmpty() {
     &["alternate"],
     &[],
 )]
+#[case::extended_attribute_before_rel(
+    "</foo>; title*=UTF-8'de'n%c3%a4chstes%20Kapitel; rel=\"next\"",
+    &["next"],
+    &[("title*", "UTF-8'de'n%c3%a4chstes%20Kapitel")],
+)]
+#[case::attribute_names_with_token_characters(
+    "</foo>; rel=\"next\"; ext.name=a; x~y=\"b\"; title*=UTF-8''c",
+    &["next"],
+    &[("ext.name", "a"), ("x~y", "b"), ("title*", "UTF-8''c")],
+)]
+#[case::attribute_names_are_case_insensitive(
+    r#"</foo>; REL="next"; Title="Hello"; HrefLang=fr"#,
+    &["next"],
+    &[("title", "Hello"), ("hreflang", "fr")],
+)]
+#[case::relation_types_are_case_insensitive(
+    r#"</foo>; rel="Next PRELOAD next""#,
+    &["next", "preload"],
+    &[],
+)]
 fn testParseVariousAttributes(
     #[case] header: &str,
     #[case] expected_rels: &[&str],
@@ -219,4 +239,34 @@ fn parameters(count: usize) -> String {
         .chain((1..=count).map(|i| format!(";p{i}")))
         .collect();
     vec![link; 20].join(", ")
+}
+
+#[test]
+fn testParseExtendedAttributesOfSeveralLinks() {
+    let links = HttpHeaderParser::new()
+        .parse(&["</TheBook/chapter2>; rel=\"previous\"; title*=UTF-8'de'letztes%20Kapitel, </TheBook/chapter4>; rel=\"next\"; title*=UTF-8'de'n%c3%a4chstes%20Kapitel"])
+        .get_links();
+
+    assert_eq!(2, links.len());
+    for (link, href, rel, title) in [
+        (
+            &links[0],
+            "/TheBook/chapter2",
+            "previous",
+            "UTF-8'de'letztes%20Kapitel",
+        ),
+        (
+            &links[1],
+            "/TheBook/chapter4",
+            "next",
+            "UTF-8'de'n%c3%a4chstes%20Kapitel",
+        ),
+    ] {
+        assert_eq!(href, link.get_href());
+        assert_eq!(vec![rel], link.get_rels());
+        assert_eq!(
+            &attributes(&[("title*", string(title))]),
+            link.get_attributes()
+        );
+    }
 }

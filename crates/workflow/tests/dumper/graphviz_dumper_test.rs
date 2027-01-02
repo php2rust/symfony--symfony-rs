@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_workflow::dumper::{DumperInterface, GraphvizDumper};
 use php2rs_rustfony_workflow::metadata::InMemoryMetadataStore;
@@ -11,6 +12,7 @@ use php2rs_rustfony_workflow::{Definition, InitialPlaces, Marking};
 use rstest::rstest;
 
 use super::{check, check_part, recorded};
+use crate::fixtures::value_object;
 use crate::workflow_builder::{
     create_complex_workflow_definition, create_simple_workflow_definition,
     create_workflow_with_metadata_edge_cases, transition,
@@ -181,4 +183,31 @@ fn testDumpWithMetadataEdgeCases() {
         &with_metadata(true),
     );
     check("GraphvizDumperTest::testDumpWithMetadataEdgeCases", &dump);
+}
+
+/// `provideMetadataValues()`.
+#[rstest]
+#[case::string("string", "Editors".into())]
+#[case::integer("integer", 42.into())]
+#[case::float("float", 1.5.into())]
+#[case::true_("true", true.into())]
+#[case::false_("false", false.into())]
+#[case::stringable("stringable", value_object("A & B"))]
+#[case::null("null", Value::Null)]
+#[case::list("list", Value::Array(php_array!["ROLE_A", "ROLE_B"]))]
+#[case::empty_list("empty list", Value::Array(PhpArray::new()))]
+#[case::map("map", Value::Array(php_array!["path" => "a/é", "tag" => "<b>"]))]
+#[case::object("object", Value::Object(Arc::new(StdClass::from_array(php_array!["max" => 3]))))]
+fn testDumpMetadataValueTypes(#[case] set: &str, #[case] value: Value) {
+    let metadata = php_array!["value" => value];
+    let definition = definition_a_b(
+        metadata.clone(),
+        php_array!["a" => metadata.clone()],
+        Some(metadata),
+    );
+    let dump = GraphvizDumper.dump(&definition, None, &with_metadata(true));
+    check(
+        &format!("GraphvizDumperTest::testDumpMetadataValueTypes#{set}"),
+        &dump,
+    );
 }

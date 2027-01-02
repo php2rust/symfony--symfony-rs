@@ -1,4 +1,4 @@
-# symfony/workflow at 265efe2ee0d0d03e1b155dd483603c7a618163b5: upstream file	classes	code lines	status	rust files
+# symfony/workflow at b047e2ecc40bc06abe51a8fe8e1c86c55333bbc2: upstream file	classes	code lines	status	rust files
 Arc.php	Arc	15	ported	crates/workflow/src/arc.rs
 Attribute/AsAnnounceListener.php	AsAnnounceListener	18	ported	crates/workflow/src/attribute.rs
 Attribute/AsCompletedListener.php	AsCompletedListener	18	ported	crates/workflow/src/attribute.rs
@@ -17,7 +17,7 @@ DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	135	ported	crates/
 Debug/ListenerExtractor.php	ListenerExtractor	116	ported	crates/workflow/src/debug/listener_extractor.rs
 Debug/TraceableWorkflow.php	TraceableWorkflow	106	ported	crates/workflow/src/debug/traceable_workflow.rs
 Definition.php	Definition	72	ported	crates/workflow/src/definition.rs
-DefinitionBuilder.php	DefinitionBuilder	63	ported	crates/workflow/src/definition_builder.rs
+DefinitionBuilder.php	DefinitionBuilder	60	ported	crates/workflow/src/definition_builder.rs
 DependencyInjection/AttributeReader.php	AttributeReader	154	ported	crates/workflow/src/dependency_injection/attribute_reader.rs
 DependencyInjection/WorkflowAttributePass.php	WorkflowAttributePass	115	ported	crates/workflow/src/dependency_injection/workflow_attribute_pass.rs
 DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	25	ported	crates/workflow/src/dependency_injection/workflow_debug_pass.rs
@@ -27,7 +27,7 @@ DependencyInjection/WorkflowValidatorPass.php	WorkflowValidatorPass	19	ported	cr
 Dumper/DumperInterface.php	DumperInterface	7	ported	crates/workflow/src/dumper/dumper_interface.rs
 Dumper/GraphvizDumper.php	GraphvizDumper	257	ported	crates/workflow/src/dumper/graphviz_dumper.rs
 Dumper/MermaidDumper.php	MermaidDumper	180	ported	crates/workflow/src/dumper/mermaid_dumper.rs
-Dumper/PlantUmlDumper.php	PlantUmlDumper	185	ported	crates/workflow/src/dumper/plant_uml_dumper.rs
+Dumper/PlantUmlDumper.php	PlantUmlDumper	197	ported	crates/workflow/src/dumper/plant_uml_dumper.rs
 Dumper/StateMachineGraphvizDumper.php	StateMachineGraphvizDumper	63	ported	crates/workflow/src/dumper/state_machine_graphviz_dumper.rs
 Event/AnnounceEvent.php	AnnounceEvent	16	ported	crates/workflow/src/event/events.rs
 Event/CompletedEvent.php	CompletedEvent	16	ported	crates/workflow/src/event/events.rs
@@ -69,7 +69,7 @@ TransitionBlockerList.php	TransitionBlockerList	41	ported	crates/workflow/src/tr
 Validator/DefinitionValidatorInterface.php	DefinitionValidatorInterface	7	ported	crates/workflow/src/validator/definition_validator_interface.rs
 Validator/StateMachineValidator.php	StateMachineValidator	39	ported	crates/workflow/src/validator/state_machine_validator.rs
 Validator/WorkflowValidator.php	WorkflowValidator	45	ported	crates/workflow/src/validator/workflow_validator.rs
-Workflow.php	Workflow	353	ported	crates/workflow/src/workflow.rs
+Workflow.php	Workflow	357	ported	crates/workflow/src/workflow.rs
 WorkflowBundle.php	WorkflowBundle	432	ported	crates/workflow/src/bundle/mod.rs
 WorkflowEvents.php	WorkflowEvents	30	ported	crates/workflow/src/workflow_events.rs
 WorkflowInterface.php	WorkflowInterface	18	ported	crates/workflow/src/workflow_interface.rs

@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/workflow Dumper/PlantUmlDumper.php
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
@@ -151,12 +152,31 @@ impl DumperInterface for PlantUmlDumper {
         for place in definition.places() {
             code.push(get_state(place, definition, marking));
         }
+        let mut transition_ids = Vec::new();
         if self.is_workflow_transition_type() {
-            for transition in definition.get_transitions() {
-                code.push(format!("agent {}", escape(transition.get_name())));
+            let mut names: HashMap<String, usize> = HashMap::new();
+            let places = definition.places().iter().map(|place| escape(place));
+            let transitions = definition
+                .get_transitions()
+                .iter()
+                .map(|transition| escape(transition.get_name()));
+            for name in places.chain(transitions) {
+                *names.entry(name).or_default() += 1;
+            }
+
+            for (i, transition) in definition.get_transitions().iter().enumerate() {
+                let transition_escaped = escape(transition.get_name());
+                if names.get(&transition_escaped) == Some(&1) {
+                    code.push(format!("agent {transition_escaped}"));
+                    transition_ids.push(transition_escaped);
+                } else {
+                    let id = format!("transition_{i}");
+                    code.push(format!("agent {transition_escaped} as {id}"));
+                    transition_ids.push(id);
+                }
             }
         }
-        for transition in definition.get_transitions() {
+        for (i, transition) in definition.get_transitions().iter().enumerate() {
             let transition_escaped = escape(transition.get_name());
             for from_arc in transition.froms() {
                 let from_escaped = escape(&from_arc.place);
@@ -176,7 +196,8 @@ impl DumperInterface for PlantUmlDumper {
                         transition_color(&php::string(&arrow_color))
                     };
 
-                    if self.is_workflow_transition_type() {
+                    // The ids are those of the workflow transition type only.
+                    if let Some(transition_id) = transition_ids.get(i) {
                         // Add label only if it has a style
                         let transition_label = if loose_equals(
                             &Value::string(transition_escaped_with_style.as_str()),
@@ -189,10 +210,10 @@ impl DumperInterface for PlantUmlDumper {
 
                         let lines = [
                             format!(
-                                "{from_escaped} -{transition_color}-> {transition_escaped}{transition_label}"
+                                "{from_escaped} -{transition_color}-> {transition_id}{transition_label}"
                             ),
                             format!(
-                                "{transition_escaped} -{transition_color}-> {to_escaped}{transition_label}"
+                                "{transition_id} -{transition_color}-> {to_escaped}{transition_label}"
                             ),
                         ];
                         for line in lines {

@@ -4273,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#f5e1f373b52a22691547484308889b2055bca29a"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -5597,6 +5597,7 @@ version = "0.1.0+8.2.2"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
+ "rstest",
  "serde_json",
 ]
 
@@ -7251,6 +7252,7 @@ dependencies = [
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rs-rustfony-lock",
  "php2rs-rustfony-options-resolver",
+ "rstest",
  "sha1 0.11.0",
 ]
 
@@ -7265,6 +7267,7 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-lock",
  "php2rs-rustfony-rate-limiter",
+ "rstest",
 ]
 
 [[package]]

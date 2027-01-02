@@ -171,3 +171,12 @@ fn test_reduces_by_at_most16_tokens() {
 fn test_parse_comma_separated_values(#[case] expr: &str, #[case] expected: &[&str]) {
     assert_eq!(expected, parse_comma_separated_values(expr).as_slice());
 }
+
+#[test]
+fn test_does_not_reduce_on_wildcard_when_literal_asterisk_key_exists() {
+    let document = r#"{"*":{"b":1},"x":{"b":2}}"#;
+    let reduced = reduce("$.*.b", &Stream::from_bytes(document.as_bytes().to_vec()));
+
+    assert_eq!(document, json(&reduced));
+    assert_eq!(vec![name("*"), name("b")], reduced.tokens);
+}

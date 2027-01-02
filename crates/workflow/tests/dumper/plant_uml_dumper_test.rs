@@ -14,7 +14,8 @@ use rstest::rstest;
 use super::check;
 use crate::workflow_builder::{
     create_complex_state_machine_definition, create_complex_workflow_definition,
-    create_simple_workflow_definition, transition,
+    create_simple_workflow_definition, create_workflow_with_same_name_transition, definition,
+    transition,
 };
 
 /// `$dumper->dump($definition, $marking, ['title' => $title])`, with
@@ -30,12 +31,27 @@ fn dump(
     dumper.dump(definition, marking.as_ref(), &php_array!["title" => title]) + "\n"
 }
 
+/// A transition with the name of a place.
+fn same_name_place_and_transition() -> Definition {
+    definition(
+        &["draft".to_owned(), "published".to_owned()],
+        vec![transition("published", ["draft"], ["published"])],
+    )
+}
+
 /// `provideWorkflowDefinitionWithoutMarking()`.
 #[rstest]
 #[case(0, create_simple_workflow_definition(), None, "SimpleDiagram")]
 #[case(1, create_complex_workflow_definition(), None, "ComplexDiagram")]
 #[case(2, create_simple_workflow_definition(), Some(&[("b", 1)][..]), "SimpleDiagram")]
 #[case(3, create_complex_workflow_definition(), Some(&[("c", 1), ("e", 1)][..]), "ComplexDiagram")]
+#[case(
+    4,
+    create_workflow_with_same_name_transition(),
+    None,
+    "SameNameDiagram"
+)]
+#[case(5, same_name_place_and_transition(), None, "SameNameDiagram")]
 fn testDumpWorkflowWithoutMarking(
     #[case] set: usize,
     #[case] definition: Definition,

@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/semaphore Store/RedisStore.php
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Value, ops};
 use symfony_cache::marshaller::PhpException;
 use symfony_cache::php_redis::{Command, Redis};
 use symfony_cache::redis_trait::RedisConnection;
@@ -80,16 +80,9 @@ impl RedisStore {
                     .is_some_and(|err| err.starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX));
                 let result = if no_script {
                     cluster.clear_last_error();
-                    for master in cluster.master_connections().map_err(|e| thrown(&e))? {
-                        master.clear_last_error();
-                        master
-                            .command(&script_load(script))
-                            .map_err(|e| thrown(&e))?;
-                        if let Some(err) = master.get_last_error() {
-                            return Err(Exception::storage(err));
-                        }
-                    }
-                    cluster.command(&command).map_err(|e| thrown(&e))?
+                    cluster
+                        .command(&eval(script, resource, &args))
+                        .map_err(|e| thrown(&e))?
                 } else {
                     first
                 };
@@ -128,22 +121,26 @@ fn argument(value: &Value) -> Vec<u8> {
 
 /// `evalSha($sha, array_merge([$resource], $args), 1)`.
 fn eval_sha(sha: &str, resource: &str, args: &[Vec<u8>]) -> Command {
+    script_command("EVALSHA", sha, resource, args)
+}
+
+/// `eval($script, array_merge([$resource], $args), 1)`.
+fn eval(script: &str, resource: &str, args: &[Vec<u8>]) -> Command {
+    script_command("EVAL", script, resource, args)
+}
+
+fn script_command(name: &'static str, script: &str, resource: &str, args: &[Vec<u8>]) -> Command {
     let mut all = vec![
-        sha.as_bytes().to_vec(),
+        script.as_bytes().to_vec(),
         b"1".to_vec(),
         resource.as_bytes().to_vec(),
     ];
     all.extend(args.iter().cloned());
     Command {
-        name: "EVALSHA",
+        name,
         args: all,
         keys: vec![2],
     }
-}
-
-/// `script('LOAD', $script)`.
-fn script_load(script: &str) -> Command {
-    Command::raw("SCRIPT", [b"LOAD".to_vec(), script.as_bytes().to_vec()])
 }
 
 /// An exception the client throws (`RedisException`, Predis'
@@ -195,12 +192,8 @@ fn evaluate_redis(
     let result = if no_script {
         redis.clear_last_error();
         redis
-            .command(&script_load(script))
-            .map_err(|e| thrown(&e))?;
-        if let Some(err) = redis.get_last_error() {
-            return Err(Exception::storage(err));
-        }
-        redis.command(&command).map_err(|e| thrown(&e))?
+            .command(&eval(script, resource, args))
+            .map_err(|e| thrown(&e))?
     } else {
         first
     };
@@ -218,48 +211,18 @@ fn evaluate_predis(
     resource: &str,
     args: &[Vec<u8>],
 ) -> Result<Value> {
-    let mut eval_args = vec![Value::from(sha), Value::Int(1), Value::from(resource)];
-    eval_args.extend(args.iter().map(|a| Value::String(a.clone().into())));
-    match handle_predis_error(client.call("EVALSHA", eval_args.clone())) {
-        Ok(result) => return Ok(result),
-        // Fall through only if the script must be loaded.
-        Err(e) if e.message().starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX) => {}
-        Err(e) => return Err(e),
-    }
-    // `script('LOAD', $script)` as a raw command: SCRIPT has no key, and
-    // its error reply ends as the SemaphoreStorageException that
-    // handlePredisError() makes of it, with or without the `exceptions`
-    // option.
-    let load = |client: &predis::Client| -> Result<()> {
-        let (reply, error) = client
-            .execute_raw(&[
-                Value::from("SCRIPT"),
-                Value::from("LOAD"),
-                Value::from(script),
-            ])
-            .map_err(|e| foreign(e.class.name().to_owned(), e.message))?;
-        if error {
-            return Err(Exception::storage(
-                String::from_utf8_lossy(&argument(&reply)).into_owned(),
-            ));
-        }
-        Ok(())
+    let eval_args = |script: &str| {
+        let mut all = vec![Value::from(script), Value::Int(1), Value::from(resource)];
+        all.extend(args.iter().map(|a| Value::String(a.clone().into())));
+        all
     };
-    if client.connection().is_cluster() {
-        let nodes = client
-            .connection()
-            .nodes()
-            .map_err(|e| foreign(e.class.name().to_owned(), e.message))?;
-        for node in nodes {
-            load(&predis::Client::from_connection(
-                node,
-                predis::Options::default(),
-            ))?;
+    match handle_predis_error(client.call("EVALSHA", eval_args(sha))) {
+        // Fall back only if the script is not loaded.
+        Err(e) if e.message().starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX) => {
+            handle_predis_error(client.call("EVAL", eval_args(script)))
         }
-    } else {
-        load(client)?;
+        result => result,
     }
-    handle_predis_error(client.call("EVALSHA", eval_args))
 }
 
 /// `handlePredisError($callback)`: a `ServerException` or an error reply
@@ -370,17 +333,18 @@ impl PersistingStoreInterface for RedisStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
-        let weight_key = format!("{{{key}}}:weight").into_bytes();
+        // Expired entries stay in the sorted sets until the next acquisition
+        let time_key = format!("{{{key}}}:time").into_bytes();
         let token = argument(&Self::unique_token(key));
         let command = Command {
             name: "ZSCORE",
-            args: vec![weight_key.clone(), token.clone()],
+            args: vec![time_key.clone(), token.clone()],
             keys: vec![0],
         };
-        let score = match &self.redis {
+        let expiration = match &self.redis {
             RedisConnection::Redis(redis) => redis.command(&command).map_err(|e| thrown(&e))?,
             RedisConnection::Array(array) => {
-                let target = array.target(&weight_key).to_owned();
+                let target = array.target(&time_key).to_owned();
                 let Some(client) = array.instance(&target) else {
                     return Err(Exception::storage(format!(
                         "No Redis instance for the host \"{target}\"."
@@ -392,10 +356,7 @@ impl PersistingStoreInterface for RedisStore {
                 cluster.command(&command).map_err(|e| thrown(&e))?
             }
             RedisConnection::Predis(client) => {
-                let args = vec![
-                    Value::String(weight_key.into()),
-                    Value::String(token.into()),
-                ];
+                let args = vec![Value::String(time_key.into()), Value::String(token.into())];
                 // The Predis port registers no `ZSCORE` command class:
                 // a raw command, whose reply (a string) is not parsed
                 // either way.
@@ -408,7 +369,7 @@ impl PersistingStoreInterface for RedisStore {
                 }
             }
         };
-        Ok(score.is_truthy())
+        Ok(ops::to_float(&expiration) > php::microtime())
     }
 
     fn debug_type(&self) -> String {

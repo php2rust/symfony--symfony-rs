@@ -354,3 +354,66 @@ fn testLdapPaginationLimits() {
 
     destroy_entries(&ldap, &entries);
 }
+
+#[test]
+fn testCollectionWithEmptyPages() {
+    let _server = server_lock();
+    let Some(config) = ldap_config("testCollectionWithEmptyPages") else {
+        return;
+    };
+    let ldap = bound(config);
+    let page = |filter: &str| {
+        let query = ldap
+            .query(
+                "dc=symfony,dc=com",
+                filter,
+                &array(&[("scope", Value::from(SCOPE_ONE))]),
+            )
+            .unwrap();
+        query.execute_collection().unwrap();
+        query.get_resource(0).unwrap()
+    };
+    let empty_page = page("(cn=Unknown)");
+    let page = page("(cn=Fabien Potencier)");
+
+    let query = ldap
+        .query("dc=symfony,dc=com", "(cn=*)", &PhpArray::new())
+        .unwrap();
+    query.set_resources(vec![empty_page.clone(), page, empty_page]);
+    let collection = query.execute_collection().unwrap();
+
+    assert_eq!(1, collection.count().unwrap());
+    assert_eq!(1, collection.to_array().unwrap().len());
+    assert_eq!(
+        Some(values(&["Fabien Potencier"]).as_slice()),
+        collection
+            .offset_get(0)
+            .unwrap()
+            .unwrap()
+            .get_attribute("cn", true)
+    );
+}
+
+#[test]
+fn testLdapPaginationLimitsReturnEachEntryOnce() {
+    let _server = server_lock();
+    let Some(config) = ldap_config("testLdapPaginationLimitsReturnEachEntryOnce") else {
+        return;
+    };
+    let ldap = bound(config);
+    let entries = setup_test_users(&ldap);
+
+    let query = users_query(
+        &ldap,
+        &[("pageSize", Value::Int(10)), ("maxItems", Value::Int(13))],
+    );
+    let result = query.execute_collection().and_then(|c| c.to_array());
+    destroy_entries(&ldap, &entries);
+
+    let dns: std::collections::HashSet<String> = result
+        .unwrap()
+        .iter()
+        .map(|entry| entry.get_dn().to_owned())
+        .collect();
+    assert_eq!(13, dns.len());
+}

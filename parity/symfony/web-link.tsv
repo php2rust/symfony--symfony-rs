@@ -1,4 +1,4 @@
-# symfony/web-link at 5a8a847d3f86ef695a46d10d3591c9eb0ba35dde: upstream test	method	status	rust test
+# symfony/web-link at 8ecb8aea28722ee40a9accbb7e03477cafa3c018: upstream test	method	status	rust test
 Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLink	ported	crates/web-link/tests/dependency_injection/web_link_bundle_extension_test.rs::testWebLink
 Tests/DependencyInjection/WebLinkBundleExtensionTest.php	WebLinkBundleExtensionTest::testWebLinkDisabled	ported	crates/web-link/tests/dependency_injection/web_link_bundle_extension_test.rs::testWebLinkDisabled
 Tests/EventListener/AddLinkHeaderListenerTest.php	AddLinkHeaderListenerTest::testOnKernelResponse	ported	crates/web-link/tests/event_listener/add_link_header_listener_test.rs::testOnKernelResponse
@@ -14,6 +14,7 @@ Tests/GenericLinkProviderTest.php	GenericLinkProviderTest::testCanRemoveLinks	po
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParse	ported	crates/web-link/tests/http_header_parser_test.rs::testParse
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseDoesNotCarryRelsOverToTheNextLink	ported	crates/web-link/tests/http_header_parser_test.rs::testParseDoesNotCarryRelsOverToTheNextLink
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseEmpty	ported	crates/web-link/tests/http_header_parser_test.rs::testParseEmpty
+Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseExtendedAttributesOfSeveralLinks	ported	crates/web-link/tests/http_header_parser_test.rs::testParseExtendedAttributesOfSeveralLinks
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseMemoryGrowsLinearly	n/a: compares PHP's memory_get_usage() for two header sizes; a Rust program has no such count	
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseTimeGrowsLinearly	ported	crates/web-link/tests/http_header_parser_test.rs::testParseTimeGrowsLinearly
 Tests/HttpHeaderParserTest.php	HttpHeaderParserTest::testParseVariousAttributes	ported	crates/web-link/tests/http_header_parser_test.rs::testParseVariousAttributes

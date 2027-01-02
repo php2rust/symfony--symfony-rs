@@ -1,4 +1,6 @@
-# symfony/remote-event at 48ec5ce6a72690906ce77e9c0867b2a71aebfc93: upstream test	method	status	rust test
+# symfony/remote-event at e5f9c5db631afc9e294703c214a0ec1993ab4639: upstream test	method	status	rust test
 Tests/Event/Sms/SmsEventTest.php	SmsEventTest::testPhone	ported	crates/remote-event/tests/event/sms/sms_event_test.rs::test_phone
 Tests/RemoteEventBundleTest.php	RemoteEventBundleTest::testConsumersAreWiredToTheMessengerHandler	ported	crates/remote-event/tests/remote_event_bundle_test.rs::testConsumersAreWiredToTheMessengerHandler
 Tests/RemoteEventBundleTest.php	RemoteEventBundleTest::testTheHandlerIsNotRegisteredWhenDisabled	ported	crates/remote-event/tests/remote_event_bundle_test.rs::testTheHandlerIsNotRegisteredWhenDisabled
+Tests/RemoteEventTest.php	RemoteEventTest::testDeserializeWithoutType	n/a: the port has no class description of the events for the ObjectNormalizer	
+Tests/RemoteEventTest.php	RemoteEventTest::testTheClassOfTheEventIsKeptByTheSerializer	n/a: the port has no class description of the events for the ObjectNormalizer	

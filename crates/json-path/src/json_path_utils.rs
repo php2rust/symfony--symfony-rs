@@ -44,7 +44,7 @@ pub fn find_smallest_deserializable_string_and_path(
     for token in tokens.iter().take(MAX_REDUCED_TOKENS) {
         let mut boundary = None;
 
-        if token.r#type == TokenType::Name {
+        if token.r#type == TokenType::Name && token.value != "*" {
             if let Some(bounds) = splitter::split_dict(json, current_offset, current_length, None)?
             {
                 for bound in bounds {

@@ -327,6 +327,10 @@ fn testParseWithInvalidPostfixData() {
         "foo.123",
         "foo.[0]",
         "foo?.[]",
+        "foo. not in [0]",
+        "foo?. not in [0]",
+        "foo. starts with()",
+        "foo. ends with()",
     ] {
         let error = parse(expression, &names(&["foo"])).expect_err(expression);
         assert_eq!(error.class(), &Class::SyntaxError, "{error}");

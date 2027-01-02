@@ -57,9 +57,6 @@ impl DefinitionBuilder {
 
     /// `addPlace($place)`.
     pub fn add_place(&mut self, place: &str) -> &mut Self {
-        if self.places.is_empty() {
-            self.initial_places = InitialPlaces::One(place.to_owned());
-        }
         if !self.places.iter().any(|p| p == place) {
             self.places.push(place.to_owned());
         }

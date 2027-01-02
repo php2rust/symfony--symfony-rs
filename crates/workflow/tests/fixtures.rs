@@ -315,6 +315,22 @@ pub fn enums() -> Arc<Registry> {
 }
 
 static SUBJECT_WITH_ENUM_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| {
+    subject_with_enum_class(
+        ParameterInfo::new("marking")
+            .typed("Symfony\\Component\\Workflow\\Tests\\MarkingStore\\TestEnum"),
+    )
+});
+
+static SUBJECT_WITH_OPTIONAL_ENUM_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| {
+    subject_with_enum_class(
+        ParameterInfo::new("marking")
+            .typed("Symfony\\Component\\Workflow\\Tests\\MarkingStore\\TestEnum")
+            .optional(test_enum("Foo")),
+    )
+});
+
+/// `SubjectWithEnum`, whose setter has the parameter `marking`.
+fn subject_with_enum_class(marking: ParameterInfo) -> ClassInfo {
     ClassInfo::new(SUBJECT_WITH_ENUM)
         .property(
             PropertyInfo::new("marking")
@@ -334,10 +350,7 @@ static SUBJECT_WITH_ENUM_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| {
         )
         .method(
             MethodInfo::new("setMarking")
-                .parameter(
-                    ParameterInfo::new("marking")
-                        .typed("Symfony\\Component\\Workflow\\Tests\\MarkingStore\\TestEnum"),
-                )
+                .parameter(marking)
                 .parameter(
                     ParameterInfo::new("context")
                         .typed("array")
@@ -346,7 +359,15 @@ static SUBJECT_WITH_ENUM_CLASS: LazyLock<ClassInfo> = LazyLock::new(|| {
                 .returns("void"),
         )
         .method(MethodInfo::new("getContext").returns("array"))
-});
+}
+
+/// The anonymous class of testSetMarkingWithOptionalBackedEnumParameter:
+/// `setMarking(TestEnum $marking = TestEnum::Foo, array $context = [])`.
+pub fn subject_with_optional_enum(marking: Value) -> Arc<TestObject> {
+    let object = TestObject::object(&SUBJECT_WITH_OPTIONAL_ENUM_CLASS, subject_body);
+    object.set("marking", marking);
+    object
+}
 
 /// `new SubjectWithEnum($marking)`.
 pub fn subject_with_enum(marking: Value) -> Arc<TestObject> {

@@ -30,6 +30,7 @@ symfony-event-dispatcher-contracts = { package = "php2rs-rustfony-event-dispatch
 symfony-options-resolver = { package = "php2rs-rustfony-options-resolver", version = "0.1.0", path = "../options-resolver" }
 
 [dev-dependencies]
+rstest = "0.26.1"
 symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 symfony-lock = { package = "php2rs-rustfony-lock", path = "../lock", features = ["rate-limiter"] }
 

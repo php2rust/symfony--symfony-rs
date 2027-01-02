@@ -96,9 +96,7 @@ impl CollectionInterface for Collection {
     }
 
     fn get_iterator(&self) -> Result<Vec<Entry>, Error> {
-        if self.count()? == 0 {
-            return Ok(Vec::new());
-        }
+        // any page of a paged query can be empty, not only the last one
         Ok(self
             .search
             .get_resources()

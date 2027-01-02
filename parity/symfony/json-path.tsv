@@ -1,4 +1,4 @@
-# symfony/json-path at d75bd12f5240c75060849085c57209fcfc56c7e2: upstream test	method	status	rust test
+# symfony/json-path at fa98b40b6ef31a4e5cb2fe3893e67c23082e4f13: upstream test	method	status	rust test
 Tests/Attribute/AsJsonPathFunctionTest.php	AsJsonPathFunctionTest::testAttributeStoresFunctionName	ported	crates/json-path/tests/attribute/as_json_path_function_test.rs::test_attribute_stores_function_name
 Tests/Attribute/AsJsonPathFunctionTest.php	AsJsonPathFunctionTest::testAttributeTargetsClassesOnly	ported	crates/json-path/tests/attribute/as_json_path_function_test.rs::test_attribute_targets_classes_only
 Tests/DependencyInjection/JsonPathPassTest.php	JsonPathPassTest::testReturnTypeDefaultsToNull	ported	crates/json-path/tests/json_path_pass_test.rs::testReturnTypeDefaultsToNull
@@ -104,6 +104,7 @@ Tests/JsonCrawlerTest.php	JsonCrawlerTest::testLongFilterExpressionsAreEvaluated
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testLongFunctionArgumentUnderLowBacktrackLimit	ported	crates/json-path/tests/json_crawler_test.rs::test_long_function_argument_under_low_backtrack_limit
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testLongestQueryIsAccepted	ported	crates/json-path/tests/json_crawler_test.rs::test_longest_query_is_accepted
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testManyDistinctFiltersAreEvaluatedCorrectly	ported	crates/json-path/tests/json_crawler_test.rs::test_many_distinct_filters_are_evaluated_correctly
+Tests/JsonCrawlerTest.php	JsonCrawlerTest::testMatchAndSearchFunctionsHaveNoAnchors	ported	crates/json-path/tests/json_crawler_test.rs::test_match_and_search_functions_have_no_anchors
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testMatchAndSearchFunctionsWithSlash	ported	crates/json-path/tests/json_crawler_test.rs::test_match_and_search_functions_with_slash
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testMatchFunction	ported	crates/json-path/tests/json_crawler_test.rs::test_match_function
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testMatchFunctionAnchorsWholeAlternation	ported	crates/json-path/tests/json_crawler_test.rs::test_match_function_anchors_whole_alternation
@@ -182,6 +183,7 @@ Tests/JsonCrawlerTest.php	JsonCrawlerTest::testValueFunction	ported	crates/json-
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testValueFunctionWithOuterParentheses	ported	crates/json-path/tests/json_crawler_test.rs::test_value_function_with_outer_parentheses
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testWildcardInFilterComparisonThrows	ported	crates/json-path/tests/json_crawler_test.rs::test_wildcard_in_filter_comparison_throws
 Tests/JsonCrawlerTest.php	JsonCrawlerTest::testWildcardInFunctionThrows	ported	crates/json-path/tests/json_crawler_test.rs::test_wildcard_in_function_throws
+Tests/JsonCrawlerTest.php	JsonCrawlerTest::testWildcardOnStreamWithLiteralAsteriskKey	ported	crates/json-path/tests/json_crawler_test.rs::test_wildcard_on_stream_with_literal_asterisk_key
 Tests/JsonPathBundleTest.php	JsonPathBundleTest::testCrawlerInterfaceIsAliased	ported	crates/json-path/tests/json_path_bundle_test.rs::testCrawlerInterfaceIsAliased
 Tests/JsonPathBundleTest.php	JsonPathBundleTest::testCrawlerIsRegistered	ported	crates/json-path/tests/json_path_bundle_test.rs::testCrawlerIsRegistered
 Tests/JsonPathBundleTest.php	JsonPathBundleTest::testCrawlerIsWiredToTaggedFunctions	ported	crates/json-path/tests/json_path_bundle_test.rs::testCrawlerIsWiredToTaggedFunctions
@@ -202,6 +204,7 @@ Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceOnArraySlice	por
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceOnRecursiveDescent	ported	crates/json-path/tests/json_path_utils_test.rs::test_does_not_reduce_on_recursive_descent
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceOnUnknownIndex	ported	crates/json-path/tests/json_path_utils_test.rs::test_does_not_reduce_on_unknown_index
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceOnUnknownProperty	ported	crates/json-path/tests/json_path_utils_test.rs::test_does_not_reduce_on_unknown_property
+Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceOnWildcardWhenLiteralAsteriskKeyExists	ported	crates/json-path/tests/json_path_utils_test.rs::test_does_not_reduce_on_wildcard_when_literal_asterisk_key_exists
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testDoesNotReduceSinglePropertyOfLongStream	ported	crates/json-path/tests/json_path_utils_test.rs::test_does_not_reduce_single_property_of_long_stream
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testParseCommaSeparatedValues	ported	crates/json-path/tests/json_path_utils_test.rs::test_parse_comma_separated_values
 Tests/JsonPathUtilsTest.php	JsonPathUtilsTest::testReduceUntilFilter	ported	crates/json-path/tests/json_path_utils_test.rs::test_reduce_until_filter

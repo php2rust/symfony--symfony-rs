@@ -39,6 +39,13 @@ impl Reservation {
 
     /// `wait()`: sleeps for the wait duration.
     pub fn wait(&self) {
-        php::usleep(php::int(self.get_wait_duration() * 1e6));
+        let mut delay = self.get_wait_duration();
+        let seconds = php::int(delay);
+        if 1 <= seconds {
+            php::sleep(seconds);
+            delay -= php::float(seconds);
+        }
+
+        php::usleep(php::int((delay * 1e6).ceil()));
     }
 }

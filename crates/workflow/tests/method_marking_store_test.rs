@@ -7,8 +7,8 @@ use php2rs_rustfony_workflow::Marking;
 use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
 
 use crate::fixtures::{
-    Subject, child_inheriting_property, enums, places_array, subject_with_enum, subject_with_type,
-    test_enum, value_object,
+    Subject, child_inheriting_property, enums, places_array, subject_with_enum,
+    subject_with_optional_enum, subject_with_type, test_enum, value_object,
 };
 
 fn store(single_state: bool) -> MethodMarkingStore {
@@ -92,6 +92,20 @@ fn testGetMarkingWithBackedEnum() {
     let mut marking = marking_store.get_marking(&object).unwrap();
     assert_eq!(marking.get_places(), places_array(&[("foo", 1)]));
 
+    marking.mark("bar");
+    marking.unmark("foo").unwrap();
+    marking_store
+        .set_marking(&object, &marking, &PhpArray::new())
+        .unwrap();
+    assert_eq!(subject.get("marking"), test_enum("Bar"));
+}
+
+#[test]
+fn testSetMarkingWithOptionalBackedEnumParameter() {
+    let subject = subject_with_optional_enum(test_enum("Foo"));
+    let object: Object = subject.clone();
+    let marking_store = MethodMarkingStore::new(true, "marking").with_enums(enums());
+    let mut marking = marking_store.get_marking(&object).unwrap();
     marking.mark("bar");
     marking.unmark("foo").unwrap();
     marking_store

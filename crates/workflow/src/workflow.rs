@@ -506,7 +506,7 @@ impl WorkflowInterface for Workflow {
         transition_name: &str,
     ) -> Result<TransitionBlockerList> {
         let marking = self.get_marking(subject, &PhpArray::new())?;
-        let mut list = None;
+        let mut best: Option<TransitionBlockerList> = None;
         for transition in self.transitions_named(transition_name) {
             let blockers =
                 self.build_transition_blocker_list_for_transition(subject, &marking, transition)?;
@@ -514,13 +514,12 @@ impl WorkflowInterface for Workflow {
                 return Ok(blockers);
             }
             // Transitions blocked by something else than the marking are
-            // preferred: the marking was OK.
-            if !blockers.has(TransitionBlocker::BLOCKED_BY_MARKING) {
-                return Ok(blockers);
+            // preferred, as in apply().
+            if best.is_none() || !blockers.has(TransitionBlocker::BLOCKED_BY_MARKING) {
+                best = Some(blockers);
             }
-            list = Some(blockers);
         }
-        list.ok_or_else(|| {
+        best.ok_or_else(|| {
             Error::undefined_transition(subject, transition_name, self.this(), PhpArray::new())
         })
     }

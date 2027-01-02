@@ -49,7 +49,7 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
 
 ## Differences
 
-- `CompiledExpressionLanguage` is not ported yet. It writes the compiled
+- `CompiledExpressionLanguage` is not ported yet (its tests are `pending`). It writes the compiled
   expressions to a PHP file and runs that file; Rust cannot run it. The
   parser gives the variables of an expression
   (`Parser::parse_with_variables()`), and `compile()` gives its PHP source.

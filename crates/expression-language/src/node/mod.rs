@@ -189,7 +189,11 @@ impl Node {
         let mut first = self.short_class().as_bytes().to_vec();
         first.push(b'(');
         first.extend_from_slice(&attributes.join(b", ".as_slice()));
-        let children = self.children();
+        let mut children = self.children();
+        // "a ?: b" uses the node of "a" twice, print it once
+        if matches!(self, Self::Conditional(c) if c.expr2.is_none()) {
+            children.remove(1);
+        }
         let mut repr = vec![first];
         if children.is_empty() {
             repr[0].push(b')');

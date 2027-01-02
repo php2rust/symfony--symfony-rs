@@ -4,6 +4,7 @@
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_rate_limiter_dependency_injection::RateLimiterBundle;
+use rstest::rstest;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
 use symfony_dependency_injection::bundle_support::config::{array, at, get, key};
 
@@ -92,6 +93,36 @@ fn testALimitIsRequired() {
         "A limit must be provided when using a policy different than \"compound\" or \"no_limit\".",
         php_array!["foo" => php_array!["policy" => "fixed_window", "interval" => "1 minute"]],
     );
+}
+
+const INTERVAL_REQUIRED: &str = "An \"interval\" must be provided when using the \"fixed_window\" or \"sliding_window\" policy.";
+const RATE_REQUIRED: &str =
+    "A \"rate\" with an \"interval\" must be provided when using the \"token_bucket\" policy.";
+
+/// `provideIncompleteRateLimiters()`.
+#[rstest]
+#[case::fixed_window(
+    php_array!["policy" => "fixed_window", "limit" => 5],
+    INTERVAL_REQUIRED
+)]
+#[case::sliding_window(
+    php_array!["policy" => "sliding_window", "limit" => 5],
+    INTERVAL_REQUIRED
+)]
+#[case::token_bucket(
+    php_array!["policy" => "token_bucket", "limit" => 5],
+    RATE_REQUIRED
+)]
+#[case::token_bucket_with_a_misplaced_interval(
+    php_array!["policy" => "token_bucket", "limit" => 5, "interval" => "1 minute"],
+    RATE_REQUIRED
+)]
+#[case::token_bucket_with_a_rate_without_interval(
+    php_array!["policy" => "token_bucket", "limit" => 5, "rate" => php_array!["amount" => 5]],
+    RATE_REQUIRED
+)]
+fn testAnIntervalIsRequired(#[case] limiter: PhpArray, #[case] message: &str) {
+    assert_invalid(message, php_array!["login" => limiter]);
 }
 
 #[test]

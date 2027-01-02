@@ -14,7 +14,7 @@
     clippy::cast_possible_truncation
 )]
 
-use common::vectors::{b64, check, check_text, data, decode, language, text};
+use common::vectors::{b64, check, check_text, data, decode, language_with_both, text};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rs_rustfony_expression_language::node::{BinaryNode, ConstantNode, Node, UnaryNode};
 use php2rs_rustfony_expression_language::{Functions, Lexer};
@@ -222,7 +222,7 @@ fn expressions_match_php() {
     let vars = vars(&data);
     let names = PhpArray::list(vars.keys().map(Key::to_value));
     let rows = data["cases"].as_array().unwrap();
-    let language = language();
+    let language = language_with_both();
     let mut failures = Vec::new();
     for row in rows {
         let expression = b64(&row[0]);
@@ -251,7 +251,7 @@ fn expressions_match_php() {
 fn compiled_sources_match_php() {
     let data = data();
     let rows = data["compiled"].as_array().unwrap();
-    let language = language();
+    let language = language_with_both();
     let mut failures = Vec::new();
     for row in rows {
         let expression = b64(&row[0]);

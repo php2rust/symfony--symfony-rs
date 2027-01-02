@@ -11,7 +11,9 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};
 use crate::php;
-use crate::state_classes::{as_float, as_int, as_string, key, key_bytes, pack_n, unpack_n};
+use crate::state_classes::{
+    MAX_PACKED, as_float, as_int, as_string, key, key_bytes, pack_n, string, unpack_n,
+};
 
 /// The state of a `FixedWindowLimiter`: the hits counted since the window
 /// started.
@@ -162,6 +164,17 @@ impl PhpObject for Window {
     }
 
     fn properties(&self) -> PhpArray {
+        if MAX_PACKED < self.hit_count {
+            // The compact format only has 32 bits for the count. Older readers also accept this layout.
+            return PhpArray::list([
+                string(&self.id),
+                Value::Int(self.hit_count),
+                Value::Int(self.interval_in_seconds),
+                Value::Int(self.max_size),
+                Value::Float(self.timer),
+            ]);
+        }
+
         let mut data = PhpArray::new();
         data.insert(key(self.id.as_bytes()), Value::Float(self.timer));
         let mut pack = pack_n(self.hit_count).to_vec();
