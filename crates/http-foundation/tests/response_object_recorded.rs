@@ -11,20 +11,95 @@
     reason = "the helpers of the tests stop a test as a test does"
 )]
 
+use std::path::PathBuf;
+use std::time::{Duration, UNIX_EPOCH};
+
 use php2rs_compatibility_tools::date::object::{DateTime, date_of};
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
+use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Thrown, Value, json};
 use php2rs_rustfony_http_foundation::cookie_object::{self, CookieObject};
+use php2rs_rustfony_http_foundation::file::{self, File};
+use php2rs_rustfony_http_foundation::php::{OutputCall, with_output};
 use php2rs_rustfony_http_foundation::request::Request;
 use php2rs_rustfony_http_foundation::request_object::RequestObject;
 use php2rs_rustfony_http_foundation::response::Response;
 use php2rs_rustfony_http_foundation::response_object::ResponseObject;
+use php2rs_rustfony_http_foundation::streamed_response::echo;
 use rstest::rstest;
 use serde_json::{Value as Json, json};
+
+thread_local! {
+    /// The directory `FILES` of the record.
+    static FILES: Files = Files::new();
+}
+
+/// A directory of one thread, removed at its end.
+struct Files(PathBuf);
+
+impl Files {
+    fn new() -> Self {
+        let thread = format!("{:?}", std::thread::current().id());
+        let number = thread.replace(|c: char| !c.is_ascii_digit(), "");
+        let name = format!("response-object-{}-{number}", std::process::id());
+        let path = std::env::temp_dir().join(name);
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+
+    fn path(&self) -> &str {
+        self.0.to_str().unwrap()
+    }
+}
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 fn call(object: &Value, method: &str, arguments: &[Value]) -> Result<Value, Thrown> {
     let object = object.as_object().unwrap();
     object.call_method(method, arguments).unwrap()
+}
+
+/// What this thread wrote since the last call.
+fn written() -> String {
+    with_output(|output| {
+        let echoed = output.calls.drain(..).filter_map(|call| match call {
+            OutputCall::Echo(text) => Some(text.to_string_lossy().into_owned()),
+            _ => None,
+        });
+        echoed.collect()
+    })
+}
+
+/// A file of 2020-01-01 in the directory `FILES` of the record.
+fn file_named(name: &str, content: &str) -> Value {
+    let path = FILES.with(|files| files.0.join(name));
+    std::fs::write(&path, content).unwrap();
+    let date = UNIX_EPOCH + Duration::from_hours(438_288);
+    let file = std::fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(date).unwrap();
+    path.to_str().unwrap().into()
+}
+
+/// A closure that writes a text or throws an exception with it.
+fn closure(kind: &str, text: &str) -> Value {
+    let text = text.to_owned();
+    if kind == "throws" {
+        let error = Thrown::new("LogicException", text, 0);
+        return Closure::throwing_object(move |_| Err(error.clone()));
+    }
+    Closure::object(move |_| {
+        echo(text.as_str());
+        Value::Null
+    })
+}
+
+/// `text` with the name that the record has for the directory.
+fn without_directory(text: &str) -> String {
+    FILES.with(|files| text.replace(files.path(), "FILES"))
 }
 
 /// `new $class(...$arguments)`.
@@ -35,6 +110,11 @@ fn construct(class: &str, arguments: &[Value]) -> Result<Value, Thrown> {
     };
     match class {
         cookie_object::CLASS => CookieObject::construct(arguments),
+        file::CLASS => {
+            let path = arguments[0].to_php_string().unwrap();
+            let file = File::new(path.as_bytes(), true).unwrap();
+            Ok(Value::new_object(file))
+        }
         "DateTime" => Ok(DateTime::object(date())),
         "DateTimeImmutable" => Ok(Value::new_object(date())),
         class => ResponseObject::construct(class, arguments).unwrap(),
@@ -48,6 +128,12 @@ fn made(argument: &Json) -> Value {
     match object.map(|list| (list[0].as_str(), list)) {
         Some((Some("@new"), list)) => {
             construct(list[1].as_str().unwrap(), &all_made(&list[2])).unwrap()
+        }
+        Some((Some("@file"), list)) => {
+            file_named(list[1].as_str().unwrap(), list[2].as_str().unwrap())
+        }
+        Some((Some("@closure"), list)) => {
+            closure(list[1].as_str().unwrap(), list[2].as_str().unwrap())
         }
         Some((Some("@request"), list)) => {
             let mut request = Request::create(list[1].as_str().unwrap()).unwrap();
@@ -70,7 +156,10 @@ fn made(argument: &Json) -> Value {
             }
             Json::Bool(value) => (*value).into(),
             Json::Number(value) => value.as_i64().unwrap().into(),
-            Json::String(value) => value.as_str().into(),
+            Json::String(value) => {
+                let directory = FILES.with(|files| files.path().to_owned());
+                value.replace("FILES", &directory).into()
+            }
             Json::Null => Value::Null,
         },
     }
@@ -80,14 +169,29 @@ fn all_made(arguments: &Json) -> Vec<Value> {
     arguments.as_array().unwrap().iter().map(made).collect()
 }
 
-/// What a call gave, in the form of the record.
-fn shown(value: &Value, object: &Value) -> Value {
+/// What a call gave, in the form of the record. A closure is called.
+fn shown(value: &Value, object: &Value) -> Result<Value, Thrown> {
+    if let Value::Object(given) = value {
+        if let Some(callback) = given.downcast_ref::<Closure>() {
+            callback.call(&[])?;
+            return Ok(format!("writes {}", written()).into());
+        }
+        if given.instance_of(file::CLASS) {
+            let path = given.to_php_string().unwrap();
+            let path = without_directory(&path.to_string_lossy());
+            return Ok(format!("file {path}").into());
+        }
+    }
+    Ok(shown_value(value, object))
+}
+
+fn shown_value(value: &Value, object: &Value) -> Value {
     if value.identical(object) {
         return "$this".into();
     }
     if let Some(cookie) = CookieObject::cookie(value) {
         let text = format!("cookie {}", cookie.to_php_string().to_string_lossy());
-        return shown(&text.into(), object);
+        return shown_value(&text.into(), object);
     }
     if let Some(date) = date_of(value) {
         let class = value.as_object().unwrap().class().to_owned();
@@ -96,7 +200,7 @@ fn shown(value: &Value, object: &Value) -> Value {
     match value {
         Value::Array(all) => {
             let all = all.iter();
-            let all = all.map(|(key, value)| (key.clone(), shown(value, object)));
+            let all = all.map(|(key, value)| (key.clone(), shown_value(value, object)));
             Value::Array(all.collect())
         }
         Value::String(text) => without_clock(&text.to_string_lossy()).into(),
@@ -134,7 +238,7 @@ fn outcome(result: Result<Value, Thrown>) -> Json {
         }
         Err(error) => json!({
             "throws": error.class,
-            "message": error.message.to_string_lossy(),
+            "message": without_directory(&error.message.to_string_lossy()),
         }),
     }
 }
@@ -158,7 +262,7 @@ fn replay(case: &Json) -> Json {
         };
         let method = recorded["method"].as_str().unwrap();
         let arguments = all_made(&recorded["arguments"]);
-        let gives = call(&on, method, &arguments).map(|value| shown(&value, object));
+        let gives = call(&on, method, &arguments).and_then(|value| shown(&value, object));
         let mut call = json!({
             "on": recorded["on"],
             "method": method,
@@ -190,6 +294,14 @@ fn replay(case: &Json) -> Json {
 #[case::an_empty_json_response("an_empty_json_response")]
 #[case::a_json_response_of_json("a_json_response_of_json")]
 #[case::a_json_response_of_no_json("a_json_response_of_no_json")]
+#[case::a_response_of_a_callback("a_response_of_a_callback")]
+#[case::a_response_of_chunks("a_response_of_chunks")]
+#[case::a_response_of_no_chunks("a_response_of_no_chunks")]
+#[case::an_empty_streamed_response("an_empty_streamed_response")]
+#[case::a_streamed_response_with_a_wrong_status("a_streamed_response_with_a_wrong_status")]
+#[case::a_response_of_a_file("a_response_of_a_file")]
+#[case::a_response_of_a_file_object("a_response_of_a_file_object")]
+#[case::a_response_of_no_file("a_response_of_no_file")]
 #[case::a_cookie("a_cookie")]
 #[case::a_cookie_with_defaults("a_cookie_with_defaults")]
 #[case::a_cookie_without_a_name("a_cookie_without_a_name")]

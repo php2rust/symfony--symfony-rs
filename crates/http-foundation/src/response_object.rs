@@ -4,11 +4,12 @@
 //! ([`crate::response_header_bag_object`]). `RedirectResponse` and
 //! `JsonResponse` have their own methods too. The object shares the
 //! response, and a response has one object while something uses it, so
-//! `===` tells two responses apart. Not upstream's.
+//! `===` tells two responses apart. The responses with a stream or a file
+//! have theirs in [`crate::response_body_object`]. Not upstream's.
 //!
-//! Not there: the methods that send the response, `cacheControl()`,
-//! `closeOutputBuffers()`, and the methods of the responses with a stream
-//! or a file.
+//! Not there: the methods that send the response, `cacheControl()` and
+//! `closeOutputBuffers()`; `new StreamedJsonResponse()` and `new
+//! EventStreamResponse()`.
 //!
 //! Upstream: none
 
@@ -27,7 +28,10 @@ use crate::redirect_response::{self, RedirectResponse};
 use crate::request_object::{RequestObject, thrown, wrong_type};
 use crate::response::{CLASS, Response, date_argument};
 use crate::response_header_bag_object::ResponseHeaderBagObject;
-use crate::{event_stream_response, streamed_json_response, streamed_response};
+use crate::{
+    binary_file_response, event_stream_response, response_body_object as body,
+    streamed_json_response, streamed_response,
+};
 
 /// Upstream's public methods.
 const METHODS: &[&str] = &[
@@ -158,13 +162,17 @@ fn with_class<T: Into<Response>, R>(
     result
 }
 
-/// The methods of `RedirectResponse` and `JsonResponse`.
+/// The methods that only a class that extends `Response` has.
 fn call_class(
     response: &mut Response,
     class: &str,
     name: &str,
     arguments: &Arguments<'_>,
 ) -> Option<Called> {
+    let own = body::call_stream(response, name, arguments);
+    if let Some(answer) = own.or_else(|| body::call_file(response, name, arguments)) {
+        return Some(answer.map(|answer| answer.map_or(Answer::This, Answer::Value)));
+    }
     if class == redirect_response::CLASS {
         return Some(match name {
             "gettargeturl" => {
@@ -373,8 +381,9 @@ impl ResponseObject {
         Some(object.response.clone())
     }
 
-    /// `new $class(...$arguments)` for `Response`, `RedirectResponse` and
-    /// `JsonResponse`; `None` for another class.
+    /// `new $class(...$arguments)` for `Response`, `RedirectResponse`,
+    /// `JsonResponse`, `StreamedResponse` and `BinaryFileResponse`; `None`
+    /// for another class.
     #[must_use]
     pub fn construct(
         class: &str,
@@ -404,10 +413,26 @@ impl ResponseObject {
             JsonResponse::new(arguments.value(0), status(200), headers, json)
                 .map(Response::from)
                 .map_err(json_thrown)
+        } else if is(streamed_response::CLASS) {
+            ResponseHeaderBag::new(headers)
+                .map_err(|error| thrown(&error))
+                .and_then(|headers| body::streamed(&arguments.value(0), status(200), headers))
+        } else if is(binary_file_response::CLASS) {
+            body::binary(&arguments, status(200))
         } else {
             return None;
         };
         Some(response.map(|response| Self::value(Handle::new(response))))
+    }
+
+    /// `$this instanceof StreamedResponse`.
+    fn is_streamed(&self) -> bool {
+        let streamed = [
+            streamed_response::CLASS,
+            event_stream_response::CLASS,
+            streamed_json_response::CLASS,
+        ];
+        streamed.contains(&self.class)
     }
 }
 
@@ -426,6 +451,10 @@ impl PhpObject for ResponseObject {
             REDIRECT_METHODS
         } else if self.class == json_response::CLASS {
             JSON_METHODS
+        } else if self.class == binary_file_response::CLASS {
+            body::FILE_METHODS
+        } else if self.is_streamed() {
+            body::STREAM_METHODS
         } else {
             &[]
         };
@@ -453,11 +482,9 @@ impl PhpObject for ResponseObject {
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
-        let is_streamed =
-            [event_stream_response::CLASS, streamed_json_response::CLASS].contains(&self.class);
         class.eq_ignore_ascii_case(CLASS)
             || class.eq_ignore_ascii_case(self.class)
-            || is_streamed && class.eq_ignore_ascii_case(streamed_response::CLASS)
+            || self.is_streamed() && class.eq_ignore_ascii_case(streamed_response::CLASS)
     }
 
     fn to_php_string(&self) -> Option<PhpString> {

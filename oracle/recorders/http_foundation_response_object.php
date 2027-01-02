@@ -9,18 +9,27 @@
 
 require '/demo/vendor/autoload.php';
 
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
+const FILES = '/tmp/response_files';
 const DATE = ['Date' => 'Fri, 01 Jan 2027 10:00:00 GMT'];
 
 // An argument that is an object: ['@new', class, arguments].
 $cookie = static fn (mixed ...$arguments) => ['@new', Cookie::class, $arguments];
 $date = static fn (string $class, string $text) => ['@new', $class, [$text]];
 $request = static fn (string $uri, array $headers = []) => ['@request', $uri, $headers];
+
+// a file of 2020-01-01 in the directory FILES, a closure that writes a text
+$file = static fn (string $name) => ['@file', $name, 'the content'];
+$writes = static fn (string $text) => ['@closure', 'writes', $text];
+$throws = static fn (string $text) => ['@closure', 'throws', $text];
 
 $cases = [
     'an_empty_response' => [Response::class, [], [
@@ -96,6 +105,31 @@ $cases = [
     'an_empty_json_response' => [JsonResponse::class, [], [['', 'getContent'], ['headers', 'get', 'content-type']]],
     'a_json_response_of_json' => [JsonResponse::class, ['[1]', 200, [], true], [['', 'getContent']]],
     'a_json_response_of_no_json' => [JsonResponse::class, [[], 200, [], true], []],
+    'a_response_of_a_callback' => [StreamedResponse::class, [$writes('one'), 201, DATE + ['X-One' => 'a']], [
+        ['', 'getStatusCode'], ['headers', 'get', 'x-one'], ['', 'getContent'], ['', 'getCallback'], ['', 'setCallback', $writes('two')],
+        ['', 'getCallback'], ['', 'setChunks', ['a', 2, true]], ['', 'getCallback'], ['', 'setCallback', $throws('stop')], ['', 'getCallback'],
+        ['', 'setContent', 'text'], ['', 'isOk'],
+    ]],
+    'a_response_of_chunks' => [StreamedResponse::class, [['a', 'b', '']], [['', 'getCallback'], ['', 'getStatusCode']]],
+    'a_response_of_no_chunks' => [StreamedResponse::class, [[]], [['', 'getCallback']]],
+    'an_empty_streamed_response' => [StreamedResponse::class, [], [['', 'getCallback'], ['', 'getContent']]],
+    'a_streamed_response_with_a_wrong_status' => [StreamedResponse::class, [null, 99], []],
+    'a_response_of_a_file' => [BinaryFileResponse::class, [$file('größe 5%.txt'), 200, DATE], [
+        ['', 'getFile'], ['', 'getLastModified'], ['', 'getEtag'], ['headers', 'get', 'cache-control'], ['headers', 'has', 'content-disposition'],
+        ['', 'getContent'], ['', 'setContentDisposition', 'attachment'], ['headers', 'get', 'content-disposition'],
+        ['', 'setContentDisposition', 'inline', 'name.txt'], ['headers', 'get', 'content-disposition'],
+        ['', 'setContentDisposition', 'inline', 'ä.txt', 'a.txt'], ['headers', 'get', 'content-disposition'],
+        ['', 'setContentDisposition', 'other'], ['', 'setAutoEtag'], ['', 'getEtag'], ['', 'setAutoLastModified'],
+        ['', 'deleteFileAfterSend'], ['', 'deleteFileAfterSend', false], ['', 'setChunkSize', 10], ['', 'setChunkSize', 0], ['', 'setContent', 'text'],
+        ['', 'setFile', $file('b.txt'), 'attachment', true, false], ['', 'getFile'], ['headers', 'get', 'content-disposition'],
+        ['', 'setFile', 'FILES/none'], ['', 'prepare', $request('/')], ['headers', 'get', 'content-length'], ['headers', 'get', 'content-type'],
+    ]],
+    'a_response_of_a_file_object' => [BinaryFileResponse::class,
+        [['@new', File::class, [$file('c.txt')]], 404, DATE, false, 'inline', true, false],
+        [['', 'getFile'], ['', 'getStatusCode'], ['', 'getLastModified'], ['', 'getEtag'], ['headers', 'get', 'cache-control'],
+            ['headers', 'get', 'content-disposition']],
+    ],
+    'a_response_of_no_file' => [BinaryFileResponse::class, ['FILES/none'], []],
     'a_cookie' => [Cookie::class, ['name', 'v w', 1900000000, '/p', 'example.org', true, true, false, 'Strict'], [
         ['', 'getName'], ['', 'getValue'], ['', 'getExpiresTime'], ['', 'getPath'], ['', 'getDomain'], ['', 'isSecure'], ['', 'isHttpOnly'],
         ['', 'isRaw'], ['', 'getSameSite'], ['', 'isPartitioned'], ['', 'isCleared'], ['', 'withValue', 'x'], ['', 'withValue', null],
@@ -113,10 +147,22 @@ $cases = [
 function made(mixed $argument): mixed
 {
     if (!is_array($argument)) {
-        return $argument;
+        return is_string($argument) ? str_replace('FILES', FILES, $argument) : $argument;
     }
     if ('@new' === ($argument[0] ?? null)) {
-        return new $argument[1](...$argument[2]);
+        return new $argument[1](...array_map(made(...), $argument[2]));
+    }
+    if ('@file' === ($argument[0] ?? null)) {
+        @mkdir(FILES);
+        file_put_contents($path = FILES.'/'.$argument[1], $argument[2]);
+        touch($path, 1577836800);
+
+        return $path;
+    }
+    if ('@closure' === ($argument[0] ?? null)) {
+        return static function () use ($argument) {
+            'writes' === $argument[1] ? print $argument[2] : throw new LogicException($argument[2]);
+        };
     }
     if ('@request' === ($argument[0] ?? null)) {
         $request = Request::create($argument[1]);
@@ -133,6 +179,8 @@ function shown(mixed $value, object $object): mixed
 {
     return match (true) {
         $value === $object => '$this',
+        $value instanceof File => 'file '.str_replace(FILES, 'FILES', $value),
+        $value instanceof Closure => written($value),
         $value instanceof Cookie => shown('cookie '.$value, $object),
         // the time that is left, and the date of a deleted cookie, depend on the clock
         is_string($value) => preg_replace(['/Max-Age=[1-9]\d*/', '/(=deleted; expires=)[^;]+/'], ['Max-Age=N', '$1N'], $value),
@@ -142,12 +190,30 @@ function shown(mixed $value, object $object): mixed
     };
 }
 
+/** What a closure writes. */
+function written(Closure $callback): string
+{
+    $written = '';
+    ob_start(static function (string $text) use (&$written) {
+        $written .= $text;
+
+        return '';
+    });
+    try {
+        $callback();
+    } finally {
+        ob_end_flush();
+    }
+
+    return 'writes '.$written;
+}
+
 function outcome(callable $call): array
 {
     try {
         return ['gives' => $call()];
     } catch (Throwable $e) {
-        return ['throws' => $e::class, 'message' => $e->getMessage()];
+        return ['throws' => $e::class, 'message' => str_replace(FILES, 'FILES', $e->getMessage())];
     }
 }
 

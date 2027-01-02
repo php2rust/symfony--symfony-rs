@@ -70,6 +70,12 @@ pub trait FileLike: std::fmt::Debug + Send + Sync {
     fn get_mime_type(&self) -> Result<Option<String>> {
         Ok(MimeTypes::get_default().guess_mime_type(self.get_pathname())?)
     }
+
+    /// The file as a PHP object.
+    fn to_value(&self) -> php2rs_compatibility_tools::value::Value {
+        let file = File::unchecked(self.get_pathname().to_vec());
+        php2rs_compatibility_tools::value::Value::new_object(file)
+    }
 }
 
 fn stat(pathname: &[u8], method: &str) -> Result<fs::Stat> {
