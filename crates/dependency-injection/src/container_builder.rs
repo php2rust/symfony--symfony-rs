@@ -637,7 +637,11 @@ impl ContainerBuilder {
     /// `initialized()` of an alias that of the service it names (the
     /// dumped container's `$aliases`, every alias left once compiled), and
     /// a service that is not shared made each time an iterator gives it.
+    /// The dumped container does not have the services that a compiler
+    /// pass created.
     pub fn run_as_dumped_container(&mut self) {
+        drop(self.services.clear());
+        drop(self.privates.clear());
         self.resolve_envs_at_run_time();
         self.dumped = true;
     }

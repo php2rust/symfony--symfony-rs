@@ -112,8 +112,10 @@ impl Drop for Parking<'_> {
 impl ContainerBuilder {
     /// Runs `f` (user code: a factory, a constructor, a method call or a
     /// configurator) with the builder parked, when it is shared, so that
-    /// `f` can call it back through the shared `Mutex`.
-    pub(super) fn parked<R>(&mut self, f: impl FnOnce() -> R) -> R {
+    /// `f` can call it back through the shared `Mutex`. A compiler pass
+    /// that calls a method of a service it got from the builder runs the
+    /// call in `f`.
+    pub fn parked<R>(&mut self, f: impl FnOnce() -> R) -> R {
         let Some(owner) = self.shared.as_ref().map(Shared::as_ptr) else {
             return f();
         };
