@@ -184,7 +184,16 @@ impl std::fmt::Debug for SessionSlot {
 /// is.
 pub type ClientIps = Vec<Option<PhpString>>;
 
+/// Whether a kernel has set the static properties since the start of this PHP
+/// request.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Source {
+    Program,
+    Kernel,
+}
+
 struct Statics {
+    source: Source,
     formats: Option<Vec<(PhpString, Vec<PhpString>)>>,
     /// `self::$formatsByMimeType`; `None` once `formats` changed.
     formats_by_mime_type: Option<HashMap<Vec<u8>, PhpString>>,
@@ -201,6 +210,7 @@ struct Statics {
 impl Statics {
     fn new() -> Self {
         Self {
+            source: Source::Program,
             formats: None,
             formats_by_mime_type: None,
             trusted_proxies: Vec::new(),
@@ -212,6 +222,76 @@ impl Statics {
             trusted_hosts_literals: HashSet::new(),
             trusted_hosts_regexps: Vec::new(),
         }
+    }
+}
+
+/// The static properties of `Request` as a kernel set them at its boot.
+///
+/// The properties belong to one thread and end with the PHP request
+/// ([`Request::reset_statics()`]). A kernel that boots one time for many
+/// requests gives them back with [`RequestSettings::restore()`].
+#[derive(Debug, Clone)]
+pub struct RequestSettings {
+    formats: Option<Vec<(PhpString, Vec<PhpString>)>>,
+    trusted_proxies: Vec<PhpString>,
+    trusted_header_set: i64,
+    trusted_host_patterns: Vec<PhpString>,
+    trusted_hosts_literals: HashSet<Vec<u8>>,
+    trusted_hosts_regexps: Vec<(PhpString, Arc<Pcre>)>,
+    http_method_parameter_override: bool,
+    allowed_http_method_override: Option<Vec<PhpString>>,
+}
+
+impl RequestSettings {
+    /// The properties of this thread, after the boot of a kernel. The
+    /// request factory is not one of them.
+    #[must_use]
+    pub fn of_kernel() -> Self {
+        statics(|s| {
+            s.source = Source::Kernel;
+            Self {
+                formats: s.formats.clone(),
+                trusted_proxies: s.trusted_proxies.clone(),
+                trusted_header_set: s.trusted_header_set,
+                trusted_host_patterns: s.trusted_host_patterns.clone(),
+                trusted_hosts_literals: s.trusted_hosts_literals.clone(),
+                trusted_hosts_regexps: s.trusted_hosts_regexps.clone(),
+                http_method_parameter_override: s.http_method_parameter_override,
+                allowed_http_method_override: s.allowed_http_method_override.clone(),
+            }
+        })
+    }
+
+    /// Sets the properties again when no kernel did so in this PHP request:
+    /// `true` when it did. A property that the program has changed in this
+    /// PHP request stays.
+    pub fn restore(&self) -> bool {
+        statics(|s| {
+            if std::mem::replace(&mut s.source, Source::Kernel) == Source::Kernel {
+                return false;
+            }
+            if s.formats.is_none() {
+                s.formats.clone_from(&self.formats);
+            }
+            if s.trusted_proxies.is_empty() && s.trusted_header_set == -1 {
+                s.trusted_proxies.clone_from(&self.trusted_proxies);
+                s.trusted_header_set = self.trusted_header_set;
+            }
+            if s.trusted_host_patterns.is_empty() {
+                s.trusted_host_patterns
+                    .clone_from(&self.trusted_host_patterns);
+                s.trusted_hosts_literals
+                    .clone_from(&self.trusted_hosts_literals);
+                s.trusted_hosts_regexps
+                    .clone_from(&self.trusted_hosts_regexps);
+            }
+            s.http_method_parameter_override |= self.http_method_parameter_override;
+            if s.allowed_http_method_override.is_none() {
+                s.allowed_http_method_override
+                    .clone_from(&self.allowed_http_method_override);
+            }
+            true
+        })
     }
 }
 

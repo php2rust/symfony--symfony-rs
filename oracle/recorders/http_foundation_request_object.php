@@ -89,6 +89,27 @@ $cases = [
 
         return [$r === $d, $r->attributes->get('a'), $d->attributes->get('a'), $d->query->all()];
     },
+    'a_created_request' => static function () {
+        $r = Request::create('https://shop.test/cart?a=1', 'POST', ['b' => '2'], ['c' => '3'], [], ['HTTP_ACCEPT' => 'text/plain'], 'body');
+
+        return [$r->getMethod(), $r->getUri(), $r->query->all(), $r->request->all(), $r->cookies->get('c'), $r->headers->get('accept'), $r->getContent()];
+    },
+    'a_created_request_with_defaults' => static function () {
+        $r = Request::create('/cart', 'GET', ['b' => '2']);
+
+        return [$r->getMethod(), $r->getUri(), $r->query->all(), $r->request->all(), $r->headers->has('accept')];
+    },
+    'a_created_request_without_a_valid_uri' => static fn () => Request::create('http://[x'),
+    'the_text_of_a_request' => static function () {
+        $r = Request::create('http://shop.test/cart?a=1', 'POST', [], ['c' => '3'], [], [], 'body');
+
+        return [(string) $r, $r->__toString()];
+    },
+    'a_new_request' => static function () {
+        $r = new Request(['a' => '1'], ['b' => '2'], ['c' => '3'], ['d' => '4'], [], ['HTTP_HOST' => 'shop.test'], 'body');
+
+        return [$r->query->all(), $r->request->all(), $r->attributes->all(), $r->cookies->all(), $r->getHost(), $r->getContent()];
+    },
     'the_stack_gives_the_same_objects' => static function () use ($request) {
         $s = new RequestStack();
         $main = $request();

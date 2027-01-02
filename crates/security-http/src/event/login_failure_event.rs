@@ -18,6 +18,7 @@ use crate::authentication::authenticator_manager::{AuthenticatorInterface, undec
 use crate::authenticator::passport::Passport;
 
 /// `class LoginFailureEvent extends Event`.
+#[derive(Clone)]
 pub struct LoginFailureEvent {
     parent: Event,
     exception: Error,

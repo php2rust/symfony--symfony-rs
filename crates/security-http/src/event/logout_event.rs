@@ -11,6 +11,7 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_security_core::authentication::token::TokenRef;
 
 /// `class LogoutEvent extends Event`.
+#[derive(Clone)]
 pub struct LogoutEvent {
     parent: Event,
     request: RequestHandle,

@@ -8,6 +8,7 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 
 use super::factory::factory_value;
 use super::mapper::{DATA_MAPPER, mapper_value};
+use super::request_handler::request_handler_value;
 use super::transformer::{INTERFACE as TRANSFORMER, transformer_value};
 use super::{Arguments, Called, is_one_of};
 use crate::callable::Callable;
@@ -20,7 +21,7 @@ pub(crate) const INTERFACE: &str = "Symfony\\Component\\Form\\FormConfigInterfac
 const CLASS: &str = "Symfony\\Component\\Form\\FormConfigBuilder";
 
 /// The methods of a configuration.
-pub(crate) const METHODS: [&str; 28] = [
+pub(crate) const METHODS: [&str; 29] = [
     "getName",
     "getPropertyPath",
     "getMapped",
@@ -44,6 +45,7 @@ pub(crate) const METHODS: [&str; 28] = [
     "getFormFactory",
     "getAction",
     "getMethod",
+    "getRequestHandler",
     "getAutoInitialize",
     "getOptions",
     "hasOption",
@@ -140,6 +142,9 @@ fn read_or_throw(config: &dyn FormConfigInterface, name: &str) -> Called {
             .map(|factory| factory_value(&factory)),
         "getaction" => config.get_action().map(Value::from),
         "getmethod" => config.get_method().map(Value::from),
+        "getrequesthandler" => config
+            .get_request_handler()
+            .map(|handler| request_handler_value(&handler)),
         "getisemptycallback" => config
             .get_is_empty_callback()
             .map(|callback| callback.as_ref().map_or(Value::Null, Callable::to_value)),

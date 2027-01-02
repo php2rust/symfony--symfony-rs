@@ -237,7 +237,7 @@ impl ExceptionListener {
             .map_err(|e| Arc::new(e) as Throwable)?;
         let is_full_fledged = self
             .authentication_trust_resolver
-            .is_full_fledged(token.as_deref());
+            .is_full_fledged(token.as_ref());
 
         // a firewall entry point that already knows how to force a fresh
         // proof is used without any configuration; one that only starts an
@@ -255,7 +255,7 @@ impl ExceptionListener {
             && (is_full_fledged
                 || self
                     .authentication_trust_resolver
-                    .is_remember_me(Some(&**token)))
+                    .is_remember_me(Some(token)))
             && let Some(entry_point) = re_authentication_entry_point
             && let Some(attribute) = re_authentication_attribute(exception)
         {

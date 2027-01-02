@@ -22,6 +22,7 @@
     reason = "twig's environment takes its extensions as Rc; the service is shared (Arc)"
 )]
 
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -30,15 +31,17 @@ use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{
     self as di, AttributeMetadata, ClassRegistry, current_class_registry,
 };
-use symfony_dependency_injection::exception::Error;
+use symfony_dependency_injection::exception::{Error, to_thrown};
+use symfony_twig_bridge::extension::declared_by;
 use symfony_twig_bridge::extension::routing_extension::{self, RoutingExtension};
-use symfony_twig_bridge::service::ExtensionObject;
+use symfony_twig_bridge::service::{ExtensionObject, StaticMethod, with_method};
 use twig::callable::SafeCallback;
 use twig::extension::Extension;
 use twig::extension::attribute::{
     AsTwigFilter, AsTwigFunction, AsTwigTest, AttributeExtension, ClassMetadata, MethodMetadata,
     MethodParameter, TwigAttribute,
 };
+use twig::interpreter::functions::NamedFunction;
 use twig::node::Attr;
 use twig::util::callable_arguments::Parameter;
 
@@ -109,7 +112,18 @@ pub(crate) fn attribute_extension(
     classes: Option<&ClassRegistry>,
     class: &str,
 ) -> std::result::Result<AttributeExtension, twig::Error> {
-    let extension = AttributeExtension::new(reflect(classes, class)?);
+    let mut metadata =
+        class_metadata(classes, class).map_err(|e| twig::Error::logic(e.to_string()))?;
+    let functions = name_rust_functions(&mut metadata);
+    let static_methods = static_methods(classes, &metadata);
+    let extension = AttributeExtension::new(metadata)
+        .with_named_functions(functions)
+        .with_binding(move |callable, parameters| {
+            let code = callable
+                .callable()
+                .and_then(|name| static_methods.get(name).cloned());
+            with_method(callable, parameters, code)
+        });
     Ok(
         if classes.is_some_and(|classes| classes.is_a(class, EXTENSION_INTERFACE)) {
             extension.of_extension()
@@ -119,12 +133,43 @@ pub(crate) fn attribute_extension(
     )
 }
 
-/// [`class_metadata`], with its error as one of Twig.
-pub(crate) fn reflect(
+/// Gives the methods of an extension of the bridge the paths of their Rust
+/// functions, and returns these functions.
+fn name_rust_functions(metadata: &mut ClassMetadata) -> &'static [NamedFunction] {
+    let Some((declared, functions)) = declared_by(&metadata.name) else {
+        return &[];
+    };
+    for method in &mut metadata.methods {
+        method.rust = declared
+            .methods
+            .iter()
+            .find(|declared| declared.name.eq_ignore_ascii_case(&method.name))
+            .and_then(|declared| declared.rust.clone());
+    }
+    functions
+}
+
+/// The static methods with a Twig attribute whose Rust code the class
+/// registry has, by `Class::method`. Twig calls them without a runtime.
+fn static_methods(
     classes: Option<&ClassRegistry>,
-    class: &str,
-) -> std::result::Result<ClassMetadata, twig::Error> {
-    class_metadata(classes, class).map_err(|e| twig::Error::logic(e.to_string()))
+    metadata: &ClassMetadata,
+) -> HashMap<String, StaticMethod> {
+    let mut found = HashMap::new();
+    for method in &metadata.methods {
+        let declared = classes
+            .and_then(|classes| classes.find_method(&*classes.class(&metadata.name)?, &method.name))
+            .map(|(_, declared)| declared)
+            .filter(|declared| declared.is_static && !method.attributes.is_empty());
+        if let Some(code) = declared.and_then(|declared| declared.implementation) {
+            let code = StaticMethod::new(move |arguments| {
+                let arguments = PhpArray::list(arguments.iter().cloned());
+                code.call(&arguments).map_err(to_thrown)
+            });
+            found.insert(format!("{}::{}", metadata.name, method.name), code);
+        }
+    }
+    found
 }
 
 /// What `new \ReflectionClass($class)` gives `initFromAttributes()`: the

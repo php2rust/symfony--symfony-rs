@@ -8,7 +8,9 @@
 //! Upstream: none
 
 pub mod attribute_reader;
+mod definition_builder_object;
 pub mod event_object;
+pub(crate) mod exception_object;
 #[cfg(feature = "security")]
 mod guard_services;
 pub mod services;

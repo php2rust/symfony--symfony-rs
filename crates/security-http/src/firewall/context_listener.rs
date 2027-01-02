@@ -179,7 +179,7 @@ impl ContextListener {
         let token_from_session = self.lock_token_from_session().take();
 
         let stored = (|| {
-            if !self.trust_resolver.is_authenticated(token.as_deref()) {
+            if !self.trust_resolver.is_authenticated(token.as_ref()) {
                 if request.with_mut(Request::has_previous_session)? {
                     session.remove(&self.session_key)?;
                 }
@@ -450,7 +450,7 @@ impl ContextListener {
         let Value::String(data) = serialized_token else {
             return serialized_token.clone();
         };
-        match symfony_security_core::php::unserialize(data.as_bytes(), &self.classes) {
+        match symfony_security_core::php::unserialize_session(data.as_bytes(), &self.classes) {
             Ok(Some(token)) => token,
             Ok(None) => Value::Bool(false),
             Err(e) => {

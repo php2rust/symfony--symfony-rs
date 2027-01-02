@@ -39,7 +39,7 @@ use symfony_security_core::authentication::AuthenticationTrustResolver;
 use symfony_security_core::authentication::authentication_trust_resolver::AuthenticationTrustResolverInterface;
 use symfony_security_core::authentication::token::storage::{TokenStorage, TokenStorageInterface};
 use symfony_security_core::authentication::token::{
-    NullToken, RememberMeToken, TokenInterface, TokenRef, UsernamePasswordToken,
+    NullToken, RememberMeToken, TokenRef, UsernamePasswordToken,
 };
 use symfony_security_core::authorization::access_decision_manager::{MultipleAttributes, Voters};
 use symfony_security_core::authorization::authorization_checker::AuthorizationCheckerObject;
@@ -109,15 +109,15 @@ struct TrustResolver {
 }
 
 impl AuthenticationTrustResolverInterface for TrustResolver {
-    fn is_authenticated(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_authenticated(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 
-    fn is_remember_me(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_remember_me(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 
-    fn is_full_fledged(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_full_fledged(&self, _: Option<&TokenRef>) -> bool {
         assert_eq!(0, self.calls.fetch_add(1, Ordering::SeqCst));
         self.full_fledged
     }
@@ -135,15 +135,15 @@ fn create_trust_resolver(full_fledged: bool) -> Arc<TrustResolver> {
 struct StubTrustResolver;
 
 impl AuthenticationTrustResolverInterface for StubTrustResolver {
-    fn is_authenticated(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_authenticated(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 
-    fn is_remember_me(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_remember_me(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 
-    fn is_full_fledged(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_full_fledged(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 }
@@ -1243,15 +1243,15 @@ fn testTheLoginStartsWhenNoReAuthenticationCanCureTheDenial(
 struct NeverFullFledged(AuthenticationTrustResolver);
 
 impl AuthenticationTrustResolverInterface for NeverFullFledged {
-    fn is_authenticated(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_authenticated(&self, token: Option<&TokenRef>) -> bool {
         self.0.is_authenticated(token)
     }
 
-    fn is_remember_me(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_remember_me(&self, token: Option<&TokenRef>) -> bool {
         self.0.is_remember_me(token)
     }
 
-    fn is_full_fledged(&self, _: Option<&dyn TokenInterface>) -> bool {
+    fn is_full_fledged(&self, _: Option<&TokenRef>) -> bool {
         false
     }
 }

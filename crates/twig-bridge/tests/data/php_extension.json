@@ -40,6 +40,11 @@
         "output": "A!B?C."
     },
     {
+        "name": "a_static_method_of_another_class",
+        "template": "{{ \"Ada Byron\"|initials }}{{ \"Ada Byron\"|more_initials(end=\"-\") }}",
+        "output": "A.B.A-B-"
+    },
+    {
         "name": "a_test",
         "template": "{{ 5 is cheap ? \"y\" : \"n\" }}{{ 15 is cheap ? \"y\" : \"n\" }}{{ 15 is cheap(20) ? \"y\" : \"n\" }}{{ 1 is not cheap ? \"y\" : \"n\" }}",
         "output": "ynyn"

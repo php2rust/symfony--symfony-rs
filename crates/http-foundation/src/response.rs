@@ -23,6 +23,8 @@
 //!
 //! Upstream: symfony/http-foundation Response.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::clock::time;
@@ -41,7 +43,7 @@ use crate::php::{
 };
 use crate::request::Request;
 use crate::request_object::ObjectSlot;
-use crate::response_object::ResponseObject;
+use crate::response_object::{Extension, ResponseObject};
 use crate::streamed_response::{Stream, Throwable};
 use crate::targeted_cache_control::TargetedCacheControl;
 
@@ -166,6 +168,8 @@ pub struct Response {
     json: Option<Box<JsonState>>,
     /// Its PHP object, as long as something uses it.
     object: ObjectSlot<ResponseObject>,
+    /// The class of an application that it is an object of.
+    extension: Option<Arc<Extension>>,
 }
 
 impl Default for Response {
@@ -193,6 +197,7 @@ impl Response {
             redirect_target: None,
             json: None,
             object: ObjectSlot::default(),
+            extension: None,
         }
     }
 }
@@ -483,6 +488,11 @@ impl Response {
     /// The place of its PHP object.
     pub(crate) const fn object(&mut self) -> &mut ObjectSlot<ResponseObject> {
         &mut self.object
+    }
+
+    /// The class of an application that it is an object of.
+    pub(crate) const fn extension(&mut self) -> &mut Option<Arc<Extension>> {
+        &mut self.extension
     }
 
     /// `$response::class`.

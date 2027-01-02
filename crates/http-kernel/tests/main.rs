@@ -17,6 +17,7 @@ mod attribute_kernel;
 mod event_fixtures;
 #[path = "common/expression_controllers.rs"]
 mod expression_controllers;
+mod flatten_exception_recorded;
 #[path = "common/http_cache.rs"]
 mod http_cache;
 #[path = "common/method_mock.rs"]
@@ -85,6 +86,7 @@ mod fragment_renderer_pass_test;
 mod fragment_services_test;
 mod fragment_uri_generator_test;
 mod hinclude_fragment_renderer_test;
+mod http_cache_methods_recorded;
 mod http_cache_test;
 mod http_exception_test;
 mod http_kernel_browser_test;
@@ -106,6 +108,7 @@ mod memory_data_collector_test;
 mod merge_extension_configuration_pass_test;
 mod moved_classes_test;
 mod not_tagged_controller_value_resolver_test;
+mod object_controllers_recorded;
 mod profiler_csv_test;
 mod profiler_listener_test;
 mod profiler_test;

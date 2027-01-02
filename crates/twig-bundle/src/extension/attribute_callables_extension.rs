@@ -16,18 +16,18 @@ use std::rc::Rc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::{ClassRegistry, current_class_registry};
-use symfony_twig_bridge::service::{ExtensionObject, with_runtime_method};
+use symfony_twig_bridge::service::ExtensionObject;
 use twig::TwigCallable;
 use twig::extension::Extension;
-use twig::extension::attribute::{AttributeExtension, ClassMetadata};
+use twig::extension::attribute::AttributeExtension;
 
-use crate::attribute_extension::reflect;
+use crate::attribute_extension::attribute_extension;
 use crate::services::{add, argument};
 
 /// `final class AttributeCallablesExtension extends AbstractExtension`.
 pub struct AttributeCallablesExtension {
-    /// Each class and its `new AttributeExtension($class)`.
-    extensions: Vec<(ClassMetadata, AttributeExtension)>,
+    /// The `new AttributeExtension($class)` of each class.
+    extensions: Vec<AttributeExtension>,
 }
 
 impl AttributeCallablesExtension {
@@ -35,17 +35,11 @@ impl AttributeCallablesExtension {
     pub const CLASS: &'static str =
         "Symfony\\Bundle\\TwigBundle\\Extension\\AttributeCallablesExtension";
 
-    /// `new AttributeCallablesExtension($classes)`, for what reflection
-    /// gives of each class.
+    /// `new AttributeCallablesExtension($classes)`, for the
+    /// `new AttributeExtension($class)` of each class.
     #[must_use]
-    pub fn new(classes: Vec<ClassMetadata>) -> Self {
-        let extension = |class: ClassMetadata| {
-            let extension = AttributeExtension::new(class.clone()).of_extension();
-            (class, extension)
-        };
-        Self {
-            extensions: classes.into_iter().map(extension).collect(),
-        }
+    pub const fn new(extensions: Vec<AttributeExtension>) -> Self {
+        Self { extensions }
     }
 
     /// `array_merge(...)` of what `callables` gives for each class: a later
@@ -55,13 +49,7 @@ impl AttributeCallablesExtension {
         callables: impl Fn(&AttributeExtension) -> Vec<TwigCallable>,
     ) -> Vec<TwigCallable> {
         let mut merged: Vec<TwigCallable> = Vec::new();
-        let of_class = |(class, extension): &(ClassMetadata, AttributeExtension)| {
-            let callables = callables(extension).into_iter();
-            callables
-                .map(|callable| callable_of(class, callable))
-                .collect::<Vec<_>>()
-        };
-        for callable in self.extensions.iter().flat_map(of_class) {
+        for callable in self.extensions.iter().flat_map(callables) {
             match merged.iter_mut().find(|c| c.name() == callable.name()) {
                 Some(slot) => *slot = callable,
                 None => merged.push(callable),
@@ -71,32 +59,13 @@ impl AttributeCallablesExtension {
     }
 }
 
-/// A callable of `class`. One without a Rust function, which is that of an
-/// application's own class, calls the method of the class's runtime.
-fn callable_of(class: &ClassMetadata, callable: TwigCallable) -> TwigCallable {
-    if callable.rust_callable().is_some() {
-        return callable;
-    }
-    let Some((_, name)) = callable.callable().and_then(|php| php.split_once("::")) else {
-        return callable;
-    };
-    let Some(method) = class.methods.iter().find(|method| method.name == name) else {
-        return callable;
-    };
-    let parameters = method.parameters.iter();
-    let parameters = parameters.map(|p| p.parameter.clone()).collect();
-    with_runtime_method(callable, &class.name, &method.name, parameters)
-}
-
 impl Extension for AttributeCallablesExtension {
     fn name(&self) -> &str {
         Self::CLASS
     }
 
     fn check(&self) -> Result<(), twig::Error> {
-        self.extensions
-            .iter()
-            .try_for_each(|(_, extension)| extension.check())
+        self.extensions.iter().try_for_each(Extension::check)
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
@@ -126,12 +95,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         Ok(ExtensionObject::value(
             AttributeCallablesExtension::CLASS,
             move || {
-                let classes = names
+                let extensions = names
                     .iter()
-                    .map(|class| reflect(classes.as_deref(), class))
+                    .map(|class| attribute_extension(classes.as_deref(), class))
                     .collect::<Result<_, _>>()?;
                 let extension: Rc<dyn Extension> =
-                    Rc::new(AttributeCallablesExtension::new(classes));
+                    Rc::new(AttributeCallablesExtension::new(extensions));
                 Ok(extension)
             },
         ))

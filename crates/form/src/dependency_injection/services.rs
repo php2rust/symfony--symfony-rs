@@ -19,6 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::numeric::Number;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_dependency_injection::argument::RewindableGenerator;
@@ -74,6 +75,7 @@ use crate::form_type_extension_interface::{FormTypeExtensionInterface, FormTypeE
 use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
 use crate::objects::factory::{factory_of, factory_value};
+use crate::objects::request_handler::{request_handler_of, request_handler_value};
 use crate::objects::types::{OwnFormType, OwnTypeExtension};
 use crate::request_handler_interface::RequestHandlerRef;
 use crate::resolved_form_type_factory::{ResolvedFormTypeFactory, ResolvedFormTypeFactoryRef};
@@ -134,11 +136,21 @@ impl<T: ?Sized + Send + Sync + 'static> ServiceObject<T> {
         interfaces: &'static [&'static str],
         inner: Arc<T>,
     ) -> Value {
+        Self::with_methods(class, interfaces, inner, &[])
+    }
+
+    /// The same, with methods that code can call by name.
+    pub fn with_methods(
+        class: impl Into<String>,
+        interfaces: &'static [&'static str],
+        inner: Arc<T>,
+        methods: &'static [Method<T>],
+    ) -> Value {
         Value::Object(Arc::new(Self {
             class: class.into(),
             interfaces,
             inner,
-            methods: &[],
+            methods,
         }))
     }
 
@@ -195,10 +207,29 @@ const RESOLVED_FORM_TYPE_FACTORY_INTERFACE: &[&str] =
     &["Symfony\\Component\\Form\\ResolvedFormTypeFactoryInterface"];
 const CHOICE_LIST_FACTORY_INTERFACE: &[&str] =
     &["Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface"];
-const REQUEST_HANDLER_INTERFACE: &[&str] = &["Symfony\\Component\\Form\\RequestHandlerInterface"];
 const CACHING_FACTORY_DECORATOR_INTERFACES: &[&str] = &[
     "Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
     "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// The methods of `ServerParams`, for an application's own request handler.
+const SERVER_PARAMS_METHODS: &[Method<ServerParams>] = &[
+    ("hasPostMaxSizeBeenExceeded", |params, _| {
+        Ok(Value::Bool(params.has_post_max_size_been_exceeded()))
+    }),
+    ("getPostMaxSize", |params, _| {
+        Ok(match params.get_post_max_size() {
+            Some(Number::Int(size)) => Value::Int(size),
+            Some(Number::Float(size)) => Value::Float(size),
+            None => Value::Null,
+        })
+    }),
+    ("getNormalizedIniPostMaxSize", |params, _| {
+        Ok(Value::String(params.get_normalized_ini_post_max_size()))
+    }),
+    ("getContentLength", |params, _| {
+        Ok(params.get_content_length())
+    }),
 ];
 
 /// A form type as a PHP value.
@@ -329,10 +360,6 @@ pub(super) fn resolved_type_factory_of(value: &Value) -> Option<ResolvedFormType
     ServiceObject::<dyn crate::resolved_form_type_factory::ResolvedFormTypeFactoryInterface>::of(
         value,
     )
-}
-
-fn request_handler_of(value: &Value) -> Option<RequestHandlerRef> {
-    ServiceObject::<dyn crate::request_handler_interface::RequestHandlerInterface>::of(value)
 }
 
 /// A container error, as a form exception thrown by PHP code.
@@ -1239,11 +1266,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let handler: RequestHandlerRef = Arc::new(HttpFoundationRequestHandler::new(
             server_params.map(|params| ServerParams::clone(&params)),
         ));
-        Ok(ServiceObject::value(
-            HTTP_FOUNDATION_REQUEST_HANDLER,
-            REQUEST_HANDLER_INTERFACE,
-            handler,
-        ))
+        Ok(request_handler_value(&handler))
     });
     add(registry, SERVER_PARAMS, |arguments| {
         let stack = nullable(
@@ -1256,11 +1279,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             ),
             RequestStackObject::stack,
         )?;
-        Ok(ServiceObject::value(
-            SERVER_PARAMS,
-            &[],
-            Arc::new(ServerParams::new(stack)),
-        ))
+        Ok(Value::Object(Arc::new(ServiceObject {
+            class: SERVER_PARAMS.to_owned(),
+            interfaces: &[],
+            inner: Arc::new(ServerParams::new(stack)),
+            methods: SERVER_PARAMS_METHODS,
+        })))
     });
 
     add(

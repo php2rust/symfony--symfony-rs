@@ -43,6 +43,7 @@ symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection
 # The bundle tests.
 symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 rstest = "0.26.1"
+serde_json = "1.0.154"
 php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 # The service constructors' tests (feature `dependency-injection`).
 symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache", features = ["dependency-injection"] }

@@ -27,5 +27,6 @@ mod property_accessor_traversable_array_object;
 mod property_accessor_wildcard;
 mod property_path;
 mod property_path_builder;
+mod property_path_object;
 #[cfg(feature = "dependency-injection")]
 mod service_objects;

@@ -1624,6 +1624,530 @@
         "calls": []
     },
     {
+        "name": "a_response_of_a_callback",
+        "class": "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        "arguments": [
+            [
+                "@closure",
+                "writes",
+                "one"
+            ],
+            201,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT",
+                "X-One": "a"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\StreamedResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 201
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "x-one"
+                ],
+                "gives": "a"
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": "writes one"
+            },
+            {
+                "on": "",
+                "method": "setCallback",
+                "arguments": [
+                    [
+                        "@closure",
+                        "writes",
+                        "two"
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": "writes two"
+            },
+            {
+                "on": "",
+                "method": "setChunks",
+                "arguments": [
+                    [
+                        "a",
+                        2,
+                        true
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": "writes a21"
+            },
+            {
+                "on": "",
+                "method": "setCallback",
+                "arguments": [
+                    [
+                        "@closure",
+                        "throws",
+                        "stop"
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "throws": "LogicException",
+                "message": "stop"
+            },
+            {
+                "on": "",
+                "method": "setContent",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "LogicException",
+                "message": "The content cannot be set on a StreamedResponse instance."
+            },
+            {
+                "on": "",
+                "method": "isOk",
+                "arguments": [],
+                "gives": false
+            }
+        ]
+    },
+    {
+        "name": "a_response_of_chunks",
+        "class": "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        "arguments": [
+            [
+                "a",
+                "b",
+                ""
+            ]
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\StreamedResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": "writes ab"
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 200
+            }
+        ]
+    },
+    {
+        "name": "a_response_of_no_chunks",
+        "class": "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        "arguments": [
+            []
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\StreamedResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": null
+            }
+        ]
+    },
+    {
+        "name": "an_empty_streamed_response",
+        "class": "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        "arguments": [],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\StreamedResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getCallback",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": false
+            }
+        ]
+    },
+    {
+        "name": "a_streamed_response_with_a_wrong_status",
+        "class": "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        "arguments": [
+            null,
+            99
+        ],
+        "made": {
+            "throws": "InvalidArgumentException",
+            "message": "The HTTP status code \"99\" is not valid."
+        },
+        "calls": []
+    },
+    {
+        "name": "a_response_of_a_file",
+        "class": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+        "arguments": [
+            [
+                "@file",
+                "größe 5%.txt",
+                "the content"
+            ],
+            200,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            }
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getFile",
+                "arguments": [],
+                "gives": "file FILES/größe 5%.txt"
+            },
+            {
+                "on": "",
+                "method": "getLastModified",
+                "arguments": [],
+                "gives": "DateTimeImmutable 2020-01-01T00:00:00+00:00"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": "public"
+            },
+            {
+                "on": "headers",
+                "method": "has",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "getContent",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "on": "",
+                "method": "setContentDisposition",
+                "arguments": [
+                    "attachment"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": "attachment; filename=\"gr__e 5_.txt\"; filename*=utf-8''gr%C3%B6%C3%9Fe%205%25.txt"
+            },
+            {
+                "on": "",
+                "method": "setContentDisposition",
+                "arguments": [
+                    "inline",
+                    "name.txt"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": "inline; filename=name.txt"
+            },
+            {
+                "on": "",
+                "method": "setContentDisposition",
+                "arguments": [
+                    "inline",
+                    "ä.txt",
+                    "a.txt"
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": "inline; filename=a.txt; filename*=utf-8''%C3%A4.txt"
+            },
+            {
+                "on": "",
+                "method": "setContentDisposition",
+                "arguments": [
+                    "other"
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The disposition must be either \"attachment\" or \"inline\"."
+            },
+            {
+                "on": "",
+                "method": "setAutoEtag",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": "\"caE6omlEjin140LuB4KkPQ==\""
+            },
+            {
+                "on": "",
+                "method": "setAutoLastModified",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "deleteFileAfterSend",
+                "arguments": [],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "deleteFileAfterSend",
+                "arguments": [
+                    false
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setChunkSize",
+                "arguments": [
+                    10
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "setChunkSize",
+                "arguments": [
+                    0
+                ],
+                "throws": "InvalidArgumentException",
+                "message": "The chunk size of a BinaryFileResponse cannot be less than 1."
+            },
+            {
+                "on": "",
+                "method": "setContent",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "LogicException",
+                "message": "The content cannot be set on a BinaryFileResponse instance."
+            },
+            {
+                "on": "",
+                "method": "setFile",
+                "arguments": [
+                    [
+                        "@file",
+                        "b.txt",
+                        "the content"
+                    ],
+                    "attachment",
+                    true,
+                    false
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "",
+                "method": "getFile",
+                "arguments": [],
+                "gives": "file FILES/b.txt"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": "attachment; filename=b.txt"
+            },
+            {
+                "on": "",
+                "method": "setFile",
+                "arguments": [
+                    "FILES/none"
+                ],
+                "throws": "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException",
+                "message": "The file \"FILES/none\" does not exist"
+            },
+            {
+                "on": "",
+                "method": "prepare",
+                "arguments": [
+                    [
+                        "@request",
+                        "/",
+                        []
+                    ]
+                ],
+                "gives": "$this"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-length"
+                ],
+                "gives": "11"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-type"
+                ],
+                "gives": "text/plain; charset=utf-8"
+            }
+        ]
+    },
+    {
+        "name": "a_response_of_a_file_object",
+        "class": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+        "arguments": [
+            [
+                "@new",
+                "Symfony\\Component\\HttpFoundation\\File\\File",
+                [
+                    [
+                        "@file",
+                        "c.txt",
+                        "the content"
+                    ]
+                ]
+            ],
+            404,
+            {
+                "Date": "Fri, 01 Jan 2027 10:00:00 GMT"
+            },
+            false,
+            "inline",
+            true,
+            false
+        ],
+        "made": {
+            "gives": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse"
+        },
+        "calls": [
+            {
+                "on": "",
+                "method": "getFile",
+                "arguments": [],
+                "gives": "file FILES/c.txt"
+            },
+            {
+                "on": "",
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 404
+            },
+            {
+                "on": "",
+                "method": "getLastModified",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "on": "",
+                "method": "getEtag",
+                "arguments": [],
+                "gives": "\"caE6omlEjin140LuB4KkPQ==\""
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "cache-control"
+                ],
+                "gives": "no-cache, private"
+            },
+            {
+                "on": "headers",
+                "method": "get",
+                "arguments": [
+                    "content-disposition"
+                ],
+                "gives": "inline; filename=c.txt"
+            }
+        ]
+    },
+    {
+        "name": "a_response_of_no_file",
+        "class": "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+        "arguments": [
+            "FILES/none"
+        ],
+        "made": {
+            "throws": "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException",
+            "message": "The file \"FILES/none\" does not exist"
+        },
+        "calls": []
+    },
+    {
         "name": "a_cookie",
         "class": "Symfony\\Component\\HttpFoundation\\Cookie",
         "arguments": [

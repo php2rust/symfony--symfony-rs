@@ -219,7 +219,7 @@ ParameterBag/ContainerBag.php	ContainerBag	21	ported	crates/dependency-injection
 ParameterBag/ContainerBagInterface.php	ContainerBagInterface	10	ported	crates/dependency-injection/src/parameter_bag/container_bag.rs
 ParameterBag/EnvPlaceholderParameterBag.php	EnvPlaceholderParameterBag	94	ported	crates/dependency-injection/src/parameter_bag/env_placeholder_parameter_bag.rs
 ParameterBag/FrozenParameterBag.php	FrozenParameterBag	37	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
-ParameterBag/ParameterBag.php	ParameterBag	203	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
+ParameterBag/ParameterBag.php	ParameterBag	203	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs crates/dependency-injection/src/parameter_bag/resolver.rs
 ParameterBag/ParameterBagInterface.php	ParameterBagInterface	17	ported	crates/dependency-injection/src/parameter_bag/parameter_bag.rs
 Reference.php	Reference	31	ported	crates/dependency-injection/src/reference.rs
 ReverseContainer.php	ReverseContainer	37	ported	crates/dependency-injection/src/reverse_container.rs

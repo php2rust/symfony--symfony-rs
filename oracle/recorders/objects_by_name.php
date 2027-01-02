@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers, the mailer with its emails, the loaders of Config and Routing, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,routing,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|string|translation|twig-bridge|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|routing|security-bundle|string|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/extra_packages.php';
@@ -27,6 +27,7 @@ use Symfony\Component\Cache\Adapter\ProxyAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Cache\CacheItem;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -40,7 +41,10 @@ use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
+use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
+use Symfony\Component\Messenger\Middleware\StackInterface;
 use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
@@ -50,13 +54,21 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolver;
+use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolverInterface;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
 use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Symfony\Component\Security\Core\Exception\AccountStatusException;
@@ -86,12 +98,16 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Workflow\Definition;
+use Symfony\Component\Workflow\DefinitionBuilder;
+use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
+use Symfony\Component\Workflow\Exception\TransitionException;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Metadata\InMemoryMetadataStore;
 use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\SupportStrategy\InstanceOfSupportStrategy;
 use Symfony\Component\Workflow\Tests\Subject;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\TransitionBlocker;
 use Symfony\Component\Workflow\Workflow;
 
 final class OrderPlaced
@@ -154,6 +170,51 @@ final class OwnStamp implements StampInterface
     }
 }
 
+/** A middleware of an application, which does what its mode says. */
+final class OwnMiddleware implements MiddlewareInterface
+{
+    public static array $log = [];
+
+    public function __construct(private string $mode)
+    {
+    }
+
+    public function handle(Envelope $envelope, StackInterface $stack): Envelope
+    {
+        self::$log[] = [$this->mode, $envelope->getMessage()->text, count($envelope->all())];
+        if ('stop' === $this->mode) {
+            return $envelope;
+        }
+        if ('twice' === $this->mode) {
+            $stack->next();
+        }
+        if ('fail' === $this->mode) {
+            throw new DomainException('Not this one.', 3);
+        }
+        try {
+            $envelope = $stack->next()->handle($envelope->with(new BusNameStamp($this->mode)), $stack);
+        } catch (HandlerFailedException $e) {
+            throw 'unpack' === $this->mode ? $e->getPrevious() : $e;
+        }
+        self::$log[] = [$this->mode, 'end', $envelope->last(HandledStamp::class)?->getResult()];
+
+        return $envelope;
+    }
+}
+
+/** Refuses a transition with its own exception. */
+final class RefusingListener
+{
+    public function __construct(private Throwable $refusal)
+    {
+    }
+
+    public function __invoke(object $event): void
+    {
+        $event->addTransitionBlocker(new TransitionBlocker('Refused.', 'own-code', ['exception' => $this->refusal]));
+    }
+}
+
 final class WorkflowListener
 {
     public array $log = [];
@@ -183,8 +244,50 @@ final class WorkflowListener
     }
 }
 
+final class Subscriber implements Symfony\Component\EventDispatcher\EventSubscriberInterface
+{
+    private static array $events = [];
+
+    public static function of(array $events): self
+    {
+        self::$events = $events;
+
+        return new self();
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return self::$events;
+    }
+
+    public function first(object $event, string $name): void
+    {
+        $event->log[] = ['first', $name];
+    }
+
+    public function second(object $event, string $name): void
+    {
+        $event->log[] = ['second', $name];
+    }
+
+    public function __invoke(object $event, string $name): void
+    {
+        $event->log[] = ['__invoke', $name];
+    }
+}
+
 function events(): array
 {
+    $subscribed = static function (array $events): array {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener('order.placed', [new Listener(), 'first'], 1);
+        $dispatcher->addSubscriber(Subscriber::of($events));
+        $event = new OrderPlaced();
+        $dispatcher->dispatch($event, 'order.placed');
+        $dispatcher->dispatch($event, 'order.sent');
+
+        return $event->log;
+    };
     $dispatcher = static function (array $listeners): EventDispatcher {
         $dispatcher = new EventDispatcher();
         $listener = new Listener();
@@ -229,6 +332,20 @@ function events(): array
             (new EventDispatcher())->hasListeners(),
         ],
         'a_listener_that_throws' => static fn () => $dispatcher([['fail', 0]])->dispatch(new OrderPlaced(), 'order.placed'),
+        'an_object_as_a_listener' => static function () {
+            $dispatcher = new EventDispatcher();
+            $dispatcher->addListener('order.placed', Subscriber::of([]));
+            $event = new OrderPlaced();
+            $dispatcher->dispatch($event, 'order.placed');
+
+            return $event->log;
+        },
+        'a_subscriber_with_names' => static fn () => $subscribed(['order.placed' => 'second', 'order.sent' => 'first']),
+        'a_subscriber_with_priorities' => static fn () => $subscribed(['order.placed' => ['second', 5], 'order.sent' => ['first']]),
+        'a_subscriber_with_lists' => static fn () => $subscribed(['order.placed' => [['first', -5], ['second', 5], ['second']]]),
+        'a_subscriber_with_keys' => static fn () => $subscribed(['order.placed' => ['method' => 'second', 'priority' => 5], 'order.sent' => [['method' => 'second', 'before' => []], ['method' => 'first', 'priority' => 1]]]),
+        'a_subscriber_with_an_order' => static fn () => $subscribed(['order.placed' => ['method' => 'second', 'before' => 'other']]),
+        'a_subscriber_that_is_none' => static fn () => (new EventDispatcher())->addSubscriber(new Listener()),
         'an_event_that_is_no_object' => static fn () => $dispatcher([])->dispatch('text'),
     ];
 }
@@ -241,7 +358,30 @@ function messages(): array
             : strtoupper($message->text)],
     ]))]);
 
+    $own = static function (string $text, string ...$modes): array {
+        $handler = static fn (Message $message) => 'fail' === $message->text
+            ? throw new DomainException('The message is refused.', 7)
+            : strtoupper($message->text);
+        $middleware = array_map(static fn (string $mode) => new OwnMiddleware($mode), $modes);
+        $middleware[] = new HandleMessageMiddleware(new HandlersLocator([Message::class => [$handler]]));
+        OwnMiddleware::$log = [];
+        try {
+            $envelope = (new MessageBus($middleware))->dispatch(new Message($text));
+            $end = [count($envelope->all(BusNameStamp::class)), $envelope->last(HandledStamp::class)?->getResult()];
+        } catch (Throwable $e) {
+            $end = [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious() ? $e->getPrevious()::class : null];
+        }
+
+        return [OwnMiddleware::$log, $end];
+    };
+
     return [
+        'own_middleware' => static fn () => $own('ship', 'first', 'second'),
+        'own_middleware_that_stops' => static fn () => $own('ship', 'first', 'stop'),
+        'own_middleware_that_skips_the_next' => static fn () => $own('ship', 'twice', 'second'),
+        'own_middleware_that_throws' => static fn () => $own('ship', 'first', 'fail'),
+        'own_middleware_lets_an_exception_through' => static fn () => $own('fail', 'first'),
+        'own_middleware_throws_the_cause' => static fn () => $own('fail', 'unpack', 'second'),
         'the_result_of_a_handler' => static function () use ($bus) {
             $message = new Message('ship');
             $envelope = $bus->dispatch($message);
@@ -304,7 +444,47 @@ function workflows(): array
         return new Workflow(new Definition($places, $transitions, [], $metadata), new MethodMarkingStore(true), $dispatcher, 'article');
     };
 
+    $own = static function (?Throwable $refusal = null): Workflow {
+        $builder = (new DefinitionBuilder())->addPlaces(['draft', 'published', 'review'])->setInitialPlaces(['review']);
+        $definition = $builder->addTransition(new Transition('publish', 'review', 'published'))
+            ->addTransitions([new Transition('publish', 'draft', 'published')])
+            ->addPlace('archive')
+            ->build();
+        $dispatcher = new EventDispatcher();
+        if ($refusal) {
+            $dispatcher->addListener('workflow.guard', new RefusingListener($refusal));
+        }
+
+        return new Workflow($definition, new MethodMarkingStore(true, 'marking'), $dispatcher, 'own');
+    };
+    $caught = static function (Workflow $workflow, string $transition): array {
+        try {
+            $workflow->apply(new Subject(), $transition, ['by' => 'editor']);
+        } catch (TransitionException $e) {
+            return [$e::class, $e instanceof LogicException, $e->getMessage(), $e->getCode(), $e->getPrevious(),
+                $e->getSubject()::class, $e->getTransitionName(), $e->getWorkflow()->getName(), $e->getContext(),
+                $e instanceof NotEnabledTransitionException
+                    ? array_map(static fn ($blocker) => [$blocker->getMessage(), $blocker->getCode(),
+                        array_keys($blocker->getParameters())], iterator_to_array($e->getTransitionBlockerList()))
+                    : null];
+        }
+    };
+
     return [
+        'an_own_definition' => static function () use ($own) {
+            $workflow = $own();
+            $subject = new Subject();
+
+            return [$workflow->getDefinition()->getPlaces(), $workflow->getDefinition()->getInitialPlaces(),
+                count($workflow->getDefinition()->getTransitions()), $workflow->apply($subject, 'publish')->getPlaces(),
+                $workflow->getName()];
+        },
+        'a_cleared_builder' => static fn () => (new DefinitionBuilder(['draft'], []))->clear()->addPlace('a')->build()->getPlaces(),
+        'the_exception_of_a_blocker' => static fn () => $caught($own(new DomainException('Not now.')), 'publish'),
+        'the_exception_of_another_place' => static function () use ($make, $caught) {
+            return $caught($make(['workflow.guard' => 'guard']), 'refuse');
+        },
+        'the_exception_of_an_unknown_transition' => static fn () => $caught($own(), 'none'),
         'the_questions_of_a_page' => static function () use ($make) {
             $workflow = $make();
             $subject = new Subject();
@@ -1077,6 +1257,37 @@ final class AppMatcher implements RequestMatcherInterface
     }
 }
 
+/** A trust resolver of an application: a second factor is necessary. */
+final class AppTrustResolver implements AuthenticationTrustResolverInterface
+{
+    public array $log = [];
+
+    public function __construct(private readonly AuthenticationTrustResolverInterface $resolver, private readonly bool $complete)
+    {
+    }
+
+    public function isAuthenticated(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isAuthenticated', $token?->getUserIdentifier()];
+
+        return $this->resolver->isAuthenticated($token);
+    }
+
+    public function isRememberMe(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isRememberMe', $token?->getUserIdentifier()];
+
+        return $this->resolver->isRememberMe($token);
+    }
+
+    public function isFullFledged(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isFullFledged', $token?->getUserIdentifier()];
+
+        return $this->complete && $this->resolver->isFullFledged($token);
+    }
+}
+
 function security(): array
 {
     $user = new InMemoryUser('anna', 'pass', ['ROLE_USER']);
@@ -1142,6 +1353,47 @@ function security(): array
             } catch (\Exception $e) {
                 return [$e::class, $e->getMessage(), $e->getUserIdentifier(), $e->getMessageKey(), $e->getMessageData(), $e instanceof AuthenticationException, $e instanceof AccountStatusException];
             }
+        },
+        'the_trust_resolver' => static function () use ($user) {
+            $resolver = new AuthenticationTrustResolver();
+            $tokens = [null, new UsernamePasswordToken($user, 'main'), new RememberMeToken($user, 'main')];
+            $recent = new UsernamePasswordToken($user, 'main');
+            $recent->setAuthenticationProofs(['pwd' => time()]);
+
+            return array_map(static fn ($token) => [$resolver->isAuthenticated($token), $resolver->isRememberMe($token), $resolver->isFullFledged($token), $resolver->isAuthenticatedRecently($token), $resolver->isAuthenticatedVeryRecently($token)], [...$tokens, $recent]);
+        },
+        'the_trust_resolver_with_another_object' => static fn () => (static function () {
+            try {
+                return (new AuthenticationTrustResolver())->isFullFledged(new \stdClass());
+            } catch (\TypeError $e) {
+                return strstr($e->getMessage(), ', called in', true);
+            }
+        })(),
+        'an_own_trust_resolver' => static function () use ($checker) {
+            $answers = [];
+            foreach ([true, false] as $complete) {
+                $resolver = new AppTrustResolver(new AuthenticationTrustResolver(), $complete);
+                $voters = $checker(new AuthenticatedVoter($resolver));
+                foreach (['IS_AUTHENTICATED', 'IS_AUTHENTICATED_FULLY', 'IS_AUTHENTICATED_REMEMBERED', 'IS_REMEMBERED'] as $attribute) {
+                    $answers[] = $voters->isGranted($attribute);
+                }
+                $answers[] = $resolver->log;
+            }
+
+            return $answers;
+        },
+        'a_decorated_voter' => static function () use ($user) {
+            $token = new UsernamePasswordToken($user, 'main', ['ROLE_USER']);
+            $answers = [];
+            foreach ([new AuthenticatedVoter(new AuthenticationTrustResolver()), new RoleVoter()] as $voter) {
+                $answers[] = [$voter->supportsAttribute('ROLE_USER'), $voter->supportsAttribute('IS_AUTHENTICATED'), $voter->supportsType('int')];
+                foreach (['IS_AUTHENTICATED', 'ROLE_USER', 'ROLE_ADMIN'] as $attribute) {
+                    $vote = new Vote();
+                    $answers[] = [$voter->vote($token, null, [$attribute], $vote), $voter->vote($token, null, [$attribute]), $vote->reasons];
+                }
+            }
+
+            return $answers;
         },
         'an_own_user_checker' => static function () use ($user) {
             $checker = new AppChecker();
@@ -1270,7 +1522,293 @@ function strings(): array
     return array_map(static fn (array $calls) => static fn () => $run(...$calls), $calls);
 }
 
-$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** A loader of an application for the resources `NAME.shop`. */
+final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
+{
+    public function load(mixed $resource, ?string $type = null): mixed
+    {
+        return match ($resource) {
+            'refused.shop' => throw new \DomainException('No such shop.', 7, new \LogicException('The cause.')),
+            'routes.shop' => $this->routes(),
+            'own.shop' => $this->ownRoutes(),
+            'post.shop' => $this->postRoutes(),
+            'imports.shop' => ['imported', $this->getResolver()->resolve('other.shop', 'shop')->load('other.shop')],
+            default => [$resource, $type],
+        };
+    }
+
+    public function supports(mixed $resource, ?string $type = null): bool
+    {
+        if ('broken' === $resource) {
+            throw new \DomainException('The file is broken.', 8);
+        }
+
+        return \is_string($resource) && str_ends_with($resource, '.shop');
+    }
+
+    private function ownRoutes(): ShopRoutes
+    {
+        $routes = new ShopRoutes();
+        $routes->add('first', new Route('/first'));
+        $routes->add('own', new Route('/own', ['x' => 1]), 3);
+        $routes->addAlias('other', 'own')->setDeprecated('shop', '1.0', 'Not %alias_id%.');
+
+        return $routes;
+    }
+
+    private function postRoutes(): \Symfony\Component\Routing\RouteCollection
+    {
+        $routes = $this->routes();
+        $routes->get('shop')->setMethods(['POST']);
+
+        return $routes;
+    }
+
+    private function routes(): \Symfony\Component\Routing\RouteCollection
+    {
+        $routes = new \Symfony\Component\Routing\RouteCollection();
+        $routes->add('shop', new \Symfony\Component\Routing\Route('/shop'));
+
+        return $routes;
+    }
+}
+
+/** A collection of an application, with a route of its own class. */
+final class ShopRoutes extends \Symfony\Component\Routing\RouteCollection
+{
+}
+
+/** What the getters of a route give. */
+function route_values(\Symfony\Component\Routing\Route $route): array
+{
+    return [$route->getPath(), $route->getHost(), $route->getSchemes(), $route->getMethods(), $route->getDefaults(),
+        $route->getRequirements(), $route->getOptions(), $route->getCondition()];
+}
+
+/** The loaders of Config and Routing with a loader that an application wrote. */
+function loaders(): array
+{
+    $make = static function (string $class, mixed ...$arguments): object {
+        $loader = new ShopLoader();
+
+        return new $class(new \Symfony\Component\Config\Loader\LoaderResolver([$loader]), ...$arguments);
+    };
+    $config = \Symfony\Component\Config\Loader\DelegatingLoader::class;
+    $routing = \Symfony\Component\Routing\Loader\DelegatingLoader::class;
+    $router = static function () use ($make, $routing) {
+        $container = new \Symfony\Component\DependencyInjection\Container();
+        $container->set('routing.loader', $make($routing));
+
+        return new \Symfony\Component\Routing\DependencyInjection\Router($container, 'post.shop');
+    };
+    $load = static fn (string $class, mixed $resource, ?string $type = null) => static fn () => $make($class)->load($resource, $type);
+    $thrown = static fn (string $class, mixed $resource) => static function () use ($make, $class, $resource) {
+        try {
+            $make($class)->load($resource);
+        } catch (\Exception $e) {
+            return [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious() ? [$e->getPrevious()::class, $e->getPrevious()->getMessage()] : null];
+        }
+    };
+
+    return [
+        'load' => $load($config, 'a.shop', 'some'),
+        'load_without_a_type' => $load($config, 'a.shop'),
+        'load_an_unknown_resource' => $load($config, 'a.other', 'some'),
+        'import_with_the_resolver' => $load($config, 'imports.shop'),
+        'load_throws' => $thrown($config, 'refused.shop'),
+        'supports_throws' => $thrown($config, 'broken'),
+        'routing_load_throws' => $thrown($routing, 'refused.shop'),
+        'routing_supports_throws' => $thrown($routing, 'broken'),
+        'routes' => static function () use ($make, $routing) {
+            $routes = $make($routing, ['a' => 1], ['b' => '2'])->load('routes.shop');
+            $route = $routes->get('shop');
+
+            return [$route->getPath(), $route->getOption('a'), $route->getRequirements()];
+        },
+        'match_a_request' => static fn () => $router()->matchRequest(Request::create('/shop', 'POST')),
+        'match_a_request_with_another_method' => static function () use ($router) {
+            try {
+                $router()->matchRequest(Request::create('/shop'));
+            } catch (\Symfony\Component\Routing\Exception\MethodNotAllowedException $e) {
+                return $e->getAllowedMethods();
+            }
+        },
+        'supports' => static fn () => [$make($config)->supports('a.shop'), $make($config)->supports('a.other'), $make($config)->supports(null)],
+        'the_same_object' => static function () {
+            $loader = new ShopLoader();
+            $resolver = new \Symfony\Component\Config\Loader\LoaderResolver();
+            $resolver->addLoader($loader);
+
+            return [$loader === $resolver->resolve('a.shop'), $loader === $resolver->getLoaders()[0], $resolver->resolve('a.other')];
+        },
+        'a_route' => static function () {
+            $route = new Route('/shop/{id<\d+>?5}', ['a' => 1], ['b' => '^x$'], ['c' => true], '{sub}.example.org', 'HTTPS', ['get', 'post'], 'c == 1');
+            $seen = [route_values($route), $route->hasScheme('https'), $route->hasOption('c'), $route->getOption('none'),
+                $route->getDefault('id'), $route->hasDefault('none'), $route->getRequirement('id'), $route->hasRequirement('none')];
+            $same = $route->setPath('new/{x}')->setHost(null)->setSchemes([])->setMethods('put')->setOption('d', 2)
+                ->addOptions(['e' => 3])->setDefault('f', null)->addDefaults(['g' => 4])->setRequirement('x', '[a-z]')
+                ->addRequirements(['y' => 'z'])->addCondition('d == 2');
+            $seen[] = [$same === $route, route_values($route)];
+            $route->setOptions(['only' => 1])->setDefaults(['one' => 1])->setRequirements(['r' => 's'])->setCondition('');
+            $seen[] = route_values($route);
+
+            return $seen;
+        },
+        'a_compiled_route' => static function () {
+            $compiled = (new Route('/shop/{id}/{name}', ['name' => 'x'], ['id' => '\d+'], [], '{sub}.example.org'))->compile();
+
+            return [$compiled::class, $compiled->getStaticPrefix(), $compiled->getRegex(), $compiled->getHostRegex(), $compiled->getTokens(),
+                $compiled->getHostTokens(), $compiled->getVariables(), $compiled->getPathVariables(), $compiled->getHostVariables()];
+        },
+        'an_empty_requirement' => static fn () => (new Route('/'))->setRequirement('a', '^$'),
+        'a_route_without_an_array' => static fn () => new Route('/', 'text'),
+        'a_collection' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('first', new Route('/first'));
+            $routes->add('second', $second = new Route('/second'), 5);
+            $routes->add('third', new Route('/third'));
+            $seen = [count($routes), $routes->count(), array_keys($routes->all()), $routes->get('second') === $second,
+                $routes->get('first') === $routes->all()['first'], $routes->get('none'), $routes->getPriority('second'), $routes->getPriority('first')];
+            foreach ($routes as $name => $route) {
+                $seen[] = [$name, $route->getPath()];
+            }
+            foreach ($routes->getIterator() as $name => $route) {
+                $seen[] = [$name, $route->getPath()];
+            }
+            $routes->remove(['first', 'none']);
+            $routes->remove('third');
+            $seen[] = array_keys($routes->all());
+
+            return $seen;
+        },
+        'a_shared_route' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', $a = new Route('/a'));
+            $a->setPath('/changed');
+            $seen = [$routes->get('a')->getPath()];
+            $routes->get('a')->setHost('example.org');
+            $seen[] = $a->getHost();
+            $routes->addPrefix('/below', ['d' => 1], ['r' => 'x']);
+            $seen[] = route_values($a);
+            $others = new RouteCollection();
+            $others->addCollection($routes);
+            $a->setMethods('GET');
+            $seen[] = [$others->get('a')->getMethods(), $others->get('a') === $a];
+            $others->addNamePrefix('p_');
+            $seen[] = [array_keys($others->all()), $others->get('p_a') === $a, array_keys($routes->all())];
+            $copy = clone $routes;
+            $copy->get('a')->setPath('/copy');
+            $seen[] = [$a->getPath(), $copy->get('a')->getPath()];
+            $routes->add('a', new Route('/other'));
+            $a->setPath('/gone');
+            $seen[] = $routes->get('a')->getPath();
+
+            return $seen;
+        },
+        'changes_of_all_routes' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', new Route('/a'));
+            $routes->add('b', new Route('/b', condition: 'x'));
+            $routes->setHost('{h}.org', ['h' => 'shop'], ['h' => 'shop|home']);
+            $routes->addDefaults(['d' => 1]);
+            $routes->addRequirements(['r' => 'x']);
+            $routes->addOptions(['o' => 2]);
+            $routes->setSchemes('https');
+            $routes->setMethods(['POST', 'put']);
+            $routes->addCondition('y');
+            $seen = array_map(route_values(...), $routes->all());
+            $routes->setCondition(null);
+            $seen[] = $routes->get('b')->getCondition();
+
+            return $seen;
+        },
+        'an_alias' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', new Route('/a'));
+            $alias = $routes->addAlias('b', 'a');
+            $seen = [$alias->getId(), $alias->isDeprecated(), $routes->get('b') === $routes->get('a'), $routes->getAlias('none')];
+            $alias->setDeprecated('shop', '1.0', 'Not %alias_id%.');
+            $seen[] = [$routes->getAlias('b')->isDeprecated(), $routes->getAliases()['b']->getDeprecation('b'), array_keys($routes->getAliases())];
+
+            return $seen;
+        },
+        'an_alias_of_itself' => static fn () => (new RouteCollection())->addAlias('a', 'a'),
+        'a_circular_alias' => static function () {
+            $routes = new RouteCollection();
+            $routes->addAlias('a', 'b');
+            $routes->addAlias('b', 'a');
+            $routes->get('a');
+        },
+        'no_route' => static fn () => (new RouteCollection())->add('a', new \stdClass()),
+        'the_request_of_a_context' => static function () {
+            $context = new RequestContext();
+            $same = $context->fromRequest(Request::create('https://example.org:8443/a/b?c=d', 'PUT'));
+
+            return [$same === $context, $context->getScheme(), $context->getHost(), $context->getHttpPort(), $context->getHttpsPort(),
+                $context->getPathInfo(), $context->getQueryString(), $context->getMethod(), $context->getBaseUrl()];
+        },
+        'own_collection_of_a_loader' => static function () use ($make, $routing) {
+            $routes = $make($routing, ['a' => 1])->load('own.shop');
+
+            return [array_map(route_values(...), $routes->all()), $routes->getPriority('own'), $routes->getAlias('other')->getId(),
+                $routes->getAlias('other')->getDeprecation('other')];
+        },
+        'not_a_loader' => static fn () => (new \Symfony\Component\Config\Loader\LoaderResolver())->addLoader(new \stdClass()),
+        'not_a_resolver' => static fn () => new $config(new \stdClass()),
+    ];
+}
+
+/** A cache file and its resources, made with `new`. */
+function config_caches(): array
+{
+    $file = static function (string $name, string $content = ''): string {
+        $file = sys_get_temp_dir().'/objects_by_name_'.$name;
+        array_map(static fn (string $suffix) => @unlink($file.$suffix), ['', '.meta', '.meta.json']);
+        if ('' !== $content) {
+            file_put_contents($file, $content);
+        }
+
+        return $file;
+    };
+
+    return [
+        'a_cache_with_a_resource' => static function () use ($file) {
+            $resource = $file('with_a_resource.txt', 'text');
+            touch($resource, time() - 100);
+            $path = $file('with_a_resource.cache');
+            $cache = new \Symfony\Component\Config\ConfigCache($path, true);
+            $steps = [$path === $cache->getPath(), $cache->isFresh(), $cache->write('<content>', [new FileResource($resource)]), $cache->isFresh(), file_get_contents($path)];
+            touch($resource, time() + 100);
+
+            return [...$steps, $cache->isFresh(), $cache instanceof \Symfony\Component\Config\ConfigCacheInterface];
+        },
+        'a_cache_without_debug' => static function () use ($file) {
+            $path = $file('without_debug.cache');
+            $cache = new \Symfony\Component\Config\ConfigCache($path, false);
+
+            return [$cache->isFresh(), $cache->write('<content>'), $cache->isFresh(), file_exists($path.'.meta')];
+        },
+        'a_file_resource' => static function () use ($file) {
+            $path = $file('resource.txt', 'text');
+            touch($path, time() - 100);
+            $resource = new FileResource($path);
+            $restored = unserialize(serialize($resource));
+
+            return [
+                $resource::class,
+                realpath($path) === (string) $resource,
+                $resource->getResource() === $restored->getResource(),
+                $restored::class,
+                $resource->isFresh(time()),
+                $resource->isFresh(0),
+                $resource instanceof \Symfony\Component\Config\Resource\SelfCheckingResourceInterface,
+            ];
+        },
+        'a_file_that_is_not_there' => static fn () => new FileResource('/objects_by_name/not_there'),
+    ];
+}
+
+$cases = ['config' => config_caches(...), 'filesystem' => files(...), 'password-hasher' => passwords(...), 'routing' => loaders(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

@@ -1,0 +1,310 @@
+[
+    {
+        "name": "an_exception",
+        "throws": null,
+        "calls": [
+            {
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 500
+            },
+            {
+                "method": "getStatusText",
+                "arguments": [],
+                "gives": "Internal Server Error"
+            },
+            {
+                "method": "getHeaders",
+                "arguments": [],
+                "gives": []
+            },
+            {
+                "method": "getClass",
+                "arguments": [],
+                "gives": "LogicException"
+            },
+            {
+                "method": "getMessage",
+                "arguments": [],
+                "gives": "first"
+            },
+            {
+                "method": "getCode",
+                "arguments": [],
+                "gives": 3
+            },
+            {
+                "method": "getPrevious",
+                "arguments": [],
+                "gives": null
+            }
+        ]
+    },
+    {
+        "name": "an_http_exception",
+        "throws": null,
+        "calls": [
+            {
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 404
+            },
+            {
+                "method": "getStatusText",
+                "arguments": [],
+                "gives": "Not Found"
+            },
+            {
+                "method": "getHeaders",
+                "arguments": [],
+                "gives": {
+                    "X-Name": "value"
+                }
+            },
+            {
+                "method": "getClass",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException"
+            },
+            {
+                "method": "getMessage",
+                "arguments": [],
+                "gives": "gone"
+            },
+            {
+                "method": "getCode",
+                "arguments": [],
+                "gives": 4
+            },
+            {
+                "method": "getPrevious",
+                "arguments": [],
+                "gives": null
+            }
+        ]
+    },
+    {
+        "name": "a_status_and_headers",
+        "throws": null,
+        "calls": [
+            {
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 418
+            },
+            {
+                "method": "getStatusText",
+                "arguments": [],
+                "gives": "I'm a teapot"
+            },
+            {
+                "method": "getHeaders",
+                "arguments": [],
+                "gives": {
+                    "X-Name": "value"
+                }
+            },
+            {
+                "method": "getClass",
+                "arguments": [],
+                "gives": "LogicException"
+            },
+            {
+                "method": "getMessage",
+                "arguments": [],
+                "gives": "first"
+            },
+            {
+                "method": "getCode",
+                "arguments": [],
+                "gives": 0
+            },
+            {
+                "method": "getPrevious",
+                "arguments": [],
+                "gives": null
+            }
+        ]
+    },
+    {
+        "name": "a_previous_exception",
+        "throws": null,
+        "calls": [
+            {
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 500
+            },
+            {
+                "method": "getStatusText",
+                "arguments": [],
+                "gives": "Internal Server Error"
+            },
+            {
+                "method": "getHeaders",
+                "arguments": [],
+                "gives": []
+            },
+            {
+                "method": "getClass",
+                "arguments": [],
+                "gives": "LogicException"
+            },
+            {
+                "method": "getMessage",
+                "arguments": [],
+                "gives": "first"
+            },
+            {
+                "method": "getCode",
+                "arguments": [],
+                "gives": 0
+            },
+            {
+                "method": "getPrevious",
+                "arguments": [],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException RuntimeException second"
+            }
+        ]
+    },
+    {
+        "name": "changes",
+        "throws": null,
+        "calls": [
+            {
+                "method": "setStatusCode",
+                "arguments": [
+                    503
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException LogicException first"
+            },
+            {
+                "method": "setStatusText",
+                "arguments": [
+                    "Busy"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException LogicException first"
+            },
+            {
+                "method": "setHeaders",
+                "arguments": [
+                    {
+                        "Retry-After": 5
+                    }
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException LogicException first"
+            },
+            {
+                "method": "setClass",
+                "arguments": [
+                    "App\\Error"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error first"
+            },
+            {
+                "method": "setMessage",
+                "arguments": [
+                    "changed"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "setCode",
+                "arguments": [
+                    "text"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "setAsString",
+                "arguments": [
+                    "<html>"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "getStatusCode",
+                "arguments": [],
+                "gives": 503
+            },
+            {
+                "method": "getStatusText",
+                "arguments": [],
+                "gives": "Busy"
+            },
+            {
+                "method": "getHeaders",
+                "arguments": [],
+                "gives": {
+                    "Retry-After": 5
+                }
+            },
+            {
+                "method": "getClass",
+                "arguments": [],
+                "gives": "App\\Error"
+            },
+            {
+                "method": "getMessage",
+                "arguments": [],
+                "gives": "changed"
+            },
+            {
+                "method": "getCode",
+                "arguments": [],
+                "gives": "text"
+            },
+            {
+                "method": "getPrevious",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "getAsString",
+                "arguments": [],
+                "gives": "<html>"
+            },
+            {
+                "method": "setAsString",
+                "arguments": [
+                    null
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "getAsString",
+                "arguments": [],
+                "gives": "App\\Error: changed in :0\nStack trace:\n#0 {main}"
+            },
+            {
+                "method": "setFile",
+                "arguments": [
+                    "/app/file.php"
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "getFile",
+                "arguments": [],
+                "gives": "/app/file.php"
+            },
+            {
+                "method": "setLine",
+                "arguments": [
+                    12
+                ],
+                "gives": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException App\\Error changed"
+            },
+            {
+                "method": "getLine",
+                "arguments": [],
+                "gives": 12
+            }
+        ]
+    },
+    {
+        "name": "not_an_exception",
+        "throws": "Symfony\\Component\\ErrorHandler\\Exception\\FlattenException::createFromThrowable(): Argument #1 ($exception) must be of type Throwable, string given",
+        "calls": []
+    }
+]

@@ -1,0 +1,345 @@
+[
+    {
+        "calls": [
+            [
+                "count"
+            ]
+        ],
+        "result": 2
+    },
+    {
+        "calls": [
+            [
+                "getForm"
+            ]
+        ],
+        "result": {
+            "form": "form"
+        }
+    },
+    {
+        "calls": [
+            [
+                "__toString"
+            ]
+        ],
+        "result": "ERROR: One\nchild:\n    ERROR: Two\n"
+    },
+    {
+        "calls": [
+            [
+                "current"
+            ]
+        ],
+        "result": {
+            "error": "One"
+        }
+    },
+    {
+        "calls": [
+            [
+                "key"
+            ]
+        ],
+        "result": 0
+    },
+    {
+        "calls": [
+            [
+                "valid"
+            ]
+        ],
+        "result": true
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "current"
+            ]
+        ],
+        "result": {
+            "iterator": "ERROR: Two\n"
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "hasChildren"
+            ]
+        ],
+        "result": true
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "getChildren"
+            ]
+        ],
+        "result": {
+            "iterator": "ERROR: Two\n"
+        }
+    },
+    {
+        "calls": [
+            [
+                "hasChildren"
+            ]
+        ],
+        "result": false
+    },
+    {
+        "calls": [
+            [
+                "getChildren"
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\LogicException",
+            "message": "The current element is not iterable. Use \"Symfony\\Component\\Form\\FormErrorIterator::current()\" to get the current element."
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "next"
+            ],
+            [
+                "valid"
+            ]
+        ],
+        "result": false
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "next"
+            ],
+            [
+                "current"
+            ]
+        ],
+        "result": {
+            "thrown": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormErrorIterator::current(): Return value must be of type Symfony\\Component\\Form\\FormError|Symfony\\Component\\Form\\FormErrorIterator, false returned"
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "next"
+            ],
+            [
+                "key"
+            ]
+        ],
+        "result": {
+            "thrown": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormErrorIterator::key(): Return value must be of type int, null returned"
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "next"
+            ],
+            [
+                "next"
+            ],
+            [
+                "rewind"
+            ],
+            [
+                "key"
+            ]
+        ],
+        "result": 0
+    },
+    {
+        "calls": [
+            [
+                "seek",
+                1
+            ],
+            [
+                "key"
+            ]
+        ],
+        "result": 1
+    },
+    {
+        "calls": [
+            [
+                "seek",
+                2
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\OutOfBoundsException",
+            "message": "The offset 2 does not exist."
+        }
+    },
+    {
+        "calls": [
+            [
+                "offsetExists",
+                1
+            ]
+        ],
+        "result": true
+    },
+    {
+        "calls": [
+            [
+                "offsetExists",
+                2
+            ]
+        ],
+        "result": false
+    },
+    {
+        "calls": [
+            [
+                "offsetExists",
+                "x"
+            ]
+        ],
+        "result": false
+    },
+    {
+        "calls": [
+            [
+                "offsetGet",
+                0
+            ]
+        ],
+        "result": {
+            "error": "One"
+        }
+    },
+    {
+        "calls": [
+            [
+                "offsetGet",
+                5
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\OutOfBoundsException",
+            "message": "The offset 5 does not exist."
+        }
+    },
+    {
+        "calls": [
+            [
+                "offsetGet",
+                "x"
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\OutOfBoundsException",
+            "message": "The offset x does not exist."
+        }
+    },
+    {
+        "calls": [
+            [
+                "offsetSet",
+                0,
+                1
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\BadMethodCallException",
+            "message": "The iterator doesn't support modification of elements."
+        }
+    },
+    {
+        "calls": [
+            [
+                "offsetUnset",
+                0
+            ]
+        ],
+        "result": {
+            "thrown": "Symfony\\Component\\Form\\Exception\\BadMethodCallException",
+            "message": "The iterator doesn't support modification of elements."
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "getChildren"
+            ],
+            [
+                "findByCodes",
+                "code2"
+            ]
+        ],
+        "result": {
+            "iterator": "ERROR: Two\n"
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "getChildren"
+            ],
+            [
+                "findByCodes",
+                [
+                    "code1",
+                    "code2"
+                ]
+            ]
+        ],
+        "result": {
+            "iterator": "ERROR: Two\n"
+        }
+    },
+    {
+        "calls": [
+            [
+                "next"
+            ],
+            [
+                "getChildren"
+            ],
+            [
+                "findByCodes",
+                [
+                    "code1"
+                ]
+            ]
+        ],
+        "result": {
+            "iterator": ""
+        }
+    }
+]

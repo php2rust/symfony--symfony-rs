@@ -20,6 +20,7 @@ use rstest::rstest;
 
 type Case = Result<Value, Thrown>;
 
+const SUBSCRIBER: &str = "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface";
 const STOPPABLE: &str = "Psr\\EventDispatcher\\StoppableEventInterface";
 
 /// `OrderPlaced` and `StoppableOrderPlaced` of the recorder.
@@ -107,6 +108,40 @@ impl PhpObject for Listener {
     }
 }
 
+/// `Subscriber` of the recorder.
+#[derive(Debug)]
+struct Subscriber(PhpArray);
+
+impl PhpObject for Subscriber {
+    fn class(&self) -> &'static str {
+        "Subscriber"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == "Subscriber" || class == SUBSCRIBER
+    }
+
+    fn methods(&self) -> Vec<String> {
+        ["getSubscribedEvents", "first", "second", "__invoke"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Case> {
+        if name == "getSubscribedEvents" {
+            return Some(Ok(self.0.clone().into()));
+        }
+        let event = arguments[0].as_object()?.downcast_ref::<Order>()?;
+        let entry = php_array![0 => name, 1 => arguments[1].clone()];
+        event.log.lock().unwrap().push(entry.into()).unwrap();
+        Some(Ok(Value::Null))
+    }
+}
+
 fn add(dispatcher: &Value, event: &str, method: &str, priority: i64) {
     let listener = php_array![0 => Value::new_object(Listener), 1 => method];
     let arguments = [event.into(), listener.into(), priority.into()];
@@ -172,6 +207,32 @@ fn has_listeners() -> Case {
     .into())
 }
 
+fn an_object_as_a_listener() -> Case {
+    let order = Order::new("OrderPlaced");
+    let dispatcher = dispatcher(&[]);
+    let listener = Value::new_object(Subscriber(PhpArray::new()));
+    call(
+        &dispatcher,
+        "addListener",
+        &["order.placed".into(), listener],
+    )?;
+    let event = Value::Object(Arc::clone(&order) as _);
+    call(&dispatcher, "dispatch", &[event, "order.placed".into()])?;
+    Ok(order.log())
+}
+
+fn subscribed(events: PhpArray) -> Case {
+    let order = Order::new("OrderPlaced");
+    let dispatcher = dispatcher(&[("first", 1)]);
+    let subscriber = Value::new_object(Subscriber(events));
+    call(&dispatcher, "addSubscriber", &[subscriber])?;
+    for name in ["order.placed", "order.sent"] {
+        let event = Value::Object(Arc::clone(&order) as _);
+        call(&dispatcher, "dispatch", &[event, name.into()])?;
+    }
+    Ok(order.log())
+}
+
 fn recorded(name: &str) -> Outcome {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/objects_by_name.json")).unwrap();
@@ -200,6 +261,46 @@ fn recorded(name: &str) -> Outcome {
 )]
 #[case::has_listeners("has_listeners", has_listeners())]
 #[case::a_listener_that_throws("a_listener_that_throws", log_of("OrderPlaced", &[("fail", 0)]))]
+#[case::an_object_as_a_listener("an_object_as_a_listener", an_object_as_a_listener())]
+#[case::a_subscriber_with_names(
+    "a_subscriber_with_names",
+    subscribed(php_array!["order.placed" => "second", "order.sent" => "first"])
+)]
+#[case::a_subscriber_with_priorities(
+    "a_subscriber_with_priorities",
+    subscribed(php_array![
+        "order.placed" => php_array![0 => "second", 1 => 5],
+        "order.sent" => php_array![0 => "first"],
+    ])
+)]
+#[case::a_subscriber_with_lists(
+    "a_subscriber_with_lists",
+    subscribed(php_array!["order.placed" => php_array![
+        0 => php_array![0 => "first", 1 => -5],
+        1 => php_array![0 => "second", 1 => 5],
+        2 => php_array![0 => "second"],
+    ]])
+)]
+#[case::a_subscriber_with_keys(
+    "a_subscriber_with_keys",
+    subscribed(php_array![
+        "order.placed" => php_array!["method" => "second", "priority" => 5],
+        "order.sent" => php_array![
+            0 => php_array!["method" => "second", "before" => PhpArray::new()],
+            1 => php_array!["method" => "first", "priority" => 1],
+        ],
+    ])
+)]
+#[case::a_subscriber_with_an_order(
+    "a_subscriber_with_an_order",
+    subscribed(php_array![
+        "order.placed" => php_array!["method" => "second", "before" => "other"],
+    ])
+)]
+#[case::a_subscriber_that_is_none(
+    "a_subscriber_that_is_none",
+    call(&dispatcher(&[]), "addSubscriber", &[Value::new_object(Listener)])
+)]
 #[case::an_event_that_is_no_object(
     "an_event_that_is_no_object",
     call(&dispatcher(&[]), "dispatch", &["text".into()])

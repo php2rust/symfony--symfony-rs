@@ -17,6 +17,7 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry}
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error as DiError, ErrorKind, Result as DiResult};
 
+use super::definition_builder_object::new_definition_builder;
 use super::{
     COMPILER_PASS_INTERFACE, WorkflowAttributePass, WorkflowDebugPass, WorkflowGuardListenerPass,
     WorkflowValidatorPass, attribute_reader,
@@ -24,9 +25,11 @@ use super::{
 use crate::arc::Arc as WorkflowArc;
 use crate::attribute::{self, AsWorkflow, Place};
 use crate::definition::{Definition, InitialPlaces};
+use crate::definition_builder::DefinitionBuilder;
 use crate::exception::Error;
 use crate::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
 use crate::transition::Transition;
+use crate::transition_blocker::TransitionBlocker;
 use crate::validator::{DefinitionValidatorInterface, StateMachineValidator, WorkflowValidator};
 
 /// `MetadataStoreInterface::class`.
@@ -443,6 +446,21 @@ fn new_definition(arguments: &PhpArray) -> DiResult<Value> {
     ))
 }
 
+/// `new TransitionBlocker($message, $code, $parameters = [])`.
+fn new_transition_blocker(arguments: &PhpArray) -> DiResult<Value> {
+    const CONSTRUCT: &str = "Symfony\\Component\\Workflow\\TransitionBlocker::__construct";
+    let parameters = array_argument(
+        arguments,
+        (CONSTRUCT, 2, "parameters"),
+        Some(PhpArray::new()),
+    )?;
+    Ok(Value::new_object(TransitionBlocker::with_parameters(
+        text(&argument(arguments, 0, "message")),
+        text(&argument(arguments, 1, "code")),
+        &parameters,
+    )))
+}
+
 /// `new InMemoryMetadataStore($workflowMetadata = [], $placesMetadata =
 /// [], $transitionsMetadata = null)`.
 fn new_metadata_store(arguments: &PhpArray) -> DiResult<Value> {
@@ -552,6 +570,18 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     add(registry, WorkflowArc::CLASS, &[], new_arc);
     add(registry, Transition::CLASS, &[], new_transition);
     add(registry, Definition::CLASS, &[], new_definition);
+    add(
+        registry,
+        DefinitionBuilder::CLASS,
+        &[],
+        new_definition_builder,
+    );
+    add(
+        registry,
+        TransitionBlocker::CLASS,
+        &[],
+        new_transition_blocker,
+    );
     add(
         registry,
         InMemoryMetadataStore::CLASS,

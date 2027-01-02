@@ -14,11 +14,12 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::generic_link_provider::GenericLinkProvider;
 use symfony_web_link::link::Link;
-use twig::TwigCallable;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -51,6 +52,17 @@ const FUNCTIONS: [(&str, &str, &str, Option<&str>); 6] = [
 impl WebLinkExtension {
     /// `Symfony\Bridge\Twig\Extension\WebLinkExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WebLinkExtension";
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::web_link_extension",
+            crate::extension::web_link_extension,
+            [link, preload, dns_prefetch, preconnect, prefetch, prerender]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(WebLinkExtension::class)`.
@@ -155,6 +167,10 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for WebLinkExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

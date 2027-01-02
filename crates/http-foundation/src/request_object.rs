@@ -7,7 +7,7 @@
 //! upstream's.
 //!
 //! Not there: `initialize()`, `overrideGlobals()`, `setSessionFactory()`
-//! and the static methods.
+//! and the static methods, except [`RequestObject::create`].
 //!
 //! Upstream: none
 
@@ -19,7 +19,7 @@ use php2rs_compatibility_tools::value::{
 
 use crate::bag_object::{Bag, BagObject};
 use crate::exception::Error;
-use crate::request::{ContentValue, Duplicate, Request};
+use crate::request::{Content, ContentValue, Create, Duplicate, Parameters, Request};
 use crate::request_stack::RequestHandle;
 use crate::session_object::{SESSION_INTERFACE, SessionObject};
 
@@ -40,6 +40,7 @@ pub const SERVER_BAG_CLASS: &str = "Symfony\\Component\\HttpFoundation\\ServerBa
 
 /// Upstream's public methods. `getContent()` gives the string only.
 const METHODS: &[&str] = &[
+    "__toString",
     "setLocale",
     "setDefaultLocale",
     "setMethod",
@@ -108,7 +109,67 @@ pub(crate) fn thrown(error: &Error) -> Thrown {
 #[derive(Debug)]
 pub struct RequestObject(RequestHandle);
 
+/// The argument `index`; `None` when it is missing or null.
+fn given(arguments: &[Value], index: usize) -> Option<&Value> {
+    arguments.get(index).filter(|value| !value.is_null())
+}
+
+/// An array among the arguments.
+fn array(arguments: &[Value], index: usize) -> PhpArray {
+    let array = given(arguments, index).and_then(Value::as_array);
+    array.cloned().unwrap_or_default()
+}
+
+/// `$content` of a new request.
+fn content(arguments: &[Value]) -> Content {
+    let content = given(arguments, 6).and_then(Value::to_php_string);
+    content.map_or(Content::Null, Content::String)
+}
+
+/// A new request as a value.
+fn made(request: Result<Request, Error>) -> Result<Value, Thrown> {
+    let request = request.map_err(|error| thrown(&error))?;
+    Ok(RequestObject::value(RequestHandle::new(request)))
+}
+
 impl RequestObject {
+    /// `new Request($query, $request, $attributes, $cookies, $files,
+    /// $server, $content)`.
+    ///
+    /// # Errors
+    ///
+    /// The exception of a file or a header that is not valid.
+    pub fn construct(arguments: &[Value]) -> Result<Value, Thrown> {
+        made(Request::new(Parameters {
+            query: array(arguments, 0),
+            request: array(arguments, 1),
+            attributes: array(arguments, 2),
+            cookies: array(arguments, 3),
+            files: array(arguments, 4),
+            server: array(arguments, 5),
+            content: content(arguments),
+        }))
+    }
+
+    /// `Request::create($uri, $method, $parameters, $cookies, $files,
+    /// $server, $content)`.
+    ///
+    /// # Errors
+    ///
+    /// The exception of a URI, a file or a header that is not valid.
+    pub fn create(arguments: &[Value]) -> Result<Value, Thrown> {
+        let uri = given(arguments, 0).and_then(Value::to_php_string);
+        let create = Create {
+            method: given(arguments, 1).and_then(Value::to_php_string),
+            parameters: array(arguments, 2),
+            cookies: array(arguments, 3),
+            files: array(arguments, 4),
+            server: array(arguments, 5),
+            content: content(arguments),
+        };
+        made(Request::create_with(uri.unwrap_or_default(), create))
+    }
+
     /// The object of `request`, as a value.
     #[must_use]
     pub fn value(request: RequestHandle) -> Value {
@@ -365,6 +426,15 @@ impl PhpObject for RequestObject {
         .collect()
     }
 
+    /// `__toString()`: the request as text, as it is sent.
+    fn to_php_string(&self) -> Option<PhpString> {
+        self.0.with_mut(Request::to_php_string).ok()
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
     fn methods(&self) -> Vec<String> {
         METHODS.iter().map(|&m| m.to_owned()).collect()
     }
@@ -374,6 +444,7 @@ impl PhpObject for RequestObject {
             "getlocale" => Ok(Value::String(self.0.with(Request::get_locale))),
             "getdefaultlocale" => Ok(Value::String(self.0.with(Request::get_default_locale))),
             "getmethod" => self.string(Request::get_method),
+            "__tostring" => self.string(Request::to_php_string),
             "getpathinfo" => self.string(Request::get_path_info),
             "getrequesturi" => self.string(Request::get_request_uri),
             "geturi" => self.string(Request::get_uri),

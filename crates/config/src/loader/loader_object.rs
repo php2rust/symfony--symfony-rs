@@ -11,6 +11,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
+use super::own_loader::OwnLoader;
 use super::{LoaderInterface, LoaderResolverInterface};
 use crate::Error;
 
@@ -79,33 +80,25 @@ impl fmt::Debug for LoaderObject {
 }
 
 impl LoaderObject {
-    /// The loader as a PHP value.
+    /// The loader as a PHP value: the object itself for a loader that an
+    /// application wrote.
     pub fn value(loader: Arc<dyn LoaderInterface>) -> Value {
-        Value::Object(Arc::new(Self(loader)))
+        OwnLoader::object(&loader).unwrap_or_else(|| Value::new_object(Self(loader)))
     }
 
     /// `$value instanceof LoaderInterface`: the loader.
     pub fn of(value: &Value) -> Option<Arc<dyn LoaderInterface>> {
-        let Value::Object(object) = value else {
-            return None;
-        };
-        object
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.0))
+        let object = value.as_object()?;
+        match object.downcast_ref::<Self>() {
+            Some(object) => Some(Arc::clone(&object.0)),
+            None => OwnLoader::of(value),
+        }
     }
 
     /// The loader.
     pub fn loader(&self) -> &Arc<dyn LoaderInterface> {
         &self.0
     }
-}
-
-fn thrown(error: &Error) -> Thrown {
-    Thrown::new(
-        error.class().name(),
-        String::from_utf8_lossy(error.get_message()).into_owned(),
-        error.get_code(),
-    )
 }
 
 /// A `?string $type` argument.
@@ -148,7 +141,7 @@ impl PhpObject for LoaderObject {
             "load" => self
                 .0
                 .load(&resource, r#type.as_deref())
-                .map_err(|e| thrown(&e)),
+                .map_err(|e| e.to_thrown()),
             "supports" => Ok(Value::Bool(self.0.supports(&resource, r#type.as_deref()))),
             "import" => {
                 let file_loader = self.0.as_file_loader()?;
@@ -163,13 +156,13 @@ impl PhpObject for LoaderObject {
                         source.as_deref(),
                         &exclude,
                     )
-                    .map_err(|e| thrown(&e))
+                    .map_err(|e| e.to_thrown())
             }
             "getresolver" => self
                 .0
                 .get_resolver()
                 .map(super::LoaderResolverObject::of_resolver)
-                .map_err(|e| thrown(&e)),
+                .map_err(|e| e.to_thrown()),
             "setresolver" => match super::LoaderResolverObject::of(&resource) {
                 Some(resolver) => {
                     self.0.set_resolver(resolver);

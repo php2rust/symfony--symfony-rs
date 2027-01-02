@@ -10,8 +10,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use symfony_http_foundation::request_object::{CLASS as REQUEST, RequestObject};
 
 use super::router::{CLASS, Router};
+use crate::object_arguments;
 use crate::request_context_object::RequestContextObject;
 use crate::router::RouterError;
 use crate::url_generator::ReferenceType;
@@ -39,6 +41,10 @@ pub struct RouterObject {
 }
 
 fn thrown(error: &RouterError) -> Thrown {
+    // with the allowed methods of a `MethodNotAllowedException`
+    if let RouterError::Routing(error) = error {
+        return object_arguments::thrown(error);
+    }
     Thrown::new(
         error.class(),
         String::from_utf8_lossy(error.message()).into_owned(),
@@ -93,6 +99,23 @@ impl RouterObject {
     }
 }
 
+/// `matchRequest($request)`.
+fn match_request(router: &mut Router, arguments: &[Value]) -> Result<Value, Thrown> {
+    let Some(request) = arguments.first().and_then(RequestObject::handle) else {
+        let given = arguments
+            .first()
+            .map_or_else(|| "null".into(), Value::debug_type);
+        let message = format!(
+            "{CLASS}::matchRequest(): Argument #1 ($request) must be of type {REQUEST}, {given} given"
+        );
+        return Err(Thrown::new("TypeError", message, 0));
+    };
+    request
+        .with_mut(|request| router.match_request(request))
+        .map(Value::Array)
+        .map_err(|e| thrown(&e))
+}
+
 impl PhpObject for RouterObject {
     fn class(&self) -> &str {
         CLASS
@@ -113,6 +136,7 @@ impl PhpObject for RouterObject {
             "warmUp",
             "getRouteCollection",
             "match",
+            "matchRequest",
             "generate",
             "getGenerator",
             "getContext",
@@ -149,6 +173,7 @@ impl PhpObject for RouterObject {
                 .match_path(&string(arguments, 0))
                 .map(Value::Array)
                 .map_err(|e| thrown(&e)),
+            "matchrequest" => match_request(&mut router, arguments),
             "generate" => {
                 let parameters = match arguments.get(1) {
                     Some(Value::Array(parameters)) => parameters.clone(),

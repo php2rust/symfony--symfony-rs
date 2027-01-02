@@ -19,6 +19,7 @@ use crate::form_registry_interface::FormRegistryInterface;
 use crate::form_type_guesser_chain::FormTypeGuesserChain;
 use crate::form_type_guesser_interface::FormTypeGuesserRef;
 use crate::form_type_interface::FormTypeRef;
+use crate::objects::types::OwnFormType;
 use crate::resolved_form_type_factory::ResolvedFormTypeFactoryRef;
 use crate::resolved_form_type_interface::ResolvedFormTypeRef;
 
@@ -247,14 +248,17 @@ impl FormRegistryInterface for FormRegistry {
                         ),
                     ));
                 }
-                None if crate::php::class_exists(name) => {
-                    return Err(Error::new(
-                        Class::InvalidArgument,
-                        format!(
-                            "Could not load type \"{name}\": class does not implement \"Symfony\\Component\\Form\\FormTypeInterface\"."
-                        ),
-                    ));
-                }
+                None if crate::php::class_exists(name) => match OwnFormType::create(name)? {
+                    Some(own) => Arc::new(own),
+                    None => {
+                        return Err(Error::new(
+                            Class::InvalidArgument,
+                            format!(
+                                "Could not load type \"{name}\": class does not implement \"Symfony\\Component\\Form\\FormTypeInterface\"."
+                            ),
+                        ));
+                    }
+                },
                 None => {
                     return Err(Error::new(
                         Class::InvalidArgument,

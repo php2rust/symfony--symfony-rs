@@ -10,7 +10,10 @@
 use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::object::Closure;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::reflection::Type;
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, request_objects,
+};
 
 use crate::exception::Error;
 use crate::options_resolver::{
@@ -72,10 +75,16 @@ const CONFIGURES: [(&str, &str); 8] = [
 /// The resolver as a value: `new OptionsResolver()` when `resolver` is a
 /// new one.
 pub fn resolver_value(resolver: &OptionsResolver) -> Value {
-    Value::Object(Arc::new_cyclic(|this| ResolverObject {
+    let object = Arc::new_cyclic(|this| ResolverObject {
         resolver: resolver.handle(),
         this: Weak::clone(this),
-    }))
+    });
+    // A closure among the options often holds `$options`.
+    request_objects::add(|| {
+        let object: Weak<dyn PhpObject> = object.this.clone();
+        object
+    });
+    Value::Object(object)
 }
 
 /// The resolver of a value that [`resolver_value`] made.
@@ -84,7 +93,8 @@ pub fn resolver_of(value: &Value) -> Option<OptionsResolver> {
     Some(object.resolver.handle())
 }
 
-/// A closure with a first parameter of the type `Options`:
+/// A closure with a first parameter of the type `Options`, for a closure
+/// that does not declare its parameters (`Closure::with_reflection()`):
 /// `setDefault()` keeps it as a lazy default. `previous` tells whether it
 /// has a second parameter, for the value of the default before it.
 pub fn lazy_default(closure: Closure, previous: bool) -> Value {
@@ -215,12 +225,34 @@ fn option_closure(closure: Value) -> OptionClosure {
     OptionClosure::new(move |options, value| call(&closure, &[resolver_value(options), value]))
 }
 
+/// Whether the named type of a parameter is `Options`, also `?Options`.
+fn is_options(ty: &Type) -> bool {
+    match ty {
+        Type::Named(name) => name.eq_ignore_ascii_case(OPTIONS),
+        Type::Union(types) => match types.as_slice() {
+            [Type::Named(name), Type::Named(null)] => {
+                null == "null" && name.eq_ignore_ascii_case(OPTIONS)
+            }
+            _ => false,
+        },
+        Type::Intersection(_) => false,
+    }
+}
+
+/// For a closure that `setDefault()` keeps as a lazy default: whether it has
+/// a second parameter.
+fn lazy_closure(value: &Value) -> Option<bool> {
+    let object = value.as_object()?;
+    if let Some(lazy) = object.downcast_ref::<LazyDefault>() {
+        return Some(lazy.previous);
+    }
+    let parameters = &object.downcast_ref::<Closure>()?.reflection()?.parameters;
+    let options = parameters.first()?.ty.as_ref().is_some_and(is_options);
+    options.then_some(parameters.len() > 1)
+}
+
 fn default_value(value: Value) -> DefaultValue {
-    let previous = value
-        .as_object()
-        .and_then(|object| object.downcast_ref::<LazyDefault>())
-        .map(|lazy| lazy.previous);
-    match previous {
+    match lazy_closure(&value) {
         Some(previous) => DefaultValue::Lazy {
             closure: option_closure(value),
             previous,
@@ -382,6 +414,10 @@ impl ResolverObject {
 impl PhpObject for ResolverObject {
     fn class(&self) -> &str {
         OptionsResolver::CLASS
+    }
+
+    fn release(&self) -> Vec<Value> {
+        vec![Value::Array(self.resolver.take_resolved())]
     }
 
     fn properties(&self) -> PhpArray {

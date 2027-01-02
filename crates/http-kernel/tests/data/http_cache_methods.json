@@ -1,0 +1,956 @@
+{
+    "nothing": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        }
+    ],
+    "handle": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 403,
+            "content": "stopped"
+        }
+    ],
+    "invalidate": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        }
+    ],
+    "lookup": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "none GET"
+        }
+    ],
+    "forward": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "added POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "lock",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "added GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: fresh",
+            "status": 200,
+            "content": "[added GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "terminate"
+            ],
+            "log": "GET /public: fresh",
+            "status": 200,
+            "content": "added GET"
+        }
+    ],
+    "isFreshEnough": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: stale, valid, store",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "isFreshEnough",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "isFreshEnough",
+                "validate",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: stale, invalid, store",
+            "status": 200,
+            "content": "none GET"
+        }
+    ],
+    "store": [
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "POST /public",
+            "calls": [
+                "handle 1",
+                "invalidate",
+                "pass",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "POST /public: pass, invalidate",
+            "status": 200,
+            "content": "none POST"
+        },
+        {
+            "request": "GET /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /etag",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /etag: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /private",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "terminate"
+            ],
+            "log": "GET /private: miss",
+            "status": 200,
+            "content": "none GET"
+        },
+        {
+            "request": "GET /parts",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "handle 2",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /parts: miss; GET /public: miss",
+            "status": 200,
+            "content": "[none GET]"
+        },
+        {
+            "request": "STOP /public",
+            "calls": [
+                "handle 1",
+                "lookup",
+                "fetch",
+                "forward",
+                "processResponseBody",
+                "store",
+                "terminate"
+            ],
+            "log": "GET /public: miss",
+            "status": 200,
+            "content": "none GET"
+        }
+    ]
+}

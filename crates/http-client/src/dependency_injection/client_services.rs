@@ -8,16 +8,18 @@
 //! An application's own strategy, redactor or recorder configuration is
 //! made a service with [`retry_strategy_value`], [`redactor_value`] or
 //! [`recorder_configuration_value`]. The PSR-18 and `HTTPlug` clients make
-//! their messages with Nyholm's factory: another PSR-17 factory service is
-//! refused.
+//! their messages with Nyholm's factory. The factory services that the
+//! recipes of nyholm/psr7 and php-http/discovery add are this factory too;
+//! another PSR-17 factory service is refused.
 //!
 //! Upstream: none
 
 use std::any::Any;
 use std::sync::Arc;
 
+use nyholm_psr7::Psr17Factory;
 use php2rs_compatibility_tools::value::ops::{to_float, to_int};
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use symfony_dependency_injection::bundle_support::service::{
     Service, add_class, argument, string_argument, type_error,
 };
@@ -30,7 +32,7 @@ use symfony_rate_limiter::service_object::{LIMITER_INTERFACE, LimiterObject};
 
 use super::services::{
     HTTP_CLIENT_INTERFACE, HttpClientObject, ResponseObject, SCOPING_HTTP_CLIENT, SharedClient,
-    add_static, client_error,
+    add_static, client_error, http_client_create,
 };
 use crate::contracts::Response;
 use crate::httplug_client::HttplugClient;
@@ -75,8 +77,40 @@ pub const PSR18_CLIENT: &str = "Symfony\\Component\\HttpClient\\Psr18Client";
 pub const HTTPLUG_CLIENT: &str = "Symfony\\Component\\HttpClient\\HttplugClient";
 /// `Psr\Http\Client\ClientInterface`.
 const PSR_CLIENT_INTERFACE: &str = "Psr\\Http\\Client\\ClientInterface";
+/// The PSR-17 factory of nyholm/psr7, and that of php-http/discovery, which
+/// finds the factory that is installed: Nyholm's.
+const PSR17_FACTORIES: [&str; 2] = [
+    "Nyholm\\Psr7\\Factory\\Psr17Factory",
+    "Http\\Discovery\\Psr17Factory",
+];
+/// The interfaces of [`PSR17_FACTORIES`].
+const PSR17_INTERFACES: [&str; 6] = [
+    "Psr\\Http\\Message\\RequestFactoryInterface",
+    "Psr\\Http\\Message\\ResponseFactoryInterface",
+    "Psr\\Http\\Message\\ServerRequestFactoryInterface",
+    "Psr\\Http\\Message\\StreamFactoryInterface",
+    "Psr\\Http\\Message\\UploadedFileFactoryInterface",
+    "Psr\\Http\\Message\\UriFactoryInterface",
+];
 /// `Http\Client\HttpAsyncClient`.
 const HTTP_ASYNC_CLIENT: &str = "Http\\Client\\HttpAsyncClient";
+/// The interfaces of `Psr18Client`.
+const PSR18_CLIENT_INTERFACES: [&str; 5] = [
+    PSR_CLIENT_INTERFACE,
+    "Psr\\Http\\Message\\RequestFactoryInterface",
+    "Psr\\Http\\Message\\StreamFactoryInterface",
+    "Psr\\Http\\Message\\UriFactoryInterface",
+    "Symfony\\Contracts\\Service\\ShutdownInterface",
+];
+/// The interfaces of `HttplugClient`.
+const HTTPLUG_CLIENT_INTERFACES: [&str; 6] = [
+    PSR_CLIENT_INTERFACE,
+    HTTP_ASYNC_CLIENT,
+    "Psr\\Http\\Message\\RequestFactoryInterface",
+    "Psr\\Http\\Message\\StreamFactoryInterface",
+    "Psr\\Http\\Message\\UriFactoryInterface",
+    "Symfony\\Contracts\\Service\\ShutdownInterface",
+];
 /// `PingWebhookMessageHandler::class`.
 pub const PING_WEBHOOK_MESSAGE_HANDLER: &str =
     "Symfony\\Component\\HttpClient\\Messenger\\PingWebhookMessageHandler";
@@ -298,19 +332,31 @@ fn new_recorder_http_client(arguments: &PhpArray) -> Result<Value> {
     Ok(SharedClient::new(CLASS, recorder, Some(client)).to_value())
 }
 
-/// The arguments of `Psr18Client` and `HttplugClient`: the client, and no
+/// The arguments of `Psr18Client` and `HttplugClient`: the client, by default
+/// that of `HttpClient::create()`, and no
 /// PSR-17 factory of another class.
 fn psr_arguments(class: &str, arguments: &PhpArray) -> Result<SharedClient> {
     for (position, name) in [(1, "responseFactory"), (2, "streamFactory")] {
         let factory = argument(arguments, position, name);
-        if !factory.is_null() {
+        if !factory.is_null() && Service::<Psr17Factory>::of(&factory).is_none() {
             return Err(Error::logic(format!(
                 "A factory of type \"{}\" is not ported: {class} makes its messages with Nyholm's PSR-17 factory.",
                 factory.debug_type()
             )));
         }
     }
+    if argument(arguments, 0, "client").is_null() {
+        let client = http_client_create(&PhpArray::new())?;
+        return client_argument(class, &php_array![client], "client");
+    }
     client_argument(class, arguments, "client")
+}
+
+/// Nyholm's PSR-17 factory as a service of class `class`.
+fn psr17_factory(class: &str) -> Value {
+    Service::new(class, Psr17Factory)
+        .implementing(&PSR17_INTERFACES)
+        .into_value()
 }
 
 /// The PSR-18 client a container value is.
@@ -360,6 +406,32 @@ fn ping_webhook(
         .invoke(message)
         .map(|response| ResponseObject::value(response_class(&response), response))
         .map_err(|e| Thrown::new(e.class(), e.to_string(), 0))
+}
+
+/// Declares the PSR-18 and `HTTPlug` clients and the PSR-17 factories.
+fn register_psr_classes(registry: &mut ClassRegistry) {
+    add_class(registry, PSR17_FACTORIES[0], &PSR17_INTERFACES, |_| {
+        Ok(psr17_factory(PSR17_FACTORIES[0]))
+    });
+    add_class(registry, PSR17_FACTORIES[1], &PSR17_INTERFACES, |_| {
+        Ok(psr17_factory(PSR17_FACTORIES[1]))
+    });
+    add_class(registry, PSR18_CLIENT, &[], |arguments| {
+        let client = psr_arguments(PSR18_CLIENT, arguments)?;
+        Ok(
+            Service::new(PSR18_CLIENT, Arc::new(Psr18Client::new(client)))
+                .implementing(&PSR18_CLIENT_INTERFACES)
+                .into_value(),
+        )
+    });
+    add_class(registry, HTTPLUG_CLIENT, &[], |arguments| {
+        let client = psr_arguments(HTTPLUG_CLIENT, arguments)?;
+        Ok(
+            Service::new(HTTPLUG_CLIENT, Arc::new(HttplugClient::new(client)))
+                .implementing(&HTTPLUG_CLIENT_INTERFACES)
+                .into_value(),
+        )
+    });
 }
 
 /// Declares the constructors to `registry`.
@@ -425,22 +497,7 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         client,
         new_recorder_http_client,
     );
-    add_class(registry, PSR18_CLIENT, &[], |arguments| {
-        let client = psr_arguments(PSR18_CLIENT, arguments)?;
-        Ok(
-            Service::new(PSR18_CLIENT, Arc::new(Psr18Client::new(client)))
-                .implementing(&[PSR_CLIENT_INTERFACE])
-                .into_value(),
-        )
-    });
-    add_class(registry, HTTPLUG_CLIENT, &[], |arguments| {
-        let client = psr_arguments(HTTPLUG_CLIENT, arguments)?;
-        Ok(
-            Service::new(HTTPLUG_CLIENT, Arc::new(HttplugClient::new(client)))
-                .implementing(&[HTTP_ASYNC_CLIENT])
-                .into_value(),
-        )
-    });
+    register_psr_classes(registry);
     add_class(registry, PING_WEBHOOK_MESSAGE_HANDLER, &[], |arguments| {
         let client = client_argument(PING_WEBHOOK_MESSAGE_HANDLER, arguments, "httpClient")?;
         Ok(Service::new(

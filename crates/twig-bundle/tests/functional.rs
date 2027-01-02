@@ -30,9 +30,12 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpString, Value, php_array};
 use php2rs_rustfony_twig_bundle::TwigBundle;
+use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_config::loader::LoaderInterface;
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
+use symfony_dependency_injection::class_metadata::{
+    ClassMetadata, ClassRegistry, Implementation, MethodMetadata, with_class_registry,
+};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::exception::Result;
@@ -45,7 +48,12 @@ use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
-use symfony_twig_bridge::service::{CallableKind, CallableObject, register_templates};
+use symfony_twig_bridge::service::{
+    CallableKind, CallableObject, ExtensionObject, register_templates,
+};
+use twig::TwigCallable;
+use twig::extension::attribute::AttributeExtension;
+use twig::interpreter::functions::missing;
 use twig::loader::CompiledEntry;
 use twig::runtime::{Call, R};
 
@@ -203,11 +211,20 @@ fn classes(root: &str, instances: &Arc<AtomicUsize>) -> ClassRegistry {
     symfony_dependency_injection::env_var_classes::register_classes(&mut registry);
     symfony_dependency_injection::service_locator::register_classes(&mut registry);
     symfony_dependency_injection::closure::register_classes(&mut registry);
-    // `new StaticExtensionWithAttributes()`.
-    registry.add_implementation(
-        ClassMetadata::class(STATIC_EXTENSION)
-            .with_constructor(|_| Ok(ServiceObject::new(STATIC_EXTENSION).into_value())),
-    );
+    // `new StaticExtensionWithAttributes()`, whose static methods give their
+    // argument.
+    let mut static_extension = ClassMetadata::class(STATIC_EXTENSION)
+        .with_constructor(|_| Ok(ServiceObject::new(STATIC_EXTENSION).into_value()));
+    for name in ["fooFilter", "fooFunction", "fooTest"] {
+        static_extension = static_extension.with_method(MethodMetadata {
+            is_static: true,
+            implementation: Some(Implementation::new(|arguments| {
+                Ok(arguments.values().next().cloned().unwrap_or_default())
+            })),
+            ..MethodMetadata::public(name)
+        });
+    }
+    registry.add_implementation(static_extension);
     // `new RuntimeExtensionWithAttributes(string $prefix)`: its `prefix()`
     // gives `$this->prefix.$value`.
     registry.add_implementation(ClassMetadata::class(RUNTIME_EXTENSION).with_constructor(
@@ -822,6 +839,18 @@ fn no_templating_entry_test() {
     });
 }
 
+/// `$twig->createTemplate($template)->render()`: the template is read at run
+/// time, so the methods of the classes are called by name.
+fn render(twig: &Value, template: &str) -> String {
+    let template = call(twig, "createTemplate", &[Value::from(template)]).expect("template");
+    let output = call(&template, "render", &[]).expect("output");
+    output
+        .to_php_string()
+        .expect("text")
+        .to_string_lossy()
+        .into_owned()
+}
+
 /// `AttributeExtensionTest::testExtensionWithAttributes`
 #[test]
 fn attribute_extension_test_extension_with_attributes() {
@@ -845,6 +874,16 @@ fn attribute_extension_test_extension_with_attributes() {
         assert_eq!(
             Value::from("prefix_a"),
             call(&runtime, "prefix", &[Value::from("a")]).expect("prefix()")
+        );
+
+        assert_eq!(
+            expected["filters"],
+            serde_json::json!({
+                "foo": render(&twig, r#"{{ "a"|foo }}"#),
+                "prefix_foo": render(&twig, r#"{{ "a"|prefix_foo }}"#),
+                "function": render(&twig, r#"{{ prefix_foo("b") }}"#),
+                "test": render(&twig, r#"{{ true is foo ? "yes" : "no" }}"#),
+            })
         );
 
         let error =
@@ -872,6 +911,7 @@ fn attribute_extension_test_extension_class_with_attributes() {
         let content = call(&twig, "render", &[Value::from("fun.html.twig")]).expect("render");
         assert_eq!(Value::from("foo is fun"), content);
         assert_eq!(expected, "foo is fun");
+        assert_eq!(expected, render(&twig, r#"{{ "foo"|fun }}"#).as_str());
     });
 }
 
@@ -904,4 +944,37 @@ fn attribute_extension_test_extension_class_with_attributes_and_other_features()
         assert_eq!(EXTENSION_WITH_GLOBALS, class_of(&extension));
         assert_eq!(expected["extension"], EXTENSION_WITH_GLOBALS);
     });
+}
+
+/// An extension of the bridge that the container has by its attributes
+/// (`AttributeExtensionPass`) has the Rust functions of the bridge.
+#[rstest]
+#[case::asset("AssetExtension")]
+#[case::expression("ExpressionExtension")]
+#[case::http_foundation("HttpFoundationExtension")]
+#[case::routing("RoutingExtension")]
+#[case::web_link("WebLinkExtension")]
+#[case::yaml("YamlExtension")]
+fn the_attributes_of_the_bridge_name_rust_functions(#[case] name: &str) {
+    let registry = Arc::new(registry(""));
+    let arguments = php_array![format!("Symfony\\Bridge\\Twig\\Extension\\{name}").as_str()];
+    let extension = with_class_registry(&registry, || {
+        let class = registry.class(AttributeExtension::CLASS).expect("class");
+        let constructor = class.constructor.as_ref().expect("constructor");
+        constructor.call(&arguments).expect("extension")
+    });
+    let extension = ExtensionObject::of(&extension)
+        .expect("extension")
+        .extension()
+        .expect("attributes");
+
+    let callables = [extension.filters(), extension.functions()].concat();
+    let without: Vec<_> = callables
+        .iter()
+        .filter(|callable| callable.rust_callable().is_none())
+        .map(TwigCallable::name)
+        .collect();
+    assert!(!callables.is_empty());
+    assert_eq!(without, Vec::<&[u8]>::new());
+    assert_eq!(missing(&*extension), Vec::<String>::new());
 }

@@ -13,6 +13,7 @@ use symfony_event_dispatcher_contracts::{Event, EventObject};
 use crate::authorization::voter::voter_interface::VoterInterface;
 
 /// `final class VoteEvent extends Event`.
+#[derive(Clone)]
 pub struct VoteEvent {
     parent: Event,
     voter: Arc<dyn VoterInterface>,

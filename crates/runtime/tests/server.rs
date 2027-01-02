@@ -23,7 +23,7 @@ use axum::http::{Request, StatusCode};
 use php2rs_compatibility_tools::value::datetime::{
     date_default_timezone_get, date_default_timezone_set,
 };
-use php2rs_compatibility_tools::value::{Handle, PhpString};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, PhpString, Value};
 use php2rs_rustfony_runtime::http_kernel_runner::{HttpKernelRunner, RunnableKernel};
 use php2rs_rustfony_runtime::server::{
     FrontController, NGINX_BUFFER, ServerConfig, fastcgi_params, into_response,
@@ -824,6 +824,38 @@ fn finishes(finish: FinishRequest, debug: bool) -> (Vec<OutputCall>, bool) {
     let calls = take_globals().output.calls;
     let terminated = *kernel.0.lock().unwrap();
     (calls, terminated)
+}
+
+/// A service that keeps the request it worked for.
+#[derive(Debug)]
+struct Keeper(RequestHandle);
+
+impl PhpObject for Keeper {
+    fn class(&self) -> &'static str {
+        "App\\Keeper"
+    }
+
+    fn properties(&self) -> PhpArray {
+        let method = self.0.with_mut(PhpRequest::get_method);
+        PhpArray::from_iter([("method", Value::from(method.unwrap_or_default()))])
+    }
+}
+
+/// PHP's cycle collector frees the two.
+#[test]
+fn the_runner_frees_a_request_and_a_service_that_keep_each_other() {
+    set_globals(symfony_http_foundation::php::Globals::default());
+    let request = Handle::new(PhpRequest::create("/").unwrap());
+    let keeper: Arc<dyn PhpObject> = Arc::new(Keeper(request.clone()));
+    let kept = Arc::downgrade(&keeper);
+    request.with_mut(|r| r.attributes_mut().set("keeper", Value::Object(keeper)));
+
+    HttpKernelRunner::new(Arc::new(Recorder(Mutex::new(false))), request, false)
+        .run()
+        .unwrap();
+
+    take_globals();
+    assert_eq!(kept.strong_count(), 0);
 }
 
 #[test]

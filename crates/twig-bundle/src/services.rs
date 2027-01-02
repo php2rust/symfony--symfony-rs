@@ -21,6 +21,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thr
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::exception::{Error, ErrorKind, to_thrown};
 use symfony_dependency_injection::{Result, service_object};
+use symfony_expression_language::application_constants;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{
@@ -251,6 +252,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
 /// settings, which `configure()` gives `CoreExtension`. Its undefined
 /// filter and function callbacks change only how templates compile, which
 /// the build does.
+///
+/// The templates know the constants of the application that are in
+/// [`application_constants`], because Rust has no table of them.
 #[derive(Clone, Debug)]
 pub struct EnvironmentConfigurator {
     date_format: String,
@@ -279,6 +283,10 @@ impl EnvironmentConfigurator {
                 configurator.decimal_point.as_bytes().to_vec(),
                 configurator.thousands_separator.as_bytes().to_vec(),
             );
+            // `constant()` and `enum()` find each constant of the program.
+            if core.enums.is_empty() {
+                core.enums = application_constants::current();
+            }
         });
     }
 }

@@ -14,12 +14,13 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use symfony_workflow::metadata::MetadataSubject;
 use symfony_workflow::php_object::{transition_of, transition_value};
 use symfony_workflow::{Error as WorkflowError, Registry, Transition, TransitionBlockerList};
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -49,6 +50,25 @@ pub enum MetadataSubjectArg {
 impl WorkflowExtension {
     /// `Symfony\Bridge\Twig\Extension\WorkflowExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\WorkflowExtension";
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::workflow_extension",
+            crate::extension::workflow_extension,
+            [
+                workflow_can,
+                workflow_transitions,
+                workflow_transition,
+                workflow_has_marked_place,
+                workflow_marked_places,
+                workflow_metadata,
+                workflow_transition_blockers
+            ]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(WorkflowExtension::class)`.
@@ -300,6 +320,10 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for WorkflowExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

@@ -44,6 +44,7 @@ mod node_builder_test;
 mod node_definition_test;
 mod normalization_test;
 mod numeric_node_definition_test;
+mod objects_by_name;
 mod prototyped_array_node_test;
 mod recorded;
 mod recorded_builder;

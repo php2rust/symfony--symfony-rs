@@ -80,7 +80,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -4327,7 +4326,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-collections"
 version = "0.1.0+3.1.1"
-source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#252f8beb2e4cbdf4630b37892834caa563f400bb"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#a382e3ac81493701a7f609fa1ab331515fc51e60"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -4368,7 +4367,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-event-manager"
 version = "0.1.0+2.1.1"
-source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#5ed41e8c1e61292b6955218c9632fcea465a4e00"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#c465929d145b45cc8022fde8adfe7f2696e442e2"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4376,7 +4375,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-inflector"
 version = "0.1.0+2.1.1"
-source = "git+https://github.com/php2rust/doctrine--inflector-rs?branch=main#be016da67f53fe584dc1c93d74d734aeb6ff8ebf"
+source = "git+https://github.com/php2rust/doctrine--inflector-rs?branch=main#2db6a3556d05db82ded66687f8d3dc69c3c3bc9b"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4392,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#a9e35792f2f91d0d545b9ddd9a9923a33f70d0df"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#ad18563c6a08c3e3b8ced7ce8b47361fef3e7e59"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
@@ -4409,7 +4408,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-persistence"
 version = "0.1.0+4.2.1"
-source = "git+https://github.com/php2rust/doctrine--persistence-rs?branch=main#1356329c76b6417c62561c13234f5e3cd03862e9"
+source = "git+https://github.com/php2rust/doctrine--persistence-rs?branch=main#9807e46e065621cedb6a54cd25cfc0bfcb772afa"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-collections",
@@ -4449,7 +4448,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "encoding_rs",
 ]
@@ -4457,7 +4456,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -4574,7 +4573,7 @@ dependencies = [
 [[package]]
 name = "php2rs-lorenzo-pinky"
 version = "0.1.0+1.1.0"
-source = "git+https://github.com/php2rust/lorenzo--pinky-rs?branch=main#4610097f188188e73847d467854b4007cd890ec9"
+source = "git+https://github.com/php2rust/lorenzo--pinky-rs?branch=main#e3cd5aa47fb4a52d1d59706d01fbc29ff0c7002b"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4654,7 +4653,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-container"
 version = "0.1.0+2.0.2"
-source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#ed11de6ac16cc5560a2066e4ab4aa1eb399858f6"
+source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#2dfbd805af37b7cae39eb0d9ed333588832586ef"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4687,7 +4686,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-log"
 version = "0.1.0+3.0.2"
-source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#42d987f304b8d2747fd14a212a04353c0856558b"
+source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#b4e3f19d96d9f16158af2a050329068962d1438c"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -7171,6 +7170,7 @@ dependencies = [
  "php2rs-rustfony-property-info",
  "php2rs-rustfony-type-info",
  "rstest",
+ "serde_json",
 ]
 
 [[package]]
@@ -7389,7 +7389,9 @@ dependencies = [
  "axum",
  "http-body",
  "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-dotenv",
  "php2rs-rustfony-error-handler",
  "php2rs-rustfony-event-dispatcher",
@@ -8151,6 +8153,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-error-handler",
  "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-expression-language",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-form",
  "php2rs-rustfony-framework-bundle",
@@ -8584,7 +8587,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-cssinliner-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
@@ -8596,7 +8599,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-inky-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-lorenzo-pinky",
@@ -8608,7 +8611,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-markdown-extra"
 version = "0.1.0+3.31.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-league-commonmark",
@@ -8621,7 +8624,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#d400cc9993ca0ff7499107a6b3dc86baa0195fe9"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e680b3c964c2bfb8d4370273c394415407e3f800"
 dependencies = [
  "dunce",
  "php2rs-compatibility-tools",

@@ -17,7 +17,7 @@ DataCollector/WorkflowDataCollector.php	WorkflowDataCollector	135	ported	crates/
 Debug/ListenerExtractor.php	ListenerExtractor	116	ported	crates/workflow/src/debug/listener_extractor.rs
 Debug/TraceableWorkflow.php	TraceableWorkflow	106	ported	crates/workflow/src/debug/traceable_workflow.rs
 Definition.php	Definition	72	ported	crates/workflow/src/definition.rs
-DefinitionBuilder.php	DefinitionBuilder	60	ported	crates/workflow/src/definition_builder.rs
+DefinitionBuilder.php	DefinitionBuilder	60	ported	crates/workflow/src/definition_builder.rs crates/workflow/src/dependency_injection/definition_builder_object.rs
 DependencyInjection/AttributeReader.php	AttributeReader	154	ported	crates/workflow/src/dependency_injection/attribute_reader.rs
 DependencyInjection/WorkflowAttributePass.php	WorkflowAttributePass	115	ported	crates/workflow/src/dependency_injection/workflow_attribute_pass.rs
 DependencyInjection/WorkflowDebugPass.php	WorkflowDebugPass	25	ported	crates/workflow/src/dependency_injection/workflow_debug_pass.rs
@@ -47,10 +47,10 @@ Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/workflow/src
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/workflow/src/exception.rs
 Exception/InvalidDefinitionException.php	InvalidDefinitionException	4	ported	crates/workflow/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/workflow/src/exception.rs
-Exception/NotEnabledTransitionException.php	NotEnabledTransitionException	19	ported	crates/workflow/src/exception.rs
+Exception/NotEnabledTransitionException.php	NotEnabledTransitionException	19	ported	crates/workflow/src/dependency_injection/exception_object.rs crates/workflow/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/workflow/src/exception.rs
-Exception/TransitionException.php	TransitionException	30	ported	crates/workflow/src/exception.rs
-Exception/UndefinedTransitionException.php	UndefinedTransitionException	9	ported	crates/workflow/src/exception.rs
+Exception/TransitionException.php	TransitionException	30	ported	crates/workflow/src/dependency_injection/exception_object.rs crates/workflow/src/exception.rs
+Exception/UndefinedTransitionException.php	UndefinedTransitionException	9	ported	crates/workflow/src/dependency_injection/exception_object.rs crates/workflow/src/exception.rs
 Marking.php	Marking	58	ported	crates/workflow/src/marking.rs
 MarkingStore/MarkingStoreInterface.php	MarkingStoreInterface	7	ported	crates/workflow/src/marking_store/marking_store_interface.rs
 MarkingStore/MethodMarkingStore.php	MethodMarkingStore MarkingStoreMethod	86	ported	crates/workflow/src/marking_store/method_marking_store.rs

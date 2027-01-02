@@ -3,16 +3,14 @@
 //! through the router service's own methods (`generate()`, `match()`,
 //! `getContext()`), and that `LoginLinkHandler` generates links with.
 //!
-//! `matchRequest()` is not used: the router is read as a plain URL
-//! matcher, so `HttpUtils::checkRequestPath()` matches the path info.
-//!
 //! Upstream: none
 
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::value::Thrown;
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
 use symfony_routing::request_context::RequestContext;
@@ -39,6 +37,32 @@ impl Router {
         context.as_object()?.call_method(method, arguments)?.ok()
     }
 }
+
+impl Router {
+    /// The attributes that the method `name` finds.
+    fn matched(&self, name: &str, argument: Value) -> Result<PhpArray, Throwable> {
+        match self.call(name, &[argument]) {
+            Some(Ok(Value::Array(parameters))) => Ok(parameters),
+            Some(Ok(other)) => Err(PhpException::new(
+                PhpClass::TypeError,
+                format!(
+                    "{}::{name}(): Return value must be of type array, {} returned",
+                    self.0.debug_type(),
+                    other.debug_type()
+                ),
+            )
+            .throwable()),
+            Some(Err(thrown)) => Err(Arc::new(thrown)),
+            None => Err(PhpException::new(
+                PhpClass::Error,
+                format!("Call to undefined method {}::{name}()", self.0.debug_type()),
+            )
+            .throwable()),
+        }
+    }
+}
+
+const REQUEST_MATCHER: &str = "Symfony\\Component\\Routing\\Matcher\\RequestMatcherInterface";
 
 /// A routing exception thrown by the router's methods.
 fn routing_error(thrown: &Thrown) -> RoutingError {
@@ -166,28 +190,17 @@ impl UrlMatcher for Router {
             .unwrap_or_default()
     }
 
-    fn match_request(&self, _request: &mut Request) -> Option<Result<PhpArray, Throwable>> {
-        None
+    /// The router gets a copy of the request, which it only reads.
+    fn match_request(&self, request: &mut Request) -> Option<Result<PhpArray, Throwable>> {
+        self.0
+            .as_object()
+            .filter(|router| router.instance_of(REQUEST_MATCHER))?;
+        let request = RequestObject::value(Handle::new(request.clone()));
+        Some(self.matched("matchRequest", request))
     }
 
     fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Throwable> {
-        match self.call("match", &[Value::String(PhpString::from(pathinfo))]) {
-            Some(Ok(Value::Array(parameters))) => Ok(parameters),
-            Some(Ok(other)) => Err(PhpException::new(
-                PhpClass::TypeError,
-                format!(
-                    "match(): Return value must be of type array, {} returned",
-                    other.debug_type()
-                ),
-            )
-            .throwable()),
-            Some(Err(thrown)) => Err(Arc::new(Error::thrown(thrown)) as Throwable),
-            None => Err(PhpException::new(
-                PhpClass::LogicException,
-                "The router has no match() method.",
-            )
-            .throwable()),
-        }
+        self.matched("match", Value::String(PhpString::from(pathinfo)))
     }
 }
 

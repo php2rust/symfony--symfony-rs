@@ -14,6 +14,7 @@ pub mod esi;
     reason = "upstream's HttpCache/HttpCache.php"
 )]
 pub mod http_cache;
+pub mod http_cache_methods;
 pub mod response_cache_strategy;
 pub mod response_cache_strategy_interface;
 pub mod ssi;
@@ -25,6 +26,7 @@ pub mod surrogate_interface;
 pub use abstract_surrogate::AbstractSurrogate;
 pub use esi::Esi;
 pub use http_cache::{CacheWasLockedException, HttpCache, Options, TraceLevel};
+pub use http_cache_methods::HttpCacheMethods;
 pub use response_cache_strategy::ResponseCacheStrategy;
 pub use response_cache_strategy_interface::ResponseCacheStrategyInterface;
 pub use ssi::Ssi;

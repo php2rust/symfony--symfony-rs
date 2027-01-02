@@ -77,6 +77,7 @@ mod request_object_recorded;
 mod request_object_test;
 mod request_recorded;
 mod request_session_recorded;
+mod request_settings_test;
 mod request_stack_test;
 mod request_test;
 mod request_vars;

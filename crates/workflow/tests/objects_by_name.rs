@@ -18,7 +18,9 @@ use php2rs_rustfony_workflow::dependency_injection::workflow_services::support_s
 use php2rs_rustfony_workflow::marking_store::MethodMarkingStore;
 use php2rs_rustfony_workflow::metadata::InMemoryMetadataStore;
 use php2rs_rustfony_workflow::support_strategy::InstanceOfSupportStrategy;
-use php2rs_rustfony_workflow::{Definition, InitialPlaces, Registry, Workflow};
+use php2rs_rustfony_workflow::{
+    Definition, DefinitionBuilder, InitialPlaces, Registry, Transition, TransitionBlocker, Workflow,
+};
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_event_dispatcher::dependency_injection::EventDispatcherObject;
@@ -79,6 +81,15 @@ impl Listener {
         Ok(Value::Null)
     }
 
+    /// `RefusingListener` of the recorder.
+    fn refuse(event: &Value) -> Case {
+        let exception = Value::new_object(StdClass::default());
+        let parameters = php_array!["exception" => exception];
+        let arguments = ["Refused.".into(), "own-code".into(), parameters.into()];
+        let blocker = new(TransitionBlocker::CLASS, arguments);
+        call(event, "addTransitionBlocker", &[blocker])
+    }
+
     fn completed(&self, event: &Value) -> Case {
         let places = call(&call(event, "getMarking", &[])?, "getPlaces", &[])?;
         let places = places
@@ -108,6 +119,7 @@ impl PhpObject for Listener {
         let event = &arguments[0];
         Some(match name {
             "guard" => self.guard(event),
+            "refuse" => Self::refuse(event),
             "completed" => self.completed(event),
             "transition" => call(event, "getContext", &[]).and_then(|context| {
                 let mut context = context.as_array().unwrap().clone();
@@ -119,7 +131,7 @@ impl PhpObject for Listener {
     }
 }
 
-fn workflow(listeners: &[(&str, &str)]) -> (Value, Arc<Listener>) {
+fn dispatcher(listeners: &[(&str, &str)]) -> (EventDispatcherObject, Arc<Listener>) {
     register_classes(&mut ClassRegistry::new());
     let listener = Arc::new(Listener::default());
     let dispatcher = EventDispatcherObject::event_dispatcher();
@@ -132,6 +144,11 @@ fn workflow(listeners: &[(&str, &str)]) -> (Value, Arc<Listener>) {
             .unwrap()
             .unwrap();
     }
+    (dispatcher, listener)
+}
+
+fn workflow(listeners: &[(&str, &str)]) -> (Value, Arc<Listener>) {
+    let (dispatcher, listener) = dispatcher(listeners);
     let metadata = InMemoryMetadataStore::new(
         php_array!["title" => "Articles"],
         php_array!["draft" => php_array!["color" => "red"]],
@@ -214,6 +231,116 @@ fn a_guard_that_refuses() -> Case {
         call(&workflow, "can", &arguments("refuse")),
         call(&workflow, "can", &arguments("send")),
         Ok(listener.log()),
+    ])
+}
+
+/// `new $class(...$arguments)`.
+fn new<const N: usize>(class: &str, arguments: [Value; N]) -> Value {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let class = registry.class(class).unwrap();
+    let constructor = class.constructor.clone().unwrap();
+    constructor.call(&PhpArray::list(arguments)).unwrap()
+}
+
+/// A workflow with the definition of a `DefinitionBuilder`.
+fn own_workflow(listeners: &[(&str, &str)]) -> Value {
+    let publish = |from: &str| {
+        let arguments = ["publish".into(), from.into(), "published".into()];
+        new(Transition::CLASS, arguments)
+    };
+    let steps: [(&str, Value); 6] = [
+        (
+            "addPlaces",
+            PhpArray::list(["draft".into(), "published".into(), "review".into()]).into(),
+        ),
+        ("setInitialPlaces", php_array![0 => "review"].into()),
+        ("addTransition", publish("review")),
+        ("addTransitions", php_array![0 => publish("draft")].into()),
+        ("addPlace", "archive".into()),
+        ("build", Value::Null),
+    ];
+    let definition = steps.into_iter().fold(
+        new(DefinitionBuilder::CLASS, []),
+        |builder, (method, argument)| call(&builder, method, &[argument]).unwrap(),
+    );
+    let (dispatcher, _) = dispatcher(listeners);
+    let store = new(MethodMarkingStore::CLASS, [true.into(), "marking".into()]);
+    let dispatcher = Value::new_object(dispatcher);
+    new(
+        Workflow::CLASS,
+        [definition, store, dispatcher, "own".into()],
+    )
+}
+
+fn an_own_definition() -> Case {
+    let workflow = own_workflow(&[]);
+    let definition = call(&workflow, "getDefinition", &[])?;
+    let transitions = call(&definition, "getTransitions", &[])?;
+    let marking = call(&workflow, "apply", &[subject(), "publish".into()])?;
+    list([
+        call(&definition, "getPlaces", &[]),
+        call(&definition, "getInitialPlaces", &[]),
+        Ok(i64::try_from(transitions.as_array().unwrap().len())
+            .unwrap()
+            .into()),
+        call(&marking, "getPlaces", &[]),
+        call(&workflow, "getName", &[]),
+    ])
+}
+
+fn a_cleared_builder() -> Case {
+    let builder = new(
+        DefinitionBuilder::CLASS,
+        [php_array![0 => "draft"].into(), PhpArray::new().into()],
+    );
+    let builder = call(&builder, "clear", &[])?;
+    let builder = call(&builder, "addPlace", &["a".into()])?;
+    call(&call(&builder, "build", &[])?, "getPlaces", &[])
+}
+
+/// What the exception of a transition says.
+fn caught(workflow: &Value, transition: &str) -> Case {
+    let context = php_array!["by" => "editor"];
+    let arguments = [subject(), transition.into(), context.into()];
+    let exception = call(workflow, "apply", &arguments).unwrap_err();
+    let object = exception.object.unwrap();
+    let is_logic = object.instance_of("LogicException");
+    let class = Value::from(object.class());
+    let exception = Value::Object(object);
+    let ask = |method: &str| call(&exception, method, &[]);
+    let blockers = match exception
+        .as_object()
+        .unwrap()
+        .call_method("getTransitionBlockerList", &[])
+    {
+        None => Value::Null,
+        Some(blockers) => {
+            let blockers = foreach(&**blockers?.as_object().unwrap(), Keys::With).unwrap()?;
+            let shown = blockers.map(|pair| {
+                let blocker = pair.unwrap().1;
+                let parameters = call(&blocker, "getParameters", &[])?;
+                let names = parameters.as_array().unwrap().iter();
+                list([
+                    call(&blocker, "getMessage", &[]),
+                    call(&blocker, "getCode", &[]),
+                    Ok(PhpArray::list(names.map(|(name, _)| name.to_value())).into()),
+                ])
+            });
+            PhpArray::list(shown.collect::<Result<Vec<_>, _>>()?).into()
+        }
+    };
+    list([
+        Ok(class),
+        Ok(is_logic.into()),
+        ask("getMessage"),
+        ask("getCode"),
+        ask("getPrevious"),
+        Ok(ask("getSubject")?.as_object().unwrap().class().into()),
+        ask("getTransitionName"),
+        call(&ask("getWorkflow")?, "getName", &[]),
+        ask("getContext"),
+        Ok(blockers),
     ])
 }
 
@@ -308,6 +435,20 @@ fn recorded(name: &str) -> Outcome {
 }
 
 #[rstest]
+#[case::an_own_definition("an_own_definition", an_own_definition())]
+#[case::a_cleared_builder("a_cleared_builder", a_cleared_builder())]
+#[case::the_exception_of_a_blocker(
+    "the_exception_of_a_blocker",
+    caught(&own_workflow(&[("workflow.guard", "refuse")]), "publish")
+)]
+#[case::the_exception_of_another_place(
+    "the_exception_of_another_place",
+    caught(&workflow(&[("workflow.guard", "guard")]).0, "refuse")
+)]
+#[case::the_exception_of_an_unknown_transition(
+    "the_exception_of_an_unknown_transition",
+    caught(&own_workflow(&[]), "none")
+)]
 #[case::the_questions_of_a_page("the_questions_of_a_page", the_questions_of_a_page())]
 #[case::an_applied_transition("an_applied_transition", an_applied_transition())]
 #[case::a_guard_that_refuses("a_guard_that_refuses", a_guard_that_refuses())]

@@ -15,7 +15,7 @@ use std::sync::Once;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rust_doctrine_orm::object::{EntityObject, clone_object};
-use php2rust_doctrine_orm::persistent_collection::PersistentCollection;
+use php2rust_doctrine_orm::persistent_collection::{self, PersistentCollection};
 
 /// `clone $object` for an entity and for a collection of entities.
 fn clone_of(object: &Object) -> Option<Result<Object, Thrown>> {
@@ -28,7 +28,13 @@ fn clone_of(object: &Object) -> Option<Result<Object, Thrown>> {
 
 /// Forms clone entities and collections with the ORM: the data of a field
 /// that is not by reference is a clone, with the same entities in it.
+///
+/// They also know the class of the ORM's collections, which a form type can
+/// name as its `data_class`.
 pub(crate) fn clone_with_orm() {
     static REGISTERED: Once = Once::new();
-    REGISTERED.call_once(|| symfony_form::php::register_cloner(clone_of));
+    REGISTERED.call_once(|| {
+        symfony_form::php::register_cloner(clone_of);
+        symfony_form::php::declare_class(persistent_collection::CLASS);
+    });
 }

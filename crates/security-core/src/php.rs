@@ -9,7 +9,8 @@
 
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor};
+use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, Unserializer};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 
 use crate::authentication::token::null_token::NULL_TOKEN;
@@ -151,15 +152,53 @@ pub fn allow_classes(classes: &mut Classes) -> &mut Classes {
     classes
 }
 
-/// `unserialize($data)` with this crate's classes allowed: `Ok(None)`
-/// where PHP returns `false`.
+/// `unserialize($data)`: `Ok(None)` where PHP returns `false`.
+///
+/// The known classes are those of this crate, those of `classes` and those
+/// that an application declares with
+/// `php2rs_compatibility_tools::value::serialize::declare_class()`, such as
+/// its users.
+///
+/// # Errors
+///
+/// What an object of the data throws.
 pub fn unserialize(data: &[u8], classes: &Classes) -> Result<Option<Value>, Thrown> {
     let mut classes = classes.clone();
     allow_classes(&mut classes);
-    let constants = php2rs_compatibility_tools::value::constants::Registry::default();
-    php2rs_compatibility_tools::value::serialize::Unserializer::new(&classes, &constants)
+    let constants = Registry::default();
+    Unserializer::new(&classes, &constants)
+        .allow_all()
         .unserialize(data)
 }
+
+/// [`unserialize()`] as `ContextListener` does it for the session: with its
+/// handler for unknown classes.
+///
+/// # Errors
+///
+/// What an object of the data throws, and an `ErrorException` for a class
+/// that is not known.
+pub fn unserialize_session(data: &[u8], classes: &Classes) -> Result<Option<Value>, Thrown> {
+    let mut classes = classes.clone();
+    allow_classes(&mut classes);
+    let constants = Registry::default();
+    Unserializer::new(&classes, &constants)
+        .allow_all()
+        .callback(
+            "Symfony\\Component\\Security\\Http\\Firewall\\ContextListener::handleUnserializeCallback",
+            &|class| {
+                Err(Thrown::new(
+                    "ErrorException",
+                    format!("Class not found: {class}"),
+                    CLASS_NOT_FOUND,
+                ))
+            },
+        )
+        .unserialize(data)
+}
+
+/// The code of `ContextListener` for what it catches.
+const CLASS_NOT_FOUND: i64 = 0x0373_13bc;
 
 /// The token a value unserialized to.
 pub fn unserialized_token(value: &Value) -> Option<TokenRef> {

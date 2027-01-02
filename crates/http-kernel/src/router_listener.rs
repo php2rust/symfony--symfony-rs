@@ -48,7 +48,7 @@ use php2rs_compatibility_tools::value::numeric::{leading_numeric_value, numeric_
 use php2rs_compatibility_tools::value::url::{QueryEncoding, http_build_query_with};
 use php2rs_compatibility_tools::value::vars::parse_str;
 use php2rs_compatibility_tools::value::{
-    Handle, Key, Number, PhpArray, PhpString, Value, WeakHandle,
+    Handle, Key, Number, PhpArray, PhpString, Thrown, Value, WeakHandle,
 };
 use psr_log::{ContextValue, LoggerInterface};
 use symfony_event_dispatcher::{
@@ -111,6 +111,28 @@ pub trait RequestMatcherInterface: Send + Sync {
     fn get_context(&self) -> Option<Handle<RequestContext>> {
         None
     }
+}
+
+/// `$e->getAllowedMethods()` of a `MethodNotAllowedException`.
+fn allowed_methods(e: &(dyn std::error::Error + 'static)) -> Vec<PhpString> {
+    if let Some(error) = e.downcast_ref::<RoutingError>() {
+        return match error.detail() {
+            Detail::AllowedMethods(methods) => methods.clone(),
+            _ => Vec::new(),
+        };
+    }
+    // what an application's own matcher threw
+    let Some(thrown) = e.downcast_ref::<Thrown>() else {
+        return Vec::new();
+    };
+    let methods = thrown
+        .object
+        .as_ref()
+        .and_then(|object| object.call_method("getAllowedMethods", &[])?.ok())
+        .or_else(|| thrown.property("allowedMethods").cloned());
+    let methods = methods.as_ref().and_then(Value::as_array);
+    let methods = methods.into_iter().flat_map(PhpArray::values);
+    methods.filter_map(Value::to_php_string).collect()
 }
 
 fn routing_error(error: RoutingError) -> Throwable {
@@ -346,10 +368,7 @@ impl RouterListener {
                 .throwable())
             }
             Err(e) if instance_of(e.as_ref(), METHOD_NOT_ALLOWED) => {
-                let allowed = match e.downcast_ref::<RoutingError>().map(RoutingError::detail) {
-                    Some(Detail::AllowedMethods(methods)) => methods.clone(),
-                    _ => Vec::new(),
-                };
+                let allowed = allowed_methods(e.as_ref());
                 let joined: Vec<&[u8]> = allowed.iter().map(PhpString::as_bytes).collect();
                 let mut message = b"No route found for \"".to_vec();
                 message.extend_from_slice(&method_and_uri(&request)?);

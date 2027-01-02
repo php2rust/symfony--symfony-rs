@@ -358,6 +358,17 @@ pub(crate) struct State {
     /// registration order; those missing from `$bundles` are created on
     /// demand.
     pub(crate) bundle_classes: Vec<(String, String)>,
+    /// What `$cachePath` is in PHP: the container that this kernel built,
+    /// by its class and its directory, for the next `boot()`.
+    pub(crate) built: Option<Built>,
+}
+
+/// A container that the kernel built and compiled: nothing makes a service
+/// with this one, each `boot()` takes a new one of it.
+pub(crate) struct Built {
+    pub(crate) class: String,
+    pub(crate) dir: String,
+    pub(crate) container: ContainerBuilder,
 }
 
 /// `abstract class AbstractKernel` (with `KernelTrait`), over the
@@ -481,6 +492,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
                 booted: false,
                 start_time: None,
                 bundle_classes: state.bundle_classes.clone(),
+                built: None,
             }),
             globals: self.globals.clone(),
             this: this.clone(),

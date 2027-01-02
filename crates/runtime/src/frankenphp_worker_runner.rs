@@ -30,7 +30,7 @@ use symfony_http_foundation::request::Request;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 
-use crate::http_kernel_runner::RunnableKernel;
+use crate::http_kernel_runner::{RunnableKernel, ServedRequest};
 use crate::runtime_interface::{RunnerInterface, Throwable, filter_bool};
 
 /// A request handler, as `frankenphp_handle_request()` receives it.
@@ -132,6 +132,7 @@ impl RunnerInterface for FrankenPhpWorkerRunner {
                         let request = Handle::new(
                             Request::create_from_globals().map_err(|e| Arc::new(e) as Throwable)?,
                         );
+                        let _served = ServedRequest(&request);
                         let response = kernel.handle(
                             &request,
                             <dyn HttpKernelInterface>::MAIN_REQUEST,

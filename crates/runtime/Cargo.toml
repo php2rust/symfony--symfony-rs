@@ -26,6 +26,8 @@ symfony-console = { package = "php2rs-rustfony-console", version = "0.1.0", path
 symfony-dotenv = { package = "php2rs-rustfony-dotenv", version = "0.1.0", path = "../dotenv" }
 # The error handlers the runtimes register.
 symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
+# `KernelInterface::shutdown()` of an application's kernel.
+symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection" }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The oneshot that sends the response at fastcgi_finish_request(), the
 # semaphore that limits the PHP requests that run at once, and the runtime
@@ -36,6 +38,7 @@ tokio = { version = "1.54.1", features = ["rt", "sync"] }
 rstest = "0.26.1"
 serde_json = "1.0.154"
 php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "time"] }
 tower = { version = "0.5.3", features = ["util"] }

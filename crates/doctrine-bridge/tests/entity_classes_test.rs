@@ -5,7 +5,9 @@
 
 use std::sync::{Arc, Once};
 
+use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_doctrine_bridge::entity_classes;
 use php2rust_doctrine_orm::collection_object::{self, ArrayCollectionObject};
@@ -199,6 +201,17 @@ fn a_form_knows_the_class() {
     assert!(symfony_form::php::class_exists(NOTE));
 }
 
+/// A form type can have `data_class` => `PersistentCollection::class`.
+#[test]
+fn a_form_knows_the_collection_of_the_orm() {
+    note();
+    entity_classes::declare(NOTE);
+
+    assert!(symfony_form::php::class_exists(
+        "Doctrine\\ORM\\PersistentCollection"
+    ));
+}
+
 /// The empty data of a form for the class is `new Note()`.
 #[test]
 fn a_form_makes_a_new_entity_with_its_constructor() {
@@ -279,4 +292,19 @@ fn a_declared_class_keeps_its_declaration() {
 #[test]
 fn an_unknown_class_is_not_declared() {
     assert!(!entity_classes::declare("App\\EntityClasses\\Unknown"));
+}
+
+/// The session gives back the user of an application.
+#[test]
+fn unserialize_knows_the_entity() {
+    note();
+    entity_classes::declare(NOTE);
+    let (classes, constants) = (Classes::new(), Registry::empty());
+    let data = br#"O:22:"App\EntityClasses\Note":1:{s:5:"title";s:5:"first";}"#;
+    let note = Unserializer::new(&classes, &constants)
+        .allow_all()
+        .unserialize(data)
+        .unwrap()
+        .unwrap();
+    assert_eq!(note.as_object().unwrap().class(), NOTE);
 }

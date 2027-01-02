@@ -3,7 +3,8 @@
 //!
 //! A token is a PHP object ([`PhpObject`]). [`token_of`] gives back the
 //! token of an object that one of this crate's token classes, or a class
-//! given to [`register_token_class`], made.
+//! given to [`register_token_class`], made. Another object that implements
+//! the interface is an [`ApplicationToken`].
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -14,6 +15,7 @@ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 
+use super::application_token::ApplicationToken;
 use crate::exception::Error;
 use crate::user::UserRef;
 
@@ -92,8 +94,12 @@ pub fn is_instance_of(token: &dyn TokenInterface, class: &str) -> bool {
     token.class().eq_ignore_ascii_case(class) || token.instance_of(class)
 }
 
-/// The token as a PHP value.
+/// The token as a PHP value; the application's own object for an
+/// [`ApplicationToken`].
 pub fn token_value(token: &TokenRef) -> Value {
+    if let Some(object) = ApplicationToken::object(token) {
+        return Value::Object(object);
+    }
     let object: Object = Arc::clone(token) as Object;
     Value::Object(object)
 }
@@ -118,7 +124,8 @@ pub fn register_token_class<T: TokenInterface>() {
     }
 }
 
-/// The token a PHP value holds: an object of a registered token class.
+/// The token a PHP value holds: an object of a registered token class, or
+/// of a class that implements `TokenInterface`.
 pub fn token_of(value: &Value) -> Option<TokenRef> {
     let Value::Object(object) = value else {
         return None;
@@ -128,4 +135,5 @@ pub fn token_of(value: &Value) -> Option<TokenRef> {
         .unwrap_or_else(PoisonError::into_inner)
         .iter()
         .find_map(|cast| cast(Arc::clone(object)))
+        .or_else(|| ApplicationToken::of(object))
 }

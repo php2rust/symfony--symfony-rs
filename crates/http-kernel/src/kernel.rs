@@ -11,9 +11,9 @@
 //! beyond `AbstractKernel`'s are [`KernelMethods`]'.
 //!
 //! Like `KernelTrait` here, the container is built and compiled in
-//! memory on each boot of a kernel without one; nothing is dumped, so
-//! there is no cached container whose freshness would skip the warmers,
-//! and no preload file to append to. A service the kernel calls as an
+//! memory on the first boot of a kernel, and on each one with debug;
+//! nothing is dumped, so there is no preload file to append to. The
+//! warmers run when the kernel builds its container. A service the kernel calls as an
 //! HTTP kernel (`http_kernel`, `http_cache`) is an [`HttpKernelObject`];
 //! `services_resetter` and `cache_warmer` are called through their PHP
 //! methods.
@@ -42,7 +42,7 @@ use symfony_dependency_injection::services_resetter::ServicesResetter;
 use symfony_event_dispatcher::dependency_injection::register_listener_resolver;
 use symfony_event_dispatcher::{Callable, EventDispatcherInterface, EventObject, UndefinedMethod};
 use symfony_http_foundation::php::with_globals;
-use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request::{Request, RequestSettings};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::bundle::bundle_interface::namespace_of;
@@ -319,6 +319,21 @@ struct State {
     handling_http_cache: bool,
     /// `$remoteAddrTrustedProxy`.
     remote_addr_trusted_proxy: Option<PhpString>,
+    /// The static properties of `Request` after the boot, and
+    /// `$remoteAddrTrustedProxy` at that time. In PHP they live as long as
+    /// the kernel; here each PHP request of a server starts without them.
+    request_settings: Option<(RequestSettings, Option<PhpString>)>,
+}
+
+impl State {
+    /// Gives `Request` the settings of the boot, in a new PHP request.
+    fn restore_request_settings(&mut self) {
+        if let Some((settings, remote_addr)) = &self.request_settings
+            && settings.restore()
+        {
+            self.remote_addr_trusted_proxy.clone_from(remote_addr);
+        }
+    }
 }
 
 /// `abstract class Kernel extends AbstractKernel`, over the application
@@ -1037,6 +1052,9 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
         }
 
         self.set_booted(true);
+        let mut state = self.subclass().state();
+        let remote_addr = state.remote_addr_trusted_proxy.clone();
+        state.request_settings = Some((RequestSettings::of_kernel(), remote_addr));
         Ok(())
     }
 
@@ -1045,6 +1063,7 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
         let mut state = self.subclass().state();
         state.request_stack_size = 0;
         state.reset_services = false;
+        state.request_settings = None;
         Ok(())
     }
 
@@ -1080,10 +1099,11 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
                 .ok()
         };
         let old_mtime = mtime();
+        let is_built = self.has_built_container()?;
 
         self.do_initialize_container()?;
 
-        if old_mtime.is_some() && mtime() == old_mtime {
+        if is_built || (old_mtime.is_some() && mtime() == old_mtime) {
             return Ok(());
         }
 
@@ -1209,6 +1229,7 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
         if self.container_if_set().is_none() {
             self.pre_boot().map_err(throwable)?;
         }
+        self.subclass().state().restore_request_settings();
 
         // Resolve REMOTE_ADDR again for each main request, except for the ones forwarded by HttpCache, which come from 127.0.0.1
         if request_type == <dyn HttpKernelInterface>::MAIN_REQUEST

@@ -43,6 +43,7 @@ pub mod request_object;
 pub mod request_stack;
 pub mod request_stack_object;
 pub mod response;
+mod response_body_object;
 pub mod response_header_bag_object;
 pub mod response_object;
 pub mod sapi;

@@ -1,0 +1,674 @@
+[
+    {
+        "path": "page",
+        "method": "__toString",
+        "arguments": [],
+        "outcome": [
+            "string",
+            "cGFnZQ=="
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getLength",
+        "arguments": [],
+        "outcome": [
+            "int",
+            1
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getParent",
+        "arguments": [],
+        "outcome": [
+            "null"
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getElements",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "cGFnZQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getElement",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "string",
+            "cGFnZQ=="
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getElement",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"1\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "getElement",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isProperty",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isProperty",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"1\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isProperty",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isIndex",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isIndex",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"1\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isIndex",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isNullSafe",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isNullSafe",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"1\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "isNullSafe",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "page",
+        "method": "foreach",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "cGFnZQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "__toString",
+        "arguments": [],
+        "outcome": [
+            "string",
+            "ZmlsdGVyW3BhZ2Vd"
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getLength",
+        "arguments": [],
+        "outcome": [
+            "int",
+            2
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getParent",
+        "arguments": [],
+        "outcome": [
+            "string",
+            "cGF0aCBmaWx0ZXI="
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getElements",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "ZmlsdGVy"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "cGFnZQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getElement",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "string",
+            "ZmlsdGVy"
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getElement",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "string",
+            "cGFnZQ=="
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "getElement",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isProperty",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isProperty",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isProperty",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isIndex",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isIndex",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isIndex",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isNullSafe",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isNullSafe",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "isNullSafe",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "filter[page]",
+        "method": "foreach",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "ZmlsdGVy"
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "cGFnZQ=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "__toString",
+        "arguments": [],
+        "outcome": [
+            "string",
+            "YT8uYltjP10="
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getLength",
+        "arguments": [],
+        "outcome": [
+            "int",
+            3
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getParent",
+        "arguments": [],
+        "outcome": [
+            "string",
+            "cGF0aCBhPy5i"
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getElements",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "YQ=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "Yg=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "string",
+                        "Yw=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getElement",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "string",
+            "YQ=="
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getElement",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "string",
+            "Yg=="
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "getElement",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isProperty",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isProperty",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isProperty",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isIndex",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isIndex",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isIndex",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isNullSafe",
+        "arguments": [
+            0
+        ],
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isNullSafe",
+        "arguments": [
+            1
+        ],
+        "outcome": [
+            "bool",
+            false
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "isNullSafe",
+        "arguments": [
+            7
+        ],
+        "outcome": [
+            "throws",
+            "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException",
+            "The index \"7\" is not within the property path."
+        ]
+    },
+    {
+        "path": "a?.b[c?]",
+        "method": "foreach",
+        "arguments": [],
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "YQ=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        1
+                    ],
+                    [
+                        "string",
+                        "Yg=="
+                    ]
+                ],
+                [
+                    [
+                        "int",
+                        2
+                    ],
+                    [
+                        "string",
+                        "Yw=="
+                    ]
+                ]
+            ]
+        ]
+    }
+]

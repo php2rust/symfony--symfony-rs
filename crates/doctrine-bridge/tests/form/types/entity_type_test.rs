@@ -16,13 +16,15 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
 use php2rs_rustfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
 use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_type_guesser::DoctrineOrmTypeGuesser;
 use php2rs_rustfony_doctrine_bridge::form::types::entity_type::{self, EntityType};
 use php2rs_rustfony_doctrine_bridge::form::values::{
-    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
+    self, EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
 };
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
@@ -1936,4 +1938,69 @@ fn testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder(case: Case) {
     assert_eq!(1, errors.count());
     let error = errors.iter().next().and_then(|item| item.error()).unwrap();
     assert_eq!("The selected choice is invalid.", error.get_message());
+}
+
+/// The `QueryBuilder` object of an application, which answers by name.
+#[derive(Debug)]
+struct OwnQueryBuilder;
+
+impl PhpObject for OwnQueryBuilder {
+    fn class(&self) -> &'static str {
+        "Doctrine\\ORM\\QueryBuilder"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+#[test]
+fn the_builder_of_an_application_is_read() {
+    values::register_query_builder(|value| {
+        value.as_object()?.downcast_ref::<OwnQueryBuilder>()?;
+        Some(Arc::new(|| Err(Thrown::new("LogicException", "read", 0))))
+    });
+    let own = Value::new_object(OwnQueryBuilder);
+
+    let make = QueryBuilderObject::make_of(&own).unwrap();
+
+    assert_eq!(make().err().unwrap().message, "read");
+}
+
+/// The `QueryBuilder` object of an application for a builder that it gets.
+struct WrittenQueryBuilder(MakeQueryBuilder);
+
+impl std::fmt::Debug for WrittenQueryBuilder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WrittenQueryBuilder")
+            .finish_non_exhaustive()
+    }
+}
+
+impl PhpObject for WrittenQueryBuilder {
+    fn class(&self) -> &'static str {
+        "Doctrine\\ORM\\QueryBuilder"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// The builders of the other tests of this program get the object too, and
+/// work as before.
+#[test]
+fn an_application_gives_its_own_builder() {
+    values::register_query_builder(|value| {
+        let object = value.as_object()?.downcast_ref::<WrittenQueryBuilder>()?;
+        Some(Arc::clone(&object.0))
+    });
+    values::make_query_builders_with(|make| Value::new_object(WrittenQueryBuilder(make)));
+
+    let builder = QueryBuilderObject::value(Arc::new(|| Err(Thrown::new("Error", "made", 0))));
+
+    let object = builder.as_object().unwrap();
+    assert!(object.downcast_ref::<WrittenQueryBuilder>().is_some());
+    let make = QueryBuilderObject::make_of(&builder).unwrap();
+    assert_eq!(make().err().unwrap().message, "made");
 }

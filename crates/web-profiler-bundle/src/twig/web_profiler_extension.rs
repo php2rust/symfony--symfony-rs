@@ -27,11 +27,12 @@ use symfony_twig_bridge::php;
 use symfony_var_dumper::cloner::data::Data;
 use symfony_var_dumper::dumper::abstract_dumper::Output;
 use symfony_var_dumper::dumper::html_dumper::HtmlDumper;
-use twig::Error;
 use twig::extension::Extension;
 use twig::extension::profiler::ProfilerHooks;
+use twig::interpreter::functions::NamedFunction;
 use twig::profiler::Profile;
 use twig::runtime::{Call, Environment, R};
+use twig::{Error, named_functions};
 
 use crate::profiler::code_extension::strtr;
 
@@ -278,6 +279,21 @@ impl ProfilerHooks for WebProfilerExtension {
 impl Extension for WebProfilerExtension {
     fn name(&self) -> &'static str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_web_profiler_bundle::twig::web_profiler_extension",
+            crate::twig::web_profiler_extension,
+            [
+                profiler_format_bytes,
+                profiler_dump,
+                profiler_dump_log,
+                profiler_mailer_body,
+                profiler_mailer_body_part,
+                profiler_mailer_as_string
+            ]
+        )
     }
 
     fn filters(&self) -> Vec<twig::TwigCallable> {

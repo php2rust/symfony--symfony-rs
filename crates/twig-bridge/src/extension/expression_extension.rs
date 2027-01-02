@@ -9,10 +9,11 @@ pub mod definition;
 
 use php2rs_compatibility_tools::value::Value;
 use symfony_expression_language::expression::Expression;
-use twig::TwigCallable;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use self::definition::CREATE_EXPRESSION;
 use super::attribute_declarations::{Declaration, class_metadata};
@@ -25,6 +26,17 @@ pub struct ExpressionExtension;
 impl ExpressionExtension {
     /// `Symfony\Bridge\Twig\Extension\ExpressionExtension`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::expression_extension",
+            crate::extension::expression_extension,
+            [expression]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(ExpressionExtension::class)`.
@@ -46,6 +58,10 @@ impl ExpressionExtension {
 impl Extension for ExpressionExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

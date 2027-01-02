@@ -31,7 +31,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
-use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, ops};
 use psr_log::LoggerInterface;
 use symfony_clock::php::DateTimeImmutable;
 use symfony_dependency_injection::argument::rewindable_generator::RewindableGenerator;
@@ -52,6 +52,7 @@ use symfony_event_dispatcher::dependency_injection::{
 };
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_foundation::response_object::ResponseObject;
 use symfony_http_foundation::uri_signer::{DefaultExpiration, Expiration, Secrets, UriSigner};
 use symfony_routing::request_context::RequestContext;
 use symfony_routing::request_context_object::RequestContextObject;
@@ -79,6 +80,7 @@ use crate::error_controller::{self, ErrorController};
 use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
 use crate::expression_services::ExpressionLanguageObject;
+use crate::flatten_exception_object::{FlattenExceptionObject, PhpErrorRenderer};
 use crate::http_kernel::{HttpKernel, Options};
 use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttributeListener};
 use crate::kernel::HttpKernelObject;
@@ -92,7 +94,7 @@ use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
 use crate::session_listener::{self, SessionListener};
-use crate::throwable_object::throwable_of;
+use crate::throwable_object::{ErrorView, throwable_of};
 use crate::uid_value_resolver::UidValueResolver;
 use crate::validate_request_listener::{self, ValidateRequestListener};
 use crate::value_resolver::{
@@ -266,6 +268,17 @@ fn thrown(error: &Throwable) -> Thrown {
     Thrown::new(class, error.to_string(), 0)
 }
 
+/// The `TypeError` of a first argument, which has the name and the type of
+/// `wanted`.
+fn wrong_argument(class: &str, method: &str, wanted: (&str, &str), given: &Value) -> Thrown {
+    let (name, type_name) = wanted;
+    let given = given.debug_type();
+    let message = format!(
+        "{class}::{method}(): Argument #1 (${name}) must be of type {type_name}, {given} given"
+    );
+    Thrown::new("TypeError", message, 0)
+}
+
 fn logger(value: &Value) -> Option<Arc<dyn LoggerInterface>> {
     logger_of(value)
 }
@@ -368,6 +381,24 @@ impl ControllerResolverObject {
             .unwrap_or_else(PoisonError::into_inner)
             .allow_controllers(types.iter().cloned(), attributes.iter().cloned());
     }
+
+    /// `getController($request)` as PHP-style code calls it: the callable,
+    /// or `false` without a controller.
+    fn controller_by_name(&self, arguments: &[Value]) -> std::result::Result<Value, Thrown> {
+        let Some(request) = arguments.first().and_then(as_request) else {
+            let given = arguments.first().unwrap_or(&Value::Null);
+            return Err(wrong_argument(
+                &self.class,
+                "getController",
+                ("request", REQUEST_CLASS),
+                given,
+            ));
+        };
+        let controller = self.get_controller(&request).map_err(|e| thrown(&e))?;
+        Ok(controller
+            .and_then(|controller| controller.callable().cloned())
+            .unwrap_or(Value::Bool(false)))
+    }
 }
 
 impl PhpObject for ControllerResolverObject {
@@ -401,6 +432,9 @@ impl PhpObject for ControllerResolverObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<std::result::Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("getController") {
+            return Some(self.controller_by_name(arguments));
+        }
         if !name.eq_ignore_ascii_case("allowControllers") {
             return None;
         }
@@ -1119,12 +1153,32 @@ impl ErrorRendererObject {
             .map(Arc::clone)
     }
 
-    /// The renderer a PHP value holds, if it is one.
+    /// The renderer a PHP value holds, if it is one; a PHP object with the
+    /// interface is an application's own.
     pub fn of(value: &Value) -> Option<Arc<dyn ErrorRendererInterface + Send + Sync>> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.renderer))
+        let object = value.as_object()?;
+        if let Some(known) = object.downcast_ref::<Self>() {
+            return Some(Arc::clone(&known.renderer));
+        }
+        let is_renderer = object.instance_of(ERROR_RENDERER_INTERFACE);
+        is_renderer.then(|| Arc::new(PhpErrorRenderer(Arc::clone(object))) as _)
+    }
+
+    /// `render($exception)` with the arguments of PHP-style code.
+    fn render(&self, arguments: &[Value]) -> std::result::Result<Value, Thrown> {
+        let given = arguments.first().unwrap_or(&Value::Null);
+        let Some(throwable) = throwable_of(given) else {
+            let message = format!(
+                "{}::render(): Argument #1 ($exception) must be of type Throwable, {} given",
+                self.class,
+                given.debug_type()
+            );
+            return Err(Thrown::new("TypeError", message, 0));
+        };
+        let rendered = self.renderer.render(&ErrorView(&*throwable));
+        rendered
+            .map(FlattenExceptionObject::value)
+            .map_err(|error| crate::exception::to_thrown(&*error))
     }
 }
 
@@ -1141,6 +1195,19 @@ impl PhpObject for ErrorRendererObject {
         let class = class.trim_start_matches('\\');
         self.class.eq_ignore_ascii_case(class)
             || class.eq_ignore_ascii_case(ERROR_RENDERER_INTERFACE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["render".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("render")
+            .then(|| self.render(arguments))
     }
 }
 
@@ -1424,6 +1491,41 @@ impl PhpObject for ErrorControllerObject {
 
     fn methods(&self) -> Vec<String> {
         vec!["__invoke".to_owned(), "preview".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let answer = match name.to_ascii_lowercase().as_str() {
+            "__invoke" => {
+                let exception = arguments.first().unwrap_or(&Value::Null);
+                throwable_of(exception)
+                    .ok_or_else(|| {
+                        let wanted = ("exception", "Throwable");
+                        wrong_argument(self.class(), "__invoke", wanted, exception)
+                    })
+                    .and_then(|exception| {
+                        let response = self.0.invoke(&exception).map_err(|e| thrown(&e))?;
+                        Ok(Handle::new(response))
+                    })
+            }
+            "preview" => {
+                let request = arguments.first().unwrap_or(&Value::Null);
+                as_request(request)
+                    .ok_or_else(|| {
+                        let wanted = ("request", REQUEST_CLASS);
+                        wrong_argument(self.class(), "preview", wanted, request)
+                    })
+                    .and_then(|request| {
+                        let code = arguments.get(1).map_or(0, ops::to_int);
+                        self.0.preview(&request, code).map_err(|e| thrown(&e))
+                    })
+            }
+            _ => return None,
+        };
+        Some(answer.map(ResponseObject::value))
     }
 }
 

@@ -21,7 +21,8 @@
 #   scripts/record.sh converter-fixture oracle/apps/converter-fixture/responses.json (M1-D fixture)
 #   scripts/record.sh event-dispatcher  crates/event-dispatcher/tests/data/edges.txt
 #   scripts/record.sh event-dispatcher-di crates/event-dispatcher/tests/data/di_passes.json (RegisterListenersPass, AddEventAliasesPass)
-#   scripts/record.sh objects-by-name crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/data/objects_by_name.json (PHP code that uses cache pools, password hashers, translators and validators, dispatches events, sends messages and uses workflows)
+#   scripts/record.sh objects-by-name crates/{cache,config,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,routing,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/data/objects_by_name.json (PHP code that uses cache pools, password hashers, translators and validators, dispatches events, sends messages and uses workflows)
+#   scripts/record.sh own-router   crates/framework-bundle/tests/data/own_router.json (an application's own router, and the controller services by name)
 #   scripts/record.sh stopwatch    crates/stopwatch/tests/data/php.json
 #   scripts/record.sh http-client-test-server crates/http-client-contracts/tests/data/test_server.json (php -S on the contracts' test server)
 #   scripts/record.sh http-client-native-wrapper crates/http-client/tests/data/native_wrapper.json (PHP's http:// stream wrapper)
@@ -174,14 +175,24 @@
 #   scripts/record.sh http-foundation-request-session crates/http-foundation/tests/data/request_session.json (Request's and RequestStack's session methods)
 #   scripts/record.sh http-foundation-json-redirect crates/http-foundation/tests/data/json_redirect.json (JsonResponse, RedirectResponse)
 #   scripts/record.sh http-kernel-lifecycle crates/http-kernel/tests/data/lifecycle.json (HttpKernel)
+#   scripts/record.sh http-kernel-http-cache-methods crates/http-kernel/tests/data/http_cache_methods.json (a subclass of HttpCache)
 #   scripts/record.sh http-kernel-router-listener crates/http-kernel/tests/data/router_listener.json (RouterListener)
 #   scripts/record.sh http-kernel-argument-resolver crates/http-kernel/tests/data/argument_resolver.json (ArgumentResolver)
 #   scripts/record.sh http-kernel-controller-resolver crates/http-kernel/tests/data/controller_resolver.json (ControllerResolver)
 #   scripts/record.sh http-kernel-container-controller-resolver crates/http-kernel/tests/data/container_controller_resolver.json (ContainerControllerResolver)
 #   scripts/record.sh http-kernel-response-listener crates/http-kernel/tests/data/response_listener.json (ResponseListener)
 #   scripts/record.sh http-kernel-events crates/http-kernel/tests/data/event_object.json (the kernel events by method name)
+#   scripts/record.sh http-kernel-flatten-exception crates/http-kernel/tests/data/flatten_exception.json (FlattenException by method name)
+#   scripts/record.sh security-application-authenticator crates/security-http/tests/data/application_authenticator.json (an authenticator, a token, an exception and a response of an application)
+#   scripts/record.sh security-events crates/security-http/tests/data/event_object.json (the security events and the passport by method name)
+#   scripts/record.sh twig-template-wrapper crates/twig-bridge/tests/data/template_wrapper.json (the methods of a loaded template)
+#   scripts/record.sh http-kernel-object-controllers crates/http-kernel/tests/data/object_controllers.json
+#   scripts/record.sh expression-language-properties crates/expression-language/tests/data/properties.json
+#   scripts/record.sh property-path-object crates/property-access/tests/data/property_path_object.json
 #   scripts/record.sh twig-php-extension crates/twig-bridge/tests/data/php_extension.json (templates that call an application's own extension class)
+#   scripts/record.sh form-request-handlers crates/form/tests/data/request_handlers.json (an application's request handler for forms, and form types that no extension knows)
 #   scripts/record.sh form-objects crates/form/tests/data/objects.json (an application's form types, extensions, transformers, mappers and subscribers)
+#   scripts/record.sh form-error-iterator crates/form/tests/data/error_iterator.json (the methods of FormErrorIterator by name)
 #   scripts/record.sh twig-loader-objects crates/twig-bridge/tests/data/loader_objects.json (an application's template loader, a chain of loaders)
 #   scripts/record.sh serializer-objects crates/serializer/tests/data/objects.json (an application's normalizers and encoders)
 #   scripts/record.sh asset-objects crates/asset/tests/data/objects.json (an application's packages, version strategies and contexts)
@@ -1038,6 +1049,16 @@ http_kernel_lifecycle() {
     echo "HttpKernel vectors written to $out"
 }
 
+http_kernel_http_cache_methods() {
+    local out=crates/http-kernel/tests/data/http_cache_methods.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/http_kernel_http_cache_methods.php > "$tmp"
+    python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d), "HttpCache subclasses")' "$tmp"
+    mv "$tmp" "$out"
+    echo "HttpCache method vectors written to $out"
+}
+
 http_kernel_router_listener() {
     local out=crates/http-kernel/tests/data/router_listener.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1058,6 +1079,36 @@ http_kernel_response_listener() {
     echo "ResponseListener vectors written to $out"
 }
 
+http_kernel_flatten_exception() {
+    local out=crates/http-kernel/tests/data/flatten_exception.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/http_kernel_flatten_exception.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "FlattenException as an object written to $out"
+}
+
+security_events() {
+    local out=crates/security-http/tests/data/event_object.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/security_event_object.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Security events as objects written to $out"
+}
+
+security_application_authenticator() {
+    local out=crates/security-http/tests/data/application_authenticator.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/security_application_authenticator.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "The authenticator of an application written to $out"
+}
+
 http_kernel_events() {
     local out=crates/http-kernel/tests/data/event_object.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1068,6 +1119,16 @@ http_kernel_events() {
     echo "Kernel events as objects written to $out"
 }
 
+form_request_handlers() {
+    local out=crates/form/tests/data/request_handlers.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/form_request_handlers.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Request handlers of an application written to $out"
+}
+
 form_objects() {
     local out=crates/form/tests/data/objects.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -1076,6 +1137,16 @@ form_objects() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Form types of an application written to $out"
+}
+
+form_error_iterator() {
+    local out=crates/form/tests/data/error_iterator.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/form_error_iterator.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Calls of FormErrorIterator written to $out"
 }
 
 serializer_objects() {
@@ -1126,6 +1197,56 @@ http_kernel_thrown() {
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "Exceptions of an application written to $out"
+}
+
+twig_template_wrapper() {
+    local out=crates/twig-bridge/tests/data/template_wrapper.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/twig_template_wrapper.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Methods of a loaded template written to $out"
+}
+
+http_kernel_object_controllers() {
+    local out=crates/http-kernel/tests/data/object_controllers.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/http_kernel_object_controllers.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Controllers that are objects of an application written to $out"
+}
+
+expression_language_properties() {
+    local out=crates/expression-language/tests/data/properties.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/expression_language_properties.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Properties that expressions read written to $out"
+}
+
+property_path_object() {
+    local out=crates/property-access/tests/data/property_path_object.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/property_path_object.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "Methods of a property path written to $out"
+}
+
+own_router() {
+    local out=crates/framework-bundle/tests/data/own_router.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/own_router.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "cases")' "$tmp"
+    mv "$tmp" "$out"
+    echo "The router of an application written to $out"
 }
 
 twig_php_extension() {
@@ -1676,7 +1797,7 @@ mime_phrase() {
 objects_by_name() {
     local crate out tmp
     mkdir -p oracle/out
-    for crate in cache event-dispatcher filesystem mailer messenger mime password-hasher security-bundle string translation twig-bridge validator workflow; do
+    for crate in cache config event-dispatcher filesystem mailer messenger mime password-hasher routing security-bundle string translation twig-bridge validator workflow; do
         out=crates/$crate/tests/data/objects_by_name.json
         tmp=$(mktemp -p oracle/out)
         oracle oracle/recorders/objects_by_name.php "$crate" > "$tmp"
@@ -2883,17 +3004,27 @@ case "${1:-}" in
     http-foundation-request-session) http_foundation_request_session ;;
     http-foundation-json-redirect) http_foundation_json_redirect ;;
     http-kernel-lifecycle) http_kernel_lifecycle ;;
+    http-kernel-http-cache-methods) http_kernel_http_cache_methods ;;
     http-kernel-router-listener) http_kernel_router_listener ;;
     http-kernel-welcome) http_kernel_welcome ;;
     http-kernel-response-listener) http_kernel_response_listener ;;
     http-kernel-events) http_kernel_events ;;
+    security-application-authenticator) security_application_authenticator ;;
+    security-events) security_events ;;
+    http-kernel-flatten-exception) http_kernel_flatten_exception ;;
     form-objects) form_objects ;;
+    form-error-iterator) form_error_iterator ;;
+    form-request-handlers) form_request_handlers ;;
     serializer-objects) serializer_objects ;;
     twig-loader-objects) twig_loader_objects ;;
     asset-objects) asset_objects ;;
     http-kernel-expression-functions) http_kernel_expression_functions ;;
     http-kernel-thrown) http_kernel_thrown ;;
+    http-kernel-object-controllers) http_kernel_object_controllers ;;
+    expression-language-properties) expression_language_properties ;;
+    property-path-object) property_path_object ;;
     twig-php-extension) twig_php_extension ;;
+    twig-template-wrapper) twig_template_wrapper ;;
     runtime-fpm) runtime_fpm ;;
     http-kernel-argument-resolver) http_kernel_argument_resolver ;;
     http-kernel-controller-resolver) http_kernel_controller_resolver ;;
@@ -2905,6 +3036,7 @@ case "${1:-}" in
     mime-serialize) mime_serialize ;;
     mime-strip-tags) mime_strip_tags ;;
     objects-by-name) objects_by_name ;;
+    own-router) own_router ;;
     workflow-dumpers) workflow_dumpers ;;
     expression-language) expression_language ;;
     expression-language-serialized) expression_language_serialized ;;
@@ -2927,6 +3059,6 @@ case "${1:-}" in
     twig-trial) twig_trial ;;
     icu-transliterator) icu_transliterator ;;
     emoji) emoji ;;
-    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; mime_fileinfo_text; password_hasher; expression_language; expression_language_serialized; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; http_kernel_virtual_request_stack; framework_bundle_routing_files; runtime_console_application_runner; twig_bundle_lint_command; debug_bundle_server_dump_placeholder; debug_bundle_boot; asset_mapper_import_map_install; framework_bundle_http_cache; error_handler_logs_view; security_http_login_link_notification; doctrine_bridge_entity_factory; di_create_service ;;
-    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|objects-by-name|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|tls-trust|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|http-kernel-events|form-objects|serializer-objects|twig-loader-objects|asset-objects|http-kernel-expression-functions|http-kernel-thrown|twig-php-extension|mime-fileinfo|mime-fileinfo-text|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|expression-language-constants|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|http-kernel-virtual-request-stack|framework-bundle-routing-files|runtime-console-application-runner|twig-bundle-lint-command|debug-bundle-server-dump-placeholder|debug-bundle-boot|asset-mapper-import-map-install|framework-bundle-http-cache|error-handler-logs-view|security-http-login-link-notification|doctrine-bridge-entity-factory|http-kernel-virtual-request-stack|di-create-service|di-yaml-windows-file|emoji|all" >&2; exit 2 ;;
+    all) routing; routing_route; routing_request_context; routing_url_generator; routing_url_matcher; routing_compiled_url_generator; multipart; request_vars; event_dispatcher; stopwatch; clock; intl_data; intl; yaml; dotenv; config; string; console; css_selector; options_resolver; finder; http_foundation; http_foundation_files; http_foundation_request; http_foundation_response; http_foundation_streamed_response; http_foundation_event_stream; http_foundation_streamed_json; http_foundation_binary_file; http_foundation_request_matchers; http_foundation_session; http_foundation_session_handlers; http_foundation_native_session; http_foundation_request_session; http_foundation_json_redirect; http_kernel_lifecycle; http_kernel_http_cache_methods; http_kernel_router_listener; http_kernel_welcome; http_kernel_argument_resolver; http_kernel_controller_resolver; http_kernel_container_controller_resolver; http_kernel_response_listener; runtime_fpm; routing_from_request; mime_fileinfo; mime_fileinfo_text; password_hasher; expression_language; expression_language_serialized; translation_xliff; translation_qt; config_cache; di_parameter_bag; di_env_var_processor; di_dumpers; di_yaml_windows_file; di_abstract_extension; di_kernel_bundle; http_kernel_bundle; http_kernel_virtual_request_stack; framework_bundle_routing_files; runtime_console_application_runner; twig_bundle_lint_command; debug_bundle_server_dump_placeholder; debug_bundle_boot; asset_mapper_import_map_install; framework_bundle_http_cache; error_handler_logs_view; security_http_login_link_notification; doctrine_bridge_entity_factory; di_create_service ;;
+    *) echo "usage: scripts/record.sh intl-data|intl|routing|routing-route|routing-request-context|routing-from-request|routing-url-generator|routing-url-matcher|routing-compiled-url-generator|routing-compiled-url-matcher|multipart|request-vars|second-app-w1|converter-fixture|di-trial|event-dispatcher|objects-by-name|stopwatch|http-client-test-server|http-client-native-wrapper|http-client-user-stream|http-client-plain-fopen|tls-trust|http-client-filter-ip|clock|cache|yaml|yaml-unreadable|dotenv|config|config-xml-utils|config-loaders|config-definition-loader|string|console|console-pcntl|css-selector|options-resolver|finder|http-foundation|http-foundation-files|http-foundation-request|http-foundation-response|http-foundation-streamed-response|http-foundation-event-stream|http-foundation-streamed-json|http-foundation-binary-file|http-foundation-request-matchers|http-foundation-session|http-foundation-session-handlers|http-foundation-native-session|http-foundation-request-session|http-foundation-json-redirect|http-kernel-lifecycle|http-kernel-http-cache-methods|http-kernel-router-listener|http-kernel-welcome|http-kernel-argument-resolver|http-kernel-controller-resolver|http-kernel-container-controller-resolver|http-kernel-response-listener|http-kernel-events|security-application-authenticator|security-events|http-kernel-flatten-exception|form-objects|form-error-iterator|form-request-handlers|serializer-objects|twig-loader-objects|asset-objects|http-kernel-expression-functions|http-kernel-thrown|http-kernel-object-controllers|expression-language-properties|property-path-object|twig-php-extension|twig-template-wrapper|mime-fileinfo|mime-fileinfo-text|mime-quoted-printable|mime-phrase|mime-serialize|mime-strip-tags|password-hasher|expression-language|expression-language-serialized|expression-language-constants|http-foundation-releases|translation-xliff|translation-qt|config-cache|twig-trial|di-parameter-bag|di-env-var-processor|di-dumpers|di-abstract-extension|di-kernel-bundle|http-kernel-bundle|http-kernel-virtual-request-stack|framework-bundle-routing-files|runtime-console-application-runner|twig-bundle-lint-command|debug-bundle-server-dump-placeholder|debug-bundle-boot|asset-mapper-import-map-install|framework-bundle-http-cache|error-handler-logs-view|security-http-login-link-notification|doctrine-bridge-entity-factory|http-kernel-virtual-request-stack|di-create-service|di-yaml-windows-file|emoji|own-router|all" >&2; exit 2 ;;
 esac

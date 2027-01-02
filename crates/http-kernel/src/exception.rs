@@ -30,6 +30,7 @@ use php2rs_compatibility_tools::value::value::new_object;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_foundation::exception::Error as FoundationError;
 
+use crate::http_cache::http_cache::CacheWasLockedException;
 use crate::throwable_object::ThrowableObject;
 
 /// A PHP `\Throwable`: shared, so `===` is [`same`].
@@ -224,6 +225,9 @@ pub fn ancestry(e: &(dyn std::error::Error + 'static)) -> Vec<&'static str> {
             "Exception",
             "Throwable",
         ];
+    }
+    if e.downcast_ref::<CacheWasLockedException>().is_some() {
+        return vec![CacheWasLockedException::CLASS, "Exception", "Throwable"];
     }
     if let Some(e) = e.downcast_ref::<symfony_http_foundation::exception::Error>() {
         return e.class().ancestry().to_vec();
@@ -1035,6 +1039,9 @@ impl std::error::Error for ControllerDoesNotReturnResponseException {}
 /// `$e->getMessage()` for a throwable this crate knows, else its
 /// `Display` text.
 pub fn message_of(e: &(dyn std::error::Error + 'static)) -> PhpString {
+    if let Some(e) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
+        return e.message.clone();
+    }
     if let Some(e) = e.downcast_ref::<HttpException>() {
         return e.message.clone();
     }

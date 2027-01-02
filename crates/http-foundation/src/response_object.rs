@@ -4,14 +4,20 @@
 //! ([`crate::response_header_bag_object`]). `RedirectResponse` and
 //! `JsonResponse` have their own methods too. The object shares the
 //! response, and a response has one object while something uses it, so
-//! `===` tells two responses apart. Not upstream's.
+//! `===` tells two responses apart. The responses with a stream or a file
+//! have theirs in [`crate::response_body_object`]. Not upstream's.
 //!
-//! Not there: the methods that send the response, `cacheControl()`,
-//! `closeOutputBuffers()`, and the methods of the responses with a stream
-//! or a file.
+//! The response of an application's class that extends one of these classes
+//! is a response of the base class with the methods of the own class
+//! ([`ResponseObject::extended`]).
+//!
+//! Not there: the methods that send the response, `cacheControl()` and
+//! `closeOutputBuffers()`; `new StreamedJsonResponse()` and `new
+//! EventStreamResponse()`.
 //!
 //! Upstream: none
 
+use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -27,7 +33,10 @@ use crate::redirect_response::{self, RedirectResponse};
 use crate::request_object::{RequestObject, thrown, wrong_type};
 use crate::response::{CLASS, Response, date_argument};
 use crate::response_header_bag_object::ResponseHeaderBagObject;
-use crate::{event_stream_response, streamed_json_response, streamed_response};
+use crate::{
+    binary_file_response, event_stream_response, response_body_object as body,
+    streamed_json_response, streamed_response,
+};
 
 /// Upstream's public methods.
 const METHODS: &[&str] = &[
@@ -98,12 +107,44 @@ const JSON_METHODS: &[&str] = &[
     "setEncodingOptions",
 ];
 
+/// The methods that a class of an application adds or overrides: `$this`,
+/// the name and the arguments; `None` for a method of the parent.
+pub type OwnMethods =
+    Arc<dyn Fn(&Value, &str, &[Value]) -> Option<std::result::Result<Value, Thrown>> + Send + Sync>;
+
+/// The class of an application that extends a class of the port.
+pub(crate) struct Extension {
+    class: &'static str,
+    methods: OwnMethods,
+}
+
+impl fmt::Debug for Extension {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.class)
+    }
+}
+
+impl PartialEq for Extension {
+    fn eq(&self, other: &Self) -> bool {
+        self.class == other.class
+    }
+}
+
 /// A response as a PHP object.
-#[derive(Debug)]
 pub struct ResponseObject {
     response: Handle<Response>,
     /// The class of a response does not change.
     class: &'static str,
+    extension: Option<Arc<Extension>>,
+}
+
+impl fmt::Debug for ResponseObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ResponseObject")
+            .field("class", &PhpObject::class(self))
+            .field("response", &self.response)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a method gives: `$this`, or a value.
@@ -158,13 +199,17 @@ fn with_class<T: Into<Response>, R>(
     result
 }
 
-/// The methods of `RedirectResponse` and `JsonResponse`.
+/// The methods that only a class that extends `Response` has.
 fn call_class(
     response: &mut Response,
     class: &str,
     name: &str,
     arguments: &Arguments<'_>,
 ) -> Option<Called> {
+    let own = body::call_stream(response, name, arguments);
+    if let Some(answer) = own.or_else(|| body::call_file(response, name, arguments)) {
+        return Some(answer.map(|answer| answer.map_or(Answer::This, Answer::Value)));
+    }
     if class == redirect_response::CLASS {
         return Some(match name {
             "gettargeturl" => {
@@ -353,13 +398,27 @@ impl ResponseObject {
         let shared = response.clone();
         let object = shared.with_mut(|own| {
             let class = own.class();
+            let extension = own.extension().clone();
             own.object().get().unwrap_or_else(|| {
-                let object = Arc::new(Self { response, class });
+                let object = Arc::new(Self {
+                    response,
+                    class,
+                    extension,
+                });
                 own.object().set(&object);
                 object
             })
         });
         Value::Object(object)
+    }
+
+    /// The object of a response of the application's class `class`, which
+    /// extends the class of `response`. `parent::$method()` is a call of
+    /// [`Self::call_parent`].
+    #[must_use]
+    pub fn extended(mut response: Response, class: &'static str, methods: OwnMethods) -> Value {
+        *response.extension() = Some(Arc::new(Extension { class, methods }));
+        Self::value(Handle::new(response))
     }
 
     /// The response of a value that holds a `ResponseObject`.
@@ -373,8 +432,9 @@ impl ResponseObject {
         Some(object.response.clone())
     }
 
-    /// `new $class(...$arguments)` for `Response`, `RedirectResponse` and
-    /// `JsonResponse`; `None` for another class.
+    /// `new $class(...$arguments)` for `Response`, `RedirectResponse`,
+    /// `JsonResponse`, `StreamedResponse` and `BinaryFileResponse`; `None`
+    /// for another class.
     #[must_use]
     pub fn construct(
         class: &str,
@@ -404,36 +464,21 @@ impl ResponseObject {
             JsonResponse::new(arguments.value(0), status(200), headers, json)
                 .map(Response::from)
                 .map_err(json_thrown)
+        } else if is(streamed_response::CLASS) {
+            ResponseHeaderBag::new(headers)
+                .map_err(|error| thrown(&error))
+                .and_then(|headers| body::streamed(&arguments.value(0), status(200), headers))
+        } else if is(binary_file_response::CLASS) {
+            body::binary(&arguments, status(200))
         } else {
             return None;
         };
         Some(response.map(|response| Self::value(Handle::new(response))))
     }
-}
 
-impl PhpObject for ResponseObject {
-    fn class(&self) -> &str {
-        self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        let headers = ResponseHeaderBagObject::value(self.response.clone());
-        std::iter::once((Key::from("headers"), headers)).collect()
-    }
-
-    fn methods(&self) -> Vec<String> {
-        let own = if self.class == redirect_response::CLASS {
-            REDIRECT_METHODS
-        } else if self.class == json_response::CLASS {
-            JSON_METHODS
-        } else {
-            &[]
-        };
-        let methods = METHODS.iter().chain(own);
-        methods.map(|&method| method.to_owned()).collect()
-    }
-
-    fn call_method(
+    /// `parent::$name(...$arguments)` of a class that extends the class of the
+    /// port.
+    pub fn call_parent(
         &self,
         name: &str,
         arguments: &[Value],
@@ -451,13 +496,64 @@ impl PhpObject for ResponseObject {
         }))
     }
 
+    /// `$this instanceof StreamedResponse`.
+    fn is_streamed(&self) -> bool {
+        let streamed = [
+            streamed_response::CLASS,
+            event_stream_response::CLASS,
+            streamed_json_response::CLASS,
+        ];
+        streamed.contains(&self.class)
+    }
+}
+
+impl PhpObject for ResponseObject {
+    fn class(&self) -> &str {
+        let own = self.extension.as_ref().map(|own| own.class);
+        own.unwrap_or(self.class)
+    }
+
+    fn properties(&self) -> PhpArray {
+        let headers = ResponseHeaderBagObject::value(self.response.clone());
+        std::iter::once((Key::from("headers"), headers)).collect()
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let own = if self.class == redirect_response::CLASS {
+            REDIRECT_METHODS
+        } else if self.class == json_response::CLASS {
+            JSON_METHODS
+        } else if self.class == binary_file_response::CLASS {
+            body::FILE_METHODS
+        } else if self.is_streamed() {
+            body::STREAM_METHODS
+        } else {
+            &[]
+        };
+        let methods = METHODS.iter().chain(own);
+        methods.map(|&method| method.to_owned()).collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        if let Some(extension) = &self.extension {
+            let this = Self::value(self.response.clone());
+            if let Some(result) = (extension.methods)(&this, name, arguments) {
+                return Some(result);
+            }
+        }
+        self.call_parent(name, arguments)
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
-        let is_streamed =
-            [event_stream_response::CLASS, streamed_json_response::CLASS].contains(&self.class);
         class.eq_ignore_ascii_case(CLASS)
             || class.eq_ignore_ascii_case(self.class)
-            || is_streamed && class.eq_ignore_ascii_case(streamed_response::CLASS)
+            || class.eq_ignore_ascii_case(PhpObject::class(self))
+            || self.is_streamed() && class.eq_ignore_ascii_case(streamed_response::CLASS)
     }
 
     fn to_php_string(&self) -> Option<PhpString> {

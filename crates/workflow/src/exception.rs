@@ -70,7 +70,7 @@ impl Class {
     }
 
     /// The class, its parents and its interfaces.
-    fn ancestry(self) -> &'static [&'static str] {
+    pub(crate) fn ancestry(self) -> &'static [&'static str] {
         const INTERFACE: &str = "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface";
         const LOGIC: &str = "Symfony\\Component\\Workflow\\Exception\\LogicException";
         const TRANSITION: &str = "Symfony\\Component\\Workflow\\Exception\\TransitionException";
@@ -272,7 +272,16 @@ impl Error {
             Class::Listener => "Exception",
             class => class.name(),
         };
-        Thrown::new(class, message, 0)
+        let thrown = Thrown::new(class, message, 0);
+        #[cfg(feature = "dependency-injection")]
+        if let Some(data) = self.transition {
+            let message = thrown.message.to_string_lossy().into_owned();
+            let object = crate::dependency_injection::exception_object::transition_exception(
+                self.class, message, *data,
+            );
+            return thrown.with_object(object);
+        }
+        thrown
     }
 
     /// The PHP throwable, for [`Class::Thrown`].

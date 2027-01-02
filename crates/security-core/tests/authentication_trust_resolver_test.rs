@@ -106,9 +106,9 @@ fn testIsRememberMe() {
     let resolver = AuthenticationTrustResolver::default();
 
     assert!(!resolver.is_remember_me(None));
-    assert!(!resolver.is_remember_me(Some(&*fake())));
-    assert!(resolver.is_remember_me(Some(&*real_custom_remember_me_token())));
-    assert!(resolver.is_remember_me(Some(&*get_remember_me_token())));
+    assert!(!resolver.is_remember_me(Some(&fake())));
+    assert!(resolver.is_remember_me(Some(&real_custom_remember_me_token())));
+    assert!(resolver.is_remember_me(Some(&get_remember_me_token())));
 }
 
 /// `new MockClock('2026-09-13 12:00:00')`.
@@ -120,11 +120,7 @@ fn mock_clock() -> Arc<MockClock> {
 fn testIsAuthenticatedRecently() {
     let clock = mock_clock();
     let resolver = AuthenticationTrustResolver::new(900, 300, Some(clock.clone()));
-    let recently = |token: Option<&TokenRef>| {
-        resolver
-            .is_authenticated_recently(token.map(|token| &**token))
-            .unwrap()
-    };
+    let recently = |token: Option<&TokenRef>| resolver.is_authenticated_recently(token).unwrap();
 
     assert!(!recently(None));
 
@@ -159,7 +155,7 @@ fn testTheMostRecentProofDecidesRecency() {
         );
         assert_eq!(
             Some(recent),
-            resolver.is_authenticated_recently(Some(&*token))
+            resolver.is_authenticated_recently(Some(&token))
         );
     }
 }
@@ -172,15 +168,14 @@ fn testAnEmptyProofsMapIsNotRecent() {
 
     assert_eq!(
         Some(false),
-        resolver.is_authenticated_recently(Some(&*token))
+        resolver.is_authenticated_recently(Some(&token))
     );
 }
 
 #[test]
 fn testATokenWithoutTheProofsMethodsIsDeprecatedAndNeverRecent() {
-    let (recent, deprecations) = collect(|| {
-        AuthenticationTrustResolver::default().is_authenticated_recently(Some(&*fake()))
-    });
+    let (recent, deprecations) =
+        collect(|| AuthenticationTrustResolver::default().is_authenticated_recently(Some(&fake())));
 
     assert_eq!(Some(false), recent);
     assert_eq!(1, deprecations.len());
@@ -194,11 +189,8 @@ fn testATokenWithoutTheProofsMethodsIsDeprecatedAndNeverRecent() {
 fn testIsAuthenticatedVeryRecently() {
     let clock = mock_clock();
     let resolver = AuthenticationTrustResolver::new(900, 60, Some(clock.clone()));
-    let very_recently = |token: Option<&TokenRef>| {
-        resolver
-            .is_authenticated_very_recently(token.map(|token| &**token))
-            .unwrap()
-    };
+    let very_recently =
+        |token: Option<&TokenRef>| resolver.is_authenticated_very_recently(token).unwrap();
 
     assert!(!very_recently(None));
     assert!(!very_recently(Some(&get_username_password_token())));
@@ -213,10 +205,7 @@ fn testIsAuthenticatedVeryRecently() {
     clock.sleep(1).unwrap();
     assert!(!very_recently(Some(&fresh)));
     // the wider window still holds
-    assert_eq!(
-        Some(true),
-        resolver.is_authenticated_recently(Some(&*fresh))
-    );
+    assert_eq!(Some(true), resolver.is_authenticated_recently(Some(&fresh)));
 
     let remembered = get_remember_me_token();
     let now = clock.now().get_timestamp();
@@ -257,7 +246,7 @@ fn testRememberMeIsNeverAuthenticatedRecently() {
 
     assert_eq!(
         Some(false),
-        resolver.is_authenticated_recently(Some(&*token))
+        resolver.is_authenticated_recently(Some(&token))
     );
 }
 
@@ -266,9 +255,9 @@ fn testisFullFledged() {
     let resolver = AuthenticationTrustResolver::default();
 
     assert!(!resolver.is_full_fledged(None));
-    assert!(!resolver.is_full_fledged(Some(&*get_remember_me_token())));
-    assert!(!resolver.is_full_fledged(Some(&*real_custom_remember_me_token())));
-    assert!(resolver.is_full_fledged(Some(&*fake())));
+    assert!(!resolver.is_full_fledged(Some(&get_remember_me_token())));
+    assert!(!resolver.is_full_fledged(Some(&real_custom_remember_me_token())));
+    assert!(resolver.is_full_fledged(Some(&fake())));
 }
 
 #[test]
@@ -287,22 +276,22 @@ fn testImpersonationKeepsTheTrustOfTheImpersonator() {
     };
 
     let token = switched(get_remember_me_token());
-    assert!(resolver.is_authenticated(Some(&*token)));
-    assert!(resolver.is_remember_me(Some(&*token)));
-    assert!(!resolver.is_full_fledged(Some(&*token)));
+    assert!(resolver.is_authenticated(Some(&token)));
+    assert!(resolver.is_remember_me(Some(&token)));
+    assert!(!resolver.is_full_fledged(Some(&token)));
 
     let token = switched(user_token("wouter", &["ROLE_USER"]));
-    assert!(resolver.is_authenticated(Some(&*token)));
-    assert!(!resolver.is_remember_me(Some(&*token)));
-    assert!(resolver.is_full_fledged(Some(&*token)));
+    assert!(resolver.is_authenticated(Some(&token)));
+    assert!(!resolver.is_remember_me(Some(&token)));
+    assert!(resolver.is_full_fledged(Some(&token)));
 }
 
 #[test]
 fn testIsAuthenticated() {
     let resolver = AuthenticationTrustResolver::default();
     assert!(!resolver.is_authenticated(None));
-    assert!(resolver.is_authenticated(Some(&*get_remember_me_token())));
-    assert!(resolver.is_authenticated(Some(&*fake())));
+    assert!(resolver.is_authenticated(Some(&get_remember_me_token())));
+    assert!(resolver.is_authenticated(Some(&fake())));
 }
 
 #[test]
@@ -310,9 +299,9 @@ fn testIsRememberMeWithClassAsConstructorButStillExtending() {
     let resolver = AuthenticationTrustResolver::default();
 
     assert!(!resolver.is_remember_me(None));
-    assert!(!resolver.is_remember_me(Some(&*fake())));
-    assert!(resolver.is_remember_me(Some(&*get_remember_me_token())));
-    assert!(resolver.is_remember_me(Some(&*real_custom_remember_me_token())));
+    assert!(!resolver.is_remember_me(Some(&fake())));
+    assert!(resolver.is_remember_me(Some(&get_remember_me_token())));
+    assert!(resolver.is_remember_me(Some(&real_custom_remember_me_token())));
 }
 
 #[test]
@@ -320,7 +309,7 @@ fn testisFullFledgedWithClassAsConstructorButStillExtending() {
     let resolver = AuthenticationTrustResolver::default();
 
     assert!(!resolver.is_full_fledged(None));
-    assert!(!resolver.is_full_fledged(Some(&*get_remember_me_token())));
-    assert!(!resolver.is_full_fledged(Some(&*real_custom_remember_me_token())));
-    assert!(resolver.is_full_fledged(Some(&*fake())));
+    assert!(!resolver.is_full_fledged(Some(&get_remember_me_token())));
+    assert!(!resolver.is_full_fledged(Some(&real_custom_remember_me_token())));
+    assert!(resolver.is_full_fledged(Some(&fake())));
 }

@@ -11,12 +11,13 @@ use std::any::Any;
 use php2rs_compatibility_tools::value::Value;
 #[cfg(feature = "emoji")]
 use symfony_emoji::EmojiTransliterator;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -32,6 +33,17 @@ pub struct EmojiExtension {
 impl EmojiExtension {
     /// `EmojiExtension::class`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\EmojiExtension";
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::emoji_extension",
+            crate::extension::emoji_extension,
+            [emojify]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(EmojiExtension::class)`.
@@ -99,6 +111,10 @@ fn filters() -> Vec<TwigCallable> {
 impl Extension for EmojiExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

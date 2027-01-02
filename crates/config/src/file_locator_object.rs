@@ -90,13 +90,7 @@ impl PhpObject for FileLocatorObject {
                     first,
                 )
                 .map(|located| located.to_value())
-                .map_err(|e| {
-                    Thrown::new(
-                        e.class().name(),
-                        String::from_utf8_lossy(e.get_message()).into_owned(),
-                        e.get_code(),
-                    )
-                }),
+                .map_err(|e| e.to_thrown()),
         )
     }
 }

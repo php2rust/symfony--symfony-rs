@@ -127,17 +127,19 @@ impl RequestHandlerInterface for HttpFoundationRequestHandler {
     }
 
     /// `$data instanceof File`.
-    fn is_file_upload(&self, data: &Value) -> bool {
-        data.as_object()
-            .is_some_and(|object| object.instance_of(file::CLASS))
+    fn is_file_upload(&self, data: &Value) -> Result<bool, Error> {
+        Ok(data
+            .as_object()
+            .is_some_and(|object| object.instance_of(file::CLASS)))
     }
 
-    fn get_upload_file_error(&self, data: &Value) -> Option<i64> {
-        let file = data.as_object()?.downcast_ref::<UploadedFile>()?;
-        if file.is_valid() {
-            return None;
-        }
-        Some(file.get_error())
+    fn get_upload_file_error(&self, data: &Value) -> Result<Option<i64>, Error> {
+        let file = data
+            .as_object()
+            .and_then(|object| object.downcast_ref::<UploadedFile>());
+        Ok(file
+            .filter(|file| !file.is_valid())
+            .map(UploadedFile::get_error))
     }
 
     fn as_any(&self) -> &dyn Any {

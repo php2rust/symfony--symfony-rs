@@ -10,13 +10,14 @@ use std::fmt;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::node::{Node, NodeClass};
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -38,6 +39,17 @@ const GET_URL: &str = "Symfony\\Bridge\\Twig\\Extension\\RoutingExtension::getUr
 impl RoutingExtension {
     /// `Symfony\Bridge\Twig\Extension\RoutingExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\RoutingExtension";
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::routing_extension",
+            crate::extension::routing_extension,
+            [path, url]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(RoutingExtension::class)`.
@@ -180,6 +192,10 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for RoutingExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

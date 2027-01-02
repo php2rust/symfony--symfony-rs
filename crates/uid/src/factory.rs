@@ -13,7 +13,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
-use php2rs_compatibility_tools::value::{Thrown, Value};
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::abstract_uid::AbstractUid as _;
 use crate::exception::{Error, Result};
@@ -102,6 +103,11 @@ impl Default for UuidFactory {
     }
 }
 
+/// The key of a private property of `UuidFactory` in `(array) $factory`.
+fn private_name(name: &str) -> Key {
+    Key::from(format!("\0{UUID_FACTORY}\0{name}"))
+}
+
 impl UuidFactory {
     /// `new UuidFactory($defaultClass, $timeBasedClass, $nameBasedClass,
     /// $randomBasedClass, $timeBasedNode, $nameBasedNamespace)`.
@@ -134,6 +140,46 @@ impl UuidFactory {
     /// `ArgumentCountError` (`NotPorted`) for a class that needs a value.
     pub fn create(&self) -> Result<Uuid> {
         Uuid::new_of(self.default_class, None)
+    }
+
+    /// The factory as `serialize()` and `VarExporter` write it: an object
+    /// with its class and its private properties. `None` for a factory with a
+    /// node or a namespace, whose `Uuid` object is not written.
+    pub fn to_serialized(&self) -> Option<Value> {
+        if self.time_based_node.is_some() || self.name_based_namespace.is_some() {
+            return None;
+        }
+        let mut properties = PhpArray::new();
+        for (name, class) in [
+            ("defaultClass", self.default_class),
+            ("timeBasedClass", self.time_based_class),
+            ("nameBasedClass", self.name_based_class),
+            ("randomBasedClass", self.random_based_class),
+        ] {
+            properties.insert(private_name(name), Value::from(class.name()));
+        }
+        properties.insert(private_name("timeBasedNode"), Value::Null);
+        properties.insert(private_name("nameBasedNamespace"), Value::Null);
+        let object = GenericObject::new(UUID_FACTORY, properties);
+        Some(Value::new_object(object))
+    }
+
+    /// The factory of [`to_serialized()`](Self::to_serialized); `None` for
+    /// another value.
+    pub fn from_serialized(value: &Value) -> Option<Self> {
+        let properties = value.as_object()?.properties();
+        let class = |name: &str| {
+            let class = properties.get(&private_name(name))?.to_php_string()?;
+            uuid_class(&class.to_string_lossy()).ok()
+        };
+        Some(Self {
+            default_class: class("defaultClass")?,
+            time_based_class: class("timeBasedClass")?,
+            name_based_class: class("nameBasedClass")?,
+            random_based_class: class("randomBasedClass")?,
+            time_based_node: None,
+            name_based_namespace: None,
+        })
     }
 
     /// `randomBased()`.

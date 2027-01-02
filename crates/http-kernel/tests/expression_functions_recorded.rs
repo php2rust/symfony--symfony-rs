@@ -8,7 +8,9 @@ use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_http_kernel::exception::{HttpArgs, HttpException, to_thrown};
 use php2rs_rustfony_http_kernel::expression_functions::EXPRESSION_FUNCTION;
-use php2rs_rustfony_http_kernel::expression_services::register_classes;
+use php2rs_rustfony_http_kernel::expression_services::{
+    EXPRESSION_LANGUAGE, ExpressionLanguageObject, register_classes,
+};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
@@ -202,4 +204,56 @@ fn a_function_gives_its_name_and_closures_as_in_php() {
         "evaluator": invoke("getEvaluator", &[PhpArray::new().into(), Value::Int(7)]),
     });
     assert_eq!(shown, recorded("the_function"));
+}
+
+/// The closures of the recorder's function `double`.
+fn double() -> [Value; 2] {
+    let compiler = Closure::throwing_object(|arguments| {
+        let value = arguments[0].to_php_string().unwrap();
+        Ok(format!("{}*2", value.to_string_lossy()).into())
+    });
+    let evaluator = Closure::throwing_object(|arguments| match arguments[1] {
+        Value::Int(value) => Ok(Value::Int(value * 2)),
+        _ => Ok(Value::Null),
+    });
+    [compiler, evaluator]
+}
+
+#[rstest]
+#[case::registered("a_registered_function")]
+#[case::of_the_clone("a_function_of_the_clone")]
+#[case::of_the_clone_in_the_original("the_function_of_the_clone_in_the_original")]
+#[case::after_an_evaluation("a_function_after_an_evaluation")]
+#[case::of_the_clone_after_an_evaluation("a_function_of_the_clone_after_an_evaluation")]
+fn a_language_and_its_clone_register_functions_as_in_php(#[case] name: &str) {
+    let [compiler, evaluator] = double();
+    let register = [Value::from("double"), compiler.clone(), evaluator.clone()];
+    let evaluate = |language: &Value, expression: &str| {
+        call(
+            language,
+            "evaluate",
+            &[expression.into(), PhpArray::new().into()],
+        )
+    };
+    let first = construct(EXPRESSION_LANGUAGE, &PhpArray::new());
+    call(&first, "register", &register).unwrap();
+    let second = ExpressionLanguageObject::cloned(&first).unwrap();
+    let twice = construct(
+        EXPRESSION_FUNCTION,
+        &php_array!["twice", compiler, evaluator],
+    );
+    call(&second, "addFunction", &[twice]).unwrap();
+    let third = construct(EXPRESSION_LANGUAGE, &PhpArray::new());
+    evaluate(&third, "1").unwrap();
+    let result = match name {
+        "a_registered_function" => evaluate(&first, "double(4)"),
+        "a_function_of_the_clone" => evaluate(&second, "twice(double(4))"),
+        "the_function_of_the_clone_in_the_original" => evaluate(&first, "twice(4)"),
+        "a_function_after_an_evaluation" => call(&third, "register", &register),
+        _ => {
+            let clone = ExpressionLanguageObject::cloned(&third).unwrap();
+            call(&clone, "register", &register)
+        }
+    };
+    assert_eq!(outcome(result), recorded("changes")[name]);
 }

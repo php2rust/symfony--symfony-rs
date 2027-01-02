@@ -50,6 +50,12 @@ pub trait Throwable {
         None
     }
 
+    /// `$exception` as a PHP object, for an application's own error renderer:
+    /// `None` when none of its crate gives one.
+    fn object(&self) -> Option<Value> {
+        None
+    }
+
     /// `getPrevious()` as a PHP object, for code that reads the exception
     /// through `PhpObject` (the serializer's `exception` context): `None`
     /// when it has none, or none of its crate gives one.
@@ -113,6 +119,10 @@ impl Throwable for Thrown {
         }
     }
 
+    fn object(&self) -> Option<Value> {
+        self.object.clone().map(Value::Object)
+    }
+
     fn http_status(&self) -> Option<(i64, PhpArray)> {
         match (self.property("statusCode"), self.property("headers")) {
             (Some(Value::Int(status_code)), Some(Value::Array(headers))) => {
@@ -174,6 +184,14 @@ impl<T: Throwable + ?Sized> Throwable for &T {
 
     fn previous(&self) -> Option<Box<dyn Throwable + '_>> {
         (**self).previous()
+    }
+
+    fn object(&self) -> Option<Value> {
+        (**self).object()
+    }
+
+    fn previous_object(&self) -> Option<Value> {
+        (**self).previous_object()
     }
 
     fn http_status(&self) -> Option<(i64, PhpArray)> {

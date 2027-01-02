@@ -1,0 +1,1016 @@
+[
+    {
+        "name": "logout",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\LogoutEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\LogoutEvent::setResponse(): Argument #1 ($response) must be of type Symfony\\Component\\HttpFoundation\\Response, string given"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "logout_without_a_token",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\LogoutEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getToken",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    null
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\LogoutEvent::setResponse(): Argument #1 ($response) must be of type Symfony\\Component\\HttpFoundation\\Response, null given"
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "interactive_login",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\InteractiveLoginEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getAuthenticationToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "switch_user",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\SwitchUserEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getTargetUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser other"
+            },
+            {
+                "method": "getToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "setToken",
+                "arguments": [
+                    "@token"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken second"
+            },
+            {
+                "method": "setToken",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\SwitchUserEvent::setToken(): Argument #1 ($token) must be of type Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface, string given"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "login_success",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getPassport",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport"
+            },
+            {
+                "method": "getUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser anna"
+            },
+            {
+                "method": "getAuthenticatedToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "getPreviousToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken old"
+            },
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getFirewallName",
+                "arguments": [],
+                "gives": "main"
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    null
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\LoginSuccessEvent::setResponse(): Argument #1 ($response) must be of type ?Symfony\\Component\\HttpFoundation\\Response, string given"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "login_failure",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\LoginFailureEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getException",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException first"
+            },
+            {
+                "method": "getPassport",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getFirewallName",
+                "arguments": [],
+                "gives": "main"
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setResponse",
+                "arguments": [
+                    "@redirect"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\RedirectResponse 302"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "login_failure_with_a_passport",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\LoginFailureEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getPassport",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport"
+            },
+            {
+                "method": "getResponse",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Response 200"
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "check_passport",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\CheckPassportEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getPassport",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "token_created",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\AuthenticationTokenCreatedEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getAuthenticatedToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "setAuthenticatedToken",
+                "arguments": [
+                    "@token"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getAuthenticatedToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken second"
+            },
+            {
+                "method": "setAuthenticatedToken",
+                "arguments": [
+                    1
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\AuthenticationTokenCreatedEvent::setAuthenticatedToken(): Argument #1 ($authenticatedToken) must be of type Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface, int given"
+            },
+            {
+                "method": "getPassport",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "check_refreshed_user",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\CheckRefreshedUserEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "getOriginalUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser before"
+            },
+            {
+                "method": "getRefreshedUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser after"
+            },
+            {
+                "method": "isUserChanged",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getException",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "setUserChanged",
+                "arguments": [
+                    true,
+                    "@exception"
+                ],
+                "gives": null
+            },
+            {
+                "method": "isUserChanged",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "getException",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException second"
+            },
+            {
+                "method": "setUserChanged",
+                "arguments": [
+                    true,
+                    "text"
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\CheckRefreshedUserEvent::setUserChanged(): Argument #2 ($exception) must be of type ?Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException, string given"
+            },
+            {
+                "method": "setUserChanged",
+                "arguments": [
+                    false
+                ],
+                "gives": null
+            },
+            {
+                "method": "isUserChanged",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getException",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "token_deauthenticated",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\TokenDeauthenticatedEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getOriginalToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getReason",
+                "arguments": [],
+                "gives": "changed"
+            },
+            {
+                "method": "getProviderClasses",
+                "arguments": [],
+                "gives": [
+                    "App\\Provider"
+                ]
+            },
+            {
+                "method": "getException",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException gone"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "oidc_request",
+        "class": "Symfony\\Component\\Security\\Http\\Event\\OidcAuthorizationRequestEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getRequest",
+                "arguments": [],
+                "gives": "Symfony\\Component\\HttpFoundation\\Request /page"
+            },
+            {
+                "method": "getFirewallName",
+                "arguments": [],
+                "gives": "main"
+            },
+            {
+                "method": "getParams",
+                "arguments": [],
+                "gives": {
+                    "scope": "openid"
+                }
+            },
+            {
+                "method": "setParam",
+                "arguments": [
+                    "prompt",
+                    "login"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getParams",
+                "arguments": [],
+                "gives": {
+                    "scope": "openid",
+                    "prompt": "login"
+                }
+            },
+            {
+                "method": "removeParam",
+                "arguments": [
+                    "scope"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getParams",
+                "arguments": [],
+                "gives": {
+                    "prompt": "login"
+                }
+            },
+            {
+                "method": "setParams",
+                "arguments": [
+                    {
+                        "a": "b"
+                    }
+                ],
+                "gives": null
+            },
+            {
+                "method": "getParams",
+                "arguments": [],
+                "gives": {
+                    "a": "b"
+                }
+            },
+            {
+                "method": "setParams",
+                "arguments": [
+                    "text"
+                ],
+                "throws": "TypeError: Symfony\\Component\\Security\\Http\\Event\\OidcAuthorizationRequestEvent::setParams(): Argument #1 ($params) must be of type array, string given"
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "authentication",
+        "class": "Symfony\\Component\\Security\\Core\\Event\\AuthenticationEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getAuthenticationToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "authentication_success",
+        "class": "Symfony\\Component\\Security\\Core\\Event\\AuthenticationSuccessEvent",
+        "via": [],
+        "calls": [
+            {
+                "method": "getAuthenticationToken",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken anna"
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "stopPropagation",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isPropagationStopped",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": [
+            "Symfony\\Component\\Security\\Core\\Event\\AuthenticationEvent",
+            "Symfony\\Contracts\\EventDispatcher\\Event"
+        ]
+    },
+    {
+        "name": "passport",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport",
+        "via": [
+            [
+                "getPassport"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "getUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser anna"
+            },
+            {
+                "method": "hasBadge",
+                "arguments": [
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge"
+                ],
+                "gives": true
+            },
+            {
+                "method": "hasBadge",
+                "arguments": [
+                    "App\\Badge"
+                ],
+                "gives": false
+            },
+            {
+                "method": "getBadge",
+                "arguments": [
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge"
+                ],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge"
+            },
+            {
+                "method": "getBadge",
+                "arguments": [
+                    "App\\Badge"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getBadges",
+                "arguments": [],
+                "gives": {
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge",
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\PasswordCredentials": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\PasswordCredentials",
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge",
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge",
+                    "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PasswordUpgradeBadge": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PasswordUpgradeBadge"
+                }
+            },
+            {
+                "method": "getAttribute",
+                "arguments": [
+                    "a"
+                ],
+                "gives": null
+            },
+            {
+                "method": "getAttribute",
+                "arguments": [
+                    "a",
+                    "default"
+                ],
+                "gives": "default"
+            },
+            {
+                "method": "setAttribute",
+                "arguments": [
+                    "a",
+                    [
+                        1
+                    ]
+                ],
+                "gives": null
+            },
+            {
+                "method": "getAttribute",
+                "arguments": [
+                    "a"
+                ],
+                "gives": [
+                    1
+                ]
+            },
+            {
+                "method": "getAttributes",
+                "arguments": [],
+                "gives": {
+                    "a": [
+                        1
+                    ]
+                }
+            }
+        ],
+        "parents": []
+    },
+    {
+        "name": "user_badge",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge",
+        "via": [
+            [
+                "getPassport"
+            ],
+            [
+                "getBadge",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\UserBadge"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "getUserIdentifier",
+                "arguments": [],
+                "gives": "anna"
+            },
+            {
+                "method": "getAttributes",
+                "arguments": [],
+                "gives": {
+                    "a": 1
+                }
+            },
+            {
+                "method": "getUser",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Core\\User\\InMemoryUser anna"
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": []
+    },
+    {
+        "name": "credentials",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\PasswordCredentials",
+        "via": [
+            [
+                "getPassport"
+            ],
+            [
+                "getBadge",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\PasswordCredentials"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "getPassword",
+                "arguments": [],
+                "gives": "secret"
+            },
+            {
+                "method": "markResolved",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "getPassword",
+                "arguments": [],
+                "throws": "Symfony\\Component\\Security\\Core\\Exception\\LogicException: The credentials are erased as another listener already verified these credentials."
+            }
+        ],
+        "parents": []
+    },
+    {
+        "name": "remember_me_badge",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge",
+        "via": [
+            [
+                "getPassport"
+            ],
+            [
+                "getBadge",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "isEnabled",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "enable",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge"
+            },
+            {
+                "method": "isEnabled",
+                "arguments": [],
+                "gives": true
+            },
+            {
+                "method": "disable",
+                "arguments": [],
+                "gives": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge"
+            },
+            {
+                "method": "isEnabled",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": []
+    },
+    {
+        "name": "csrf_badge",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge",
+        "via": [
+            [
+                "getPassport"
+            ],
+            [
+                "getBadge",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "getCsrfTokenId",
+                "arguments": [],
+                "gives": "login"
+            },
+            {
+                "method": "getCsrfToken",
+                "arguments": [],
+                "gives": "value"
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": false
+            },
+            {
+                "method": "markResolved",
+                "arguments": [],
+                "gives": null
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": []
+    },
+    {
+        "name": "password_upgrade_badge",
+        "class": "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PasswordUpgradeBadge",
+        "via": [
+            [
+                "getPassport"
+            ],
+            [
+                "getBadge",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\PasswordUpgradeBadge"
+            ]
+        ],
+        "calls": [
+            {
+                "method": "getAndErasePlaintextPassword",
+                "arguments": [],
+                "gives": "secret"
+            },
+            {
+                "method": "getAndErasePlaintextPassword",
+                "arguments": [],
+                "throws": "Symfony\\Component\\Security\\Core\\Exception\\LogicException: The password is erased as another listener already used this badge."
+            },
+            {
+                "method": "isResolved",
+                "arguments": [],
+                "gives": true
+            }
+        ],
+        "parents": []
+    }
+]

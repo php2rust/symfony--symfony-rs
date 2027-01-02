@@ -69,7 +69,7 @@ Exception/LogicException.php	LogicException	4	ported	crates/form/src/exception.r
 Exception/OutOfBoundsException.php	OutOfBoundsException	4	ported	crates/form/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/form/src/exception.rs
 Exception/StringCastException.php	StringCastException	4	ported	crates/form/src/exception.rs
-Exception/TransformationFailedException.php	TransformationFailedException	24	ported	crates/form/src/exception.rs
+Exception/TransformationFailedException.php	TransformationFailedException	24	ported	crates/form/src/exception.rs crates/form/src/objects/failure.rs
 Exception/UnexpectedTypeException.php	UnexpectedTypeException	8	ported	crates/form/src/exception.rs
 Extension/Core/CoreExtension.php	CoreExtension	78	ported	crates/form/src/extension/core/core_extension.rs
 Extension/Core/DataAccessor/CallbackAccessor.php	CallbackAccessor	29	ported	crates/form/src/extension/core/data_accessor/callback_accessor.rs

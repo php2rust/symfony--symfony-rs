@@ -251,7 +251,11 @@ fn nested_group(s: &[u8], i: usize) -> Option<usize> {
 
 /// `preg_replace('/\(\?(?:=|<=|!|<!)((?:[^()\\\\]+|\\\\.|\((?1)\))*)\)/', '',
 /// $requirement)`: removes look-ahead and look-behind groups.
-fn remove_look_arounds(requirement: &[u8]) -> Vec<u8> {
+///
+/// An application's own generator that extends this one needs it too: the
+/// pattern above is recursive, and the `preg_replace()` of the ports refuses
+/// a recursion.
+pub fn remove_look_arounds(requirement: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(requirement.len());
     let mut i = 0;
     while i < requirement.len() {

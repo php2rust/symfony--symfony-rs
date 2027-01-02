@@ -10,7 +10,7 @@
 //!
 //! Upstream: symfony/dependency-injection ContainerInterface.php
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::exception::Result;
 
@@ -79,6 +79,12 @@ pub trait ContainerInterface: Send + Sync {
 
     /// `hasParameter($name)`.
     fn has_parameter(&self, name: &str) -> bool;
+
+    /// `getParameterBag()->all()`: no parameters for a container without a
+    /// bag.
+    fn all_parameters(&self) -> Result<PhpArray> {
+        Ok(PhpArray::new())
+    }
 
     /// `setParameter($name, $value)`.
     fn set_parameter(&self, name: &str, value: Value) -> Result<()>;

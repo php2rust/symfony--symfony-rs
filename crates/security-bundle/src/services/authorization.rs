@@ -29,6 +29,7 @@ use symfony_security_csrf::values::{
     CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of, token_manager_value,
 };
 use symfony_security_http::access_token::SenderConstraintInterface;
+use symfony_security_http::application_objects::ApplicationObject;
 use symfony_security_http::authentication::AuthenticationUtils;
 use symfony_security_http::authorization::AccessDeniedHandlerInterface;
 use symfony_security_http::authorization::insufficient_scope_access_denied_handler::{
@@ -45,7 +46,7 @@ use symfony_security_http::entry_point::{
 use super::authenticators::{entry_point_of, http_utils};
 use super::object::{Method, ServiceObject};
 use super::{
-    USER_PROVIDER_INTERFACES, VOTER_INTERFACES, add, optional, required, string, thrown, type_error,
+    USER_PROVIDER_INTERFACES, add, optional, required, string, thrown, type_error, voter_value,
 };
 
 /// `AccessDeniedHandlerInterface::class`.
@@ -70,7 +71,10 @@ pub fn access_denied_handler_value(
 
 /// The access denied handler a value holds.
 pub fn access_denied_handler_of(value: &Value) -> Option<Arc<dyn AccessDeniedHandlerInterface>> {
-    ServiceObject::<dyn AccessDeniedHandlerInterface>::of(value)
+    ServiceObject::<dyn AccessDeniedHandlerInterface>::of(value).or_else(|| {
+        ApplicationObject::of(value, ACCESS_DENIED_HANDLER_INTERFACE)
+            .map(|handler| handler as Arc<_>)
+    })
 }
 
 /// A sender constraint service of class `class`.
@@ -182,9 +186,8 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         },
     );
     add(registry, OAUTH2_SCOPE_VOTER, |_| {
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             OAUTH2_SCOPE_VOTER,
-            VOTER_INTERFACES,
             Arc::new(OAuth2ScopeVoter) as Arc<dyn VoterInterface>,
         ))
     });

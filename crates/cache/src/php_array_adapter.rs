@@ -26,7 +26,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, request_objects};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{CacheInterface, Callback};
 use symfony_filesystem::php as fs;
@@ -174,7 +174,7 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
         }
         let source = fs::file_get_contents(&self.file)
             .map_err(|warning| Exception::new(Kind::Cache, warning).thrown())?;
-        let values = Arc::new(self.read(&source)?);
+        let values = Arc::new(request_objects::permanent(|| self.read(&source))?);
         values_cache().insert(self.file.clone(), Arc::clone(&values));
         Ok(values)
     }

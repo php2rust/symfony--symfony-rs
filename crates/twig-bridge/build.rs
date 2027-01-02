@@ -640,21 +640,8 @@ fn main() {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_functions() {
-    let extensions: Vec<Rc<dyn Extension>> = vec![
-        Rc::new(FormExtension),
-        Rc::new(TranslationExtension::default()),
-        Rc::new(ExpressionExtension),
-        Rc::new(HtmlSanitizerExtension),
-        Rc::new(CallablesExtension),
-        Rc::new(ServiceTestExtension),
-        Rc::new(MimeTestExtension),
-        #[cfg(feature = "email-templates")]
-        Rc::new(twig_cssinliner_extra::CssInlinerExtension),
-        #[cfg(feature = "email-templates")]
-        Rc::new(twig_inky_extra::InkyExtension),
-        #[cfg(feature = "email-templates")]
-        Rc::new(twig_markdown_extra::MarkdownExtension),
-    ];
+    let extensions: Vec<Rc<dyn Extension>> =
+        vec![Rc::new(ServiceTestExtension), Rc::new(MimeTestExtension)];
     let code = compiler::compile_functions(&Environment::new(extensions).unwrap());
     let out = env::var("OUT_DIR").unwrap();
     fs::write(Path::new(&out).join("functions.rs"), code).unwrap();

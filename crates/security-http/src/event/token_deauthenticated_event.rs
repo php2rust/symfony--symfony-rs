@@ -95,6 +95,19 @@ impl TokenDeauthenticatedEvent {
     }
 }
 
+impl Clone for TokenDeauthenticatedEvent {
+    fn clone(&self) -> Self {
+        Self {
+            original_token: self.original_token.clone(),
+            request: self.request.clone(),
+            reason: self.reason.clone(),
+            provider_classes: self.provider_classes.clone(),
+            exception: self.exception.clone(),
+            propagation_stopped: AtomicBool::new(self.is_propagation_stopped()),
+        }
+    }
+}
+
 impl EventObject for TokenDeauthenticatedEvent {
     fn class(&self) -> &'static str {
         Self::CLASS

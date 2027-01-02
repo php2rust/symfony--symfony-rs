@@ -5,12 +5,19 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::GenericObject;
+use php2rs_compatibility_tools::value::serialize::serialize;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use php2rs_rustfony_doctrine_bridge::id_generator::{UuidFactoryInterface, UuidGenerator};
+use php2rs_rustfony_doctrine_bridge::id_generator::{
+    self, UuidFactoryInterface, UuidGenerator, uuid_generator,
+};
 use php2rust_doctrine_orm::entity_manager::EntityManager;
+use php2rust_doctrine_orm::id::{AbstractIdGenerator as _, IdGenerator};
+use php2rust_doctrine_orm::mapping::ClassMetadata;
 use rstest::{fixture, rstest};
 use symfony_uid::factory::{
-    NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg, UuidFactory,
+    MockUuidFactory, NameBasedUuidFactory, RandomBasedUuidFactory, TimeBasedUuidFactory, UuidArg,
+    UuidFactory,
 };
 use symfony_uid::uuid::NAMESPACE_OID;
 use symfony_uid::value::{Uid, UidValue};
@@ -175,4 +182,50 @@ fn testUuidfactory(
         Expect::InstanceOf(class) => assert!(uuid.instance_of(class), "{uuid:?} is no {class}"),
         Expect::OidV5(name) => assert_eq!(oid_v5(name), uuid),
     }
+}
+
+/// `serialize(new UuidGenerator(new UuidFactory(4, 6, 3)))` in PHP; `~` is a
+/// NUL byte.
+const SERIALIZED: &str = include_str!("../data/uuid_generator.txt");
+
+/// A generator whose classes are not the default ones.
+fn version_4_generator() -> UuidGenerator {
+    let [v4, v6, v3] = [UuidClass::V4, UuidClass::V6, UuidClass::V3];
+    let factory = UuidFactory::new(v4, v6, v3, v4, None, None).unwrap();
+    UuidGenerator::new(Some(Arc::new(factory)))
+}
+
+#[test]
+fn the_generator_has_the_serialized_properties_of_php() {
+    let properties = version_4_generator().serialized_properties().unwrap();
+    let object = Value::new_object(GenericObject::new(uuid_generator::CLASS, properties));
+
+    let serialized = serialize(&object).to_string_lossy().replace('\0', "~");
+
+    assert_eq!(serialized, SERIALIZED.trim_end());
+}
+
+/// A metadata cache of the ORM has the generator with the metadata.
+#[rstest]
+fn the_metadata_cache_keeps_the_factory(em: Arc<EntityManager>) {
+    id_generator::register();
+    let metadata = ClassMetadata::new("App\\Coupon", None, None);
+    metadata.write().set_id_generator(IdGenerator::custom(
+        uuid_generator::CLASS,
+        Arc::new(version_4_generator()),
+    ));
+
+    let restored = ClassMetadata::unserialize(metadata.serialize().as_bytes()).unwrap();
+
+    let generator = restored.read().id_generator.clone().unwrap();
+    let uuid = generator.custom_instance().unwrap().generate_id(&*em, None);
+    assert!(uuid_of(&uuid.unwrap()).instance_of("Symfony\\Component\\Uid\\UuidV4"));
+}
+
+/// The sequence of a mock is not written, so a cache must not save it.
+#[test]
+fn a_generator_with_a_mock_is_not_serialized() {
+    let generator = UuidGenerator::new(Some(Arc::new(MockUuidFactory::new([], None, None))));
+
+    assert!(generator.serialized_properties().is_none());
 }

@@ -35,8 +35,9 @@ use symfony_security_http::util::UrlForm;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
-use twig::{Environment, TwigCallable};
+use twig::{Environment, TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use super::post_form_renderer::{self, PostFormRenderer};
@@ -188,6 +189,30 @@ fn empty_form() -> UrlForm {
 impl SecurityExtension {
     /// `Symfony\Bridge\Twig\Extension\SecurityExtension`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::security_extension",
+            crate::extension::security_extension,
+            [
+                is_granted,
+                access_decision,
+                is_granted_for_user,
+                access_decision_for_user,
+                impersonation_exit_url,
+                impersonation_exit_path,
+                impersonation_url,
+                impersonation_path,
+                impersonation_form,
+                impersonation_exit_form,
+                impersonation_button,
+                impersonation_exit_button
+            ]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(SecurityExtension::class)`.
@@ -568,6 +593,10 @@ impl SecurityExtension {
 impl Extension for SecurityExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

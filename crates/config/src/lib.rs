@@ -10,6 +10,7 @@
 pub mod composer;
 pub mod config_cache;
 pub mod config_cache_factory;
+pub mod config_cache_object;
 pub mod definition;
 pub mod exception;
 pub mod file_locator;
@@ -26,6 +27,7 @@ pub use config_cache::{
 pub use config_cache_factory::{
     ConfigCacheFactory, ConfigCacheFactoryInterface, ResourceCheckerConfigCacheFactory,
 };
+pub use config_cache_object::ConfigCacheObject;
 pub use definition::{Class, ConfigurationInterface, Error, Node, Processor};
 pub use file_locator::{FileLocator, FileLocatorInterface, Located};
 pub use util::XmlUtils;

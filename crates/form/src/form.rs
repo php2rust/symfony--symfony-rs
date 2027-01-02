@@ -417,7 +417,8 @@ impl Form {
         )?;
 
         if array_not_allowed && matches!(submitted, Value::Array(_)) {
-            if !self.config.get_request_handler()?.is_file_upload(submitted) {
+            let handler = self.config.get_request_handler()?;
+            if !handler.is_file_upload(submitted)? {
                 *submitted = Value::Null;
                 return Err(Error::transformation_failed(ARRAY_GIVEN));
             }
@@ -1038,7 +1039,7 @@ impl FormInterface for Form {
             Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
                 Value::from(php::string_cast(&submitted_data)?)
             }
-            data if self.config.get_request_handler()?.is_file_upload(&data) => {
+            data if self.config.get_request_handler()?.is_file_upload(&data)? => {
                 if self.option_is_truthy("allow_file_upload") {
                     data
                 } else {

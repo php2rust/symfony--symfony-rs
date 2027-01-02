@@ -56,6 +56,23 @@ fn recorded_classes_become_class_metadata() {
 }
 
 #[test]
+fn only_the_missing_classes_are_added() {
+    let of = |classes| recorded_classes::registry(&classes, "/root");
+    let class = |name: &str, kind: &str| json!({"name": name, "kind": kind, "internal": true, "parent": null, "interfaces": []});
+    let more = of(json!([
+        class("Countable", "class"),
+        class("Stringable", "interface")
+    ]));
+    let mut registry = of(json!([class("Countable", "interface")]));
+
+    registry.add_missing_classes(&more);
+
+    let kind = |name| registry.class(name).unwrap().kind;
+    assert_eq!(ClassKind::Interface, kind("Countable"));
+    assert_eq!(ClassKind::Interface, kind("Stringable"));
+}
+
+#[test]
 fn recorded_versions_are_installed_versions() {
     let versions = json!({"symfony/console": "8.1.0.0", "root/project": null});
 

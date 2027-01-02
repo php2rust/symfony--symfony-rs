@@ -15,10 +15,9 @@
 use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_compatibility_tools::value::value::Thrown;
+use symfony_config::Error as ConfigError;
 use symfony_config::loader::{Loader, LoaderInterface, LoaderObject, LoaderResolverInterface};
 use symfony_config::resource::FileResource;
-use symfony_config::{Class as ConfigClass, Error as ConfigError};
 
 use super::{invalid_argument, logic, php_exception, string_of, type_error};
 use crate::route_collection::RouteCollectionObject;
@@ -51,25 +50,6 @@ pub trait ObjectLoaderSubclass: Send + Sync {
 pub struct ObjectLoader<S: ObjectLoaderSubclass> {
     loader: Loader,
     subclass: S,
-}
-
-/// A PHP exception or error from a call into PHP code, as a Config
-/// error.
-pub(crate) fn from_thrown(thrown: &Thrown) -> ConfigError {
-    let message = thrown.message.as_bytes().to_vec();
-    match thrown.class.as_str() {
-        "InvalidArgumentException" => invalid_argument(message),
-        "TypeError" => type_error(message),
-        "Error" => ConfigError::new(ConfigClass::Error, message),
-        "RuntimeException" => ConfigError::new(ConfigClass::Runtime, message),
-        class => ConfigError::new(
-            ConfigClass::Other {
-                class: class.to_owned(),
-                exception: !class.ends_with("Error"),
-            },
-            message,
-        ),
-    }
 }
 
 /// `preg_match('/^[^\:]+(?:::(?:[^\:]+))?$/', $resource)`.
@@ -167,7 +147,7 @@ impl<S: ObjectLoaderSubclass + 'static> ObjectLoader<S> {
         let route_collection = object
             .call_method(&method, &[LoaderObject::value(this), env])
             .ok_or_else(not_found)?
-            .map_err(|thrown| from_thrown(&thrown))?;
+            .map_err(|thrown| ConfigError::from_thrown(&thrown))?;
 
         let Some(collection) = RouteCollectionObject::of(&route_collection) else {
             return Err(logic(format!(

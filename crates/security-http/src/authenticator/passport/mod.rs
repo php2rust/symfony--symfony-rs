@@ -8,6 +8,7 @@
 
 pub mod badge;
 pub mod credentials;
+pub mod passport_object;
 
 use std::sync::Arc;
 

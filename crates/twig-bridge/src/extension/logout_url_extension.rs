@@ -18,8 +18,9 @@ use symfony_security_http::util::UrlForm;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
-use twig::{Environment, TwigCallable};
+use twig::{Environment, TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use super::post_form_renderer::{self, PostFormRenderer};
@@ -40,6 +41,17 @@ impl std::fmt::Debug for LogoutUrlExtension {
 impl LogoutUrlExtension {
     /// `Symfony\Bridge\Twig\Extension\LogoutUrlExtension`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::logout_url_extension",
+            crate::extension::logout_url_extension,
+            [logout_url, logout_path, logout_form, logout_button]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(LogoutUrlExtension::class)`.
@@ -131,6 +143,10 @@ impl LogoutUrlExtension {
 impl Extension for LogoutUrlExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

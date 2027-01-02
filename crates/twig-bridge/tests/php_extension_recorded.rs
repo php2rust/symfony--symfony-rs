@@ -104,8 +104,26 @@ fn declare_classes() {
                     ),
             ),
         );
+        let names = ClassInfo::new("Names").method(
+            MethodInfo::new("initials")
+                .static_()
+                .parameter(string("name"))
+                .parameter(string("end").optional(".".into())),
+        );
+        class_table::declare_class(ClassInfo::new("MoreNames").extends(&names));
+        class_table::declare_class(names);
+        class_table::declare_static_method("Names", "initials", initials);
         class_table::declare_class(ClassInfo::new("LostRuntime").method(MethodInfo::new("find")));
     });
+}
+
+/// `Names::initials()`.
+#[expect(clippy::unnecessary_wraps, reason = "the type of a static method")]
+fn initials(arguments: &[Value]) -> Result<Value, Thrown> {
+    let end = text(&argument(arguments, 1, "."));
+    let name = text(&arguments[0]);
+    let parts = name.split(' ').map(|part| format!("{}{end}", &part[..1]));
+    Ok(parts.collect::<String>().as_str().into())
 }
 
 /// `ShopRuntime`.
@@ -259,6 +277,16 @@ impl PhpObject for ShopExtension {
                         PhpArray::new(),
                     ),
                     ("louder", "ShopExtension::loud".into(), PhpArray::new()),
+                    (
+                        "initials",
+                        php_array!["Names", "initials"].into(),
+                        PhpArray::new(),
+                    ),
+                    (
+                        "more_initials",
+                        "MoreNames::initials".into(),
+                        PhpArray::new(),
+                    ),
                 ],
             ),
             "getTests" => {
@@ -353,6 +381,7 @@ fn rendered(twig: &EnvironmentObject, template: &str) -> Json {
 #[case::variadic("a_php_variadic")]
 #[case::runtime("a_runtime")]
 #[case::static_method("a_static_method")]
+#[case::other_static_method("a_static_method_of_another_class")]
 #[case::twig_test("a_test")]
 #[case::arrow("in_an_arrow_function")]
 #[case::exception("an_exception")]

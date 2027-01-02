@@ -1,4 +1,4 @@
-//! A user provider, a user checker and a request matcher that an
+//! A trust resolver, a user provider, a user checker and a request matcher that an
 //! application writes as PHP classes, in the services of the bundle,
 //! checked against the cases of the same name in
 //! `tests/data/objects_by_name.json` (see `objects_by_name.rs`).
@@ -7,6 +7,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_security_bundle::services::authentication_listeners::user_checker_of;
 use php2rs_rustfony_security_bundle::services::user_provider_of;
@@ -14,7 +15,15 @@ use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher_object::REQUEST_MATCHER_INTERFACE;
 use symfony_http_foundation::request_object::RequestObject;
-use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
+use symfony_security_core::authentication::authentication_trust_resolver::{
+    AUTHENTICATION_TRUST_RESOLVER, AUTHENTICATION_TRUST_RESOLVER_INTERFACE,
+};
+use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::authentication::token::{
+    RememberMeToken, TokenInterface, TokenRef, UsernamePasswordToken,
+};
+use symfony_security_core::authorization::voter::voter_interface::Vote;
+use symfony_security_core::authorization::voter::voter_object::vote_value;
 use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::ObjectUser;
 use symfony_security_core::user::php_objects::{
@@ -22,7 +31,7 @@ use symfony_security_core::user::php_objects::{
 };
 use symfony_security_http::authentication::authenticator_manager::AuthenticatorObject;
 
-use crate::objects_by_name::{AppUser, Case, call, construct, list, recorded, told, user};
+use crate::objects_by_name::{AppUser, Case, call, checker, construct, list, recorded, told, user};
 
 const EXCEPTIONS: &str = "Symfony\\Component\\Security\\Core\\Exception\\";
 
@@ -314,7 +323,151 @@ fn an_own_request_matcher() -> Case {
     }))
 }
 
+/// `AppTrustResolver` of the recorder: a second factor is necessary.
+#[derive(Debug)]
+struct AppTrustResolver {
+    resolver: Value,
+    complete: bool,
+    log: Log,
+}
+
+impl PhpObject for AppTrustResolver {
+    fn class(&self) -> &'static str {
+        "AppTrustResolver"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == AUTHENTICATION_TRUST_RESOLVER_INTERFACE
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Case> {
+        if name.ends_with("Recently") {
+            return None;
+        }
+        let user = call(&arguments[0], "getUserIdentifier", &[]).unwrap();
+        self.log.lock().unwrap().push(php_array![name, user].into());
+        if name == "isFullFledged" && !self.complete {
+            return Some(Ok(false.into()));
+        }
+        Some(call(&self.resolver, name, arguments))
+    }
+}
+
+fn trust_resolver() -> Value {
+    construct(AUTHENTICATION_TRUST_RESOLVER, &PhpArray::new())
+}
+
+fn the_trust_resolver() -> Result<Value, Error> {
+    let resolver = trust_resolver();
+    let recent = UsernamePasswordToken::new(user(), "main", Vec::new())?;
+    let now = php2rs_compatibility_tools::value::clock::time();
+    recent.set_authentication_proofs(php_array!["pwd" => now]);
+    let tokens: [Option<TokenRef>; 4] = [
+        None,
+        Some(Arc::new(UsernamePasswordToken::new(
+            user(),
+            "main",
+            Vec::new(),
+        )?)),
+        Some(RememberMeToken::new(user(), "main")?.into_ref()),
+        Some(Arc::new(recent)),
+    ];
+    let answers = tokens.map(|token| {
+        let token = token.as_ref().map_or(Value::Null, token_value);
+        let methods = [
+            "isAuthenticated",
+            "isRememberMe",
+            "isFullFledged",
+            "isAuthenticatedRecently",
+            "isAuthenticatedVeryRecently",
+        ];
+        list(methods.map(|method| call(&resolver, method, std::slice::from_ref(&token))))
+    });
+    Ok(list(answers)?)
+}
+
+fn the_trust_resolver_with_another_object() -> Value {
+    let object = StdClass::object(PhpArray::new());
+    let error = call(&trust_resolver(), "isFullFledged", &[object]).unwrap_err();
+    error.message.into()
+}
+
+fn an_own_trust_resolver() -> Case {
+    let mut answers = PhpArray::new();
+    for complete in [true, false] {
+        let resolver = Arc::new(AppTrustResolver {
+            resolver: trust_resolver(),
+            complete,
+            log: Log::default(),
+        });
+        let voter = construct(
+            "Symfony\\Component\\Security\\Core\\Authorization\\Voter\\AuthenticatedVoter",
+            &php_array![Value::Object(Arc::clone(&resolver) as _)],
+        );
+        let checker = checker(voter);
+        for attribute in [
+            "IS_AUTHENTICATED",
+            "IS_AUTHENTICATED_FULLY",
+            "IS_AUTHENTICATED_REMEMBERED",
+            "IS_REMEMBERED",
+        ] {
+            let granted = call(&checker, "isGranted", &[attribute.into()])?;
+            answers.push(granted).unwrap();
+        }
+        answers.push(shown(&resolver.log)).unwrap();
+    }
+    Ok(answers.into())
+}
+
+fn a_decorated_voter() -> Case {
+    let voter = |name: &str, arguments: PhpArray| {
+        let class = format!("Symfony\\Component\\Security\\Core\\Authorization\\Voter\\{name}");
+        construct(&class, &arguments)
+    };
+    let roles = vec!["ROLE_USER".to_owned()];
+    let token = UsernamePasswordToken::new(user(), "main", roles).unwrap();
+    let token = token_value(&(Arc::new(token) as TokenRef));
+    let mut answers = PhpArray::new();
+    for voter in [
+        voter("AuthenticatedVoter", php_array![trust_resolver()]),
+        voter("RoleVoter", PhpArray::new()),
+    ] {
+        let supports = list([
+            call(&voter, "supportsAttribute", &["ROLE_USER".into()]),
+            call(&voter, "supportsAttribute", &["IS_AUTHENTICATED".into()]),
+            call(&voter, "supportsType", &["int".into()]),
+        ]);
+        answers.push(supports?).unwrap();
+        for attribute in ["IS_AUTHENTICATED", "ROLE_USER", "ROLE_ADMIN"] {
+            let attributes = Value::from(php_array![attribute]);
+            let vote = vote_value(Vote::default());
+            let arguments = [token.clone(), Value::Null, attributes, vote.clone()];
+            let answer = list([
+                call(&voter, "vote", &arguments),
+                call(&voter, "vote", &arguments[..3]),
+                Ok(vote.as_object().unwrap().property(b"reasons").unwrap()),
+            ]);
+            answers.push(answer?).unwrap();
+        }
+    }
+    Ok(answers.into())
+}
+
 #[rstest]
+#[case::a_decorated_voter("a_decorated_voter", a_decorated_voter())]
+#[case::the_trust_resolver(
+    "the_trust_resolver",
+    the_trust_resolver().map_err(|error| error.to_thrown())
+)]
+#[case::the_trust_resolver_with_another_object(
+    "the_trust_resolver_with_another_object",
+    Ok(the_trust_resolver_with_another_object())
+)]
+#[case::an_own_trust_resolver("an_own_trust_resolver", an_own_trust_resolver())]
 #[case::an_own_user_provider(
     "an_own_user_provider",
     an_own_user_provider().map_err(|error| error.to_thrown())

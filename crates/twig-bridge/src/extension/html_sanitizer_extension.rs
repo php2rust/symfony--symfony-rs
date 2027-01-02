@@ -17,11 +17,12 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::Value;
 pub use symfony_form::extension::html_sanitizer::{HtmlSanitizerInterface, SanitizerContainer};
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use self::definition::SANITIZE;
 use super::attribute_declarations::{Declaration, class_metadata};
@@ -44,6 +45,17 @@ impl fmt::Debug for HtmlSanitizerExtension {
 impl HtmlSanitizerExtension {
     /// `HtmlSanitizerExtension::class`.
     pub const CLASS: &str = definition::CLASS;
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::html_sanitizer_extension",
+            crate::extension::html_sanitizer_extension,
+            [sanitize_html]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(HtmlSanitizerExtension::class)`.
@@ -86,6 +98,10 @@ impl HtmlSanitizerExtension {
 impl Extension for HtmlSanitizerExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

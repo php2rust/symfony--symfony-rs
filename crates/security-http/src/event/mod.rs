@@ -5,6 +5,7 @@
 pub mod authentication_token_created_event;
 pub mod check_passport_event;
 pub mod check_refreshed_user_event;
+pub mod event_object;
 pub mod interactive_login_event;
 pub mod lazy_response_event;
 pub mod login_failure_event;

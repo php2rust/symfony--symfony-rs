@@ -66,11 +66,12 @@ use symfony_http_kernel::event_object;
 use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::expression_services::ExpressionLanguageObject;
 use symfony_http_kernel::services::{ValueResolverObject, arc_of, argument};
+use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::{
     TokenStorage, TokenStorageInterface, UsageTrackingTokenStorage,
 };
 use symfony_security_core::authentication::{
-    AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
+    AuthenticationTrustResolver, AuthenticationTrustResolverInterface, TrustResolverObject,
 };
 use symfony_security_core::authorization::access_decision_manager::{
     AccessDecisionManagerInterface, Voters,
@@ -306,9 +307,11 @@ pub fn token_storage_of(value: &Value) -> Option<Arc<dyn TokenStorageInterface>>
         .map(|storage| storage as Arc<dyn TokenStorageInterface>)
 }
 
-/// The trust resolver a value holds.
+/// The trust resolver a value holds: the ported one, or an object of an
+/// application's own class.
 pub fn trust_resolver_of(value: &Value) -> Option<Arc<dyn AuthenticationTrustResolverInterface>> {
     ServiceObject::<dyn AuthenticationTrustResolverInterface>::of(value)
+        .or_else(|| Some(Arc::new(TrustResolverObject::of(value)?)))
 }
 
 /// The voter a value holds: one of the ported voters, or an object of an
@@ -316,6 +319,11 @@ pub fn trust_resolver_of(value: &Value) -> Option<Arc<dyn AuthenticationTrustRes
 pub fn voter_of(value: &Value) -> Option<Arc<dyn VoterInterface>> {
     ServiceObject::<dyn VoterInterface>::of(value)
         .or_else(|| Some(Arc::new(VoterObject::of(value)?)))
+}
+
+/// A voter of Symfony as a value of its class.
+fn voter_value(class: &str, voter: Arc<dyn VoterInterface>) -> Value {
+    ServiceObject::with_methods(class, VOTER_INTERFACES, voter, by_name::VOTER_METHODS)
 }
 
 /// The user provider a value holds.
@@ -655,6 +663,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     register_throwables();
+    // A listener of an application gets the security events as PHP values.
+    symfony_security_http::event::event_object::register();
     // A token takes a user of an application's own class.
     ObjectUser::register();
     // security-core
@@ -708,10 +718,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             lifetime(1, "veryRecentAuthenticationLifetime", 5 * 60),
             clock,
         );
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             TRUST_RESOLVER,
             TRUST_RESOLVER_INTERFACES,
             Arc::new(resolver) as Arc<dyn AuthenticationTrustResolverInterface>,
+            by_name::TRUST_RESOLVER_METHODS,
         ))
     });
     add(registry, IN_MEMORY_USER_PROVIDER, |arguments| {
@@ -753,9 +764,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             "Symfony\\Component\\Security\\Core\\Authentication\\AuthenticationTrustResolverInterface",
             trust_resolver_of,
         )?;
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             AUTHENTICATED_VOTER,
-            VOTER_INTERFACES,
             Arc::new(AuthenticatedVoter::new(Box::new(SharedTrustResolver(
                 resolver,
             )))) as Arc<dyn VoterInterface>,
@@ -774,17 +784,15 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         if let Some((manager, storage)) = token_checks(arguments, CLOSURE_VOTER, 1)? {
             voter = voter.deciding_for_the_token(manager, storage);
         }
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             CLOSURE_VOTER,
-            VOTER_INTERFACES,
             Arc::new(voter) as Arc<dyn VoterInterface>,
         ))
     });
     add(registry, ROLE_VOTER, |arguments| {
         let prefix = string(arguments, 0, "prefix").unwrap_or_else(|| "ROLE_".to_owned());
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             ROLE_VOTER,
-            VOTER_INTERFACES,
             Arc::new(RoleVoter::new(&prefix)) as Arc<dyn VoterInterface>,
         ))
     });
@@ -799,9 +807,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             expression::role_hierarchy_of,
         )?;
         let prefix = string(arguments, 1, "prefix").unwrap_or_else(|| "ROLE_".to_owned());
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             ROLE_HIERARCHY_VOTER,
-            VOTER_INTERFACES,
             Arc::new(RoleVoter::with_hierarchy(
                 Box::new(expression::SharedHierarchy(hierarchy)),
                 &prefix,
@@ -825,9 +832,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             "Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface",
             dispatcher_of,
         )?;
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             TRACEABLE_VOTER,
-            VOTER_INTERFACES,
             Arc::new(TraceableVoter::new(voter, dispatcher)) as Arc<dyn VoterInterface>,
         ))
     });
@@ -985,38 +991,23 @@ impl AccessDecisionStrategyInterface for SharedStrategy {
 struct SharedTrustResolver(Arc<dyn AuthenticationTrustResolverInterface>);
 
 impl AuthenticationTrustResolverInterface for SharedTrustResolver {
-    fn is_authenticated(
-        &self,
-        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
-    ) -> bool {
+    fn is_authenticated(&self, token: Option<&TokenRef>) -> bool {
         self.0.is_authenticated(token)
     }
 
-    fn is_remember_me(
-        &self,
-        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
-    ) -> bool {
+    fn is_remember_me(&self, token: Option<&TokenRef>) -> bool {
         self.0.is_remember_me(token)
     }
 
-    fn is_full_fledged(
-        &self,
-        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
-    ) -> bool {
+    fn is_full_fledged(&self, token: Option<&TokenRef>) -> bool {
         self.0.is_full_fledged(token)
     }
 
-    fn is_authenticated_recently(
-        &self,
-        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
-    ) -> Option<bool> {
+    fn is_authenticated_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         self.0.is_authenticated_recently(token)
     }
 
-    fn is_authenticated_very_recently(
-        &self,
-        token: Option<&dyn symfony_security_core::authentication::token::TokenInterface>,
-    ) -> Option<bool> {
+    fn is_authenticated_very_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         self.0.is_authenticated_very_recently(token)
     }
 
@@ -1245,7 +1236,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
     add(registry, HTTP_UTILS, |arguments| {
         let generator = router(arguments, 0, "urlGenerator");
         let matcher = router(arguments, 1, "urlMatcher");
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             HTTP_UTILS,
             &[],
             Arc::new(HttpUtils::new(
@@ -1254,6 +1245,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
                 string(arguments, 2, "domainRegexp").as_deref(),
                 string(arguments, 3, "secureDomainRegexp").as_deref(),
             )),
+            by_name::HTTP_UTILS_METHODS,
         ))
     });
     add(registry, EXCEPTION_LISTENER, |arguments| {

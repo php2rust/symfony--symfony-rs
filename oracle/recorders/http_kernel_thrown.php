@@ -12,6 +12,10 @@ require '/demo/vendor/autoload.php';
 use Psr\Log\AbstractLogger;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\UnexpectedValueException;
+use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ControllerResolver;
@@ -60,6 +64,10 @@ $cases = [
     'a_class_of_php' => [new InvalidArgumentException('Wrong'), []],
     'a_setting_for_a_parent_in_php' => [new InvalidArgumentException('Wrong'), [LogicException::class => ['status_code' => 400, 'log_level' => null]]],
     'an_error_of_php' => [new TypeError('Wrong'), []],
+    'a_bad_request' => [new BadRequestException('Input value "p" cannot be converted to "int".'), []],
+    'a_missing_session' => [new SessionNotFoundException(), []],
+    'an_unexpected_value' => [new UnexpectedValueException('Wrong'), []],
+    'a_setting_for_a_parent_of_a_file_exception' => [new FileNotFoundException('/none'), [RuntimeException::class => ['status_code' => 410, 'log_level' => 'info']]],
 ];
 
 $recorded = [];

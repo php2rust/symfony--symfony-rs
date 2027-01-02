@@ -670,6 +670,18 @@ impl ClassRegistry {
         self
     }
 
+    /// Declares the classes of `from` that this registry lacks, for a
+    /// program that makes objects of classes that no service has.
+    pub fn add_missing_classes(&mut self, from: &Self) -> &mut Self {
+        for (name, class) in &from.classes {
+            if !self.aliases.contains_key(name) {
+                let missing = self.classes.entry(name.clone());
+                missing.or_insert_with(|| Arc::clone(class));
+            }
+        }
+        self
+    }
+
     /// Gives the classes of this registry the Rust code `from` has for
     /// them: the constructor, the lazy ghost, and the static method
     /// implementations and return values they lack.

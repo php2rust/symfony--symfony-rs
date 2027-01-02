@@ -144,17 +144,16 @@ impl RequestHandlerInterface for NativeRequestHandler {
     }
 
     /// `\is_array($data) && isset($data['error']) && \is_int($data['error'])`.
-    fn is_file_upload(&self, data: &Value) -> bool {
-        matches!(error_of(data), Some(Value::Int(_)))
+    fn is_file_upload(&self, data: &Value) -> Result<bool, Error> {
+        Ok(matches!(error_of(data), Some(Value::Int(_))))
     }
 
     /// `getUploadFileError($data)`.
-    fn get_upload_file_error(&self, data: &Value) -> Option<i64> {
-        match error_of(data) {
-            Some(Value::Int(0) | Value::Null) | None => None,
-            Some(Value::Int(error)) => Some(*error),
-            Some(_) => None,
-        }
+    fn get_upload_file_error(&self, data: &Value) -> Result<Option<i64>, Error> {
+        Ok(match error_of(data) {
+            Some(Value::Int(error)) if *error != 0 => Some(*error),
+            _ => None,
+        })
     }
 
     fn as_any(&self) -> &dyn Any {

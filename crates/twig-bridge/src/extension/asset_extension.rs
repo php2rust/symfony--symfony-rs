@@ -11,12 +11,13 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_asset::Packages;
 use symfony_asset::exception::Error as AssetError;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -42,6 +43,17 @@ const GET_ASSET_VERSION: &str = "Symfony\\Bridge\\Twig\\Extension\\AssetExtensio
 impl AssetExtension {
     /// `Symfony\Bridge\Twig\Extension\AssetExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\AssetExtension";
+
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::asset_extension",
+            crate::extension::asset_extension,
+            [asset, asset_version]
+        )
+    }
 
     /// What the attributes of the class declare: `new
     /// AttributeExtension(AssetExtension::class)`.
@@ -120,6 +132,10 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for AssetExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {
