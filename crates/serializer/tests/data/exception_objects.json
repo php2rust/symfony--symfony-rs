@@ -1,0 +1,1557 @@
+{
+    "made": [
+        [
+            {
+                "new": [
+                    "unexpected",
+                    [
+                        "of an int",
+                        5,
+                        {
+                            "array": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "of an int",
+                "code": 0,
+                "previous": null,
+                "getCurrentType": "int",
+                "getExpectedTypes": [
+                    "string",
+                    "null"
+                ],
+                "getPath": null,
+                "canUseMessageForUser": false,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "unexpected",
+                    [
+                        "of an object",
+                        {
+                            "object": "ArrayObject"
+                        },
+                        {
+                            "array": [
+                                "int"
+                            ]
+                        },
+                        "a.b",
+                        true,
+                        9,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "of an object",
+                "code": 9,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "getCurrentType": "ArrayObject",
+                "getExpectedTypes": [
+                    "int"
+                ],
+                "getPath": "a.b",
+                "canUseMessageForUser": true,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "unexpected",
+                    [
+                        "of null",
+                        null,
+                        {
+                            "array": []
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "of null",
+                "code": 0,
+                "previous": null,
+                "getCurrentType": "null",
+                "getExpectedTypes": [],
+                "getPath": null,
+                "canUseMessageForUser": false,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                    []
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "",
+                "code": 0,
+                "previous": null,
+                "getCurrentType": null,
+                "getExpectedTypes": null,
+                "getPath": null,
+                "canUseMessageForUser": false,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                    [
+                        "plain",
+                        3,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "plain",
+                "code": 3,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "getCurrentType": null,
+                "getExpectedTypes": null,
+                "getPath": null,
+                "canUseMessageForUser": false,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                    [
+                        "all",
+                        3,
+                        null,
+                        "int",
+                        {
+                            "array": [
+                                "float"
+                            ]
+                        },
+                        "path",
+                        true
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                "message": "all",
+                "code": 3,
+                "previous": null,
+                "getCurrentType": "int",
+                "getExpectedTypes": [
+                    "float"
+                ],
+                "getPath": "path",
+                "canUseMessageForUser": true,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                    [
+                        {
+                            "array": [
+                                "one"
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                "message": "Extra attributes are not allowed (\"one\" is unknown).",
+                "code": 0,
+                "previous": null,
+                "getExtraAttributes": [
+                    "one"
+                ],
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                    [
+                        {
+                            "array": [
+                                "one",
+                                "two"
+                            ]
+                        },
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                "message": "Extra attributes are not allowed (\"one\", \"two\" are unknown).",
+                "code": 0,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "getExtraAttributes": [
+                    "one",
+                    "two"
+                ],
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                    [
+                        "missing"
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                "message": "missing",
+                "code": 0,
+                "previous": null,
+                "getMissingConstructorArguments": [],
+                "getClass": null,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                    [
+                        "missing",
+                        2,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        },
+                        {
+                            "array": [
+                                "a",
+                                "b"
+                            ]
+                        },
+                        "stdClass"
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                "message": "missing",
+                "code": 2,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "getMissingConstructorArguments": [
+                    "a",
+                    "b"
+                ],
+                "getClass": "stdClass",
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedPropertyException",
+                    [
+                        "name",
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\UnexpectedPropertyException",
+                "message": "Property is not allowed (\"name\" is unknown).",
+                "code": 0,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "property": "name",
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                    [
+                        "data",
+                        {
+                            "array": [
+                                {
+                                    "new": [
+                                        "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                                        [
+                                            "first"
+                                        ]
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                "message": "",
+                "code": 0,
+                "previous": null,
+                "getData": "data",
+                "getNotNormalizableValueErrors": [
+                    {
+                        "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                        "message": "first",
+                        "code": 0,
+                        "previous": null,
+                        "getCurrentType": null,
+                        "getExpectedTypes": null,
+                        "getPath": null,
+                        "canUseMessageForUser": false,
+                        "instance_of": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                            "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                            "Exception",
+                            "Throwable",
+                            "RuntimeException",
+                            "UnexpectedValueException"
+                        ]
+                    }
+                ],
+                "getExtraAttributesError": null,
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                    [
+                        null,
+                        {
+                            "array": []
+                        },
+                        {
+                            "array": [
+                                {
+                                    "new": [
+                                        "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                                        [
+                                            {
+                                                "array": [
+                                                    "x"
+                                                ]
+                                            }
+                                        ]
+                                    ]
+                                },
+                                {
+                                    "new": [
+                                        "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                                        [
+                                            {
+                                                "array": [
+                                                    "y",
+                                                    "z"
+                                                ]
+                                            }
+                                        ]
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                "message": "",
+                "code": 0,
+                "previous": null,
+                "getData": null,
+                "getNotNormalizableValueErrors": [],
+                "getExtraAttributesError": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                    "message": "Extra attributes are not allowed (\"x\", \"y\", \"z\" are unknown).",
+                    "code": 0,
+                    "previous": null,
+                    "getExtraAttributes": [
+                        "x",
+                        "y",
+                        "z"
+                    ],
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\BadMethodCallException",
+                    [
+                        "BadMethodCall",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\BadMethodCallException",
+                "message": "BadMethodCall",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Exception",
+                    "Throwable",
+                    "LogicException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\CircularReferenceException",
+                    [
+                        "CircularReference",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\CircularReferenceException",
+                "message": "CircularReference",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+                    [
+                        "InvalidArgument",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+                "message": "InvalidArgument",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+                    "Exception",
+                    "Throwable",
+                    "LogicException",
+                    "InvalidArgumentException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\LogicException",
+                    [
+                        "Logic",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\LogicException",
+                "message": "Logic",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Exception",
+                    "Throwable",
+                    "LogicException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\MappingException",
+                    [
+                        "Mapping",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\MappingException",
+                "message": "Mapping",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+                    [
+                        "NotEncodableValue",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+                "message": "NotEncodableValue",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    [
+                        "Runtime",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                "message": "Runtime",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    [
+                        "UnexpectedValue",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                "message": "UnexpectedValue",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\UnsupportedException",
+                    [
+                        "Unsupported",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\UnsupportedException",
+                "message": "Unsupported",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+                    "Exception",
+                    "Throwable",
+                    "LogicException",
+                    "InvalidArgumentException"
+                ]
+            }
+        ],
+        [
+            {
+                "new": [
+                    "Symfony\\Component\\Serializer\\Exception\\UnsupportedFormatException",
+                    [
+                        "UnsupportedFormat",
+                        7,
+                        {
+                            "new": [
+                                "DomainException",
+                                [
+                                    "inner",
+                                    4
+                                ]
+                            ]
+                        }
+                    ]
+                ]
+            },
+            {
+                "class": "Symfony\\Component\\Serializer\\Exception\\UnsupportedFormatException",
+                "message": "UnsupportedFormat",
+                "code": 7,
+                "previous": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                },
+                "instance_of": [
+                    "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                    "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+                    "Exception",
+                    "Throwable",
+                    "RuntimeException",
+                    "UnexpectedValueException"
+                ]
+            }
+        ]
+    ],
+    "collected": [
+        [
+            [],
+            [],
+            {
+                "gives": "0/0"
+            }
+        ],
+        [
+            [],
+            {
+                "collect_denormalization_errors": true,
+                "collect_extra_attributes_errors": true
+            },
+            {
+                "gives": "0/0"
+            }
+        ],
+        [
+            [
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "thrown",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "a",
+                                true
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            [],
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                    "message": "thrown",
+                    "code": 0,
+                    "previous": null,
+                    "getCurrentType": "int",
+                    "getExpectedTypes": [
+                        "string"
+                    ],
+                    "getPath": "a",
+                    "canUseMessageForUser": true,
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException",
+                        "UnexpectedValueException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "one",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "a",
+                                true
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "the same path",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "a",
+                                true
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "no path",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                null,
+                                true
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "two",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "b",
+                                true
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            {
+                "collect_denormalization_errors": true,
+                "collect_extra_attributes_errors": true
+            },
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                    "message": "",
+                    "code": 0,
+                    "previous": null,
+                    "getData": "4/0",
+                    "getNotNormalizableValueErrors": [
+                        {
+                            "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                            "message": "one",
+                            "code": 0,
+                            "previous": null,
+                            "getCurrentType": "int",
+                            "getExpectedTypes": [
+                                "string"
+                            ],
+                            "getPath": "a",
+                            "canUseMessageForUser": true,
+                            "instance_of": [
+                                "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                                "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                                "Exception",
+                                "Throwable",
+                                "RuntimeException",
+                                "UnexpectedValueException"
+                            ]
+                        },
+                        {
+                            "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                            "message": "no path",
+                            "code": 0,
+                            "previous": null,
+                            "getCurrentType": "int",
+                            "getExpectedTypes": [
+                                "string"
+                            ],
+                            "getPath": null,
+                            "canUseMessageForUser": true,
+                            "instance_of": [
+                                "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                                "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                                "Exception",
+                                "Throwable",
+                                "RuntimeException",
+                                "UnexpectedValueException"
+                            ]
+                        },
+                        {
+                            "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                            "message": "two",
+                            "code": 0,
+                            "previous": null,
+                            "getCurrentType": "int",
+                            "getExpectedTypes": [
+                                "string"
+                            ],
+                            "getPath": "b",
+                            "canUseMessageForUser": true,
+                            "instance_of": [
+                                "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                                "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                                "Exception",
+                                "Throwable",
+                                "RuntimeException",
+                                "UnexpectedValueException"
+                            ]
+                        }
+                    ],
+                    "getExtraAttributesError": null,
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException",
+                        "UnexpectedValueException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "one",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "a",
+                                true
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "extra_attributes_exceptions",
+                    {
+                        "new": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                            [
+                                {
+                                    "array": [
+                                        "x"
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            {
+                "collect_denormalization_errors": true
+            },
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                    "message": "Extra attributes are not allowed (\"x\" is unknown).",
+                    "code": 0,
+                    "previous": null,
+                    "getExtraAttributes": [
+                        "x"
+                    ],
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "not_normalizable_value_exceptions",
+                    {
+                        "new": [
+                            "unexpected",
+                            [
+                                "one",
+                                1,
+                                {
+                                    "array": [
+                                        "string"
+                                    ]
+                                },
+                                "a",
+                                true
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "extra_attributes_exceptions",
+                    {
+                        "new": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                            [
+                                {
+                                    "array": [
+                                        "x"
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ],
+                [
+                    "extra_attributes_exceptions",
+                    {
+                        "new": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                            [
+                                {
+                                    "array": [
+                                        "y"
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            {
+                "collect_denormalization_errors": true,
+                "collect_extra_attributes_errors": true
+            },
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException",
+                    "message": "",
+                    "code": 0,
+                    "previous": null,
+                    "getData": "1/2",
+                    "getNotNormalizableValueErrors": [
+                        {
+                            "class": "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException",
+                            "message": "one",
+                            "code": 0,
+                            "previous": null,
+                            "getCurrentType": "int",
+                            "getExpectedTypes": [
+                                "string"
+                            ],
+                            "getPath": "a",
+                            "canUseMessageForUser": true,
+                            "instance_of": [
+                                "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                                "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                                "Exception",
+                                "Throwable",
+                                "RuntimeException",
+                                "UnexpectedValueException"
+                            ]
+                        }
+                    ],
+                    "getExtraAttributesError": {
+                        "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                        "message": "Extra attributes are not allowed (\"x\", \"y\" are unknown).",
+                        "code": 0,
+                        "previous": null,
+                        "getExtraAttributes": [
+                            "x",
+                            "y"
+                        ],
+                        "instance_of": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                            "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                            "Exception",
+                            "Throwable",
+                            "RuntimeException"
+                        ]
+                    },
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException",
+                        "UnexpectedValueException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "extra_attributes_exceptions",
+                    {
+                        "new": [
+                            "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                            [
+                                {
+                                    "array": [
+                                        "x"
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            [],
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException",
+                    "message": "Extra attributes are not allowed (\"x\" is unknown).",
+                    "code": 0,
+                    "previous": null,
+                    "getExtraAttributes": [
+                        "x"
+                    ],
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "other",
+                    {
+                        "new": [
+                            "DomainException",
+                            [
+                                "inner",
+                                4
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            {
+                "collect_denormalization_errors": true,
+                "collect_extra_attributes_errors": true
+            },
+            {
+                "throws": {
+                    "class": "DomainException",
+                    "message": "inner",
+                    "code": 4,
+                    "previous": null,
+                    "instance_of": [
+                        "Exception",
+                        "Throwable",
+                        "LogicException"
+                    ]
+                }
+            }
+        ],
+        [
+            [
+                [
+                    "other",
+                    {
+                        "new": [
+                            "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                            [
+                                "missing",
+                                2,
+                                {
+                                    "new": [
+                                        "DomainException",
+                                        [
+                                            "inner",
+                                            4
+                                        ]
+                                    ]
+                                },
+                                {
+                                    "array": [
+                                        "a"
+                                    ]
+                                },
+                                "stdClass"
+                            ]
+                        ]
+                    }
+                ]
+            ],
+            {
+                "collect_denormalization_errors": true,
+                "collect_extra_attributes_errors": true
+            },
+            {
+                "throws": {
+                    "class": "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException",
+                    "message": "missing",
+                    "code": 2,
+                    "previous": {
+                        "class": "DomainException",
+                        "message": "inner",
+                        "code": 4,
+                        "previous": null,
+                        "instance_of": [
+                            "Exception",
+                            "Throwable",
+                            "LogicException"
+                        ]
+                    },
+                    "getMissingConstructorArguments": [
+                        "a"
+                    ],
+                    "getClass": "stdClass",
+                    "instance_of": [
+                        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface",
+                        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+                        "Exception",
+                        "Throwable",
+                        "RuntimeException"
+                    ]
+                }
+            }
+        ]
+    ]
+}

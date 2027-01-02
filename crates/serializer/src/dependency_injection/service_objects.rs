@@ -13,7 +13,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use psr_cache::CacheItemInterface;
 use symfony_dependency_injection::Result;
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
@@ -29,12 +29,13 @@ use super::constructor_parameters::with_constructor_parameters;
 use crate::Component;
 use crate::cache_warmer::{SERIALIZER_CACHE_WARMER, SerializerCacheWarmer};
 pub use crate::component_object::ComponentObject;
-use crate::encoder::JsonEncoder;
+use crate::encoder::{JsonDecode, JsonEncode, JsonEncoder};
 use crate::mapping::factory::{
     CacheClassMetadataFactory, ClassMetadataFactory, ClassMetadataFactoryInterface, MetadataCache,
     SharedClassMetadataFactory,
 };
 use crate::mapping::loader::{AttributeLoader, LoaderChain, LoaderInterface};
+use crate::mapping::objects::{GivenObjects, ObjectMethods};
 use crate::mapping::{ClassDiscriminatorFromClassMetadata, ClassDiscriminatorResolverInterface};
 use crate::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
@@ -111,6 +112,10 @@ pub const XML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\XmlEncod
 pub const CUSTOM_NORMALIZER: &str = "Symfony\\Component\\Serializer\\Normalizer\\CustomNormalizer";
 /// `Symfony\Component\Serializer\Encoder\YamlEncoder`.
 pub const YAML_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\YamlEncoder";
+/// `Symfony\Component\Serializer\Encoder\JsonDecode`.
+pub const JSON_DECODE: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonDecode";
+/// `Symfony\Component\Serializer\Encoder\JsonEncode`.
+pub const JSON_ENCODE: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncode";
 /// `Symfony\Component\Serializer\Encoder\JsonEncoder`.
 pub const JSON_ENCODER: &str = "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder";
 /// `Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory`.
@@ -148,12 +153,13 @@ fn is_one_of(types: &[&str], class: &str) -> bool {
 /// A shared object of the component that is not a normalizer or an
 /// encoder (a metadata factory, a loader, a
 /// discriminator resolver) as a PHP object of `class`.
-pub struct Shared<T: ?Sized + Send + Sync + 'static> {
+pub struct Shared<T: ?Sized + ObjectMethods + 'static> {
     types: &'static [&'static str],
     value: Arc<T>,
+    given: GivenObjects,
 }
 
-impl<T: ?Sized + Send + Sync + 'static> fmt::Debug for Shared<T> {
+impl<T: ?Sized + ObjectMethods + 'static> fmt::Debug for Shared<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Shared")
             .field("class", &self.types.first())
@@ -161,22 +167,30 @@ impl<T: ?Sized + Send + Sync + 'static> fmt::Debug for Shared<T> {
     }
 }
 
-impl<T: ?Sized + Send + Sync + 'static> Shared<T> {
+impl<T: ?Sized + ObjectMethods + 'static> Shared<T> {
     /// `value` as an object of `types[0]`, an instance of every class
     /// and interface in `types`.
     pub fn value(types: &'static [&'static str], value: Arc<T>) -> Value {
-        Value::new_object(Self { types, value })
+        Value::new_object(Self {
+            types,
+            value,
+            given: GivenObjects::default(),
+        })
     }
 
-    /// The shared value of a value that holds a `Shared<T>`.
+    /// The shared value of a value that holds a `Shared<T>`, or the
+    /// object of an application's own class.
     #[must_use]
     pub fn of(value: &Value) -> Option<Arc<T>> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.value))
+        let object = value.as_object()?;
+        match object.downcast_ref::<Self>() {
+            Some(object) => Some(Arc::clone(&object.value)),
+            None => T::own(object),
+        }
     }
 }
 
-impl<T: ?Sized + Send + Sync + 'static> PhpObject for Shared<T> {
+impl<T: ?Sized + ObjectMethods + 'static> PhpObject for Shared<T> {
     fn class(&self) -> &str {
         self.types.first().copied().unwrap_or_default()
     }
@@ -187,6 +201,19 @@ impl<T: ?Sized + Send + Sync + 'static> PhpObject for Shared<T> {
 
     fn instance_of(&self, class: &str) -> bool {
         is_one_of(self.types, class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        T::METHODS.iter().map(|&name| name.to_owned()).collect()
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let name = name.to_ascii_lowercase();
+        self.value.call(&name, arguments, &self.given)
     }
 }
 
@@ -460,18 +487,40 @@ fn construct_unwrapping_denormalizer(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
-/// `new JsonEncoder($encodingImpl, $decodingImpl, $defaultContext)`:
-/// only the default `JsonEncode` and `JsonDecode`.
+/// `new JsonEncode($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_json_encode(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    let encode = Arc::new(JsonEncode::new(&default_context));
+    Ok(ComponentObject::value(encode as Component))
+}
+
+/// `new JsonDecode($defaultContext)`.
+#[expect(clippy::unnecessary_wraps, reason = "a class registry constructor")]
+fn construct_json_decode(arguments: &PhpArray) -> Result<Value> {
+    let default_context = array_argument(arguments, 0, "defaultContext");
+    let decode = Arc::new(JsonDecode::new(&default_context));
+    Ok(ComponentObject::value(decode as Component))
+}
+
+/// `new JsonEncoder($encodingImpl, $decodingImpl, $defaultContext)`.
 fn construct_json_encoder(arguments: &PhpArray) -> Result<Value> {
-    for (position, name) in [(0, "encodingImpl"), (1, "decodingImpl")] {
-        if let Some(value) = argument(arguments, position, name) {
-            return Err(not_ported(JSON_ENCODER, name, value));
-        }
-    }
-    let default_context = array_argument(arguments, 2, "defaultContext");
-    Ok(ComponentObject::value(
-        Arc::new(JsonEncoder::new(None, None, &default_context)) as Component,
-    ))
+    // what a `JsonEncode` or a `JsonDecode` holds is its default context
+    let settings = |position: i64, name: &str, class: &str| {
+        let Some(value) = argument(arguments, position, name) else {
+            return Ok(None);
+        };
+        let component = ComponentObject::of(value);
+        let component = component.filter(|component| component.debug_type() == class);
+        let component = component.ok_or_else(|| not_ported(JSON_ENCODER, name, value));
+        component.map(|component| component.default_context())
+    };
+    let encoder = JsonEncoder::new(
+        settings(0, "encodingImpl", JSON_ENCODE)?.map(|settings| JsonEncode::new(&settings)),
+        settings(1, "decodingImpl", JSON_DECODE)?.map(|settings| JsonDecode::new(&settings)),
+        &array_argument(arguments, 2, "defaultContext"),
+    );
+    Ok(ComponentObject::value(Arc::new(encoder) as Component))
 }
 
 /// `new CsvEncoder($defaultContext)`.
@@ -981,6 +1030,24 @@ pub const TRACEABLE_ENCODER: &str = "Symfony\\Component\\Serializer\\Debug\\Trac
 #[cfg(feature = "data-collector")]
 pub const TRACEABLE_SERIALIZER: &str = "Symfony\\Component\\Serializer\\Debug\\TraceableSerializer";
 #[cfg(feature = "data-collector")]
+impl ObjectMethods for crate::data_collector::SerializerDataCollector {
+    const METHODS: &'static [&'static str] = &[];
+
+    fn call(
+        &self,
+        _: &str,
+        _: &[Value],
+        _: &GivenObjects,
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        None
+    }
+
+    fn own(_: &Object) -> Option<Arc<Self>> {
+        None
+    }
+}
+
+#[cfg(feature = "data-collector")]
 const SERIALIZER_DATA_COLLECTOR_TYPES: &[&str] = &[
     SERIALIZER_DATA_COLLECTOR,
     "Symfony\\Component\\HttpKernel\\DataCollector\\DataCollector",
@@ -1103,6 +1170,8 @@ const CONSTRUCTORS: &[(&str, Constructor)] = &[
     (PROBLEM_NORMALIZER, construct_problem_normalizer),
     (TRANSLATABLE_NORMALIZER, construct_translatable_normalizer),
     (UNWRAPPING_DENORMALIZER, construct_unwrapping_denormalizer),
+    (JSON_DECODE, construct_json_decode),
+    (JSON_ENCODE, construct_json_encode),
     (JSON_ENCODER, construct_json_encoder),
     (CSV_ENCODER, construct_csv_encoder),
     (XML_ENCODER, construct_xml_encoder),

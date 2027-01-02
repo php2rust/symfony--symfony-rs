@@ -1,10 +1,8 @@
-//! The handlers, the entry point, the authenticators and the firewall
-//! listeners of an application that are PHP objects: classes that implement
-//! `AuthenticationSuccessHandlerInterface`,
+//! The handlers and the entry point of an application that are PHP objects:
+//! classes that implement `AuthenticationSuccessHandlerInterface`,
 //! `AuthenticationFailureHandlerInterface`, `AccessDeniedHandlerInterface`,
 //! `AuthenticationEntryPointInterface`, `AuthenticatorInterface` and
-//! `FirewallListenerInterface`,
-//! whose methods the firewall calls by name.
+//! `FirewallListenerInterface`, whose methods the firewall calls by name.
 //!
 //! Upstream: none
 
@@ -55,7 +53,7 @@ pub const FIREWALL_LISTENER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\Firewall\\FirewallListenerInterface";
 
 /// `InteractiveAuthenticatorInterface::class`.
-const INTERACTIVE_AUTHENTICATOR_INTERFACE: &str =
+pub const INTERACTIVE_AUTHENTICATOR_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\Authenticator\\InteractiveAuthenticatorInterface";
 
 /// An object of an application that has one of the interfaces.
@@ -80,18 +78,8 @@ impl ApplicationObject {
         result.map_err(|thrown| Arc::new(thrown) as Throwable)
     }
 
-    /// The response that a method with the return type `expected` gave.
-    fn response_of(
-        &self,
-        method: &str,
-        given: &Value,
-        expected: &str,
-    ) -> Result<ResponseHandle, Throwable> {
-        ResponseObject::handle(given).ok_or_else(|| self.wrong_return(method, expected, given))
-    }
-
-    /// PHP's error for a method that returned another type.
-    fn wrong_return(&self, method: &str, expected: &str, given: &Value) -> Throwable {
+    /// PHP's error for a method that gave a value of another type.
+    fn wrong_return(&self, method: &str, given: &Value, expected: &str) -> Throwable {
         let message = format!(
             "{}::{method}(): Return value must be of type {expected}, {} returned",
             self.0.class(),
@@ -100,10 +88,14 @@ impl ApplicationObject {
         Arc::new(Thrown::new("TypeError", message, 0))
     }
 
-    /// `supports($request)` of a listener and of an authenticator.
-    fn supports_request(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
-        let supports = self.call("supports", &[request_value(request)])?;
-        Ok((!supports.is_null()).then(|| supports.is_truthy()))
+    /// The response that a method with the return type `expected` gave.
+    fn response_of(
+        &self,
+        method: &str,
+        given: &Value,
+        expected: &str,
+    ) -> Result<ResponseHandle, Throwable> {
+        ResponseObject::handle(given).ok_or_else(|| self.wrong_return(method, given, expected))
     }
 
     /// A method that returns `Response`.
@@ -126,6 +118,16 @@ impl ApplicationObject {
         self.response_of(method, &given, &expected).map(Some)
     }
 
+    /// `supports($request)` of a listener and of an authenticator.
+    fn supports_request(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        let supports = self.call("supports", &[request_value(request)])?;
+        match supports {
+            Value::Null => Ok(None),
+            Value::Bool(supports) => Ok(Some(supports)),
+            given => Err(self.wrong_return("supports", &given, "?bool")),
+        }
+    }
+
     /// Calls a setter that the object can have (`method_exists()`).
     fn set(&self, method: &str, argument: Value) {
         drop(self.0.call_method(method, &[argument]));
@@ -134,15 +136,6 @@ impl ApplicationObject {
 
 fn request_value(request: &RequestHandle) -> Value {
     RequestObject::value(request.clone())
-}
-
-/// The exception as the object that PHP-style code threw, or as one of this
-/// port.
-fn exception_value(exception: &Error) -> Value {
-    match exception.to_thrown().object {
-        Some(object) => Value::Object(object),
-        None => ExceptionObject::value(exception.clone()),
-    }
 }
 
 impl AuthenticationSuccessHandlerInterface for ApplicationObject {
@@ -170,7 +163,10 @@ impl AuthenticationFailureHandlerInterface for ApplicationObject {
         request: &RequestHandle,
         exception: &Error,
     ) -> Result<ResponseHandle, Throwable> {
-        let arguments = [request_value(request), exception_value(exception)];
+        let arguments = [
+            request_value(request),
+            ExceptionObject::value(exception.clone()),
+        ];
         self.response("onAuthenticationFailure", &arguments)
     }
 
@@ -187,7 +183,7 @@ impl AccessDeniedHandlerInterface for ApplicationObject {
     ) -> Result<Option<Response>, Throwable> {
         let arguments = [
             request_value(request),
-            exception_value(access_denied_exception),
+            ExceptionObject::value(access_denied_exception.clone()),
         ];
         let response = self.nullable_response("handle", &arguments)?;
         Ok(response.map(|response| response.with(Clone::clone)))
@@ -200,9 +196,10 @@ impl AuthenticationEntryPointInterface for ApplicationObject {
         request: &RequestHandle,
         auth_exception: Option<&Error>,
     ) -> Result<Response, Throwable> {
+        let exception = auth_exception.cloned();
         let arguments = [
             request_value(request),
-            auth_exception.map_or(Value::Null, exception_value),
+            exception.map_or(Value::Null, ExceptionObject::value),
         ];
         let response = self.response("start", &arguments)?;
         Ok(response.with(Clone::clone))
@@ -227,9 +224,10 @@ impl AuthenticatorInterface for ApplicationObject {
         let given = self.call("authenticate", &[request_value(request)])?;
         let passport = given
             .as_object()
-            .and_then(|object| object.downcast_ref::<PassportObject>())
-            .map(|object| object.passport().clone());
-        passport.ok_or_else(|| self.wrong_return("authenticate", PASSPORT, &given))
+            .and_then(|object| object.downcast_ref::<PassportObject>());
+        passport
+            .map(|passport| passport.passport().clone())
+            .ok_or_else(|| self.wrong_return("authenticate", &given, PASSPORT))
     }
 
     /// `createToken()`, which an authenticator that extends
@@ -239,14 +237,15 @@ impl AuthenticatorInterface for ApplicationObject {
         passport: &mut Passport,
         firewall_name: &str,
     ) -> Result<TokenRef, Throwable> {
-        let object = PassportObject::new(passport.clone());
-        let arguments = [Value::new_object(object.clone()), firewall_name.into()];
+        let shared = PassportObject::new(passport.clone());
+        let arguments = [Value::new_object(shared.clone()), firewall_name.into()];
         let Some(given) = self.0.call_method("createToken", &arguments) else {
             return abstract_authenticator::create_token(passport, firewall_name);
         };
-        *passport = object.passport().clone();
         let given = given.map_err(|thrown| Arc::new(thrown) as Throwable)?;
-        token_of(&given).ok_or_else(|| self.wrong_return("createToken", TOKEN_INTERFACE, &given))
+        // The user that the method loaded, and the changes that it made.
+        passport.clone_from(&shared.passport());
+        token_of(&given).ok_or_else(|| self.wrong_return("createToken", &given, TOKEN_INTERFACE))
     }
 
     fn on_authentication_success(
@@ -268,25 +267,26 @@ impl AuthenticatorInterface for ApplicationObject {
         request: &RequestHandle,
         exception: &Error,
     ) -> Result<Option<ResponseHandle>, Throwable> {
-        let arguments = [request_value(request), exception_value(exception)];
+        let arguments = [
+            request_value(request),
+            ExceptionObject::value(exception.clone()),
+        ];
         self.nullable_response("onAuthenticationFailure", &arguments)
     }
 
     fn as_entry_point(&self) -> Option<&dyn AuthenticationEntryPointInterface> {
-        let is_entry_point = self.0.instance_of(ENTRY_POINT_INTERFACE);
-        is_entry_point.then_some(self as &dyn AuthenticationEntryPointInterface)
+        self.0.instance_of(ENTRY_POINT_INTERFACE).then_some(self)
     }
 
     fn is_interactive(&self) -> bool {
         self.0.instance_of(INTERACTIVE_AUTHENTICATOR_INTERFACE)
-            && matches!(
-                self.0.call_method("isInteractive", &[]),
-                Some(Ok(interactive)) if interactive.is_truthy()
-            )
+            && self
+                .call("isInteractive", &[])
+                .is_ok_and(|interactive| interactive.is_truthy())
     }
 
-    fn object(&self) -> Option<Object> {
-        Some(Arc::clone(&self.0))
+    fn php_object(&self) -> Option<&Object> {
+        Some(&self.0)
     }
 }
 

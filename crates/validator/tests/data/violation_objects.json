@@ -1,0 +1,925 @@
+{
+    "steps": [
+        [
+            "first",
+            "Symfony\\Component\\Validator\\ConstraintViolation",
+            "new",
+            [
+                "first",
+                null,
+                {
+                    "array": []
+                },
+                null,
+                null,
+                null
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolation": "first"
+                }
+            }
+        ],
+        [
+            null,
+            "first",
+            "getMessage",
+            [],
+            {
+                "gives": "first"
+            }
+        ],
+        [
+            null,
+            "first",
+            "getMessageTemplate",
+            [],
+            {
+                "gives": ""
+            }
+        ],
+        [
+            null,
+            "first",
+            "getParameters",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            null,
+            "first",
+            "getPlural",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "getRoot",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "getPropertyPath",
+            [],
+            {
+                "gives": ""
+            }
+        ],
+        [
+            null,
+            "first",
+            "getInvalidValue",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "getCause",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "getCode",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "getConstraint",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "first",
+            "__toString",
+            [],
+            {
+                "gives": ":\n    first"
+            }
+        ],
+        [
+            "second",
+            "Symfony\\Component\\Validator\\ConstraintViolation",
+            "new",
+            [
+                "second",
+                "the {{ template }}",
+                {
+                    "array": [
+                        "x",
+                        "y"
+                    ]
+                },
+                "root",
+                "a.b",
+                5,
+                3,
+                "code-2",
+                null,
+                "the cause"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                }
+            }
+        ],
+        [
+            null,
+            "second",
+            "getMessage",
+            [],
+            {
+                "gives": "second"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getMessageTemplate",
+            [],
+            {
+                "gives": "the {{ template }}"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getParameters",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            "x"
+                        ],
+                        [
+                            1,
+                            "y"
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "second",
+            "getPlural",
+            [],
+            {
+                "gives": 3
+            }
+        ],
+        [
+            null,
+            "second",
+            "getRoot",
+            [],
+            {
+                "gives": "root"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getPropertyPath",
+            [],
+            {
+                "gives": "a.b"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getInvalidValue",
+            [],
+            {
+                "gives": 5
+            }
+        ],
+        [
+            null,
+            "second",
+            "getCause",
+            [],
+            {
+                "gives": "the cause"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getCode",
+            [],
+            {
+                "gives": "code-2"
+            }
+        ],
+        [
+            null,
+            "second",
+            "getConstraint",
+            [],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "second",
+            "__toString",
+            [],
+            {
+                "gives": "root.a.b:\n    second (code code-2)"
+            }
+        ],
+        [
+            "third",
+            "Symfony\\Component\\Validator\\ConstraintViolation",
+            "new",
+            [
+                "third",
+                null,
+                {
+                    "array": []
+                },
+                null,
+                "c",
+                null,
+                null,
+                "code-3"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                }
+            }
+        ],
+        [
+            "none",
+            "Symfony\\Component\\Validator\\ConstraintViolationList",
+            "new",
+            [],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 0
+                }
+            }
+        ],
+        [
+            null,
+            "none",
+            "count",
+            [],
+            {
+                "gives": 0
+            }
+        ],
+        [
+            null,
+            "none",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            null,
+            "none",
+            "__toString",
+            [],
+            {
+                "gives": ""
+            }
+        ],
+        [
+            "list",
+            "Symfony\\Component\\Validator\\ConstraintViolationList",
+            "new",
+            [
+                {
+                    "array": [
+                        {
+                            "ref": "first"
+                        }
+                    ]
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 1
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "add",
+            [
+                {
+                    "ref": "second"
+                }
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "offsetSet",
+            [
+                null,
+                {
+                    "ref": "third"
+                }
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "count",
+            [],
+            {
+                "gives": 3
+            }
+        ],
+        [
+            null,
+            "list",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "first"
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "__toString",
+            [],
+            {
+                "gives": ":\n    first\nroot.a.b:\n    second (code code-2)\nc:\n    third (code code-3)\n"
+            }
+        ],
+        [
+            null,
+            "list",
+            "has",
+            [
+                1
+            ],
+            {
+                "gives": true
+            }
+        ],
+        [
+            null,
+            "list",
+            "has",
+            [
+                9
+            ],
+            {
+                "gives": false
+            }
+        ],
+        [
+            null,
+            "list",
+            "offsetExists",
+            [
+                2
+            ],
+            {
+                "gives": true
+            }
+        ],
+        [
+            null,
+            "list",
+            "get",
+            [
+                1
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "offsetGet",
+            [
+                0
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolation": "first"
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "get",
+            [
+                9
+            ],
+            {
+                "throws": [
+                    "Symfony\\Component\\Validator\\Exception\\OutOfBoundsException",
+                    "The offset \"9\" does not exist."
+                ]
+            }
+        ],
+        [
+            null,
+            "list",
+            "remove",
+            [
+                0
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "count",
+            [],
+            {
+                "gives": 2
+            }
+        ],
+        [
+            null,
+            "list",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "__toString",
+            [],
+            {
+                "gives": "root.a.b:\n    second (code code-2)\nc:\n    third (code code-3)\n"
+            }
+        ],
+        [
+            null,
+            "list",
+            "set",
+            [
+                1,
+                {
+                    "ref": "first"
+                }
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "offsetSet",
+            [
+                7,
+                {
+                    "ref": "second"
+                }
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "count",
+            [],
+            {
+                "gives": 3
+            }
+        ],
+        [
+            null,
+            "list",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "first"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            7,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "__toString",
+            [],
+            {
+                "gives": ":\n    first\nc:\n    third (code code-3)\nroot.a.b:\n    second (code code-2)\n"
+            }
+        ],
+        [
+            "other",
+            "Symfony\\Component\\Validator\\ConstraintViolationList",
+            "new",
+            [
+                {
+                    "array": [
+                        {
+                            "ref": "third"
+                        },
+                        {
+                            "ref": "third"
+                        }
+                    ]
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 2
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "addAll",
+            [
+                {
+                    "ref": "other"
+                }
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            null,
+            "list",
+            "count",
+            [],
+            {
+                "gives": 5
+            }
+        ],
+        [
+            null,
+            "list",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "first"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            7,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "second"
+                            }
+                        ],
+                        [
+                            8,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            9,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "list",
+            "__toString",
+            [],
+            {
+                "gives": ":\n    first\nc:\n    third (code code-3)\nroot.a.b:\n    second (code code-2)\nc:\n    third (code code-3)\nc:\n    third (code code-3)\n"
+            }
+        ],
+        [
+            null,
+            "list",
+            "offsetUnset",
+            [
+                7
+            ],
+            {
+                "gives": null
+            }
+        ],
+        [
+            "found",
+            "list",
+            "findByCodes",
+            [
+                "code-3"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 3
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "count",
+            [],
+            {
+                "gives": 3
+            }
+        ],
+        [
+            null,
+            "found",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "__toString",
+            [],
+            {
+                "gives": "c:\n    third (code code-3)\nc:\n    third (code code-3)\nc:\n    third (code code-3)\n"
+            }
+        ],
+        [
+            "found",
+            "list",
+            "findByCodes",
+            [
+                {
+                    "array": [
+                        "code-2",
+                        "code-3"
+                    ]
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 3
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "count",
+            [],
+            {
+                "gives": 3
+            }
+        ],
+        [
+            null,
+            "found",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ],
+                        [
+                            2,
+                            {
+                                "Symfony\\Component\\Validator\\ConstraintViolation": "third"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "__toString",
+            [],
+            {
+                "gives": "c:\n    third (code code-3)\nc:\n    third (code code-3)\nc:\n    third (code code-3)\n"
+            }
+        ],
+        [
+            "found",
+            "list",
+            "findByCodes",
+            [
+                {
+                    "array": []
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\Validator\\ConstraintViolationList": 0
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "count",
+            [],
+            {
+                "gives": 0
+            }
+        ],
+        [
+            null,
+            "found",
+            "getIterator",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            null,
+            "found",
+            "__toString",
+            [],
+            {
+                "gives": ""
+            }
+        ],
+        [
+            null,
+            "list",
+            "add",
+            [
+                "text"
+            ],
+            {
+                "throws": [
+                    "TypeError",
+                    "Symfony\\Component\\Validator\\ConstraintViolationList::add(): Argument #1 ($violation) must be of type Symfony\\Component\\Validator\\ConstraintViolationInterface, string given"
+                ]
+            }
+        ],
+        [
+            null,
+            "list",
+            "addAll",
+            [
+                5
+            ],
+            {
+                "throws": [
+                    "TypeError",
+                    "Symfony\\Component\\Validator\\ConstraintViolationList::addAll(): Argument #1 ($otherList) must be of type Symfony\\Component\\Validator\\ConstraintViolationListInterface, int given"
+                ]
+            }
+        ]
+    ]
+}

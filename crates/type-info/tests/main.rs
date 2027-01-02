@@ -16,6 +16,7 @@ mod common;
 mod array_shape_type_test;
 mod backed_enum_type_test;
 mod builtin_type_test;
+mod by_name_recorded;
 mod collection_type_test;
 mod dependency_injection;
 mod enum_type_test;

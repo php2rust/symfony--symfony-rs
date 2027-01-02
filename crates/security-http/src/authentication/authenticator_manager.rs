@@ -12,7 +12,6 @@
 //!
 //! Upstream: symfony/security-http Authentication/AuthenticatorManager.php Authentication/AuthenticatorManagerInterface.php Authentication/UserAuthenticatorInterface.php Authenticator/AuthenticatorInterface.php Authenticator/InteractiveAuthenticatorInterface.php
 
-use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
@@ -27,7 +26,6 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
-use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authentication_events::AUTHENTICATION_SUCCESS;
 use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
@@ -128,9 +126,9 @@ pub trait AuthenticatorInterface: Send + Sync {
         false
     }
 
-    /// The PHP object that this authenticator stands for, when it is an
-    /// application's ([`ApplicationObject`]).
-    fn object(&self) -> Option<Object> {
+    /// The application's object that the authenticator is, when PHP code
+    /// made it.
+    fn php_object(&self) -> Option<&Object> {
         None
     }
 
@@ -230,11 +228,10 @@ impl PhpObject for AuthenticatorObject {
 impl AuthenticatorObject {
     /// The authenticator as a PHP value.
     pub fn value(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
-        Value::Object(
-            authenticator
-                .object()
-                .unwrap_or_else(|| Arc::new(Self(Arc::clone(authenticator), None))),
-        )
+        if let Some(object) = authenticator.php_object() {
+            return Value::Object(Arc::clone(object));
+        }
+        Value::Object(Arc::new(Self(Arc::clone(authenticator), None)))
     }
 
     /// The authenticator as a PHP value whose methods `methods` runs.
@@ -245,20 +242,17 @@ impl AuthenticatorObject {
         Value::Object(Arc::new(Self(Arc::clone(authenticator), Some(methods))))
     }
 
-    /// The authenticator a PHP value holds, when it is one: an
-    /// authenticator of this crate, or an object of an application's class
-    /// that implements `AuthenticatorInterface`.
+    /// The authenticator a PHP value holds, when it is one: an object of
+    /// the port, or of an application's class that implements the
+    /// interface.
     pub fn of(value: &Value) -> Option<Arc<dyn AuthenticatorInterface>> {
         let Value::Object(object) = value else {
             return None;
         };
-        let object: Object = Arc::clone(object);
-        let any: Arc<dyn Any + Send + Sync> = object;
-        match any.downcast::<Self>() {
-            Ok(object) => Some(Arc::clone(&object.0)),
-            Err(_) => ApplicationObject::of(value, AUTHENTICATOR_INTERFACE)
-                .map(|object| object as Arc<dyn AuthenticatorInterface>),
+        if let Some(object) = object.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.0));
         }
+        ApplicationObject::of(value, AUTHENTICATOR_INTERFACE).map(|object| object as Arc<_>)
     }
 }
 
@@ -505,13 +499,11 @@ impl AuthenticatorManager {
                 .map_err(Arc::from)?;
 
             if let Some(logger) = &self.logger {
+                let token: Object = authenticated_token.clone();
                 logger.info(
                     "Authenticator successful!",
                     vec![
-                        (
-                            "token".to_owned(),
-                            ContextValue::from(token_value(&authenticated_token)),
-                        ),
+                        ("token".to_owned(), ContextValue::from(Value::Object(token))),
                         (
                             "authenticator".to_owned(),
                             ContextValue::from(undecorated(authenticator).class()),
@@ -712,16 +704,16 @@ fn authentication_exception(e: &Throwable) -> Option<Error> {
 }
 
 /// The `AuthenticationException` an error is, or holds as a shared
-/// throwable (a listener's `Box` of an `Arc`), or that PHP-style code
-/// threw.
+/// throwable (a listener's `Box` of an `Arc`).
 fn authentication_exception_in(
     e: &(dyn std::error::Error + Send + Sync + 'static),
 ) -> Option<Error> {
     if let Some(error) = e.downcast_ref::<Error>() {
         return error.is_authentication_exception().then(|| error.clone());
     }
+    // PHP code of an application threw it.
     if let Some(thrown) = e.downcast_ref::<Thrown>() {
-        let error = Error::from(thrown.clone());
+        let error = Error::thrown(thrown.clone());
         return error.is_authentication_exception().then_some(error);
     }
     e.downcast_ref::<Throwable>()

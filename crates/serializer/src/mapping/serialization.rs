@@ -17,16 +17,14 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
-
 use php2rs_compatibility_tools::value::constants::Registry;
-use php2rs_compatibility_tools::value::deep_clone::{DeepCloner, NotInstantiable};
 use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, PhpString, Value};
 use symfony_property_access::PropertyPath;
 
 use crate::exception::Error;
+use crate::mapping::objects::ClassMetadataObject;
 use crate::mapping::{AttributeMetadata, ClassDiscriminatorMapping, ClassMetadata};
 
 /// `ClassMetadata`'s class.
@@ -92,6 +90,14 @@ fn property_path_value(path: &PropertyPath) -> Value {
 }
 
 fn attribute_value(metadata: &AttributeMetadata) -> Value {
+    Value::new_object(GenericObject::new(
+        ATTRIBUTE_METADATA,
+        attribute_properties(metadata),
+    ))
+}
+
+/// The entries of `AttributeMetadata::__serialize()`.
+pub(super) fn attribute_properties(metadata: &AttributeMetadata) -> PhpArray {
     let mut properties = PhpArray::new();
     properties.insert("name", Value::from(metadata.name.as_str()));
     properties.insert(
@@ -121,11 +127,11 @@ fn attribute_value(metadata: &AttributeMetadata) -> Value {
         "denormalizationContexts",
         Value::Array(metadata.denormalization_contexts.clone()),
     );
-    Value::new_object(GenericObject::new(ATTRIBUTE_METADATA, properties))
+    properties
 }
 
 /// The entries of `ClassMetadata::__serialize()`.
-fn class_properties(metadata: &ClassMetadata) -> PhpArray {
+pub(super) fn class_properties(metadata: &ClassMetadata) -> PhpArray {
     let mut attributes = PhpArray::new();
     for attribute in &metadata.attributes_metadata {
         attributes.insert(attribute.name.as_str(), attribute_value(attribute));
@@ -307,7 +313,7 @@ pub fn class_metadata_of(value: &Value) -> Result<ClassMetadata, Error> {
     if let Value::Object(object) = value
         && let Some(object) = object.downcast_ref::<ClassMetadataObject>()
     {
-        return Ok(object.0.clone());
+        return Ok(object.metadata());
     }
     let properties = object_of(value, CLASS_METADATA, "class metadata")?.properties();
     let entry = |name: &str| get(&properties, &Key::from(name));
@@ -321,31 +327,4 @@ pub fn class_metadata_of(value: &Value) -> Result<ClassMetadata, Error> {
         }
     }
     Ok(metadata)
-}
-
-/// A `ClassMetadata` as the PHP object a pool holds.
-#[derive(Debug, Clone)]
-pub struct ClassMetadataObject(pub ClassMetadata);
-
-impl ClassMetadataObject {
-    /// The metadata as a PHP value.
-    pub fn value(metadata: ClassMetadata) -> Value {
-        Value::new_object(Self(metadata))
-    }
-}
-
-impl PhpObject for ClassMetadataObject {
-    fn class(&self) -> &str {
-        CLASS_METADATA
-    }
-
-    /// The entries of upstream's `__serialize()`.
-    fn properties(&self) -> PhpArray {
-        class_properties(&self.0)
-    }
-
-    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        let _ = cloner;
-        Ok(Arc::new(self.clone()))
-    }
 }

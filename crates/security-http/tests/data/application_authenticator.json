@@ -1,0 +1,564 @@
+[
+    {
+        "name": "signs_in",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_USER",
+            "none"
+        ]
+    },
+    {
+        "name": "signs_in_with_a_response",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "welcome",
+            202,
+            "{\"text\":\"welcome\"}",
+            true
+        ],
+        "token": [
+            "AppToken anna ROLE_USER",
+            "none"
+        ]
+    },
+    {
+        "name": "attributes",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_ADMIN,ROLE_API",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_ADMIN,ROLE_API",
+            "none"
+        ]
+    },
+    {
+        "name": "normalizer",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_USER",
+            "none"
+        ]
+    },
+    {
+        "name": "empty_after_the_normalizer",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Empty user identifier.",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "set_user_loader",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_USER",
+            "secret"
+        ]
+    },
+    {
+        "name": "no_user",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Bad credentials.",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "another_value",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationServiceException The user provider must return a UserInterface object, \"string\" given.",
+                "Authentication request could not be processed due to a system problem."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Authentication request could not be processed due to a system problem.",
+            401,
+            "{\"text\":\"Authentication request could not be processed due to a system problem.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "no_loader",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge",
+                "main"
+            ]
+        ],
+        "throws": "LogicException: No user loader is configured, did you forget to register the \"Symfony\\Component\\Security\\Http\\EventListener\\UserProviderListener\" listener?",
+        "token": null
+    },
+    {
+        "name": "empty_identifier",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Empty user identifier.",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "own_exception",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppException The message of the application",
+                "The key of the application"
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "The key of the application",
+            401,
+            "{\"text\":\"The key of the application\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "another_exception",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ]
+        ],
+        "throws": "DomainException: stop",
+        "token": null
+    },
+    {
+        "name": "right_credentials",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport UserBadge,CustomCredentials",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_USER",
+            "none"
+        ]
+    },
+    {
+        "name": "wrong_credentials",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Credentials check failed as the callable passed to CustomCredentials did not return \"true\".",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "badges",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "createToken",
+                "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\SelfValidatingPassport UserBadge,RememberMeBadge",
+                "main"
+            ],
+            [
+                "onAuthenticationSuccess",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "AppToken anna ROLE_USER",
+                "main"
+            ]
+        ],
+        "response": null,
+        "token": [
+            "AppToken anna ROLE_USER",
+            "none"
+        ]
+    },
+    {
+        "name": "open_badge",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Authentication failed: Security badge \"Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\CsrfTokenBadge\" is not resolved, did you forget to register the correct listeners?",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "open_password",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "onAuthenticationFailure",
+                "Symfony\\Component\\HttpFoundation\\Request /page",
+                "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException Authentication failed: Security badge \"Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\PasswordCredentials\" is not resolved, did you forget to register the correct listeners?",
+                "Invalid credentials."
+            ]
+        ],
+        "response": [
+            "AppResponse",
+            "Invalid credentials.",
+            401,
+            "{\"text\":\"Invalid credentials.\"}",
+            true
+        ],
+        "token": null
+    },
+    {
+        "name": "wrong_credentials_class",
+        "calls": [
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "supports",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ],
+            [
+                "authenticate",
+                "Symfony\\Component\\HttpFoundation\\Request /page"
+            ]
+        ],
+        "throws": "TypeError: Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport::__construct(): Argument #2 ($credentials) must be of type Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Credentials\\CredentialsInterface, Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Badge\\RememberMeBadge given",
+        "token": null
+    }
+]

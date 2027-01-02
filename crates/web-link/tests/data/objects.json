@@ -1,0 +1,630 @@
+{
+    "steps": [
+        [
+            "empty",
+            "Symfony\\Component\\WebLink\\Link",
+            "new",
+            [],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": ""
+                }
+            }
+        ],
+        [
+            null,
+            "empty",
+            "getHref",
+            [],
+            {
+                "gives": ""
+            }
+        ],
+        [
+            null,
+            "empty",
+            "isTemplated",
+            [],
+            {
+                "gives": false
+            }
+        ],
+        [
+            null,
+            "empty",
+            "getRels",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            null,
+            "empty",
+            "getAttributes",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            "link",
+            "Symfony\\Component\\WebLink\\Link",
+            "new",
+            [
+                "preload",
+                "/a/{id}"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/a/{id}"
+                }
+            }
+        ],
+        [
+            null,
+            "link",
+            "getHref",
+            [],
+            {
+                "gives": "/a/{id}"
+            }
+        ],
+        [
+            null,
+            "link",
+            "isTemplated",
+            [],
+            {
+                "gives": true
+            }
+        ],
+        [
+            null,
+            "link",
+            "getRels",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            "preload"
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "link",
+            "getAttributes",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            "link2",
+            "link",
+            "withHref",
+            [
+                "/b"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link2",
+            "link2",
+            "withRel",
+            [
+                "next"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link2",
+            "link2",
+            "withRel",
+            [
+                "next"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link2",
+            "link2",
+            "withAttribute",
+            [
+                "as",
+                "fetch"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link2",
+            "link2",
+            "withAttribute",
+            [
+                "nopush",
+                true
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link2",
+            "link2",
+            "withAttribute",
+            [
+                "hreflang",
+                {
+                    "array": [
+                        "en",
+                        "de"
+                    ]
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            null,
+            "link2",
+            "getHref",
+            [],
+            {
+                "gives": "/b"
+            }
+        ],
+        [
+            null,
+            "link2",
+            "isTemplated",
+            [],
+            {
+                "gives": false
+            }
+        ],
+        [
+            null,
+            "link2",
+            "getRels",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            "preload"
+                        ],
+                        [
+                            1,
+                            "next"
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "link2",
+            "getAttributes",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            "as",
+                            "fetch"
+                        ],
+                        [
+                            "nopush",
+                            true
+                        ],
+                        [
+                            "hreflang",
+                            {
+                                "entries": [
+                                    [
+                                        0,
+                                        "en"
+                                    ],
+                                    [
+                                        1,
+                                        "de"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            "link3",
+            "link2",
+            "withoutRel",
+            [
+                "preload"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link3",
+            "link3",
+            "withoutAttribute",
+            [
+                "as"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            "link3",
+            "link3",
+            "withoutAttribute",
+            [
+                "none"
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\Link": "/b"
+                }
+            }
+        ],
+        [
+            null,
+            "link3",
+            "getHref",
+            [],
+            {
+                "gives": "/b"
+            }
+        ],
+        [
+            null,
+            "link3",
+            "isTemplated",
+            [],
+            {
+                "gives": false
+            }
+        ],
+        [
+            null,
+            "link3",
+            "getRels",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            "next"
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "link3",
+            "getAttributes",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            "nopush",
+                            true
+                        ],
+                        [
+                            "hreflang",
+                            {
+                                "entries": [
+                                    [
+                                        0,
+                                        "en"
+                                    ],
+                                    [
+                                        1,
+                                        "de"
+                                    ]
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "link",
+            "getHref",
+            [],
+            {
+                "gives": "/a/{id}"
+            }
+        ],
+        [
+            null,
+            "link",
+            "isTemplated",
+            [],
+            {
+                "gives": true
+            }
+        ],
+        [
+            null,
+            "link",
+            "getRels",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            "preload"
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "link",
+            "getAttributes",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            "none",
+            "Symfony\\Component\\WebLink\\GenericLinkProvider",
+            "new",
+            [],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 0
+                }
+            }
+        ],
+        [
+            null,
+            "none",
+            "getLinks",
+            [],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            "one",
+            "Symfony\\Component\\WebLink\\GenericLinkProvider",
+            "new",
+            [
+                {
+                    "array": [
+                        {
+                            "ref": "link"
+                        }
+                    ]
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 1
+                }
+            }
+        ],
+        [
+            "two",
+            "one",
+            "withLink",
+            [
+                {
+                    "ref": "link2"
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 2
+                }
+            }
+        ],
+        [
+            "two",
+            "two",
+            "withLink",
+            [
+                {
+                    "ref": "link2"
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 2
+                }
+            }
+        ],
+        [
+            null,
+            "one",
+            "getLinks",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\WebLink\\Link": "/a/{id}"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "two",
+            "getLinks",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\WebLink\\Link": "/a/{id}"
+                            }
+                        ],
+                        [
+                            1,
+                            {
+                                "Symfony\\Component\\WebLink\\Link": "/b"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "two",
+            "getLinksByRel",
+            [
+                "next"
+            ],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\WebLink\\Link": "/b"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "two",
+            "getLinksByRel",
+            [
+                "none"
+            ],
+            {
+                "gives": {
+                    "entries": []
+                }
+            }
+        ],
+        [
+            "less",
+            "two",
+            "withoutLink",
+            [
+                {
+                    "ref": "link"
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 1
+                }
+            }
+        ],
+        [
+            "less",
+            "less",
+            "withoutLink",
+            [
+                {
+                    "ref": "link3"
+                }
+            ],
+            {
+                "gives": {
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider": 1
+                }
+            }
+        ],
+        [
+            null,
+            "less",
+            "getLinks",
+            [],
+            {
+                "gives": {
+                    "entries": [
+                        [
+                            0,
+                            {
+                                "Symfony\\Component\\WebLink\\Link": "/b"
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        [
+            null,
+            "less",
+            "withLink",
+            [
+                "text"
+            ],
+            {
+                "throws": [
+                    "TypeError",
+                    "Symfony\\Component\\WebLink\\GenericLinkProvider::withLink(): Argument #1 ($link) must be of type Psr\\Link\\LinkInterface, string given"
+                ]
+            }
+        ]
+    ]
+}

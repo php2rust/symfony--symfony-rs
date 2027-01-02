@@ -13,9 +13,9 @@ use symfony_var_exporter::deep_clone::{
     Build, Describe, Property, Restored, State, register_resolver,
 };
 
+use crate::mapping::objects::ClassMetadataObject;
 use crate::mapping::serialization::{
-    ATTRIBUTE_METADATA, CLASS_DISCRIMINATOR_MAPPING, CLASS_METADATA, ClassMetadataObject,
-    class_metadata_of,
+    ATTRIBUTE_METADATA, CLASS_DISCRIMINATOR_MAPPING, CLASS_METADATA, class_metadata_of,
 };
 
 const PROPERTY_PATH: &str = "Symfony\\Component\\PropertyAccess\\PropertyPath";
@@ -139,5 +139,5 @@ fn build(class: &str, restored: Restored) -> Result<Object, ExportError> {
     }
     let metadata =
         class_metadata_of(&Value::Object(object)).map_err(|e| ExportError(e.to_string()))?;
-    Ok(Arc::new(ClassMetadataObject(metadata)))
+    Ok(Arc::new(ClassMetadataObject::new(metadata)))
 }

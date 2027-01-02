@@ -10,6 +10,9 @@ require '/demo/vendor/autoload.php';
 
 use Symfony\Component\Serializer\Encoder\DecoderInterface;
 use Symfony\Component\Serializer\Encoder\EncoderInterface;
+use Symfony\Component\Serializer\Encoder\JsonDecode;
+use Symfony\Component\Serializer\Encoder\JsonEncode;
+use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory;
 use Symfony\Component\Serializer\Mapping\Loader\AttributeLoader;
 use Symfony\Component\Serializer\NameConverter\MetadataAwareNameConverter;
@@ -103,6 +106,10 @@ final class PrefixConverter implements NameConverterInterface
 
 $converter = new MetadataAwareNameConverter(new ClassMetadataFactory(new AttributeLoader()), new PrefixConverter());
 $serializer = new Serializer([new PriceNormalizer(), new ArrayDenormalizer()], [new LinesEncoder()]);
+$json = new JsonEncoder(
+    new JsonEncode(['json_encode_options' => \JSON_HEX_TAG | \JSON_UNESCAPED_UNICODE]),
+    new JsonDecode(['json_decode_recursion_depth' => 2]),
+);
 $prices = [new Price(5), new Price(new Price(7))];
 $calls = [
     'serialize' => static fn () => $serializer->serialize($prices, 'lines'),
@@ -116,6 +123,10 @@ $calls = [
     'supports_decoding' => static fn () => $serializer->supportsDecoding('json'),
     'normalize_name' => static fn () => $converter->normalize('amount', null, 'json', ['prefix' => 'p']),
     'denormalize_name' => static fn () => $converter->denormalize('amount'),
+    'json_encode' => static fn () => $json->encode(['<é>', '/'], 'json'),
+    'json_encode_context' => static fn () => $json->encode(['<é>', '/'], 'json', ['json_encode_options' => \JSON_UNESCAPED_SLASHES]),
+    'json_decode' => static fn () => $json->decode('[1, "a"]', 'json'),
+    'json_decode_depth' => static fn () => $json->decode('[[[1]]]', 'json'),
     'unknown_format' => static fn () => $serializer->serialize($prices, 'json'),
 ];
 $recorded = [];

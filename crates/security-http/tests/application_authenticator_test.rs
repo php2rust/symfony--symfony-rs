@@ -314,6 +314,6 @@ fn the_interfaces_of_the_class_count(
 #[test]
 fn the_manager_gives_the_object_of_the_application() {
     let authenticator = authenticator(&[AUTHENTICATOR], Value::Null);
-    let object: Object = authenticator.object().unwrap();
+    let object: Object = Arc::clone(authenticator.php_object().unwrap());
     assert!(object.downcast_ref::<Own>().is_some());
 }

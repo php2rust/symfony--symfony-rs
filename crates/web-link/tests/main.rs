@@ -19,6 +19,7 @@ mod json_linkset_serializer_test;
 mod link_template_header_parser_test;
 mod link_template_header_serializer_test;
 mod link_test;
+mod objects_recorded;
 mod web_link_bundle_test;
 
 use std::time::{Duration, Instant};

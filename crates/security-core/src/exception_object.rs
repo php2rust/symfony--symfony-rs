@@ -145,8 +145,17 @@ impl ExceptionObject {
         }
     }
 
-    /// The exception as a PHP value.
+    /// The exception as a PHP value: the object that PHP code threw, when
+    /// it is one.
     pub fn value(error: Error) -> Value {
+        if let Class::Php(thrown) = &error.class
+            && let Some(object) = &thrown.object
+        {
+            if let Some(token) = &error.token {
+                drop(object.call_method("setToken", &[token_value(token)]));
+            }
+            return Value::Object(Arc::clone(object));
+        }
         Value::new_object(Self::new(error))
     }
 

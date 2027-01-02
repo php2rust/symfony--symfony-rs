@@ -7,12 +7,17 @@
 //! `===` tells two responses apart. The responses with a stream or a file
 //! have theirs in [`crate::response_body_object`]. Not upstream's.
 //!
+//! The response of an application's class that extends one of these classes
+//! is a response of the base class with the methods of the own class
+//! ([`ResponseObject::extended`]).
+//!
 //! Not there: the methods that send the response, `cacheControl()` and
 //! `closeOutputBuffers()`; `new StreamedJsonResponse()` and `new
 //! EventStreamResponse()`.
 //!
 //! Upstream: none
 
+use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::ops::to_int;
@@ -102,12 +107,44 @@ const JSON_METHODS: &[&str] = &[
     "setEncodingOptions",
 ];
 
+/// The methods that a class of an application adds or overrides: `$this`,
+/// the name and the arguments; `None` for a method of the parent.
+pub type OwnMethods =
+    Arc<dyn Fn(&Value, &str, &[Value]) -> Option<std::result::Result<Value, Thrown>> + Send + Sync>;
+
+/// The class of an application that extends a class of the port.
+pub(crate) struct Extension {
+    class: &'static str,
+    methods: OwnMethods,
+}
+
+impl fmt::Debug for Extension {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.class)
+    }
+}
+
+impl PartialEq for Extension {
+    fn eq(&self, other: &Self) -> bool {
+        self.class == other.class
+    }
+}
+
 /// A response as a PHP object.
-#[derive(Debug)]
 pub struct ResponseObject {
     response: Handle<Response>,
     /// The class of a response does not change.
     class: &'static str,
+    extension: Option<Arc<Extension>>,
+}
+
+impl fmt::Debug for ResponseObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ResponseObject")
+            .field("class", &PhpObject::class(self))
+            .field("response", &self.response)
+            .finish_non_exhaustive()
+    }
 }
 
 /// What a method gives: `$this`, or a value.
@@ -361,13 +398,27 @@ impl ResponseObject {
         let shared = response.clone();
         let object = shared.with_mut(|own| {
             let class = own.class();
+            let extension = own.extension().clone();
             own.object().get().unwrap_or_else(|| {
-                let object = Arc::new(Self { response, class });
+                let object = Arc::new(Self {
+                    response,
+                    class,
+                    extension,
+                });
                 own.object().set(&object);
                 object
             })
         });
         Value::Object(object)
+    }
+
+    /// The object of a response of the application's class `class`, which
+    /// extends the class of `response`. `parent::$method()` is a call of
+    /// [`Self::call_parent`].
+    #[must_use]
+    pub fn extended(mut response: Response, class: &'static str, methods: OwnMethods) -> Value {
+        *response.extension() = Some(Arc::new(Extension { class, methods }));
+        Self::value(Handle::new(response))
     }
 
     /// The response of a value that holds a `ResponseObject`.
@@ -425,6 +476,26 @@ impl ResponseObject {
         Some(response.map(|response| Self::value(Handle::new(response))))
     }
 
+    /// `parent::$name(...$arguments)` of a class that extends the class of the
+    /// port.
+    pub fn call_parent(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let name = name.to_ascii_lowercase();
+        let arguments = Arguments(arguments);
+        let called = self.response.with_mut(|response| {
+            call_class(response, self.class, &name, &arguments)
+                .or_else(|| change(response, &name, &arguments))
+                .or_else(|| read(response, &name, &arguments))
+        })?;
+        Some(called.map(|answer| match answer {
+            Answer::This => Self::value(self.response.clone()),
+            Answer::Value(value) => value,
+        }))
+    }
+
     /// `$this instanceof StreamedResponse`.
     fn is_streamed(&self) -> bool {
         let streamed = [
@@ -438,7 +509,8 @@ impl ResponseObject {
 
 impl PhpObject for ResponseObject {
     fn class(&self) -> &str {
-        self.class
+        let own = self.extension.as_ref().map(|own| own.class);
+        own.unwrap_or(self.class)
     }
 
     fn properties(&self) -> PhpArray {
@@ -467,23 +539,20 @@ impl PhpObject for ResponseObject {
         name: &str,
         arguments: &[Value],
     ) -> Option<std::result::Result<Value, Thrown>> {
-        let name = name.to_ascii_lowercase();
-        let arguments = Arguments(arguments);
-        let called = self.response.with_mut(|response| {
-            call_class(response, self.class, &name, &arguments)
-                .or_else(|| change(response, &name, &arguments))
-                .or_else(|| read(response, &name, &arguments))
-        })?;
-        Some(called.map(|answer| match answer {
-            Answer::This => Self::value(self.response.clone()),
-            Answer::Value(value) => value,
-        }))
+        if let Some(extension) = &self.extension {
+            let this = Self::value(self.response.clone());
+            if let Some(result) = (extension.methods)(&this, name, arguments) {
+                return Some(result);
+            }
+        }
+        self.call_parent(name, arguments)
     }
 
     fn instance_of(&self, class: &str) -> bool {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(CLASS)
             || class.eq_ignore_ascii_case(self.class)
+            || class.eq_ignore_ascii_case(PhpObject::class(self))
             || self.is_streamed() && class.eq_ignore_ascii_case(streamed_response::CLASS)
     }
 
