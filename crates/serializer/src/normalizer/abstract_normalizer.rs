@@ -102,6 +102,14 @@ impl ErrorCollector {
         self.len() == 0
     }
 
+    /// `array_splice($list, $offset)`: takes the errors after the first
+    /// `offset` ones out of the list.
+    pub fn split_off(&self, offset: usize) -> Vec<Error> {
+        let mut errors = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let offset = offset.min(errors.len());
+        errors.split_off(offset)
+    }
+
     /// The errors, in order.
     pub fn errors(&self) -> Vec<Error> {
         self.0
@@ -843,6 +851,8 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
         let collected_error_count_before_constructor = errors.as_ref().map_or(0, |c| c.len());
         let skip_invalid_attributes = base.flag(context, SKIP_INVALID_ATTRIBUTES, false);
         let mut denormalized_arguments = PhpArray::new();
+        let mut failed_arguments: Vec<String> = Vec::new();
+        let mut has_invalid_argument = false;
         for constructor_parameter in &constructor.parameters {
             if has_enough_errors(context) {
                 return php::new_instance_without_constructor(class).map_err(Error::php);
@@ -893,7 +903,7 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                                     continue;
                                 }
                                 collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
-                                params.insert(param_name, parameter_data.clone());
+                                has_invalid_argument = true;
                             }
                             Err(error) => return Err(error),
                         }
@@ -923,7 +933,7 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     reflection_class,
                     constructor_parameter,
                     param_name,
-                    parameter_data.clone(),
+                    parameter_data,
                     &attribute_context,
                     format,
                 ) {
@@ -932,11 +942,12 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                         params.insert(param_name, value);
                     }
                     Err(exception) if is_not_normalizable(&exception) => {
+                        failed_arguments.push(key.clone());
                         if skip_invalid_attributes {
                             skipped = true;
                         } else {
                             collect(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS, exception)?;
-                            params.insert(param_name, parameter_data);
+                            has_invalid_argument = true;
                         }
                     }
                     Err(error) => return Err(error),
@@ -997,6 +1008,21 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                 Some(class.to_owned()),
             ));
         }
+        if has_invalid_argument {
+            // the raw value of an invalid argument must not reach the constructor, where PHP could coerce it
+            // the object normalizer sets the valid arguments without denormalizing them again
+            context.insert(
+                DENORMALIZED_CONSTRUCTOR_ARGUMENTS,
+                Value::Array(denormalized_arguments),
+            );
+
+            // the errors of these values are collected already
+            for key in &failed_arguments {
+                data.unset(key);
+            }
+
+            return php::new_instance_without_constructor(class).map_err(Error::php);
+        }
         if !constructor.name.eq_ignore_ascii_case("__construct") {
             let instance = call_static_constructor(reflection_class, &constructor, &params)?;
             // do not set a parameter that has been set in the constructor
@@ -1045,6 +1071,12 @@ pub fn instantiate_object<B: NormalizerBehavior + ?Sized>(
                     DENORMALIZED_CONSTRUCTOR_ARGUMENTS,
                     Value::Array(denormalized_arguments),
                 );
+
+                // the errors of these values are collected already
+                for key in &failed_arguments {
+                    data.unset(key);
+                }
+
                 return php::new_instance_without_constructor(class).map_err(Error::php);
             }
             Err(thrown) => return Err(Error::php(thrown)),

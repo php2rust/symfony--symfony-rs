@@ -4505,3 +4505,88 @@ fn testCollectionCanBeWrittenThroughAnotherNameOfItsAdderWhenNoneIsExcluded(
         collection_written_through(class, key, &context)
     );
 }
+
+/// `$serializer->denormalize([$attribute => null],
+/// NullablePropertiesWithNonNullablePhpDocDummy::class)`, with an
+/// `ArrayDenormalizer` or not.
+fn denormalize_null(attribute: &str, arrays: bool) -> Result<Value> {
+    declared::declare();
+    let extractor = PropertyInfoExtractor::new(
+        vec![],
+        vec![
+            Arc::new(PhpDocExtractor::default()),
+            Arc::new(ReflectionExtractor::default()),
+        ],
+        vec![],
+        vec![],
+        vec![],
+    );
+    let normalizer = object_normalizer(ObjectNormalizerArgs {
+        property_type_extractor: Some(Arc::new(extractor)),
+        ..ObjectNormalizerArgs::default()
+    });
+    let mut normalizers = vec![normalizer];
+    if arrays {
+        normalizers.insert(0, Arc::new(ArrayDenormalizer::default()));
+    }
+    let mut data = PhpArray::new();
+    data.insert(attribute, Value::Null);
+    serializer(normalizers).denormalize(
+        data.into(),
+        &local("NullablePropertiesWithNonNullablePhpDocDummy"),
+        None,
+        &PhpArray::new(),
+    )
+}
+
+#[rstest]
+#[case::object("object")]
+#[case::array("array")]
+#[case::int("int")]
+#[case::setter("withSetter")]
+fn testDenormalizeNullWhenOnlyTheNativeTypeIsNullable(#[case] attribute: &str) {
+    let object = denormalize_null(attribute, true).unwrap();
+
+    assert_eq!(Value::Null, read(&object, attribute));
+}
+
+#[rstest]
+#[case::setter("withNonNullableSetter")]
+#[case::untyped_property("untyped")]
+fn testDenormalizeNullWhenTheNativeTypeIsNotNullable(#[case] attribute: &str) {
+    assert_null_is_no_int(denormalize_null(attribute, false));
+}
+
+fn assert_null_is_no_int(result: Result<Value>) {
+    let error = support::expect_error(result, "NotNormalizableValueException", None);
+    assert!(
+        error
+            .get_message()
+            .contains("must be one of \"int\" (\"null\" given)")
+    );
+}
+
+#[test]
+fn testDenormalizeNullWhenTheNativeTypeIsMixed() {
+    assert_null_is_no_int(denormalize_null("mixed", false));
+}
+
+#[test]
+fn testIsWritableCacheSkipsLongKeys() {
+    let (normalizer, _serializer) = normalizer();
+    let mut data = PhpArray::new();
+    data.insert("a".repeat(100_000), "value".into());
+    data.insert("foo", "bar".into());
+
+    let dummy = denorm(
+        &normalizer,
+        data,
+        &features("ObjectDummy"),
+        None,
+        &PhpArray::new(),
+    )
+    .unwrap();
+
+    assert_eq!(Value::from("bar"), call(&dummy, "getFoo"));
+    assert_eq!(1, normalizer.is_writable_cache_len());
+}

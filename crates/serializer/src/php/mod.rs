@@ -615,6 +615,18 @@ pub fn iterate(value: &Value) -> Result<Vec<(Value, Value)>, Thrown> {
     }
 }
 
+/// `$array[$key] = $value` for an item of an iterator: "yield from" can
+/// restart the numbering of the items, so an integer key that a list
+/// already has adds to the list.
+pub fn insert_item(array: &mut PhpArray, key: Key, value: Value) {
+    if matches!(key, Key::Int(_)) && array.contains_key(&key) && array.is_list() {
+        // A list can always take one more item.
+        let _ = array.push(value);
+    } else {
+        array.insert(key, value);
+    }
+}
+
 /// Reading a PHP array by string key, as `$array['key']` does.
 pub trait ArrayExt {
     /// `$array[$key] ?? null`, `None` when the key is missing.

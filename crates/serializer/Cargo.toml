@@ -118,6 +118,7 @@ symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bund
 rstest = "0.26.1"
 php2rs-compatibility-tools = { workspace = true, features = ["value", "vectors"] }
 serde_json = "1.0.154"
+tempfile = "3"
 # `ArrayAdapter` behind `PropertyInfoCacheExtractor` in ObjectNormalizerTest.
 symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache" }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", path = "../dependency-injection" }

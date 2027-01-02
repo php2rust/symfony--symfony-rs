@@ -369,6 +369,116 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\ConstructorCallsDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ConstructorCallsDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "sortOrder",
+                        "type": "?int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "string",
+                            "ZGVmYXVsdA=="
+                        ]
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "constructed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ConstructorCallsDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "sortOrder",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ConstructorCallsDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "?int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\ConstructorCallsDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Debug\\Serializer",
         "kind": "class",
         "abstract": false,
@@ -2219,6 +2329,65 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\DummyCard",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyCard",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "number",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "number",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyCard",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\DummyEntityWithStringAndDateTime",
         "kind": "class",
         "abstract": false,
@@ -3617,6 +3786,124 @@
             {
                 "name": "type",
                 "class": "Symfony\\Component\\Serializer\\Tests\\DummyIdentityDocument",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\DummyPayment",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyPayment",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "method",
+                        "type": "Symfony\\Component\\Serializer\\Tests\\DummyCard|Symfony\\Component\\Serializer\\Tests\\DummyTransfer",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "method",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyPayment",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "Symfony\\Component\\Serializer\\Tests\\DummyCard|Symfony\\Component\\Serializer\\Tests\\DummyTransfer",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\DummyTransfer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyTransfer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "iban",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "iban",
+                "class": "Symfony\\Component\\Serializer\\Tests\\DummyTransfer",
                 "visibility": "public",
                 "set_visibility": null,
                 "static": false,
@@ -20624,6 +20911,113 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveListConstructorDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/RecursiveListConstructorDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveListConstructorDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param array<int, RecursiveListConstructorDummy> $children\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "children",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "constructed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveListConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveListConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var array<int, RecursiveListConstructorDummy>\n     */",
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveListConstructorDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var string\n     */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Fixtures\\RecursiveVariadicConstructorDummy",
         "kind": "class",
         "abstract": false,
@@ -25738,6 +26132,106 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateBaseDocument",
+        "kind": "class",
+        "abstract": true,
+        "final": false,
+        "readonly": false,
+        "file": "Mapping/ClassDiscriminatorMappingTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateBaseDocument",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "type",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateBaseDocument",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateChildDocument",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Mapping/ClassDiscriminatorMappingTest.php",
+        "parent": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateBaseDocument",
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Mapping\\DiscriminatorPrivateBaseDocument",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Mapping\\Loader\\_AttrMap_ClassLevelSource",
         "kind": "class",
         "abstract": false,
@@ -27620,7 +28114,7 @@
                     },
                     {
                         "name": "child",
-                        "type": "?Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                        "type": "?self",
                         "optional": true,
                         "variadic": false,
                         "reference": false,
@@ -27662,7 +28156,7 @@
                 "get_hook": false,
                 "set_hook": null,
                 "promoted": true,
-                "type": "?Symfony\\Component\\Serializer\\Tests\\NestedObjectDummy",
+                "type": "?self",
                 "default": null,
                 "doc": null,
                 "attributes": []
@@ -43701,6 +44195,22 @@
                 "default": null,
                 "doc": null,
                 "attributes": []
+            },
+            {
+                "name": "nullableXml",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\DummyWithObjectOrScalarUnion",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\Serializer\\Tests\\Normalizer\\XmlScalarDummy",
+                "default": null,
+                "doc": null,
+                "attributes": []
             }
         ],
         "constants": []
@@ -56323,6 +56833,217 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/ObjectNormalizerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "setWithSetter",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "withSetter",
+                        "type": "?Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectTypedDummy",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "withSetter",
+                        [
+                            "var",
+                            "withSetter"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setWithNonNullableSetter",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "withNonNullableSetter",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "withNonNullableSetter",
+                        [
+                            "var",
+                            "withNonNullableSetter"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "object",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectTypedDummy",
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ObjectTypedDummy The object */",
+                "attributes": []
+            },
+            {
+                "name": "array",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?array",
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ObjectTypedDummy[] The objects */",
+                "attributes": []
+            },
+            {
+                "name": "int",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?int",
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var int The number */",
+                "attributes": []
+            },
+            {
+                "name": "mixed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "mixed",
+                "default": [
+                    "int",
+                    1
+                ],
+                "doc": "/** @var int The number */",
+                "attributes": []
+            },
+            {
+                "name": "withSetter",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ObjectTypedDummy The object */",
+                "attributes": []
+            },
+            {
+                "name": "untyped",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var int The number */",
+                "attributes": []
+            },
+            {
+                "name": "withNonNullableSetter",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\NullablePropertiesWithNonNullablePhpDocDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?int",
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var int The number */",
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ObjectConstructorArgsWithDefaultValueDummy",
         "kind": "class",
         "abstract": false,
@@ -66842,6 +67563,732 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ReparsingDateTimeImmutable",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/DateTimeNormalizerTest.php",
+        "parent": "DateTimeImmutable",
+        "interfaces": [
+            "DateTimeInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ReparsingDateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "datetime",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "string",
+                            "bm93"
+                        ]
+                    },
+                    {
+                        "name": "timezone",
+                        "type": "?DateTimeZone",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "__serialize",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__unserialize",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "data",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "__wakeup",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__set_state",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "array",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromFormat",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "format",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "datetime",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "timezone",
+                        "type": "?DateTimeZone",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "createFromTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timestamp",
+                        "type": "int|float",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getLastErrors",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "format",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "format",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getTimezone",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getOffset",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getMicrosecond",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "int",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "diff",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "targetObject",
+                        "type": "DateTimeInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "absolute",
+                        "type": "bool",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "bool",
+                            false
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "modify",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "modifier",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "add",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "interval",
+                        "type": "DateInterval",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "sub",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "interval",
+                        "type": "DateInterval",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setTimezone",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timezone",
+                        "type": "DateTimeZone",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setTime",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "hour",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "minute",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "second",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    },
+                    {
+                        "name": "microsecond",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "setDate",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "month",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "day",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setISODate",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "week",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "dayOfWeek",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            1
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "setTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timestamp",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setMicrosecond",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "microsecond",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromMutable",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "DateTime",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromInterface",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "DateTimeImmutable",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "DateTimeInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": [
+            [
+                "ATOM",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "COOKIE",
+                [
+                    "string",
+                    "bCwgZC1NLVkgSDppOnMgVA=="
+                ]
+            ],
+            [
+                "ISO8601",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzTw=="
+                ]
+            ],
+            [
+                "ISO8601_EXPANDED",
+                [
+                    "string",
+                    "WC1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "RFC822",
+                [
+                    "string",
+                    "RCwgZCBNIHkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC850",
+                [
+                    "string",
+                    "bCwgZC1NLXkgSDppOnMgVA=="
+                ]
+            ],
+            [
+                "RFC1036",
+                [
+                    "string",
+                    "RCwgZCBNIHkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC1123",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC7231",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgXEdcTVxU"
+                ]
+            ],
+            [
+                "RFC2822",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC3339",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "RFC3339_EXTENDED",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzLnZQ"
+                ]
+            ],
+            [
+                "RSS",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "W3C",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ]
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\RestrictedDiscriminatorBase",
         "kind": "class",
         "abstract": true,
@@ -71203,6 +72650,732 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ThrowingDateTimeImmutable",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Normalizer/DateTimeNormalizerTest.php",
+        "parent": "DateTimeImmutable",
+        "interfaces": [
+            "DateTimeInterface"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "createFromFormat",
+                "class": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ThrowingDateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "format",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "datetime",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "timezone",
+                        "type": "?DateTimeZone",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "__construct",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "datetime",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "string",
+                            "bm93"
+                        ]
+                    },
+                    {
+                        "name": "timezone",
+                        "type": "?DateTimeZone",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__serialize",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__unserialize",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "data",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "__wakeup",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "__set_state",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "array",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timestamp",
+                        "type": "int|float",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getLastErrors",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "format",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "format",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "getTimezone",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getOffset",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getMicrosecond",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "int",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "diff",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "targetObject",
+                        "type": "DateTimeInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "absolute",
+                        "type": "bool",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "bool",
+                            false
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "modify",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "modifier",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "add",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "interval",
+                        "type": "DateInterval",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "sub",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "interval",
+                        "type": "DateInterval",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setTimezone",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timezone",
+                        "type": "DateTimeZone",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setTime",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "hour",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "minute",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "second",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    },
+                    {
+                        "name": "microsecond",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "setDate",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "month",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "day",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setISODate",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "week",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "dayOfWeek",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "int",
+                            1
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "setTimestamp",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "timestamp",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "setMicrosecond",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "static",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "microsecond",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromMutable",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "DateTime",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            },
+            {
+                "name": "createFromInterface",
+                "class": "DateTimeImmutable",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "DateTimeImmutable",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "object",
+                        "type": "DateTimeInterface",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": [
+            [
+                "ATOM",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "COOKIE",
+                [
+                    "string",
+                    "bCwgZC1NLVkgSDppOnMgVA=="
+                ]
+            ],
+            [
+                "ISO8601",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzTw=="
+                ]
+            ],
+            [
+                "ISO8601_EXPANDED",
+                [
+                    "string",
+                    "WC1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "RFC822",
+                [
+                    "string",
+                    "RCwgZCBNIHkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC850",
+                [
+                    "string",
+                    "bCwgZC1NLXkgSDppOnMgVA=="
+                ]
+            ],
+            [
+                "RFC1036",
+                [
+                    "string",
+                    "RCwgZCBNIHkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC1123",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC7231",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgXEdcTVxU"
+                ]
+            ],
+            [
+                "RFC2822",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "RFC3339",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ],
+            [
+                "RFC3339_EXTENDED",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzLnZQ"
+                ]
+            ],
+            [
+                "RSS",
+                [
+                    "string",
+                    "RCwgZCBNIFkgSDppOnMgTw=="
+                ]
+            ],
+            [
+                "W3C",
+                [
+                    "string",
+                    "WS1tLWRcVEg6aTpzUA=="
+                ]
+            ]
+        ]
+    },
+    {
         "name": "Symfony\\Component\\Serializer\\Tests\\Normalizer\\TruePropertyDummy",
         "kind": "class",
         "abstract": false,
@@ -72284,6 +74457,98 @@
                 "set_hook": null,
                 "promoted": true,
                 "type": "int",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\SkipInvalidListDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SkipInvalidAttributesTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\SkipInvalidListDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param list<int>    $ids\n     * @param list<string> $names\n     */",
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "ids",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    },
+                    {
+                        "name": "names",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            []
+                        ]
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "ids",
+                "class": "Symfony\\Component\\Serializer\\Tests\\SkipInvalidListDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "names",
+                "class": "Symfony\\Component\\Serializer\\Tests\\SkipInvalidListDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
                 "default": null,
                 "doc": null,
                 "attributes": []
@@ -73689,6 +75954,84 @@
                 "set_hook": null,
                 "promoted": true,
                 "type": "bool",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\Serializer\\Tests\\VariadicIntDummy",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "SerializerTest.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\Serializer\\Tests\\VariadicIntDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "ints",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": true,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "constructed",
+                "class": "Symfony\\Component\\Serializer\\Tests\\VariadicIntDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": true,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "ints",
+                "class": "Symfony\\Component\\Serializer\\Tests\\VariadicIntDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
                 "default": null,
                 "doc": null,
                 "attributes": []

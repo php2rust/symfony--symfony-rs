@@ -23,22 +23,31 @@ spl_autoload_register(static function (string $class): void {
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Header\Headers;
+use Symfony\Component\Mime\Header\UnstructuredHeader;
 use Symfony\Component\Mime\Message;
 use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\File;
+use Symfony\Component\Mime\Part\Multipart\AlternativePart;
+use Symfony\Component\Mime\Part\Multipart\MixedPart;
+use Symfony\Component\Mime\Part\Multipart\RelatedPart;
 use Symfony\Component\Mime\Part\TextPart;
 use Symfony\Component\Mime\RawMessage;
-use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
+use Symfony\Component\PropertyInfo\Extractor\PhpStanExtractor;
+use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
+use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Normalizer\ArrayDenormalizer;
+use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 use Symfony\Component\Serializer\Normalizer\MimeMessageNormalizer;
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
 use Symfony\Component\Serializer\Normalizer\PropertyNormalizer;
 use Symfony\Component\Serializer\Serializer;
 
-$extractor = new PhpDocExtractor();
+$extractor = new PropertyInfoExtractor([], [new PhpStanExtractor(), new ReflectionExtractor()]);
 $propertyNormalizer = new PropertyNormalizer(null, null, $extractor);
 $serializer = new Serializer([
     new ArrayDenormalizer(),
+    new DateTimeNormalizer(),
     new MimeMessageNormalizer($propertyNormalizer),
     new ObjectNormalizer(null, null, null, $extractor),
     $propertyNormalizer,
@@ -61,9 +70,21 @@ $headers->setMaxLineLength(60);
 $email = (new Email())->subject('Text subject')->text('Text content')->html('<b>Hi</b>', 'iso-8859-1')
     ->addPart(new DataPart('attached', 'a.txt'));
 
-// A DateHeader's date goes to the ObjectNormalizer here (the serializer of
-// the test has no DateTimeNormalizer); SerializerPassTest covers it with
-// one.
+$dates = new Headers();
+$dates->addDateHeader('Date', new DateTimeImmutable('2026-01-02 03:04:05 +02:00'));
+$dates->addDateHeader('Expires', new DateTimeImmutable('2026-01-02 03:04:05 +02:00'));
+$dates->add(new UnstructuredHeader('In-Reply-To', '<original@example.com>'));
+$dates->addIdHeader('References', ['original@example.com', 'reply@example.com']);
+
+$mixed = new MixedPart(
+    new AlternativePart(new TextPart('Text'), new TextPart('<p>HTML</p>', 'utf-8', 'html')),
+    new DataPart('a;b', 'report.csv', 'text/csv'),
+);
+$logo = (new DataPart('GIF89a', 'logo.gif', 'image/gif'))->setContentId('logo@example.com');
+// without it RelatedPart adds a random one
+$logo->getHeaders()->addIdHeader('Content-ID', 'logo@example.com');
+$related = new RelatedPart(new TextPart('<img src="cid:logo@example.com">', 'utf-8', 'html'), $logo);
+
 $cases = [
     'text_part' => $text,
     'data_part' => $data,
@@ -72,6 +93,12 @@ $cases = [
     'raw_chunks' => new RawMessage(['a', 'b']),
     'message' => new Message(null, new TextPart('body')),
     'email' => $email,
+    'dates' => $dates,
+    'binary_part' => new DataPart("%PDF-1.7\n%\xE2\xE3\xCF\xD3", 'invoice.pdf', 'application/pdf'),
+    'file_part' => new DataPart(new File('/tmp/source.php'), 'source.txt', 'text/plain'),
+    'mixed_part' => $mixed,
+    'related_part' => $related,
+    'email_in_another_charset' => (new Email())->text("caf\xE9", 'iso-8859-1')->html("<p>caf\xE9</p>", 'iso-8859-1'),
 ];
 $out = [];
 foreach ($cases as $name => $value) {

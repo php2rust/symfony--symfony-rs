@@ -85,18 +85,21 @@ impl ClassDiscriminatorMapping {
     /// is initialized and holds a string, an integer or a backed enum.
     fn carried_type(&self, object: &Object) -> Option<String> {
         let info = reflection_class(object.class(), Some(object))?;
-        let value = if let Some(property) = info.get_property(&self.type_property) {
+        // the private properties of the parent classes are not visible from the class of the object
+        let declared = info.get_property(&self.type_property).cloned().or_else(|| {
+            info.parents.iter().find_map(|parent| {
+                php::class_info(parent)?
+                    .get_property(&self.type_property)
+                    .cloned()
+            })
+        });
+        let value = if let Some(property) = &declared {
             // `ReflectionProperty::getValue()` throws for a property that
             // is not initialized.
             if !property.hooks.has_get() {
                 stored_value(object, &property.name)?;
             }
             get_value(object, property).ok()?
-        } else if info.parents.iter().any(|parent| {
-            php::class_info(parent).is_some_and(|p| p.get_property(&self.type_property).is_some())
-        }) {
-            // `property_exists()` does not see a parent's private property.
-            return None;
         } else {
             // A property that the object got at run time.
             stored_value(object, &self.type_property)?

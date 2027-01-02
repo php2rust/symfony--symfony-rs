@@ -208,6 +208,10 @@ pub const ABSTRACT_MULTIPART_PART: &str = "Symfony\\Component\\Mime\\Part\\Abstr
 pub const ALTERNATIVE_PART: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\AlternativePart";
 /// `Symfony\Component\Mime\Part\Multipart\MixedPart`.
 pub const MIXED_PART: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\MixedPart";
+/// `Symfony\Component\Mime\Part\Multipart\RelatedPart`.
+pub const RELATED_PART: &str = "Symfony\\Component\\Mime\\Part\\Multipart\\RelatedPart";
+/// `Symfony\Component\Mime\Part\File`.
+pub const FILE: &str = "Symfony\\Component\\Mime\\Part\\File";
 
 fn abstract_multipart_part(parent: &ClassInfo) -> ClassInfo {
     with_methods(
@@ -226,6 +230,50 @@ fn abstract_multipart_part(parent: &ClassInfo) -> ClassInfo {
                 "",
             ),
             method("getParts", vec![], "array"),
+        ],
+    )
+}
+
+fn related_part(parent: &ClassInfo) -> ClassInfo {
+    with_methods(
+        ClassInfo::new(RELATED_PART)
+            .extends(parent)
+            .property(private("mainPart", Some(ABSTRACT_PART), None)),
+        vec![
+            method(
+                "__construct",
+                vec![
+                    param("mainPart", ABSTRACT_PART),
+                    param("part", ABSTRACT_PART),
+                    param("parts", ABSTRACT_PART).variadic(),
+                ],
+                "",
+            ),
+            method("getParts", vec![], "array"),
+        ],
+    )
+}
+
+/// `Symfony\Component\Mime\Part\File`: a path, read when a part is
+/// rendered.
+fn file() -> ClassInfo {
+    with_methods(
+        ClassInfo::new(FILE)
+            .property(private("path", Some("string"), None))
+            .property(private("filename", Some("?string"), None)),
+        vec![
+            method(
+                "__construct",
+                vec![
+                    param("path", "string"),
+                    param("filename", "?string").optional(Value::Null),
+                ],
+                "",
+            ),
+            method("getPath", vec![], "string"),
+            method("getContentType", vec![], "string"),
+            method("getSize", vec![], "int"),
+            method("getFilename", vec![], "string"),
         ],
     )
 }
@@ -499,6 +547,7 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
     let multipart = abstract_multipart_part(&part);
     let alternative = ClassInfo::new(ALTERNATIVE_PART).extends(&multipart);
     let mixed = ClassInfo::new(MIXED_PART).extends(&multipart);
+    let related = related_part(&multipart);
     let base = abstract_header();
     let unstructured = unstructured(&base);
     let parameterized = parameterized(&unstructured);
@@ -512,6 +561,8 @@ static CLASSES: LazyLock<HashMap<String, (Arc<ClassInfo>, bool)>> = LazyLock::ne
         (data, false),
         (alternative, false),
         (mixed, false),
+        (related, false),
+        (file(), false),
         (multipart, true),
         (headers(), false),
         (date(&base), false),

@@ -6,7 +6,9 @@
 //
 //   php serializer_objects.php
 
-require '/demo/vendor/autoload.php';
+require __DIR__.'/lib/upstream_install.php';
+
+upstream_install('symfony/serializer');
 
 use Symfony\Component\Serializer\Encoder\DecoderInterface;
 use Symfony\Component\Serializer\Encoder\EncoderInterface;

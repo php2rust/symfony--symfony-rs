@@ -7685,6 +7685,7 @@ dependencies = [
  "rstest",
  "serde_json",
  "stacker",
+ "tempfile",
  "twox-hash",
 ]
 

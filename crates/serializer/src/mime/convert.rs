@@ -16,7 +16,7 @@ use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
     MailboxListHeader, ParameterizedHeader, PathHeader, UnstructuredHeader,
 };
-use symfony_mime::part::{Body, DataPart, Multipart, MultipartPart, Part, TextPart};
+use symfony_mime::part::{Body, DataPart, File, Multipart, MultipartPart, Part, TextPart};
 use symfony_mime::raw_message::{RawBody, RawMessage};
 use symfony_mime::{AnyMessage, Email, Message};
 
@@ -395,7 +395,32 @@ fn body_value(body: &Body) -> Result<Value, Thrown> {
     match body {
         Body::String(s) => Ok(bytes(s)),
         Body::Stream(_) => Err(not_shown("A part body that is a stream")),
-        Body::File(_) => Err(not_shown("A part body that is a File")),
+        Body::File(file) => {
+            let object = new_object(classes::FILE);
+            set(&object, "path", bytes(file.get_path()));
+            set(
+                &object,
+                "filename",
+                optional_bytes(file.get_stored_filename()),
+            );
+            Ok(Value::Object(object))
+        }
+    }
+}
+
+/// The file a PHP `File` object holds.
+pub(super) fn file_from_value(value: &Value) -> Result<File, Thrown> {
+    let object = object_of(value, classes::FILE, "The file")?;
+    let path = string_of(&get(object, "path"), "File::$path")?;
+    let filename = optional_string_of(&get(object, "filename"), "File::$filename")?;
+    Ok(File::new(path, filename.as_deref()))
+}
+
+/// `TextPart::$body`: a string or a `File`.
+fn body_of(object: &Object) -> Result<Body, Thrown> {
+    match get(object, "body") {
+        file @ Value::Object(_) => file_from_value(&file).map(Body::File),
+        other => string_of(&other, "TextPart::$body").map(Body::String),
     }
 }
 
@@ -433,30 +458,39 @@ pub(super) fn write_text(object: &Object, part: &TextPart) -> Result<(), Thrown>
     write_text_part(object, part)
 }
 
-fn write_multipart(object: &Object, part: &MultipartPart) -> Result<(), Thrown> {
+/// Writes the state of `part` into the properties of `object`.
+pub(super) fn write_multipart(object: &Object, part: &MultipartPart) -> Result<(), Thrown> {
     set(object, "headers", headers_to_value(part.get_headers())?);
     set(object, "boundary", optional_str(part.stored_boundary()));
     let parts = part.get_parts().map_err(|e| thrown(&e))?;
-    let parts = parts
-        .iter()
-        .map(part_to_value)
-        .collect::<Result<Vec<_>, _>>()?;
+    let mut parts = parts.iter();
+    // `RelatedPart::getParts()` starts with the main part, `$parts` does not hold it
+    if let Multipart::Related { main } = part.kind() {
+        set(object, "mainPart", part_to_value(main)?);
+        parts.next();
+    }
+    let parts = parts.map(part_to_value).collect::<Result<Vec<_>, _>>()?;
     set(object, "parts", Value::Array(PhpArray::list(parts)));
     Ok(())
 }
 
 /// A part as a PHP object of its class: a `TextPart`, a `DataPart`, an
-/// `AlternativePart` or a `MixedPart`.
+/// `AlternativePart`, a `MixedPart` or a `RelatedPart`.
 ///
 /// # Errors
 ///
-/// A part of another class, or a body that is a stream or a file.
+/// A part of another class, or a body that is a stream.
 pub fn part_to_value(part: &Part) -> Result<Value, Thrown> {
     let object = new_object(part.class());
     match part {
         Part::Text(p) => write_text_part(&object, p)?,
         Part::Data(p) => write_data_part(&object, p)?,
-        Part::Multipart(p) if matches!(p.kind(), Multipart::Alternative | Multipart::Mixed) => {
+        Part::Multipart(p)
+            if matches!(
+                p.kind(),
+                Multipart::Alternative | Multipart::Mixed | Multipart::Related { .. }
+            ) =>
+        {
             write_multipart(&object, p)?;
         }
         other => return Err(not_shown(&format!("A part of class {}", other.class()))),
@@ -465,7 +499,7 @@ pub fn part_to_value(part: &Part) -> Result<Value, Thrown> {
 }
 
 fn text_part_of(object: &Object) -> Result<TextPart, Thrown> {
-    let body = string_of(&get(object, "body"), "TextPart::$body")?;
+    let body = body_of(object)?;
     let charset =
         optional_string_of(&get(object, "charset"), "TextPart::$charset")?.map(|s| utf8(&s));
     let subtype = utf8(&string_of(&get(object, "subtype"), "TextPart::$subtype")?);
@@ -491,7 +525,7 @@ fn fill_text_part(object: &Object, part: &mut TextPart) -> Result<(), Thrown> {
 }
 
 fn data_part_of(object: &Object) -> Result<DataPart, Thrown> {
-    let body = string_of(&get(object, "body"), "TextPart::$body")?;
+    let body = body_of(object)?;
     let media_type = utf8(&string_of(
         &get(object, "mediaType"),
         "DataPart::$mediaType",
@@ -529,7 +563,13 @@ pub fn part_from_value(value: &Value) -> Result<Part, Thrown> {
         data_part_of(object).map(Part::Data)
     } else if class == TextPart::CLASS {
         text_part_of(object).map(Part::Text)
-    } else if class == classes::ALTERNATIVE_PART || class == classes::MIXED_PART {
+    } else if [
+        classes::ALTERNATIVE_PART,
+        classes::MIXED_PART,
+        classes::RELATED_PART,
+    ]
+    .contains(&class.as_str())
+    {
         multipart_of(object, &class).map(Part::Multipart)
     } else {
         Err(not_shown(&format!("A part of class {class}")))
@@ -543,6 +583,13 @@ fn multipart_of(object: &Object, class: &str) -> Result<MultipartPart, Thrown> {
         .collect::<Result<Vec<_>, _>>()?;
     let mut part = if class == classes::MIXED_PART {
         MultipartPart::mixed(parts)
+    } else if class == classes::RELATED_PART {
+        let main = part_from_value(&get(object, "mainPart"))?;
+        let mut parts = parts.into_iter();
+        let Some(first) = parts.next() else {
+            return Err(not_shown("A RelatedPart without a related part"));
+        };
+        MultipartPart::related(main, first, parts).map_err(|e| thrown(&e))?
     } else {
         MultipartPart::alternative(parts)
     };

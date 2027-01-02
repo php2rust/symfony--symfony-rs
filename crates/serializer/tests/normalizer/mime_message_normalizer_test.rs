@@ -6,10 +6,12 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_serializer::encoder::JsonEncoder;
 use php2rs_rustfony_serializer::mime::{self, ABSTRACT_PART};
 use php2rs_rustfony_serializer::normalizer::array_denormalizer::ArrayDenormalizer;
+use php2rs_rustfony_serializer::normalizer::date_time_normalizer::DateTimeNormalizer;
 use php2rs_rustfony_serializer::normalizer::mime_message_normalizer::MimeMessageNormalizer;
 use php2rs_rustfony_serializer::normalizer::object_normalizer::ObjectNormalizerArgs;
 use php2rs_rustfony_serializer::normalizer::property_normalizer::{
@@ -22,11 +24,12 @@ use php2rs_rustfony_serializer::{Component, Error, Serializer, SerializerInterfa
 use rstest::{fixture, rstest};
 use serde_json::Value as Json;
 use symfony_mime::address::Address;
-use symfony_mime::header::Headers;
-use symfony_mime::part::{DataPart, Part, TextPart};
+use symfony_mime::header::{DateHeader, Header, Headers, ParameterizedHeader, UnstructuredHeader};
+use symfony_mime::part::{Body, DataPart, File, MultipartPart, Part, TextPart};
 use symfony_mime::raw_message::RawMessage;
 use symfony_mime::{AnyMessage, Email, Message};
-use symfony_property_info::extractor::PhpDocExtractor;
+use symfony_property_info::PropertyInfoExtractor;
+use symfony_property_info::extractor::{PhpStanExtractor, ReflectionExtractor};
 
 use crate::declared;
 
@@ -43,7 +46,16 @@ fn foreign_class() -> String {
 fn serializer() -> Arc<Serializer> {
     declared::declare();
     mime::declare();
-    let extractor = Arc::new(PhpDocExtractor::default());
+    let extractor = Arc::new(PropertyInfoExtractor::new(
+        vec![],
+        vec![
+            Arc::new(PhpStanExtractor::default()),
+            Arc::new(ReflectionExtractor::default()),
+        ],
+        vec![],
+        vec![],
+        vec![],
+    ));
     let property_normalizer: Component = Arc::new(
         PropertyNormalizer::new(PropertyNormalizerArgs {
             property_type_extractor: Some(extractor.clone()),
@@ -54,6 +66,7 @@ fn serializer() -> Arc<Serializer> {
     Serializer::new(
         vec![
             Arc::new(ArrayDenormalizer::default()),
+            Arc::new(DateTimeNormalizer::default()),
             Arc::new(MimeMessageNormalizer::new(property_normalizer.clone()).unwrap()),
             Arc::new(
                 ObjectNormalizer::new(ObjectNormalizerArgs {
@@ -267,6 +280,7 @@ fn recorded(case: &str) -> String {
 /// The values the recorder serializes, made with the Rust component.
 fn recorded_value(case: &str) -> Value {
     let message = |message: AnyMessage| mime::message_to_value(&message).unwrap();
+    let part = |part: Part| mime::part_to_value(&part).unwrap();
     match case {
         "text_part" => mime::part_to_value(&text_part()).unwrap(),
         "data_part" => {
@@ -317,6 +331,28 @@ fn recorded_value(case: &str) -> Value {
             None,
             Some(Part::Text(TextPart::plain("body").unwrap())),
         ))),
+        "dates" => {
+            let mut headers = Headers::default();
+            headers.add_date_header("Date", date()).unwrap();
+            headers.add_date_header("Expires", date()).unwrap();
+            headers
+                .add(UnstructuredHeader::new("In-Reply-To", "<original@example.com>").unwrap())
+                .unwrap();
+            headers
+                .add_id_header("References", ["original@example.com", "reply@example.com"])
+                .unwrap();
+            mime::headers_to_value(&headers).unwrap()
+        }
+        "binary_part" => part(pdf().into()),
+        "mixed_part" => part(mixed_part()),
+        "related_part" => {
+            let mut logo = logo();
+            logo.get_headers_mut()
+                .add_id_header("Content-ID", ["logo@example.com"])
+                .unwrap();
+            part(related_part(logo))
+        }
+        "email_in_another_charset" => message(AnyMessage::from(latin_1_email())),
         _ => {
             let mut email = email();
             email.html(Some("<b>Hi</b>".into()), "iso-8859-1").unwrap();
@@ -337,9 +373,215 @@ fn recorded_value(case: &str) -> Value {
 #[case::raw_chunks("raw_chunks")]
 #[case::message("message")]
 #[case::email("email")]
+#[case::dates("dates")]
+#[case::binary_part("binary_part")]
+#[case::mixed_part("mixed_part")]
+#[case::related_part("related_part")]
+#[case::email_in_another_charset("email_in_another_charset")]
 fn serialized_like_php(serializer: Arc<Serializer>, #[case] case: &str) {
     let json = serializer
         .serialize(&recorded_value(case), "json", &PhpArray::new())
         .unwrap();
     assert_eq!(recorded(case), String::from_utf8_lossy(json.as_bytes()));
+}
+
+/// The same for a part of a file: an empty file named as the recorded one.
+#[rstest]
+fn a_file_part_is_serialized_like_php(serializer: Arc<Serializer>) {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("source.php");
+    std::fs::write(&path, "").unwrap();
+    let path = path.to_str().unwrap();
+    let part = data_part(File::new(path, None), "source.txt", "text/plain");
+
+    let json = serializer
+        .serialize(
+            &mime::part_to_value(&part.into()).unwrap(),
+            "json",
+            &PhpArray::new(),
+        )
+        .unwrap();
+
+    let mut expected: Json = serde_json::from_str(&recorded("file_part")).unwrap();
+    expected["body"]["path"] = path.into();
+    assert_eq!(
+        expected,
+        serde_json::from_slice::<Json>(json.as_bytes()).unwrap()
+    );
+}
+
+/// `new \DateTimeImmutable('2026-01-02 03:04:05 +02:00')`.
+fn date() -> DateTimeImmutable {
+    DateTimeImmutable::new("2026-01-02 03:04:05 +02:00", None).unwrap()
+}
+
+/// `new DataPart($body, $filename, $contentType)`.
+fn data_part(body: impl Into<Body>, filename: &str, content_type: &str) -> DataPart {
+    DataPart::new(body, Some(filename.as_bytes()), Some(content_type), None).unwrap()
+}
+
+fn csv() -> DataPart {
+    data_part("a;b", "report.csv", "text/csv")
+}
+
+fn pdf() -> DataPart {
+    data_part(
+        b"%PDF-1.7\n%\xE2\xE3\xCF\xD3".to_vec(),
+        "invoice.pdf",
+        "application/pdf",
+    )
+}
+
+fn logo() -> DataPart {
+    let mut logo = data_part("GIF89a", "logo.gif", "image/gif");
+    logo.set_content_id("logo@example.com").unwrap();
+    logo
+}
+
+fn html_part(html: &str) -> Part {
+    TextPart::new(html, Some("utf-8"), "html", None)
+        .unwrap()
+        .into()
+}
+
+fn mixed_part() -> Part {
+    MultipartPart::mixed([
+        MultipartPart::alternative([
+            TextPart::plain("Text").unwrap().into(),
+            html_part("<p>HTML</p>"),
+        ])
+        .into(),
+        csv().into(),
+    ])
+    .into()
+}
+
+fn related_part(logo: DataPart) -> Part {
+    MultipartPart::related(
+        html_part("<img src=\"cid:logo@example.com\">"),
+        logo.into(),
+        [],
+    )
+    .unwrap()
+    .into()
+}
+
+/// The email with a text and an HTML text in ISO-8859-1.
+fn latin_1_email() -> Email {
+    let mut email = Email::default();
+    email
+        .text(Some(b"caf\xE9".to_vec().into()), "iso-8859-1")
+        .unwrap();
+    email
+        .html(Some(b"<p>caf\xE9</p>".to_vec().into()), "iso-8859-1")
+        .unwrap();
+    email
+}
+
+/// `$serializer->deserialize($serializer->serialize($email, 'json'),
+/// Email::class, 'json')`, with the email as a PHP object.
+fn round_trip(serializer: &Serializer, email: Email) -> (Value, Value) {
+    let email = mime::message_to_value(&AnyMessage::from(email)).unwrap();
+    let json = serializer
+        .serialize(&email, "json", &PhpArray::new())
+        .unwrap();
+    let denormalized = serializer
+        .deserialize(&Value::String(json), Email::CLASS, "json", &PhpArray::new())
+        .unwrap();
+    (email, denormalized)
+}
+
+/// `(new Email())->text('Text content')`.
+fn text_email() -> Email {
+    let mut email = Email::default();
+    email.text(Some("Text content".into()), "utf-8").unwrap();
+    email
+}
+
+#[rstest]
+#[case::date(DateHeader::new("Date", date()).unwrap().into())]
+#[case::in_reply_to(
+    UnstructuredHeader::new("In-Reply-To", "<original@example.com>").unwrap().into()
+)]
+#[case::references(
+    UnstructuredHeader::new("References", "<original@example.com> <reply@example.com>")
+        .unwrap()
+        .into()
+)]
+#[case::expires(DateHeader::new("Expires", date()).unwrap().into())]
+#[case::parameterized(
+    ParameterizedHeader::new("X-Campaign", "welcome", [("variant", Some("b"))]).unwrap().into()
+)]
+fn testHeadersRoundTrip(serializer: Arc<Serializer>, #[case] header: Header) {
+    let mut email = text_email();
+    email.get_headers_mut().add(header).unwrap();
+
+    let (email, denormalized) = round_trip(&serializer, email);
+
+    declared::assert_equals(
+        call(&email, "getHeaders"),
+        &call(&denormalized, "getHeaders"),
+    );
+}
+
+#[rstest]
+#[case::media_type(csv())]
+#[case::binary_content(pdf())]
+#[case::content_id({
+    let mut logo = logo();
+    logo.as_inline();
+    logo
+})]
+#[case::file_with_another_media_type(data_part(
+    File::new(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"), None),
+    "source.txt",
+    "text/plain",
+))]
+fn testAttachmentsRoundTrip(serializer: Arc<Serializer>, #[case] attachment: DataPart) {
+    let mut email = text_email();
+    email.add_part(attachment);
+
+    let (email, denormalized) = round_trip(&serializer, email);
+
+    declared::assert_equals(
+        call(&email, "getAttachments"),
+        &call(&denormalized, "getAttachments"),
+    );
+}
+
+#[rstest]
+fn testDenormalizeAttachmentWithoutClass(serializer: Arc<Serializer>) {
+    let data = php_array!["attachments" => php_array![
+        php_array!["body" => "a;b", "filename" => "report.csv", "contentType" => "text/csv"],
+    ]];
+
+    let email = denormalize(&serializer, data.into(), Email::CLASS).unwrap();
+
+    declared::assert_equals(
+        php_array![mime::part_to_value(&csv().into()).unwrap()],
+        &call(&email, "getAttachments"),
+    );
+}
+
+#[rstest]
+#[case::text(TextPart::plain("Text content").unwrap().into())]
+#[case::text_in_another_charset(
+    TextPart::new(b"caf\xE9".to_vec(), Some("iso-8859-1"), "plain", None).unwrap().into()
+)]
+#[case::mixed(mixed_part())]
+#[case::related(related_part(logo()))]
+fn testBodyRoundTrip(serializer: Arc<Serializer>, #[case] body: Part) {
+    let mut email = Email::default();
+    email.set_body(Some(body));
+
+    let (email, denormalized) = round_trip(&serializer, email);
+
+    declared::assert_equals(call(&email, "getBody"), &call(&denormalized, "getBody"));
+}
+
+#[rstest]
+fn testTextInAnotherCharsetRoundTrip(serializer: Arc<Serializer>) {
+    let (email, denormalized) = round_trip(&serializer, latin_1_email());
+
+    declared::assert_equals(email, &denormalized);
 }

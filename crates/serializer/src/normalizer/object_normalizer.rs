@@ -576,24 +576,29 @@ impl NormalizerBehavior for ObjectNormalizer {
             php::serialized_hash(b"", &Value::Array(write_context)).unwrap_or_default()
         );
         {
-            let mut cache = self
+            let cache = self
                 .is_writable_cache
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner);
             if let Some((_, cached)) = cache.iter().find(|(key, _)| *key == cache_key) {
                 return Ok(*cached);
             }
+        }
+        let info_context = property_info_context(context, &WRITE_KEYS);
+        let store = |writable: bool| {
+            // Avoid retaining arbitrarily long keys from the input.
+            if attribute.len() > 256 {
+                return writable;
+            }
+            let mut cache = self
+                .is_writable_cache
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
             if cache.len() > 1000 {
                 // stop memory leak if there are many keys
                 cache.drain(..500);
             }
-        }
-        let info_context = property_info_context(context, &WRITE_KEYS);
-        let store = |writable: bool| {
-            self.is_writable_cache
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push((cache_key.clone(), writable));
+            cache.push((cache_key.clone(), writable));
             writable
         };
         // constructor parameters can be set when instantiating, even when property info reports them as not writable

@@ -561,6 +561,10 @@ impl MetadataAwareNameConverter {
         class: &str,
         context: &Context,
     ) -> Result<Option<String>> {
+        // Avoid retaining arbitrarily long keys from the input: denormalizing also calls this method with the keys of the input.
+        if property_name.len() > 256 {
+            return self.get_cache_value_for_normalization(property_name, class, context);
+        }
         let cache_key = Self::get_cache_key(class, context);
         let known = cached_name(&read(&self.normalize_cache), &cache_key, property_name);
         if let Some(value) = known {

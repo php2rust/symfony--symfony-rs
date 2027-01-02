@@ -296,6 +296,47 @@ fn testNormalizeText() {
 }
 
 #[test]
+fn testNormalizePreservesFileBytesWithLineFlags() {
+    let Some(txt) = fixture_file("test.txt") else {
+        return;
+    };
+    let file = spl_file_object(&txt);
+    // `\SplFileObject::DROP_NEW_LINE | \SplFileObject::READ_AHEAD`
+    file.as_object()
+        .unwrap()
+        .call_method("setFlags", &[Value::Int(1 | 2)])
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        TEST_TXT_CONTENT.as_bytes(),
+        file_get_contents(&normalize(&normalizer(), &file))
+    );
+}
+
+#[test]
+fn testDenormalizePreservesPlusSigns() {
+    let file = denormalize(
+        &normalizer(),
+        "data:text/plain,C++%20and%20C%2B%2B",
+        "SplFileObject",
+    );
+
+    assert_eq!(b"C++ and C++", get_content(&file).as_slice());
+}
+
+#[test]
+fn testDenormalizePreservesPlusSignsInBase64() {
+    let file = denormalize(
+        &normalizer(),
+        "data:application/octet-stream;base64,+w==",
+        "SplFileObject",
+    );
+
+    assert_eq!(b"\xFB", get_content(&file).as_slice());
+}
+
+#[test]
 fn testDenormalizeSplFileInfo() {
     let file = denormalize(&normalizer(), TEST_TXT_DATA, "SplFileInfo");
 
@@ -375,6 +416,16 @@ fn testDenormalizeHttpFoundationFile() {
     "data:,Hello%2C%20World!",
     "SplFileObject",
     "data:text/plain,Hello%2C%20World%21"
+)]
+#[case::parameter_without_media_type(
+    "data:;charset=utf-8,Bonjour",
+    "SplFileObject",
+    "data:text/plain;charset=utf-8,Bonjour"
+)]
+#[case::parameter_without_media_type_base64(
+    "data:;charset=utf-8;base64,SGVsbG8=",
+    "SplFileObject",
+    "data:text/plain;charset=utf-8,Hello"
 )]
 #[case::no_media_type_base64(
     "data:;base64,SGVsbG8gV29ybGQh",

@@ -23,8 +23,9 @@ pub use convert::{
     message_from_value, message_to_value, part_from_value, part_to_value, register_email_subclass,
 };
 use convert::{
-    address_list_entry_of, address_list_of, address_list_value, array_of, bytes, new_object,
-    optional_string_of, string_of, thrown, write_data_part, write_header, write_text,
+    address_list_entry_of, address_list_of, address_list_value, array_of, bytes, file_from_value,
+    new_object, optional_string_of, string_of, thrown, write_data_part, write_header,
+    write_multipart, write_text,
 };
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyStore, engine};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
@@ -33,7 +34,7 @@ use symfony_mime::header::{
     DateHeader, Header, HeaderBody, Headers, IdentificationHeader, MailboxHeader,
     MailboxListHeader, ParameterizedHeader, PathHeader, UnstructuredHeader,
 };
-use symfony_mime::part::{Body, DataPart, TextPart};
+use symfony_mime::part::{Body, DataPart, MultipartPart, TextPart};
 use symfony_mime::raw_message::RawMessage;
 use symfony_mime::{Group, Message};
 
@@ -117,9 +118,19 @@ impl MimeObject {
                 "getaddresses" => Ok(self.get("addresses")),
                 _ => Err(undefined(&self.info.name, name)),
             }
+        } else if self.is(classes::FILE) {
+            self.file_method(name)
         } else if self.info.is_a(ABSTRACT_PART) {
             match name.to_ascii_lowercase().as_str() {
                 "getheaders" => Ok(self.get("headers")),
+                // `array_merge([$this->mainPart], parent::getParts())`
+                "getparts" if self.is(classes::RELATED_PART) => {
+                    let parts = array_of(&self.get("parts"), "AbstractMultipartPart::$parts")?;
+                    let main = std::iter::once(self.get("mainPart"));
+                    Ok(Value::Array(PhpArray::list(
+                        main.chain(parts.values().cloned()),
+                    )))
+                }
                 "getparts" => Ok(self.get("parts")),
                 "getbody" => Ok(self.get("body")),
                 "getdisposition" => Ok(self.get("disposition")),
@@ -134,6 +145,28 @@ impl MimeObject {
             }
         } else {
             self.message_method(name, &arg(0))
+        }
+    }
+
+    /// The methods of `File`.
+    fn file_method(&self, name: &str) -> Result<Value, Thrown> {
+        let file = file_from_value(&self.this())?;
+        match name.to_ascii_lowercase().as_str() {
+            "getpath" => Ok(bytes(file.get_path())),
+            "getcontenttype" => Ok(Value::from(file.get_content_type())),
+            // `filesize()` gives false with a warning for a file that is not there, and false is the int 0
+            "getsize" => Ok(Value::Int(
+                file.get_size()
+                    .ok()
+                    .and_then(|size| i64::try_from(size).ok())
+                    .unwrap_or(0),
+            )),
+            "getfilename" => {
+                let filename = bytes(&file.get_filename());
+                self.set("filename", filename.clone());
+                Ok(filename)
+            }
+            _ => Err(undefined(&self.info.name, name)),
         }
     }
 
@@ -196,6 +229,13 @@ impl MimeObject {
             self.set("body", body);
         } else if class == TextPart::CLASS || class == DataPart::CLASS {
             self.construct_part(&class, arguments)?;
+        } else if class == classes::FILE {
+            self.set("path", bytes(&string(0, "path")?));
+            let filename =
+                optional_string_of(&arg(1), &self.argument("__construct", 1, "filename"))?;
+            self.set("filename", filename.map_or(Value::Null, |f| bytes(&f)));
+        } else if class == classes::RELATED_PART {
+            self.construct_related(arguments)?;
         } else if self.info.is_a(classes::ABSTRACT_MULTIPART_PART) {
             // `AbstractPart ...$parts`
             for (i, part) in arguments.iter().enumerate() {
@@ -251,6 +291,31 @@ impl MimeObject {
         Ok(())
     }
 
+    /// The constructor of `RelatedPart`: a related part without a
+    /// `Content-ID` header gets a random one.
+    fn construct_related(&self, arguments: &[Value]) -> Result<(), Thrown> {
+        for (i, name) in ["mainPart", "part"].into_iter().enumerate() {
+            let part = arguments.get(i).cloned().unwrap_or(Value::Null);
+            if !php_value_is_a(&part, ABSTRACT_PART) {
+                return Err(type_error(
+                    &self.argument("__construct", i, name),
+                    ABSTRACT_PART,
+                    &part,
+                ));
+            }
+        }
+        let parts = arguments
+            .iter()
+            .map(part_from_value)
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut parts = parts.into_iter();
+        let (Some(main), Some(part)) = (parts.next(), parts.next()) else {
+            return Ok(());
+        };
+        let related = MultipartPart::related(main, part, parts).map_err(|e| thrown(&e))?;
+        write_multipart(&self.me(), &related)
+    }
+
     /// The constructor of `TextPart` and `DataPart`.
     fn construct_part(&self, class: &str, arguments: &[Value]) -> Result<(), Thrown> {
         let arg = |i: usize| arguments.get(i).cloned().unwrap_or(Value::Null);
@@ -259,6 +324,7 @@ impl MimeObject {
         let e = |e: symfony_mime::Error| thrown(&e);
         let body = match arg(0) {
             Value::String(s) => Body::String(s.as_bytes().to_vec()),
+            file if php_value_is_a(&file, classes::FILE) => Body::File(file_from_value(&file)?),
             other => {
                 return Err(Thrown::new(
                     "TypeError",

@@ -1,6 +1,7 @@
 //! Upstream: symfony/serializer Tests/Mapping/ClassDiscriminatorMappingTest.php
 
-use php2rs_compatibility_tools::value::{Object, Value};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{Object, Value, php_array};
 use php2rs_rustfony_serializer::mapping::ClassDiscriminatorMapping;
 use php2rs_rustfony_serializer::{ClassOrObject, php};
 
@@ -175,4 +176,32 @@ fn testMappedObjectTypeSupportsIntBackedEnums() {
     let document = document(class, enum_case("DiscriminatorIntDocumentType", "SECOND"));
 
     assert_mapped_type("2", &mapping, &document);
+}
+
+#[test]
+fn testMappedObjectTypeReadsAPrivateDiscriminatorPropertyOfAParentClass() {
+    let class = "DiscriminatorPrivateChildDocument";
+    let mapping = mapping(&[("rf_actual", class), ("rf_previous", class)]);
+
+    for ty in ["rf_actual", "rf_previous"] {
+        let document = declared::new(&local(class), &[Value::from(ty)]);
+        assert_mapped_type(ty, &mapping, &document);
+    }
+}
+
+#[test]
+fn testMappedObjectTypeReadsADynamicDiscriminatorProperty() {
+    let types = ["rf_actual", "rf_previous"];
+    let mapping = ClassDiscriminatorMapping::new(
+        "type",
+        types
+            .iter()
+            .map(|ty| ((*ty).to_owned(), "stdClass".to_owned()))
+            .collect(),
+        None,
+    );
+
+    let object = StdClass::object(php_array!["type" => "rf_previous"]);
+
+    assert_mapped_type("rf_previous", &mapping, object.as_object().unwrap());
 }

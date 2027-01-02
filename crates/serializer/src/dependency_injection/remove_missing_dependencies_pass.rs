@@ -33,7 +33,13 @@ impl CompilerPassInterface for RemoveMissingDependenciesPass {
         // FrameworkBundle aliases "error_renderer" to the default renderer; the serializer-aware one
         // wins when it is available. That used to be a matter of load order inside a single extension,
         // which no longer decides anything now that the two live in different ones.
-        if container.has_alias("error_renderer.serializer") {
+        // Any other "error_renderer" comes from the app or from another bundle and has to be kept.
+        if container.has_alias("error_renderer.serializer")
+            && (!container.has("error_renderer")
+                || container.has_alias("error_renderer")
+                    && container.get_alias("error_renderer")?.to_string()
+                        == "error_renderer.default")
+        {
             container.set_alias("error_renderer", "error_renderer.serializer")?;
         }
 

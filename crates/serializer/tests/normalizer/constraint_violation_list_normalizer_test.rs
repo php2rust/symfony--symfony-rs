@@ -345,3 +345,52 @@ fn assert_equals(expected: &Value, actual: &Value) {
         "expected {expected:?}, got {actual:?}"
     );
 }
+
+#[test]
+fn testNormalizeWithMetadataAwareNameConverterAndIndexedPath() {
+    let normalizer = ConstraintViolationListNormalizer::new(
+        PhpArray::new(),
+        Some(metadata_aware_name_converter(&[
+            DUMMY_CLASS_TWO,
+            DUMMY_CLASS_ONE,
+        ])),
+    );
+    let of = |message: &str, class: &str, path: &str| {
+        violation(
+            message,
+            "a",
+            PhpArray::new(),
+            new_dummy_class(class),
+            path,
+            None,
+            None,
+        )
+    };
+    let list = list(vec![
+        of("too long", DUMMY_CLASS_ONE, "code[0]"),
+        of("too short", DUMMY_CLASS_TWO, "child[fooBar][0]"),
+    ]);
+
+    let normalized = normalize(&normalizer, &list);
+
+    let paths: Vec<&Value> = normalized
+        .as_array()
+        .and_then(|data| data.get(&"violations".into()))
+        .and_then(Value::as_array)
+        .unwrap()
+        .values()
+        .map(|violation| {
+            violation
+                .as_array()
+                .and_then(|violation| violation.get(&"propertyPath".into()))
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            &Value::from("identifier[0]"),
+            &Value::from("nested[fooBar][0]")
+        ],
+        paths
+    );
+}

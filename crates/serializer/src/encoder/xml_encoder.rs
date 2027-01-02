@@ -247,6 +247,36 @@ fn attributes(document: &XmlDocument, id: NodeId) -> Vec<(String, String)> {
         .collect()
 }
 
+/// `\is_string($value) && str_contains($value, "\0")`.
+fn contains_null_byte(value: &Value) -> bool {
+    matches!(value, Value::String(s) if s.as_bytes().contains(&0))
+}
+
+/// `appendComment($node, $data)`.
+fn append_comment(parent: &mut Element, data: &Value) -> Result<()> {
+    let comment = string_argument(data, &format!("{CLASS}::appendComment"), "#2 ($data)")?;
+    // comments are written as is: "-->" would end the comment and turn what follows into markup
+    if comment.windows(2).any(|pair| pair == b"--") || comment.ends_with(b"-") {
+        return Err(Error::not_encodable(
+            "An XML comment cannot contain \"--\" nor end with \"-\".",
+        ));
+    }
+    parent.append(Node::Comment(comment));
+    Ok(())
+}
+
+/// `continuesCdataSection($node)` of the child at `index`: whether a CDATA
+/// section directly follows another one; libxml merged such sections before
+/// version 2.14.
+fn continues_cdata_section(document: &XmlDocument, children: &[NodeId], index: usize) -> bool {
+    let is_section = |index| {
+        children
+            .get(index)
+            .is_some_and(|&id| document.node_type(id) == NodeType::CData)
+    };
+    is_section(index) && index.checked_sub(1).is_some_and(is_section)
+}
+
 /// `$node->nodeValue`.
 fn node_value(document: &XmlDocument, id: NodeId) -> Value {
     Value::from(document.text_content(id))
@@ -498,17 +528,8 @@ impl XmlEncoder {
                     && Self::is_element_name_valid(attribute_name)?
                 {
                     let mut data = data;
-                    if !is_scalar(&data) {
-                        data = match self.serializer() {
-                            Some(_) => self.normalize(&data, format, context, "buildXml")?,
-                            None => {
-                                return Err(Error::php(Thrown::new(
-                                    "Error",
-                                    "Call to a member function normalize() on null",
-                                    0,
-                                )));
-                            }
-                        };
+                    if !data.is_null() && !is_scalar(&data) {
+                        data = self.normalize(&data, format, context, "buildXml")?;
                     }
                     if let Value::Bool(b) = data {
                         data = match self.get_boolean_repr(context)? {
@@ -521,25 +542,28 @@ impl XmlEncoder {
                     {
                         continue;
                     }
+                    if contains_null_byte(&data) {
+                        return Err(Error::not_encodable(
+                            "An XML attribute value cannot contain a null byte.",
+                        ));
+                    }
+                    if data.is_null() {
+                        data = Value::from("");
+                    }
                     let value = string_argument(&data, "DOMElement::setAttribute", "#2 ($value)")?;
                     parent.set_attribute(attribute_name, &value);
                 } else if matches!(&key, Value::String(s) if s.as_bytes() == b"#") {
                     append = self.select_node_type(parent, at_root, &data, call, root)?;
                 } else if matches!(&key, Value::String(s) if s.as_bytes() == b"#comment") {
                     if !self.ignores(context, ENCODER_IGNORED_NODE_TYPES, XML_COMMENT_NODE)? {
-                        let comment = string_argument(
-                            &data,
-                            &format!("{CLASS}::appendComment"),
-                            "#2 ($data)",
-                        )?;
-                        // comments are written as is: "-->" would end the comment and turn what follows into markup
-                        if comment.windows(2).any(|pair| pair == b"--") || comment.ends_with(b"-") {
-                            return Err(Error::not_encodable(
-                                "An XML comment cannot contain \"--\" nor end with \"-\".",
-                            ));
+                        let comments: Vec<&Value> = match &data {
+                            Value::Array(comments) => comments.values().collect(),
+                            comment => vec![comment],
+                        };
+                        for comment in comments {
+                            append_comment(parent, comment)?;
+                            append = true;
                         }
-                        parent.append(Node::Comment(comment));
-                        append = true;
                     }
                 } else if let (Value::Array(array), false) = (&data, key_is_numeric)
                     && (Self::is_element_name_valid(&key_bytes)?
@@ -671,6 +695,9 @@ impl XmlEncoder {
                 let normalized = self.normalize(val, format, context, "selectNodeType")?;
                 return self.select_node_type(node, at_root, &normalized, call, root);
             }
+            _ if contains_null_byte(val) => {
+                return Err(Error::not_encodable("XML text cannot contain a null byte."));
+            }
             _ if is_numeric(val) => {
                 let nan = php2rs_compatibility_tools::value::ops::to_float(val).is_nan();
                 let text = if nan { b"NAN".to_vec() } else { to_bytes(val)? };
@@ -786,33 +813,52 @@ impl XmlEncoder {
             return Ok(node_value(document, id));
         }
 
-        if let [only] = children
-            && matches!(document.node_type(*only), NodeType::Text | NodeType::CData)
+        if matches!(
+            document.node_type(children[0]),
+            NodeType::Text | NodeType::CData
+        ) && (1..children.len()).all(|next| continues_cdata_section(document, children, next))
         {
-            return Ok(node_value(document, *only));
+            return Ok(node_value(document, id));
         }
 
         let mut value = PhpArray::new();
-        for &subnode in children {
+        for (index, &subnode) in children.iter().enumerate() {
             let node_type = i64::from(document.node_type(subnode).as_int());
             if self.ignores(context, DECODER_IGNORED_NODE_TYPES, node_type)? {
+                continue;
+            }
+
+            if continues_cdata_section(document, children, index) {
+                let name = Key::from_bytes(document.node_name(subnode).as_bytes());
+                if let Some(Value::Array(sections)) = value.get_mut(&name)
+                    && let Some(last) = sections.keys().last().cloned()
+                    && let Some(Value::String(section)) = sections.get_mut(&last)
+                {
+                    *section = PhpString::from(
+                        [
+                            section.as_bytes(),
+                            document.text_content(subnode).as_bytes(),
+                        ]
+                        .concat(),
+                    );
+                }
                 continue;
             }
 
             // The next level of the document: PHP's stack grows
             let val = with_room(|| self.parse_xml(document, subnode, context))?;
 
-            let item_key = match &val {
-                Value::Array(array) if document.node_name(subnode) == "item" => array
-                    .get(&Key::from("@key"))
-                    .filter(|k| !k.is_null())
-                    .cloned(),
-                _ => None,
-            };
-            if let (Some(item_key), Value::Array(array)) = (item_key, &val) {
-                let key = Key::from_value(&item_key).ok_or_else(|| {
-                    Error::php(Thrown::new("TypeError", "Illegal offset type", 0))
-                })?;
+            let is_item = document.node_type(subnode) == NodeType::Element
+                && document.node_name(subnode) == "item";
+            if let Value::Array(array) = &val
+                && is_item
+                && array.isset("@key")
+            {
+                // the key as it is written: the value of "@key" can be cast to a float
+                let key = attributes(document, subnode)
+                    .into_iter()
+                    .find(|(name, _)| name == "key")
+                    .map_or_else(|| Key::from(""), |(_, key)| Key::from_bytes(key.as_bytes()));
                 let entry = match array.get(&Key::from("#")) {
                     Some(text) if array.len() == 2 && !text.is_null() => text.clone(),
                     _ => val.clone(),
