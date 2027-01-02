@@ -13,23 +13,23 @@ const SPECIAL_ARROW_INPUT: &str = "↔ - ↔️"; // The first arrow is particul
 #[case::fr(
     "fr",
     "un 😺, 🐈‍⬛, et a 🦁 vont au 🏞️",
-    "un chat qui sourit, chat noir, et a tête de lion vont au parc national️"
+    "un chat qui sourit, chat noir, et a tête de lion vont au parc national"
 )]
 #[case::en(
     "en",
     "a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛",
-    "a grinning cat, black cat, and a lion go to national park️... smiling face with heart-eyes party popper yellow heart"
+    "a grinning cat, black cat, and a lion go to national park... smiling face with heart-eyes party popper yellow heart"
 )]
-#[case::en_arrow("en", SPECIAL_ARROW_INPUT, "left-right arrow - left-right arrow️")]
+#[case::en_arrow("en", SPECIAL_ARROW_INPUT, "left-right arrow - left-right arrow")]
 #[case::fr_arrow(
     "fr",
     SPECIAL_ARROW_INPUT,
-    "flèche gauche droite - flèche gauche droite️"
+    "flèche gauche droite - flèche gauche droite"
 )]
 #[case::github_arrow(
     "github",
     SPECIAL_ARROW_INPUT,
-    ":left_right_arrow: - :left_right_arrow:️"
+    ":left_right_arrow: - :left_right_arrow:"
 )]
 #[case::slack_arrow("slack", SPECIAL_ARROW_INPUT, "↔ - :left_right_arrow:")]
 #[case::gitlab("gitlab", "🤼", ":wrestlers:")]
@@ -51,6 +51,32 @@ fn testTransliterate(#[case] locale: &str, #[case] input: &str, #[case] expected
     assert_eq!(
         expected.as_bytes(),
         tr.transliterate(input.as_bytes(), 0, -1).unwrap()
+    );
+}
+
+/// Over `provideFullyQualifiedEmoji()`.
+#[rstest]
+#[case("en", "I \u{2764}\u{FE0F} PHP", "I red heart PHP")]
+#[case("en", "\u{1F3F3}\u{FE0F}\u{200D}\u{1F308}", "rainbow flag")]
+#[case("en", "\u{1F937}\u{200D}\u{2640}\u{FE0F}", "woman shrugging")]
+#[case("en", "\u{2764}\u{FE0F}\u{2764}\u{FE0F}", "red heartred heart")]
+#[case("github", "1\u{FE0F}\u{20E3}", ":one:")]
+#[case("github", "\u{1F3F3}\u{FE0F}\u{200D}\u{1F308}", ":rainbow_flag:")]
+#[case("slack", "\u{2764}\u{FE0F}\u{200D}\u{1F525}", ":heart_on_fire:")]
+#[case("en", "\u{A9}\u{FE0F} 1\u{FE0F}", "\u{A9}\u{FE0F} 1\u{FE0F}")]
+fn testFullyQualifiedEmoji(#[case] locale: &str, #[case] input: &str, #[case] expected: &str) {
+    let tr = EmojiTransliterator::create(&format!("emoji-{locale}"), EmojiTransliterator::FORWARD)
+        .unwrap();
+    assert_eq!(expected, tr.transliterate_str(input));
+}
+
+#[test]
+fn testFullyQualifiedEmojiInSlice() {
+    let tr = EmojiTransliterator::create("emoji-en", EmojiTransliterator::FORWARD).unwrap();
+    assert_eq!(
+        "\u{2764}\u{FE0F} red heart".as_bytes(),
+        tr.transliterate("\u{2764}\u{FE0F} \u{2764}\u{FE0F}".as_bytes(), 3, -1)
+            .unwrap()
     );
 }
 
@@ -183,14 +209,14 @@ fn testTransliterateGivesTheSameResultAsStrtr(
         ),
         (
             "keycaps",
-            "1\u{FE0F}\u{20E3} #\u{FE0F}\u{20E3}2\u{20E3} *\u{FE0F}\u{20E3} 10\u{FE0F}\u{20E3} 9 \u{FE0F}\u{20E3}",
+            "1\u{20E3} #\u{20E3}2\u{20E3} *\u{20E3} 10\u{20E3} 9 \u{20E3}",
         ),
-        ("text presentation", "↔ ↔\u{FE0F} © ®\u{FE0F} ™"),
+        ("text presentation", "↔ ↔ © ® ™"),
         (
             "no emoji",
             "It’s a “great” day \u{2013} isn’t it… 10 € «oui»",
         ),
-        ("Japanese", "今日はいい天気〰\u{FE0F}ですね〽"),
+        ("Japanese", "今日はいい天気〰ですね〽"),
         (
             "shortcodes",
             "At 10:30 :thumbsup: :+1::tada: :tada:thumbsup: :not_a_shortcode: :",
@@ -247,10 +273,18 @@ fn testReverse() {
     let tr = EmojiTransliterator::create("emoji-github", EmojiTransliterator::REVERSE).unwrap();
     assert_eq!("github-emoji", tr.id());
     assert_eq!("🎉".as_bytes(), tr.transliterate(b":tada:", 0, -1).unwrap());
+    assert_eq!(
+        "👍 👍 💥 💥",
+        tr.transliterate_str(":+1: :thumbsup: :boom: :collision:")
+    );
 
     let tr = EmojiTransliterator::create("emoji-gitlab", EmojiTransliterator::REVERSE).unwrap();
     assert_eq!("gitlab-emoji", tr.id());
     assert_eq!("🎉".as_bytes(), tr.transliterate(b":tada:", 0, -1).unwrap());
+    assert_eq!(
+        "👍 👍 😆 😆",
+        tr.transliterate_str(":+1: :thumbsup: :satisfied: :laughing:")
+    );
 
     let tr = EmojiTransliterator::create("emoji-slack", EmojiTransliterator::FORWARD).unwrap();
     assert_eq!("emoji-slack", tr.id());

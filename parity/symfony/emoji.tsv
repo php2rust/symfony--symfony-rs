@@ -2,8 +2,8 @@
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testAllTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testAllTransliterator
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testBadOffsets	ported	crates/emoji/tests/emoji_transliterator_test.rs::testBadOffsets
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testEmptySlice	ported	crates/emoji/tests/emoji_transliterator_test.rs::testEmptySlice
-Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testFullyQualifiedEmoji	pending	
-Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testFullyQualifiedEmojiInSlice	pending	
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testFullyQualifiedEmoji	ported	crates/emoji/tests/emoji_transliterator_test.rs::testFullyQualifiedEmoji
+Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testFullyQualifiedEmojiInSlice	ported	crates/emoji/tests/emoji_transliterator_test.rs::testFullyQualifiedEmojiInSlice
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testGetErrorCodeWithUninitializedTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testGetErrorCodeWithUninitializedTransliterator
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testGetErrorMessageWithUninitializedTransliterator	ported	crates/emoji/tests/emoji_transliterator_test.rs::testGetErrorMessageWithUninitializedTransliterator
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testKeysHaveTheExpectedStructure	n/a: reads private constants of upstream's search, which the port does not have (it finds each key in a hash map by its length)	
@@ -15,4 +15,4 @@ Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testSliceEndingInside
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterate	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterate
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterateGivesTheSameResultAsStrtr	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterateGivesTheSameResultAsStrtr
 Tests/EmojiTransliteratorTest.php	EmojiTransliteratorTest::testTransliterateWithInvalidLocale	ported	crates/emoji/tests/emoji_transliterator_test.rs::testTransliterateWithInvalidLocale
-Tests/Util/GzipStreamWrapperTest.php	GzipStreamWrapperTest::testRequireRestoresTheFileWrapperWhenOpcacheServesACachedFile	pending	
+Tests/Util/GzipStreamWrapperTest.php	GzipStreamWrapperTest::testRequireRestoresTheFileWrapperWhenOpcacheServesACachedFile	n/a: Util/GzipStreamWrapper.php is not ported: it reads .php.gz maps through PHP's file stream wrapper, and the port ships none	

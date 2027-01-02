@@ -1,5 +1,5 @@
-# symfony/emoji at 69d4da340bbfbc399ad1e19b7af411e5455d1ea0: upstream file	classes	code lines	status	rust files
-EmojiTransliterator.php	EmojiTransliterator	156	ported	crates/emoji/src/emoji_transliterator.rs
+# symfony/emoji at e8c78b7e9b0dedcf4e191437c43eb3237a6a6073: upstream file	classes	code lines	status	rust files
+EmojiTransliterator.php	EmojiTransliterator	162	ported	crates/emoji/src/emoji_transliterator.rs
 Resources/data/emoji-af.php	-	3940	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-ak.php	-	3678	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-am.php	-	3832	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
@@ -170,8 +170,8 @@ Resources/data/emoji-zh.php	-	3940	n/a: data, shipped converted to TSV under cra
 Resources/data/emoji-zh_hant.php	-	3940	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-zh_hant_hk.php	-	3940	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/emoji-zu.php	-	3832	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
-Resources/data/github-emoji.php	-	1872	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
-Resources/data/gitlab-emoji.php	-	3781	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
+Resources/data/github-emoji.php	-	1915	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
+Resources/data/gitlab-emoji.php	-	5502	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/slack-emoji.php	-	1973	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
 Resources/data/text-emoji.php	-	4558	n/a: data, shipped converted to TSV under crates/emoji/data (scripts/record.sh emoji)	
-Util/GzipStreamWrapper.php	GzipStreamWrapper	53	n/a: reads .php.gz maps; the port ships its maps as TSV, none compressed	
+Util/GzipStreamWrapper.php	GzipStreamWrapper	66	n/a: reads .php.gz maps; the port ships its maps as TSV, none compressed	
