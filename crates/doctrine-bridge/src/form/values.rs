@@ -204,11 +204,35 @@ pub fn register_query_builder(read: ReadQueryBuilder) {
     }
 }
 
+/// Gives an application's own PHP object of the builder that `make` makes.
+pub type WriteQueryBuilder = fn(MakeQueryBuilder) -> Value;
+
+static WRITE_QUERY_BUILDER: RwLock<Option<WriteQueryBuilder>> = RwLock::new(None);
+
+/// Lets [`QueryBuilderObject::value`] give an application's own object, so
+/// that the callables of its options can call the methods of the builder by
+/// name. [`register_query_builder`] must read this object.
+pub fn make_query_builders_with(write: WriteQueryBuilder) {
+    *WRITE_QUERY_BUILDER
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) = Some(write);
+}
+
 impl QueryBuilderObject {
-    /// The builder `make` makes, as a PHP object.
+    /// The builder `make` makes, as a PHP object: the one of the application
+    /// if it gave one ([`make_query_builders_with`]).
     #[must_use]
     pub fn value(make: MakeQueryBuilder) -> Value {
-        Value::new_object(Self { make })
+        Self::application_value(&make).unwrap_or_else(|| Value::new_object(Self { make }))
+    }
+
+    /// The builder `make` makes, as the PHP object of the application.
+    #[must_use]
+    pub fn application_value(make: &MakeQueryBuilder) -> Option<Value> {
+        let write = *WRITE_QUERY_BUILDER
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        write.map(|write| write(Arc::clone(make)))
     }
 
     /// What makes the builder of a `QueryBuilder` object.

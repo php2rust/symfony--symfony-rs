@@ -1966,3 +1966,41 @@ fn the_builder_of_an_application_is_read() {
 
     assert_eq!(make().err().unwrap().message, "read");
 }
+
+/// The `QueryBuilder` object of an application for a builder that it gets.
+struct WrittenQueryBuilder(MakeQueryBuilder);
+
+impl std::fmt::Debug for WrittenQueryBuilder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WrittenQueryBuilder")
+            .finish_non_exhaustive()
+    }
+}
+
+impl PhpObject for WrittenQueryBuilder {
+    fn class(&self) -> &'static str {
+        "Doctrine\\ORM\\QueryBuilder"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+/// The builders of the other tests of this program get the object too, and
+/// work as before.
+#[test]
+fn an_application_gives_its_own_builder() {
+    values::register_query_builder(|value| {
+        let object = value.as_object()?.downcast_ref::<WrittenQueryBuilder>()?;
+        Some(Arc::clone(&object.0))
+    });
+    values::make_query_builders_with(|make| Value::new_object(WrittenQueryBuilder(make)));
+
+    let builder = QueryBuilderObject::value(Arc::new(|| Err(Thrown::new("Error", "made", 0))));
+
+    let object = builder.as_object().unwrap();
+    assert!(object.downcast_ref::<WrittenQueryBuilder>().is_some());
+    let make = QueryBuilderObject::make_of(&builder).unwrap();
+    assert_eq!(make().err().unwrap().message, "made");
+}
