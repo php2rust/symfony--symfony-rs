@@ -112,6 +112,50 @@ pub enum Class {
 }
 
 impl Class {
+    /// All classes that PHP has.
+    const ALL: [Self; 35] = [
+        Self::BadRequest,
+        Self::UnexpectedValue,
+        Self::SuspiciousOperation,
+        Self::ConflictingHeaders,
+        Self::Json,
+        Self::SessionNotFound,
+        Self::PhpJson,
+        Self::PhpLogic,
+        Self::PhpDomain,
+        Self::PhpUnexpectedValue,
+        Self::PhpInvalidArgument,
+        Self::PhpRuntime,
+        Self::PhpTypeError,
+        Self::PhpValueError,
+        Self::PhpError,
+        Self::File,
+        Self::FileNotFound,
+        Self::AccessDenied,
+        Self::CannotWriteFile,
+        Self::ExtensionFile,
+        Self::FormSizeFile,
+        Self::IniSizeFile,
+        Self::NoFile,
+        Self::NoTmpDirFile,
+        Self::PartialFile,
+        Self::UnexpectedType,
+        Self::Upload,
+        Self::MimeLogic,
+        Self::MimeInvalidArgument,
+        Self::MimeRuntime,
+        Self::Logic,
+        Self::UnsignedUri,
+        Self::UnverifiedSignedUri,
+        Self::ExpiredSignedUri,
+        Self::NotInstantiable,
+    ];
+
+    /// The class with the name `name`.
+    pub fn named(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|class| class.name() == name)
+    }
+
     /// The class name, as `$e::class` gives it.
     pub const fn name(self) -> &'static str {
         match self {
