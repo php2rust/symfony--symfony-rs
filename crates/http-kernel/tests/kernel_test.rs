@@ -2353,3 +2353,25 @@ fn testTrustedProxiesChangedAfterTheKernelSetThemAreKept() {
     Request::set_trusted_proxies(["192.0.2.3"], Request::get_trusted_header_set()).unwrap();
     assert_eq!(["192.0.2.3"], *handle("10.0.0.2"));
 }
+
+/// A server that keeps its kernel: each request is a PHP request of its
+/// own, in which PHP would still have the settings of the boot.
+#[test]
+fn the_settings_of_the_boot_stay_in_each_php_request() {
+    let dir = VarDir::new("request_settings");
+    let kernel = trusting_kernel(
+        &dir,
+        "192.0.2.1,REMOTE_ADDR",
+        "x-forwarded-for",
+        Box::new(|_| {}),
+    );
+    let _server = RemoteAddr::new(None);
+    kernel.boot().unwrap();
+
+    for remote_addr in ["10.0.0.1", "10.0.0.2"] {
+        Request::reset_statics();
+        let request = server_request(&[("REMOTE_ADDR", remote_addr)]);
+        kernel.handle_request(&request, MAIN_REQUEST, true).unwrap();
+        assert_eq!(["192.0.2.1", remote_addr], *trusted_proxies());
+    }
+}

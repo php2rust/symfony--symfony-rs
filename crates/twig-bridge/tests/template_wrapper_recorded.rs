@@ -10,6 +10,8 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
+use std::slice;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, php_array};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
@@ -80,6 +82,54 @@ fn to_json(value: &Value) -> Json {
     }
 }
 
+/// The recorded calls of `part`, and what the port answers to them.
+fn answers(part: &str, template: &str, method: &str) -> (Vec<Json>, Vec<Json>) {
+    let recorded: Json = serde_json::from_str(include_str!("data/template_wrapper.json")).unwrap();
+    let recorded: Vec<Json> = recorded[part]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|case| case["template"] == template && case["method"] == method)
+        .cloned()
+        .collect();
+    assert_ne!(recorded, [] as [Json; 0]);
+    let twig = twig();
+    let mut object = if template == STRING {
+        let arguments = [template.into(), "of a string".into()];
+        call(&twig, "createTemplate", &arguments)
+    } else {
+        call(&twig, "load", &[template.into()])
+    }
+    .unwrap();
+    if part == "template" {
+        object = call(&object, "unwrap", slice::from_ref(&twig)).unwrap();
+    }
+    let answers = recorded
+        .iter()
+        .map(|case| {
+            let arguments = case["arguments"].as_array().unwrap();
+            let arguments: Vec<Value> = arguments.iter().map(from_json).collect();
+            let mut answer = json!({
+                "template": template, "method": method, "arguments": case["arguments"],
+            });
+            add_outcome(&mut answer, call(&object, method, &arguments));
+            answer
+        })
+        .collect();
+    (answers, recorded)
+}
+
+/// What the recorder writes for the outcome of a call.
+fn add_outcome(answer: &mut Json, outcome: Result<Value, Thrown>) {
+    match outcome {
+        Ok(value) => answer["gives"] = to_json(&value),
+        Err(error) => {
+            answer["class"] = json!(error.class);
+            answer["message"] = json!(error.message.to_string_lossy());
+        }
+    }
+}
+
 #[rstest]
 fn a_method_of_a_loaded_template_answers_as_in_php(
     #[values("mail.twig", "plain.twig", "dynamic.twig", STRING)] template: &str,
@@ -94,44 +144,46 @@ fn a_method_of_a_loaded_template_answers_as_in_php(
     )]
     method: &str,
 ) {
-    let recorded: Vec<Json> =
-        serde_json::from_str(include_str!("data/template_wrapper.json")).unwrap();
-    let recorded: Vec<Json> = recorded
-        .into_iter()
-        .filter(|case| case["template"] == template && case["method"] == method)
-        .collect();
-    let twig = twig();
-    let wrapper = if template == STRING {
-        call(
-            &twig,
-            "createTemplate",
-            &[template.into(), "of a string".into()],
-        )
-    } else {
-        call(&twig, "load", &[template.into()])
-    }
-    .unwrap();
-    let answers: Vec<Json> = recorded
-        .iter()
-        .map(|case| {
-            let arguments: Vec<Value> = case["arguments"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(from_json)
-                .collect();
-            let mut answer = json!({
-                "template": template, "method": method, "arguments": case["arguments"],
-            });
-            match call(&wrapper, method, &arguments) {
-                Ok(value) => answer["gives"] = to_json(&value),
-                Err(error) => {
-                    answer["class"] = json!(error.class);
-                    answer["message"] = json!(error.message.to_string_lossy());
-                }
-            }
-            answer
-        })
-        .collect();
+    let (answers, recorded) = answers("wrapper", template, method);
     assert_eq!(answers, recorded);
+}
+
+/// The `Twig\Template` of `$wrapper->unwrap($twig)`.
+#[rstest]
+fn a_method_of_the_template_itself_answers_as_in_php(
+    #[values("mail.twig", "plain.twig", "dynamic.twig", STRING)] template: &str,
+    #[values(
+        "render",
+        "hasBlock",
+        "getBlockNames",
+        "renderBlock",
+        "getSourceContext",
+        "getTemplateName",
+        "getDefaultEscapeStrategy",
+        "isTraitable"
+    )]
+    method: &str,
+) {
+    let (answers, recorded) = answers("template", template, method);
+    assert_eq!(answers, recorded);
+}
+
+#[rstest]
+#[case::its_environment(0, "isOwnedBy", true)]
+#[case::another_environment(1, "isOwnedBy", false)]
+#[case::unwrapped_with_another_environment(2, "unwrap", false)]
+fn a_template_belongs_to_its_environment(
+    #[case] index: usize,
+    #[case] method: &str,
+    #[case] own: bool,
+) {
+    let recorded: Json = serde_json::from_str(include_str!("data/template_wrapper.json")).unwrap();
+    let environment = twig();
+    let wrapper = call(&environment, "load", &["plain.twig".into()]).unwrap();
+    let argument = if own { environment } else { twig() };
+
+    let mut answer = json!({});
+    add_outcome(&mut answer, call(&wrapper, method, &[argument]));
+
+    assert_eq!(answer, recorded["owned"][index]);
 }

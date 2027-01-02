@@ -1,6 +1,6 @@
 <?php
-// The methods of Twig\TemplateWrapper that PHP code calls on a loaded
-// template (scripts/record.sh twig-template-wrapper).
+// The methods of Twig\TemplateWrapper, and of the Twig\Template that its
+// unwrap() gives, that PHP code calls on a loaded template (scripts/record.sh twig-template-wrapper).
 // crates/twig-bridge/tests/template_wrapper_recorded.rs has the same
 // templates.
 // Output: crates/twig-bridge/tests/data/template_wrapper.json
@@ -36,8 +36,21 @@ $calls = [
     ['getTemplateName', []],
     ['getDefaultEscapeStrategy', []],
 ];
+$templateCalls = [
+    ['render', [$context]],
+    ['hasBlock', ['title', $context]],
+    ['hasBlock', ['nope', []]],
+    ['getBlockNames', [[]]],
+    ['renderBlock', ['title', $context]],
+    ['renderBlock', ['title', ['number' => 2, 'shop' => 'other']]],
+    ['renderBlock', ['nope', $context]],
+    ['getSourceContext', []],
+    ['getTemplateName', []],
+    ['getDefaultEscapeStrategy', []],
+    ['isTraitable', []],
+];
 $results = [];
-$record = static function (string $name, callable $load) use ($calls, &$results): void {
+$record = static function (string $name, callable $load, array $calls) use (&$results): void {
     foreach ($calls as [$method, $arguments]) {
         try {
             $gives = $load()->$method(...$arguments);
@@ -51,9 +64,22 @@ $record = static function (string $name, callable $load) use ($calls, &$results)
     }
 };
 foreach (['mail.twig', 'plain.twig', 'dynamic.twig'] as $name) {
-    $record($name, static fn () => $twig->load($name));
+    $record($name, static fn () => $twig->load($name), $calls);
 }
 $string = '{% block title %}string {{ number }}{% endblock %}';
-$record($string, static fn () => $twig->createTemplate($string, 'of a string'));
+$record($string, static fn () => $twig->createTemplate($string, 'of a string'), $calls);
 
-echo json_encode($results, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";
+$wrappers = $results;
+$results = [];
+foreach (['mail.twig', 'plain.twig', 'dynamic.twig'] as $name) {
+    $record($name, static fn () => $twig->load($name)->unwrap($twig), $templateCalls);
+}
+$record($string, static fn () => $twig->createTemplate($string, 'of a string')->unwrap($twig), $templateCalls);
+$unwrapped = $results;
+
+$results = [];
+$other = new Environment(new ArrayLoader([]));
+$record('plain.twig', static fn () => $twig->load('plain.twig'), [['isOwnedBy', [$twig]], ['isOwnedBy', [$other]], ['unwrap', [$other]]]);
+$owned = array_map(static fn (array $result): array => array_diff_key($result, ['template' => 0, 'method' => 0, 'arguments' => 0]), $results);
+
+echo json_encode(['wrapper' => $wrappers, 'template' => $unwrapped, 'owned' => $owned], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";

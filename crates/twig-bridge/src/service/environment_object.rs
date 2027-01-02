@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, ptr};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use symfony_deprecation_contracts::trigger_deprecation;
 use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
@@ -453,6 +454,18 @@ impl EnvironmentObject {
         self.wrapper(wrapper.name(), None)
     }
 
+    /// `mergeGlobals($context)`, which Twig has deprecated.
+    fn merge_globals(&self, mut context: PhpArray) -> Result<PhpArray, twig::Error> {
+        trigger_deprecation(
+            b"twig/twig",
+            b"3.14",
+            b"The \"Twig\\Environment::mergeGlobals\" method is deprecated.",
+        );
+        let globals = self.with_environment(|environment| Ok(environment.globals()))?;
+        context.union(&globals);
+        Ok(context)
+    }
+
     /// `createTemplate($template, $name)`. A string that the build did not
     /// compile is read at run time (`twig::interpreter`).
     ///
@@ -608,6 +621,7 @@ impl EnvironmentObject {
             "getglobals" => {
                 self.with_environment(|environment| Ok(Value::Array(environment.globals())))
             }
+            "mergeglobals" => self.merge_globals(array(0)).map(Value::Array),
             "resetglobals" => {
                 if let Some(environment) = self.built_here() {
                     environment.reset_globals();
@@ -688,7 +702,7 @@ fn register_undefined(environment: &Environment, kind: Undefined, callable: &Val
 }
 
 /// The methods [`EnvironmentObject`] answers.
-const METHODS: [&str; 23] = [
+const METHODS: [&str; 24] = [
     "getLoader",
     "setLoader",
     "addExtension",
@@ -701,6 +715,7 @@ const METHODS: [&str; 23] = [
     "load",
     "createTemplate",
     "getGlobals",
+    "mergeGlobals",
     "resetGlobals",
     "getExtension",
     "getRuntime",

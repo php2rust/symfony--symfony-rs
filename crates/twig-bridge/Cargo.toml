@@ -25,9 +25,9 @@ name = "symfony_twig_bridge"
 
 [features]
 # The lint:twig command (Command/LintCommand.php), on symfony-console.
-console = ["dep:symfony-console", "dep:regex", "dep:symfony-deprecation-contracts"]
+console = ["dep:symfony-console", "dep:regex"]
 # The Twig constraint and TwigValidator (Validator/Constraints/).
-validator = ["dep:symfony-validator", "dep:regex", "dep:symfony-deprecation-contracts"]
+validator = ["dep:symfony-validator", "dep:regex"]
 
 # The emojify filter (Extension/EmojiExtension.php; symfony/emoji is in
 # upstream's require-dev only).
@@ -78,8 +78,8 @@ symfony-stopwatch = { package = "php2rs-rustfony-stopwatch", version = "0.1.0", 
 # Command/*.
 symfony-console = { workspace = true, optional = true }
 regex = { version = "1.13.2", optional = true }
-# The deprecations lint:twig and TwigValidator collect.
-symfony-deprecation-contracts = { workspace = true, optional = true }
+# The deprecations of Twig, and those that lint:twig and TwigValidator collect.
+symfony-deprecation-contracts = { workspace = true }
 # The DumpExtension's cloner and HTML dumper.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper" }
 # The WebLinkExtension's links.
