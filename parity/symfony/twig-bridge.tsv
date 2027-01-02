@@ -66,7 +66,7 @@ Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithInva
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithJsonFormat	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithJsonFormat
 Tests/Command/LintCommandTest.php	LintCommandTest::testLintIncorrectFileWithMarkup	ported	crates/twig-bridge/tests/command/lint_command_test.rs::testLintIncorrectFileWithMarkup
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testCustomErrorTemplateHasTheCharsetOfTwig	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testCustomErrorTemplateHasTheCharsetOfTwig
-Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testCustomErrorTemplateIsHtmlWhenTheSerializerDoesNotSupportTheRequestedFormat	pending	
+Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testCustomErrorTemplateIsHtmlWhenTheSerializerDoesNotSupportTheRequestedFormat	ported	
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfCustomTemplateNotFound	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testFallbackToNativeRendererIfCustomTemplateNotFound
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testFallbackToNativeRendererIfDebugOn	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testFallbackToNativeRendererIfDebugOn
 Tests/ErrorRenderer/TwigErrorRendererTest.php	TwigErrorRendererTest::testRenderCustomErrorTemplate	ported	crates/twig-bridge/tests/error_renderer/twig_error_renderer_test.rs::testRenderCustomErrorTemplate
@@ -2251,7 +2251,7 @@ Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMailHasNoP
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testPublicMailSubject	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testPublicMailSubject
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSerialize	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testSerialize
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testSubject	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testSubject
-Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTextTemplateWithException	pending	
+Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTextTemplateWithException	ported	
 Tests/Mime/NotificationEmailTest.php	NotificationEmailTest::testTheme	ported	crates/twig-bridge/tests/mime/notification_email_test.rs::testTheme
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::test	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::test
 Tests/Mime/TemplatedEmailTest.php	TemplatedEmailTest::testSerialize	ported	crates/twig-bridge/tests/mime/templated_email_test.rs::testSerialize

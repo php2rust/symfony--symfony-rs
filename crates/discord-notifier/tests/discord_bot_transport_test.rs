@@ -7,7 +7,8 @@ use php2rs_rustfony_discord_notifier::{DiscordBotTransport, DiscordOptions};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_response, mock_client, responses_client,
+    Returned, assert_transport_exception, callback_client, json_response, mock_client,
+    mock_response, recording_client, responses_client,
 };
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -148,4 +149,35 @@ fn testSendThrowsWhenTheRecipientIdIsADotSegment(#[case] recipient_id: &str) {
         .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException"));
     assert!(error.message().contains("is not a valid recipient id"));
+}
+
+#[test]
+fn testSendPreservesZeroContent() {
+    let (client, requests) = recording_client(|_, _, _| mock_response("[]", 200));
+
+    create_transport(Some(client))
+        .send(&chat_with(
+            "0",
+            options(DiscordOptions::default().recipient("channel_id")),
+        ))
+        .unwrap();
+
+    assert_eq!(r#"{"content":"0"}"#, requests.body());
+}
+
+#[test]
+fn testSendReportsNestedValidationErrors() {
+    let client = responses_client(vec![mock_response(
+        r#"{"message":"Invalid Form Body","errors":{"content":{"_errors":[{"message":"Content is too long."}]}}}"#,
+        400,
+    )]);
+
+    assert_transport_exception(
+        r#"(message: Invalid Form Body errors: {"content":{"_errors":[{"message":"Content is too long."}]}})"#,
+        &create_transport(Some(client)),
+        &chat_with(
+            "testMessage",
+            options(DiscordOptions::default().recipient("channel_id")),
+        ),
+    );
 }

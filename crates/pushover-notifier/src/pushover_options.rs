@@ -16,7 +16,7 @@ use symfony_notifier::{Error, Result};
 const PRIORITIES: [i64; 5] = [-2, -1, 0, 1, 2];
 
 /// `PushoverOptions::SOUNDS`.
-const SOUNDS: [&str; 22] = [
+const SOUNDS: [&str; 23] = [
     "pushover",
     "bike",
     "bugle",
@@ -37,6 +37,7 @@ const SOUNDS: [&str; 22] = [
     "climb",
     "persistent",
     "echo",
+    "updown",
     "vibrate",
     "none",
 ];

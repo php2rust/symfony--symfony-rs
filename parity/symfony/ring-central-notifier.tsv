@@ -1,4 +1,4 @@
-# symfony/ring-central-notifier at e27cff8352b8be4d49e8856eb09fb47702905b9b: upstream test	method	status	rust test
+# symfony/ring-central-notifier at 5e9c446ccb6a5f287cf318a845bbab07e9db73c8: upstream test	method	status	rust test
 Tests/RingCentralOptionsTest.php	RingCentralOptionsTest::testRingCentralOptions	ported	crates/ring-central-notifier/tests/ring_central_options_test.rs::testRingCentralOptions
 Tests/RingCentralTransportFactoryTest.php	RingCentralTransportFactoryTest::testCreate	ported	crates/ring-central-notifier/tests/ring_central_transport_factory_test.rs::testCreate
 Tests/RingCentralTransportFactoryTest.php	RingCentralTransportFactoryTest::testIncompleteDsnException	ported	crates/ring-central-notifier/tests/ring_central_transport_factory_test.rs::testIncompleteDsnException
@@ -10,6 +10,7 @@ Tests/RingCentralTransportTest.php	RingCentralTransportTest::testCanSetCustomHos
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testCanSetCustomPort	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testCanSetCustomPort
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testInvalidArgumentExceptionIsThrownIfFromIsInvalid	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testInvalidArgumentExceptionIsThrownIfFromIsInvalid
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testNoInvalidArgumentExceptionIsThrownIfFromIsValid	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testNoInvalidArgumentExceptionIsThrownIfFromIsValid
+Tests/RingCentralTransportTest.php	RingCentralTransportTest::testSendMessageEqualToZero	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testSendMessageEqualToZero
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testSupportedMessages	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testSupportedMessages
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testToString	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testToString
 Tests/RingCentralTransportTest.php	RingCentralTransportTest::testUnsupportedMessages	ported	crates/ring-central-notifier/tests/ring_central_transport_test.rs::testUnsupportedMessages

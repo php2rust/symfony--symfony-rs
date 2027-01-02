@@ -14,6 +14,10 @@ fn factory() -> ZendeskTransportFactory {
     "zendesk://subdomain.zendesk.com",
     "zendesk://email:token@subdomain.zendesk.com"
 )]
+#[case::d9(
+    "zendesk://subdomain.zendesk.com:8080",
+    "zendesk://email:token@subdomain.zendesk.com:8080"
+)]
 fn testCreate(factory: ZendeskTransportFactory, #[case] expected: &str, #[case] dsn: &str) {
     test_case::create(&factory, expected, dsn);
 }

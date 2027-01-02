@@ -10,9 +10,10 @@ use php2rs_compatibility_tools::value::reflection::{
     MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility,
 };
 
-use crate::class_table;
 use crate::reflection::{Function, Subject};
+use crate::ty::Identifier;
 use crate::type_context_factory::declaring_trait;
+use crate::{TypeIdentifier, class_table};
 
 const CONSTRUCTOR: &str = "__construct";
 
@@ -77,7 +78,7 @@ impl Member {
     }
 
     /// `getReturnType()` of a method, `getType()` of the others.
-    const fn native_type(&self) -> Option<&Type> {
+    pub const fn native_type(&self) -> Option<&Type> {
         match self {
             Self::Method(method) => method.return_type.as_ref(),
             Self::Parameter(_, parameter) => parameter.ty.as_ref(),
@@ -107,6 +108,48 @@ impl Member {
             resolve_names(ty, self.declaring_class())
                 == resolve_names(source_type, source_self_class)
         })
+    }
+
+    /// `fitsAddedNativeType()`: whether an inherited `PHPDoc` type fits in
+    /// the native type that this member adds to `source`, the member that
+    /// it overrides.
+    pub fn fits_added_native_type(&self, ty: &crate::Type, source: &Self) -> bool {
+        if source.native_type().is_some() {
+            return true;
+        }
+        let Some(native_type) = self.native_type() else {
+            return true;
+        };
+        let class = self.declaring_class();
+        let native_type = resolve_names(native_type, class);
+        let native_types: Vec<&str> = match native_type.strip_prefix('?') {
+            Some(native_type) => vec!["null", native_type],
+            None => native_type.split('|').collect(),
+        };
+        let types = match ty {
+            crate::Type::Union(_) | crate::Type::Nullable(_) => ty.get_types().unwrap_or_default(),
+            _ => std::slice::from_ref(ty),
+        };
+        types
+            .iter()
+            .all(|ty| native_types.iter().any(|native| fits(ty, native, class)))
+    }
+}
+
+/// Whether a type fits in one native type of a member of `class`.
+fn fits(ty: &crate::Type, native_type: &str, class: &str) -> bool {
+    use TypeIdentifier as T;
+    match native_type {
+        "mixed" => true,
+        "bool" => ty.is_identified_by(&[T::Bool.into(), T::False.into(), T::True.into()]),
+        "iterable" => ty.is_identified_by(&[
+            T::Iterable.into(),
+            T::Array.into(),
+            Identifier::Name("Traversable"),
+        ]),
+        "callable" => ty.is_identified_by(&[T::Callable.into(), Identifier::Name("Closure")]),
+        "static" => ty.is_identified_by(&[Identifier::Name(class)]),
+        _ => ty.is_identified_by(&[Identifier::Name(native_type)]),
     }
 }
 

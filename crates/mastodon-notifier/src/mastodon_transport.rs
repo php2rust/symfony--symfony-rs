@@ -14,7 +14,7 @@ use symfony_http_client::exception::Exception as HttpClientException;
 use symfony_mime::part::multipart::form_data_part::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart};
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{array, at, text};
+use symfony_notifier::transport::http_support::{array, at, content, pause, text, to_array};
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
@@ -38,6 +38,54 @@ impl std::fmt::Debug for MastodonTransport {
 /// The error of a mime part, as a `RuntimeException`.
 fn mime_error(error: &symfony_mime::Error) -> Error {
     Error::runtime(error.to_string())
+}
+
+/// The prepared headers and the body of the form that uploads one file.
+fn media_form(attachment: &MediaAttachment) -> std::result::Result<(Vec<Value>, Vec<u8>), Caught> {
+    let mut fields: Vec<(FormKey, FormValue)> = vec![(
+        "file".into(),
+        DataPart::new(attachment.file.clone(), None, None, None)
+            .map_err(|e| Caught::Notifier(mime_error(&e)))?
+            .into(),
+    )];
+    if let Some(thumbnail) = &attachment.thumbnail {
+        fields.push((
+            "thumbnail".into(),
+            DataPart::new(thumbnail.clone(), None, None, None)
+                .map_err(|e| Caught::Notifier(mime_error(&e)))?
+                .into(),
+        ));
+    }
+    // `array_filter()`: an empty or "0" description or focus is
+    // left out.
+    for (key, value) in [
+        ("description", &attachment.description),
+        ("focus", &attachment.focus),
+    ] {
+        if let Some(value) = value.as_deref().filter(|v| Value::from(*v).is_truthy()) {
+            fields.push((key.into(), value.into()));
+        }
+    }
+    let form_data_part = MultipartPart::form_data(fields);
+
+    let mut headers = Vec::new();
+    for (_, header) in form_data_part
+        .get_prepared_headers()
+        .map_err(|e| Caught::Notifier(mime_error(&e)))?
+        .all()
+    {
+        headers.push(Value::String(PhpString::from(
+            header
+                .to_string()
+                .map_err(|e| Caught::Notifier(mime_error(&e)))?,
+        )));
+    }
+    let body = form_data_part
+        .body_to_iterable()
+        .map_err(|e| Caught::Notifier(mime_error(&e)))?
+        .concat();
+
+    Ok((headers, body))
 }
 
 impl MastodonTransport {
@@ -147,9 +195,8 @@ impl MastodonTransport {
         if 200 != status_code {
             return Err(Error::http_transport(
                 format!(
-                    "Unable to post the Mastodon message: \"{}\" ({}).",
-                    text(at(&result, "error_description")),
-                    text(at(&result, "error"))
+                    "Unable to post the Mastodon message: {}.",
+                    error_message(&response)?
                 ),
                 &response,
             ));
@@ -167,49 +214,7 @@ impl MastodonTransport {
         let mut responses = Vec::new();
 
         for attachment in media {
-            let mut fields: Vec<(FormKey, FormValue)> = vec![(
-                "file".into(),
-                DataPart::new(attachment.file.clone(), None, None, None)
-                    .map_err(|e| Caught::Notifier(mime_error(&e)))?
-                    .into(),
-            )];
-            if let Some(thumbnail) = &attachment.thumbnail {
-                fields.push((
-                    "thumbnail".into(),
-                    DataPart::new(thumbnail.clone(), None, None, None)
-                        .map_err(|e| Caught::Notifier(mime_error(&e)))?
-                        .into(),
-                ));
-            }
-            // `array_filter()`: an empty or "0" description or focus is
-            // left out.
-            for (key, value) in [
-                ("description", &attachment.description),
-                ("focus", &attachment.focus),
-            ] {
-                if let Some(value) = value.as_deref().filter(|v| Value::from(*v).is_truthy()) {
-                    fields.push((key.into(), value.into()));
-                }
-            }
-            let form_data_part = MultipartPart::form_data(fields);
-
-            let mut headers = Vec::new();
-            for (_, header) in form_data_part
-                .get_prepared_headers()
-                .map_err(|e| Caught::Notifier(mime_error(&e)))?
-                .all()
-            {
-                headers.push(Value::String(PhpString::from(
-                    header
-                        .to_string()
-                        .map_err(|e| Caught::Notifier(mime_error(&e)))?,
-                )));
-            }
-            let body = form_data_part
-                .body_to_iterable()
-                .map_err(|e| Caught::Notifier(mime_error(&e)))?
-                .concat();
-
+            let (headers, body) = media_form(attachment)?;
             responses.push(
                 self.request(
                     "POST",
@@ -228,17 +233,50 @@ impl MastodonTransport {
 
         let read = (|| {
             for response in pending.by_ref() {
+                let mut response = response;
                 let result = response.to_array(false).map_err(Caught::Http)?;
 
                 if 300 <= response.get_status_code().map_err(Caught::Http)? {
                     return Err(Caught::Notifier(Error::http_transport(
                         format!(
-                            "Unable to upload media as attachment: \"{}\" ({}).",
-                            text(at(&result, "error_description")),
-                            text(at(&result, "error"))
+                            "Unable to upload media as attachment: {}.",
+                            error_message(&response)?
                         ),
                         &response,
                     )));
+                }
+
+                let mut attempt = 1;
+                while matches!(response.get_status_code().map_err(Caught::Http)?, 202 | 206)
+                    && at(&result, "url").is_null()
+                {
+                    if MAX_MEDIA_ATTEMPTS < attempt {
+                        return Err(Caught::Notifier(Error::http_transport(
+                            "Unable to upload media as attachment: the server is still processing it.",
+                            &response,
+                        )));
+                    }
+
+                    response = self
+                        .request(
+                            "GET",
+                            &format!("/api/v1/media/{}", text(at(&result, "id"))),
+                            PhpArray::new(),
+                        )
+                        .map_err(Caught::Http)?;
+                    pause(&response, f64::from(attempt.min(5)))?;
+
+                    if 422 == response.get_status_code().map_err(Caught::Http)? {
+                        let result = response.to_array(false).map_err(Caught::Http)?;
+                        return Err(Caught::Notifier(Error::http_transport(
+                            format!(
+                                "Unable to upload media as attachment: \"{}\".",
+                                text(at(&result, "error"))
+                            ),
+                            &response,
+                        )));
+                    }
+                    attempt += 1;
                 }
 
                 media_ids.push(at(&result, "id").clone());
@@ -253,6 +291,24 @@ impl MastodonTransport {
 
         Ok(media_ids)
     }
+}
+
+/// How many times the state of an uploaded file is read before the
+/// transport gives up.
+const MAX_MEDIA_ATTEMPTS: u32 = 60;
+
+/// `getErrorMessage($response)`.
+fn error_message(response: &Response) -> Result<String> {
+    let result = to_array(response)?;
+    let error = match at(&result, "error") {
+        Value::Null => content(response)?,
+        error => text(error),
+    };
+
+    Ok(match at(&result, "error_description") {
+        Value::Null => format!("\"{error}\""),
+        description => format!("\"{}\" ({error})", text(description)),
+    })
 }
 
 /// What `doSend()`'s `try` block throws: an HTTP client exception (caught

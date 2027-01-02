@@ -1,4 +1,4 @@
-# symfony/all-my-sms-notifier at 0609ceecfb105ecbd5498e3a2bdad0d7b9ff89a5: upstream file	classes	code lines	status	rust files
+# symfony/all-my-sms-notifier at ef11c8114934f9959c15c5ea16e1ca1f59e107ce: upstream file	classes	code lines	status	rust files
 AllMySmsOptions.php	AllMySmsOptions	52	ported	crates/all-my-sms-notifier/src/all_my_sms_options.rs
 AllMySmsTransport.php	AllMySmsTransport	67	ported	crates/all-my-sms-notifier/src/all_my_sms_transport.rs
 AllMySmsTransportFactory.php	AllMySmsTransportFactory	24	ported	crates/all-my-sms-notifier/src/all_my_sms_transport_factory.rs

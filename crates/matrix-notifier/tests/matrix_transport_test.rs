@@ -5,8 +5,12 @@ use std::sync::{Arc, Mutex};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_matrix_notifier::{MatrixOptions, MatrixTransport};
 use rstest::rstest;
+use symfony_http_client::MockResponse;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{Returned, callback_client, json_response, mock_client};
+use symfony_notifier::test::http::{
+    Returned, assert_transport_exception, at, callback_client, json_response, mock_client,
+    mock_response, recording_client, responses_client, text,
+};
 use symfony_notifier::test::messages::{chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
@@ -157,4 +161,180 @@ fn testSendPutsTheRoomIdInOnePathSegment(#[case] room_id: &str, #[case] expected
         requested_url.starts_with(expected_url_prefix),
         "{requested_url}"
     );
+}
+
+/// A client for one answer, on `host.test`.
+fn transport_with(client: SharedHttpClient) -> MatrixTransport {
+    let transport = create_transport(Some(client));
+    transport.set_host(Some("host.test"));
+    transport
+}
+
+/// `new ChatMessage('Hello!', new MatrixOptions(['recipient_id' => $id]))`.
+fn hello(recipient_id: &str) -> SharedMessage {
+    chat_with(
+        "Hello!",
+        options(matrix_options([("recipient_id", recipient_id)])),
+    )
+}
+
+#[test]
+fn testSendCreatesTheFirstDirectMessageRoom() {
+    let bodies = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&bodies);
+    let (client, requests) = recording_client(move |method, url, options| {
+        seen.lock().unwrap().push(text(at(options, "body")));
+        if url.ends_with("/account/whoami") {
+            mock_response(r#"{"user_id":"@bot:example.org"}"#, 200)
+        } else if "GET" == method {
+            mock_response(
+                r#"{"errcode":"M_NOT_FOUND","error":"Account data not found."}"#,
+                404,
+            )
+        } else if url.ends_with("/createRoom") {
+            mock_response(r#"{"room_id":"!new:example.org"}"#, 200)
+        } else if url.ends_with("/account_data/m.direct") {
+            mock_response("[]", 200)
+        } else {
+            mock_response(r#"{"event_id":"$143273582443PhrSn:example.org"}"#, 200)
+        }
+    });
+
+    let sent = transport_with(client)
+        .send(&chat_with(
+            "Hello!",
+            options(matrix_options([
+                ("recipient_id", "@user:example.org"),
+                ("format", "org.matrix.custom.html"),
+            ])),
+        ))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        Some("$143273582443PhrSn:example.org".to_owned()),
+        sent.get_message_id()
+    );
+    let lines = requests.lines();
+    let update = lines
+        .iter()
+        .position(|line| {
+            line == "PUT http://host.test/_matrix/client/v3/user/%40bot%3Aexample.org/account_data/m.direct"
+        })
+        .unwrap();
+    assert_eq!(
+        r#"{"@user:example.org":["!new:example.org"]}"#,
+        bodies.lock().unwrap()[update]
+    );
+    assert!(lines.last().unwrap().starts_with(
+        "PUT http://host.test/_matrix/client/v3/rooms/%21new%3Aexample.org/send/m.room.message/"
+    ));
+}
+
+#[test]
+fn testSendWithoutFormat() {
+    let (client, requests) = recording_client(|_, _, _| {
+        mock_response(r#"{"event_id":"$143273582443PhrSn:example.org"}"#, 200)
+    });
+
+    transport_with(client)
+        .send(&hello("!room:example.org"))
+        .unwrap();
+
+    assert_eq!(
+        r#"{"recipient_id":"!room:example.org","msgtype":"m.text","body":"Hello!"}"#,
+        requests.body()
+    );
+}
+
+#[test]
+fn testSendWhenTheServerCannotBeReached() {
+    let client = responses_client(vec![MockResponse::new(
+        "",
+        PhpArray::from_iter([("error", Value::from("Connection refused"))]),
+    )]);
+
+    assert_transport_exception(
+        "Could not reach the Matrix server.",
+        &transport_with(client),
+        &hello("!room:example.org"),
+    );
+}
+
+#[rstest]
+#[case::forbidden(
+    403,
+    r#"{"errcode":"M_FORBIDDEN","error":"You are not invited to this room."}"#,
+    "You are not invited to this room. (M_FORBIDDEN)"
+)]
+#[case::expired_token(
+    401,
+    r#"{"errcode":"M_UNKNOWN_TOKEN","error":"Invalid access token passed."}"#,
+    "Invalid access token passed. (M_UNKNOWN_TOKEN)"
+)]
+#[case::unknown_room(
+    404,
+    r#"{"errcode":"M_NOT_FOUND","error":"Unknown room"}"#,
+    "Unknown room (M_NOT_FOUND)"
+)]
+#[case::rate_limit(
+    429,
+    r#"{"errcode":"M_LIMIT_EXCEEDED","error":"Too Many Requests","retry_after_ms":2000}"#,
+    "Too Many Requests (M_LIMIT_EXCEEDED)"
+)]
+#[case::server_error(
+    500,
+    r#"{"errcode":"M_UNKNOWN","error":"Internal server error"}"#,
+    "Internal server error (M_UNKNOWN)"
+)]
+#[case::no_error_message(500, r#"{"errcode":"M_UNKNOWN"}"#, "unknown error (M_UNKNOWN)")]
+#[case::proxy_error(502, "<html><body>Bad Gateway</body></html>", "unknown error (502)")]
+fn testSendWithErrorResponseThrows(
+    #[case] http_code: i64,
+    #[case] body: &str,
+    #[case] expected: &str,
+) {
+    let client = responses_client(vec![mock_response(body, http_code)]);
+
+    assert_transport_exception(
+        &format!("Error: Matrix responded with \"{expected}\""),
+        &transport_with(client),
+        &hello("!room:example.org"),
+    );
+}
+
+#[test]
+fn testSendToAnUnknownAliasThrows() {
+    let client = responses_client(vec![mock_response(
+        r#"{"errcode":"M_NOT_FOUND","error":"Room alias not found."}"#,
+        404,
+    )]);
+
+    assert_transport_exception(
+        "Error: Matrix responded with \"Room alias not found. (M_NOT_FOUND)\"",
+        &transport_with(client),
+        &hello("#room:example.org"),
+    );
+}
+
+#[test]
+fn testNoRoomIsCreatedWhenTheDirectChatsCannotBeRead() {
+    let (client, requests) = recording_client(|_, url, _| {
+        if url.ends_with("/account/whoami") {
+            mock_response(r#"{"user_id":"@bot:example.org"}"#, 200)
+        } else {
+            mock_response(
+                r#"{"errcode":"M_LIMIT_EXCEEDED","error":"Too Many Requests"}"#,
+                429,
+            )
+        }
+    });
+
+    assert_transport_exception(
+        "Error: Matrix responded with \"Too Many Requests (M_LIMIT_EXCEEDED)\"",
+        &transport_with(client),
+        &hello("@user:example.org"),
+    );
+
+    assert_eq!(2, requests.count());
 }

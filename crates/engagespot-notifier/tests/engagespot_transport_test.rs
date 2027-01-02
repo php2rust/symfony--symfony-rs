@@ -1,12 +1,15 @@
 //! Upstream: symfony/engagespot-notifier Tests/EngagespotTransportTest.php
 
-use php2rs_rustfony_engagespot_notifier::EngagespotTransport;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_engagespot_notifier::{EngagespotOptions, EngagespotTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
-use symfony_notifier::test::messages::{dummy, push, sms};
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, recording_client, responses_client,
+};
+use symfony_notifier::test::messages::{dummy, options, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::SharedHttpClient;
+use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> EngagespotTransport {
     EngagespotTransport::new(
@@ -63,4 +66,46 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+/// A message to everyone.
+fn to_everyone() -> SharedMessage {
+    push(
+        "Hello!",
+        "Symfony Notifier",
+        Some(options(EngagespotOptions::new(PhpArray::from_iter([(
+            "everyone",
+            Value::Bool(true),
+        )])))),
+    )
+}
+
+#[test]
+fn testSendToEveryone() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"status":"ok"}"#, 200));
+
+    let sent = create_transport(Some(client))
+        .send(&to_everyone())
+        .unwrap()
+        .unwrap();
+
+    assert!(Value::from("everyone").identical(&requests.json("send_to")));
+    assert_eq!(
+        "engagespot://api.engagespot.co/2/campaigns?campaign_name=TEST",
+        sent.get_transport()
+    );
+}
+
+#[test]
+fn testSendWithResponseWithoutStatus() {
+    let client = responses_client(vec![mock_response(
+        r#"{"message":"Invalid identifiers"}"#,
+        200,
+    )]);
+
+    assert_transport_exception(
+        "Unable to post the Engagespot message: Invalid identifiers",
+        &create_transport(Some(client)),
+        &to_everyone(),
+    );
 }

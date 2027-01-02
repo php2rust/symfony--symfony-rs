@@ -13,7 +13,9 @@ use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, Sm
 use symfony_notifier::transport::http_support::{
     array, at, content, request, status_code, str_or, text, to_array,
 };
-use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
+use symfony_notifier::transport::{
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
+};
 use symfony_notifier::{Error, Result};
 
 use crate::BrevoOptions;
@@ -68,7 +70,7 @@ impl BrevoTransport {
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<SmsMessage>().is_some()
+        supports_with_options::<SmsMessage, BrevoOptions>(message)
     }
 
     fn do_send(&self, message: &SharedMessage) -> Result<SentMessage> {

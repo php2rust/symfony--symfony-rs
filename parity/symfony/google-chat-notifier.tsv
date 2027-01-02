@@ -1,4 +1,4 @@
-# symfony/google-chat-notifier at f3032da89054a9532c632b415b3295fdcf009dfd: upstream test	method	status	rust test
+# symfony/google-chat-notifier at 79009e57f867b8ed46894909b1181e1625cd4ce3: upstream test	method	status	rust test
 Tests/GoogleChatOptionsTest.php	GoogleChatOptionsTest::testOptionsWithThread	ported	crates/google-chat-notifier/tests/google_chat_options_test.rs::testOptionsWithThread
 Tests/GoogleChatOptionsTest.php	GoogleChatOptionsTest::testToArrayWithCardV2	ported	crates/google-chat-notifier/tests/google_chat_options_test.rs::testToArrayWithCardV2
 Tests/GoogleChatTransportFactoryTest.php	GoogleChatTransportFactoryTest::testCreate	ported	crates/google-chat-notifier/tests/google_chat_transport_factory_test.rs::testCreate
@@ -9,6 +9,7 @@ Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testCanSetCustomHost	
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testCanSetCustomHostAndPort	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testCanSetCustomHostAndPort
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testCanSetCustomPort	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testCanSetCustomPort
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testSendFailureDoesNotExposeCredentials	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testSendFailureDoesNotExposeCredentials
+Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testSendMessageEqualToZero	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testSendMessageEqualToZero
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testSendWith200ResponseButNotOk	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testSendWith200ResponseButNotOk
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testSendWithEmptyArrayResponseThrowsTransportException	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testSendWithEmptyArrayResponseThrowsTransportException
 Tests/GoogleChatTransportTest.php	GoogleChatTransportTest::testSendWithErrorResponseThrowsTransportException	ported	crates/google-chat-notifier/tests/google_chat_transport_test.rs::testSendWithErrorResponseThrowsTransportException

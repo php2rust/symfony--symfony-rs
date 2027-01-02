@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use php2rs_rustfony_type_info::reflection::{Function, Subject};
-use php2rs_rustfony_type_info::type_context_factory::TypeContextFactory;
+use php2rs_rustfony_type_info::type_context_factory::{TypeContextFactory, collect_uses};
 use php2rs_rustfony_type_info::type_resolver::StringTypeResolver;
 use php2rs_rustfony_type_info::{Exception, Type};
 use rstest::rstest;
@@ -191,6 +191,25 @@ fn testCollectUses() -> TestResult {
                 expected
             );
         },
+    );
+    Ok(())
+}
+
+#[test]
+fn testCollectUsesWithComments() -> TestResult {
+    let expected = uses(&[
+        ("Type", "Symfony\\Component\\TypeInfo\\Type"),
+        ("TI", "Symfony\\Component\\TypeInfo\\TypeIdentifier"),
+        ("DateTimeInterface", "DateTimeInterface"),
+        ("DateTime", "DateTimeImmutable"),
+    ]);
+    let recorded = type_context_factory()
+        .create_from_class_name(&fixture("DummyWithUsesAndComments"), None)?;
+
+    assert_eq!(expected, recorded.uses);
+    assert_eq!(
+        expected,
+        collect_uses(include_str!("Fixtures/DummyWithUsesAndComments.php"))
     );
     Ok(())
 }
@@ -645,6 +664,10 @@ fn testCollectTypeAliases() -> TestResult {
         (
             vec![("CustomInt", Type::int())],
             "DummyWithImportedOnlyTypeAliases",
+        ),
+        (
+            vec![("CustomInt", Type::int())],
+            "DummyImportingTypeAliasFromCollection",
         ),
         (
             vec![("AliasWithTemplate", Type::template("T", None))],

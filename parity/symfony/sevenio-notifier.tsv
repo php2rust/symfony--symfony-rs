@@ -1,4 +1,4 @@
-# symfony/sevenio-notifier at 7e419d87be6f5c6b1b8469bd0a9ecddcae5681b8: upstream test	method	status	rust test
+# symfony/sevenio-notifier at bf3904f6e6ffdf4c743153a178534a1d57d7014c: upstream test	method	status	rust test
 Tests/SevenIoTransportFactoryTest.php	SevenIoTransportFactoryTest::testCreate	ported	crates/sevenio-notifier/tests/seven_io_transport_factory_test.rs::testCreate
 Tests/SevenIoTransportFactoryTest.php	SevenIoTransportFactoryTest::testIncompleteDsnException	ported	crates/sevenio-notifier/tests/seven_io_transport_factory_test.rs::testIncompleteDsnException
 Tests/SevenIoTransportFactoryTest.php	SevenIoTransportFactoryTest::testSupports	ported	crates/sevenio-notifier/tests/seven_io_transport_factory_test.rs::testSupports

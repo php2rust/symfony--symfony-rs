@@ -9,7 +9,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{array, array_filter, request};
+use symfony_notifier::transport::http_support::{array, request};
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
@@ -102,7 +102,7 @@ impl DiscordTransport {
             &self.client,
             "POST",
             &endpoint,
-            array([("json", Value::Array(array_filter(&options)))]),
+            array([("json", Value::Array(crate::errors::non_empty(&options)))]),
         )?;
 
         // Upstream throws without the previous exception: its message

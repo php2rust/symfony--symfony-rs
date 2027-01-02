@@ -177,6 +177,35 @@ fn parent_members() -> Result<InheritanceRows, Exception> {
             Method("getAddedNative"),
         ),
         (
+            "native type that fits the inherited type",
+            Type::nullable(Type::collection(
+                Type::object_of("Traversable"),
+                Some(object("Item")),
+                Some(Type::int()),
+                IsList::No,
+            )?)?,
+            "AddsNativeTypes",
+            Method("getCollection"),
+        ),
+        (
+            "native type more precise than mixed",
+            Type::nullable(Type::int())?,
+            "AddsNativeTypes",
+            Method("getId"),
+        ),
+        (
+            "native class more precise than an inherited object",
+            Type::nullable(object("Item"))?,
+            "AddsNativeTypes",
+            Method("getOwner"),
+        ),
+        (
+            "native array more precise than an inherited iterable",
+            Type::array(None, None, IsList::No)?,
+            "AddsNativeTypes",
+            Method("getLines"),
+        ),
+        (
             "docblock with a description only",
             items()?,
             "ChildDummy",
@@ -630,6 +659,23 @@ fn properties() -> Result<InheritanceRows, Exception> {
     ])
 }
 
+/// The reflection of a member.
+fn subject(reflection: &ClassInfo, member: MemberName) -> Subject<'_> {
+    let method = |name: &str| reflection.get_method(name).unwrap();
+    match member {
+        MemberName::Method(name) => Subject::Function(Function::Method(method(name))),
+        MemberName::Property(name) => Subject::Property(reflection.get_property(name).unwrap()),
+        MemberName::Parameter(name, parameter) => Subject::Parameter {
+            function: Function::Method(method(name)),
+            parameter: method(name)
+                .parameters
+                .iter()
+                .find(|p| p.name == parameter)
+                .unwrap(),
+        },
+    }
+}
+
 /// The rows of `testReadPhpDoc()` for members that inherit their tag.
 #[rstest]
 #[case::parent_members(parent_members)]
@@ -644,19 +690,7 @@ fn read_inherited_php_doc(#[case] rows: fn() -> Result<InheritanceRows, Exceptio
     ));
     for (label, expected, class_name, member) in rows()? {
         let reflection = class(&format!("{NAMESPACE}\\PhpDocInheritance\\{class_name}"));
-        let method = |name: &str| reflection.get_method(name).unwrap();
-        let subject = match member {
-            MemberName::Method(name) => Subject::Function(Function::Method(method(name))),
-            MemberName::Property(name) => Subject::Property(reflection.get_property(name).unwrap()),
-            MemberName::Parameter(name, parameter) => Subject::Parameter {
-                function: Function::Method(method(name)),
-                parameter: method(name)
-                    .parameters
-                    .iter()
-                    .find(|p| p.name == parameter)
-                    .unwrap(),
-            },
-        };
+        let subject = subject(&reflection, member);
         assert_eq!(expected, resolver.resolve(&subject, None)?, "{label}");
     }
     Ok(())
@@ -693,6 +727,46 @@ fn testConditionalReturnType() -> TestResult {
             ints()?,
         ])?,
         resolver.resolve(&Subject::Function(items), None)?
+    );
+    Ok(())
+}
+
+fn list_of_int() -> Type {
+    Type::list(Some(Type::int())).expect("a list")
+}
+
+fn nullable(ty: Type) -> Type {
+    Type::nullable(ty).expect("a nullable type")
+}
+
+#[rstest]
+#[case::property(nullable(list_of_int()), MemberName::Property("list"))]
+#[case::property_with_a_union_type(nullable(Type::int()), MemberName::Property("union"))]
+#[case::property_with_a_nullable_phpdoc_type(
+    nullable(list_of_int()),
+    MemberName::Property("nullable")
+)]
+#[case::property_with_a_mixed_native_type(Type::int(), MemberName::Property("mixed"))]
+#[case::property_without_a_native_type(Type::int(), MemberName::Property("untyped"))]
+#[case::property_with_a_non_nullable_native_type(
+    list_of_int(),
+    MemberName::Property("nonNullable")
+)]
+#[case::promoted_property_with_param(nullable(list_of_int()), MemberName::Property("promoted"))]
+#[case::promoted_property_with_var(nullable(list_of_int()), MemberName::Property("promotedVar"))]
+#[case::parameter(nullable(list_of_int()), MemberName::Parameter("getList", "list"))]
+#[case::return_type(nullable(list_of_int()), MemberName::Method("getList"))]
+#[case::return_type_with_never(Type::never(), MemberName::Method("getNever"))]
+#[case::return_type_with_void(Type::void(), MemberName::Method("getVoid"))]
+fn testNullableNativeTypeWithNonNullablePhpDoc(
+    #[case] expected: Type,
+    #[case] member: MemberName,
+) -> TestResult {
+    let reflection = class(&format!("{NAMESPACE}\\DummyWithNullableNativeTypes"));
+
+    assert_eq!(
+        expected,
+        TypeResolver::create(None).resolve(&subject(&reflection, member), None)?
     );
     Ok(())
 }

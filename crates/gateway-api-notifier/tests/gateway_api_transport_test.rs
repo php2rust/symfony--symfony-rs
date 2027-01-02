@@ -4,7 +4,9 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_gateway_api_notifier::{GatewayApiOptions, GatewayApiTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    json_encode, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -78,4 +80,15 @@ fn testSend() {
     let sent_message = transport.send(&message).unwrap().unwrap();
 
     assert_eq!(Some("42".to_owned()), sent_message.get_message_id());
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"ids":[1]}"#, 200));
+
+    create_transport(Some(client))
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("message")));
 }

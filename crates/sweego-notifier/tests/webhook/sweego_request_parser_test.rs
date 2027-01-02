@@ -27,6 +27,9 @@ const CLICKED: &str = include_str!("fixtures/clicked.json");
 /// `Fixtures/stop.json`.
 const STOP: &str = include_str!("fixtures/stop.json");
 
+/// `Fixtures/undelivered.json`.
+const UNDELIVERED: &str = include_str!("fixtures/undelivered.json");
+
 const WEBHOOK_ID: &str = "a5ccc627-6e43-4012-bb29-f1bfe3a3d13e";
 
 /// `Request::create('/', 'POST', [], [], [], $server, $payload)`.
@@ -94,6 +97,7 @@ fn expected(name: &str, payload: &str) -> SmsEvent {
 #[case::clicked(CLICKED, expected(SmsEvent::CLICKED, CLICKED))]
 #[case::sent(SENT, expected(SmsEvent::DELIVERED, SENT))]
 #[case::stop(STOP, expected(SmsEvent::UNSUBSCRIBED, STOP))]
+#[case::undelivered(UNDELIVERED, expected(SmsEvent::FAILED, UNDELIVERED))]
 fn testParse(#[case] payload: &str, #[case] expected: SmsEvent) {
     let _clock = clock::mock(TIMESTAMP);
 
@@ -225,4 +229,26 @@ fn testRejectForgedSignatureBeforeParsingThePayload() {
         error.as_webhook().map(symfony_webhook::Exception::class)
     );
     assert_eq!("Invalid signature.", error.message());
+}
+
+#[test]
+fn testRejectUnsupportedEvent() {
+    let _clock = clock::mock(TIMESTAMP);
+
+    let error = SweegoRequestParserTest
+        .parse(
+            r#"{"event_type":"sms_unknown","swg_uid":"03-f237cd16-a013-4e35-a279-c9eaa994e82b","phone_number":"0033612345678"}"#,
+        )
+        .unwrap_err();
+
+    assert_eq!(
+        Some(ExceptionClass::RejectWebhook),
+        error.as_webhook().map(symfony_webhook::Exception::class)
+    );
+    assert!(
+        error
+            .message()
+            .contains("Unsupported event \"sms_unknown\"."),
+        "{error}"
+    );
 }

@@ -12,7 +12,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, at, content, preg_match, request, status_code, text, to_array,
+    array, at, content, nullable, preg_match, request, status_code, str_or, text, to_array,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -120,21 +120,15 @@ impl SmsboxTransport {
     /// The `variable` option: the values joined into `dest`.
     fn add_variables(options: &mut PhpArray, variable: &Value) -> Result<()> {
         let msg = text(at(options, "msg"));
-        let numbers = pcre("%([0-9]+)%")?
+        let numbers = pcre("/%([0-9]+)%/")?
             .captures_all(msg.as_bytes())
             .unwrap_or_default();
         let occurrence_val_msg_max = numbers
             .iter()
-            .filter_map(|groups| groups.first().copied().flatten())
+            .filter_map(|groups| groups.get(1).copied().flatten())
             .filter_map(|(start, end)| msg.get(start..end)?.parse::<i64>().ok())
             .max()
-            .ok_or_else(|| {
-                Error::from_throwable(Box::new(php2rs_compatibility_tools::value::Thrown::new(
-                    "ValueError",
-                    "max(): Argument #1 ($value) must contain at least one element",
-                    0,
-                )))
-            })?;
+            .unwrap_or(0);
         let variables: Vec<String> = match variable {
             Value::Array(variables) => variables.values().map(text).collect(),
             other => vec![text(other)],
@@ -237,8 +231,13 @@ impl SmsboxTransport {
             options.insert("strategy", Value::Int(self.strategy.value()));
         }
 
-        // Upstream compares `Mode::Expert === $options['mode']`, an enum
-        // with a string: never true, so `origine` is never set.
+        if Value::from(Mode::Expert.value()).identical(at(&options, "mode")) {
+            let origine = match at(&options, "sender") {
+                Value::Null => str_or(&sms.get_from(), nullable(self.sender.as_deref())),
+                sender => sender.clone(),
+            };
+            options.insert("origine", origine);
+        }
         options.remove(&"sender".into());
 
         split_pair(&mut options, "daysMinMax", "day_min", "day_max");

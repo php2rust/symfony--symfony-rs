@@ -1,4 +1,4 @@
-# symfony/message-media-notifier at 96312263fcc79a6fa59e12b85ca3c62e93fbc10a: upstream test	method	status	rust test
+# symfony/message-media-notifier at 79e4e706071fe3c072319470fb46d1fa93547295: upstream test	method	status	rust test
 Tests/MessageMediaOptionsTest.php	MessageMediaOptionsTest::testMessageMediaOptions	ported	crates/message-media-notifier/tests/message_media_options_test.rs::testMessageMediaOptions
 Tests/MessageMediaTransportFactoryTest.php	MessageMediaTransportFactoryTest::testCreate	ported	crates/message-media-notifier/tests/message_media_transport_factory_test.rs::testCreate
 Tests/MessageMediaTransportFactoryTest.php	MessageMediaTransportFactoryTest::testIncompleteDsnException	ported	crates/message-media-notifier/tests/message_media_transport_factory_test.rs::testIncompleteDsnException
@@ -8,6 +8,7 @@ Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testCanSetCustomH
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testCanSetCustomHostAndPort	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testCanSetCustomHostAndPort
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testCanSetCustomPort	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testCanSetCustomPort
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testExceptionIsThrownWhenHttpSendFailed	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testExceptionIsThrownWhenHttpSendFailed
+Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testSendPreservesZeroContentAndDisabledDeliveryReport	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testSendPreservesZeroContentAndDisabledDeliveryReport
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testSupportedMessages	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testSupportedMessages
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testToString	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testToString
 Tests/MessageMediaTransportTest.php	MessageMediaTransportTest::testUnsupportedMessages	ported	crates/message-media-notifier/tests/message_media_transport_test.rs::testUnsupportedMessages

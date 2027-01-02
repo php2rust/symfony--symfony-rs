@@ -5,7 +5,7 @@ use php2rs_rustfony_ring_central_notifier::{RingCentralOptions, RingCentralTrans
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_encode, mock_client, mock_response,
+    Returned, callback_client, json_encode, mock_client, mock_response, recording_client,
 };
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -121,4 +121,15 @@ fn testNoInvalidArgumentExceptionIsThrownIfFromIsValid(#[case] from: &str) {
     let sent_message = transport.send(&message).unwrap().unwrap();
 
     assert_eq!(Some("foo".to_owned()), sent_message.get_message_id());
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"1"}"#, 200));
+
+    create_transport(Some(client), "+33612345679")
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

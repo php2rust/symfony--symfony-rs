@@ -123,13 +123,20 @@ impl IqsmsTransport {
         if let Value::Array(messages) = at(&result, "messages") {
             for msg in messages.values() {
                 let status = get(msg, "status");
-                if !Value::from("accepted").identical(status) {
+                if !status.is_null() && !Value::from("accepted").identical(status) {
                     return Err(Error::http_transport(
                         format!("Unable to send the SMS: \"{}\".", text(status)),
                         &response,
                     ));
                 }
             }
+        }
+
+        let http_status = response
+            .get_status_code()
+            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        if 300 <= http_status || get(get(at(&result, "messages"), 0), "status").is_null() {
+            return Err(Error::http_transport("Unable to send the SMS.", &response));
         }
 
         let sent_message = SentMessage::new(message.clone(), self.dsn_string(), PhpArray::new());

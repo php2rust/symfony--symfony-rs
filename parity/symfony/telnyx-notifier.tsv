@@ -1,4 +1,4 @@
-# symfony/telnyx-notifier at fc2dd1f6ec008f2076510365bf8c7e9d8c5ef217: upstream test	method	status	rust test
+# symfony/telnyx-notifier at b769c8c5371c6cfdbee644e4692ea838002cc573: upstream test	method	status	rust test
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testCreate	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testCreate
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testIncompleteDsnException	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testIncompleteDsnException
 Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testMissingRequiredOptionException	ported	crates/telnyx-notifier/tests/telnyx_transport_factory_test.rs::testMissingRequiredOptionException
@@ -7,6 +7,7 @@ Tests/TelnyxTransportFactoryTest.php	TelnyxTransportFactoryTest::testUnsupported
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testCanSetCustomHost	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testCanSetCustomHost
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testCanSetCustomHostAndPort	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testCanSetCustomHostAndPort
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testCanSetCustomPort	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testCanSetCustomPort
+Tests/TelnyxTransportTest.php	TelnyxTransportTest::testSendWithErrorWithoutDetail	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testSendWithErrorWithoutDetail
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testSupportedMessages	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testSupportedMessages
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testToString	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testToString
 Tests/TelnyxTransportTest.php	TelnyxTransportTest::testUnsupportedMessages	ported	crates/telnyx-notifier/tests/telnyx_transport_test.rs::testUnsupportedMessages

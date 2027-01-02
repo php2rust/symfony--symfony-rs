@@ -1,4 +1,4 @@
-# symfony/sweego-notifier at 15a88f01f97bc18c412ad40557fc23a5e52b9ffa: upstream test	method	status	rust test
+# symfony/sweego-notifier at 7966c0d038b0ac3dd2d35ca4441dbf08959da9de: upstream test	method	status	rust test
 Tests/SweegoOptionsTest.php	SweegoOptionsTest::testSweegoOptions	ported	crates/sweego-notifier/tests/sweego_options_test.rs::testSweegoOptions
 Tests/SweegoTransportFactoryTest.php	SweegoTransportFactoryTest::testCreate	ported	crates/sweego-notifier/tests/sweego_transport_factory_test.rs::testCreate
 Tests/SweegoTransportFactoryTest.php	SweegoTransportFactoryTest::testMissingRequiredOptionException	ported	crates/sweego-notifier/tests/sweego_transport_factory_test.rs::testMissingRequiredOptionException
@@ -20,6 +20,7 @@ Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testAcceptSig
 Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testParse	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testParse
 Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testRejectForgedSignatureBeforeParsingThePayload	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testRejectForgedSignatureBeforeParsingThePayload
 Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testRejectSignedRequestWithStaleTimestamp	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testRejectSignedRequestWithStaleTimestamp
+Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testRejectUnsupportedEvent	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testRejectUnsupportedEvent
 Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testRequestSignedWithAnEmptySecretIsRejected	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testRequestSignedWithAnEmptySecretIsRejected
 Tests/Webhook/SweegoRequestParserTest.php	SweegoRequestParserTest::testTheTimestampIsCheckedAgainstTheGivenClock	ported	crates/sweego-notifier/tests/webhook/sweego_request_parser_test.rs::testTheTimestampIsCheckedAgainstTheGivenClock
 Tests/Webhook/SweegoWrongSignatureRequestParserTest.php	SweegoWrongSignatureRequestParserTest::testParse	ported	crates/sweego-notifier/tests/webhook/sweego_wrong_signature_request_parser_test.rs::testParse

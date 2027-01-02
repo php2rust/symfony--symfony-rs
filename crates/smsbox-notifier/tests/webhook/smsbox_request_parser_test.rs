@@ -94,3 +94,32 @@ fn testAllowedIpsConstructorOverride() {
     let parser = SmsboxRequestParser::new(["198.51.100.7"]);
     assert!(parser.parse(&mut request, "").unwrap().is_some());
 }
+
+#[rstest]
+#[case::minus_1("-1")]
+#[case::d9("9")]
+#[case::d10("10")]
+fn testStatusesWithoutEventAreIgnored(#[case] status: &str) {
+    let mut request = create_request(&format!(
+        "numero=33612346578&reference=250207960297&accuse={status}&ts=1737368770"
+    ));
+
+    assert!(
+        SmsboxRequestParser::default()
+            .parse(&mut request, "")
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn testSuccessfulResponseIsA200() {
+    let parser = SmsboxRequestParser::default();
+    let response = RequestParserInterface::create_successful_response(&parser, None).unwrap();
+
+    assert_eq!(200, response.get_status_code());
+    assert_eq!(
+        Some(PhpString::from("OK")),
+        response.get_content().map(|content| content.clone())
+    );
+}

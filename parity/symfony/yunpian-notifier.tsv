@@ -1,4 +1,4 @@
-# symfony/yunpian-notifier at db15bfe52f75a2812d93c6eee22ae1c54218f973: upstream test	method	status	rust test
+# symfony/yunpian-notifier at ac93c797b6d27baf0fdc2016a9c8f884e6a32836: upstream test	method	status	rust test
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testCreate	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testCreate
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testIncompleteDsnException	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testIncompleteDsnException
 Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testSupports	ported	crates/yunpian-notifier/tests/yunpian_transport_factory_test.rs::testSupports
@@ -6,6 +6,9 @@ Tests/YunpianTransportFactoryTest.php	YunpianTransportFactoryTest::testUnsupport
 Tests/YunpianTransportTest.php	YunpianTransportTest::testCanSetCustomHost	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testCanSetCustomHost
 Tests/YunpianTransportTest.php	YunpianTransportTest::testCanSetCustomHostAndPort	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testCanSetCustomHostAndPort
 Tests/YunpianTransportTest.php	YunpianTransportTest::testCanSetCustomPort	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testCanSetCustomPort
+Tests/YunpianTransportTest.php	YunpianTransportTest::testGatewayFailureIsNotReportedAsASentSms	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testGatewayFailureIsNotReportedAsASentSms
+Tests/YunpianTransportTest.php	YunpianTransportTest::testProviderErrorIsKeptOnHttpErrors	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testProviderErrorIsKeptOnHttpErrors
+Tests/YunpianTransportTest.php	YunpianTransportTest::testSendUsesConfiguredHostAndPort	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testSendUsesConfiguredHostAndPort
 Tests/YunpianTransportTest.php	YunpianTransportTest::testSmsMessageWithFrom	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testSmsMessageWithFrom
 Tests/YunpianTransportTest.php	YunpianTransportTest::testSupportedMessages	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testSupportedMessages
 Tests/YunpianTransportTest.php	YunpianTransportTest::testToString	ported	crates/yunpian-notifier/tests/yunpian_transport_test.rs::testToString

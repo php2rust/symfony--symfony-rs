@@ -285,3 +285,17 @@ fn testExpectedActorsViaSetter() {
 
     assert_option(&options, "expectedActors", &json(r#"["Oskar","Fabien"]"#));
 }
+
+#[test]
+fn testMaxNumberOfActionsViaConstructor() {
+    let action = Value::Array(OpenUriAction::new().to_array());
+    let actions = Value::Array(PhpArray::list(std::iter::repeat_n(action, 4)));
+    let options = options_with("potentialAction", actions.clone()).unwrap();
+
+    assert_option(&options, "potentialAction", &actions);
+
+    assert_invalid_argument(
+        options.action(&OpenUriAction::new()),
+        "MessageCard maximum number of \"potentialAction\" has been reached (4).",
+    );
+}

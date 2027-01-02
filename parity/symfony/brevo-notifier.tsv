@@ -1,4 +1,4 @@
-# symfony/brevo-notifier at 73de4c3f1e1e0a74f041bf820d6930d5307e8d35: upstream test	method	status	rust test
+# symfony/brevo-notifier at c00e96636887d03045096e74ba497eb25a6fe086: upstream test	method	status	rust test
 Tests/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testCreate	ported	crates/brevo-notifier/tests/brevo_transport_factory_test.rs::testCreate
 Tests/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testIncompleteDsnException	ported	crates/brevo-notifier/tests/brevo_transport_factory_test.rs::testIncompleteDsnException
 Tests/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testMissingRequiredOptionException	ported	crates/brevo-notifier/tests/brevo_transport_factory_test.rs::testMissingRequiredOptionException
@@ -7,6 +7,7 @@ Tests/BrevoTransportFactoryTest.php	BrevoTransportFactoryTest::testUnsupportedSc
 Tests/BrevoTransportTest.php	BrevoTransportTest::testCanSetCustomHost	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testCanSetCustomHost
 Tests/BrevoTransportTest.php	BrevoTransportTest::testCanSetCustomHostAndPort	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testCanSetCustomHostAndPort
 Tests/BrevoTransportTest.php	BrevoTransportTest::testCanSetCustomPort	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testCanSetCustomPort
+Tests/BrevoTransportTest.php	BrevoTransportTest::testMessageWithForeignOptionsIsNotSupported	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testMessageWithForeignOptionsIsNotSupported
 Tests/BrevoTransportTest.php	BrevoTransportTest::testSendUsesTheTransactionalSmsSendEndpoint	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testSendUsesTheTransactionalSmsSendEndpoint
 Tests/BrevoTransportTest.php	BrevoTransportTest::testSendWithErrorResponseThrowsTransportException	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testSendWithErrorResponseThrowsTransportException
 Tests/BrevoTransportTest.php	BrevoTransportTest::testSupportedMessages	ported	crates/brevo-notifier/tests/brevo_transport_test.rs::testSupportedMessages

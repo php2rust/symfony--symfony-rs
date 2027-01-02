@@ -3,7 +3,9 @@
 use php2rs_rustfony_infobip_notifier::InfobipTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
@@ -62,4 +64,18 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testRejectedSmsIsNotReportedAsSent() {
+    let client = responses_client(vec![mock_response(
+        r#"{"messages":[{"status":{"groupId":5,"groupName":"REJECTED","name":"REJECTED_ROUTE_NOT_AVAILABLE"}}]}"#,
+        200,
+    )]);
+
+    assert_transport_exception(
+        "REJECTED_ROUTE_NOT_AVAILABLE",
+        &create_transport(Some(client)),
+        &sms("+33612345678", "Alert"),
+    );
 }

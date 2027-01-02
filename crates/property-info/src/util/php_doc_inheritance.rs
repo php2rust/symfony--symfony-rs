@@ -11,6 +11,8 @@ use php2rs_compatibility_tools::value::reflection::{
     MethodInfo, ParameterInfo, PropertyInfo, Type, Visibility,
 };
 use symfony_type_info::class_table::{self, ClassEntry};
+use symfony_type_info::ty::Identifier;
+use symfony_type_info::{Type as DocType, TypeIdentifier};
 
 /// `\ReflectionMethod|\ReflectionParameter|\ReflectionProperty`: a member
 /// that can have a type in a doc comment.
@@ -42,7 +44,7 @@ impl Member {
     }
 
     /// The name of the class that declares the member.
-    fn declaring_class(&self) -> &str {
+    pub(crate) fn declaring_class(&self) -> &str {
         match self {
             Self::Method(method) | Self::Parameter { method, .. } => &method.class,
             Self::Property(property) => &property.class,
@@ -335,6 +337,27 @@ fn direct_sources(member: &Member, self_class: Option<&str>) -> Vec<(Member, Str
     sources
 }
 
+/// What `getInheritedDocBlock()` of the extractors returns.
+pub(crate) enum Inheritance<T> {
+    /// The doc block that the member inherits.
+    DocBlock(T),
+    /// `null`: the member inherits no doc block.
+    None,
+    /// `false`: the native type of the member is more precise than the type
+    /// of the doc block.
+    NativeTypeIsMorePrecise,
+}
+
+impl<T> Inheritance<T> {
+    /// The doc block, if there is one.
+    pub fn into_doc_block(self) -> Option<T> {
+        match self {
+            Self::DocBlock(doc_block) => Some(doc_block),
+            Self::None | Self::NativeTypeIsMorePrecise => None,
+        }
+    }
+}
+
 /// `hasSameNativeType()`: whether a member has the same native type as the
 /// member that it inherits a `PHPDoc` type from, or whether that member has
 /// no native type.
@@ -373,5 +396,47 @@ fn resolve_native_type(ty: &Type, self_class: &str) -> Type {
                 .map(|ty| resolve_native_type(ty, self_class))
                 .collect(),
         ),
+    }
+}
+
+/// `fitsAddedNativeType()`: whether an inherited `PHPDoc` type fits in the
+/// native type that a member adds to the member that it overrides.
+pub fn fits_added_native_type(ty: &DocType, member: &Member, source: &Member) -> bool {
+    if source.native_type().is_some() {
+        return true;
+    }
+    let Some(native_type) = member.native_type() else {
+        return true;
+    };
+
+    let class = member.declaring_class();
+    let native_type = resolve_native_type(native_type, class).to_string();
+    let native_types: Vec<&str> = match native_type.strip_prefix('?') {
+        Some(native_type) => vec!["null", native_type],
+        None => native_type.split('|').collect(),
+    };
+    let types = match ty {
+        DocType::Union(_) | DocType::Nullable(_) => ty.get_types().unwrap_or_default(),
+        _ => std::slice::from_ref(ty),
+    };
+    types
+        .iter()
+        .all(|ty| native_types.iter().any(|native| fits(ty, native, class)))
+}
+
+/// Whether a type fits in one native type of a member of `class`.
+fn fits(ty: &DocType, native_type: &str, class: &str) -> bool {
+    use TypeIdentifier as T;
+    match native_type {
+        "mixed" => true,
+        "bool" => ty.is_identified_by(&[T::Bool.into(), T::False.into(), T::True.into()]),
+        "iterable" => ty.is_identified_by(&[
+            T::Iterable.into(),
+            T::Array.into(),
+            Identifier::Name("Traversable"),
+        ]),
+        "callable" => ty.is_identified_by(&[T::Callable.into(), Identifier::Name("Closure")]),
+        "static" => ty.is_identified_by(&[Identifier::Name(class)]),
+        _ => ty.is_identified_by(&[Identifier::Name(native_type)]),
     }
 }

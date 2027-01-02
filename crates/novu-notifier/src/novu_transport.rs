@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{PhpArray, Value, json};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, PushMessage, SentMessage, SharedMessage};
@@ -77,18 +78,24 @@ impl NovuTransport {
         let options = message
             .options()
             .map_or_else(PhpArray::new, |options| options.to_array());
+        // Novu refuses lists here, an empty array must not be sent as []
+        let or_null = |value: Value| {
+            if value.is_truthy() {
+                value
+            } else {
+                Value::Null
+            }
+        };
         let overrides = match at(&options, "overrides") {
-            Value::Null => Value::Array(PhpArray::new()),
+            Value::Null => StdClass::object(PhpArray::new()),
+            Value::Array(overrides) => StdClass::object(overrides.clone()),
             overrides => overrides.clone(),
         };
-        let context = match at(&options, "context") {
-            Value::Null => Value::Array(PhpArray::new()),
-            context => context.clone(),
-        };
-        // json_decode() without $associative: an object, sent as a form
-        // field, encodes like the array; invalid JSON is null.
-        let payload =
-            json::decode_assoc(push.get_content().as_bytes(), 512, false).unwrap_or(Value::Null);
+        let context = or_null(at(&options, "context").clone());
+        // Invalid JSON is null.
+        let payload = or_null(
+            json::decode_object(push.get_content().as_bytes(), 512, false).unwrap_or(Value::Null),
+        );
 
         let body = array([
             ("name", Value::from(push.subject())),
@@ -122,16 +129,13 @@ impl NovuTransport {
             "POST",
             &endpoint,
             array([
-                ("body", Value::Array(body)),
+                ("json", Value::Array(body)),
                 (
                     "headers",
-                    Value::Array(array([
-                        (
-                            "Authorization",
-                            Value::from(format!("ApiKey {}", self.api_key)),
-                        ),
-                        ("Content-Type", Value::from("application/json")),
-                    ])),
+                    Value::Array(array([(
+                        "Authorization",
+                        Value::from(format!("ApiKey {}", self.api_key)),
+                    )])),
                 ),
             ]),
         )?;

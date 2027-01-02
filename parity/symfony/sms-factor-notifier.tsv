@@ -1,4 +1,4 @@
-# symfony/sms-factor-notifier at 383a1fa96a6e4f0e49a9cdca1e0c6d1a9a63b74c: upstream test	method	status	rust test
+# symfony/sms-factor-notifier at 1a7a6ce04799cce1db04330c35150ec936b1b9b8: upstream test	method	status	rust test
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testCreate	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testCreate
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testIncompleteDsnException	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testIncompleteDsnException
 Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testSupports	ported	crates/sms-factor-notifier/tests/sms_factor_transport_factory_test.rs::testSupports
@@ -6,6 +6,10 @@ Tests/SmsFactorTransportFactoryTest.php	SmsFactorTransportFactoryTest::testUnsup
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testCanSetCustomHost	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testCanSetCustomHost
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testCanSetCustomHostAndPort	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testCanSetCustomHostAndPort
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testCanSetCustomPort	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testCanSetCustomPort
+Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testSendMessageEqualToZero	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testSendMessageEqualToZero
+Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testSendSuccessfully	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testSendSuccessfully
+Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testSendWithErrorResponseWithoutDetails	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testSendWithErrorResponseWithoutDetails
+Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testSendWithErrorStatusCode	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testSendWithErrorStatusCode
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testSupportedMessages	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testSupportedMessages
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testToString	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testToString
 Tests/SmsFactorTransportTest.php	SmsFactorTransportTest::testUnsupportedMessages	ported	crates/sms-factor-notifier/tests/sms_factor_transport_test.rs::testUnsupportedMessages

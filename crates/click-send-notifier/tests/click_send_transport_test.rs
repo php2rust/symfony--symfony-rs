@@ -5,7 +5,8 @@ use php2rs_rustfony_click_send_notifier::{ClickSendOptions, ClickSendTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_body, mock_client, mock_response,
+    Returned, assert_transport_exception, callback_client, get, json_body, mock_client,
+    mock_response, recording_client, responses_client,
 };
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -184,4 +185,49 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&transport());
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r"[]", 200));
+
+    create_transport(Some(client), "+33612345679")
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(get(get(&requests.json("messages"), 0), "body")));
+}
+
+#[test]
+fn testRejectedSmsIsNotReportedAsSent() {
+    let client = responses_client(vec![mock_response(
+        r#"{"response_code":"SUCCESS","data":{"messages":[{"status":"INVALID_RECIPIENT"}]}}"#,
+        200,
+    )]);
+    let transport = create_transport_with(Some(client), Some("Alert"), None, None, None);
+
+    assert_transport_exception(
+        "INVALID_RECIPIENT",
+        &transport,
+        &sms("+33612345678", "Alert"),
+    );
+}
+
+#[test]
+fn testPartiallyAcceptedListIsNotRetried() {
+    let client = responses_client(vec![mock_response(
+        r#"{"data":{"messages":[{"status":"INVALID_RECIPIENT"},{"status":"SUCCESS"}]}}"#,
+        200,
+    )]);
+    let message = sms("+33612345678", "Alert");
+
+    let sent = create_transport(Some(client), "Alert")
+        .send(&message)
+        .unwrap()
+        .unwrap();
+
+    assert!(std::sync::Arc::ptr_eq(
+        &message,
+        sent.get_original_message()
+    ));
 }

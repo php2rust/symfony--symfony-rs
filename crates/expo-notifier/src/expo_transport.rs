@@ -10,10 +10,14 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, PushMessage, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, content, get, request, status_code, text,
+    array, at, content, get, request, status_code, text, without_empty,
 };
-use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
+use symfony_notifier::transport::{
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
+};
 use symfony_notifier::{Error, Result};
+
+use crate::ExpoOptions;
 
 const HOST: &str = "exp.host/--/api/v2/push/send";
 
@@ -60,7 +64,7 @@ impl ExpoTransport {
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<PushMessage>().is_some()
+        supports_with_options::<PushMessage, ExpoOptions>(message)
     }
 
     fn do_send(&self, message: &SharedMessage) -> Result<SentMessage> {
@@ -88,8 +92,12 @@ impl ExpoTransport {
             )));
         }
 
-        options.insert("title", Value::from(message.subject()));
-        options.insert("body", Value::from(push.get_content()));
+        if matches!(at(&options, "title"), Value::Null) {
+            options.insert("title", Value::from(message.subject()));
+        }
+        if matches!(at(&options, "body"), Value::Null) {
+            options.insert("body", Value::from(push.get_content()));
+        }
         if matches!(at(&options, "data"), Value::Null) {
             options.insert("data", Value::Array(PhpArray::new()));
         }
@@ -107,7 +115,7 @@ impl ExpoTransport {
                     "headers",
                     Value::Array(array([("Authorization", authorization)])),
                 ),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(without_empty(&options))),
             ]),
         )?;
 

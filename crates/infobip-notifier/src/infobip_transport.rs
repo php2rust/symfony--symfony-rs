@@ -135,6 +135,19 @@ impl InfobipTransport {
             ));
         }
 
+        let result = to_array(&response)?;
+        let status = get(get(at(&result, "messages"), 0), "status");
+        if Value::from("REJECTED").identical(get(status, "groupName")) {
+            let name = match get(status, "name") {
+                Value::Null => "REJECTED".to_owned(),
+                name => text(name),
+            };
+            return Err(Error::http_transport(
+                format!("Unable to send the SMS: {name}"),
+                &response,
+            ));
+        }
+
         Ok(SentMessage::new(
             message.clone(),
             self.dsn_string(),

@@ -1,4 +1,4 @@
-# symfony/iqsms-notifier at 4a8627269f8d16c82f9384a5914c7e186dbe8478: upstream test	method	status	rust test
+# symfony/iqsms-notifier at 9494508a4bcdf709e5ce5f63c1e377b8034a8b77: upstream test	method	status	rust test
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testCreate	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testCreate
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testIncompleteDsnException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testIncompleteDsnException
 Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testMissingRequiredOptionException	ported	crates/iqsms-notifier/tests/iqsms_transport_factory_test.rs::testMissingRequiredOptionException
@@ -7,6 +7,8 @@ Tests/IqsmsTransportFactoryTest.php	IqsmsTransportFactoryTest::testUnsupportedSc
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomHost	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomHost
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomHostAndPort	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomHostAndPort
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testCanSetCustomPort	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testCanSetCustomPort
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testRequestFailureWithoutReceiptsRaisesATransportException	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testRequestFailureWithoutReceiptsRaisesATransportException
+Tests/IqsmsTransportTest.php	IqsmsTransportTest::testStatusOfTheMessageIsKeptOnHttpErrors	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testStatusOfTheMessageIsKeptOnHttpErrors
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testSupportedMessages	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testSupportedMessages
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testToString	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testToString
 Tests/IqsmsTransportTest.php	IqsmsTransportTest::testUnsupportedMessages	ported	crates/iqsms-notifier/tests/iqsms_transport_test.rs::testUnsupportedMessages

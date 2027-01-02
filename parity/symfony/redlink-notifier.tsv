@@ -1,4 +1,4 @@
-# symfony/redlink-notifier at 885f92ab118194f5d3053ba8fe6bc13e73dbd23a: upstream test	method	status	rust test
+# symfony/redlink-notifier at 26eab87ec76443bcdf998d5431c25c2192e0f910: upstream test	method	status	rust test
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testCreate	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testCreate
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testIncompleteDsnException	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testIncompleteDsnException
 Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testMissingRequiredOptionException	ported	crates/redlink-notifier/tests/redlink_transport_factory_test.rs::testMissingRequiredOptionException
@@ -7,6 +7,8 @@ Tests/RedlinkTransportFactoryTest.php	RedlinkTransportFactoryTest::testUnsupport
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testCanSetCustomHost	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testCanSetCustomHost
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testCanSetCustomHostAndPort	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testCanSetCustomHostAndPort
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testCanSetCustomPort	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testCanSetCustomPort
+Tests/RedlinkTransportTest.php	RedlinkTransportTest::testMessageWithForeignOptionsIsNotSupported	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testMessageWithForeignOptionsIsNotSupported
+Tests/RedlinkTransportTest.php	RedlinkTransportTest::testSendPreservesPercentSignsInProviderErrors	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testSendPreservesPercentSignsInProviderErrors
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testSupportedMessages	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testSupportedMessages
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testToString	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testToString
 Tests/RedlinkTransportTest.php	RedlinkTransportTest::testUnsupportedMessages	ported	crates/redlink-notifier/tests/redlink_transport_test.rs::testUnsupportedMessages

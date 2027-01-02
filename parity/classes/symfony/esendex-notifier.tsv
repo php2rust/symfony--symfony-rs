@@ -1,4 +1,4 @@
-# symfony/esendex-notifier at 038582badc37dc841f5e1e56876dd50e9f43ec3c: upstream file	classes	code lines	status	rust files
+# symfony/esendex-notifier at ccc83259d55d7914498b1c866c23a37fa381e11c: upstream file	classes	code lines	status	rust files
 EsendexOptions.php	EsendexOptions	22	ported	crates/esendex-notifier/src/esendex_options.rs
 EsendexTransport.php	EsendexTransport	80	ported	crates/esendex-notifier/src/esendex_transport.rs
 EsendexTransportFactory.php	EsendexTransportFactory	25	ported	crates/esendex-notifier/src/esendex_transport_factory.rs

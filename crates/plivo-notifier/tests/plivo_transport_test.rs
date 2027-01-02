@@ -5,7 +5,7 @@ use php2rs_rustfony_plivo_notifier::{PlivoOptions, PlivoTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_encode, mock_client, mock_response,
+    Returned, callback_client, json_encode, mock_client, mock_response, recording_client,
 };
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -132,4 +132,21 @@ fn testNoInvalidArgumentExceptionIsThrownIfFromIsValid(#[case] from: &str) {
     let sent_message = transport.send(&message).unwrap().unwrap();
 
     assert_eq!(Some("foo".to_owned()), sent_message.get_message_id());
+}
+
+#[test]
+fn testSendKeepsFalseOptionValues() {
+    let (client, requests) =
+        recording_client(|_, _, _| mock_response(r#"{"message_uuid":{"uuid":["uuid"]}}"#, 202));
+
+    create_transport(Some(client), "from")
+        .send(&sms_with(
+            "+33611223344",
+            "Hello!",
+            "from",
+            Some(options(PlivoOptions::default().log(false))),
+        ))
+        .unwrap();
+
+    assert!(Value::Bool(false).identical(&requests.json("log")));
 }

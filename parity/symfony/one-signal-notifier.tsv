@@ -1,4 +1,4 @@
-# symfony/one-signal-notifier at a5cd1087f4e1ce0aa641b627317249897db10c8d: upstream test	method	status	rust test
+# symfony/one-signal-notifier at 0489fada84d4fbc7e81fd2de5fdcd47425d8c5af: upstream test	method	status	rust test
 Tests/OneSignalOptionsTest.php	OneSignalOptionsTest::testOneSignalOptions	ported	crates/one-signal-notifier/tests/one_signal_options_test.rs::testOneSignalOptions
 Tests/OneSignalTransportFactoryTest.php	OneSignalTransportFactoryTest::testCreate	ported	crates/one-signal-notifier/tests/one_signal_transport_factory_test.rs::testCreate
 Tests/OneSignalTransportFactoryTest.php	OneSignalTransportFactoryTest::testIncompleteDsnException	ported	crates/one-signal-notifier/tests/one_signal_transport_factory_test.rs::testIncompleteDsnException

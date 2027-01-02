@@ -33,14 +33,14 @@ impl MicrosoftTeamsOptions {
     /// # Errors
     ///
     /// `InvalidArgumentException` for a `themeColor` that is not a hex
-    /// color, or for 4 or more `potentialAction` entries.
+    /// color, or for more than 4 `potentialAction` entries.
     pub fn new(options: PhpArray) -> Result<Self> {
         if let Some(theme_color) = options.get(&Key::from("themeColor")) {
             Self::validate_theme_color(&text(theme_color))?;
         }
 
         let options = Self { options };
-        options.validate_number_of_actions()?;
+        Self::validate_number_of_actions(options.number_of_actions())?;
         Ok(options)
     }
 
@@ -128,7 +128,7 @@ impl MicrosoftTeamsOptions {
     ///
     /// `InvalidArgumentException` when the card has 4 actions already.
     pub fn action(mut self, action: &dyn ActionInterface) -> Result<Self> {
-        self.validate_number_of_actions()?;
+        Self::validate_number_of_actions(self.number_of_actions() + 1)?;
 
         append(
             &mut self.options,
@@ -145,13 +145,17 @@ impl MicrosoftTeamsOptions {
         self
     }
 
-    /// `validateNumberOfActions()`.
-    fn validate_number_of_actions(&self) -> Result<()> {
-        let count = match self.options.get(&Key::from("potentialAction")) {
+    /// `\count($this->options['potentialAction'] ?? [])`.
+    fn number_of_actions(&self) -> usize {
+        match self.options.get(&Key::from("potentialAction")) {
             Some(Value::Array(actions)) => actions.len(),
             _ => 0,
-        };
-        if count >= MAX_ACTIONS {
+        }
+    }
+
+    /// `validateNumberOfActions($number)`.
+    fn validate_number_of_actions(number: usize) -> Result<()> {
+        if number > MAX_ACTIONS {
             return Err(Error::invalid_argument(format!(
                 "MessageCard maximum number of \"potentialAction\" has been reached ({MAX_ACTIONS})."
             )));

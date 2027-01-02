@@ -1,4 +1,4 @@
-# symfony/plivo-notifier at 4ea858405500077141748029f492fb9a5b45cdfb: upstream test	method	status	rust test
+# symfony/plivo-notifier at 2a21b482b323eb262f4ca612843a4cd26cf60036: upstream test	method	status	rust test
 Tests/PlivoOptionsTest.php	PlivoOptionsTest::testPlivoOptions	ported	crates/plivo-notifier/tests/plivo_options_test.rs::testPlivoOptions
 Tests/PlivoTransportFactoryTest.php	PlivoTransportFactoryTest::testCreate	ported	crates/plivo-notifier/tests/plivo_transport_factory_test.rs::testCreate
 Tests/PlivoTransportFactoryTest.php	PlivoTransportFactoryTest::testIncompleteDsnException	ported	crates/plivo-notifier/tests/plivo_transport_factory_test.rs::testIncompleteDsnException
@@ -10,6 +10,7 @@ Tests/PlivoTransportTest.php	PlivoTransportTest::testCanSetCustomHostAndPort	por
 Tests/PlivoTransportTest.php	PlivoTransportTest::testCanSetCustomPort	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testCanSetCustomPort
 Tests/PlivoTransportTest.php	PlivoTransportTest::testInvalidArgumentExceptionIsThrownIfFromIsInvalid	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testInvalidArgumentExceptionIsThrownIfFromIsInvalid
 Tests/PlivoTransportTest.php	PlivoTransportTest::testNoInvalidArgumentExceptionIsThrownIfFromIsValid	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testNoInvalidArgumentExceptionIsThrownIfFromIsValid
+Tests/PlivoTransportTest.php	PlivoTransportTest::testSendKeepsFalseOptionValues	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testSendKeepsFalseOptionValues
 Tests/PlivoTransportTest.php	PlivoTransportTest::testSupportedMessages	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testSupportedMessages
 Tests/PlivoTransportTest.php	PlivoTransportTest::testToString	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testToString
 Tests/PlivoTransportTest.php	PlivoTransportTest::testUnsupportedMessages	ported	crates/plivo-notifier/tests/plivo_transport_test.rs::testUnsupportedMessages

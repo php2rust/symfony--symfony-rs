@@ -1,14 +1,20 @@
 //! Upstream: symfony/mastodon-notifier Tests/MastodonTransportTest.php
 
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_mastodon_notifier::{MastodonOptions, MastodonTransport};
 use rstest::rstest;
+use symfony_http_client::callback::Callback;
+use symfony_http_client::{MockResponse, Response};
 use symfony_mime::part::File;
 use symfony_notifier::message::{ChatMessage, SharedMessage};
-use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
+use symfony_notifier::test::http::{
+    Returned, assert_transport_exception, callback_client, mock_client, mock_response,
+    recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, get, text};
@@ -127,11 +133,9 @@ fn testStatusWithPoll() {
 struct FixtureGif(PathBuf);
 
 impl FixtureGif {
-    fn new() -> Self {
-        let dir = std::env::temp_dir().join(format!(
-            "mastodon-notifier-testStatusWithMedia-{}",
-            std::process::id()
-        ));
+    fn new(test: &str) -> Self {
+        let dir =
+            std::env::temp_dir().join(format!("mastodon-notifier-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("fixtures.gif");
         std::fs::write(
@@ -173,7 +177,7 @@ fn testStatusWithMedia() {
         }
     })));
 
-    let fixture = FixtureGif::new();
+    let fixture = FixtureGif::new("testStatusWithMedia");
     let gif = fixture.0.to_string_lossy().into_owned();
     let options = MastodonOptions::default().attach_media(
         File::new(&gif, None),
@@ -188,5 +192,180 @@ fn testStatusWithMedia() {
     assert_eq!(
         Some("103254962155278888".to_owned()),
         result.get_message_id()
+    );
+}
+
+/// A message with the fixture as its media.
+fn media_message(fixture: &FixtureGif) -> SharedMessage {
+    let gif = fixture.0.to_string_lossy().into_owned();
+    let options = MastodonOptions::default().attach_media(File::new(&gif, None), None, None, None);
+    Arc::new(ChatMessage::new("Hello World!", Some(Arc::new(options))))
+}
+
+/// `new MockResponse($body, ['http_code' => $code, 'pause_handler' =>
+/// $pause])`; the handler keeps the delays.
+fn pausing_response(body: &str, http_code: i64, pauses: &Arc<Mutex<Vec<f64>>>) -> Response {
+    let pauses = Arc::clone(pauses);
+    let pause_handler = Callback::object(move |arguments| {
+        if let Some(Value::Float(delay)) = arguments.first() {
+            pauses.lock().unwrap().push(*delay);
+        }
+        Ok(Value::Null)
+    });
+    MockResponse::new(
+        body.to_owned(),
+        PhpArray::from_iter([
+            ("http_code", Value::Int(http_code)),
+            ("pause_handler", pause_handler),
+        ]),
+    )
+}
+
+#[test]
+fn testStatusWaitsForMediaProcessing() {
+    let pauses = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&pauses);
+    let step = AtomicUsize::new(0);
+    let (client, requests) = recording_client(move |_, _, options| {
+        let step = step.fetch_add(1, Ordering::SeqCst);
+        match step {
+            0 => mock_response(r#"{"id":"256"}"#, 202),
+            1 | 2 => {
+                assert_authorization(options);
+                pausing_response(r#"{"id":"256"}"#, if 1 == step { 206 } else { 200 }, &seen)
+            }
+            _ => mock_response(r#"{"id":"123"}"#, 200),
+        }
+    });
+    let fixture = FixtureGif::new("testStatusWaitsForMediaProcessing");
+
+    let result = create_transport(Some(client))
+        .send(&media_message(&fixture))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        vec![
+            "POST https://host.test/api/v2/media",
+            "GET https://host.test/api/v1/media/256",
+            "GET https://host.test/api/v1/media/256",
+            "POST https://host.test/api/v1/statuses",
+        ],
+        requests.lines()
+    );
+    assert_eq!(
+        r#"{"status":"Hello World!","media_ids":["256"]}"#,
+        requests.body()
+    );
+    assert_eq!(Some("123".to_owned()), result.get_message_id());
+    assert_eq!(vec![1.0, 2.0], *pauses.lock().unwrap());
+}
+
+#[test]
+fn testMediaProcessingFails() {
+    let pauses = Arc::default();
+    let (client, _requests) = recording_client(move |method, _, _| {
+        if "GET" == method {
+            pausing_response(r#"{"error":"Processing failed"}"#, 422, &pauses)
+        } else {
+            mock_response(r#"{"id":"256"}"#, 202)
+        }
+    });
+    let fixture = FixtureGif::new("testMediaProcessingFails");
+
+    assert_transport_exception(
+        "Processing failed",
+        &create_transport(Some(client)),
+        &media_message(&fixture),
+    );
+}
+
+#[test]
+fn testMediaProcessingTimesOut() {
+    let pauses = Arc::default();
+    let (client, requests) = recording_client(move |method, _, _| {
+        if "GET" == method {
+            pausing_response(r#"{"id":"256"}"#, 206, &pauses)
+        } else {
+            mock_response(r#"{"id":"256"}"#, 202)
+        }
+    });
+    let fixture = FixtureGif::new("testMediaProcessingTimesOut");
+
+    assert_transport_exception(
+        "still processing",
+        &create_transport(Some(client)),
+        &media_message(&fixture),
+    );
+    assert_eq!(61, requests.count());
+}
+
+#[rstest]
+#[case::url(r#""https://host.test/media/a.png""#)]
+#[case::null("null")]
+fn testStatusIsPostedWhenMediaCannotBeRead(#[case] media_url: &'static str) {
+    let pauses = Arc::default();
+    let (client, _requests) = recording_client(move |method, url, _| {
+        if "GET" == method {
+            return pausing_response(
+                r#"{"error":"Insufficient permissions: read:media."}"#,
+                403,
+                &pauses,
+            );
+        }
+        if url.ends_with("/media") {
+            mock_response(&format!(r#"{{"id":"256","url":{media_url}}}"#), 202)
+        } else {
+            mock_response(r#"{"id":"123"}"#, 200)
+        }
+    });
+    let fixture = FixtureGif::new(&format!(
+        "testStatusIsPostedWhenMediaCannotBeRead-{}",
+        media_url.len()
+    ));
+
+    let result = create_transport(Some(client))
+        .send(&media_message(&fixture))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Some("123".to_owned()), result.get_message_id());
+}
+
+#[rstest]
+#[case::error(
+    r#"{"error":"The access token is invalid"}"#,
+    "Unable to post the Mastodon message: \"The access token is invalid\"."
+)]
+#[case::error_and_description(
+    r#"{"error":"invalid_token","error_description":"The access token is invalid"}"#,
+    "Unable to post the Mastodon message: \"The access token is invalid\" (invalid_token)."
+)]
+#[case::no_error(
+    r#"{"message":"Unauthenticated."}"#,
+    "Unable to post the Mastodon message: \"{\"message\":\"Unauthenticated.\"}\"."
+)]
+fn testStatusWithErrorResponseThrows(#[case] body: &str, #[case] expected_message: &str) {
+    let client = responses_client(vec![mock_response(body, 401)]);
+
+    assert_transport_exception(
+        expected_message,
+        &create_transport(Some(client)),
+        &chat("Hello World!"),
+    );
+}
+
+#[test]
+fn testMediaUploadWithErrorResponseThrows() {
+    let client = responses_client(vec![mock_response(
+        r#"{"error":"Validation failed: File content type is invalid"}"#,
+        422,
+    )]);
+    let fixture = FixtureGif::new("testMediaUploadWithErrorResponseThrows");
+
+    assert_transport_exception(
+        "Unable to upload media as attachment: \"Validation failed: File content type is invalid\".",
+        &create_transport(Some(client)),
+        &media_message(&fixture),
     );
 }

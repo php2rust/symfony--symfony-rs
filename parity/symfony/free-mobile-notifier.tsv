@@ -1,4 +1,4 @@
-# symfony/free-mobile-notifier at bb705cb3b32723ef372447b4bc3675de2edf4d28: upstream test	method	status	rust test
+# symfony/free-mobile-notifier at af47485fa41bc13439e128753a30ae357eb09b96: upstream test	method	status	rust test
 Tests/FreeMobileTransportFactoryTest.php	FreeMobileTransportFactoryTest::testCreate	ported	crates/free-mobile-notifier/tests/free_mobile_transport_factory_test.rs::testCreate
 Tests/FreeMobileTransportFactoryTest.php	FreeMobileTransportFactoryTest::testIncompleteDsnException	ported	crates/free-mobile-notifier/tests/free_mobile_transport_factory_test.rs::testIncompleteDsnException
 Tests/FreeMobileTransportFactoryTest.php	FreeMobileTransportFactoryTest::testMissingRequiredOptionException	ported	crates/free-mobile-notifier/tests/free_mobile_transport_factory_test.rs::testMissingRequiredOptionException

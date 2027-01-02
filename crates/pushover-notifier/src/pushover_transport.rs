@@ -84,7 +84,9 @@ impl PushoverTransport {
             .options()
             .map_or_else(PhpArray::new, |options| options.to_array());
         options.insert("message", Value::from(push.get_content()));
-        options.insert("title", Value::from(push.subject()));
+        if at(&options, "title").is_null() {
+            options.insert("title", Value::from(push.subject()));
+        }
         options.insert("token", Value::from(self.app_token.as_str()));
         options.insert("user", Value::from(self.user_key.as_str()));
 

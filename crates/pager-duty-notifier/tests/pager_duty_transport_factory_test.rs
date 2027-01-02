@@ -18,6 +18,10 @@ fn factory() -> PagerDutyTransportFactory {
     "pagerduty://subdomain.eu.pagerduty.com",
     "pagerduty://token@subdomain.eu.pagerduty.com"
 )]
+#[case::d2(
+    "pagerduty://subdomain.pagerduty.com:8080",
+    "pagerduty://token@subdomain.pagerduty.com:8080"
+)]
 fn testCreate(factory: PagerDutyTransportFactory, #[case] expected: &str, #[case] dsn: &str) {
     test_case::create(&factory, expected, dsn);
 }

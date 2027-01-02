@@ -1,3 +1,3 @@
-# symfony/sipgate-notifier at c325ccda4d39e3fac96fb0a20de946833a88106b: upstream file	classes	code lines	status	rust files
+# symfony/sipgate-notifier at 1165be8e45b7eeca2681bde4746e51631c5c2f21: upstream file	classes	code lines	status	rust files
 SipgateTransport.php	SipgateTransport	65	ported	crates/sipgate-notifier/src/sipgate_transport.rs
 SipgateTransportFactory.php	SipgateTransportFactory	23	ported	crates/sipgate-notifier/src/sipgate_transport_factory.rs

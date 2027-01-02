@@ -1,12 +1,14 @@
-# symfony/vonage-notifier at 197d0dacf3d0053aebcd3c77462c2d7d3da5e1f5: upstream test	method	status	rust test
+# symfony/vonage-notifier at 513c7a7bc6936fabec29054fcf836dc86da8ffce: upstream test	method	status	rust test
 Tests/VonageTransportFactoryTest.php	VonageTransportFactoryTest::testCreate	ported	crates/vonage-notifier/tests/vonage_transport_factory_test.rs::testCreate
 Tests/VonageTransportFactoryTest.php	VonageTransportFactoryTest::testIncompleteDsnException	ported	crates/vonage-notifier/tests/vonage_transport_factory_test.rs::testIncompleteDsnException
 Tests/VonageTransportFactoryTest.php	VonageTransportFactoryTest::testMissingRequiredOptionException	ported	crates/vonage-notifier/tests/vonage_transport_factory_test.rs::testMissingRequiredOptionException
 Tests/VonageTransportFactoryTest.php	VonageTransportFactoryTest::testSupports	ported	crates/vonage-notifier/tests/vonage_transport_factory_test.rs::testSupports
 Tests/VonageTransportFactoryTest.php	VonageTransportFactoryTest::testUnsupportedSchemeException	ported	crates/vonage-notifier/tests/vonage_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/VonageTransportTest.php	VonageTransportTest::testAcceptedSmsWithAnUnbufferedResponse	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testAcceptedSmsWithAnUnbufferedResponse
 Tests/VonageTransportTest.php	VonageTransportTest::testCanSetCustomHost	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testCanSetCustomHost
 Tests/VonageTransportTest.php	VonageTransportTest::testCanSetCustomHostAndPort	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testCanSetCustomHostAndPort
 Tests/VonageTransportTest.php	VonageTransportTest::testCanSetCustomPort	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testCanSetCustomPort
+Tests/VonageTransportTest.php	VonageTransportTest::testHttpErrorWithoutMessagesTriggersFailover	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testHttpErrorWithoutMessagesTriggersFailover
 Tests/VonageTransportTest.php	VonageTransportTest::testSupportedMessages	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testSupportedMessages
 Tests/VonageTransportTest.php	VonageTransportTest::testToString	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testToString
 Tests/VonageTransportTest.php	VonageTransportTest::testUnsupportedMessages	ported	crates/vonage-notifier/tests/vonage_transport_test.rs::testUnsupportedMessages

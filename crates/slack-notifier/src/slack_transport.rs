@@ -14,6 +14,7 @@ use symfony_notifier::message::{
 };
 use symfony_notifier::transport::http_support::{
     array, at, content, http_build_query, preg_match, request, status_code, text, to_array,
+    without_empty,
 };
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
@@ -36,23 +37,6 @@ impl std::fmt::Debug for SlackTransport {
             .field("channel", &self.channel)
             .finish_non_exhaustive()
     }
-}
-
-/// `array_filter($options, fn ($value) => !\in_array($value, ['', [], null], true))`.
-fn filter_empty(options: &PhpArray) -> PhpArray {
-    let mut filtered = PhpArray::new();
-    for (key, value) in options.iter() {
-        let empty = match value {
-            Value::Null => true,
-            Value::String(string) => string.is_empty(),
-            Value::Array(array) => array.is_empty(),
-            _ => false,
-        };
-        if !empty {
-            filtered.insert(key.clone(), value.clone());
-        }
-    }
-    filtered
 }
 
 /// `$options instanceof SlackOptions`.
@@ -167,7 +151,7 @@ impl SlackTransport {
             "POST",
             &endpoint,
             array([
-                ("json", Value::Array(filter_empty(&options))),
+                ("json", Value::Array(without_empty(&options))),
                 ("auth_bearer", Value::from(self.access_token.as_str())),
                 (
                     "headers",
@@ -210,11 +194,16 @@ impl SlackTransport {
             ));
         }
 
+        // A scheduled message has no `ts`.
+        let ts = match at(&result, "ts") {
+            Value::Null => at(&result, "scheduled_message_id"),
+            ts => ts,
+        };
         Ok(SlackSentMessage::new(
             message.clone(),
             &self.dsn_string(),
             &text(at(&result, "channel")),
-            &text(at(&result, "ts")),
+            &text(ts),
         )
         .into_sent())
     }

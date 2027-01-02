@@ -139,6 +139,9 @@ impl AbstractRequestParser for SweegoRequestParser {
             Value::String(event_type) if event_type.as_bytes() == b"sms_sent" => {
                 SmsEvent::DELIVERED
             }
+            Value::String(event_type) if event_type.as_bytes() == b"sms_undelivered" => {
+                SmsEvent::FAILED
+            }
             Value::String(event_type) if event_type.as_bytes() == b"sms_clicked" => {
                 SmsEvent::CLICKED
             }

@@ -1,4 +1,4 @@
-# symfony/brevo-notifier at 73de4c3f1e1e0a74f041bf820d6930d5307e8d35: upstream file	classes	code lines	status	rust files
+# symfony/brevo-notifier at c00e96636887d03045096e74ba497eb25a6fe086: upstream file	classes	code lines	status	rust files
 BrevoOptions.php	BrevoOptions	32	ported	crates/brevo-notifier/src/brevo_options.rs
 BrevoTransport.php	BrevoTransport	76	ported	crates/brevo-notifier/src/brevo_transport.rs
 BrevoTransportFactory.php	BrevoTransportFactory	23	ported	crates/brevo-notifier/src/brevo_transport_factory.rs

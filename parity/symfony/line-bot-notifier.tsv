@@ -1,4 +1,4 @@
-# symfony/line-bot-notifier at 69ae12950852b495b8ab0670d4e46b3379a40da3: upstream test	method	status	rust test
+# symfony/line-bot-notifier at 8897b716a45d3440ec50ba2319fc1b03c5b0ff6a: upstream test	method	status	rust test
 Tests/LineBotOptionsTest.php	LineBotOptionsTest::testConstructWithOptions	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testConstructWithOptions
 Tests/LineBotOptionsTest.php	LineBotOptionsTest::testEmptyOptions	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testEmptyOptions
 Tests/LineBotOptionsTest.php	LineBotOptionsTest::testTo	ported	crates/line-bot-notifier/tests/line_bot_options_test.rs::testTo

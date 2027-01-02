@@ -4,7 +4,9 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_novu_notifier::{NovuOptions, NovuTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    json_encode, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{dummy, options, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
@@ -114,4 +116,45 @@ fn testWithErrorResponseThrows() {
             .message()
             .contains("400: \"subscriberId under property to is not configured\"")
     );
+}
+
+/// The body of the request for a message with this content.
+fn sent_body(content: &str) -> String {
+    let (client, requests) = recording_client(|_, _, _| mock_response("{}", 201));
+    let novu_options = NovuOptions::new(
+        Some("subscriber"),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        PhpArray::new(),
+        PhpArray::new(),
+    );
+
+    create_transport(Some(client))
+        .send(&push("order", content, Some(options(novu_options))))
+        .unwrap();
+
+    requests.body()
+}
+
+#[test]
+fn testTriggerSendsJsonPayload() {
+    let body = sent_body(r#"{"order":{"id":42,"paid":false}}"#);
+
+    assert!(body.contains(r#""subscriberId":"subscriber""#), "{body}");
+    assert!(
+        body.contains(r#""payload":{"order":{"id":42,"paid":false}}"#),
+        "{body}"
+    );
+}
+
+#[test]
+fn testEmptyPayloadAndOverridesAreNotSentAsLists() {
+    let body = sent_body("[]");
+
+    assert!(body.contains(r#""payload":null"#), "{body}");
+    assert!(body.contains(r#""overrides":{}"#), "{body}");
 }

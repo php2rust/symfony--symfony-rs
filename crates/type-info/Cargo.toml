@@ -32,7 +32,7 @@ symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path =
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # Values for accepts() and fromValue(), and the class model
 # (php_value::reflection) the class table keeps.
-php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # The type and PHPDoc parsers of StringTypeResolver,
 # PhpDocAwareReflectionTypeResolver and TypeContextFactory.
 phpdoc-parser = { workspace = true }

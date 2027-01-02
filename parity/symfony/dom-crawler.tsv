@@ -1,4 +1,4 @@
-# symfony/dom-crawler at e4fab5f834ac14322d5eb16ddbd010101a61cf9d: upstream test	method	status	rust test
+# symfony/dom-crawler at 290646cd436bc41087ed07c3fab23e1fad63b195: upstream test	method	status	rust test
 Tests/CrawlerTest.php	CrawlerTest::testAdd	ported	crates/dom-crawler/tests/crawler_test.rs::testAdd
 Tests/CrawlerTest.php	CrawlerTest::testAddContent	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContent
 Tests/CrawlerTest.php	CrawlerTest::testAddContentIgnoresCharsetOutsideMetaTags	ported	crates/dom-crawler/tests/crawler_test.rs::testAddContentIgnoresCharsetOutsideMetaTags
@@ -9,8 +9,10 @@ Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContent	ported	crates/dom-crawler/
 Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentCharset
 Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentCharsetGbk	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentCharsetGbk
 Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentInvalidBaseTag	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentInvalidBaseTag
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentKeepsFormattingElements	pending	
 Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentUnsupportedCharset	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentUnsupportedCharset
 Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentWithBaseTag	ported	crates/dom-crawler/tests/crawler_test.rs::testAddHtmlContentWithBaseTag
+Tests/CrawlerTest.php	CrawlerTest::testAddHtmlContentWithUnclosedFormattingElements	pending	
 Tests/CrawlerTest.php	CrawlerTest::testAddMultipleDocumentNode	ported	crates/dom-crawler/tests/crawler_test.rs::testAddMultipleDocumentNode
 Tests/CrawlerTest.php	CrawlerTest::testAddNode	ported	crates/dom-crawler/tests/crawler_test.rs::testAddNode
 Tests/CrawlerTest.php	CrawlerTest::testAddNodeList	ported	crates/dom-crawler/tests/crawler_test.rs::testAddNodeList
@@ -68,6 +70,8 @@ Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxis	ported	crate
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithAttributeAxisAfterElementAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithAttributeAxisAfterElementAxis
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithChildAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithChildAxis
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithCustomDefaultNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithCustomDefaultNamespace
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithCustomDefaultNamespaceInSubCrawler	pending	
+Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithCustomDefaultNamespaceSetAfterAQuery	pending	
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithDefaultNamespace	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithDefaultNamespace
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFakeRoot	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithFakeRoot
 Tests/CrawlerTest.php	CrawlerTest::testFilterXPathWithFollowingAxis	ported	crates/dom-crawler/tests/crawler_test.rs::testFilterXPathWithFollowingAxis
@@ -209,6 +213,7 @@ Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitialize	port
 Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeDoesNotRepeatAdjacentTextNodes	ported	crates/dom-crawler/tests/field_test.rs::TextareaFormFieldTest_testInitializeDoesNotRepeatAdjacentTextNodes
 Tests/Field/TextareaFormFieldTest.php	TextareaFormFieldTest::testInitializeWithParsedContent	ported	crates/dom-crawler/tests/field_test.rs::TextareaFormFieldTest_testInitializeWithParsedContent
 Tests/FormTest.php	FormTest::testAll	ported	crates/dom-crawler/tests/form_test.rs::testAll
+Tests/FormTest.php	FormTest::testClearedMultipleSelectKeepsPrecedingHiddenValue	pending	
 Tests/FormTest.php	FormTest::testConstructor	ported	crates/dom-crawler/tests/form_test.rs::testConstructor
 Tests/FormTest.php	FormTest::testConstructorHandlesFormAttribute	ported	crates/dom-crawler/tests/form_test.rs::testConstructorHandlesFormAttribute
 Tests/FormTest.php	FormTest::testConstructorHandlesFormValues	ported	crates/dom-crawler/tests/form_test.rs::testConstructorHandlesFormValues
@@ -216,9 +221,14 @@ Tests/FormTest.php	FormTest::testConstructorLoadsFieldsOfADetachedForm	ported	cr
 Tests/FormTest.php	FormTest::testConstructorLoadsOnlyFieldsOfTheRightForm	ported	crates/dom-crawler/tests/form_test.rs::testConstructorLoadsOnlyFieldsOfTheRightForm
 Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfNoRelatedForm	ported	crates/dom-crawler/tests/form_test.rs::testConstructorThrowsExceptionIfNoRelatedForm
 Tests/FormTest.php	FormTest::testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor	ported	crates/dom-crawler/tests/form_test.rs::testConstructorThrowsExceptionIfTheNodeHasNoFormAncestor
+Tests/FormTest.php	FormTest::testControlsInsideDatalistAreNotSubmitted	pending	
 Tests/FormTest.php	FormTest::testDifferentFieldTypesWithSameName	ported	crates/dom-crawler/tests/form_test.rs::testDifferentFieldTypesWithSameName
 Tests/FormTest.php	FormTest::testDisableValidation	ported	crates/dom-crawler/tests/form_test.rs::testDisableValidation
+Tests/FormTest.php	FormTest::testDisabledCheckboxKeepsPrecedingHiddenValue	pending	
+Tests/FormTest.php	FormTest::testDisabledFieldsKeepPrecedingValue	pending	
 Tests/FormTest.php	FormTest::testDisabledOptionsWithDuplicateValues	ported	crates/dom-crawler/tests/form_test.rs::testDisabledOptionsWithDuplicateValues
+Tests/FormTest.php	FormTest::testEmptyMultipleSelectKeepsPrecedingHiddenValue	pending	
+Tests/FormTest.php	FormTest::testEmptyMultipleSelectWithoutPrecedingValueKeepsEmptyArray	pending	
 Tests/FormTest.php	FormTest::testFormFieldRegistryAcceptAnyNames	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryAcceptAnyNames
 Tests/FormTest.php	FormTest::testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryGetThrowAnExceptionWhenTheFieldDoesNotExist
 Tests/FormTest.php	FormTest::testFormFieldRegistryHasReturnsTrueWhenTheFQNExists	ported	crates/dom-crawler/tests/form_test.rs::testFormFieldRegistryHasReturnsTrueWhenTheFQNExists
@@ -248,28 +258,41 @@ Tests/FormTest.php	FormTest::testGetUri	ported	crates/dom-crawler/tests/form_tes
 Tests/FormTest.php	FormTest::testGetUriAbsolute	ported	crates/dom-crawler/tests/form_test.rs::testGetUriAbsolute
 Tests/FormTest.php	FormTest::testGetUriActionAbsolute	ported	crates/dom-crawler/tests/form_test.rs::testGetUriActionAbsolute
 Tests/FormTest.php	FormTest::testGetUriWithActionOverride	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithActionOverride
+Tests/FormTest.php	FormTest::testGetUriWithActionOverrideAndBaseHref	pending	
 Tests/FormTest.php	FormTest::testGetUriWithAnchor	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithAnchor
 Tests/FormTest.php	FormTest::testGetUriWithOnlyQueryString	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithOnlyQueryString
 Tests/FormTest.php	FormTest::testGetUriWithoutAction	ported	crates/dom-crawler/tests/form_test.rs::testGetUriWithoutAction
 Tests/FormTest.php	FormTest::testGetValues	ported	crates/dom-crawler/tests/form_test.rs::testGetValues
 Tests/FormTest.php	FormTest::testHas	ported	crates/dom-crawler/tests/form_test.rs::testHas
+Tests/FormTest.php	FormTest::testHiddenFieldAfterSubmitButtonWins	pending	
+Tests/FormTest.php	FormTest::testImageButtonKeepsItsValue	pending	
+Tests/FormTest.php	FormTest::testImageButtonWithoutName	pending	
 Tests/FormTest.php	FormTest::testListboxWithoutSelectedOptionHasNoValue	ported	crates/dom-crawler/tests/form_test.rs::testListboxWithoutSelectedOptionHasNoValue
 Tests/FormTest.php	FormTest::testMultiValuedFields	ported	crates/dom-crawler/tests/form_test.rs::testMultiValuedFields
 Tests/FormTest.php	FormTest::testMultipleSelectDisabledOptionsWithDuplicateValues	ported	crates/dom-crawler/tests/form_test.rs::testMultipleSelectDisabledOptionsWithDuplicateValues
+Tests/FormTest.php	FormTest::testMultipleSelectPrefersExactNumericStringValue	pending	
+Tests/FormTest.php	FormTest::testMultipleSelectPreservesNestedListIndices	pending	
 Tests/FormTest.php	FormTest::testMultipleSelectSkipsAddedDisabledOption	ported	crates/dom-crawler/tests/form_test.rs::testMultipleSelectSkipsAddedDisabledOption
 Tests/FormTest.php	FormTest::testMultipleSelectSkipsSelectedDisabledOptions	ported	crates/dom-crawler/tests/form_test.rs::testMultipleSelectSkipsSelectedDisabledOptions
+Tests/FormTest.php	FormTest::testMultipleSelectWithOnlyDisabledSelectionKeepsPrecedingValue	pending	
 Tests/FormTest.php	FormTest::testMultiselectSetValues	ported	crates/dom-crawler/tests/form_test.rs::testMultiselectSetValues
 Tests/FormTest.php	FormTest::testOffsetExists	ported	crates/dom-crawler/tests/form_test.rs::testOffsetExists
 Tests/FormTest.php	FormTest::testOffsetUnset	ported	crates/dom-crawler/tests/form_test.rs::testOffsetUnset
+Tests/FormTest.php	FormTest::testRadioPrefersExactNumericStringValue	pending	
 Tests/FormTest.php	FormTest::testRemove	ported	crates/dom-crawler/tests/form_test.rs::testRemove
+Tests/FormTest.php	FormTest::testRemoveMissingChildOfSimpleField	pending	
 Tests/FormTest.php	FormTest::testSelectDefaultPreservesExplicitSelection	ported	crates/dom-crawler/tests/form_test.rs::testSelectDefaultPreservesExplicitSelection
 Tests/FormTest.php	FormTest::testSelectDefaultSkipsDisabledOptions	ported	crates/dom-crawler/tests/form_test.rs::testSelectDefaultSkipsDisabledOptions
 Tests/FormTest.php	FormTest::testSelectDefaultWithAllOptionsDisabled	ported	crates/dom-crawler/tests/form_test.rs::testSelectDefaultWithAllOptionsDisabled
+Tests/FormTest.php	FormTest::testSelectPrefersExactNumericStringValue	pending	
 Tests/FormTest.php	FormTest::testSelectRadioPreservesNumericValueValidation	ported	crates/dom-crawler/tests/form_test.rs::testSelectRadioPreservesNumericValueValidation
 Tests/FormTest.php	FormTest::testSelectWithSizeDoesNotChooseEnabledDefault	ported	crates/dom-crawler/tests/form_test.rs::testSelectWithSizeDoesNotChooseEnabledDefault
 Tests/FormTest.php	FormTest::testSetValues	ported	crates/dom-crawler/tests/form_test.rs::testSetValues
+Tests/FormTest.php	FormTest::testSubmitButtonFollowsFieldOrder	pending	
+Tests/FormTest.php	FormTest::testSubmitButtonWithListNameIsOnlyAddedOnce	pending	
 Tests/FormTest.php	FormTest::testSubmitWithoutAFormButton	ported	crates/dom-crawler/tests/form_test.rs::testSubmitWithoutAFormButton
 Tests/FormTest.php	FormTest::testTypeAttributeIsCaseInsensitive	ported	crates/dom-crawler/tests/form_test.rs::testTypeAttributeIsCaseInsensitive
+Tests/FormTest.php	FormTest::testUncheckedCheckboxKeepsPrecedingHiddenValue	pending	
 Tests/FormTest.php	FormTest::testZeroAsFieldName	ported	crates/dom-crawler/tests/form_test.rs::testZeroAsFieldName
 Tests/ImageTest.php	ImageTest::testAbsoluteBaseUriIsMandatoryWhenImageUrlIsRelative	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testAbsoluteBaseUriIsMandatoryWhenImageUrlIsRelative
 Tests/ImageTest.php	ImageTest::testBaseUriIsOptionalWhenImageUrlIsAbsolute	ported	crates/dom-crawler/tests/link_image_test.rs::ImageTest_testBaseUriIsOptionalWhenImageUrlIsAbsolute

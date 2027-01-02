@@ -4,7 +4,9 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_message_media_notifier::{MessageMediaOptions, MessageMediaTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    get, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -101,4 +103,26 @@ fn testExceptionIsThrownWhenHttpSendFailed(
     let error = transport.send(&sms("+61491570156", "Hello!")).unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\TransportException"));
     assert!(error.message().contains(expected_exception_message));
+}
+
+#[test]
+fn testSendPreservesZeroContentAndDisabledDeliveryReport() {
+    let (client, requests) =
+        recording_client(|_, _, _| mock_response(r#"{"messages":[{"message_id":"123"}]}"#, 202));
+
+    create_transport(Some(client), None)
+        .send(&sms_with(
+            "+61491570156",
+            "0",
+            "",
+            Some(options(
+                MessageMediaOptions::default().delivery_report(false),
+            )),
+        ))
+        .unwrap();
+
+    let messages = requests.json("messages");
+    let message = get(&messages, 0);
+    assert!(Value::from("0").identical(get(message, "content")));
+    assert!(Value::Bool(false).identical(get(message, "delivery_report")));
 }

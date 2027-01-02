@@ -1,4 +1,4 @@
-# symfony/microsoft-teams-notifier at ae262d42f0c4420cd73e7ad53fcc038d0f9ff353: upstream file	classes	code lines	status	rust files
+# symfony/microsoft-teams-notifier at fc0c9bb3175bf218555eb801a05e51d86da27ebf: upstream file	classes	code lines	status	rust files
 Action/ActionCard.php	ActionCard	25	ported	crates/microsoft-teams-notifier/src/action/action_card.rs
 Action/ActionCardCompatibleActionInterface.php	ActionCardCompatibleActionInterface	4	ported	crates/microsoft-teams-notifier/src/action.rs
 Action/ActionInterface.php	ActionInterface	5	ported	crates/microsoft-teams-notifier/src/action.rs
@@ -12,7 +12,7 @@ Action/Input/TextInput.php	TextInput	19	ported	crates/microsoft-teams-notifier/s
 Action/InvokeAddInCommandAction.php	InvokeAddInCommandAction	29	ported	crates/microsoft-teams-notifier/src/action/invoke_add_in_command_action.rs
 Action/OpenUriAction.php	OpenUriAction	29	ported	crates/microsoft-teams-notifier/src/action/open_uri_action.rs
 MicrosoftTeamsOptions.php	MicrosoftTeamsOptions	97	ported	crates/microsoft-teams-notifier/src/microsoft_teams_options.rs
-MicrosoftTeamsTransport.php	MicrosoftTeamsTransport	65	ported	crates/microsoft-teams-notifier/src/microsoft_teams_transport.rs
+MicrosoftTeamsTransport.php	MicrosoftTeamsTransport	61	ported	crates/microsoft-teams-notifier/src/microsoft_teams_transport.rs
 MicrosoftTeamsTransportFactory.php	MicrosoftTeamsTransportFactory	29	ported	crates/microsoft-teams-notifier/src/microsoft_teams_transport_factory.rs
 Section/Field/Activity.php	Activity	29	ported	crates/microsoft-teams-notifier/src/section/field/activity.rs
 Section/Field/Fact.php	Fact	19	ported	crates/microsoft-teams-notifier/src/section/field/fact.rs

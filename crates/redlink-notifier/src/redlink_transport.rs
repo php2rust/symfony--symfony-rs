@@ -12,8 +12,12 @@ use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, Sm
 use symfony_notifier::transport::http_support::{
     array, array_filter, at, get, request, status_code, text, to_array,
 };
-use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
+use symfony_notifier::transport::{
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
+};
 use symfony_notifier::{Error, Result};
+
+use crate::RedlinkOptions;
 
 const HOST: &str = "api.redlink.pl";
 
@@ -83,7 +87,7 @@ impl RedlinkTransport {
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<SmsMessage>().is_some()
+        supports_with_options::<SmsMessage, RedlinkOptions>(message)
     }
 
     fn do_send(&self, message: &SharedMessage) -> Result<SentMessage> {
@@ -153,7 +157,7 @@ impl RedlinkTransport {
 
             return Err(Error::http_transport(
                 format!(
-                    "Unable to send the SMS: {error_message}. UniqId: ({request_unique_identifier})."
+                    "Unable to send the SMS: \"{error_message}\". UniqId: ({request_unique_identifier})."
                 ),
                 &response,
             ));

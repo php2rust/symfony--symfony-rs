@@ -11,3 +11,4 @@
 )]
 mod primotexto_options_test;
 mod primotexto_transport_factory_test;
+mod primotexto_transport_test;

@@ -13,7 +13,7 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
     array, array_filter, at, http_build_query, nullable, random_hex, request, status_code, text,
-    to_array,
+    to_array, without_empty,
 };
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
@@ -124,7 +124,7 @@ impl SmsFactorTransport {
             "GET",
             &endpoint,
             array([
-                ("query", Value::Array(array_filter(&query))),
+                ("query", Value::Array(without_empty(&query))),
                 ("auth_bearer", Value::from(self.token_api.as_str())),
                 (
                     "headers",
@@ -133,20 +133,18 @@ impl SmsFactorTransport {
             ]),
         )?;
 
-        // The status code is read for its exception only: by PHP's
-        // operator precedence, `1 !== $status ?? null || 200 !== $code`
-        // is `1 !== $status`.
-        status_code(&response, "Could not reach the remote SMSFactor server.")?;
+        let status_code = status_code(&response, "Could not reach the remote SMSFactor server.")?;
 
         let response_data = to_array(&response)?;
 
-        // `'...: '.$details ?? $message ?? '...'` is `'...: '.$details`.
-        if !Value::Int(1).identical(at(&response_data, "status")) {
+        if !Value::Int(1).identical(at(&response_data, "status")) || 200 != status_code {
+            let reason = ["details", "message"]
+                .into_iter()
+                .map(|key| at(&response_data, key))
+                .find(|reason| !reason.is_null())
+                .map_or_else(|| "Unknown error".to_owned(), text);
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send the SMS: {}",
-                    text(at(&response_data, "details"))
-                ),
+                format!("Unable to send the SMS: {reason}"),
                 &response,
             ));
         }

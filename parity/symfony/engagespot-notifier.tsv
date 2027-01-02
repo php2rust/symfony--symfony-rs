@@ -1,4 +1,4 @@
-# symfony/engagespot-notifier at 75a0d32e16d60c736341ac1eb4902f3a5c666aac: upstream test	method	status	rust test
+# symfony/engagespot-notifier at 76e03f8576b00a5c0a98b1b797e99bdee26bcff0: upstream test	method	status	rust test
 Tests/EngagespotTransportFactoryTest.php	EngagespotTransportFactoryTest::testCreate	ported	crates/engagespot-notifier/tests/engagespot_transport_factory_test.rs::testCreate
 Tests/EngagespotTransportFactoryTest.php	EngagespotTransportFactoryTest::testIncompleteDsnException	ported	crates/engagespot-notifier/tests/engagespot_transport_factory_test.rs::testIncompleteDsnException
 Tests/EngagespotTransportFactoryTest.php	EngagespotTransportFactoryTest::testSupports	ported	crates/engagespot-notifier/tests/engagespot_transport_factory_test.rs::testSupports
@@ -6,6 +6,8 @@ Tests/EngagespotTransportFactoryTest.php	EngagespotTransportFactoryTest::testUns
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testCanSetCustomHost	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testCanSetCustomHost
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testCanSetCustomHostAndPort	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testCanSetCustomHostAndPort
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testCanSetCustomPort	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testCanSetCustomPort
+Tests/EngagespotTransportTest.php	EngagespotTransportTest::testSendToEveryone	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testSendToEveryone
+Tests/EngagespotTransportTest.php	EngagespotTransportTest::testSendWithResponseWithoutStatus	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testSendWithResponseWithoutStatus
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testSupportedMessages	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testSupportedMessages
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testToString	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testToString
 Tests/EngagespotTransportTest.php	EngagespotTransportTest::testUnsupportedMessages	ported	crates/engagespot-notifier/tests/engagespot_transport_test.rs::testUnsupportedMessages

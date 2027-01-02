@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{array, array_filter, at, get, request, text};
+use symfony_notifier::transport::http_support::{array, at, get, request, text, without_empty};
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
@@ -19,7 +19,6 @@ use crate::RocketChatOptions;
 
 const HOST: &str = "rocketchat.com";
 
-const DECODING: &str = "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface";
 const TRANSPORT: &str = "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface";
 
 /// `final class RocketChatTransport extends AbstractTransport`.
@@ -115,7 +114,7 @@ impl RocketChatTransport {
             &self.client,
             "POST",
             &endpoint,
-            array([("json", Value::Array(array_filter(&options)))]),
+            array([("json", Value::Array(without_empty(&options)))]),
         )?;
 
         // No previous exception: its message holds the URL and the token.
@@ -142,16 +141,12 @@ impl RocketChatTransport {
             ));
         }
 
-        let result = match response.to_array(false) {
-            Ok(result) => result,
-            Err(error) if error.is_a(DECODING) || error.is_a(TRANSPORT) => {
-                return Err(Error::http_transport(
-                    "Unable to post the RocketChat message: Invalid response.",
-                    &response,
-                )
-                .with_code(status_code));
-            }
-            Err(error) => return Err(Error::from_throwable(Box::new(error))),
+        let Ok(Value::Array(result)) = json::decode_assoc(content.as_bytes(), 512, false) else {
+            return Err(Error::http_transport(
+                "Unable to post the RocketChat message: Invalid response.",
+                &response,
+            )
+            .with_code(status_code));
         };
 
         if !at(&result, "success").is_truthy() {

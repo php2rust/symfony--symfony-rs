@@ -2172,3 +2172,32 @@ fn testExtractTypeWithAttribute() -> TestResult {
     }
     Ok(())
 }
+
+fn list(ty: Type) -> Type {
+    Type::list(Some(ty)).unwrap()
+}
+
+#[rstest]
+#[case::scalar_setter("points", Type::int())]
+#[case::object_setter_and_remover("parents", Type::nullable(object("Dummy")).unwrap())]
+#[case::adder_and_remover_with_a_plural_name("coins", Type::int())]
+#[case::scalar_setter_and_constructor_argument("stocks", Type::int())]
+#[case::public_property("credits", Type::int())]
+#[case::array_setter("items", list(object("Dummy")))]
+#[case::traversable_setter("children", list(object("Dummy")))]
+#[case::untyped_setter("values", list(Type::int()))]
+#[case::union_setter("tags", list(Type::string()))]
+#[case::variadic_setter("dummies", list(object("Dummy")))]
+#[case::public_array_property("labels", list(Type::string()))]
+#[case::magic_setter("photos", list(Type::string()))]
+#[case::adder_and_remover("votes", list(Type::int()))]
+fn testLoneAdderDoesNotTurnTheTypeIntoAListWhenTheWriteTargetCannotHoldOne(
+    #[case] property: &str,
+    #[case] expected: Type,
+) -> TestResult {
+    assert_eq!(
+        Some(expected),
+        get_type(&extractor(), "LoneAdderDummy", property)?
+    );
+    Ok(())
+}
