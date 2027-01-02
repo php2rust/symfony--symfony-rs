@@ -157,6 +157,13 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         self.with_string(self.as_bytes().to_vec())
     }
 
+    /// `renormalize()`, which `UnicodeString` calls on the results of the
+    /// methods it inherits: back to NFC. The other classes keep the string.
+    #[must_use]
+    fn renormalize(self) -> Self {
+        self
+    }
+
     /// Whether `$this->ignoreCase` is true.
     fn ignoring_case(&self) -> bool;
 
@@ -586,7 +593,9 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
                 "Multiplier must be positive, {multiplier} given."
             )));
         };
-        Ok(self.with_string(self.as_bytes().repeat(times)))
+        Ok(self
+            .with_string(self.as_bytes().repeat(times))
+            .renormalize())
     }
 
     /// The checks every class's `split()` makes before splitting.
@@ -832,6 +841,22 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         if lines.len() == 1 && lines[0].as_bytes().is_empty() {
             return Ok(lines[0].clone());
         }
+
+        if brk == b"\n" && php::strpos(self.as_bytes(), b"\r\n", 0, false).is_some() {
+            // "\r\n" is a single line break
+            let mut string = Vec::new();
+            let mut rest = self.as_bytes();
+            loop {
+                let end = php::strpos(rest, b"\r\n", 0, false);
+                let line = self.with_string(rest[..end.unwrap_or(rest.len())].to_vec());
+                string.extend_from_slice(line.wordwrap(width, brk, cut)?.as_bytes());
+                let Some(end) = end else { break };
+                string.extend_from_slice(b"\r\n");
+                rest = &rest[end + 2..];
+            }
+            return Ok(self.with_string(string).renormalize());
+        }
+
         let mut chars: Vec<Vec<u8>> = Vec::new();
         let mut mask = Vec::new();
         for (index, line) in lines.iter().enumerate() {
@@ -876,7 +901,7 @@ pub trait AbstractString: Sized + Clone + PartialEq + std::fmt::Debug {
         for c in chars.iter().skip(j) {
             string.extend_from_slice(c);
         }
-        Ok(self.with_string(string))
+        Ok(self.with_string(string).renormalize())
     }
 
     /// `__serialize()`.

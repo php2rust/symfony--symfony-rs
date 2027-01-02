@@ -3,7 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/string symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle symfony/yaml (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle symfony/yaml (v8.2.2)
+# moved: symfony/string (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -183,7 +184,7 @@ symfony/smsense-notifier	v8.2.2	3f04095818a6ab85f78e4625fb7e4582555b4812	https:/
 symfony/smsmode-notifier	v8.2.0	f84017802a9c86cf94016e98e1162953e4f35026	https://github.com/symfony/smsmode-notifier.git
 symfony/spot-hit-notifier	v8.2.0	e2f03f8b92c86e0f550da6873a67a615d8caa8aa	https://github.com/symfony/spot-hit-notifier.git
 symfony/stopwatch	v8.2.0	b9fd34eddfe49284ff011f1d1b8a64e2fc50fe3e	https://github.com/symfony/stopwatch.git
-symfony/string	v8.2.2	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43	https://github.com/symfony/string.git
+symfony/string	v8.2.3	693fc199ccb4549df25d488665e397a68913b5ce	https://github.com/symfony/string.git
 symfony/sweego-mailer	v8.2.0	73f0c31843ef132b82fbf1bf2e08deae8ec30456	https://github.com/symfony/sweego-mailer.git
 symfony/sweego-notifier	v8.2.0	15a88f01f97bc18c412ad40557fc23a5e52b9ffa	https://github.com/symfony/sweego-notifier.git
 symfony/telegram-notifier	v8.2.1	4bb410c2e53c18a4d4f22fafa4f1e8969160dc14	https://github.com/symfony/telegram-notifier.git
