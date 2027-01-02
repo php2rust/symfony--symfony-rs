@@ -3474,6 +3474,15 @@ impl crate::container_interface::ContainerInterface for std::sync::Mutex<Contain
         })
     }
 
+    /// The values are those of [`Self::get_parameter`].
+    fn all_parameters(&self) -> Result<PhpArray> {
+        let all = with_builder(self, |builder| builder.parameter_bag.all().clone());
+        let value = |name: &Key| self.get_parameter(&String::from_utf8_lossy(&name.bytes()));
+        all.iter()
+            .map(|(name, _)| Ok((name.clone(), value(name)?)))
+            .collect()
+    }
+
     fn has_parameter(&self, name: &str) -> bool {
         with_builder(self, |builder| builder.has_parameter(name))
     }
@@ -3679,6 +3688,10 @@ impl crate::container_interface::ContainerInterface for ServiceContainer {
 
     fn get_parameter(&self, name: &str) -> Result<Value> {
         self.container()?.get_parameter(name)
+    }
+
+    fn all_parameters(&self) -> Result<PhpArray> {
+        self.container()?.all_parameters()
     }
 
     fn has_parameter(&self, name: &str) -> bool {

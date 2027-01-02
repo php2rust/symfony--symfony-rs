@@ -15,6 +15,8 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
+use super::resolver::Resolver;
+use super::{escape_value, unescape_value};
 use crate::class_metadata::{ClassMetadata, ClassRegistry};
 use crate::container_interface::ContainerInterface;
 use crate::{Error, ErrorKind};
@@ -22,11 +24,32 @@ use crate::{Error, ErrorKind};
 /// `Symfony\Component\DependencyInjection\ParameterBag\ContainerBag`.
 pub const CLASS: &str = "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBag";
 
-const INTERFACES: [&str; 4] = [
+const INTERFACES: [&str; 5] = [
     "Symfony\\Component\\DependencyInjection\\ParameterBag\\ContainerBagInterface",
     "Symfony\\Component\\DependencyInjection\\ParameterBag\\FrozenParameterBag",
+    "Symfony\\Component\\DependencyInjection\\ParameterBag\\ParameterBag",
     "Symfony\\Component\\DependencyInjection\\ParameterBag\\ParameterBagInterface",
     "Psr\\Container\\ContainerInterface",
+];
+
+const METHODS: [&str; 16] = [
+    "all",
+    "get",
+    "has",
+    "allDeprecated",
+    "allNonEmpty",
+    "isResolved",
+    "resolveValue",
+    "resolveString",
+    "escapeValue",
+    "unescapeValue",
+    // These are refused: the bag is frozen.
+    "add",
+    "cannotBeEmpty",
+    "clear",
+    "deprecate",
+    "remove",
+    "set",
 ];
 
 /// `new ContainerBag($container)` over any container.
@@ -63,6 +86,21 @@ impl ContainerBagObject {
     pub fn has(&self, name: &str) -> bool {
         self.container.has_parameter(name)
     }
+
+    /// `all()`.
+    pub fn all(&self) -> crate::Result<PhpArray> {
+        self.container.all_parameters()
+    }
+
+    /// `resolveValue($value)`.
+    pub fn resolve_value(&self, value: &Value) -> crate::Result<Value> {
+        let get = |name: &[u8]| self.get(&String::from_utf8_lossy(name));
+        let resolver = Resolver {
+            get: &get,
+            is_resolved: false,
+        };
+        resolver.resolve_value(value, &[])
+    }
 }
 
 impl psr_container::ContainerInterface for ContainerBagObject {
@@ -98,17 +136,29 @@ impl PhpObject for ContainerBagObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["get".to_owned(), "has".to_owned()]
+        METHODS.map(str::to_owned).to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        Some(match name.to_ascii_lowercase().as_str() {
-            "get" => self
-                .get(&name_argument(arguments))
-                .map_err(|e| Thrown::new(e.class(), e.message(), e.code())),
-            "has" => Ok(Value::Bool(self.has(&name_argument(arguments)))),
-            _ => return None,
-        })
+        let method = METHODS
+            .into_iter()
+            .find(|known| known.eq_ignore_ascii_case(name))?;
+        let first = arguments.first().unwrap_or(&Value::Null);
+        let result = match method {
+            "all" => self.all().map(Value::Array),
+            "get" => self.get(&name_argument(arguments)),
+            "has" => Ok(self.has(&name_argument(arguments)).into()),
+            "allDeprecated" | "allNonEmpty" => Ok(PhpArray::new().into()),
+            "isResolved" => Ok(false.into()),
+            "resolveValue" | "resolveString" => self.resolve_value(first),
+            "escapeValue" => Ok(escape_value(first)),
+            "unescapeValue" => Ok(unescape_value(first)),
+            _ => Err(Error::new(
+                ErrorKind::Logic,
+                format!("Impossible to call {method}() on a frozen ParameterBag."),
+            )),
+        };
+        Some(result.map_err(|e| Thrown::new(e.class(), e.message(), e.code())))
     }
 }
 

@@ -1183,6 +1183,10 @@ impl ContainerInterface for Container {
         Self::has_parameter(self, name)
     }
 
+    fn all_parameters(&self) -> Result<PhpArray> {
+        Ok(self.with_parameter_bag(|bag| bag.all().clone()))
+    }
+
     fn set_parameter(&self, name: &str, value: Value) -> Result<()> {
         Self::set_parameter(self, name, value)
     }
