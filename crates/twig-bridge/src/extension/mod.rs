@@ -26,6 +26,7 @@ pub mod workflow_extension;
 pub mod yaml_extension;
 
 pub use asset_extension::AssetExtension;
+pub use attribute_declarations::declared_by;
 pub use csrf_extension::{CsrfExtension, CsrfRuntime};
 pub use dump_extension::DumpExtension;
 pub use emoji_extension::EmojiExtension;

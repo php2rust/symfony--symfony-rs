@@ -1152,12 +1152,14 @@ pub fn test_add_form_error_if_post_max_size_exceeded<S: Subject>() -> Result<(),
 
 pub fn test_uploaded_files_are_accepted<S: Subject>() {
     let test = Test::<S>::set_up();
-    assert!(test.request_handler.is_file_upload(&S::uploaded_file("")));
+    let accepted = test.request_handler.is_file_upload(&S::uploaded_file(""));
+    assert!(matches!(accepted, Ok(true)));
 }
 
 pub fn test_invalid_files_are_rejected<S: Subject>() {
     let test = Test::<S>::set_up();
-    assert!(!test.request_handler.is_file_upload(&S::invalid_file()));
+    let accepted = test.request_handler.is_file_upload(&S::invalid_file());
+    assert!(matches!(accepted, Ok(false)));
 }
 
 /// `uploadFileErrorCodes()`: the error code and the expected one.
@@ -1183,10 +1185,9 @@ const UPLOAD_FILE_ERROR_CODES: [(i64, Option<i64>); 8] = [
 pub fn test_failed_file_upload_is_turned_into_form_error<S: Subject>() {
     for (error_code, expected_error_code) in UPLOAD_FILE_ERROR_CODES {
         let test = Test::<S>::set_up();
-        assert_eq!(
-            expected_error_code,
-            test.request_handler
-                .get_upload_file_error(&S::failed_uploaded_file(error_code))
-        );
+        let error = test
+            .request_handler
+            .get_upload_file_error(&S::failed_uploaded_file(error_code));
+        assert!(matches!(error, Ok(code) if code == expected_error_code));
     }
 }

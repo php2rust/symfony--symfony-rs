@@ -11,6 +11,7 @@
 )]
 
 use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
 use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use php2rs_rustfony_options_resolver::OptionsResolver;
@@ -88,6 +89,58 @@ fn a_lazy_default_gets_the_previous_value() -> Case {
         .call("setDefault", &["a".into(), "x".into()])
         .call("setDefault", &["a".into(), lazy_default(lazy, true)])
         .call("resolve", &[])
+}
+
+/// A closure that declares its parameters.
+fn declared(
+    types: &[Option<&str>],
+    body: impl Fn(&[Value]) -> Case + Send + Sync + 'static,
+) -> Value {
+    let function = types
+        .iter()
+        .fold(MethodInfo::new("{closure}"), |function, ty| {
+            let parameter = ParameterInfo::new("o");
+            function.parameter(match ty {
+                Some(ty) => parameter.typed(ty),
+                None => parameter,
+            })
+        });
+    Value::new_object(Closure::throwing(body).with_reflection(function))
+}
+
+const OPTIONS: &str = r"Symfony\Component\OptionsResolver\Options";
+
+fn with_declared(ty: &str, given: &[Value]) -> Case {
+    let lazy = declared(&[Some(ty)], |args| {
+        Ok((int(&option(&args[0], "a")?) * 10).into())
+    });
+    resolver()
+        .call("setDefaults", &[php_array!["a" => 2, "b" => lazy].into()])
+        .call("resolve", given)
+}
+
+fn a_declared_closure_gets_the_previous_value() -> Case {
+    let lazy = declared(&[Some(OPTIONS), None], |args| {
+        Ok(format!("{}y", args[1].to_php_string().unwrap()).into())
+    });
+    resolver()
+        .call("setDefault", &["a".into(), "x".into()])
+        .call("setDefault", &["a".into(), lazy])
+        .call("resolve", &[])
+}
+
+/// Whether the option is the closure itself.
+fn stays_a_closure(ty: Option<&str>) -> Case {
+    let closure = declared(&[ty], |_| Ok(1.into()));
+    let options = resolver()
+        .call("setDefault", &["a".into(), closure])
+        .call("resolve", &[])?;
+    let value = options.as_array().unwrap().get(&"a".into()).cloned();
+    Ok(value
+        .unwrap()
+        .as_object()
+        .is_some_and(|object| object.class() == Closure::CLASS)
+        .into())
 }
 
 fn a_closure_checks_the_value() -> Case {
@@ -221,6 +274,26 @@ fn recorded(name: &str) -> Outcome {
 #[case::a_lazy_default_gets_the_previous_value(
     "a_lazy_default_gets_the_previous_value",
     a_lazy_default_gets_the_previous_value()
+)]
+#[case::a_declared_closure_is_lazy(
+    "a_declared_closure_is_lazy",
+    with_declared(OPTIONS, &[php_array!["a" => 4].into()])
+)]
+#[case::a_declared_closure_with_a_nullable_type_is_lazy(
+    "a_declared_closure_with_a_nullable_type_is_lazy",
+    with_declared(&format!("?{OPTIONS}"), &[])
+)]
+#[case::a_declared_closure_gets_the_previous_value(
+    "a_declared_closure_gets_the_previous_value",
+    a_declared_closure_gets_the_previous_value()
+)]
+#[case::a_declared_closure_of_a_union_is_a_value(
+    "a_declared_closure_of_a_union_is_a_value",
+    stays_a_closure(Some(&format!("{OPTIONS}|array")))
+)]
+#[case::a_declared_closure_without_a_type_is_a_value(
+    "a_declared_closure_without_a_type_is_a_value",
+    stays_a_closure(None)
 )]
 #[case::a_closure_checks_the_value("a_closure_checks_the_value", a_closure_checks_the_value())]
 #[case::values_and_closures_are_allowed(

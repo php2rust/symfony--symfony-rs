@@ -27,6 +27,17 @@ impl ExpressionExtension {
     /// `Symfony\Bridge\Twig\Extension\ExpressionExtension`.
     pub const CLASS: &str = definition::CLASS;
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::expression_extension",
+            crate::extension::expression_extension,
+            [expression]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(ExpressionExtension::class)`.
     #[must_use]
@@ -50,11 +61,7 @@ impl Extension for ExpressionExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::expression_extension",
-            crate::extension::expression_extension,
-            [expression]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

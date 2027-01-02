@@ -44,6 +44,17 @@ impl AssetExtension {
     /// `Symfony\Bridge\Twig\Extension\AssetExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\AssetExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::asset_extension",
+            crate::extension::asset_extension,
+            [asset, asset_version]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(AssetExtension::class)`.
     #[must_use]
@@ -124,11 +135,7 @@ impl Extension for AssetExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::asset_extension",
-            crate::extension::asset_extension,
-            [asset, asset_version]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

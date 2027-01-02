@@ -46,6 +46,17 @@ impl HtmlSanitizerExtension {
     /// `HtmlSanitizerExtension::class`.
     pub const CLASS: &str = definition::CLASS;
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::html_sanitizer_extension",
+            crate::extension::html_sanitizer_extension,
+            [sanitize_html]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(HtmlSanitizerExtension::class)`.
     #[must_use]
@@ -90,11 +101,7 @@ impl Extension for HtmlSanitizerExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::html_sanitizer_extension",
-            crate::extension::html_sanitizer_extension,
-            [sanitize_html]
-        )
+        Self::rust_functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

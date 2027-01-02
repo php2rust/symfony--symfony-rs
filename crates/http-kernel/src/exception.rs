@@ -1035,6 +1035,9 @@ impl std::error::Error for ControllerDoesNotReturnResponseException {}
 /// `$e->getMessage()` for a throwable this crate knows, else its
 /// `Display` text.
 pub fn message_of(e: &(dyn std::error::Error + 'static)) -> PhpString {
+    if let Some(e) = e.downcast_ref::<php2rs_compatibility_tools::value::Thrown>() {
+        return e.message.clone();
+    }
     if let Some(e) = e.downcast_ref::<HttpException>() {
         return e.message.clone();
     }

@@ -5,8 +5,10 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use twig::Environment;
+use twig::template::TemplateWrapper;
 
-use super::EnvironmentObject;
+use super::{EnvironmentObject, SourceObject};
 
 /// `Twig\TemplateWrapper`.
 pub const CLASS: &str = "Twig\\TemplateWrapper";
@@ -54,6 +56,14 @@ impl TemplateWrapperObject {
     ///
     /// What rendering the template throws.
     pub fn render(&self, context: PhpArray) -> Result<Vec<u8>, twig::Error> {
+        self.with_template(|environment, template| template.render(environment, context))
+    }
+
+    /// Calls `action` with the environment of this thread and its template.
+    fn with_template<R>(
+        &self,
+        action: impl FnOnce(&Environment, &TemplateWrapper) -> Result<R, twig::Error>,
+    ) -> Result<R, twig::Error> {
         self.environment.with_environment(|environment| {
             let template = match &self.string {
                 Some(string) => {
@@ -61,9 +71,24 @@ impl TemplateWrapperObject {
                 }
                 None => environment.load(&self.name)?,
             };
-            template.render(environment, context)
+            action(environment, &template)
         })
     }
+}
+
+/// The methods [`TemplateWrapperObject`] answers.
+const METHODS: [&str; 7] = [
+    "render",
+    "hasBlock",
+    "getBlockNames",
+    "renderBlock",
+    "getSourceContext",
+    "getTemplateName",
+    "getDefaultEscapeStrategy",
+];
+
+fn text(text: impl Into<Vec<u8>>) -> Value {
+    Value::from(PhpString::from(text.into()))
 }
 
 impl PhpObject for TemplateWrapperObject {
@@ -76,24 +101,47 @@ impl PhpObject for TemplateWrapperObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["render".to_owned(), "getTemplateName".to_owned()]
+        METHODS.map(str::to_owned).to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        match name.to_ascii_lowercase().as_str() {
-            "render" => {
-                let context = match arguments.first() {
-                    Some(Value::Array(context)) => context.clone(),
-                    _ => PhpArray::new(),
-                };
-                Some(
-                    self.render(context)
-                        .map(|output| Value::from(PhpString::from(output)))
-                        .map_err(|e| super::thrown(&e)),
-                )
-            }
-            "gettemplatename" => Some(Ok(Value::from(PhpString::from(self.name.clone())))),
-            _ => None,
-        }
+        let context = |index: usize| match arguments.get(index) {
+            Some(Value::Array(context)) => context.clone(),
+            _ => PhpArray::new(),
+        };
+        let block = || {
+            let name = arguments.first().and_then(Value::to_php_string);
+            name.unwrap_or_default()
+        };
+        let result = match name.to_ascii_lowercase().as_str() {
+            "render" => self.render(context(0)).map(text),
+            "hasblock" => self
+                .with_template(|environment, template| {
+                    template.has_block(environment, block().as_bytes(), context(1))
+                })
+                .map(Value::Bool),
+            "getblocknames" => self
+                .with_template(|environment, template| {
+                    template.block_names(environment, context(0))
+                })
+                .map(|names| PhpArray::list(names.into_iter().map(text)).into()),
+            "renderblock" => self
+                .with_template(|environment, template| {
+                    template.render_block(environment, block().as_bytes(), context(1))
+                })
+                .map(text),
+            "getsourcecontext" => self.with_template(|environment, template| {
+                let template = template.unwrap_template(environment)?;
+                Ok(SourceObject::value(template.source_context()))
+            }),
+            "gettemplatename" => Ok(text(self.name.clone())),
+            "getdefaultescapestrategy" => self
+                .with_template(|environment, template| {
+                    template.default_escape_strategy(environment)
+                })
+                .map(|strategy| strategy.map_or(Value::Bool(false), text)),
+            _ => return None,
+        };
+        Some(result.map_err(|error| super::thrown(&error)))
     }
 }

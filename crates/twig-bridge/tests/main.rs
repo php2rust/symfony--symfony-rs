@@ -43,6 +43,7 @@ mod routing_extension_test;
 mod security_extension_test;
 mod serializer_extension_test;
 mod service_test;
+mod template_wrapper_recorded;
 mod stopwatch_extension_test;
 mod token_parser;
 mod translation;

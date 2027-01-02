@@ -10,6 +10,7 @@ use symfony_property_access::PropertyPath;
 
 use super::factory::factory_of;
 use super::mapper::{INTERFACE as MAPPER, mapper_of};
+use super::request_handler::{INTERFACE as HANDLER, request_handler_of};
 use super::transformer::{INTERFACE as TRANSFORMER, transformer_of};
 use super::{Arguments, Called, config, event, is_one_of, type_error};
 use crate::callable::Callable;
@@ -26,7 +27,7 @@ const CONFIG_BUILDER: &str = "Symfony\\Component\\Form\\FormConfigBuilder";
 const INTERFACE: &str = "Symfony\\Component\\Form\\FormBuilderInterface";
 
 /// The methods of the builder that are not getters of the configuration.
-const METHODS: [&str; 36] = [
+const METHODS: [&str; 37] = [
     "add",
     "create",
     "get",
@@ -59,6 +60,7 @@ const METHODS: [&str; 36] = [
     "setFormFactory",
     "setAction",
     "setMethod",
+    "setRequestHandler",
     "setAutoInitialize",
     "setIsEmptyCallback",
     "getIterator",
@@ -178,6 +180,7 @@ impl BuilderObject {
             "setformfactory" => builder.set_form_factory(factory_of(&first)?),
             "setaction" => builder.set_action(&arguments.text(0)),
             "setmethod" => builder.set_method(&arguments.text(0)),
+            "setrequesthandler" => self.set_request_handler(&first),
             "setautoinitialize" => builder.set_auto_initialize(flag),
             "setisemptycallback" => builder.set_is_empty_callback(Callable::from_value(&first)),
             _ => return None,
@@ -218,6 +221,15 @@ impl BuilderObject {
             type_error(&method, (0, "dataMapper"), &format!("?{MAPPER}"), mapper)
         })?;
         self.0.set_data_mapper(Some(own))
+    }
+
+    /// `setRequestHandler($requestHandler)`.
+    fn set_request_handler(&self, handler: &Value) -> Result<(), Error> {
+        let own = request_handler_of(handler).ok_or_else(|| {
+            let method = format!("{CONFIG_BUILDER}::setRequestHandler");
+            type_error(&method, (0, "requestHandler"), HANDLER, handler)
+        })?;
+        self.0.set_request_handler(own)
     }
 
     /// `setPropertyPath($propertyPath)`.

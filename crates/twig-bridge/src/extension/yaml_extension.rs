@@ -37,6 +37,17 @@ impl YamlExtension {
     /// `Symfony\Bridge\Twig\Extension\YamlExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\YamlExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::yaml_extension",
+            crate::extension::yaml_extension,
+            [yaml_encode, yaml_dump]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(YamlExtension::class)`.
     #[must_use]
@@ -115,11 +126,7 @@ impl Extension for YamlExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::yaml_extension",
-            crate::extension::yaml_extension,
-            [yaml_encode, yaml_dump]
-        )
+        Self::rust_functions()
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

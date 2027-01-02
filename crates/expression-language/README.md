@@ -75,7 +75,9 @@ tests are `n/a`: they test PHP's `serialize()` of objects.
   `__invoke` and the methods a php-value object lists in
   `PhpObject::methods()`. Array access works on `ArrayObject` and on
   objects with `PhpObject::offset_get()` (`\ArrayAccess`).
-  Other objects have properties only.
+  Other objects have properties only. A property that code outside the
+  class cannot read comes from the object's `__get()`; without it the
+  value is null, where PHP throws an `Error`.
 - `constant()` and `enum()` read a `php2rs_compatibility_tools::value::constants::Registry`.
   `ExpressionLanguage::new()` has PHP's core constants. `PHP_VERSION` is
   not one of them; `with_constants()` takes a registry with the
