@@ -215,6 +215,10 @@ pub fn add_message_to_catalogue(
     domain: Option<&[u8]>,
     line: usize,
 ) {
+    if message.is_empty() {
+        return;
+    }
+
     let domain = domain.unwrap_or(b"messages");
     let mut translation = target.prefix.to_vec();
     translation.extend_from_slice(message);
@@ -274,7 +278,7 @@ pub fn get_string_arguments(node: &Node, scope: &Scope<'_>, index: Index<'_>) ->
                 .filter(|arg| matches(arg.name()))
                 .filter_map(Arg::value)
                 .flat_map(|value| scope.string_values(value))
-                .filter(|value| !value.is_empty() && value != b"0"),
+                .filter(|value| !value.is_empty()),
         )
     };
     match index {

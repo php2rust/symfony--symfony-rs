@@ -417,3 +417,102 @@ fn testCompletePaths() -> R {
     );
     Ok(())
 }
+
+#[test]
+fn testCommandUpdatesIntlIcuFiles() -> R {
+    let app = App::new();
+    let en = app.create_file(
+        &create_xliff1("en", "hello", "Hello {name}"),
+        "messages+intl-icu.en.xlf",
+        "translations",
+    );
+    let fr = app.create_file(
+        &create_xliff1("fr", "hello", "Bonjour {name}"),
+        "messages+intl-icu.fr.xlf",
+        "translations",
+    );
+
+    let (status, _) = execute(app.create_command(&[], &["en", "fr"])?, &[])?;
+
+    assert_eq!(0, status);
+    assert_file_contains_source("Hello {name}", &en);
+    assert_file_contains_source("Hello {name}", &fr);
+
+    let (_, display) = execute(app.create_command(&[], &["en", "fr"])?, &[])?;
+
+    assert!(display.contains("already up-to-date"), "{display}");
+    Ok(())
+}
+
+/// `<trans-unit>` with a target that may not be translated yet.
+fn unit(id: &str, source: &str, target: &str, state: &str) -> String {
+    format!(
+        r#"<trans-unit id="{id}" resname="{id}"><source>{source}</source><target{state}>{target}</target></trans-unit></body>"#
+    )
+}
+
+#[rstest]
+#[case("messages")]
+#[case("messages+intl-icu")]
+fn testCommandKeepsUntranslatedMessages(#[case] domain: &str) -> R {
+    const NEEDS_TRANSLATION: &str = r#" state="needs-translation""#;
+    let app = App::new();
+    app.create_file(
+        &create_xliff1("en", "hello", "Hello there")
+            .replace("</body>", &unit("copied", "New", "New", "")),
+        &format!("{domain}.en.xlf"),
+        "translations",
+    );
+
+    let mut fr_content = create_xliff1("fr", "hello", "Bonjour !");
+    for (id, source, target) in [("copied", "Old", "Old"), ("unknown", "Unknown", "unknown")] {
+        fr_content = fr_content.replace("</body>", &unit(id, source, target, NEEDS_TRANSLATION));
+    }
+    let fr = app.create_file(&fr_content, &format!("{domain}.fr.xlf"), "translations");
+
+    let (status, _) = execute(app.create_command(&[], &["en", "fr"])?, &[])?;
+
+    assert_eq!(0, status);
+    assert_file_contains_source("Hello there", &fr);
+
+    // a copy of the source follows it, else it would be taken for a translation
+    assert_file_contains_source("New", &fr);
+    let content = std::fs::read_to_string(&fr).expect("file_get_contents()");
+    assert!(
+        content.contains(r#"<target state="needs-translation">New</target>"#),
+        "{content}"
+    );
+
+    assert_file_contains_source("Unknown", &fr);
+    assert!(
+        content.contains(r#"<target state="needs-translation">unknown</target>"#),
+        "{content}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testCommandDoesNotWriteTheUntranslatedMessagesOfOtherDomains() -> R {
+    let app = App::new();
+    app.create_file(
+        &create_xliff1("en", "hello", "Hello there"),
+        "messages.en.xlf",
+        "translations",
+    );
+    let other = create_xliff1("en", "bye", "bye")
+        .replace(r#"resname="hello""#, r#"resname="bye""#)
+        .replace("<target>", r#"<target state="needs-translation">"#);
+    let other_file = app.create_file(&other, "other.en.xlf", "translations");
+
+    let (status, _) = execute(
+        app.create_command(&[], &["en"])?,
+        &[("--domains", list(&["messages"]))],
+    )?;
+
+    assert_eq!(0, status);
+    assert_eq!(
+        other,
+        std::fs::read_to_string(other_file).expect("file_get_contents()")
+    );
+    Ok(())
+}

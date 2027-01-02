@@ -107,6 +107,22 @@ fn message_string(value: &Value) -> PhpString {
 }
 
 impl MessageCatalogue {
+    /// `clone $catalogue`: a catalogue of its own, not another handle to
+    /// this one.
+    #[must_use]
+    pub fn cloned(&self) -> Self {
+        let inner = self.lock();
+        Self(Arc::new(Mutex::new(Inner {
+            locale: inner.locale.clone(),
+            messages: inner.messages.clone(),
+            metadata: inner.metadata.clone(),
+            catalogue_metadata: inner.catalogue_metadata.clone(),
+            resources: inner.resources.clone(),
+            fallback: inner.fallback.clone(),
+            parent: inner.parent.clone(),
+        })))
+    }
+
     /// The state; a poisoned lock is taken over (the data is plain values).
     fn lock(&self) -> MutexGuard<'_, Inner> {
         self.0
@@ -391,28 +407,30 @@ impl MessageCatalogue {
     }
 
     /// `getMetadata($key, $domain)`: everything for an empty domain, a
-    /// domain's metadata for an empty key (its `+intl-icu` domain's first),
+    /// domain's metadata for an empty key (with its `+intl-icu` domain's first),
     /// else one value; `null` when absent.
     pub fn get_metadata(&self, key: &[u8], domain: &[u8]) -> Value {
         let inner = self.lock();
         if domain.is_empty() {
             return Value::Array(inner.metadata.clone());
         }
-        for d in [with_suffix(domain), domain.to_vec()] {
-            if let Some(values) = inner
-                .metadata
-                .get(&Key::from_bytes(&d))
-                .filter(|v| !v.is_null())
-            {
-                if key.is_empty() {
-                    return values.clone();
+        if key.is_empty() {
+            let regular = inner.metadata.get(&Key::from_bytes(domain));
+            return match array_at(&inner.metadata, &with_suffix(domain)) {
+                Some(mut intl) => {
+                    if let Some(Value::Array(regular)) = regular {
+                        intl.union(regular);
+                    }
+                    Value::Array(intl)
                 }
-                if let Some(value) = isset2(&inner.metadata, &d, key) {
-                    return value.clone();
-                }
-            }
+                None => regular.cloned().unwrap_or_default(),
+            };
         }
-        Value::Null
+        [with_suffix(domain), domain.to_vec()]
+            .iter()
+            .find_map(|d| isset2(&inner.metadata, d, key))
+            .cloned()
+            .unwrap_or_default()
     }
 
     pub fn set_metadata(&self, key: &[u8], value: Value, domain: &[u8]) {

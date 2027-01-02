@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::reflection::{
-    ClassInfo, Hooks, PropertyInfo, PropertyKind, Visibility, engine,
+    ClassInfo, Hooks, PropertyInfo, PropertyKind, Type as ReflectionType, Visibility, engine,
 };
 use php2rs_compatibility_tools::value::value::same_object;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
@@ -25,8 +25,8 @@ use symfony_property_access::PropertyAccess;
 
 use crate::bodies::{READS, TRANSFORMS, date, date_text};
 use crate::declared::{
-    anonymous, assert_equals, call, declare, define, fixture, get, get_value, method_info, new,
-    new_named, parameter_info, property_info, set, std_object, value,
+    anonymous, assert_equals, call, case, declare, define, fixture, get, get_value, method_info,
+    new, new_named, parameter_info, property_info, set, std_object, value,
 };
 
 // --- Helpers ---
@@ -1829,6 +1829,123 @@ fn email_of(source: &str) -> Value {
     get(&target, "email")
 }
 
+/// `Fixtures\\ConstructorParameterType\\$name`.
+fn parameter_type(name: &str) -> String {
+    format!("ConstructorParameterType\\{name}")
+}
+
+/// `provideSourcesOfANestedConstructorArgumentTypedWithItsOwnClass()`.
+#[rstest]
+#[case::declared_property("ShipmentInput", "Shipment", None)]
+#[case::declared_property_with_a_property_accessor("ShipmentInput", "Shipment", Some(accessor()))]
+#[case::explicit_mapping("ShipmentRenamedInput", "Shipment", None)]
+#[case::metadata_read_from_the_target("ShipmentPlainInput", "Shipment", None)]
+#[case::untyped_property("ShipmentInput", "ShipmentWithUntypedAddress", None)]
+fn testNestedConstructorArgumentIsLeftAloneWhenItsParameterIsTypedWithItsOwnClass(
+    #[case] source: &str,
+    #[case] target: &str,
+    #[case] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx(&parameter_type(source), &[]);
+    let target = to(&parameter_type(target));
+    let shipment = map(&*reflection_mapper(accessor), &source, target);
+    assert_property("PARIS", &child(&shipment, "address"), "city");
+}
+
+#[test]
+fn testNestedConstructorArgumentWithoutASameNamePropertyIsLeftAloneWhenItsParameterIsTypedWithItsOwnClass()
+ {
+    let source = fx(&parameter_type("DeliveryInput"), &[]);
+    let delivery = map(&*ObjectMapper::new(), &source, Target::None);
+    assert_property("PARIS", &child(&delivery, "destination"), "city");
+}
+
+#[test]
+fn testNestedConstructorArgumentIsOnlyMappedToATargetThatFitsBothItsParameterAndItsProperty() {
+    let source = fx(&parameter_type("PinInput"), &[]);
+    let pin = map(&*ObjectMapper::new(), &source, Target::None);
+    assert_instance_of(
+        &child(&pin, "coordinates"),
+        &fixture(&parameter_type("CoordinatesInput")),
+    );
+}
+
+#[test]
+fn testNestedConstructorArgumentReadFromAGetterIsMappedToItsParameterType() {
+    let source = fx(&parameter_type("ParcelInput"), &[]);
+    let parcel = map(&*mapper_with_accessor(), &source, Target::None);
+
+    let address = child(&parcel, "address");
+    assert_instance_of(&address, &fixture(&parameter_type("Address")));
+    assert_property("Paris", &address, "city");
+}
+
+/// `new #[Map(target: $target)] class { public function getAddress():
+/// $returned { return new $returned(); } }` at `line`.
+fn source_with_address_getter(line: u32, target: &str, returned: &str) -> Object {
+    let (target, returned) = (fixture(target), fixture(returned));
+    let name = anonymous(line);
+    let mut info = ClassInfo::new(&name);
+    let mut getter = method_info(&name, "getAddress", vec![]);
+    getter.return_type = Some(ReflectionType::Named(returned.clone()));
+    info.methods = vec![getter];
+    let arguments = [(Key::from("target"), Value::from(target))];
+    define(
+        UserClass::new(info)
+            .attributes(Attributes {
+                class: vec![Attribute::new(map::CLASS, arguments.into_iter().collect())],
+                ..Attributes::default()
+            })
+            .body(
+                "getAddress",
+                Body::rust(move |_, _| Ok(value(&returned, &[]))),
+            ),
+    );
+    new(&name, &[])
+}
+
+/// `provideGetterSourcesOfANestedConstructorArgumentThatFitsItsDeclaredTypes()`.
+#[rstest]
+#[case::untyped_one_target(
+    fx(&parameter_type("ParcelInput"), &[]),
+    "ConstructorParameterType\\UntypedParcel",
+    "ConstructorParameterType\\AddressInput"
+)]
+#[case::untyped_two_targets(
+    source_with_address_getter(
+        2346,
+        "ConstructorParameterType\\UntypedParcel",
+        "NestedMultiTarget\\InnerSource"
+    ),
+    "ConstructorParameterType\\UntypedParcel",
+    "NestedMultiTarget\\InnerSource"
+)]
+#[case::interface_implemented_by_the_value(
+    source_with_address_getter(
+        2352,
+        "ConstructorParameterType\\LocatableParcel",
+        "ConstructorParameterType\\CoordinatesInput"
+    ),
+    "ConstructorParameterType\\LocatableParcel",
+    "ConstructorParameterType\\CoordinatesInput"
+)]
+fn testNestedConstructorArgumentReadFromAGetterIsPassedAsIsWhenItFitsItsDeclaredTypes(
+    #[case] source: Object,
+    #[case] target: &str,
+    #[case] expected: &str,
+) {
+    let target = map(&*mapper_with_accessor(), &source, to(target));
+    assert_instance_of(&child(&target, "address"), &fixture(expected));
+}
+
+#[test]
+fn testNestedConstructorArgumentReadFromAGetterIgnoresTheTransformOfAPropertyOfAnotherType() {
+    let source = fx(&parameter_type("ParcelInput"), &[]);
+    let target = to(&parameter_type("ShipmentWithAddressTransform"));
+    let shipment = map(&*mapper_with_accessor(), &source, target);
+    assert_property("PARIS", &child(&shipment, "address"), "city");
+}
+
 #[test]
 fn testExplicitMappingTakesPriorityOverImplicitSameNameProperty() {
     assert_same(
@@ -2623,7 +2740,7 @@ fn testPromotedPropertyRejectedByTheSourceKeepsTheValueOfTheClassTransform(
 }
 
 #[rstest]
-fn testConstructorParameterThatIsNotPromotedIsLeftToTheClassTransform(
+fn testConstructorParameterOfAnotherTypeThanItsPropertyIsLeftToTheClassTransform(
     #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
 ) {
     let source = fx("PromotedPropertiesWithInstanceHook\\EventSource", &[]);
@@ -2634,6 +2751,28 @@ fn testConstructorParameterThatIsNotPromotedIsLeftToTheClassTransform(
     );
     assert_eq!("2026-01-01", date_text(&get(&event, "startsAt")));
     assert_property("Launch", &event, "title");
+}
+
+#[rstest]
+fn testConstructorParameterOfTheSameTypeAsItsPropertyIsMappedOnATargetCreatedByAClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PromotedPropertiesWithInstanceHook\\ProfileSource", &[]);
+    let profile = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_instance_of(
+        &profile,
+        &fixture("PromotedPropertiesWithInstanceHook\\Profile"),
+    );
+    assert_property("Ana", &profile, "fullName");
+}
+
+#[rstest]
+fn testNullableConstructorParameterOfANonNullablePropertyIsLeftToTheClassTransform(
+    #[values(Some(accessor()), None)] accessor: Option<PropertyAccessor>,
+) {
+    let source = fx("PromotedPropertiesWithInstanceHook\\ProfileSource", &[]);
+    let profile = map(&*reflection_mapper(accessor), &source, Target::None);
+    assert_property("none", &profile, "nickname");
 }
 
 #[test]
@@ -2724,6 +2863,28 @@ fn testNestedGetterValueOfTheSourceKeepsItsMappingOnATargetDeclaringAClassTransf
         &child(&card, "contact"),
         &fixture("GetterOnlySource\\Contact"),
     );
+}
+
+/// `provideSourcesWithGetterValues()`.
+#[rstest]
+#[case::constructor("Shopper")]
+#[case::class_transform("ShopperWithTransform")]
+#[case::non_promoted_constructor_parameters("NonPromotedShopper")]
+fn testGetterValueOfTheSourceIsMappedLikeADeclaredProperty(#[case] source: &str) {
+    let source = fx(&format!("GetterOnlySource\\{source}"), &[]);
+    let customer = map(&*mapper_with_accessor(), &source, Target::None);
+
+    let address = child(&customer, "address");
+    assert_instance_of(&address, &fixture("GetterOnlySource\\Address"));
+    assert_property("Paris", &address, "city");
+    assert_property("ANA", &customer, "name");
+}
+
+#[test]
+fn testGetterValueOfTheSourceIsPassedAsIsToAConstructorParameterOfAnotherTypeThanItsProperty() {
+    let source = fx("GetterOnlySource\\DeliverySource", &[]);
+    let delivery = map(&*mapper_with_accessor(), &source, Target::None);
+    assert_property("Paris", &child(&delivery, "address"), "city");
 }
 
 #[rstest]
@@ -4197,6 +4358,31 @@ fn testCollectionsCanReferenceEachOther() {
     let bob = item(&team, "members", 1);
     assert_property("Bob", &bob, "name");
     assert!(is_same(&team, &item(&bob, "teams", 0)));
+}
+
+#[test]
+fn testEachTargetGetsItsOwnInstanceOfTheObjectsCreatedInConstructorDefaults() {
+    let mapper = ObjectMapper::new();
+    let source = || fx("NewInInitializer\\OrderInput", &[]);
+    let first = map(&*mapper, &source(), Target::None);
+    let second = map(&*mapper, &source(), Target::None);
+
+    assert!(!is_same(
+        &child(&first, "options"),
+        &child(&second, "options")
+    ));
+    let history = |order: &Object| {
+        let Value::Array(history) = get(order, "history") else {
+            panic!("no array");
+        };
+        obj(history.get(&Key::from("options")).expect("the options"))
+    };
+    assert!(!is_same(&history(&first), &history(&second)));
+    assert_property(
+        case("NewInInitializer\\OrderStatus", "Pending"),
+        &second,
+        "status",
+    );
 }
 
 #[test]

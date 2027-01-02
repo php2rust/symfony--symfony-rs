@@ -5,21 +5,15 @@
 //!
 //! Upstream: symfony/translation Dumper/JsonFileDumper.php
 
-use php2rs_compatibility_tools::value::json::{self, JSON_PRETTY_PRINT};
+use php2rs_compatibility_tools::value::json::{
+    self, EncodeFailure, JSON_PRETTY_PRINT, JSON_THROW_ON_ERROR,
+};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper, option};
 use super::relative_path_template;
 use crate::exception::{Class, Error};
 use crate::message_catalogue::MessageCatalogue;
-
-/// `json_encode()` gave `false`: the return type's `TypeError`.
-fn json_failed() -> Error {
-    Error::new(
-        Class::TypeError,
-        "Symfony\\Component\\Translation\\Dumper\\JsonFileDumper::formatCatalogue(): Return value must be of type string, false returned",
-    )
-}
 
 /// `JsonFileDumper`.
 #[derive(Debug, Clone)]
@@ -55,9 +49,18 @@ impl FileDumper for JsonFileDumper {
             JSON_PRETTY_PRINT,
             php2rs_compatibility_tools::value::ops::to_int,
         );
-        let encoded = json::encode(&Value::Array(messages.all(Some(domain))), flags, 512)
-            .map_err(|_| json_failed())?;
-        encoded.json.map(String::into_bytes).ok_or_else(json_failed)
+        json::encode(
+            &Value::Array(messages.all(Some(domain))),
+            flags | JSON_THROW_ON_ERROR,
+            512,
+        )
+        .map(|encoded| encoded.json.unwrap_or_default().into_bytes())
+        .map_err(|failure| match failure {
+            EncodeFailure::Json { error, .. } => Error::new(Class::Json, error.message()),
+            EncodeFailure::Thrown(thrown) => {
+                Error::new(Class::PhpError, thrown.message.as_bytes().to_vec())
+            }
+        })
     }
 
     fn get_extension(&self) -> &'static str {

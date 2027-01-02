@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json, php_array};
 use php2rs_rustfony_translation::bundle::TranslationBundle;
 use php2rs_rustfony_translation::dependency_injection::{
     RemoveMissingDependenciesPass, register_classes,
@@ -19,6 +19,7 @@ use php2rs_rustfony_translation::dependency_injection::{
 use rstest::rstest;
 use symfony_bundle_test::{process, reference_id};
 use symfony_config::config_cache::{ConfigCache, ConfigCacheInterface as _};
+use symfony_config::definition::dumper::JsonSchemaDumper;
 use symfony_config::definition::{Configuration, ConfigurationInterface as _};
 use symfony_config::resource::composer_resource::ComposerResource;
 use symfony_dependency_injection::argument::IteratorArgument;
@@ -35,7 +36,9 @@ use symfony_dependency_injection::service_object::call_method;
 use symfony_dependency_injection::{
     ContainerBuilder, Definition, Error, InvalidBehavior, ParameterBag, Reference, Result,
 };
+use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface as _};
 
+use crate::common::TmpDir;
 use crate::dependency_injection::vendor_dir;
 
 const VALIDATION: &str = "Symfony\\Component\\Validator\\Validation";
@@ -782,31 +785,75 @@ fn testProviderLocalesAreMergedWithTheEnabledOnes() {
     }
 }
 
-#[test]
-fn testProviderDomainsCanBeKeyed() {
+/// The configuration of a provider with these domains.
+fn provider_domains(domains: PhpArray) -> Value {
+    Value::Array(php_array!["providers" => php_array!["loco" => php_array!["domains" => domains]]])
+}
+
+#[rstest]
+#[case::list(
+    php_array!["messages", "validators"],
+    vec![php_array!["messages", "validators"]]
+)]
+#[case::lists_in_several_files(
+    php_array!["messages", "validators"],
+    vec![php_array!["messages"], php_array!["validators"]]
+)]
+#[case::map_of_tag_filters(
+    php_array!["my-tag" => "messages", "" => "*"],
+    vec![php_array!["my-tag" => "messages", "" => "*"]]
+)]
+#[case::maps_in_several_files(
+    php_array!["foo" => "baz", "" => "*"],
+    vec![php_array!["foo" => "bar"], php_array!["foo" => "baz", "" => "*"]]
+)]
+fn testProviderDomains(#[case] expected: PhpArray, #[case] domains: Vec<PhpArray>) {
     let config = process(
         TranslationBundle,
         "translation",
-        vec![Value::Array(php_array!["providers" => php_array![
-            "loco" => php_array![
-                "dsn" => "loco://API_KEY@default",
-                // as an XML configuration is converted
-                "domains" => php_array![
-                    php_array!["key" => "foo", "value" => "bar"],
-                    php_array!["key" => "", "value" => "*"],
-                ],
-            ],
-        ]])],
+        domains.into_iter().map(provider_domains).collect(),
     )
     .unwrap();
 
     let domains = tree::get(&tree::at(&config, "providers"), "loco")
         .and_then(|loco| tree::get(loco, "domains"))
         .cloned();
-    assert_eq!(
-        Some(Value::Array(php_array!["foo" => "bar", "" => "*"])),
-        domains
-    );
+    assert_eq!(Some(Value::Array(expected)), domains);
+}
+
+#[rstest]
+#[case(php_array!["messages", "validators"])]
+#[case(php_array!["foo" => "messages", "" => "*"])]
+fn testTheJsonSchemaAcceptsListsAndMapsOfDomains(#[case] domains: PhpArray) {
+    let tree = Configuration::new(Arc::new(TranslationBundle), None, "translation")
+        .get_config_tree_builder()
+        .unwrap()
+        .build_tree()
+        .unwrap();
+    let dir = TmpDir::new("sf_translation_schema");
+    std::fs::create_dir_all(&dir.0).unwrap();
+    let schema_file = dir.0.join("schema.json");
+    let schema = JsonSchemaDumper::default()
+        .dump(&tree, &PhpArray::new())
+        .unwrap();
+    std::fs::write(
+        &schema_file,
+        json::encode(&Value::Array(schema), 0, 512)
+            .unwrap()
+            .json
+            .unwrap(),
+    )
+    .unwrap();
+
+    let errors = SchemaValidator::new()
+        .validate(
+            &provider_domains(domains),
+            &schema_file.to_string_lossy().into_owned().into(),
+            None,
+        )
+        .unwrap();
+
+    assert!(errors.is_empty(), "{errors:?}");
 }
 
 #[test]

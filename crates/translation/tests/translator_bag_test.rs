@@ -139,3 +139,14 @@ fn testIntersect() {
         &bag_a.intersect(&bag_b).unwrap(),
     );
 }
+
+#[rstest]
+fn testIntersectKeepsMessagesWithTheSameTextAsMessagesOfTheOtherBagOnly() {
+    let bag_a = bag(domains(&[("messages", &[("foo", "same")])]));
+    let bag_b = bag(domains(&[("messages", &[("foo", "old"), ("bar", "same")])]));
+
+    assert_en(
+        domains(&[("messages", &[("foo", "same")])]),
+        &bag_a.intersect(&bag_b).unwrap(),
+    );
+}

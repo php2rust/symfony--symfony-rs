@@ -142,6 +142,21 @@ fn expansion(factor: f64, brackets: bool) -> Options {
     "<p>👇👇👇👇👇👇👇</p>",
     Options { parse_html: Some(true), ..isolated() }
 )]
+#[case::data_set_20(
+    "ƒöö<br>ƀåŕ\u{2003}<img src=\"a.png\" alt=\"ƀåŕ\">",
+    "foo<br/>bar <img src=\"a.png\" alt=\"bar\">",
+    Options {
+        parse_html: Some(true),
+        localizable_html_attributes: Some(vec!["alt".to_owned()]),
+        accents: Some(true),
+        ..isolated()
+    }
+)]
+#[case::data_set_21(
+    "ƒöö<wbr>ƀåŕ",
+    "foo<wbr>bar",
+    Options { parse_html: Some(true), accents: Some(true), ..isolated() }
+)]
 fn testTrans(#[case] expected: &str, #[case] input: &str, #[case] options: Options) -> R {
     mt_srand(987);
     let trans = translator(options)?.trans(Some(input.as_bytes()), &PhpArray::new(), None, None)?;

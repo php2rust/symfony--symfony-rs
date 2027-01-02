@@ -6,6 +6,7 @@
 //!
 //! Upstream: symfony/translation Tests/Command/TranslationProviderTestCase.php
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -251,6 +252,7 @@ pub struct MockProvider {
     domains: Option<PhpArray>,
     pub reads: Mutex<Vec<(PhpArray, PhpArray)>>,
     pub writes: Mutex<Vec<Value>>,
+    written_messages: Mutex<Vec<HashMap<String, PhpArray>>>,
     pub deletes: Mutex<Vec<Value>>,
     pub to_string_calls: AtomicUsize,
 }
@@ -284,6 +286,11 @@ impl MockProvider {
         lock(&self.writes).clone()
     }
 
+    /// Of each `write()`, `$bag->getCatalogue($locale)->all()` by locale.
+    pub fn written_messages(&self) -> Vec<HashMap<String, PhpArray>> {
+        lock(&self.written_messages).clone()
+    }
+
     pub fn deletes(&self) -> Vec<Value> {
         lock(&self.deletes).clone()
     }
@@ -309,6 +316,16 @@ impl ProviderInterface for MockProvider {
 
     fn write(&self, translator_bag: &dyn TranslatorBagInterface) -> Result<(), Thrown> {
         lock(&self.writes).push(bag_value(translator_bag));
+        lock(&self.written_messages).push(
+            translator_bag
+                .get_catalogues()
+                .iter()
+                .map(|catalogue| {
+                    let locale = catalogue.get_locale().to_string_lossy().into_owned();
+                    (locale, catalogue.all(None))
+                })
+                .collect(),
+        );
         Ok(())
     }
 

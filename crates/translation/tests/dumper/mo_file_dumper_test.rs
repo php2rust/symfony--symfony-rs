@@ -24,3 +24,45 @@ fn testFormatCatalogue() {
         format(&dumper, &catalogue, "messages", &PhpArray::new())
     );
 }
+
+#[test]
+fn testEmptyLastTranslationIsNullTerminated() {
+    let catalogue = catalogue_with("en", &[("first", "First"), ("last", "")]);
+
+    let output = format(
+        &MoFileDumper::new(),
+        &catalogue,
+        "messages",
+        &PhpArray::new(),
+    );
+
+    assert!(output.ends_with(b"First\0\0"), "{output:?}");
+}
+
+#[test]
+fn testMessagesAreSortedBySource() {
+    let catalogue = catalogue_with(
+        "en",
+        &[
+            ("b", "lower b"),
+            ("9", "nine"),
+            ("a", "lower a"),
+            ("B", "upper b"),
+            ("10", "ten"),
+        ],
+    );
+
+    let output = format(
+        &MoFileDumper::new(),
+        &catalogue,
+        "messages",
+        &PhpArray::new(),
+    );
+
+    assert!(
+        output.ends_with(
+            b"\x0010\x009\x00B\x00a\x00b\x00ten\x00nine\x00upper b\x00lower a\x00lower b\x00"
+        ),
+        "{output:?}"
+    );
+}

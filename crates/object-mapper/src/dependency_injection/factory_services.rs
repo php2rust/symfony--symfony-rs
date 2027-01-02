@@ -21,11 +21,11 @@ use crate::cache_warmer::{
 use crate::metadata::reverse_class_object_mapper_metadata_factory::class_map_from_value;
 use crate::metadata::{
     CacheClassMetadataFactory, CachePropertyMetadataFactory, CachePropertyNameCollectionFactory,
-    ClassMetadataFactoryInterface, ObjectMapperMetadataFactoryInterface,
-    PropertyMetadataFactoryInterface, PropertyNameCollectionFactoryInterface,
-    ReflectionClassMetadataFactory, ReflectionPropertyMetadataFactory,
-    ReflectionPropertyNameCollectionFactory, SharedClassMetadataFactory,
-    SharedPropertyMetadataFactory, SharedPropertyNameCollectionFactory,
+    ClassMetadataFactoryInterface, EnumMappingMetadataFactory,
+    ObjectMapperMetadataFactoryInterface, PropertyMetadataFactoryInterface,
+    PropertyNameCollectionFactoryInterface, ReflectionClassMetadataFactory,
+    ReflectionPropertyMetadataFactory, ReflectionPropertyNameCollectionFactory,
+    SharedClassMetadataFactory, SharedPropertyMetadataFactory, SharedPropertyNameCollectionFactory,
 };
 
 macro_rules! class_names {
@@ -176,6 +176,30 @@ fn new_property_factory(arguments: &PhpArray) -> DiResult<Value> {
         factory.with_property_accessor(access.accessor, access.read, access.write)
     };
     Ok(property_service(class, factory))
+}
+
+/// `new EnumMappingMetadataFactory(...)`.
+#[cfg_attr(
+    not(feature = "property-access"),
+    expect(
+        clippy::unnecessary_wraps,
+        reason = "the property accessor is a feature"
+    )
+)]
+pub fn new_enum_factory(
+    inner: Arc<dyn ObjectMapperMetadataFactoryInterface>,
+    arguments: &PhpArray,
+) -> DiResult<Arc<dyn ObjectMapperMetadataFactoryInterface>> {
+    let factory = EnumMappingMetadataFactory::new(inner);
+    #[cfg(feature = "property-access")]
+    let factory = {
+        let class = "Symfony\\Component\\ObjectMapper\\Metadata\\EnumMappingMetadataFactory";
+        let access = Access::of(arguments, class, 1)?;
+        factory.with_property_accessor(access.accessor.as_ref(), access.read, access.write)
+    };
+    #[cfg(not(feature = "property-access"))]
+    let _ = arguments;
+    Ok(Arc::new(factory))
 }
 
 fn new_cache_warmer(arguments: &PhpArray) -> DiResult<Value> {

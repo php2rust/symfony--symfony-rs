@@ -85,6 +85,8 @@ symfony-po-editor-translation-provider = { package = "php2rs-rustfony-po-editor-
 php2rs-compatibility-tools = { workspace = true, features = ["test-support", "value", "vectors"] }
 # Parameterized tests (ArrayConverterTest's provider).
 rstest = "0.26.1"
+# The JSON schema of the bundle's configuration.
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # LocaleSwitcherTest: the request context.
 symfony-routing = { package = "php2rs-rustfony-routing", path = "../routing" }
 

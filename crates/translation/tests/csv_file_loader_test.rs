@@ -56,3 +56,15 @@ fn testLoadNonLocalResource() {
     let e = load_error(&CsvFileLoader::new(), b"http://example.com/resources.csv");
     assert_eq!(*e.class(), Class::InvalidResource);
 }
+
+#[test]
+fn testLoadWithUtf8Bom() {
+    let catalogue = CsvFileLoader::new()
+        .load(&fixture("utf8-bom.csv"), b"fr", b"messages")
+        .expect("load");
+
+    assert_eq!(
+        messages(&[("hello;world", "Bonjour"), ("next", "Suite")]),
+        catalogue.all(Some(b"messages"))
+    );
+}

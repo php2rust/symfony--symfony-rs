@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
-# moved: symfony/console symfony/dependency-injection symfony/form symfony/framework-bundle symfony/http-client symfony/mailer symfony/mime symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/string symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/yaml (v8.2.3)
+# moved: symfony/console symfony/dependency-injection symfony/form symfony/framework-bundle symfony/http-client symfony/mailer symfony/mime symfony/security-core symfony/security-http symfony/validator symfony/var-exporter (v8.2.2)
+# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -124,7 +124,7 @@ symfony/mobyt-notifier	v8.2.3	8a7c5f905641fb0130e713b1c4db7265ac2af1d2	https://g
 symfony/monolog-bridge	v8.2.3	dba559df9931ae001a764ff4c85666ef71b8b428	https://github.com/symfony/monolog-bridge.git
 symfony/novu-notifier	v8.2.3	c631887de9890c758553d1cd2e27cd6d46ac7764	https://github.com/symfony/novu-notifier.git
 symfony/ntfy-notifier	v8.2.3	e7b0680ccc61c67512eb384f359503b1408d3519	https://github.com/symfony/ntfy-notifier.git
-symfony/object-mapper	v8.2.2	6c6a49c3fcf000f0ea52b98306037482e8c98d84	https://github.com/symfony/object-mapper.git
+symfony/object-mapper	v8.2.3	54d31cf53cefadcefe830d6ec1eff0d5f7c06b47	https://github.com/symfony/object-mapper.git
 symfony/octopush-notifier	v8.2.3	b6b5c89bc4c271af840e967f435e38ea53627c9b	https://github.com/symfony/octopush-notifier.git
 symfony/one-signal-notifier	v8.2.3	0489fada84d4fbc7e81fd2de5fdcd47425d8c5af	https://github.com/symfony/one-signal-notifier.git
 symfony/options-resolver	v8.2.0	0a2aa769aced59924bbf5a370aa3def83c836a0f	https://github.com/symfony/options-resolver.git
@@ -191,7 +191,7 @@ symfony/telegram-notifier	v8.2.3	bf2cdcc237ef3f192c94b024c0bb6b690b35240a	https:
 symfony/telnyx-notifier	v8.2.3	b769c8c5371c6cfdbee644e4692ea838002cc573	https://github.com/symfony/telnyx-notifier.git
 symfony/termii-notifier	v8.2.3	c63871c237720ec765a22cffeb3f0575246cb66e	https://github.com/symfony/termii-notifier.git
 symfony/threads-notifier	v8.2.0	8d83fbb0a419cdf10ddd27448f77e1f600d94090	https://github.com/symfony/threads-notifier.git
-symfony/translation	v8.2.2	54f1854785d1530bc925058d8e34f424bc53fded	https://github.com/symfony/translation.git
+symfony/translation	v8.2.3	4d9794b72c7e1c069e44af642083b8b3ada141ea	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.8.1	0a3ae917402632fcba2aeddae9c98332f3d7dd05	https://github.com/symfony/translation-contracts.git
 symfony/tui	v8.2.2	948982c96d82beba9139819ad58058f9ea799fae	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.2.3	85e841dd16cfa86fb80a3a6def0e7c5f9a518ce2	https://github.com/symfony/turbo-sms-notifier.git
@@ -208,7 +208,7 @@ symfony/var-dumper	v8.2.3	ed72342217888314fc29dd200b119a49cc9be73e	https://githu
 symfony/var-exporter	v8.2.2	c92a25ec1bd1533bf3459ef1f7e20453c61f903a	https://github.com/symfony/var-exporter.git
 symfony/vonage-notifier	v8.2.3	513c7a7bc6936fabec29054fcf836dc86da8ffce	https://github.com/symfony/vonage-notifier.git
 symfony/web-link	v8.2.3	8ecb8aea28722ee40a9accbb7e03477cafa3c018	https://github.com/symfony/web-link.git
-symfony/web-profiler-bundle	v8.2.2	a1262cba6b5b9e3e3bb2662d8b318258cd0a181b	https://github.com/symfony/web-profiler-bundle.git
+symfony/web-profiler-bundle	v8.2.3	9b77bade646b253c8be812adfacd2dcc3236c1be	https://github.com/symfony/web-profiler-bundle.git
 symfony/webhook	v8.2.3	5e60eaf4f74185307310a98712687a94142b4e18	https://github.com/symfony/webhook.git
 symfony/whats-app-notifier	v8.2.0	ba8db3e3c44dc013cc321c6df5fcdbc5e6a1c8e5	https://github.com/symfony/whats-app-notifier.git
 symfony/workflow	v8.2.3	b047e2ecc40bc06abe51a8fe8e1c86c55333bbc2	https://github.com/symfony/workflow.git

@@ -132,8 +132,11 @@ fn get_standard_rules(id: &[u8]) -> Result<Vec<Vec<u8>>, Error> {
     let interval = pcre(&INTERVAL)?;
     let mut standard_rules = Vec::new();
     for part in parts {
-        let part = trim(&replace_double_pipes(&part)).to_vec();
-        if interval.is_match(&part).map_err(|e| match_error(&e))? {
+        let part = replace_double_pipes(&part);
+        if interval
+            .is_match(trim(&part))
+            .map_err(|e| match_error(&e))?
+        {
             // Explicit rule is not a standard rule.
             return Ok(Vec::new());
         }
@@ -158,10 +161,11 @@ fn get_plural_forms_header(locale: &[u8]) -> &'static str {
     match locale {
         b"af" | b"bn" | b"bg" | b"ca" | b"da" | b"de" | b"el" | b"en" | b"en_US_POSIX" | b"eo"
         | b"es" | b"et" | b"eu" | b"fa" | b"fi" | b"fo" | b"fur" | b"fy" | b"gl" | b"gu"
-        | b"ha" | b"he" | b"hu" | b"is" | b"it" | b"ku" | b"lb" | b"ml" | b"mn" | b"mr"
-        | b"nah" | b"nb" | b"ne" | b"nl" | b"nn" | b"no" | b"oc" | b"om" | b"or" | b"pa"
-        | b"pap" | b"ps" | b"pt" | b"so" | b"sq" | b"sv" | b"sw" | b"ta" | b"te" | b"tk"
-        | b"ur" | b"zu" => "nplurals=2; plural=(n != 1);",
+        | b"ha" | b"he" | b"hu" | b"it" | b"ku" | b"lb" | b"ml" | b"mn" | b"mr" | b"nah"
+        | b"nb" | b"ne" | b"nl" | b"nn" | b"no" | b"oc" | b"om" | b"or" | b"pa" | b"pap"
+        | b"ps" | b"pt" | b"so" | b"sq" | b"sv" | b"sw" | b"ta" | b"te" | b"tk" | b"ur" | b"zu" => {
+            "nplurals=2; plural=(n != 1);"
+        }
         b"am" | b"bh" | b"fil" | b"fr" | b"gun" | b"hi" | b"hy" | b"ln" | b"mg" | b"nso"
         | b"pt_BR" | b"ti" | b"wa" => "nplurals=2; plural=(n > 1);",
         b"be" | b"bs" | b"hr" | b"ru" | b"sh" | b"sr" | b"uk" => {
@@ -173,7 +177,7 @@ fn get_plural_forms_header(locale: &[u8]) -> &'static str {
             "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
         }
         b"sl" => "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
-        b"mk" => "nplurals=2; plural=(n%10==1 ? 0 : 1);",
+        b"is" | b"mk" => "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);",
         b"mt" => {
             "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : n%100>10 && n%100<20 ? 2 : 3);"
         }

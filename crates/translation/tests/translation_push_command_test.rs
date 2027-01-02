@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::test_support::assert::assert_string_contains_string;
 use php2rs_compatibility_tools::value::vectors::phpunit_equals;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_translation::XliffFileLoader;
 use php2rs_rustfony_translation::command::translation_push_command::TranslationPushCommand;
 use php2rs_rustfony_translation::provider::{ProviderInterface, TranslationProviderCollection};
@@ -546,5 +546,47 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) -
     let command: SharedCommand = application.get("translation:push")?;
     let tester = CommandCompletionTester::new(command);
     assert_eq!(expected_suggestions, tester.complete(input)?.as_slice());
+    Ok(())
+}
+
+#[test]
+fn testMissingDirectoryDoesNotDeleteRemoteTranslations() -> R {
+    let t = TestCase::set_up();
+    std::fs::remove_dir_all(t.translations()).unwrap();
+    let provider = MockProvider::new();
+
+    let mut tester = create_command_tester(&t, &provider, &["en", "fr"], &["messages"])?;
+    let input = [(Key::from("--delete-missing"), Value::Bool(true))];
+    assert_eq!(
+        1,
+        tester.execute(input.into_iter().collect(), ExecuteOptions::default())?
+    );
+    assert_eq!(0, provider.deletes().len());
+    Ok(())
+}
+
+#[test]
+fn testPushMessagesWithSameTextAsIntlIcuMessages() -> R {
+    let t = TestCase::set_up();
+    t.create_file(&[("foo", "same")], "en", "messages.%locale%.xlf");
+    t.create_file(&[("bar", "same")], "en", "messages+intl-icu.%locale%.xlf");
+
+    let provider = MockProvider::new();
+
+    let mut tester = create_command_tester(&t, &provider, &["en", "fr"], &["messages"])?;
+    execute(
+        &mut tester,
+        &[
+            ("--force", Value::Bool(true)),
+            ("--domains", strings(&["messages"])),
+        ],
+    )?;
+
+    let writes = provider.written_messages();
+    assert_eq!(1, writes.len());
+    assert_eq!(
+        Some(&php_array!["messages" => php_array!["bar" => "same", "foo" => "same"]]),
+        writes[0].get("en")
+    );
     Ok(())
 }

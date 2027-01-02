@@ -2,9 +2,6 @@
 //! ICU resource bundle (`.res`) of one table of strings, at
 //! `%domain%/%locale%.res`.
 //!
-//! As in PHP, a padding is computed from the data before the part it ends
-//! is appended (the concatenation's operands are evaluated first).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/translation Dumper/IcuResFileDumper.php
@@ -12,7 +9,7 @@
 use php2rs_compatibility_tools::value::PhpArray;
 
 use super::file_dumper::FileDumper;
-use super::relative_path_template;
+use super::{relative_path_template, sorted_by_id};
 use crate::exception::Error;
 use crate::message_catalogue::MessageCatalogue;
 
@@ -77,14 +74,14 @@ impl FileDumper for IcuResFileDumper {
         domain: &[u8],
         _options: &PhpArray,
     ) -> Result<Vec<u8>, Error> {
-        let all = messages.all(Some(domain));
+        let translations = sorted_by_id(messages, domain);
         let mut data = Vec::new();
-        let mut indexes = Vec::new();
+        let mut key_positions = Vec::new();
         let mut resources = Vec::new();
 
-        for (source, _) in all.iter() {
-            indexes.extend_from_slice(&pack_v16(data.len() + 28));
-            data.extend_from_slice(&source.bytes());
+        for (source, _) in &translations {
+            key_positions.push(data.len() + 28);
+            data.extend_from_slice(source);
             data.push(0);
         }
 
@@ -92,38 +89,45 @@ impl FileDumper for IcuResFileDumper {
         data.extend_from_slice(&padding);
         let key_top = get_position(&data);
 
-        for (_, target) in all.iter() {
+        for (_, target) in &translations {
             resources.extend_from_slice(&pack_v32(get_position(&data)));
             let target = target.to_php_string().unwrap_or_default();
-            let mut part = pack_v32(target.as_bytes().len()).to_vec();
-            // mb_convert_encoding($target."\0", 'UTF-16LE', 'UTF-8')
-            let mut text = String::from_utf8_lossy(target.as_bytes()).into_owned();
-            text.push('\0');
-            for unit in text.encode_utf16() {
-                part.extend_from_slice(&unit.to_le_bytes());
-            }
-            part.extend_from_slice(&write_padding(&data));
-            data.extend_from_slice(&part);
+            // mb_convert_encoding($target, 'UTF-16LE', 'UTF-8')
+            let units: Vec<u16> = String::from_utf8_lossy(target.as_bytes())
+                .encode_utf16()
+                .collect();
+            data.extend_from_slice(&pack_v32(units.len()));
+            data.extend(units.iter().flat_map(|unit| unit.to_le_bytes()));
+            data.extend_from_slice(&[0, 0]);
+            let padding = write_padding(&data);
+            data.extend_from_slice(&padding);
         }
 
         let res_offset = get_position(&data);
-        let mut tail = pack_v16(all.len()).to_vec();
-        tail.extend_from_slice(&indexes);
-        tail.extend_from_slice(&write_padding(&data));
-        tail.extend_from_slice(&resources);
-        data.extend_from_slice(&tail);
+        // A table stores the positions of its keys on 16 bits, and a "table32" on 32 bits
+        let is_long = key_positions.last().is_some_and(|last| *last > 0xffff);
+        for value in std::iter::once(translations.len()).chain(key_positions) {
+            if is_long {
+                data.extend_from_slice(&pack_v32(value));
+            } else {
+                data.extend_from_slice(&pack_v16(value));
+            }
+        }
+        let padding = write_padding(&data);
+        data.extend_from_slice(&padding);
+        data.extend_from_slice(&resources);
 
         let bundle_top = get_position(&data);
 
         let mut root = Vec::new();
         for value in [
-            res_offset + (2 << 28), // Resource Offset + Resource Type
-            6,                      // Index length
-            key_top,                // Index keys top
-            bundle_top,             // Index resources top
-            bundle_top,             // Index bundle top
-            all.len(),              // Index max table length
-            0,                      // Index attributes
+            res_offset + (if is_long { 4 } else { 2 } << 28), // Resource Offset + Resource Type
+            6,                                                // Index length
+            key_top,                                          // Index keys top
+            bundle_top,                                       // Index resources top
+            bundle_top,                                       // Index bundle top
+            translations.len(),                               // Index max table length
+            0,                                                // Index attributes
         ] {
             root.extend_from_slice(&pack_v32(value));
         }

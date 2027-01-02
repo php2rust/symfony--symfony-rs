@@ -85,6 +85,8 @@ pub fn bodies() -> HashMap<String, Body> {
     class_map(&mut add);
     class_transforms(&mut add);
     getter_only_source(&mut add);
+    constructor_parameter_type(&mut add);
+    enum_getters(&mut add);
     nested_merge(&mut add);
     proxies(&mut add);
     direct_access(&mut add);
@@ -697,11 +699,25 @@ fn class_transforms(add: Add<'_>) {
         ("Target", &["factory-id", "factory-name", "factory-role"]),
         ("TargetWithOwnTransform", &["guest"]),
         ("TargetWithSetter", &["factory-nickname"]),
+        ("Profile", &["unknown"]),
     ] {
         let class = format!("PromotedPropertiesWithInstanceHook\\{class}");
         let arguments = arguments.iter().map(|a| Value::string(*a)).collect();
         add(&class, "create", factory(&class, arguments));
     }
+    add(
+        "PromotedPropertiesWithInstanceHook\\Profile",
+        "__construct",
+        Body::rust(|this, args| {
+            this.set("fullName", args[0].clone())?;
+            let nickname = match &args[1] {
+                Value::Null => Value::string("none"),
+                nickname => nickname.clone(),
+            };
+            this.set("nickname", nickname)?;
+            Ok(Value::Null)
+        }),
+    );
     add(
         "NestedMultiTarget\\MapToInnerTargetB",
         "withObjectMapper",
@@ -723,11 +739,164 @@ fn class_transforms(add: Add<'_>) {
     );
 }
 
+/// `new Address()` of `$namespace` with the city `$city`.
+fn address(namespace: &str, city: impl Into<String>) -> Result<Value, Thrown> {
+    let address = new_value(&format!("{namespace}\\Address"), &[])?;
+    let city = Value::from(city.into());
+    engine::write_property(
+        &object_arg(std::slice::from_ref(&address), 0)?,
+        "city",
+        city,
+    )?;
+    Ok(address)
+}
+
+/// `strtoupper($address->city)`.
+fn upper_city(address: &Object) -> Result<String, Thrown> {
+    Ok(text(&read(address, "city")?).to_ascii_uppercase())
+}
+
+fn constructor_parameter_type(add: Add<'_>) {
+    const NAMESPACE: &str = "ConstructorParameterType";
+    let mut add = |class: &str, method: &str, body: Body| {
+        add(&format!("{NAMESPACE}\\{class}"), method, body);
+    };
+    for (class, property) in [
+        ("Delivery", "destination"),
+        ("Shipment", "address"),
+        ("ShipmentWithUntypedAddress", "address"),
+        ("ShipmentWithAddressTransform", "address"),
+    ] {
+        add(
+            class,
+            "__construct",
+            Body::rust(move |this, args| {
+                let city = upper_city(&object_arg(args, 0)?)?;
+                this.set(property, address(NAMESPACE, city)?)?;
+                Ok(Value::Null)
+            }),
+        );
+    }
+    add(
+        "ShipmentWithAddressTransform",
+        "toAddress",
+        Body::rust(|_, args| address(NAMESPACE, upper_city(&object_arg(args, 0)?)?)),
+    );
+    for class in ["DeliveryInput", "ShipmentRenamedInput"] {
+        let pairs = &[("origin", "ConstructorParameterType\\AddressInput")];
+        add(class, "__construct", constructor(pairs));
+    }
+    for class in ["ShipmentInput", "ShipmentPlainInput"] {
+        let pairs = &[("address", "ConstructorParameterType\\AddressInput")];
+        add(class, "__construct", constructor(pairs));
+    }
+    let pairs = &[("coordinates", "ConstructorParameterType\\CoordinatesInput")];
+    add("PinInput", "__construct", constructor(pairs));
+    add(
+        "ParcelInput",
+        "getAddress",
+        factory("ConstructorParameterType\\AddressInput", vec![]),
+    );
+}
+
+fn enum_getters(add: Add<'_>) {
+    let mut add = |class: &str, method: &str, body: Body| {
+        add(&format!("EnumMapping\\{class}"), method, body);
+    };
+    let status = || format!("{FIXTURES}EnumMapping\\StringStatus");
+    add(
+        "ComputedStatusSource",
+        "getStatus",
+        Body::rust(move |this, _| {
+            let value = if this.get("active")?.is_truthy() {
+                "active"
+            } else {
+                "inactive"
+            };
+            php::enum_from(&status(), &Value::string(value)).map(Value::Object)
+        }),
+    );
+    for class in ["EnumSetterStatusTarget", "UntypedEnumGetterStatusSource"] {
+        add(
+            class,
+            "getStatus",
+            Body::rust(move |this, _| {
+                php::enum_from(&status(), &this.get("status")?).map(Value::Object)
+            }),
+        );
+    }
+    add(
+        "EnumSetterStatusTarget",
+        "setStatus",
+        Body::rust(|this, args| {
+            this.set("status", read(&object_arg(args, 0)?, "value")?)?;
+            Ok(Value::Null)
+        }),
+    );
+    for class in [
+        "ScalarGetterStatusSource",
+        "UntypedScalarGetterStatusSource",
+    ] {
+        add(
+            class,
+            "getStatus",
+            Body::rust(|this, _| {
+                let status = this.get("status")?;
+                read(&object_arg(&[status], 0)?, "value")
+            }),
+        );
+    }
+    add(
+        "ScalarSetterStatusTarget",
+        "setStatus",
+        Body::rust(move |this, args| {
+            let case = php::enum_from(&status(), &args[0])?;
+            this.set("status", Value::Object(case))?;
+            Ok(Value::Null)
+        }),
+    );
+    add(
+        "UnionSetterStatusTarget",
+        "setStatus",
+        Body::rust(move |this, args| {
+            let case = match &args[0] {
+                value @ Value::String(_) => php::enum_from(&status(), value)
+                    .or_else(|_| php::enum_from(&status(), &Value::string("inactive")))
+                    .map(Value::Object)?,
+                case => case.clone(),
+            };
+            this.set("status", case)?;
+            Ok(Value::Null)
+        }),
+    );
+}
+
 fn getter_only_source(add: Add<'_>) {
     let mut add = |class: &str, method: &str, body: Body| {
         add(&format!("GetterOnlySource\\{class}"), method, body);
     };
     let unknown = || vec![Value::string("unknown")];
+    add(
+        "Customer",
+        "create",
+        factory("GetterOnlySource\\Customer", vec![]),
+    );
+    for class in ["DeliverySource", "Shopper"] {
+        let source = factory("GetterOnlySource\\AddressSource", vec![]);
+        add(class, "getAddress", source);
+    }
+    add(
+        "Delivery",
+        "__construct",
+        Body::rust(|this, args| {
+            let city = match args.first() {
+                Some(Value::Object(source)) => text(&read(source, "city")?),
+                _ => String::new(),
+            };
+            this.set("address", address("GetterOnlySource", city)?)?;
+            Ok(Value::Null)
+        }),
+    );
     add(
         "Account",
         "create",

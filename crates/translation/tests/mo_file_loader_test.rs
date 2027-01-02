@@ -101,6 +101,14 @@ fn testLoadZeroMessages() {
 
 #[test]
 fn testLoadBackslashes() {
-    let pairs = [("path", r"C:\new\table"), ("newline", "a\nb")];
-    assert_eq!(messages(&pairs), round_trip(&pairs));
+    let (path, newline) = (("path", r"C:\new\table"), ("newline", "a\nb"));
+    assert_eq!(messages(&[newline, path]), round_trip(&[path, newline]));
+}
+
+#[test]
+fn testLiteralPipesInPluralForms() {
+    assert_eq!(
+        messages(&[("file || view|files || view", "one || view|many || view")]),
+        round_trip(&[("file | view\0files | view", "one | view\0many | view")])
+    );
 }

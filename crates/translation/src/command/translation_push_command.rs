@@ -8,6 +8,7 @@
 //!
 //! Upstream: symfony/translation Command/TranslationPushCommand.php
 
+use std::path::Path;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::Value;
@@ -30,6 +31,9 @@ use super::translation_trait::read_local_translations;
 use crate::provider::TranslationProviderCollection;
 use crate::reader::TranslationReaderInterface;
 use crate::translator_bag::{TranslatorBag, TranslatorBagInterface};
+
+/// `Command::FAILURE`.
+const FAILURE: i64 = 1;
 
 type Result<T, E = ConsoleError> = std::result::Result<T, E>;
 
@@ -176,6 +180,14 @@ impl CommandHandler for TranslationPushCommand {
         let force = input.get_option("force")?.is_truthy();
         let delete_missing = input.get_option("delete-missing")?.is_truthy();
         let mut io = SymfonyStyle::new(input, output)?;
+
+        if delete_missing && !self.trans_paths.iter().any(|path| Path::new(path).is_dir()) {
+            io.error(&[
+                "Cannot delete missing translations because no local translation directory exists.",
+            ])?;
+
+            return Ok(FAILURE);
+        }
 
         if domains.is_empty()
             && let Some(provider_domains) = provider.filtering_domains()

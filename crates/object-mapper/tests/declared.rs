@@ -78,42 +78,49 @@ fn parameter(json: &Json) -> ParameterInfo {
         } else {
             ParameterKind::Required
         },
-        // a new object for each call: `object_defaults()`
-        default: json
-            .get("default")
-            .map(|default| match default[0].as_str() {
-                Some("object") => Value::Null,
-                _ => decode(default),
-            }),
+        // a new object for each call: `create_default()`
+        default: json.get("default").map(|default| {
+            if holds_object(default) {
+                Value::Null
+            } else if default[0] == "enum" {
+                let name = text_at(default, 2);
+                php::enum_cases(&text_at(default, 1))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .find(|case| get(case, "name") == Value::string(name.as_str()))
+                    .map_or(Value::Null, Value::Object)
+            } else {
+                decode(default)
+            }
+        }),
     }
 }
 
-/// The class of the object that is the default value of each constructor
-/// parameter of `class` (`new Tag()`), `None` for any other default.
-fn object_defaults(class: &str) -> Vec<Option<&'static str>> {
-    static DEFAULTS: LazyLock<HashMap<String, Vec<Option<&str>>>> = LazyLock::new(|| {
-        let mut defaults = HashMap::new();
-        for record in RECORDS.iter() {
-            for method in list(record, "methods") {
-                if method["name"] != "__construct" || method["class"] != record["name"] {
-                    continue;
-                }
-                let classes: Vec<Option<&str>> = list(method, "parameters")
-                    .iter()
-                    .map(|p| {
-                        p["default"][1]
-                            .as_str()
-                            .filter(|_| p["default"][0] == "object")
-                    })
-                    .collect();
-                if classes.iter().any(Option::is_some) {
-                    defaults.insert(text(record, "name"), classes);
-                }
+/// Whether a recorded default value holds an object (`new Tag()`).
+fn holds_object(json: &Json) -> bool {
+    match json[0].as_str() {
+        Some("object") => true,
+        Some("array") => json[1]
+            .as_array()
+            .is_some_and(|pairs| pairs.iter().any(|pair| holds_object(&pair[1]))),
+        _ => false,
+    }
+}
+
+/// A default value, with a new object for each recorded one.
+fn create_default(json: &Json) -> Result<Value, Thrown> {
+    match json[0].as_str() {
+        Some("object") => try_new(&text_at(json, 1), &[]).map(Value::Object),
+        Some("array") => {
+            let mut array = PhpArray::new();
+            for pair in json[1].as_array().expect("pairs") {
+                let key = Key::from_value(&decode(&pair[0])).expect("an array key");
+                array.insert(key, create_default(&pair[1])?);
             }
+            Ok(Value::Array(array))
         }
-        defaults
-    });
-    DEFAULTS.get(class).cloned().unwrap_or_default()
+        _ => Ok(decode(json)),
+    }
 }
 
 fn method(json: &Json) -> MethodInfo {
@@ -278,6 +285,22 @@ fn statements(json: &Json) -> Vec<Stmt> {
 static RECORDS: LazyLock<Vec<Json>> =
     LazyLock::new(|| serde_json::from_str(include_str!("data/fixtures.json")).expect("valid JSON"));
 
+/// The attributes of a class, of its own properties and of its own methods.
+fn declared_attributes(class: &Json, name: &str) -> Attributes {
+    let of_members = |members: &str| {
+        list(class, members)
+            .iter()
+            .filter(|member| member["class"] == name)
+            .map(|member| (text(member, "name"), attributes(member)))
+            .collect()
+    };
+    Attributes {
+        class: attributes(class),
+        properties: of_members("properties"),
+        methods: of_members("methods"),
+    }
+}
+
 fn load(
     class: &Json,
     rust: &HashMap<String, Body>,
@@ -325,19 +348,7 @@ fn load(
     let promoted: Vec<&str> = promoted.iter().map(String::as_str).collect();
     let mut user = UserClass::new(info)
         .promoted(&promoted)
-        .attributes(Attributes {
-            class: attributes(class),
-            properties: list(class, "properties")
-                .iter()
-                .filter(|p| p["class"] == name.as_str())
-                .map(|p| (text(p, "name"), attributes(p)))
-                .collect(),
-            methods: list(class, "methods")
-                .iter()
-                .filter(|m| m["class"] == name.as_str())
-                .map(|m| (text(m, "name"), attributes(m)))
-                .collect(),
-        });
+        .attributes(declared_attributes(class, &name));
     match class["kind"].as_str() {
         Some("interface" | "trait") => user = user.interface(),
         _ if flag(class, "abstract") => user = user.abstract_class(),
@@ -364,6 +375,12 @@ fn load(
             })
         };
         user = user.body(&method_name, body);
+        for p in list(m, "parameters") {
+            if method_name == "__construct" && holds_object(&p["default"]) {
+                let default = p["default"].clone();
+                user = user.created_default(&text(p, "name"), move || create_default(&default));
+            }
+        }
     }
     for p in list(class, "properties") {
         if p["class"] != name.as_str() {
@@ -483,20 +500,7 @@ pub fn try_new(class: &str, arguments: &[Value]) -> Result<Object, Thrown> {
         .class_info()
         .is_some_and(|i| i.constructor().is_some())
     {
-        let mut arguments = arguments.to_vec();
-        for (index, default) in object_defaults(class).into_iter().enumerate() {
-            if index < arguments.len() {
-                continue;
-            }
-            let argument = match default {
-                Some(class) => Value::Object(try_new(class, &[])?),
-                None => php::class_info(class)
-                    .and_then(|i| i.constructor()?.parameters.get(index)?.default.clone())
-                    .unwrap_or_default(),
-            };
-            arguments.push(argument);
-        }
-        engine::call(&object, "__construct", &arguments)?;
+        engine::call(&object, "__construct", arguments)?;
     }
     Ok(object)
 }

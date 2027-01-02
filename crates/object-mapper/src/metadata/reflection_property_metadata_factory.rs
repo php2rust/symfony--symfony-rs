@@ -524,7 +524,7 @@ fn is_plain_public_property(refl: &ClassInfo, property: &str) -> bool {
 /// magic methods are allowed because we don't know which ones the accessor
 /// allows; this can only make more properties use the accessor.
 #[cfg(feature = "property-access")]
-fn accessor_context(adder_remover: Option<bool>) -> Context {
+pub(crate) fn accessor_context(adder_remover: Option<bool>) -> Context {
     Context {
         enable_getter_setter_extraction: Some(true),
         enable_magic_methods_extraction: Some(MAGIC_GET | MAGIC_SET | MAGIC_CALL),

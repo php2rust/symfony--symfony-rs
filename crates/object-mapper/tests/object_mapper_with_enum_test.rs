@@ -12,6 +12,7 @@ use php2rs_rustfony_object_mapper::metadata::{
 use php2rs_rustfony_object_mapper::object_mapper::Config;
 use php2rs_rustfony_object_mapper::php::{self, Attribute, Attributes, UserClass};
 use php2rs_rustfony_object_mapper::{ObjectMapper, Target};
+use rstest::rstest;
 
 use crate::declared::{anonymous_in, call, case, define, fixture, new, property_info, set};
 use crate::object_mapper_test::{
@@ -607,4 +608,116 @@ fn testConvertsInheritedPrivateBackedEnumProperties() {
         to("InheritedPrivateStatusChild"),
     );
     assert_same(&status("Inactive"), &call(&child, "getStatus", &[]));
+}
+
+/// The default mapper, and one with an [`EnumMappingMetadataFactory`] that
+/// knows the accessor, both with a property accessor.
+fn accessor_mappers() -> [Arc<ObjectMapper>; 2] {
+    let property_accessor = accessor();
+    let factory =
+        EnumMappingMetadataFactory::new(Arc::new(ReflectionObjectMapperMetadataFactory::new()))
+            .with_property_accessor(Some(&property_accessor), None, None);
+    [None, Some(Arc::new(factory) as _)].map(|metadata_factory| {
+        ObjectMapper::with_config(Config {
+            metadata_factory,
+            property_accessor: Some(property_accessor.clone()),
+            ..Config::default()
+        })
+    })
+}
+
+/// `new ObjectMapper(propertyAccessor: $propertyAccessor)`.
+fn accessor_mapper() -> Arc<ObjectMapper> {
+    let [mapper, _] = accessor_mappers();
+    mapper
+}
+
+#[test]
+fn testConvertsBackedEnumReturnedByAGetterWithoutProperty() {
+    let inactive = new(
+        &fixture("EnumMapping\\ComputedStatusSource"),
+        &[Value::Bool(false)],
+    );
+    for mapper in accessor_mappers() {
+        let active = source("ComputedStatusSource", &[]);
+        let target = map(&*mapper, &active, to("StatusTarget"));
+        assert_property("active", &target, "status");
+        let target = map(&*mapper, &inactive, to("StatusTarget"));
+        assert_property("inactive", &target, "status");
+    }
+}
+
+#[test]
+fn testKeepsTheScalarAGetterReturnsForABackedEnumProperty() {
+    for mapper in accessor_mappers() {
+        let source = source("ScalarGetterStatusSource", &[]);
+        let target = map(&*mapper, &source, to("StatusTarget"));
+        assert_property("active", &target, "status");
+    }
+}
+
+#[rstest]
+#[case::untyped("UntypedGetterStatusSource")]
+#[case::mixed("MixedGetterStatusSource")]
+fn testConvertsBackedEnumPropertyReadThroughAGetterWithoutReturnType(#[case] class: &str) {
+    let target = map(&*accessor_mapper(), &source(class, &[]), to("StatusTarget"));
+    assert_property("active", &target, "status");
+}
+
+#[test]
+fn testKeepsTheScalarAnUntypedGetterReturnsForABackedEnumProperty() {
+    for mapper in accessor_mappers() {
+        let source = source("UntypedScalarGetterStatusSource", &[]);
+        let target = map(&*mapper, &source, to("StatusTarget"));
+        assert_property("active", &target, "status");
+    }
+}
+
+#[test]
+fn testKeepsTheBackedEnumAnUntypedGetterReturnsForAScalarProperty() {
+    for mapper in accessor_mappers() {
+        let source = source("UntypedEnumGetterStatusSource", &[]);
+        let target = map(&*mapper, &source, to("ImplicitEnum"));
+        assert_property(status("Active"), &target, "status");
+    }
+}
+
+/// `$mapper->map(new $source(), $target::class)->getStatus()`.
+fn status_of(source: &Object, target: &str) -> Value {
+    let target = map(&*accessor_mapper(), source, to(target));
+    call(&target, "getStatus", &[])
+}
+
+#[test]
+fn testKeepsTheBackedEnumThatTheSetterOfAScalarPropertyExpects() {
+    let source = source("ComputedStatusSource", &[]);
+    assert_same(
+        &status("Active"),
+        &status_of(&source, "EnumSetterStatusTarget"),
+    );
+}
+
+#[test]
+fn testKeepsTheScalarThatTheSetterOfABackedEnumPropertyExpects() {
+    let source = source("ScalarGetterStatusSource", &[]);
+    assert_same(
+        &status("Active"),
+        &status_of(&source, "ScalarSetterStatusTarget"),
+    );
+}
+
+#[rstest]
+#[case::enum_setter("ScalarGetterStatusSource", "EnumSetterStatusTarget")]
+#[case::scalar_setter("ComputedStatusSource", "ScalarSetterStatusTarget")]
+fn testConvertsToTheTypeThatTheSetterExpects(#[case] class: &str, #[case] target: &str) {
+    assert_same(&status("Active"), &status_of(&source(class, &[]), target));
+}
+
+#[test]
+fn testDoesNotConvertTheValueOfASetterThatAcceptsSeveralTypes() {
+    let class = anonymous(vec![Property("status", "string", Some(s("unknown")), None)]);
+    assert_same(
+        &status("Inactive"),
+        &status_of(&new(&class, &[]), "UnionSetterStatusTarget"),
+    );
 }

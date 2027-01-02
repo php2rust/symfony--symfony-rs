@@ -1077,7 +1077,9 @@ impl DataCollectorInterface for RequestDataCollector {
     }
 
     /// `collect()` for a request the main request can be: its
-    /// `_stateless` attribute is read before the request is locked.
+    /// `_stateless` attribute and its session are read before the request
+    /// is locked, as the session's factory gives the session to the
+    /// request.
     fn collect_handle(
         &mut self,
         request: &RequestHandle,
@@ -1091,6 +1093,11 @@ impl DataCollectorInterface for RequestDataCollector {
         let is_main = main.as_ref().is_some_and(|m| m.same(request));
         if !is_main {
             self.stateless_check = Some(main.map_or(Value::Null, |m| m.with(stateless_attribute)));
+        }
+        let (key, mut copy) = request.with(|r| (address(r), r.clone()));
+        if !self.session_data.iter().any(|(k, _, _)| *k == key) {
+            let data = session_data(&mut copy);
+            self.session_data.push((key, request.clone(), data));
         }
         request.with(|r| {
             if is_main {

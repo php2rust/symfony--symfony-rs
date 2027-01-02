@@ -4,10 +4,11 @@
 //! Upstream: symfony/translation Tests/Dumper/XliffFileDumperTest.php
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
-use php2rs_rustfony_translation::dumper::XliffFileDumper;
+use php2rs_rustfony_translation::dumper::{FileDumper, XliffFileDumper};
 use php2rs_rustfony_translation::{
-    INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader,
+    Class, INTL_DOMAIN_SUFFIX, LoaderInterface, MessageCatalogue, XliffFileLoader,
 };
+use rstest::rstest;
 
 use super::{assert_equals_fixture, catalogue_with, format};
 use crate::common::messages;
@@ -400,5 +401,55 @@ fn testSourceSurvivesALoadDumpRoundTrip() {
     assert_contains(
         &dump(&catalogue, false),
         &["resname=\"navbar.home\"", "<source>Home</source>"],
+    );
+}
+
+#[rstest]
+#[case("1.2", "order\0status", "Status")]
+#[case("2.0", "order\0status", "Status")]
+#[case("1.2", "order", "Order\0status")]
+#[case("2.0", "order", "Order\0status")]
+fn testRejectsTruncatedCatalogueEntries(
+    #[case] version: &str,
+    #[case] key: &str,
+    #[case] value: &str,
+) {
+    let catalogue = catalogue_with("en", &[(key, value)]);
+
+    let error = XliffFileDumper::default()
+        .format_catalogue(
+            &catalogue,
+            b"messages",
+            &php_array!["xliff_version" => version],
+        )
+        .unwrap_err();
+
+    assert_eq!(Class::InvalidArgument, *error.class());
+}
+
+#[test]
+fn testFormatCatalogueXliff2IgnoresXliff1Attributes() {
+    let catalogue = catalogue_with("en_US", &[("foo", "bar")]);
+    catalogue.set_metadata(
+        b"foo",
+        Value::Array(php_array![
+            "notes" => php_array![
+                php_array!["priority" => 1, "from" => "developer", "content" => "baz"],
+            ],
+            "target-attributes" => php_array![
+                "state" => "translated", "state-qualifier" => "exact-match", "order" => "1",
+            ],
+        ]),
+        b"messages",
+    );
+
+    assert_equals_fixture(
+        "resources-2.0-xliff1-attributes.xlf",
+        &format(
+            &XliffFileDumper::default(),
+            &catalogue,
+            "messages",
+            &fr_fr_xliff2(),
+        ),
     );
 }

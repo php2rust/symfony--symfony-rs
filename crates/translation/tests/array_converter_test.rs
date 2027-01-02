@@ -9,6 +9,10 @@ use php2rs_rustfony_translation::util::ArrayConverter;
 use rstest::rstest;
 
 #[rstest]
+#[case::consecutive_dots(
+    php_array!["a..b" => "first", "a.b" => "second", "more...dots" => "third"],
+    php_array!["a..b" => "first", "a" => php_array!["b" => "second"], "more...dots" => "third"],
+)]
 #[case::nested(
     php_array!["foo1" => "bar", "foo.bar" => "value"],
     php_array!["foo1" => "bar", "foo" => php_array!["bar" => "value"]],

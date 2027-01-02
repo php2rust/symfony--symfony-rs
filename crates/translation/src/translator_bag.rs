@@ -12,7 +12,7 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 
 use crate::catalogue::{Batch, TargetOperation};
 use crate::exception::Error;
@@ -39,13 +39,11 @@ pub struct TranslatorBag {
     catalogues: Mutex<Vec<(PhpString, MessageCatalogue)>>,
 }
 
-/// `array_diff($values, $without)`: the values whose string is not one of
-/// `$without`'s, keys kept.
-pub(crate) fn array_diff(values: &PhpArray, without: &PhpArray) -> PhpArray {
-    let strings: Vec<Option<PhpString>> = without.values().map(Value::to_php_string).collect();
+/// `array_diff_key($values, $without)`.
+pub(crate) fn array_diff_key(values: &PhpArray, without: &PhpArray) -> PhpArray {
     values
         .iter()
-        .filter(|(_, value)| !strings.contains(&value.to_php_string()))
+        .filter(|(key, _)| without.get(key).is_none())
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect()
 }
@@ -157,7 +155,8 @@ impl TranslatorBag {
                 let domain = domain.to_php_string().unwrap_or_default();
                 let messages = operation.get_messages(domain.as_bytes())?;
                 let new_messages = operation.get_new_messages(domain.as_bytes())?;
-                obsolete_catalogue.add(&array_diff(&messages, &new_messages), domain.as_bytes());
+                obsolete_catalogue
+                    .add(&array_diff_key(&messages, &new_messages), domain.as_bytes());
             }
             diff.add_catalogue(obsolete_catalogue)?;
         }

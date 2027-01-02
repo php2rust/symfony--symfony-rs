@@ -87,7 +87,12 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             0,
             InvalidBehavior::Exception,
         )?
-        .args(php_array![service(".inner")])?;
+        .args(php_array![
+            service(".inner"),
+            service("property_accessor").ignore_on_invalid(),
+            service(PROPERTY_READ_INFO_EXTRACTOR_INTERFACE).ignore_on_invalid(),
+            service(PROPERTY_WRITE_INFO_EXTRACTOR_INTERFACE).ignore_on_invalid()
+        ])?;
     services
         .set(
             Some("object_mapper.metadata_factory.property_type"),

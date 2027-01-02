@@ -14,6 +14,7 @@ use std::sync::{Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
+use super::double_pipes;
 use super::file_loader::{FileLoader, contents, load_file};
 use super::xliff_file_loader::LoaderInterface;
 use crate::exception::{Class, Error};
@@ -133,20 +134,17 @@ impl Loaded {
         let mut item = Item::default();
         let mut flags: Vec<Vec<u8>> = Vec::new();
 
-        for line in lines(data) {
+        for line in lines(data.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(data)) {
             let line = trim(line);
-            if line.is_empty() {
-                // Whitespace indicated current item is done
+            if line.is_empty() || line.starts_with(b"#~") {
+                // Whitespace or an obsolete entry indicates that the current item is done
                 save_item(&mut messages, &mut item, &mut flags)?;
             } else if line.starts_with(b"#,") {
                 // flags belong to the next entry, so the previous one ends here
                 if !matches!(item.translated, Translated::Null) {
                     save_item(&mut messages, &mut item, &mut flags)?;
                 }
-                flags = line[2..]
-                    .split(|&b| b == b',')
-                    .map(|f| trim(f).to_vec())
-                    .collect();
+                flags.extend(line[2..].split(|&b| b == b',').map(|f| trim(f).to_vec()));
             } else if line.starts_with(b"msgctxt \"") {
                 if !matches!(item.translated, Translated::Null) {
                     save_item(&mut messages, &mut item, &mut flags)?;
@@ -265,9 +263,18 @@ fn add_message(loaded: &mut Loaded, item: &Item) -> Result<(), Error> {
     };
     let mut id = stripcslashes(singular);
     if let Some(plural) = &item.plural {
+        id = double_pipes(&id);
         id.push(b'|');
-        id.extend_from_slice(&stripcslashes(plural));
+        id.extend_from_slice(&double_pipes(&stripcslashes(plural)));
     }
+    let translation = |form: &[u8]| {
+        let form = stripcslashes(form);
+        if item.plural.is_some() {
+            double_pipes(&form)
+        } else {
+            form
+        }
+    };
     // `(array) $item['translated']`, sorted by index, the missing
     // indexes up to the last one filled with '-'
     let translated: BTreeMap<i64, Vec<u8>> = match &item.translated {
@@ -282,7 +289,7 @@ fn add_message(loaded: &mut Loaded, item: &Item) -> Result<(), Error> {
             joined.push(b'|');
         }
         match translated.get(&index) {
-            Some(form) => joined.extend_from_slice(form),
+            Some(form) => joined.extend_from_slice(&translation(form)),
             None => joined.push(b'-'),
         }
     }
@@ -301,9 +308,7 @@ fn add_message(loaded: &mut Loaded, item: &Item) -> Result<(), Error> {
     let context = context.map_or(Value::Null, Value::string);
     loaded.contexts.insert(key.clone(), context.clone());
 
-    loaded
-        .messages
-        .insert(key.clone(), Value::string(stripcslashes(&joined)));
+    loaded.messages.insert(key.clone(), Value::string(joined));
 
     if !context.is_null() {
         let metadata = PhpArray::from_iter([(Key::from("context"), context)]);

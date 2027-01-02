@@ -56,11 +56,15 @@ fn metadata_array(metadata: &Value, key: &str) -> Option<PhpArray> {
 }
 
 /// The target element of a message: its attributes, then its text.
-fn target_element(target: &str, metadata: &Value) -> Element {
+/// `$target` with the attributes `is_allowed` lets through.
+fn target_element(target: &str, metadata: &Value, is_allowed: fn(&str) -> bool) -> Element {
     let mut element = Element::new("target");
     if let Some(attributes) = metadata_array(metadata, "target-attributes") {
         for (name, value) in attributes.iter() {
-            element.set_attribute(&text(&name.bytes()), &string_of(value));
+            let name = text(&name.bytes());
+            if is_allowed(&name) {
+                element.set_attribute(&name, &string_of(value));
+            }
         }
     }
     // Does the target contain characters requiring a CDATA section?
@@ -70,6 +74,19 @@ fn target_element(target: &str, metadata: &Value) -> Element {
         element.append_text(target);
     }
     element
+}
+
+/// # Errors
+///
+/// An `InvalidArgumentException` for an id or a translation with a null byte.
+fn assert_without_null_bytes(source: &[u8], target: &Value) -> Result<(), Error> {
+    if source.contains(&0) || string_of(target).contains('\0') {
+        return Err(Error::new(
+            Class::InvalidArgument,
+            "XLIFF message identifiers and translations cannot contain null bytes.",
+        ));
+    }
+    Ok(())
 }
 
 /// `getSourceText($metadata, $source)`.
@@ -120,7 +137,7 @@ impl XliffFileDumper {
         messages: &MessageCatalogue,
         domain: &[u8],
         options: &PhpArray,
-    ) -> Vec<u8> {
+    ) -> Result<Vec<u8>, Error> {
         let mut tool_info: Vec<(String, String)> = vec![
             ("tool-id".to_owned(), "symfony".to_owned()),
             ("tool-name".to_owned(), "Symfony".to_owned()),
@@ -173,6 +190,7 @@ impl XliffFileDumper {
         let mut xliff_body = Element::new("body");
         for (source, target) in messages.all(Some(domain)).iter() {
             let source = source.bytes().into_owned();
+            assert_without_null_bytes(&source, target)?;
             let mut translation = Element::new("trans-unit");
             translation.set_attribute("id", &unit_id(&source));
             translation.set_attribute("resname", &text(&source));
@@ -182,7 +200,7 @@ impl XliffFileDumper {
                 "source",
                 &source_text(&metadata, &source),
             ));
-            translation.append(target_element(&string_of(target), &metadata));
+            translation.append(target_element(&string_of(target), &metadata, |_| true));
 
             if let Some(notes) = metadata_array(&metadata, "notes") {
                 for note in notes.values() {
@@ -213,15 +231,19 @@ impl XliffFileDumper {
         xliff_file.append(xliff_body);
         xliff.append(xliff_file);
 
-        Document {
+        Ok(Document {
             encoding: "utf-8".to_owned(),
             children: vec![xliff],
         }
         .save_xml()
-        .into_bytes()
+        .into_bytes())
     }
 
-    fn dump_xliff2(default_locale: &str, messages: &MessageCatalogue, domain: &[u8]) -> Vec<u8> {
+    fn dump_xliff2(
+        default_locale: &str,
+        messages: &MessageCatalogue,
+        domain: &[u8],
+    ) -> Result<Vec<u8>, Error> {
         let locale = text(messages.get_locale().as_bytes());
         let mut xliff = Element::new("xliff");
         xliff.set_attribute("xmlns", "urn:oasis:names:tc:xliff:document:2.0");
@@ -252,6 +274,7 @@ impl XliffFileDumper {
 
         for (source, target) in messages.all(Some(domain)).iter() {
             let source = source.bytes().into_owned();
+            assert_without_null_bytes(&source, target)?;
             let mut translation = Element::new("unit");
             translation.set_attribute("id", &unit_id(&source));
 
@@ -271,7 +294,7 @@ impl XliffFileDumper {
                 let mut notes_element = Element::new("notes");
                 for note in notes.values() {
                     let mut n = Element::new("note");
-                    let mut note = match note {
+                    let note = match note {
                         Value::Array(note) => note.clone(),
                         _ => PhpArray::new(),
                     };
@@ -280,9 +303,11 @@ impl XliffFileDumper {
                         .filter(|v| !matches!(v, Value::Null))
                         .map_or_else(String::new, string_of);
                     n.append_text(&content);
-                    note.remove(&Key::from("content"));
                     for (name, value) in note.iter() {
-                        n.set_attribute(&text(&name.bytes()), &string_of(value));
+                        let name = text(&name.bytes());
+                        if matches!(name.as_str(), "id" | "appliesTo" | "category" | "priority") {
+                            n.set_attribute(&name, &string_of(value));
+                        }
                     }
                     notes_element.append(n);
                 }
@@ -302,19 +327,21 @@ impl XliffFileDumper {
                 text(&source)
             };
             segment.append(Element::with_text("source", &source_text));
-            segment.append(target_element(&string_of(target), &metadata));
+            segment.append(target_element(&string_of(target), &metadata, |name| {
+                matches!(name, "order" | "xml:lang" | "xml:space")
+            }));
             translation.append(segment);
 
             xliff_file.append(translation);
         }
         xliff.append(xliff_file);
 
-        Document {
+        Ok(Document {
             encoding: "utf-8".to_owned(),
             children: vec![xliff],
         }
         .save_xml()
-        .into_bytes()
+        .into_bytes())
     }
 }
 
@@ -332,20 +359,12 @@ impl FileDumper for XliffFileDumper {
         };
 
         match xliff_version {
-            None => Ok(Self::dump_xliff1(
-                &default_locale,
-                messages,
-                domain,
-                options,
-            )),
-            Some(Value::String(v)) if v.as_bytes() == b"1.2" => Ok(Self::dump_xliff1(
-                &default_locale,
-                messages,
-                domain,
-                options,
-            )),
+            None => Self::dump_xliff1(&default_locale, messages, domain, options),
+            Some(Value::String(v)) if v.as_bytes() == b"1.2" => {
+                Self::dump_xliff1(&default_locale, messages, domain, options)
+            }
             Some(Value::String(v)) if v.as_bytes() == b"2.0" => {
-                Ok(Self::dump_xliff2(&default_locale, messages, domain))
+                Self::dump_xliff2(&default_locale, messages, domain)
             }
             Some(other) => Err(Error::new(
                 Class::InvalidArgument,

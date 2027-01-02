@@ -192,7 +192,7 @@ impl ContentSecurityPolicyHandler {
                         continue;
                     };
 
-                    if fallback == [b"'none'".to_vec()] {
+                    if fallback.len() == 1 && has_source(&fallback, b"'none'") {
                         // Fallback came from "default-src: 'none'"
                         // 'none' is invalid if it's not the only expression in the source list, so we leave it out
                         fallback = Vec::new();
@@ -206,7 +206,7 @@ impl ContentSecurityPolicyHandler {
                     .find(|(n, _)| n.as_slice() == kind.as_bytes())
                     .map(|(_, sources)| sources);
                 if let Some(sources) = sources {
-                    if !sources.iter().any(|s| s.as_slice() == b"'unsafe-inline'") {
+                    if !has_source(sources, b"'unsafe-inline'") {
                         sources.push(b"'unsafe-inline'".to_vec());
                     }
                     let mut nonce = b"'nonce-".to_vec();
@@ -284,10 +284,12 @@ impl ContentSecurityPolicyHandler {
             },
         };
 
-        directives
-            .iter()
-            .any(|d| d.as_slice() == b"'unsafe-inline'")
-            && !Self::has_hash_or_nonce(directives)
+        if !has_source(directives, b"'unsafe-inline'") || Self::has_hash_or_nonce(directives) {
+            return false;
+        }
+
+        // 'strict-dynamic' makes browsers ignore 'unsafe-inline' for scripts, but not for styles
+        !kind.starts_with("script-") || !has_source(directives, b"'strict-dynamic'")
     }
 
     /// `hasHashOrNonce($directives)`.
@@ -296,6 +298,8 @@ impl ContentSecurityPolicyHandler {
             if !directive.ends_with(b"'") {
                 continue;
             }
+            // Keywords and hash algorithms are case-insensitive
+            let directive = directive.to_ascii_lowercase();
             if directive.starts_with(b"'nonce-") {
                 return true;
             }
@@ -337,6 +341,14 @@ impl ContentSecurityPolicyHandler {
 
         headers
     }
+}
+
+/// `hasSource($sources, $keyword)`: checks for a keyword source such as
+/// `'unsafe-inline'`, which is case-insensitive.
+fn has_source(sources: &[Vec<u8>], keyword: &[u8]) -> bool {
+    sources
+        .iter()
+        .any(|source| source.eq_ignore_ascii_case(keyword))
 }
 
 impl CspHandlerInterface for ContentSecurityPolicyHandler {

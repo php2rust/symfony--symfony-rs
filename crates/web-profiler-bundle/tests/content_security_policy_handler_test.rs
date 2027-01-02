@@ -283,6 +283,56 @@ fn testOnKernelResponse(
     "script-src 'self' 'unsafe-inline' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
 )]
 fn testCspHeaderIsParsedLikeBrowsersDo(#[case] csp: &str, #[case] expected_csp: &str) {
+    assert_updated_csp(csp, expected_csp);
+}
+
+/// `provideCspHeadersWithKeywordsInAnyCase()`.
+#[rstest]
+#[case::unsafe_inline_in_upper_case(
+    "script-src 'self' 'UNSAFE-INLINE'; style-src 'self' 'Unsafe-Inline'",
+    "script-src 'self' 'UNSAFE-INLINE'; style-src 'self' 'Unsafe-Inline'"
+)]
+#[case::nonce_in_upper_case(
+    "script-src 'self' 'unsafe-inline' 'NONCE-xyz'; style-src 'self' 'UNSAFE-INLINE' 'Nonce-xyz'",
+    "script-src 'self' 'unsafe-inline' 'NONCE-xyz' 'nonce-abc'; style-src 'self' 'UNSAFE-INLINE' 'Nonce-xyz' 'nonce-abc'"
+)]
+#[case::hash_algorithm_in_upper_case(
+    "script-src 'unsafe-inline' 'SHA256-xyz='; style-src 'self'",
+    "script-src 'unsafe-inline' 'SHA256-xyz=' 'nonce-abc'; style-src 'self' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::none_in_upper_case(
+    "default-src 'NONE'",
+    "default-src 'NONE'; script-src 'unsafe-inline' 'nonce-abc'; style-src 'unsafe-inline' 'nonce-abc'"
+)]
+fn testCspKeywordsAreCaseInsensitive(#[case] csp: &str, #[case] expected_csp: &str) {
+    assert_updated_csp(csp, expected_csp);
+}
+
+/// `provideCspHeadersWithStrictDynamic()`.
+#[rstest]
+#[case::script_src(
+    "script-src 'strict-dynamic' 'unsafe-inline' https:; style-src 'unsafe-inline'",
+    "script-src 'strict-dynamic' 'unsafe-inline' https: 'nonce-abc'; style-src 'unsafe-inline'"
+)]
+#[case::script_src_elem(
+    "script-src 'unsafe-inline'; script-src-elem 'strict-dynamic' 'unsafe-inline'; style-src 'unsafe-inline'",
+    "script-src 'unsafe-inline'; script-src-elem 'strict-dynamic' 'unsafe-inline' 'nonce-abc'; style-src 'unsafe-inline'"
+)]
+#[case::default_src(
+    "default-src 'strict-dynamic' 'unsafe-inline'",
+    "default-src 'strict-dynamic' 'unsafe-inline'; script-src 'strict-dynamic' 'unsafe-inline' 'nonce-abc'"
+)]
+#[case::keyword_in_upper_case(
+    "script-src 'STRICT-DYNAMIC' 'unsafe-inline'; style-src 'unsafe-inline'",
+    "script-src 'STRICT-DYNAMIC' 'unsafe-inline' 'nonce-abc'; style-src 'unsafe-inline'"
+)]
+fn testStrictDynamicDisablesUnsafeInlineForScripts(#[case] csp: &str, #[case] expected_csp: &str) {
+    assert_updated_csp(csp, expected_csp);
+}
+
+/// Asserts the policy of a response with `csp`, after the nonce `abc` is
+/// added.
+fn assert_updated_csp(csp: &str, expected_csp: &str) {
     let csp_handler = ContentSecurityPolicyHandler::new(Arc::new(StubNonceGenerator("abc")));
     let mut response = create_response(&[("Content-Security-Policy", csp)]);
 

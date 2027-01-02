@@ -195,9 +195,9 @@ fn testFormatFileIntegration() {
     -1
 )]
 #[case::php_file_excerpt_with_selected_line_and_custom_source_context(
-    "<ol start=\"2\"><li class=\"selected\"><a class=\"anchor\" id=\"line3\"></a><code><span style=\"color: #0000BB\"></span><span style=\"color: #007700\">echo </span><span style=\"color: #DD0000\">'Hello'</span><span style=\"color: #007700\">;</span></code></li>
-<li><a class=\"anchor\" id=\"line4\"></a><code><span style=\"color: #007700\">echo </span><span style=\"color: #DD0000\">'World!'</span><span style=\"color: #007700\">;</span></code></li>
-<li><a class=\"anchor\" id=\"line5\"></a><code><span style=\"color: #007700\"></span></code></li></ol>",
+    "<ol start=\"2\"><li><a class=\"anchor\" id=\"line2\"></a><code><span style=\"color: #0000BB\"></span></code></li>
+<li class=\"selected\"><a class=\"anchor\" id=\"line3\"></a><code><span style=\"color: #0000BB\"></span><span style=\"color: #007700\">echo </span><span style=\"color: #DD0000\">'Hello'</span><span style=\"color: #007700\">;</span></code></li>
+<li><a class=\"anchor\" id=\"line4\"></a><code><span style=\"color: #007700\">echo </span><span style=\"color: #DD0000\">'World!'</span><span style=\"color: #007700\">;</span></code></li></ol>",
     "hello_world.php",
     3,
     1
@@ -240,6 +240,33 @@ fn testFileExcerptIntegration(
     .unwrap();
 
     assert_eq!(expected, html);
+}
+
+/// `provideExcerptBounds()`.
+#[rstest]
+#[case::zero_context(3, 0, &[3])]
+#[case::first_line(1, 1, &[1, 2])]
+#[case::last_line(5, 1, &[4, 5])]
+#[case::whole_file(5, -1, &[1, 2, 3, 4, 5])]
+fn testFileExcerptBounds(#[case] line: i64, #[case] context: i64, #[case] expected_lines: &[i64]) {
+    let Some(fixtures) = fixtures_path() else {
+        return;
+    };
+    let file = fixtures.join("hello_world.json");
+    let html = get_extension()
+        .file_excerpt(file.to_string_lossy().as_bytes(), line, context)
+        .unwrap();
+    let html = String::from_utf8(html).unwrap();
+
+    assert!(html.starts_with(&format!("<ol start=\"{}\">", expected_lines[0])));
+    let lines: Vec<i64> = html
+        .split("id=\"line")
+        .skip(1)
+        .map(|rest| rest.split_once('"').unwrap().0.parse().unwrap())
+        .collect();
+    assert_eq!(expected_lines, lines);
+    let selected = format!("<li class=\"selected\"><a class=\"anchor\" id=\"line{line}\">");
+    assert!(html.contains(&selected));
 }
 
 #[test]
