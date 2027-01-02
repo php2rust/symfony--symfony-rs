@@ -201,6 +201,17 @@ fn a_form_knows_the_class() {
     assert!(symfony_form::php::class_exists(NOTE));
 }
 
+/// A form type can have `data_class` => `PersistentCollection::class`.
+#[test]
+fn a_form_knows_the_collection_of_the_orm() {
+    note();
+    entity_classes::declare(NOTE);
+
+    assert!(symfony_form::php::class_exists(
+        "Doctrine\\ORM\\PersistentCollection"
+    ));
+}
+
 /// The empty data of a form for the class is `new Note()`.
 #[test]
 fn a_form_makes_a_new_entity_with_its_constructor() {

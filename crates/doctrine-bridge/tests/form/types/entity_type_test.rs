@@ -16,13 +16,15 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{
+    Key, Object, PhpArray, PhpObject, Thrown, Value, php_array,
+};
 use php2rs_rustfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
 use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_extension::doctrine_orm_extension;
 use php2rs_rustfony_doctrine_bridge::form::doctrine_orm_type_guesser::DoctrineOrmTypeGuesser;
 use php2rs_rustfony_doctrine_bridge::form::types::entity_type::{self, EntityType};
 use php2rs_rustfony_doctrine_bridge::form::values::{
-    EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
+    self, EntityRepositoryObject, ObjectManagerObject, QueryBuilderObject,
 };
 use php2rust_doctrine_orm::collection_object::ArrayCollectionObject;
 use php2rust_doctrine_orm::entity_manager::EntityManager;
@@ -1936,4 +1938,31 @@ fn testErrorOnSubmitInvalidValuesWhenLazyAndCustomQueryBuilder(case: Case) {
     assert_eq!(1, errors.count());
     let error = errors.iter().next().and_then(|item| item.error()).unwrap();
     assert_eq!("The selected choice is invalid.", error.get_message());
+}
+
+/// The `QueryBuilder` object of an application, which answers by name.
+#[derive(Debug)]
+struct OwnQueryBuilder;
+
+impl PhpObject for OwnQueryBuilder {
+    fn class(&self) -> &'static str {
+        "Doctrine\\ORM\\QueryBuilder"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
+#[test]
+fn the_builder_of_an_application_is_read() {
+    values::register_query_builder(|value| {
+        value.as_object()?.downcast_ref::<OwnQueryBuilder>()?;
+        Some(Arc::new(|| Err(Thrown::new("LogicException", "read", 0))))
+    });
+    let own = Value::new_object(OwnQueryBuilder);
+
+    let make = QueryBuilderObject::make_of(&own).unwrap();
+
+    assert_eq!(make().err().unwrap().message, "read");
 }
