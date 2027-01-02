@@ -7,8 +7,9 @@ mod parallel;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value, clock, php_array};
 use php2rs_rustfony_messenger::container::ServiceMap;
 use php2rs_rustfony_messenger::event::{
     WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
@@ -1050,6 +1051,121 @@ fn testWorkerRateLimitMessages() {
 
     assert_eq!(4, receiver.get_acknowledge_count());
     assert_eq!(3, rate_limit_count.load(Ordering::SeqCst));
+}
+
+/// A worker of a receiver `bus` with this rate limit, without a clock of
+/// its own.
+fn rate_limited(
+    receiver: &Arc<DummyReceiver>,
+    event_dispatcher: &Arc<EventDispatcher>,
+    config: &PhpArray,
+) -> Worker {
+    let factory = RateLimiterFactory::new(config, Arc::new(InMemoryStorage::new())).unwrap();
+    Worker::new(
+        named(&[("bus", receiver)]),
+        echo_bus(),
+        WorkerOptions {
+            event_dispatcher: as_dispatcher(event_dispatcher),
+            rate_limiters: Some(vec![(
+                "bus".to_owned(),
+                Arc::new(factory) as Arc<dyn RateLimiterFactoryInterface>,
+            )]),
+            ..WorkerOptions::default()
+        },
+    )
+}
+
+/// In PHP a signal interrupts the wait, and its handler stops the worker or
+/// does nothing. Here another thread is the one that stops it.
+#[rstest]
+#[case(false, "2 seconds", 1.9, 30.0)]
+#[case(true, "1 hour", 0.0, 30.0)]
+fn testOnlySignalsThatStopTheWorkerEndTheRateLimitWait(
+    #[case] stop: bool,
+    #[case] interval: &str,
+    #[case] min_duration: f64,
+    #[case] max_duration: f64,
+) {
+    let receiver =
+        DummyReceiver::of(vec![vec![envelope("message1"), envelope("message2")]]).shared();
+    let event_dispatcher = dispatcher();
+    subscribe(&event_dispatcher, message_limit(2));
+    let (limited, is_limited) = std::sync::mpsc::channel();
+    let limited = Mutex::new(limited);
+    listen(
+        &event_dispatcher,
+        WorkerRateLimitedEvent::CLASS,
+        move |_: &mut WorkerRateLimitedEvent| {
+            limited.lock().unwrap().send(Instant::now()).unwrap();
+        },
+    );
+    let worker = rate_limited(
+        &receiver,
+        &event_dispatcher,
+        &php_array![
+            "id" => "bus",
+            "policy" => "fixed_window",
+            "limit" => 1,
+            "interval" => interval,
+        ],
+    );
+
+    let signaled = worker.clone();
+    let signal = std::thread::spawn(move || {
+        let start = is_limited.recv().unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        if stop {
+            signaled.stop();
+        }
+        start
+    });
+    worker.run(&RunOptions::default()).unwrap();
+    let duration = signal.join().unwrap().elapsed().as_secs_f64();
+
+    assert_eq!(2, receiver.get_acknowledge_count());
+    assert!(min_duration <= duration, "{duration}");
+    assert!(duration < max_duration, "{duration}");
+}
+
+#[test]
+fn testWorkerReachesTheConfiguredRateLimit() {
+    let _clock = clock::mock_at(clock::microtime());
+    let receiver = DummyReceiver::of(vec![vec![envelope("message"); 6]]).shared();
+    let event_dispatcher = dispatcher();
+    subscribe(&event_dispatcher, message_limit(6));
+
+    let start = clock::microtime();
+    rate_limited(
+        &receiver,
+        &event_dispatcher,
+        &php_array![
+            "id" => "bus",
+            "policy" => "token_bucket",
+            "limit" => 2,
+            "rate" => php_array!["interval" => "1 minute", "amount" => 2],
+        ],
+    )
+    .run(&RunOptions::default())
+    .unwrap();
+
+    assert_eq!(6, receiver.get_acknowledge_count());
+    let duration = clock::microtime() - start;
+    assert!((duration - 120.0).abs() <= 1.0, "{duration}");
+}
+
+#[test]
+fn testTimeLimitStopsTheWorkerBetweenMessagesFromOneReceiver() {
+    let clock = mock_clock();
+    let receiver = DummyReceiver::of(vec![vec![envelope("first"), envelope("second")]]).shared();
+    let dispatcher = dispatcher();
+    let sleeping = Arc::clone(&clock);
+    on_running(&dispatcher, move |_, _| sleeping.sleep(1.0).unwrap());
+
+    worker_with(listed(&[&receiver]), message_bus(), &dispatcher, &clock)
+        .run(&options(|options| options.time_limit = Some(1.0)))
+        .unwrap();
+
+    assert_eq!(1, receiver.get_acknowledge_count());
 }
 
 #[test]
@@ -3821,4 +3937,60 @@ fn testIdleWorkerPollsAgainInsteadOfSleepingWhenAListenerSkipsTheSleep(
 
     assert_eq!(2, idle_events.load(Ordering::SeqCst));
     assert!((seconds(&clock) - start - expected_elapsed).abs() < 0.001);
+}
+
+#[test]
+fn testMessageStaysPendingForEachBatchHandlerWhileWorkerIsIdle() {
+    let first = DummyBatch::new(3, Some(10));
+    let second = Arc::new(
+        BatchHandler::new(
+            "BatchHandlerInterface@anonymous",
+            Box::new(|jobs: &[Job]| {
+                for (_, ack) in jobs {
+                    ack.ack(Value::Null)?;
+                }
+                Ok(())
+            }),
+        )
+        .with_batch_size(3),
+    );
+    let message = dummy_message("Hey");
+    let receiver = DummyReceiver::of(vec![
+        vec![Envelope::new(Arc::clone(&message), Vec::new())],
+        vec![],
+        vec![Envelope::new(
+            second_handler_dummy_message("Bob"),
+            Vec::new(),
+        )],
+    ])
+    .shared();
+    let bus = bus_of(vec![Arc::new(HandleMessageMiddleware::new(
+        Arc::new(HandlersLocator::new(vec![
+            (
+                DUMMY_MESSAGE.to_owned(),
+                vec![
+                    first.handler.descriptor(alias("first")),
+                    second.descriptor(alias("second")),
+                ],
+            ),
+            (
+                SECOND_HANDLER_DUMMY_MESSAGE.to_owned(),
+                vec![second.descriptor(alias("second"))],
+            ),
+        ])),
+        false,
+        None,
+    ))]);
+
+    worker_with(
+        listed(&[&receiver]),
+        bus,
+        &create_stopping_dispatcher(4),
+        &mock_clock(),
+    )
+    .run(&RunOptions::default())
+    .unwrap();
+
+    assert!(same_messages(&[message], &first.processed()));
+    assert_eq!(2, receiver.get_acknowledge_count());
 }

@@ -28,12 +28,20 @@ struct Pending {
     event_dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
 }
 
+/// What to do when a deferred message is not sent in the end.
+pub(crate) type FailureCallback = Box<dyn FnOnce(Option<&Throwable>) -> Result<()> + Send>;
+
+/// The messages that a sender gets at once: its alias, the sender, and the
+/// positions of the messages.
+type SenderBatch = (String, Sender, Vec<usize>);
+
 #[derive(Default)]
 struct State {
     closed: bool,
     next_id: usize,
     envelopes: BTreeMap<usize, Envelope>,
     pending: BTreeMap<usize, Pending>,
+    failure_callbacks: BTreeMap<usize, Vec<FailureCallback>>,
 }
 
 /// `BatchCollector` (final, internal).
@@ -106,14 +114,45 @@ impl BatchCollector {
         true
     }
 
+    /// `onFailure($id, $callback)`.
+    pub(crate) fn on_failure(&self, id: usize, callback: FailureCallback) {
+        let mut state = self.state();
+        if state.pending.contains_key(&id) {
+            state
+                .failure_callbacks
+                .entry(id)
+                .or_default()
+                .push(callback);
+        }
+    }
+
+    /// `abort()`: drops the deferred messages.
+    pub fn abort(&self) {
+        let ids: Vec<usize> = self.state().pending.keys().copied().collect();
+        for id in ids {
+            self.fail(id, None);
+        }
+
+        self.state().pending.clear();
+    }
+
+    /// `fail($id, $exception)`.
+    fn fail(&self, id: usize, exception: Option<&Throwable>) {
+        let callbacks = self.state().failure_callbacks.remove(&id);
+        for callback in callbacks.unwrap_or_default() {
+            // preserve the original exception
+            let _ = callback(exception);
+        }
+    }
+
     /// `close()`.
     pub fn close(&self) {
         self.state().closed = true;
     }
 
-    /// `flush()`: sends the deferred messages, each sender getting all its
-    /// messages at once. Gives the envelopes, in the order the messages
-    /// were dispatched.
+    /// `flush()`: sends the deferred messages in batches, preserving the
+    /// sender order of each message. Gives the envelopes, in the order the
+    /// messages were dispatched.
     ///
     /// # Errors
     ///
@@ -121,8 +160,8 @@ impl BatchCollector {
     /// what the event dispatcher throws.
     pub fn flush(&self) -> Result<Vec<Envelope>> {
         let mut envelopes: Vec<Envelope> = Vec::new();
-        let mut pending: Vec<(usize, Pending)> = Vec::new();
-        let mut batches: Vec<(String, Sender, Vec<usize>)> = Vec::new();
+        let mut pending: Vec<(usize, usize, Pending)> = Vec::new();
+        let mut batches: Vec<SenderBatch> = Vec::new();
         {
             let mut state = self.state();
             let mut deferred = std::mem::take(&mut state.pending);
@@ -133,16 +172,22 @@ impl BatchCollector {
                     continue;
                 };
                 envelopes.push(message.envelope.without_all(BatchStamp::CLASS));
+                let mut previous_batch = None;
                 for (alias, sender) in &message.senders {
-                    match batches
-                        .iter_mut()
-                        .find(|(a, s, _)| a == alias && Arc::ptr_eq(s, sender))
-                    {
-                        Some((_, _, indexes)) => indexes.push(index),
-                        None => batches.push((alias.clone(), Arc::clone(sender), vec![index])),
-                    }
+                    let last_batch = batches
+                        .iter()
+                        .rposition(|(a, s, _)| a == alias && Arc::ptr_eq(s, sender));
+                    // Reusing an earlier batch would send this message before its preceding sender succeeded.
+                    let batch = last_batch
+                        .filter(|last| previous_batch.is_none_or(|previous| *last > previous))
+                        .unwrap_or_else(|| {
+                            batches.push((alias.clone(), Arc::clone(sender), Vec::new()));
+                            batches.len() - 1
+                        });
+                    batches[batch].2.push(index);
+                    previous_batch = Some(batch);
                 }
-                pending.push((index, message));
+                pending.push((index, *id, message));
             }
         }
 
@@ -191,21 +236,19 @@ impl BatchCollector {
             }
         }
 
-        for (index, message) in pending {
-            if let Some(dispatcher) = &message.event_dispatcher
-                && exceptions.iter().all(|(key, _)| *key != key_of(index))
-            {
-                let mut event =
-                    MessageSentToTransportsEvent::new(envelopes[index].clone(), message.senders);
-                dispatcher
-                    .dispatch(&mut event, None)
-                    .map_err(from_dispatcher_error)?;
+        let ids: BTreeMap<usize, usize> =
+            pending.iter().map(|(index, id, _)| (*index, *id)).collect();
+        let dispatched = dispatch_sent_events(pending, &envelopes, &exceptions);
+
+        exceptions.sort_by_key(|(key, _)| index_of(key));
+        for (key, exception) in &exceptions {
+            if let Some(id) = index_of(key).and_then(|index| ids.get(&index)) {
+                self.fail(*id, Some(exception));
             }
         }
+        dispatched?;
 
         if !exceptions.is_empty() {
-            exceptions.sort_by_key(|(key, _)| index_of(key));
-
             let sent = envelopes
                 .into_iter()
                 .enumerate()
@@ -217,6 +260,26 @@ impl BatchCollector {
 
         Ok(envelopes)
     }
+}
+
+/// Tells the listeners which messages were sent.
+fn dispatch_sent_events(
+    pending: Vec<(usize, usize, Pending)>,
+    envelopes: &[Envelope],
+    exceptions: &WrappedList,
+) -> Result<()> {
+    for (index, _, message) in pending {
+        if let Some(dispatcher) = &message.event_dispatcher
+            && exceptions.iter().all(|(key, _)| *key != key_of(index))
+        {
+            let mut event =
+                MessageSentToTransportsEvent::new(envelopes[index].clone(), message.senders);
+            dispatcher
+                .dispatch(&mut event, None)
+                .map_err(from_dispatcher_error)?;
+        }
+    }
+    Ok(())
 }
 
 /// `sendOneByOne($sender, $envelopes)`.
@@ -259,6 +322,7 @@ impl MessageBusInterface for BatchCollector {
         stamps.push(stamp(BatchStamp::new(collector, id)));
         let envelope = self.bus.dispatch(message, stamps).inspect_err(|_| {
             self.state().pending.remove(&id);
+            self.fail(id, None);
         })?;
 
         let envelope = envelope.without_all(BatchStamp::CLASS);

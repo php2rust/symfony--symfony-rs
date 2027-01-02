@@ -67,7 +67,6 @@ impl RetryDecider {
 
                 if !nested_exception.is_a(UNRECOVERABLE_EXCEPTION_INTERFACE) {
                     should_not_retry = false;
-                    break;
                 }
             }
             if should_not_retry {

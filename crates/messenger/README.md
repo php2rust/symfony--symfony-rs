@@ -138,6 +138,8 @@ assert_eq!(&Value::from("done"), handled.get_result());
 - **Signals.** `messenger:consume` uses the console's signal emulation: a
   pending signal or alarm is handled between two messages, not during a
   handler.
+  In PHP a signal interrupts the wait for a rate limiter; here the wait
+  looks every 50 ms whether the worker has to stop.
 - **Container services.** The transport services are made at their first
   use. An application's own retry strategy, inbox or stamp header mapper is
   made with the value functions of `dependency_injection::services`.

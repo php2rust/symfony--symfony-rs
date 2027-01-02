@@ -16,6 +16,7 @@ use php2rs_rustfony_messenger::stamp::{
     DelayStamp, RedeliveryStamp, SentForRetryStamp, Stamp, TransportMessageIdStamp,
 };
 use php2rs_rustfony_messenger::transport::sender::SenderInterface;
+use rstest::rstest;
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
 
 use crate::support::{MockSender, std_class};
@@ -187,8 +188,21 @@ fn testIsRetryableFalseCausesNoRetry() {
     assert_eq!(0, sender.sent().len());
 }
 
-#[test]
-fn testRecoverableStrategyCausesRetry() {
+/// `new HandlerFailedException($envelope, $wrapped)`.
+fn handler_failed(wrapped: Vec<Throwable>) -> Throwable {
+    HandlerFailedException::new(
+        Envelope::new(std_class(), Vec::new()),
+        (0..).map(Key::Int).zip(wrapped).collect(),
+    )
+    .into_throwable()
+}
+
+/// `provideRecoverableExceptions()`.
+#[rstest]
+#[case::direct(recoverable(None, true))]
+#[case::recoverable_first(handler_failed(vec![recoverable(None, true), thrown("RuntimeException", "other")]))]
+#[case::recoverable_last(handler_failed(vec![thrown("RuntimeException", "other"), recoverable(None, true)]))]
+fn testRecoverableStrategyCausesRetry(#[case] exception: Throwable) {
     let sender = Arc::new(MockSender::default());
     let strategy = MockRetryStrategy::new(false, 1000);
     let listener = listener(
@@ -196,7 +210,7 @@ fn testRecoverableStrategyCausesRetry() {
         Arc::clone(&strategy) as Arc<dyn RetryStrategyInterface>,
     );
 
-    let mut event = failed_event(recoverable(None, true));
+    let mut event = failed_event(exception);
 
     listener.on_message_failed(&mut event).unwrap();
 
@@ -385,6 +399,35 @@ fn testEnvelopeIsSentToTransportOnRetryWithExceptionPassedToRetryStrategy() {
         assert!(Arc::ptr_eq(&exception, throwable.as_ref().unwrap()));
     }
     assert_eq!(Some(true), sent_for_retry(&event));
+}
+
+#[rstest]
+#[case(1)]
+#[case(2)]
+fn testShortRetryHistoryKeepsLatestAttempt(#[case] history_size: usize) {
+    let sender = Arc::new(MockSender::default());
+    let strategy = MultiplierRetryStrategy::new(3, 1000, 1.0, 0, 0.1).unwrap();
+    let listener =
+        SendFailedMessageForRetryListener::new(senders(&sender), strategies(Arc::new(strategy)))
+            .with_history_size(history_size);
+    let envelope = Envelope::new(
+        std_class(),
+        vec![
+            Arc::new(DelayStamp::new(100)),
+            Arc::new(RedeliveryStamp::new(1, None)),
+            Arc::new(DelayStamp::new(200)),
+            Arc::new(RedeliveryStamp::new(2, None)),
+        ],
+    );
+
+    let mut event = WorkerMessageFailedEvent::new(envelope, "my_receiver", recoverable(None, true));
+    listener.on_message_failed(&mut event).unwrap();
+
+    let sent = sender.sent();
+    assert_eq!(1, sent.len());
+    assert_eq!(history_size, sent[0].all_of(DelayStamp::CLASS).len());
+    assert_eq!(history_size, sent[0].all_of(RedeliveryStamp::CLASS).len());
+    assert_eq!(3, RedeliveryStamp::get_retry_count_from_envelope(&sent[0]));
 }
 
 #[test]

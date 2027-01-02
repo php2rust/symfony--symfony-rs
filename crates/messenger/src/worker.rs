@@ -12,8 +12,9 @@
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::time::Duration;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
 use psr_log::{ContextValue, LoggerInterface, context};
 use symfony_clock::{Clock, ClockInterface};
 use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject};
@@ -43,6 +44,8 @@ use crate::stamp::{
 };
 use crate::transport::receiver::{LazyEnvelopes, Receiver};
 
+/// How often a wait for the rate limiter looks for the stop of the worker.
+const RATE_LIMIT_WAIT_STEP: Duration = Duration::from_millis(50);
 const QUEUE_RECEIVER_INTERFACE: &str =
     "Symfony\\Component\\Messenger\\Transport\\Receiver\\QueueReceiverInterface";
 const KEEPALIVE_RECEIVER_INTERFACE: &str =
@@ -166,6 +169,8 @@ struct Waiting<'a> {
     envelopes: Vec<(String, Envelopes<'a>)>,
     /// `$waitingReceipts`.
     receipts: Vec<(String, VecDeque<Receipt>)>,
+    /// `$endTime`.
+    end_time: Option<f64>,
 }
 
 impl Waiting<'_> {
@@ -385,7 +390,10 @@ impl Worker {
         queue_names: Option<&[String]>,
         end_time: Option<f64>,
     ) -> Result<()> {
-        let mut waiting = Waiting::default();
+        let mut waiting = Waiting {
+            end_time,
+            ..Waiting::default()
+        };
         let result = self.consume(options, queue_names, end_time, &mut waiting);
 
         // the rest of the batches is not handled when the worker stops or fails
@@ -589,7 +597,7 @@ impl Worker {
                 break;
             }
 
-            if self.should_stop() {
+            if self.should_stop() || waiting.end_time.is_some_and(|end| self.now() >= end) {
                 break;
             }
 
@@ -922,12 +930,16 @@ impl Worker {
                     receiver.reject(&envelope)?;
                 }
 
-                let mut envelope = envelope_of(&e).unwrap_or(envelope);
-
-                if downcast::<DelayedMessageHandlingException>(&e).is_some() {
-                    // a retry must run the handlers again, so that they dispatch the delayed messages that failed again
-                    envelope = envelope.without_all(HandledStamp::CLASS);
-                }
+                let envelope = match envelope_of(&e) {
+                    // Re-dispatch failed delayed messages without repeating handlers from earlier attempts.
+                    Some(failed) if downcast::<DelayedMessageHandlingException>(&e).is_some() => {
+                        failed
+                            .without_all(HandledStamp::CLASS)
+                            .with(envelope.all_of(HandledStamp::CLASS).iter().cloned())
+                    }
+                    Some(failed) => failed,
+                    None => envelope,
+                };
 
                 let mut failed_event =
                     WorkerMessageFailedEvent::new(envelope, &transport_name, Arc::clone(&e));
@@ -1008,9 +1020,23 @@ impl Worker {
             Arc::clone(&rate_limiter),
             transport_name,
         ))?;
-        rate_limiter.reserve(1, None).map_err(limiter_error)?.wait();
-        rate_limiter.consume(1).map_err(limiter_error)?;
-        Ok(())
+        let reservation = rate_limiter.reserve(1, None).map_err(limiter_error)?;
+        // In PHP a signal interrupts the wait, and only the ones that stop
+        // the worker end it. Nothing interrupts the sleep of a thread, so
+        // the wait has steps that look for the stop.
+        let is_stopped = self.should_stop();
+        loop {
+            let duration = reservation.get_wait_duration();
+            // wait() can't sleep for less than a microsecond
+            if 1e-6 > duration || (!is_stopped && self.should_stop()) {
+                return Ok(());
+            }
+            if RATE_LIMIT_WAIT_STEP.as_secs_f64() < duration && !clock::is_mocked() {
+                std::thread::sleep(RATE_LIMIT_WAIT_STEP);
+            } else {
+                reservation.wait();
+            }
+        }
     }
 
     fn flush(&self, force: Force) -> Result<bool> {
@@ -1095,23 +1121,24 @@ impl Worker {
                 continue;
             }
 
-            let no_auto_ack_handler = envelope.last(NoAutoAckStamp::CLASS).and_then(|stamp| {
-                stamp_as::<NoAutoAckStamp>(&stamp)
-                    .and_then(|s| s.get_handler_descriptor().get_batch_handler().cloned())
-            });
             let has_no_auto_ack = envelope.last(NoAutoAckStamp::CLASS).is_some();
             let mut state = lock(&self.0.state);
-            if !has_no_auto_ack {
-                state
-                    .acks
-                    .push((transport_name, envelope, None, None, Some(receipt)));
-            } else if let Some(handler) = no_auto_ack_handler {
-                let key: BatchKey = handler;
-                set_batch_receipt(&mut state.batch_receipts, &key, receipt);
+            if has_no_auto_ack {
+                set_batch_receipt(&mut state.batch_receipts, &handler, receipt);
                 state
                     .unacks
                     .get_or_insert_with(DeferredBatchMessageQueue::new)
-                    .add(key, transport_name, envelope, &deferred_message.acked, now);
+                    .add(
+                        handler,
+                        transport_name,
+                        envelope,
+                        &deferred_message.acked,
+                        now,
+                    );
+            } else {
+                state
+                    .acks
+                    .push((transport_name, envelope, None, None, Some(receipt)));
             }
         }
 

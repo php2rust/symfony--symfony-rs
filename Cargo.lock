@@ -6729,6 +6729,7 @@ dependencies = [
  "php2rs-rustfony-uid",
  "php2rs-rustfony-validator",
  "php2rs-rustfony-var-dumper",
+ "php2rs-rustfony-yaml",
  "rstest",
  "serde_json",
  "sha1 0.11.0",

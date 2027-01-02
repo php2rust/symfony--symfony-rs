@@ -14,7 +14,10 @@ use symfony_lock::{LockFactory, LockInterface};
 use super::{MiddlewareInterface, StackInterface};
 use crate::Envelope;
 use crate::exception::{LockThrowable, Result};
-use crate::stamp::{DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp};
+use crate::stamp::{
+    BatchStamp, DeduplicateStamp, HandledStamp, OutboxStamp, ReceivedStamp, RedispatchStamp,
+    SentStamp, Stamp, TrustStamp,
+};
 
 /// `DeduplicateMiddleware` (final).
 #[derive(Debug)]
@@ -40,6 +43,17 @@ impl DeduplicateMiddleware {
     }
 }
 
+/// Whether the received message comes from the outbox of another transport.
+fn is_stored_in_outbox(envelope: &Envelope, received_stamp: Option<&ReceivedStamp>) -> bool {
+    envelope
+        .last_of::<OutboxStamp>(OutboxStamp::CLASS)
+        .is_some_and(|outbox| {
+            received_stamp.is_some_and(|received| {
+                outbox.get_transport_name() != received.get_transport_name()
+            })
+        })
+}
+
 impl MiddlewareInterface for DeduplicateMiddleware {
     fn debug_type(&self) -> String {
         Self::CLASS.to_owned()
@@ -52,7 +66,10 @@ impl MiddlewareInterface for DeduplicateMiddleware {
 
         let mut envelope = envelope;
         let mut lock = None;
-        let is_received = envelope.last(ReceivedStamp::CLASS).is_some();
+        // the number of sent stamps of a message that its outbox stores
+        let mut stored_sent_stamps = None;
+        let received_stamp = envelope.last_of::<ReceivedStamp>(ReceivedStamp::CLASS);
+        let is_received = received_stamp.is_some();
         let is_redispatch = is_received
             && envelope.last(RedispatchStamp::CLASS).is_some()
             && TrustStamp::last_is_trusted(&envelope);
@@ -75,7 +92,9 @@ impl MiddlewareInterface for DeduplicateMiddleware {
             if !new_lock.acquire(false).map_err(LockThrowable::throwable)? {
                 return Ok(envelope);
             }
-            lock = Some(new_lock);
+            lock = Some(Arc::new(new_lock));
+        } else if is_stored_in_outbox(&envelope, received_stamp.as_ref()) {
+            stored_sent_stamps = Some(envelope.all_of(SentStamp::CLASS).len());
         } else if stamp.only_deduplicate_in_queue() {
             self.release(&stamp)?;
         }
@@ -91,6 +110,13 @@ impl MiddlewareInterface for DeduplicateMiddleware {
             }
         };
 
+        if let Some(lock) = &lock
+            && let Some(batch_stamp) = envelope.last_of::<BatchStamp>(BatchStamp::CLASS)
+        {
+            let lock = Arc::clone(lock);
+            batch_stamp.on_failure(move |_| lock.release().map_err(LockThrowable::throwable));
+        }
+
         if is_redispatch {
             // SendMessageMiddleware removes this stamp from the messages it sends, so a message that keeps it was handled in this process
             if envelope.last(RedispatchStamp::CLASS).is_some()
@@ -98,6 +124,16 @@ impl MiddlewareInterface for DeduplicateMiddleware {
             {
                 lock.release().map_err(LockThrowable::throwable)?;
             }
+        } else if let Some(sent_stamps) = stored_sent_stamps {
+            // a message that the outbox forwarded still waits in its target transport
+            if sent_stamps == envelope.all_of(SentStamp::CLASS).len() {
+                self.release(&stamp)?;
+            }
+        } else if let Some(lock) = &lock
+            && envelope.last(HandledStamp::CLASS).is_some()
+            && envelope.last(SentStamp::CLASS).is_none()
+        {
+            lock.release().map_err(LockThrowable::throwable)?;
         } else if envelope.last(ReceivedStamp::CLASS).is_some()
             && !stamp.only_deduplicate_in_queue()
         {

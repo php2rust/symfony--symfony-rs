@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use php2rs_rustfony_messenger::Envelope;
 use php2rs_rustfony_messenger::container::ServiceMap;
-use php2rs_rustfony_messenger::event::WorkerMessageFailedEvent;
+use php2rs_rustfony_messenger::event::{SyncMessageFailedEvent, WorkerMessageFailedEvent};
 use php2rs_rustfony_messenger::event_listener::{
     ReleaseDeduplicationLockOnFailureListener, SendFailedMessageForRetryListener,
 };
@@ -17,10 +17,14 @@ use php2rs_rustfony_messenger::exception::thrown;
 use php2rs_rustfony_messenger::retry::RetryStrategyInterface;
 use php2rs_rustfony_messenger::stamp::{DeduplicateStamp, Stamp};
 use php2rs_rustfony_messenger::transport::sender::SenderInterface;
-use symfony_event_dispatcher::{EventSubscriber, SubscribedMethod, Subscription};
-use symfony_lock::{LockFactory, Store};
+use rstest::rstest;
+use symfony_event_dispatcher::{EventDispatcher, EventSubscriber, SubscribedMethod, Subscription};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface as _;
+use symfony_lock::store::InMemoryStore;
+use symfony_lock::{LockFactory, LockInterface as _, Store};
 
 use crate::deduplicate_middleware_test::MockStore;
+use crate::harness::subscribe;
 use crate::support::std_class;
 
 fn failed_event(stamps: Vec<Stamp>) -> WorkerMessageFailedEvent {
@@ -108,4 +112,32 @@ fn testListenerRunsAfterRetryListener() {
         own_priority < retry_priority,
         "Must run after SendFailedMessageForRetryListener so willRetry() is set."
     );
+}
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testLockIsReleasedWhenTheSyncTransportDoesNotRetry(#[case] will_retry: bool) {
+    let lock_factory = LockFactory::new(Arc::new(InMemoryStore::new()));
+    let stamp = DeduplicateStamp::new("id");
+    let acquired = lock_factory
+        .create_lock_from_key(stamp.get_key().clone(), Some(300.0), false)
+        .acquire(false);
+    assert!(acquired.unwrap());
+    let dispatcher = EventDispatcher::new();
+    subscribe(
+        &dispatcher,
+        ReleaseDeduplicationLockOnFailureListener::new(lock_factory.clone()),
+    );
+
+    let mut event = SyncMessageFailedEvent::new(
+        Envelope::new(std_class(), vec![Arc::new(stamp)]),
+        "sync",
+        thrown("Exception", "boom"),
+        will_retry,
+    );
+    dispatcher.dispatch(&mut event, None).unwrap();
+
+    let lock = lock_factory.create_lock("id", Some(300.0), true);
+    assert_eq!(!will_retry, lock.acquire(false).unwrap());
 }

@@ -22,15 +22,15 @@ use crate::Envelope;
 use crate::container::ContainerInterface;
 use crate::event::{SyncMessageFailedEvent, SyncMessageRetryingEvent};
 use crate::exception::{
-    ExceptionClass, MessengerException, Result, Throwable, ThrowableError, envelope_of,
-    from_dispatcher_error,
+    DelayedMessageHandlingException, ExceptionClass, MessengerException, Result, Throwable,
+    ThrowableError, downcast, envelope_of, from_dispatcher_error,
 };
 use crate::failure::FailureMessageDispatcher;
 use crate::message_bus::MessageBusInterface;
 use crate::retry::{RetryDecider, RetryStrategyInterface};
 use crate::stamp::{
-    DelayStamp, DispatchOnFailureStamp, ErrorDetailsStamp, ReceivedStamp, RedeliveryStamp,
-    SentStamp, SentToFailureTransportStamp, Stamp, TrustStamp, stamp,
+    DelayStamp, DispatchOnFailureStamp, ErrorDetailsStamp, HandledStamp, ReceivedStamp,
+    RedeliveryStamp, SentStamp, SentToFailureTransportStamp, Stamp, TrustStamp, stamp,
 };
 
 /// `SyncTransport`: `send()` dispatches the message on the bus as a
@@ -248,6 +248,11 @@ impl SenderInterface for SyncTransport {
                     .cloned()
                     .collect();
                 envelope = Envelope::new(Arc::clone(handled.get_message()), stamps);
+            }
+
+            if downcast::<DelayedMessageHandlingException>(&e).is_some() {
+                // a retry must run the handlers again, so that they dispatch the delayed messages that failed again
+                envelope = envelope.without_all(HandledStamp::CLASS);
             }
 
             // a forced retry is bounded by the strategy too: without a wait

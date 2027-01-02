@@ -111,3 +111,5 @@ serde_json = "1.0.154"
 symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 symfony-uid = { package = "php2rs-rustfony-uid", path = "../uid", features = ["dependency-injection"] }
 symfony-messenger = { package = "php2rs-rustfony-messenger", path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }
+# The JSON schema of the configuration.
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }

@@ -15,7 +15,7 @@ use php2rs_rustfony_messenger::middleware::{
     SendMessageMiddleware, StackInterface, StackMiddleware,
 };
 use php2rs_rustfony_messenger::stamp::{
-    DeduplicateStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp,
+    DeduplicateStamp, HandledStamp, ReceivedStamp, RedispatchStamp, Stamp, TrustStamp,
 };
 use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
 use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
@@ -423,4 +423,25 @@ fn testUntrustedRedispatchIsHandledAsReceived(#[case] trust_stamp: Option<TrustS
         stamps.push(Arc::new(trust_stamp));
     }
     handle(&decorator, dedup_envelope().with(stamps), true);
+}
+
+#[test]
+fn testSynchronousHandlingReleasesTheLock() {
+    let handler = HandlerDescriptor::closure(|_| Ok(Value::from("handled")), PhpArray::new());
+    let bus = MessageBus::new(vec![
+        Arc::new(DeduplicateMiddleware::new(LockFactory::new(Arc::new(
+            InMemoryStore::new(),
+        )))),
+        crate::support::handle_middleware(vec![(DUMMY_MESSAGE, vec![handler])]),
+    ]);
+
+    for body in ["first", "second"] {
+        let result = bus
+            .dispatch(
+                dummy_message(body),
+                vec![Arc::new(DeduplicateStamp::new("id"))],
+            )
+            .unwrap();
+        assert!(result.last(HandledStamp::CLASS).is_some(), "{body}");
+    }
 }

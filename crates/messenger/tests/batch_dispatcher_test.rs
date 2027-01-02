@@ -2,22 +2,26 @@
 
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 use php2rs_rustfony_messenger::event::MessageSentToTransportsEvent;
 use php2rs_rustfony_messenger::exception::{
     BatchSendFailedException, Result, Throwable, downcast, thrown,
 };
 use php2rs_rustfony_messenger::handler::HandlerDescriptor;
 use php2rs_rustfony_messenger::middleware::{
-    DispatchAfterCurrentBusMiddleware, Middleware, SendMessageMiddleware,
+    DeduplicateMiddleware, DispatchAfterCurrentBusMiddleware, DispatchOnFailureMiddleware,
+    Middleware, SendMessageMiddleware,
 };
 use php2rs_rustfony_messenger::stamp::{
-    BatchStamp, DelayStamp, DispatchAfterCurrentBusStamp, HandledStamp, SentStamp, Stamp,
-    TransportMessageIdStamp, TransportNamesStamp, stamp, stamp_as,
+    BatchStamp, DeduplicateStamp, DelayStamp, DispatchAfterCurrentBusStamp, DispatchOnFailureStamp,
+    HandledStamp, SentStamp, Stamp, TransportMessageIdStamp, TransportNamesStamp, stamp, stamp_as,
 };
 use php2rs_rustfony_messenger::transport::sender::{Sender, SenderInterface, SendersLocator};
 use php2rs_rustfony_messenger::{BatchDispatcher, Envelope, MessageBus, MessageBusInterface};
+use rstest::rstest;
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
+use symfony_lock::LockFactory;
+use symfony_lock::store::InMemoryStore;
 
 use crate::harness::{
     LateBus, RecordingBatchSender, keys, message_text, texts, transport_exception, transport_id,
@@ -611,4 +615,167 @@ fn testTheBusGivenToTheCallbackSendsRightAwayOnceTheBatchIsOver() {
 
     assert_eq!(vec!["late"], sender.attempts());
     assert_eq!(Some("one-late"), id(&envelope).as_deref());
+}
+
+#[test]
+fn testEachMessageKeepsItsSenderOrderWhenRoutesOverlap() {
+    let failure = transport_exception("Refused.");
+    let mut batch_sender = RecordingBatchSender::new("batch");
+    batch_sender.failures = vec![(1.into(), Arc::clone(&failure))];
+    let batch_sender = Arc::new(batch_sender);
+    let sender = Arc::new(TestSender::default());
+    let bus = Bus {
+        routing: &["batch", "one"],
+        senders: vec![
+            ("batch", Arc::clone(&batch_sender) as Sender),
+            ("one", Arc::clone(&sender) as Sender),
+        ],
+        ..Bus::default()
+    }
+    .create();
+
+    let only_one = stamp(TransportNamesStamp::new(vec!["one".to_owned()]));
+    let error = dispatcher(bus)
+        .dispatch(
+            [
+                enveloped(dummy_message("a"), vec![only_one]),
+                dummy_message("b"),
+                dummy_message("c"),
+            ],
+            &[],
+        )
+        .expect_err("An exception should have been thrown.");
+
+    assert_exceptions(&[1], &failure, batch_failure(&error));
+    assert_eq!(vec!["a", "c"], sender.attempts());
+    assert_eq!(Some("batch-c"), id(&sender.envelopes()[1]).as_deref());
+    assert_eq!(1, batch_sender.batches().len());
+}
+
+/// `new DeduplicateMiddleware(new LockFactory(new InMemoryStore()))`.
+fn deduplicate() -> Middleware {
+    Arc::new(DeduplicateMiddleware::new(LockFactory::new(Arc::new(
+        InMemoryStore::new(),
+    ))))
+}
+
+fn with_key(message: &str) -> Object {
+    let deduplicate = stamp(DeduplicateStamp::new("key"));
+    enveloped(dummy_message(message), vec![deduplicate])
+}
+
+/// `provideDispatchesThatSendNothing()`.
+#[rstest]
+#[case::the_transport_fails(vec![], Some("The transport is down."))]
+#[case::another_message_fails_to_go_through_the_bus(vec![second_message()], None)]
+fn testMessagesThatAreNotSentCanBeDispatchedAgain(
+    #[case] other_messages: Vec<Object>,
+    #[case] exception: Option<&str>,
+) {
+    let mut failing = RecordingBatchSender::new("batch");
+    failing.exception = exception.map(transport_exception);
+    let sender = batch_sender();
+    let senders = Arc::new(LateSenders::default());
+    senders.set("batch", Arc::new(failing) as Sender);
+    let locator = SendersLocator::new(
+        senders_map(&[(DUMMY_MESSAGE, &["batch"])]),
+        Arc::clone(&senders) as _,
+    );
+    let dispatcher = dispatcher(Arc::new(MessageBus::new(vec![
+        deduplicate(),
+        Arc::new(SendMessageMiddleware::new(Arc::new(locator), None, true)),
+        handle_middleware(vec![]),
+    ])));
+
+    let message = with_key("a");
+    dispatcher
+        .dispatch(
+            std::iter::once(Arc::clone(&message)).chain(other_messages),
+            &[],
+        )
+        .expect_err("An exception should have been thrown.");
+
+    senders.set("batch", Arc::clone(&sender) as Sender);
+    dispatcher.dispatch([Arc::clone(&message)], &[]).unwrap();
+    assert_eq!(1, sender.batches().len());
+
+    dispatcher.dispatch([message], &[]).unwrap();
+    assert_eq!(1, sender.batches().len());
+}
+
+#[test]
+fn testFailedMessagesCanBeDispatchedAgainWhenASentListenerThrows() {
+    let events = Arc::new(EventDispatcher::new());
+    let listener =
+        Listener::closure(|_, _, _| Err(Box::new(std::io::Error::other("Listener failed."))));
+    events
+        .add_listener(MessageSentToTransportsEvent::CLASS, listener.clone(), 0)
+        .unwrap();
+    let mut sender = RecordingBatchSender::new("batch");
+    sender.failures = vec![(1.into(), transport_exception("Refused."))];
+    let sender = Arc::new(sender);
+    let bus = Bus {
+        routing: &["batch"],
+        senders: vec![("batch", Arc::clone(&sender) as Sender)],
+        event_dispatcher: Some(Arc::clone(&events)),
+        middleware: vec![deduplicate()],
+        ..Bus::default()
+    }
+    .create();
+    let dispatcher = dispatcher(bus);
+    let message = with_key("b");
+
+    let error = dispatcher
+        .dispatch([dummy_message("a"), Arc::clone(&message)], &[])
+        .expect_err("An exception should have been thrown.");
+    assert_eq!("Listener failed.", error.message().to_string_lossy());
+
+    events
+        .remove_listener(MessageSentToTransportsEvent::CLASS, &listener)
+        .unwrap();
+    // `$sender->failures = []`: the failure is for the second message of a
+    // batch, and this batch has one
+    dispatcher.dispatch([message], &[]).unwrap();
+
+    assert_eq!(2, sender.batches().len());
+}
+
+#[test]
+fn testFailureMessagesAreDispatchedForTheMessagesThatFailedToBeSent() {
+    let mut sender = RecordingBatchSender::new("batch");
+    sender.failures = vec![(1.into(), transport_exception("Too large."))];
+    let handled = Arc::new(Mutex::new(0));
+    let counter = Arc::clone(&handled);
+    let count = HandlerDescriptor::closure(
+        move |_| {
+            *counter.lock().unwrap() += 1;
+            Ok(Value::Null)
+        },
+        PhpArray::new(),
+    );
+    let failure_bus = Bus {
+        handlers: vec![(SECOND_MESSAGE, vec![count])],
+        ..Bus::default()
+    }
+    .create();
+    let bus = Bus {
+        routing: &["batch"],
+        senders: vec![("batch", Arc::new(sender) as Sender)],
+        middleware: vec![Arc::new(DispatchOnFailureMiddleware::new(
+            failure_bus,
+            None,
+        ))],
+        ..Bus::default()
+    }
+    .create();
+
+    let error = dispatcher(bus)
+        .dispatch(
+            [dummy_message("a"), dummy_message("b")],
+            &[stamp(DispatchOnFailureStamp::new(second_message()))],
+        )
+        .expect_err("An exception should have been thrown.");
+
+    batch_failure(&error);
+    assert_eq!(1, *handled.lock().unwrap());
 }

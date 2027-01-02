@@ -109,19 +109,24 @@ macro_rules! subscriber {
                 _event_name: &str,
                 _dispatcher: &dyn symfony_event_dispatcher::EventDispatcherInterface,
             ) -> std::result::Result<(), symfony_event_dispatcher::Throwable> {
-                match method {
-                    $(
-                        $php => {
-                            let event = $crate::event_listener::event_as::<$event>(
-                                event, $class, $php, <$event>::CLASS,
-                            )?;
-                            $crate::event_listener::ListenerResult::into_listener_result(
-                                self.$method(event),
-                            )
-                        }
-                    )*
-                    other => std::result::Result::Err(symfony_event_dispatcher::UndefinedMethod::error($class, other)),
-                }
+                // one PHP method can listen to more than one event
+                $(
+                    if method == $php
+                        && let Some(event) = event.downcast_mut::<$event>()
+                    {
+                        return $crate::event_listener::ListenerResult::into_listener_result(
+                            self.$method(event),
+                        );
+                    }
+                )*
+                $(
+                    if method == $php {
+                        $crate::event_listener::event_as::<$event>(
+                            event, $class, $php, <$event>::CLASS,
+                        )?;
+                    }
+                )*
+                std::result::Result::Err(symfony_event_dispatcher::UndefinedMethod::error($class, method))
             }
         }
 

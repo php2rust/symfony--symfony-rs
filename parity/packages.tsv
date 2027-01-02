@@ -116,7 +116,7 @@ symfony/matrix-notifier	v8.2.3	c6c2ef2016fa97b220f91ab3b3a548110480fc1e	https://
 symfony/mattermost-notifier	v8.2.3	69e547334ecdfad3727912605a2f821f6662cf31	https://github.com/symfony/mattermost-notifier.git
 symfony/message-bird-notifier	v8.2.3	036a3d9121b4823c2ca3b407f3bd0619b4d48d2d	https://github.com/symfony/message-bird-notifier.git
 symfony/message-media-notifier	v8.2.3	79e4e706071fe3c072319470fb46d1fa93547295	https://github.com/symfony/message-media-notifier.git
-symfony/messenger	v8.2.2	992005f5d5151a54027bc852dccf2870d1353229	https://github.com/symfony/messenger.git
+symfony/messenger	v8.2.3	e3dd54289bec597c505ad375932385ca52ee58b0	https://github.com/symfony/messenger.git
 symfony/microsoft-graph-mailer	v8.2.2	51f2fe97c78fe684578f96a773a58dcb5943e03c	https://github.com/symfony/microsoft-graph-mailer.git
 symfony/microsoft-teams-notifier	v8.2.3	fc0c9bb3175bf218555eb801a05e51d86da27ebf	https://github.com/symfony/microsoft-teams-notifier.git
 symfony/mime	v8.2.3	f42731916f2706b42e3f8081f30eabb445508380	https://github.com/symfony/mime.git

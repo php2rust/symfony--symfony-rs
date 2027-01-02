@@ -6,20 +6,24 @@ use std::sync::{Arc, Mutex};
 use php2rs_compatibility_tools::value::{Object, Value};
 use php2rs_rustfony_messenger::Envelope;
 use php2rs_rustfony_messenger::exception::{
-    HandlerFailedException, Result, Throwable, downcast, thrown,
+    DelayedMessageHandlingException, HandlerFailedException, Result, Throwable, downcast,
+    envelope_of, thrown,
 };
 use php2rs_rustfony_messenger::execution::message::{
     DispatchEnvelopeMessage, FlushBatchHandlersMessage, HandledEnvelopeMessage, WorkerRequest,
     WorkerResponse,
 };
 use php2rs_rustfony_messenger::execution::{DispatchTask, Force, TaskChannel};
-use php2rs_rustfony_messenger::stamp::{BusNameStamp, HandledStamp, ReceivedStamp, Stamp};
+use php2rs_rustfony_messenger::stamp::{
+    AckStamp, BusNameStamp, HandledStamp, ReceivedStamp, Stamp, stamp_as,
+};
 
 use crate::harness::message_text;
 use crate::parallel_app::{
-    App, ConnectionStamp, HandledByBusStamp, connect_stamp, failing_reset_stamp,
+    App, ConnectionStamp, HandledByBusStamp, UNION_TYPE_TWO_MESSAGE, connect_stamp,
+    failing_reset_stamp,
 };
-use crate::support::{DummyStamp, dummy_message, second_message, std_class, third_message};
+use crate::support::{DummyStamp, Plain, dummy_message, second_message, std_class, third_message};
 
 const HOLDING_AN_OBJECT: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\DummyStampHoldingAnObject";
@@ -397,4 +401,85 @@ fn testAnOutcomeThatCannotBeSentDoesNotLoseTheOtherOutcomesOfItsBatch() {
     assert_eq!(2, handled.request_id);
     assert!(handled.error.is_none());
     assert_eq!(Some(Value::Int(2)), result(&handled.envelope));
+}
+
+#[test]
+fn testAFailedDispatchKeepsTheStampsThatItAdded() {
+    let outcome = run_task_with(
+        &App::default(),
+        &DEFAULTS,
+        vec![request(
+            1,
+            envelope(
+                second_message(),
+                vec![Arc::new(ReceivedStamp::new("async")), connect_stamp()],
+            ),
+        )],
+    );
+    let handled = outcome.handled(0);
+    assert!(outcome.has_handler_failure(0));
+    let failed = envelope_of(handled.error.as_ref().unwrap()).unwrap();
+
+    for envelope in [&handled.envelope, &failed] {
+        assert_eq!(
+            vec![(Value::from("second"), "Closure@succeeds".to_owned())],
+            handled_by(envelope)
+        );
+        assert_eq!(Some("default.bus"), bus_name(envelope));
+        assert_eq!(
+            "async",
+            envelope
+                .last_of::<ReceivedStamp>(ReceivedStamp::CLASS)
+                .unwrap()
+                .get_transport_name()
+        );
+        assert!(envelope.last(ConnectionStamp::CLASS).is_none());
+        assert!(envelope.last(AckStamp::CLASS).is_none());
+    }
+}
+
+/// The results and the handler names of the `HandledStamp`s.
+fn handled_by(envelope: &Envelope) -> Vec<(Value, String)> {
+    envelope
+        .all_of(HandledStamp::CLASS)
+        .iter()
+        .filter_map(stamp_as::<HandledStamp>)
+        .map(|stamp| {
+            (
+                stamp.get_result().clone(),
+                stamp.get_handler_name().to_owned(),
+            )
+        })
+        .collect()
+}
+
+fn bus_name(envelope: &Envelope) -> Option<&'static str> {
+    envelope
+        .last_of::<HandledByBusStamp>(HandledByBusStamp::CLASS)
+        .map(|stamp| stamp.0)
+}
+
+#[test]
+fn testAFailedDelayedMessageKeepsOnlyTheHandlersOfEarlierAttempts() {
+    let earlier: Stamp = Arc::new(HandledStamp::new(Value::from("one"), "earlier"));
+
+    let outcome = run_task_with(
+        &App::default(),
+        &DEFAULTS,
+        vec![request(
+            1,
+            envelope(
+                Arc::new(Plain(UNION_TYPE_TWO_MESSAGE)),
+                vec![Arc::clone(&earlier)],
+            ),
+        )],
+    );
+
+    let handled = outcome.handled(0);
+    let error = handled.error.as_ref().unwrap();
+    assert!(downcast::<DelayedMessageHandlingException>(error).is_some());
+    let stamps = handled.envelope.all_of(HandledStamp::CLASS);
+    assert_eq!(1, stamps.len());
+    assert!(Arc::ptr_eq(&earlier, &stamps[0]));
+    assert_eq!(Some("default.bus"), bus_name(&handled.envelope));
 }

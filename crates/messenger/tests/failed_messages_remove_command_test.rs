@@ -802,3 +802,22 @@ fn testRemoveWithUnparsableFailureTimeThrows() {
         thrown(&[("--failed-before", Value::from("yesterdayish"))])
     );
 }
+
+#[test]
+fn testExplicitIdsCannotBypassTheClassFilter() {
+    let receiver = Arc::new(MockReceiver::finding(Some(envelope())));
+    let mut tester = command("failed", locator(&[("failed", &receiver)]));
+
+    assert_eq!(
+        (RUNTIME_EXCEPTION.to_owned(), IDS_AND_FILTER.to_owned()),
+        thrown_by(
+            &mut tester,
+            &[
+                ("id", ids(&[10])),
+                ("--class-filter", Value::from("App\\Message\\Order")),
+                ("--force", Value::Bool(true)),
+            ],
+        )
+    );
+    assert_eq!(0, receiver.rejected());
+}
