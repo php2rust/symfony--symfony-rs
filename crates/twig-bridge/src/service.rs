@@ -49,6 +49,7 @@ pub use filesystem_loader_object::{
 };
 pub use lexer_object::LexerObject;
 pub use loader::{LOADER_INTERFACE, loader_of};
+pub use php_callable::with_runtime_method;
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 pub use runtime_object::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, RuntimeLoaderObject, RuntimeObject,

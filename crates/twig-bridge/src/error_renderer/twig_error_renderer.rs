@@ -86,8 +86,18 @@ impl TwigErrorRenderer {
 
 impl ErrorRendererInterface for TwigErrorRenderer {
     fn render(&self, exception: &dyn Throwable) -> Result<FlattenException, Error> {
+        let charset = self
+            .twig
+            .with_environment(|environment| Ok(environment.charset_string()))?;
+        let mut headers = PhpArray::new();
+        headers.insert(
+            "Content-Type",
+            Value::from(PhpString::from(
+                [b"text/html; charset=".as_slice(), charset.as_bytes()].concat(),
+            )),
+        );
         let mut flatten_exception =
-            FlattenException::create_from_throwable(exception, None, PhpArray::new());
+            FlattenException::create_from_throwable(exception, None, headers);
         if self.debug()? {
             return self.fallback_error_renderer.render(exception);
         }

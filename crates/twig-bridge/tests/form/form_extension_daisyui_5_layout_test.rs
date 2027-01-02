@@ -85,70 +85,70 @@ fn testSingleChoiceAttributesWithMainAttributes() {
 fn testSingleExpandedChoiceAttributesWithMainAttributes() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "multiple" => false, "expanded" => true, "attr" => php_array!["class" => "bar&baz"]]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "bar&baz"]], "/div\n    [@class=\"bar&baz\"]\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "bar&baz"]], "/div\n    [@class=\"bar&baz\"]\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpanded() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithoutTranslation() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "multiple" => false, "expanded" => true, "choice_translation_domain" => false, "placeholder" => "Placeholder&Not&Translated"]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedAttributes() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "choice_attr" => php_array!["Choice&B" => php_array!["class" => "foo&bar"]], "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithPlaceholder() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "multiple" => false, "expanded" => true, "placeholder" => "Test&Me", "required" => false]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_placeholder\"][not(@checked)]]\n            [contains(., \"[trans]Test&Me[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_placeholder\"][not(@checked)]]\n            [contains(., \"[trans]Test&Me[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithPlaceholderWithoutTranslation() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "multiple" => false, "expanded" => true, "required" => false, "choice_translation_domain" => false, "placeholder" => "Placeholder&Not&Translated"]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_placeholder\"][not(@checked)]]\n            [contains(., \"Placeholder&Not&Translated\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_placeholder\"][not(@checked)]]\n            [contains(., \"Placeholder&Not&Translated\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithBooleanValue() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::Bool(true), php_array!["choices" => php_array!["Choice&A" => "1", "Choice&B" => "0"], "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@checked]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][not(@checked)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testMultipleChoiceExpanded() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from(php_array!["&a", "&c"]), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b", "Choice&C" => "&c"], "multiple" => true, "expanded" => true, "required" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&C[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&C[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testMultipleChoiceExpandedWithoutTranslation() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from(php_array!["&a", "&c"]), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b", "Choice&C" => "&c"], "multiple" => true, "expanded" => true, "required" => true, "choice_translation_domain" => false]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"Choice&C\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"Choice&A\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"Choice&B\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"Choice&C\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testMultipleChoiceExpandedAttributes() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from(php_array!["&a", "&c"]), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b", "Choice&C" => "&c"], "choice_attr" => php_array!["Choice&B" => php_array!["class" => "foo&bar"]], "multiple" => true, "expanded" => true, "required" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&C[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&A[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][not(@checked)][not(@required)]]\n            [contains(., \"[trans]Choice&B[/trans]\")]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@checked][not(@required)]]\n            [contains(., \"[trans]Choice&C[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
@@ -228,14 +228,14 @@ fn testRowOverrideVariables() {
 fn testChoiceRowWithCustomBlock() {
     let c = &case();
     let form = c.factory.create_named_builder("name_c", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("a"), php_array!["choices" => php_array!["ChoiceA" => "a", "ChoiceB" => "b"], "expanded" => true]).unwrap().get_form().unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(., \"[trans]ChoiceA[/trans]\")]\n        /following-sibling::label[contains(., \"[trans]ChoiceB[/trans]\")]\n    ]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(., \"[trans]ChoiceA[/trans]\")]\n        /following-sibling::div[contains(., \"[trans]ChoiceB[/trans]\")]\n    ]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithLabelsAsFalse() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "choice_label" => false, "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::label[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::div[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
@@ -254,21 +254,21 @@ fn testSingleChoiceExpandedWithLabelsSetByCallable() {
                 )))
             })
             .to_value(), "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]label.&a[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_2\"][@value=\"&c\"][not(@checked)]]\n            [contains(., \"[trans]label.&c[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]label.&a[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"radio\"][@name=\"name\"][@id=\"name_2\"][@value=\"&c\"][not(@checked)]]\n            [contains(., \"[trans]label.&c[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testSingleChoiceExpandedWithLabelsSetFalseByCallable() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from("&a"), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "choice_label" => Callable::new(|_| Ok(Value::Bool(false))).to_value(), "multiple" => false, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::label[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::div[./input[@type=\"radio\"][@name=\"name\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
 fn testMultipleChoiceExpandedWithLabelsAsFalse() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from(php_array!["&a"]), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "choice_label" => false, "multiple" => true, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::label[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::div[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
@@ -287,14 +287,14 @@ fn testMultipleChoiceExpandedWithLabelsSetByCallable() {
                 )))
             })
             .to_value(), "multiple" => true, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]label.&a[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@value=\"&c\"][not(@checked)]]\n            [contains(., \"[trans]label.&c[/trans]\")]\n        /following-sibling::label\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n            [contains(., \"[trans]label.&a[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[contains(@class, \"flex\")]\n            [./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_2\"][@value=\"&c\"][not(@checked)]]\n            [contains(., \"[trans]label.&c[/trans]\")]\n        /following-sibling::div\n            [./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=4]\n").unwrap();
 }
 
 #[test]
 fn testMultipleChoiceExpandedWithLabelsSetFalseByCallable() {
     let c = &case();
     let form = c.factory.create_named("name", "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType", Value::from(php_array!["&a"]), php_array!["choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"], "choice_label" => Callable::new(|_| Ok(Value::Bool(false))).to_value(), "multiple" => true, "expanded" => true]).unwrap();
-    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./label[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::label[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::label[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
+    c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &PhpArray::new(), "/div\n    [\n        ./div[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_0\"][@value=\"&a\"][@checked]]\n        /following-sibling::div[./input[@type=\"checkbox\"][@name=\"name[]\"][@id=\"name_1\"][@value=\"&b\"][not(@checked)]]\n        /following-sibling::div[./input[@type=\"hidden\"][@id=\"name__token\"]]\n    ]\n    [count(.//input)=3]\n").unwrap();
 }
 
 #[test]
@@ -1304,4 +1304,104 @@ fn testRowWithRowAttr() {
 #[test]
 fn testButtonRowWithRowAttr() {
     abstract_div_layout_test_case::testButtonRowWithRowAttr(&case());
+}
+
+#[test]
+fn testChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testChoiceWithTranslatableLabelAndTranslationParameters(&case());
+}
+
+#[test]
+fn testExpandedChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testExpandedChoiceWithTranslatableLabelAndTranslationParameters(
+        &case(),
+    );
+}
+
+#[test]
+fn testHelpWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testHelpWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testLabelWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testLabelWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testTranslatableAttributesWithInheritedTranslationParameters() {
+    abstract_layout_test_case::testTranslatableAttributesWithInheritedTranslationParameters(&case());
+}
+
+#[rstest::rstest]
+fn testExpandedChoicesDoNotNestLabels(#[values(false, true)] multiple: bool) {
+    let c = case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::Null,
+            php_array![
+                "choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"],
+                "multiple" => multiple,
+                "expanded" => true,
+            ],
+        )
+        .unwrap();
+
+    let html = c
+        .render_widget(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "//label[@for=\"name_0\"][@class=\"label\"][.=\"[trans]Choice&A[/trans]\"]",
+        1,
+    );
+    c.assert_matches_xpath(&html, "//label//label", 0);
+    c.assert_matches_xpath(
+        &html,
+        "//*[contains(concat(\" \", @class, \" \"), \" label \")]//*[contains(concat(\" \", @class, \" \"), \" label \")]",
+        0,
+    );
+}
+
+#[test]
+fn testCheckboxRowWithErrors() {
+    let c = case();
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\CheckboxType",
+            Value::Null,
+            PhpArray::new(),
+        )
+        .unwrap();
+    form.add_error(FormError::message("[trans]Error 1[/trans]"))
+        .unwrap();
+    form.add_error(FormError::message("[trans]Error 2[/trans]"))
+        .unwrap();
+
+    let html = c
+        .render_row(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "//input[@id=\"name\"][@aria-invalid=\"true\"][@aria-describedby=\"name_error1 name_error2\"]",
+        1,
+    );
+
+    let html = c
+        .render_row(
+            &form.create_view(None).unwrap(),
+            php_array!["help" => "really helpful text"],
+        )
+        .unwrap();
+    c.assert_matches_xpath(
+        &html,
+        "//input[@id=\"name\"][@aria-invalid=\"true\"][@aria-describedby=\"name_help name_error1 name_error2\"]",
+        1,
+    );
 }

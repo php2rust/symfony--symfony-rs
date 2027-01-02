@@ -23,7 +23,8 @@
 //   getExtension(RuntimeExtensionWithAttributes::class) and
 //   getRuntime(RuntimeExtensionWithAttributes::class), the error chain of
 //   getRuntime(StaticExtensionWithAttributes::class), and what the
-//   template of testExtensionClassWithAttributes renders;
+//   template of testExtensionClassWithAttributes renders, and what the
+//   ones of testExtensionClassWithAttributesAndOtherFeatures render;
 // - "FormThemesWarmupTest": the form themes that the warm-up compiles, the
 //   HTML of the form with the theme picked at run time, and the compiled
 //   form themes after it;
@@ -86,6 +87,8 @@ $chain = static function (Throwable $e) use ($root): array {
 use Symfony\Bundle\TwigBundle\Tests\Functional\AttributeExtensionKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\EmptyAppKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionClassWithAttributes;
+use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionClassWithAttributesAndGlobals;
+use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionClassWithAttributesAndMethods;
 use Symfony\Bundle\TwigBundle\Tests\Functional\ExtensionDependency;
 use Symfony\Bundle\TwigBundle\Tests\Functional\FormThemesWarmupKernel;
 use Symfony\Bundle\TwigBundle\Tests\Functional\LazyExtensionKernel;
@@ -177,6 +180,32 @@ $kernel = new class extends AttributeExtensionKernel {
 };
 $kernel->boot();
 $attribute['extension_class'] = $kernel->getContainer()->get('twig_test')->createTemplate('{{ "foo"|fun }}')->render();
+$kernel->shutdown();
+$fs->remove($tmp.'/'.Kernel::VERSION.'/AttributeExtension');
+
+// AttributeExtensionTest::testExtensionClassWithAttributesAndOtherFeatures
+$kernel = new class extends AttributeExtensionKernel {
+    public function registerContainerConfiguration(LoaderInterface $loader): void
+    {
+        $loader->load(static function (ContainerBuilder $container) {
+            $container->setParameter('kernel.secret', 'secret');
+            $container->register(ExtensionClassWithAttributesAndGlobals::class, ExtensionClassWithAttributesAndGlobals::class)
+                ->setAutoconfigured(true);
+            $container->register(ExtensionClassWithAttributesAndMethods::class, ExtensionClassWithAttributesAndMethods::class)
+                ->setLazy(true)
+                ->setAutoconfigured(true);
+
+            $container->setAlias('twig_test', 'twig')->setPublic(true);
+        });
+    }
+};
+$kernel->boot();
+$twig = $kernel->getContainer()->get('twig_test');
+$attribute['extension_other_features'] = [
+    'globals' => $twig->createTemplate('{{ shop }}: {{ price(1000) }}')->render(),
+    'methods' => $twig->createTemplate('{{ foo() }} {{ "BAR"|bar }}')->render(),
+    'extension' => get_class($twig->getExtension(ExtensionClassWithAttributesAndGlobals::class)),
+];
 $kernel->shutdown();
 $fs->remove($tmp.'/'.Kernel::VERSION.'/AttributeExtension');
 $results['AttributeExtensionTest'] = $attribute;

@@ -7,10 +7,14 @@
 //! Upstream: symfony/twig-bridge Tests/Mime/NotificationEmailTest.php
 
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use rstest::rstest;
 use symfony_mime::AnyMessage;
+use symfony_mime::email::PRIORITY_HIGHEST;
 use symfony_mime::header::HeaderBody;
 use symfony_mime::serialization::{serialize_message, unserialize_message};
-use symfony_twig_bridge::mime::notification_email::{IMPORTANCE_HIGH, IMPORTANCE_LOW};
+use symfony_twig_bridge::mime::notification_email::{
+    IMPORTANCE_HIGH, IMPORTANCE_LOW, IMPORTANCE_MEDIUM, IMPORTANCE_URGENT,
+};
 use symfony_twig_bridge::mime::{NotificationEmail, NotificationEmailExt, TemplatedEmailExt};
 
 /// The array with its keys sorted: `assertEquals()` of arrays.
@@ -231,4 +235,56 @@ fn testContext() {
     expected.insert("action_text", Value::from("Action Text"));
     expected.insert("action_url", Value::from("Action URL"));
     assert_eq!(expected, email.get_context().unwrap());
+}
+
+/// `$email->getPreparedHeaders()->get('X-Priority')?->getValue()`.
+fn prepared_priority(email: &symfony_mime::Email) -> Option<String> {
+    let headers = email.get_prepared_headers().unwrap();
+    match headers.get_header_body("X-Priority")? {
+        HeaderBody::Text(priority) => Some(String::from_utf8(priority).unwrap()),
+        other => panic!("a text: {other:?}"),
+    }
+}
+
+#[rstest]
+#[case(IMPORTANCE_URGENT, "1 (Highest)")]
+#[case(IMPORTANCE_HIGH, "2 (High)")]
+#[case(IMPORTANCE_MEDIUM, "3 (Normal)")]
+#[case(IMPORTANCE_LOW, "4 (Low)")]
+fn testImportanceSetsThePriorityHeader(#[case] importance: &str, #[case] expected_priority: &str) {
+    let mut email = NotificationEmail::create(None, None);
+    email
+        .from(["me@example.com"])
+        .unwrap()
+        .importance(importance)
+        .unwrap();
+
+    assert_eq!(
+        Some(expected_priority),
+        prepared_priority(&email).as_deref()
+    );
+}
+
+#[test]
+fn testExplicitPriorityWinsOverImportance() {
+    let mut email = NotificationEmail::create(None, None);
+    email
+        .from(["me@example.com"])
+        .unwrap()
+        .importance(IMPORTANCE_LOW)
+        .unwrap()
+        .priority(PRIORITY_HIGHEST)
+        .unwrap();
+
+    assert_eq!(Some("1 (Highest)"), prepared_priority(&email).as_deref());
+    assert_eq!(Some("1 (Highest)"), prepared_priority(&email).as_deref());
+}
+
+#[test]
+fn testPublicMailHasNoPriorityHeader() {
+    let mut email = NotificationEmail::as_public_email(None, None);
+    email.from(["me@example.com"]).unwrap();
+
+    assert_eq!(None, prepared_priority(&email));
+    assert_eq!(None, prepared_priority(&email));
 }

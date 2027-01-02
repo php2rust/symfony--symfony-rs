@@ -12,7 +12,9 @@
 //!   first case in full, the others by what they change), or the exception
 //!   PHP threw;
 //!
-//! with the deprecations triggered. The classes PHP found are the class
+//! with the deprecations triggered. The recorded install has version 8.1.9,
+//! whose `twig.extension.profiler` has no `kernel.reset` tag: its tags are
+//! those recorded from the current service file (`data/services.json`). The classes PHP found are the class
 //! registry, with this crate's own ([`register_classes`]); the fixture
 //! project and bundles are made again under a temporary root, and paths in
 //! the dumps are compared from that root.
@@ -288,6 +290,8 @@ fn dump(c: &ContainerBuilder) -> BTreeMap<&'static str, Vec<(String, Json)>> {
     sections
 }
 
+const PROFILER_EXTENSION: &str = "twig.extension.profiler";
+
 /// The recorded base as maps.
 fn base() -> BTreeMap<String, Vec<(String, Json)>> {
     DATA["base"]
@@ -299,7 +303,13 @@ fn base() -> BTreeMap<String, Vec<(String, Json)>> {
                 .as_array()
                 .expect("pairs")
                 .iter()
-                .map(|p| (json_key(&p[0]), p[1].clone()))
+                .map(|p| {
+                    let (id, mut dump) = (json_key(&p[0]), p[1].clone());
+                    if section == "definitions" && id == PROFILER_EXTENSION {
+                        dump["tags"] = crate::service_files_recorded::tags("twig.php", &id);
+                    }
+                    (id, dump)
+                })
                 .collect();
             (section.clone(), pairs)
         })

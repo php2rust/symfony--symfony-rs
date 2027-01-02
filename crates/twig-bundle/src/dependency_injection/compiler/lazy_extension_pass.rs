@@ -17,6 +17,8 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::{ContainerBuilder, Definition, Reference, Result};
 
+use crate::extension::AttributeCallablesExtension;
+
 const ABSTRACT_EXTENSION: &str = "Twig\\Extension\\AbstractExtension";
 const ATTRIBUTE_EXTENSION: &str = "Twig\\Extension\\AttributeExtension";
 const GLOBALS_INTERFACE: &str = "Twig\\Extension\\GlobalsInterface";
@@ -26,9 +28,12 @@ const ATTRIBUTES: [&str; 3] = [
     "Twig\\Attribute\\AsTwigTest",
 ];
 
+/// The methods of `AbstractExtension` that an extension may declare when it
+/// is one of the bridge (the ported Twig supports runtime extensions).
+const CALLABLE_METHODS: [&str; 3] = ["getFunctions", "getFilters", "getTests"];
+
 /// The methods of `AbstractExtension` that a class must not declare to be
-/// registered this way. (`getFunctions()`, `getFilters()` and `getTests()`
-/// may be declared: the ported Twig supports runtime extensions.)
+/// registered this way.
 const OTHER_METHODS: [&str; 5] = [
     "getTokenParsers",
     "getNodeVisitors",
@@ -96,6 +101,22 @@ fn declares_only_attribute_callables(registry: &ClassRegistry, class: &Arc<Class
         return false;
     }
 
+    // The methods can return callables that the attributes don't declare, except the ones of TwigBridge which always match.
+    if CALLABLE_METHODS.into_iter().any(overrides) && !is_bridge_extension(class) {
+        return false;
+    }
+
+    declares_attribute_callables(registry, class)
+}
+
+/// `isBridgeExtension($r)`.
+fn is_bridge_extension(class: &ClassMetadata) -> bool {
+    class.name.starts_with("Symfony\\Bridge\\Twig\\Extension\\")
+}
+
+/// `declaresAttributeCallables($r)`: whether a public method has one of the
+/// three attributes.
+fn declares_attribute_callables(registry: &ClassRegistry, class: &Arc<ClassMetadata>) -> bool {
     let mut seen: Vec<String> = Vec::new();
     for class in hierarchy(registry, class) {
         for method in &class.methods {
@@ -135,8 +156,10 @@ impl CompilerPassInterface for LazyExtensionPass {
         let twig = container.get_definition("twig")?;
         let mut calls = twig.method_calls();
         let keys: Vec<Key> = calls.keys().cloned().collect();
+        let mut classes: Vec<Value> = Vec::new();
+        let mut last = 0;
 
-        for key in keys {
+        for (position, key) in keys.into_iter().enumerate() {
             let Some(Value::Array(call)) = calls.get_mut(&key) else {
                 continue;
             };
@@ -160,18 +183,17 @@ impl CompilerPassInterface for LazyExtensionPass {
 
             let definition = container.find_definition(&id)?;
 
-            // Keep the laziness that the service declares, including "lazy: false"
-            if definition.is_lazy() || definition.changes().iter().any(|change| change == "lazy") {
-                continue;
-            }
-
             let Some(class) =
                 container.get_reflection_class(definition.class().as_deref(), false)?
             else {
                 continue;
             };
 
-            if declares_only_attribute_callables(&registry, &class) {
+            // Keep the laziness that the service declares, including "lazy: false"
+            let keeps_laziness =
+                definition.is_lazy() || definition.changes().iter().any(|change| change == "lazy");
+
+            if !keeps_laziness && declares_only_attribute_callables(&registry, &class) {
                 let extension = Definition::new(
                     Some(ATTRIBUTE_EXTENSION),
                     PhpArray::list([Value::from(class.name.as_str())]),
@@ -179,6 +201,20 @@ impl CompilerPassInterface for LazyExtensionPass {
                 arguments.insert(Key::Int(0), extension.to_value());
                 definition.add_tag("twig.runtime", PhpArray::new());
 
+                continue;
+            }
+
+            if declares_attribute_callables(&registry, &class)
+                && !(class.name != ATTRIBUTE_EXTENSION
+                    && registry.is_a(&class.name, ATTRIBUTE_EXTENSION))
+                && !is_bridge_extension(&class)
+            {
+                classes.push(Value::from(class.name.as_str()));
+                last = position;
+                definition.add_tag("twig.runtime", PhpArray::new());
+            }
+
+            if keeps_laziness {
                 continue;
             }
 
@@ -207,6 +243,21 @@ impl CompilerPassInterface for LazyExtensionPass {
             }
 
             definition.set_lazy(true);
+        }
+
+        if !classes.is_empty() {
+            // Twig never reads the attributes of an extension registered as is
+            let extension = Definition::new(
+                Some(AttributeCallablesExtension::CLASS),
+                PhpArray::list([Value::Array(PhpArray::list(classes))]),
+            );
+            let call = Value::Array(PhpArray::list([
+                Value::from("addExtension"),
+                Value::Array(PhpArray::list([extension.to_value()])),
+            ]));
+            let mut with_callables: Vec<Value> = calls.values().cloned().collect();
+            with_callables.insert(last + 1, call);
+            calls = PhpArray::list(with_callables);
         }
 
         twig.set_method_calls(&calls)?;

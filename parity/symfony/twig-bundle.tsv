@@ -1,4 +1,4 @@
-# symfony/twig-bundle at 4300e642c55ad3b05f45e128c6896087b998634b: upstream test	method	status	rust test
+# symfony/twig-bundle at 2d802f176f30ffac33ab26274c7ddb4b8e73f71e: upstream test	method	status	rust test
 Tests/CacheWarmer/TemplateCacheWarmerTest.php	TemplateCacheWarmerTest::testWarmUpCompilesTemplatesListedUnderSeveralNamesOnce	ported	crates/twig-bundle/tests/template_cache_warmer.rs::testWarmUpCompilesTemplatesListedUnderSeveralNamesOnce
 Tests/Controller/TemplateControllerTest.php	TemplateControllerTest::testContext	ported	crates/twig-bundle/tests/controller/template_controller_test.rs::testContext
 Tests/Controller/TemplateControllerTest.php	TemplateControllerTest::testHeaders	ported	crates/twig-bundle/tests/controller/template_controller_test.rs::testHeaders
@@ -52,11 +52,13 @@ Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testLoadFullC
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testLoadNoCacheConfiguration	ported	crates/twig-bundle/tests/twig_extension_test.rs::testLoadNoCacheConfiguration
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testLoadPathCacheConfiguration	ported	crates/twig-bundle/tests/twig_extension_test.rs::testLoadPathCacheConfiguration
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testLoadProdCacheConfiguration	ported	crates/twig-bundle/tests/twig_extension_test.rs::testLoadProdCacheConfiguration
+Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testProfilerExtensionIsReset	ported	crates/twig-bundle/tests/twig_extension_test.rs::testProfilerExtensionIsReset
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testRuntimeLoader	ported	crates/twig-bundle/tests/twig_extension_test.rs::testRuntimeLoader
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testStopwatchExtensionAvailability	n/a: gets the stopwatch extension from the compiled container and reflects on its token parser; this port wires Twig by class name and builds no Twig object	
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testTranslationExtensionReceivesTheHtmlTranslator	ported	crates/twig-bundle/tests/twig_extension_test.rs::testTranslationExtensionReceivesTheHtmlTranslator
 Tests/DependencyInjection/TwigExtensionTest.php	TwigExtensionTest::testTwigLoaderPaths	ported	crates/twig-bundle/tests/twig_extension_test.rs::testTwigLoaderPaths
 Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensionClassWithAttributes	ported	crates/twig-bundle/tests/functional.rs::attribute_extension_test_extension_class_with_attributes
+Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensionClassWithAttributesAndOtherFeatures	pending	
 Tests/Functional/AttributeExtensionTest.php	AttributeExtensionTest::testExtensionWithAttributes	ported	crates/twig-bundle/tests/functional.rs::attribute_extension_test_extension_with_attributes
 Tests/Functional/EmptyAppTest.php	EmptyAppTest::testBootEmptyApp	ported	crates/twig-bundle/tests/functional.rs::empty_app_test_boot_empty_app
 Tests/Functional/FormThemesWarmupTest.php	FormThemesWarmupTest::testFormThemePickedAtRuntimeIsCompiledOnFirstUse	ported	crates/twig-bundle/tests/form_themes_warmup_test.rs::testFormThemePickedAtRuntimeIsCompiledOnFirstUse

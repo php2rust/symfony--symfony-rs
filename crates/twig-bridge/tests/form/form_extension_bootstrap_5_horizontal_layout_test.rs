@@ -1001,3 +1001,45 @@ fn testStartTagWithNameDisabledFromAttr() {
 fn testStartTagWithNameOverriddenFromAttr() {
     abstract_layout_test_case::testStartTagWithNameOverriddenFromAttr(&case());
 }
+
+#[test]
+fn testCheckboxRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testCheckboxRowWithErrors(&case());
+}
+
+#[test]
+fn testChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testChoiceWithTranslatableLabelAndTranslationParameters(&case());
+}
+
+#[test]
+fn testExpandedChoiceRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testExpandedChoiceRowWithErrors(&case());
+}
+
+#[test]
+fn testExpandedChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testExpandedChoiceWithTranslatableLabelAndTranslationParameters(
+        &case(),
+    );
+}
+
+#[test]
+fn testHelpWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testHelpWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testLabelWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testLabelWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testRadioRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testRadioRowWithErrors(&case());
+}
+
+#[test]
+fn testTranslatableAttributesWithInheritedTranslationParameters() {
+    abstract_layout_test_case::testTranslatableAttributesWithInheritedTranslationParameters(&case());
+}

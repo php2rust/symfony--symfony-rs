@@ -799,3 +799,18 @@ fn testHttpFoundationExtensionReceivesTheUriSigner() {
 fn testTranslationExtensionReceivesTheHtmlTranslator() {
     assert_optional_argument("twig.extension.trans", 2, "translator.html");
 }
+
+#[test]
+fn testProfilerExtensionIsReset() {
+    let Some(dir) = dir() else { return };
+    let mut container = create_container(&dir, None, None);
+    container.load_from_extension("twig", None).expect("load");
+    compile_container(&mut container);
+
+    let tags = definition(&container, "twig.extension.profiler").tag("kernel.reset");
+    let expected = php_array![php_array!["method" => "reset", "on_invalid" => "ignore"]];
+    assert!(
+        Value::Array(expected).identical(&Value::from(tags.clone())),
+        "{tags:?}"
+    );
+}

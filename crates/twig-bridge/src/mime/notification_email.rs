@@ -11,11 +11,6 @@
 //! the themes use them; an application compiles them with these
 //! extensions.
 //!
-//! `getPreparedHeaders()` changes the prepared `Subject` as upstream. It
-//! also calls `$this->priority()`, which changes the e-mail itself for the
-//! next uses; here the e-mail is not changed (its prepared headers are
-//! made from a shared reference).
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/twig-bridge Mime/NotificationEmail.php
@@ -73,6 +68,19 @@ impl Default for Notification {
     }
 }
 
+/// `determinePriority($importance)`.
+fn determine_priority(importance: &[u8]) -> &'static str {
+    if importance == IMPORTANCE_URGENT.as_bytes() {
+        "1 (Highest)"
+    } else if importance == IMPORTANCE_HIGH.as_bytes() {
+        "2 (High)"
+    } else if importance == IMPORTANCE_MEDIUM.as_bytes() {
+        "3 (Normal)"
+    } else {
+        "4 (Low)"
+    }
+}
+
 /// `$value` as PHP's truthiness tests it.
 fn truthy(value: Option<&Value>) -> bool {
     value.is_some_and(Value::is_truthy)
@@ -102,16 +110,20 @@ impl Notification {
         parent_context
     }
 
-    /// `getPreparedHeaders()`: `[IMPORTANCE] subject` as the subject when
-    /// the e-mail has an importance.
+    /// `getPreparedHeaders()`: the priority of the importance and
+    /// `[IMPORTANCE] subject` as the subject when the e-mail has an
+    /// importance.
     pub(super) fn prepare_headers(&self, email: &Email, headers: &mut Headers) -> Result<()> {
         let importance = self.context.get(&Key::from("importance"));
         if truthy(importance) {
             let importance = importance
                 .and_then(Value::to_php_string)
-                .map_or_else(Vec::new, |s| s.as_bytes().to_ascii_uppercase());
+                .map_or_else(Vec::new, |s| s.as_bytes().to_vec());
+            if !headers.has("X-Priority") {
+                headers.add_text_header("X-Priority", determine_priority(&importance))?;
+            }
             let mut subject = b"[".to_vec();
-            subject.extend_from_slice(&importance);
+            subject.extend_from_slice(&importance.to_ascii_uppercase());
             subject.extend_from_slice(b"] ");
             subject.extend_from_slice(&email.get_subject().unwrap_or_default());
             headers.set_header_body(HeaderType::Text, "Subject", HeaderBody::Text(subject))?;

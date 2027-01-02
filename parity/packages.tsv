@@ -2,9 +2,9 @@
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
-# moved: symfony/asset-mapper symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info (v8.2.1)
+# moved: symfony/asset-mapper symfony/event-dispatcher symfony/runtime symfony/type-info (v8.2.1)
 # moved: symfony/console symfony/dependency-injection symfony/dom-crawler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/security-bundle symfony/string symfony/var-dumper symfony/yaml (v8.2.3)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/security-bundle symfony/string symfony/twig-bridge symfony/twig-bundle symfony/var-dumper symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -196,8 +196,8 @@ symfony/translation-contracts	v3.8.1	0a3ae917402632fcba2aeddae9c98332f3d7dd05	ht
 symfony/tui	v8.2.2	948982c96d82beba9139819ad58058f9ea799fae	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.2.0	dbb3acd488c30d61557b701fa5c3d8deb11295fa	https://github.com/symfony/turbo-sms-notifier.git
 symfony/turbo-smtp-mailer	v8.2.0	47ac2dd02bbac12612f24638babd1d484e2f0793	https://github.com/symfony/turbo-smtp-mailer.git
-symfony/twig-bridge	v8.2.1	c466b3e1ea5ac09e330766bab2e60015a4b65c93	https://github.com/symfony/twig-bridge.git
-symfony/twig-bundle	v8.2.1	4300e642c55ad3b05f45e128c6896087b998634b	https://github.com/symfony/twig-bundle.git
+symfony/twig-bridge	v8.2.3	08dcc55123b3f061171e338d664b99b31b3041b6	https://github.com/symfony/twig-bridge.git
+symfony/twig-bundle	v8.2.3	2d802f176f30ffac33ab26274c7ddb4b8e73f71e	https://github.com/symfony/twig-bundle.git
 symfony/twilio-notifier	v8.2.0	76744546714d1f62865da55044090842fc75df98	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.2.0	438c8beb9f2013a9781d0f5bbe6f54a9335dfc94	https://github.com/symfony/twitter-notifier.git
 symfony/type-info	v8.2.1	4fa285725e6920c2e86600018b34f78770759839	https://github.com/symfony/type-info.git

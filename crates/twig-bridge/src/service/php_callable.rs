@@ -185,6 +185,23 @@ pub(super) fn with_callable(
     })
 }
 
+/// `twig`, the callable of a public method of `class` with a Twig attribute,
+/// which a template that is read at run time calls on the runtime of the
+/// class. `parameters` are those of the method.
+#[must_use]
+pub fn with_runtime_method(
+    twig: TwigCallable,
+    class: &str,
+    method: &str,
+    parameters: Vec<Parameter>,
+) -> TwigCallable {
+    let target = Target::Class(class.to_owned(), method.to_owned());
+    let options = twig.clone();
+    twig.by_name(parameters, move |call, given| {
+        run(&options, &target, &Value::Null, call, given)
+    })
+}
+
 fn run(
     twig: &TwigCallable,
     target: &Target,

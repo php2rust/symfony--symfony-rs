@@ -1214,7 +1214,10 @@ impl TranslationNodeVisitor {
             let message = node.get_node("body")?.get_attr("data")?;
             let message = match message {
                 Attr::Null => None,
-                message => message.to_php_string(),
+                // the double percents of the body are escaped
+                message => message
+                    .to_php_string()
+                    .map(|message| str_replace(&message, b"%%", b"%")),
             };
             let domain = match node.node("domain") {
                 Some(domain) => Self::read_domain_from_node(&domain, env),

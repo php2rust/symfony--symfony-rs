@@ -15,8 +15,11 @@ use php2rs_rustfony_framework_bundle::serializer_error_renderer::{
 };
 use rstest::rstest;
 use symfony_dependency_injection::class_metadata::Implementation;
+use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_error_handler::{ErrorRendererInterface, FlattenException};
+use symfony_http_kernel::exception::{HttpArgs, HttpException};
 use symfony_http_kernel::services::ErrorRendererObject;
+use symfony_http_kernel::throwable_object::ErrorView;
 use symfony_serializer::component_object::ComponentObject;
 use symfony_serializer::encoder::JsonEncoder;
 use symfony_serializer::encoder::xml_encoder::XmlEncoder;
@@ -25,6 +28,8 @@ use symfony_serializer::normalizer::{
 };
 use symfony_serializer::serializer::Serializer;
 use symfony_serializer::{Component, Context, SerializerComponent};
+use symfony_twig_bridge::error_renderer::TwigErrorRenderer;
+use symfony_twig_bridge::service::{EnvironmentObject, FilesystemLoaderObject};
 
 fn as_string(renderer: &SerializerErrorRenderer, exception: &Thrown) -> String {
     let flatten = renderer.render(exception).unwrap();
@@ -372,5 +377,61 @@ fn the_lazy_fallback_adapter_renders_through_the_default_renderer() {
             .get_as_string()
             .to_string_lossy()
             .contains("<h2>The server returned a \"500 Internal Server Error\".</h2>")
+    );
+}
+
+/// `TwigErrorRendererTest::testCustomErrorTemplateIsHtmlWhenTheSerializerDoesNotSupportTheRequestedFormat`
+/// of symfony/twig-bridge, with the template in a file.
+#[test]
+fn testCustomErrorTemplateIsHtmlWhenTheSerializerDoesNotSupportTheRequestedFormat() {
+    let root = std::env::temp_dir().join(format!("sf-css-error-{}", std::process::id()));
+    std::fs::create_dir_all(root.join("Exception")).unwrap();
+    std::fs::write(
+        root.join("Exception/error.html.twig"),
+        "<h1>Page Not Found</h1>",
+    )
+    .unwrap();
+    let loader = Value::new_object(FilesystemLoaderObject::new(Vec::new(), None).unwrap());
+    let path = Value::from(root.to_string_lossy().as_ref());
+    let add_path = loader.as_object().unwrap();
+    add_path
+        .call_method("addPath", &[path, Value::from("Twig")])
+        .unwrap()
+        .unwrap();
+    let twig = EnvironmentObject::new(loader, PhpArray::new());
+    twig.with_environment(|environment| {
+        environment.interpret_templates(true);
+        Ok(())
+    })
+    .unwrap();
+    let serializer = Serializer::new(
+        vec![Arc::new(ProblemNormalizer::new(false, PhpArray::new(), None)) as Component],
+        vec![Arc::new(JsonEncoder::default()) as Component],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let error_renderer = SerializerErrorRenderer::new(
+        serializer as Component,
+        Format::Fixed("css".to_owned()),
+        Some(Arc::new(TwigErrorRenderer::new(
+            twig,
+            None,
+            Debug::Bool(false),
+        ))),
+        Debug::Bool(false),
+    );
+
+    let exception = error_renderer
+        .render(&ErrorView(&HttpException::not_found(HttpArgs::default())))
+        .unwrap();
+
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(
+        PhpString::from("<h1>Page Not Found</h1>"),
+        exception.get_as_string()
+    );
+    assert_eq!(
+        Some(&Value::from("text/html; charset=UTF-8")),
+        exception.get_headers().get(&Key::from("Content-Type"))
     );
 }

@@ -96,20 +96,35 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             AttributeExtension::CLASS,
             class.clone(),
             move || {
-                let metadata = class_metadata(classes.as_deref(), &class)
-                    .map_err(|e| twig::Error::logic(e.to_string()))?;
-                let mut extension = AttributeExtension::new(metadata);
-                if classes
-                    .as_ref()
-                    .is_some_and(|classes| classes.is_a(&class, EXTENSION_INTERFACE))
-                {
-                    extension = extension.of_extension();
-                }
+                let extension = attribute_extension(classes.as_deref(), &class)?;
                 let extension: Rc<dyn Extension> = Rc::new(extension);
                 Ok(extension)
             },
         ))
     });
+}
+
+/// `new AttributeExtension($class)`, of a class of `classes`.
+pub(crate) fn attribute_extension(
+    classes: Option<&ClassRegistry>,
+    class: &str,
+) -> std::result::Result<AttributeExtension, twig::Error> {
+    let extension = AttributeExtension::new(reflect(classes, class)?);
+    Ok(
+        if classes.is_some_and(|classes| classes.is_a(class, EXTENSION_INTERFACE)) {
+            extension.of_extension()
+        } else {
+            extension
+        },
+    )
+}
+
+/// [`class_metadata`], with its error as one of Twig.
+pub(crate) fn reflect(
+    classes: Option<&ClassRegistry>,
+    class: &str,
+) -> std::result::Result<ClassMetadata, twig::Error> {
+    class_metadata(classes, class).map_err(|e| twig::Error::logic(e.to_string()))
 }
 
 /// What `new \ReflectionClass($class)` gives `initFromAttributes()`: the

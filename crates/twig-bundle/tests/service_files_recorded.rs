@@ -94,6 +94,18 @@ fn load(file: &str) -> Json {
     })
 }
 
+/// The recorded tags of the service `id` of `file`.
+pub fn tags(file: &str, id: &str) -> Json {
+    let files = DATA.as_array().expect("files");
+    let file = files.iter().find(|f| f["file"] == file).expect("a file");
+    let definitions = file["definitions"].as_array().expect("definitions");
+    let definition = definitions
+        .iter()
+        .find(|d| d["id"] == id)
+        .expect("a service");
+    definition["tags"].clone()
+}
+
 #[test]
 fn service_files_load_as_in_php() {
     let files = DATA.as_array().expect("files");
